@@ -6,9 +6,9 @@ the 6–12 month window.
 
 Each module has the same parts: 3–5 lessons (10-minute read, graded code,
 sympy-checked derivations, drills), one portfolio project, timed interview
-questions, and a Claude oral exam. Only Module 1 exists so far. Each further
-module is built when you reach it, so its content can react to how the
-previous one went.
+questions, and a Claude oral exam. All 10 modules exist. After each module
+exam, ask Claude Code to adjust the next module to your weak points (tool
+work, see `CLAUDE.md`).
 
 | # | Module | Weeks | Main skills | Drone track | Reference check |
 | --- | --- | --- | --- | --- | --- |
@@ -20,10 +20,10 @@ previous one went.
 | 6 | Estimation II | 4 | EKF, MEKF, UKF, sensor models | **Your MEKF runs on the drone** (gyro + accel + mag) | Logged data, offline replay |
 | 7 | Control | 4 | Linearisation, PID, loop shaping, state space, LQR, cascaded attitude/rate loops | **Attitude hold on a test stand** | python-control |
 | 8 | Flight dynamics | 4 | Orbit determination, Lambert, manoeuvre planning, Δv budgets, Monte Carlo | – | Orekit / GMAT |
-| 9 | Guidance | 4 | Proportional navigation, powered descent (polynomial and convex guidance), ascent | **Guided altitude hold and landing** | CVXPY |
+| 9 | Guidance | 3 | Ascent (gravity turn, linear tangent steering), powered descent (polynomial and convex guidance) | **Guided altitude hold and landing** | CVXPY |
 | 10 | 6-DOF integration and V&V | 4 | 6-DOF sim, SIL/HIL, requirements, test campaigns, Monte Carlo dispersions | **Autonomous take-off, hover, land with your own estimator and controller** | Your sim vs flight logs |
 
-**Total:** 35 weeks of modules. At 7 h/week that is about 8 months, plus
+**Total:** 34 weeks of modules. At 7 h/week that is about 8 months, plus
 slack for the drone and interviews.
 
 ## Why this order

@@ -1,11 +1,29 @@
-"""Curriculum registry. Add a module here when its content exists."""
+"""Curriculum registry.
+
+Every file ``gnclab/content/mNN.py`` that defines ``MODULE`` is registered
+automatically, in module-number order.
+"""
 
 from __future__ import annotations
 
-from gnclab.content import m01
+import importlib
+import pkgutil
+import re
+
 from gnclab.model import Concept, Derivation, Lesson, Module
 
-MODULES: dict[str, Module] = {m.id: m for m in [m01.MODULE]}
+
+def _discover() -> dict[str, Module]:
+    found = []
+    for info in pkgutil.iter_modules(__path__):
+        if re.fullmatch(r"m\d\d", info.name):
+            mod = importlib.import_module(f"{__name__}.{info.name}")
+            if hasattr(mod, "MODULE"):
+                found.append(mod.MODULE)
+    return {m.id: m for m in sorted(found, key=lambda m: m.id)}
+
+
+MODULES: dict[str, Module] = _discover()
 
 
 def module(mid: str) -> Module:

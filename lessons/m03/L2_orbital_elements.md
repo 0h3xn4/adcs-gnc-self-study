@@ -1,0 +1,176 @@
+# M03 · L2 — Classical orbital elements
+
+**Read:** ~10 min · **Work:** 90–150 min · **Grader:** `gnclab check m03.L2`
+
+**After this lesson you can:**
+
+1. Convert a state vector to classical elements and back.
+2. Do every quadrant check right.
+3. Handle circular and equatorial orbits with the special angles.
+
+---
+
+## Read
+
+### Two descriptions of one orbit
+
+A state vector $(\mathbf r, \mathbf v)$ has six numbers. The six
+**classical orbital elements** (COE) carry the same information, but each
+one has a geometric meaning:
+
+| Element | Symbol | Meaning |
+| --- | --- | --- |
+| semi-major axis | $a$ | size (and energy) |
+| eccentricity | $e$ | shape |
+| inclination | $i$ | tilt of the orbit plane against the equator, $[0, 180°]$ |
+| right ascension of the ascending node (RAAN) | $\Omega$ | where the orbit crosses the equator going north |
+| argument of periapsis | $\omega$ | where periapsis lies in the plane, from the node |
+| true anomaly | $\nu$ | where the satellite is, from periapsis |
+
+The first five are constant in the two-body problem. Only $\nu$ changes.
+That is why elements are popular for analysis and for perturbation theory
+(Module 4).
+
+**Frames.** ECI has $\hat{\mathbf x}$ to the vernal equinox and
+$\hat{\mathbf z}$ to the north pole (Lesson 4 is precise about this). The
+**perifocal frame** PQW has $\hat{\mathbf p}$ to periapsis, $\hat{\mathbf w}$
+along $\mathbf h$, and $\hat{\mathbf q} = \hat{\mathbf w}\times\hat{\mathbf p}$.
+
+### From state to elements (rv2coe)
+
+Compute three vectors first:
+
+$$ \mathbf h = \mathbf r\times\mathbf v, \qquad \mathbf n = \hat{\mathbf z}\times\mathbf h, \qquad \mathbf e \ \text{(Lesson 1)} . $$
+
+$\mathbf n$ is the **node vector**. It points to the ascending node. Then
+
+$$ a = -\frac{\mu}{2\varepsilon}, \quad \cos i = \frac{h_z}{h}, \quad \cos\Omega = \frac{n_x}{n}, \quad \cos\omega = \frac{\mathbf n\cdot\mathbf e}{n\,e}, \quad \cos\nu = \frac{\mathbf e\cdot\mathbf r}{e\,r} . $$
+
+`acos` returns $[0, \pi]$. That is enough for $i$. The other three angles
+cover $[0, 2\pi)$, so each needs a **quadrant check**: one sign test that
+tells you whether the angle is past 180°. Find the right test for each
+angle yourself. Think about which component of $\mathbf n$, $\mathbf e$
+or the motion changes sign at 180°. (`atan2` with a suitable sine term is
+an alternative without separate checks, and it is more accurate near 0
+and 180°.)
+
+### From elements to state (coe2rv)
+
+In PQW the state is simple:
+
+$$ \mathbf r_P = \frac{p}{1 + e\cos\nu}\begin{bmatrix}\cos\nu\\ \sin\nu\\ 0\end{bmatrix}, \qquad \mathbf v_P = \sqrt{\frac{\mu}{p}}\begin{bmatrix}-\sin\nu\\ e + \cos\nu\\ 0\end{bmatrix}, \qquad p = a(1 - e^2) . $$
+
+The DCM from ECI to PQW is a passive 3-1-3 sequence of elementary
+rotations (Module 1) with the angles $\Omega$, $i$, $\omega$. Work out
+the order from the definitions: start in ECI, turn to the node, tilt the
+plane, turn to periapsis. Then $\mathbf r_N = A_{PN}^T\mathbf r_P$. You
+may import `R1` and `R3` from your Module 1 workspace.
+
+### Hyperbolas
+
+Everything above works for $e > 1$ with $a < 0$, so $p = a(1-e^2) > 0$.
+The true anomaly stays inside the asymptotes,
+$|\nu| < \arccos(-1/e)$. In this course $\nu$ is reported in
+$[0, 2\pi)$, so an incoming hyperbola has $\nu$ just below $2\pi$.
+
+### When angles are undefined
+
+Three cases break the formulas:
+
+* **Circular orbit** ($e = 0$): there is no periapsis, so $\omega$ and
+  $\nu$ are undefined. Their sum is still defined: the **argument of
+  latitude** $u = \omega + \nu$, the angle from the node to $\mathbf r$.
+* **Equatorial orbit** ($i = 0$ or $180°$): $\mathbf n = 0$, so there is
+  no node and $\Omega$ is undefined. Use the **true longitude of
+  periapsis**, the angle from $\hat{\mathbf x}$ to $\mathbf e$.
+* **Circular and equatorial**: only the **true longitude** is left, the
+  angle from $\hat{\mathbf x}$ to $\mathbf r$.
+
+Longitudes are measured in the direction of motion. For a retrograde
+equatorial orbit ($i = 180°$) that is clockwise seen from $+\hat{\mathbf z}$.
+
+**Course convention** (the grader enforces it): if $e < $ `tol` the orbit
+is circular; if $i < $ `tol` or $\pi - i <$ `tol` it is equatorial. Set the
+undefined angles to zero and put the combined angle in the free slot:
+
+| Case | $\Omega$ | $\omega$ | $\nu$ |
+| --- | --- | --- | --- |
+| circular, inclined | $\Omega$ | 0 | $u$ |
+| equatorial, not circular | 0 | true longitude of periapsis | $\nu$ |
+| circular, equatorial | 0 | 0 | true longitude |
+
+With this rule `coe2rv(rv2coe(r, v))` gives back $(\mathbf r, \mathbf v)$
+in every case. Check that claim for $i = 180°$ on paper.
+
+### Near-singular orbits
+
+Real orbits are rarely exactly circular. For $e = 10^{-6}$ the formulas
+still work, but $\omega$ and $\nu$ are badly conditioned: a tiny change
+in $\mathbf v$ moves periapsis a lot, while $u = \omega + \nu$ stays
+stable. GEO satellites ($e\approx 0$, $i\approx 0$) are the classic case.
+Operational codes and filters therefore use non-singular sets
+(equinoctial elements) or just the Cartesian state.
+
+---
+
+## See it
+
+Move the sliders. Which elements move the orbit plane, which move the
+ellipse inside the plane, and which move only the satellite?
+
+```python
+%matplotlib inline
+from gnclab.viz_m03 import elements_explorer
+elements_explorer()
+```
+
+---
+
+## Do it
+
+Implement the **Lesson 2** functions: `dcm_eci_to_pqw`, `coe2rv`, `rv2coe`.
+Read the `rv2coe` docstring for the special cases.
+
+```python
+from gnclab import check
+check("m03.L2")
+```
+
+---
+
+## Derive it (paper first)
+
+**D3.** Differentiate $r = p/(1 + e\cos\nu)$ in time. Use
+$h = r^2\dot\nu$. Give the radial velocity $\dot r$ in terms of `mu`, `h`,
+`e`, `nu`. What does its sign tell you about $\nu$?
+
+**D4.** The flight-path angle $\gamma$ is the angle of $\mathbf v$ above
+the local horizontal. Give $\gamma$ in terms of `e` and `nu` for an
+ellipse.
+
+```python
+from gnclab import derive
+derive("m03.D3", "...")   # symbols: mu, h, e, nu
+derive("m03.D4", "...")   # symbols: e, nu
+```
+
+---
+
+## Drill it
+
+`gnclab drill m03.L2` in a terminal. The drills use km and degrees.
+
+---
+
+## Check yourself (answer aloud, no notes)
+
+1. Which sign test fixes the quadrant of $\nu$, and why does it work?
+2. A GEO satellite has $e = 2\times10^{-4}$ and $i = 0.02°$. Which
+   elements would you trust, and which would you report instead?
+3. Why is $i$ the only angle that needs no quadrant check?
+
+## Go deeper (optional)
+
+* Vallado, "Fundamentals of Astrodynamics and Applications", Chapter 2
+  (the RV2COE and COE2RV algorithms and the special cases).
+* Curtis, "Orbital Mechanics for Engineering Students", Chapter 4.

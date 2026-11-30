@@ -55,9 +55,10 @@ def next_steps() -> list[str]:
             return steps
         exams = [e for e in st["exams"] if e["module"] == mod.id]
         if not exams:
+            lab = f"    • Drone lab: {mod.hardware}\n" if mod.hardware else ""
             steps.append(
                 f"Module {mod.id} lessons are done. Now:\n"
-                f"    • Portfolio project: {mod.project}\n"
+                f"    • Portfolio project: {mod.project}\n{lab}"
                 f"    • Interview drill: `gnclab interview {mod.id}`\n"
                 f"    • Exam: open Claude Code here and run `/examine {mod.id}`")
             return steps

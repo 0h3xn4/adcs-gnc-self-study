@@ -217,3 +217,26 @@ def test_cli_records_exam_and_interview():
     st = state.load()
     assert st["exams"][-1]["score"] == 7.5
     assert st["interview"]["m01.i01"]["scores"] == [2]
+
+
+def test_reset_needs_confirmation(tmp_path, monkeypatch):
+    from gnclab.cli import main
+    state.record_concept("m01.quat-def", True)
+    assert main(["reset"]) == 1
+    assert state.load()["concepts"]
+    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))  # keep the real PROGRESS.md
+    assert main(["reset", "--yes"]) == 0
+    assert state.load()["concepts"] == {}
+
+
+def test_cli_derive_accepts_leading_minus():
+    from gnclab.cli import main
+    assert main(["derive", "m01.D6", "-(q1*w1 + q2*w2 + q3*w3)/2"]) == 0
+    assert main(["derive", "m01.D6", "-", "(q1*w1", "+", "q2*w2", "+", "q3*w3)/2"]) == 0
+
+
+def test_lab_files_exist():
+    from gnclab.paths import repo_root
+    for mod in content.MODULES.values():
+        if mod.hardware.endswith(".md"):   # a lab brief; free text is also allowed
+            assert (repo_root() / mod.hardware).exists(), mod.hardware

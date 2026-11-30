@@ -20,7 +20,7 @@ estimator, controllers, mode logic, logging. The ESCs keep their stock
 firmware (BLHeli_32/AM32/Bluejay) and receive motor commands over DShot.
 Motor commutation is not GNC, and the old course spent many weeks on it.
 
-## Bill of materials (≈ €200–350)
+## Bill of materials (≈ €210–365)
 
 | Part | What to look for | Why | Approx. |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ Motor commutation is not GNC, and the old course spent many weeks on it.
 | Battery + charger | 2–3 × 4S LiPo, balance charger, **LiPo safety bag** | | €60–100 |
 | RC link | ExpressLRS receiver + any ELRS transmitter | **Manual kill switch** and mode switch; non-negotiable | €40–80 |
 | Debug probe | ST-LINK V3 mini (or a Nucleo board's on-board ST-LINK) | Flash and step through your code | €10–25 |
+| Magnetometer | I2C breakout (e.g. IST8310 or QMC5883L), mounted on a mast away from motor currents | Heading reference for the Module 6 MEKF; without it, yaw is unobservable | €5–15 |
 | Later (Module 9) | VL53L1X time-of-flight range sensor, PMW3901 optical flow | Altitude and velocity for guided hover and landing | €25–40 |
 
 You already plan a multimeter and basic tools from the old list.
@@ -62,7 +63,7 @@ You already plan a multimeter and basic tools from the old list.
 | --- | --- | --- |
 | 2 | Order parts, assemble frame without flying | all except Module 9 sensors |
 | 3–4 | Bring-up: read the IMU at a fixed rate, log over USB, Allan variance | FC, debug probe |
-| 6 | Your MEKF on the FC; compare with logs replayed in Python | FC |
+| 6 | Your MEKF on the FC; compare with logs replayed in Python | FC, magnetometer |
 | 7 | Rate and attitude loops on the hinge stand, then the ball-joint stand | all |
 | 9 | Altitude hold, guided landing | ToF + optical flow |
 | 10 | Autonomous take-off, hover, land; SIL/HIL against your 6-DOF sim | all |

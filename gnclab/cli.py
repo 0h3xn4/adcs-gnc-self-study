@@ -20,7 +20,8 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("derive", help="check a hand derivation, e.g. m01.D1")
     s.add_argument("item", nargs="?", help="omit to list all derivations")
-    s.add_argument("expr", nargs="?", help="your final expression (else you are prompted)")
+    s.add_argument("expr", nargs=argparse.REMAINDER,
+                   help="your final expression (else you are prompted); may start with '-'")
 
     s = sub.add_parser("drill", help="random numeric drills for a lesson or module")
     s.add_argument("target", help="m01.L1, m01, or a concept id such as m01.quat-error")
@@ -41,8 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--kind", default="oral", choices=["oral", "mock-interview", "derivation", "project"])
     s.add_argument("--notes", default="")
 
+    s = sub.add_parser("reset", help="delete all progress (for a fresh copy of the course)")
+    s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
+
     s = sub.add_parser("lessons", help="build lesson notebooks from their Markdown sources")
     s.add_argument("--force", action="store_true", help="overwrite existing notebooks")
+    s.add_argument("--module", help="only this module, e.g. m02")
 
     a = p.parse_args(argv)
 
@@ -67,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
                 for d in mod.derivations.values():
                     print(f"{d.id} ({d.lesson}): {d.prompt}")
             return 0
-        expr = a.expr
+        expr = " ".join(a.expr) if a.expr else None
         if expr is None:
             derive(a.item)
             expr = input("your result> ")
@@ -85,9 +90,20 @@ def main(argv: list[str] | None = None) -> int:
         from gnclab import state
         state.record_exam(a.module, a.score, a.kind, a.notes)
         print("Recorded.")
+    elif a.cmd == "reset":
+        from gnclab.paths import progress_dir, repo_root
+        files = [p for p in progress_dir().glob("*") if p.name != ".gitkeep"]
+        if not a.yes:
+            print("This deletes:", ", ".join(p.name for p in files) or "(nothing)")
+            print("Run `gnclab reset --yes` to confirm.")
+            return 1
+        for p in files:
+            p.unlink()
+        (repo_root() / "PROGRESS.md").unlink(missing_ok=True)
+        print(f"Deleted {len(files)} progress file(s). Start with `gnclab next`.")
     elif a.cmd == "lessons":
         from gnclab.notebooks import build
-        written = build(a.force)
+        written = build(a.force, a.module)
         print("\n".join(written) if written else "Nothing to build (use --force to overwrite).")
     return 0
 
