@@ -1,0 +1,209 @@
+# M04 · L3 — Atmospheric drag and orbit lifetime
+
+**Read:** ~10 min · **Work:** 90–120 min · **Grader:** `gnclab check m04.L3`
+
+**After this lesson you can:**
+
+1. Compute drag with an exponential atmosphere and a co-rotating air mass.
+2. Derive the decay rate of a circular orbit and check it numerically.
+3. Estimate an orbit lifetime and name its main uncertainties.
+
+---
+
+## Read
+
+### The drag acceleration
+
+A satellite in LEO flies through a very thin gas. The drag acceleration is
+
+$$ \mathbf a_D = -\frac12\,\frac{\rho}{B}\,\|\mathbf v_{\text{rel}}\|\,\mathbf v_{\text{rel}}, \qquad B = \frac{m}{C_D A}. $$
+
+* $\rho$: air density (kg/m³) at the satellite.
+* $B$: the **ballistic coefficient** in kg/m². This course uses
+  $B = m/(C_D A)$. A large $B$ means a dense satellite with little drag.
+  Some books and tools define the inverse, $C_D A/m$. Always check.
+* $C_D$: drag coefficient, typically 2.0–2.5 for satellites in free
+  molecular flow. $A$: the area normal to $\mathbf v_{\text{rel}}$. Both
+  depend on attitude.
+* $\mathbf v_{\text{rel}}$: velocity **relative to the air**. The
+  atmosphere rotates with Earth, approximately:
+  $\mathbf v_{\text{rel}} = \mathbf v - \boldsymbol\omega_E\times\mathbf r$,
+  with $\boldsymbol\omega_E = [0, 0, \omega_E]$ in ECI.
+
+At the equator the air moves east at $\omega_E r \approx 0.5$ km/s. That is
+about 6 % of the orbital speed. Winds add more, but we ignore them.
+
+### The course atmosphere
+
+Real density depends on altitude, solar activity (the F10.7 index),
+geomagnetic activity (Ap), local time and season. Operational models
+(NRLMSISE-00, Jacchia–Bowman, DTM) capture this. Between solar minimum and
+maximum, the density at 400–500 km changes by an order of magnitude.
+
+This course uses a simple **piecewise exponential** model. In band $k$,
+for $h_{0,k}\le h < h_{0,k+1}$:
+
+$$ \rho(h) = \rho_{0,k}\,\exp\!\left(-\frac{h - h_{0,k}}{H_k}\right). $$
+
+$H_k$ is the **scale height**: the density falls by the factor $e$ over
+$H_k$. Below the first row, use the first row. Above the last row, use the
+last row. The altitude is $h = \|\mathbf r\| - R$: a spherical Earth.
+(Over the poles the true height above the ellipsoid is up to 21 km
+larger. We accept this error.) The table is `ATMO_TABLE` in your workspace:
+
+| $h_0$ (km) | $\rho_0$ (kg/m³) | $H$ (km) | | $h_0$ (km) | $\rho_0$ (kg/m³) | $H$ (km) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 5.297e-7 | 5.877 | | 350 | 9.518e-12 | 53.298 |
+| 110 | 9.661e-8 | 7.263 | | 400 | 3.725e-12 | 58.515 |
+| 120 | 2.438e-8 | 9.473 | | 450 | 1.585e-12 | 60.828 |
+| 130 | 8.484e-9 | 12.636 | | 500 | 6.967e-13 | 63.822 |
+| 140 | 3.845e-9 | 16.149 | | 600 | 1.454e-13 | 71.835 |
+| 150 | 2.070e-9 | 22.523 | | 700 | 3.614e-14 | 88.667 |
+| 180 | 5.464e-10 | 29.740 | | 800 | 1.170e-14 | 124.64 |
+| 200 | 2.789e-10 | 37.105 | | 900 | 5.245e-15 | 181.05 |
+| 250 | 7.248e-11 | 45.546 | | 1000 | 3.019e-15 | 268.00 |
+| 300 | 2.418e-11 | 53.628 | | | | |
+
+These values represent average conditions. They are this course's
+definition, not a substitute for a real model.
+
+### Energy and the drag paradox
+
+Drag does negative work. With the J2 energy $E$ of Lesson 1,
+
+$$ \dot E = \mathbf v\cdot\mathbf a_D . $$
+
+That is a clean numerical check of your force model. For a near-circular
+orbit, $E \approx -\mu/(2a)$, so $a$ decreases. **Derive $\dot a$
+yourself** (D6): use $|\mathbf a_D| = \rho v^2/(2B)$ along $-\mathbf v$
+(non-rotating air) and $v^2 = \mu/a$.
+
+A surprise: as $a$ decreases, the circular speed $\sqrt{\mu/a}$
+**increases**. Drag speeds the satellite up. Gravity does more positive
+work than drag does negative work. This is the *drag paradox*.
+
+The co-rotating air reduces $v_{\text{rel}}$ for prograde orbits. The
+decay rate drops roughly by the factor $(1 - (\omega_E/n)\cos i)^2$:
+about 0.88 for an equatorial LEO orbit, 1 for a polar one.
+
+### Lifetime
+
+For a near-circular orbit, the decay is slow compared with one
+revolution. So treat the orbit as circular at every instant and
+integrate
+
+$$ t_{\text{life}} = \int_{a_{\text{end}}}^{a_0} \frac{da}{|\dot a(a)|}. $$
+
+$\dot a$ grows fast as the orbit sinks into denser air. Most of the
+lifetime is spent near the start altitude. Below about 150–200 km the
+orbit decays within days, so the exact end altitude matters little.
+
+With one scale height $H$ and $\sqrt{\mu a}$ frozen, the integral has a
+closed form (D7). It shows that the lifetime is roughly $H / |\dot a_0|$.
+
+Lifetime predictions are uncertain. Density (solar cycle!), $C_D$ and the
+attitude-dependent area all enter. Give a range, not one number. Space
+debris guidelines limit the post-mission lifetime in LEO (25 years in the
+classic IADC guideline; the US FCC adopted a 5-year rule in 2022).
+
+---
+
+## See it
+
+The course atmosphere on a log scale: almost straight lines, with a
+slope that changes band by band.
+
+```python
+%matplotlib inline
+from gnclab.viz_m04 import atmosphere_plot
+from workspace.m04_perturbations import ATMO_TABLE
+atmosphere_plot(ATMO_TABLE)
+```
+
+---
+
+## Do it
+
+Implement the **Lesson 3** functions: `density_exp`, `accel_drag`,
+`deriv_j2_drag`, `decay_rate_circular`, `lifetime_circular`.
+
+```python
+from gnclab import check
+check("m04.L3")
+```
+
+## See it — with your own code
+
+Propagate a 300 km orbit with J2 and drag for one day. Average $a$ over
+each revolution. Compare the slope with your analytic rate. Predict
+first: is the numerical decay faster or slower, and why?
+
+```python
+%matplotlib inline
+import numpy as np
+import matplotlib.pyplot as plt
+from workspace import m04_perturbations as pert
+from gnclab.viz_m04 import osculating_elements
+
+B, h0, inc = 50.0, 300e3, np.radians(51.6)
+a0 = pert.R_E + h0
+T = 2 * np.pi * np.sqrt(a0 ** 3 / pert.MU)
+v0 = np.sqrt(pert.MU / a0)
+y0 = np.array([a0, 0, 0, 0, v0 * np.cos(inc), v0 * np.sin(inc)])
+n_rev, per_rev = 15, 50
+t = np.arange(n_rev * per_rev) * T / per_rev
+Y = pert.propagate(lambda tt, y: pert.deriv_j2_drag(tt, y, B), y0, t)
+a = osculating_elements(Y)[0]
+a_mean = a.reshape(n_rev, per_rev).mean(axis=1)
+t_mid = t.reshape(n_rev, per_rev).mean(axis=1)
+print("numerical da/dt: %.4f m/s" % np.polyfit(t_mid, a_mean, 1)[0])
+print("analytic  da/dt: %.4f m/s" % pert.decay_rate_circular(h0, B))
+
+hs = np.linspace(300e3, 700e3, 30)
+fig, ax = plt.subplots(figsize=(6, 3.5))
+for b in [20, 50, 150]:
+    ax.semilogy(hs / 1e3, [pert.lifetime_circular(h, b) / 86400 / 365.25 for h in hs], label=f"B = {b}")
+ax.set(xlabel="initial altitude (km)", ylabel="lifetime (years)")
+ax.grid(alpha=0.3, which="both")
+ax.legend()
+plt.show()
+```
+
+---
+
+## Derive it (paper first)
+
+**D6.** From $E = -\mu/(2a)$ and $\dot E = \mathbf v\cdot\mathbf a_D$,
+give $\dot a$ for a near-circular orbit (non-rotating air).
+
+**D7.** Let $\rho = \rho_0\exp(-(a-a_0)/H)$ and freeze $\sqrt{\mu a}$ at
+$\sqrt{\mu a_0}$. The orbit decays through many scale heights. Give the
+lifetime.
+
+```python
+from gnclab import derive
+derive("m04.D6", "...")   # symbols: rho, mu, a, B
+derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
+```
+
+---
+
+## Drill it
+
+`gnclab drill m04.L3` in a terminal.
+
+---
+
+## Check yourself (answer aloud, no notes)
+
+1. Drag removes energy, but the satellite speeds up. Explain.
+2. Your lifetime estimate is 6 years. What range would you report, and why?
+3. Which is affected more by drag: a solar panel edge-on or face-on to
+   the flow? How does that enter $B$?
+
+## Go deeper (optional)
+
+* Vallado, "Fundamentals of Astrodynamics and Applications", the
+  perturbation chapters (atmospheric drag, density models, lifetime).
+* Curtis, "Orbital Mechanics for Engineering Students", the chapter on
+  orbital perturbations (atmospheric drag, an exponential atmosphere).
