@@ -1,0 +1,84 @@
+"""Data types for curriculum content."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+import numpy as np
+
+
+@dataclass
+class Problem:
+    """One generated drill problem with fresh random numbers."""
+
+    prompt: str
+    answer: np.ndarray | float
+    why: str                      # shown after the answer: the governing relation
+    atol: float = 2e-3
+    rtol: float = 2e-3
+    sign_ambiguous: bool = False
+    unit: str = ""
+
+
+Generator = Callable[[np.random.Generator], Problem]
+
+
+@dataclass
+class Concept:
+    id: str
+    title: str
+    generators: list[Generator]
+
+
+@dataclass
+class Derivation:
+    """A hand derivation whose final result is checked with sympy.
+
+    mode "numeric": the answer must equal the target at random sample points
+    (any algebraically equivalent form passes).
+    mode "exact": ``expand(answer - target)`` must be zero (used for series
+    truncations, where the exact function would be a different answer).
+    """
+
+    id: str
+    lesson: str
+    prompt: str
+    symbols: list[str]
+    target: str
+    sampler: Callable[[np.random.Generator], dict[str, float]]
+    mode: str = "numeric"
+
+
+@dataclass
+class Lesson:
+    id: str
+    title: str
+    notebook: str                 # path relative to repo root
+    grader: str                   # pytest file relative to repo root
+    concepts: list[str]
+    objectives: list[str]
+    minutes_read: int = 10
+
+
+@dataclass
+class InterviewQuestion:
+    id: str
+    question: str
+    key_points: list[str]
+    level: str = "core"           # core | deep
+
+
+@dataclass
+class Module:
+    id: str
+    title: str
+    summary: str
+    lessons: list[Lesson]
+    concepts: dict[str, Concept]
+    derivations: dict[str, Derivation]
+    interview: list[InterviewQuestion]
+    project: str                  # path to the module project brief
+    weeks: float
+    hardware: str = ""
+    extra: dict = field(default_factory=dict)

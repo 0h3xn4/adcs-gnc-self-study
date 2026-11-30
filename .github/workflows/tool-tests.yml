@@ -1,0 +1,14 @@
+name: tool-tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      # Only the tool's self-tests. The graders test YOUR workspace code and
+      # are meant to fail until you solve the lessons.
+      - run: python -m pytest tests -q
