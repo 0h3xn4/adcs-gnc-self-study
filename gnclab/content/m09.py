@@ -477,7 +477,7 @@ MODULE = Module(
     derivations=DERIVATIONS,
     interview=INTERVIEW,
     project="projects/m09_lander_trade_study.md",
-    weeks=4,
+    weeks=3,
     hardware="labs/m09_guided_landing.md",
     extra={"workspace": "workspace/m09_guidance.py"},
 )
