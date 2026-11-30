@@ -105,8 +105,9 @@ $L(j\omega)$ comes close to $-1$.
   is at least $1/M_s$. One number covers gain and phase together. A
   common goal is $M_s < 2$. It guarantees $GM \ge 2$ and $PM \ge 2\arcsin(1/4) \approx 29°$.
 
-For a stable open loop (no right-half-plane poles in $L$), positive
-margins mean a stable closed loop. With an unstable open loop, use the full
+For an open loop with no right-half-plane poles in $L$ (poles at the
+origin are allowed) and one crossing of each kind, positive margins mean a
+stable closed loop. With an unstable open loop, use the full
 Nyquist criterion.
 
 Typical goals: $PM$ 45–60°, $GM$ > 2 (6 dB). The crossover frequency is

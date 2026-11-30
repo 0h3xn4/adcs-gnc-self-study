@@ -41,7 +41,10 @@ measured them yet, use these placeholders and say so in the report:
 2. **Design.** Roll, pitch and yaw: PI (or PID) rate loops and P attitude
    loops, tuned with your `tune_cascade`. Explain the bandwidth ratio and
    the PI zero location. Add a rate-command limit and anti-windup. Use the
-   quaternion error with `sign(dq4)` for the attitude loop.
+   quaternion error with `sign(dq4)` for the attitude loop. Since
+   `dq = q ⊗ q_ref^-1` is "current minus reference" and `dq_v ≈ dθ/2`, the
+   outer law is `omega_cmd = −2 k_att sign(dq4) dq_v`: without the factor 2
+   the outer crossover halves, and with the wrong sign the loop diverges.
 3. **Linear verification.** For each axis: Bode plots with margins (your
    `loop_margins`, cross-checked with `control.margin`), $M_s$, step
    responses with `step_metrics`. Include the sample-and-hold and
