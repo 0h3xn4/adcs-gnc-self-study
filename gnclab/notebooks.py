@@ -30,6 +30,8 @@ def md_to_notebook(text: str) -> nbformat.NotebookNode:
     tail = text[pos:].strip()
     if tail:
         nb.cells.append(nbformat.v4.new_markdown_cell(tail))
+    for i, cell in enumerate(nb.cells):   # stable ids: rebuilding gives no git diff
+        cell.id = f"cell-{i:03d}"
     return nb
 
 

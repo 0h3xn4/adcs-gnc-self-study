@@ -33,8 +33,9 @@ $$ A(t+\Delta t) \approx \left(I - [\boldsymbol\omega\times]\Delta t\right)A(t) 
 ### The quaternion equation
 
 Do the same with quaternions. The small rotation is
-$\delta q \approx [\boldsymbol\omega\Delta t/2;\;1]$, and it acts
-**first in B**, so it composes on the left:
+$\delta q \approx [\boldsymbol\omega\Delta t/2;\;1]$. It is the
+**newest** rotation, and its axis is given in B components, so it composes
+on the left:
 $q(t+\Delta t) = \delta q\otimes q(t)$. Take the limit:
 
 $$ \dot q = \tfrac12 \begin{bmatrix}\boldsymbol\omega\\0\end{bmatrix}\otimes q $$
