@@ -1,0 +1,116 @@
+"""Progress summary, the 'what next?' advisor, and PROGRESS.md."""
+
+from __future__ import annotations
+
+from gnclab import content, state
+from gnclab.model import Lesson
+from gnclab.paths import repo_root
+
+
+def lesson_status(lesson: Lesson, st: dict) -> dict:
+    mod = content.module_of(lesson.id)
+    ders = [d for d in mod.derivations.values() if d.lesson == lesson.id]
+    grader = st["lessons"].get(lesson.id, {})
+    return {
+        "started": lesson.id in st["lessons"],
+        "grader": grader.get("grader"),
+        "grader_done": "grader_done" in grader,
+        "derivations": [(d.id, "done" in st["derivations"].get(d.id, {})) for d in ders],
+        "drilled": [(c, st["concepts"].get(c, {}).get("right", 0) > 0) for c in lesson.concepts],
+    }
+
+
+def lesson_done(s: dict) -> bool:
+    return s["grader_done"] and all(ok for _, ok in s["derivations"]) and all(
+        ok for _, ok in s["drilled"])
+
+
+def next_steps() -> list[str]:
+    st = state.load()
+    due = state.due_concepts()
+    steps = []
+    if due:
+        steps.append(f"Review first: `gnclab review`  ({len(due)} concept(s) due, about "
+                     f"{max(2, len(due))} min)")
+    for mod in content.MODULES.values():
+        for lesson in mod.lessons:
+            s = lesson_status(lesson, st)
+            if lesson_done(s):
+                continue
+            if not s["grader_done"]:
+                g = s["grader"]
+                where = f" — grader at {g['passed']}/{g['total']}" if g else ""
+                steps.append(
+                    f"{lesson.id} {lesson.title}{where}\n"
+                    f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read).\n"
+                    f"    2. Implement the {lesson.id} functions in {mod.extra.get('workspace', 'workspace/')}.\n"
+                    f"    3. Run `gnclab check {lesson.id}` until all checks pass.")
+            else:
+                open_d = [d for d, ok in s["derivations"] if not ok]
+                if open_d:
+                    steps.append(f"Derive on paper, then check: `gnclab derive {open_d[0]}`"
+                                 f" ({len(open_d)} open in {lesson.id})")
+                if not all(ok for _, ok in s["drilled"]):
+                    steps.append(f"Drill: `gnclab drill {lesson.id}`  (about 10 min)")
+            return steps
+        exams = [e for e in st["exams"] if e["module"] == mod.id]
+        if not exams:
+            steps.append(
+                f"Module {mod.id} lessons are done. Now:\n"
+                f"    • Portfolio project: {mod.project}\n"
+                f"    • Interview drill: `gnclab interview {mod.id}`\n"
+                f"    • Exam: open Claude Code here and run `/examine {mod.id}`")
+            return steps
+    steps.append("All available modules are done. The next module is on the roadmap "
+                 "(docs/roadmap.md): ask Claude Code to build it.")
+    return steps
+
+
+def _bar(done: int, total: int, width: int = 10) -> str:
+    n = 0 if total == 0 else round(width * done / total)
+    return "█" * n + "░" * (width - n)
+
+
+def status_text(markdown: bool = False) -> str:
+    st = state.load()
+    lines = []
+    for mod in content.MODULES.values():
+        lines.append(f"## Module {mod.id} — {mod.title}" if markdown else
+                     f"Module {mod.id} — {mod.title}")
+        if markdown:
+            lines += ["", "| Lesson | Grader | Derivations | Drilled |", "| --- | --- | --- | --- |"]
+        for lesson in mod.lessons:
+            s = lesson_status(lesson, st)
+            g = s["grader"]
+            grader = f"{g['passed']}/{g['total']}" if g else "–"
+            d_done = sum(ok for _, ok in s["derivations"])
+            c_done = sum(ok for _, ok in s["drilled"])
+            mark = "✅" if lesson_done(s) else ("🟨" if s["started"] or c_done or d_done else "⬜")
+            if markdown:
+                lines.append(f"| {mark} {lesson.id} {lesson.title} | {grader} | "
+                             f"{d_done}/{len(s['derivations'])} | {c_done}/{len(s['drilled'])} |")
+            else:
+                lines.append(f"  {mark} {lesson.id:7} {lesson.title:42} grader {grader:6} "
+                             f"deriv {d_done}/{len(s['derivations'])}  drilled "
+                             f"{c_done}/{len(s['drilled'])}")
+        lines.append("")
+        boxes = [st["concepts"].get(c, {}).get("box", 0) for c in mod.concepts]
+        strong = sum(b >= 3 for b in boxes)
+        lines.append(f"{'**Retention**' if markdown else '  Retention'}: {_bar(strong, len(boxes))} "
+                     f"{strong}/{len(boxes)} concepts in box 3 or higher (reviewed over ≥ 1 week)")
+        exams = [e for e in st["exams"] if e["module"] == mod.id]
+        if exams:
+            last = exams[-1]
+            lines.append(f"{'**Last exam**' if markdown else '  Last exam'}: {last['kind']} "
+                         f"{last['score']}/10 on {last['date']}")
+        lines.append("")
+    lines.append(f"Due for review today: {len(state.due_concepts())} concept(s)")
+    return "\n".join(lines)
+
+
+def write_progress_md() -> str:
+    path = repo_root() / "PROGRESS.md"
+    body = ("# Progress\n\n_Generated by `gnclab status --write`. Do not edit by hand._\n\n"
+            + status_text(markdown=True) + "\n")
+    path.write_text(body)
+    return str(path)
