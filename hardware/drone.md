@@ -1,9 +1,11 @@
 # Drone track — hardware plan
 
-**Status:** proposal. Nothing to buy before Module 2. Prices are rough
-ranges, not quotes. Check current listings before you order. As in the old
-course, avoid marketplaces: German RC specialist shops and electronics
-distributors carry all of this.
+**Status:** checked against German shops on 30 Nov 2026. Nothing to buy
+before Module 2. Every part is available from German shops without
+marketplaces (no Amazon, eBay or AliExpress): see
+[sourcing-germany.md](sourcing-germany.md) for shop, product, link and
+price of each item, the points to check before you order, and the German
+rules for flying.
 
 ## Why a quadcopter
 
@@ -17,25 +19,31 @@ teacher.
 
 You write the firmware on the **flight controller**: sensor drivers,
 estimator, controllers, mode logic, logging. The ESCs keep their stock
-firmware (BLHeli_32/AM32/Bluejay) and receive motor commands over DShot.
+firmware (AM32; BLHeli_32 is discontinued) and receive motor commands over DShot.
 Motor commutation is not GNC, and the old course spent many weeks on it.
 
-## Bill of materials (≈ €210–365)
+## Bill of materials (≈ €1,000–1,300 in total, plus shipping)
 
-| Part | What to look for | Why | Approx. |
+The drone itself is about €600–720. The rest is the debug probe, sensors,
+a current-limited bench supply, safety gear, the self-built test stands
+and basic tools. Concrete German sources: [sourcing-germany.md](sourcing-germany.md).
+
+| Part | What to look for | Why | Approx. € |
 | --- | --- | --- | --- |
-| Flight controller | STM32F405 or F722 board, **ICM-42688-P** or **BMI088** IMU, barometer, SWD pads | Real flight-grade hardware; flash your own code over DFU/SWD | €35–60 |
-| 4-in-1 ESC | 30–45 A, DShot, matching mounting pattern | Stock firmware, you only send commands | €35–60 |
-| Frame | 5-inch, stiff carbon (or 3.5-inch for indoor) | Room for sensors; replace arms after crashes | €25–45 |
-| Motors (×4) | 2207/2306 class for 5-inch, matching kV for 4S | | €40–70 |
-| Props | Many spares | You will break them | €10 |
-| Battery + charger | 2–3 × 4S LiPo, balance charger, **LiPo safety bag** | | €60–100 |
-| RC link | ExpressLRS receiver + any ELRS transmitter | **Manual kill switch** and mode switch; non-negotiable | €40–80 |
-| Debug probe | ST-LINK V3 mini (or a Nucleo board's on-board ST-LINK) | Flash and step through your code | €10–25 |
-| Magnetometer | I2C breakout (e.g. IST8310 or QMC5883L), mounted on a mast away from motor currents | Heading reference for the Module 6 MEKF; without it, yaw is unobservable | €5–15 |
-| Later (Module 9) | VL53L1X time-of-flight range sensor, PMW3901 optical flow | Altitude and velocity for guided hover and landing | €25–40 |
-
-You already plan a multimeter and basic tools from the old list.
+| Flight controller | STM32F405, F722 or H743; **ICM-42688-P** or **BMI088** IMU; barometer; SWD pads (check the pin-out) | Flight-grade hardware; flash your own code over DFU, debug over SWD | 90–100 (or 217 as a stack with the ESC) |
+| 4-in-1 ESC | 30.5 mm mount, DShot, **AM32** firmware (50–80 A is fine) | Stock firmware, you only send commands | 105–120 |
+| Frame | 5-inch, stiff carbon | Room for sensors; replace arms after crashes | 70–75 |
+| Motors (×4) | 2207, about 2400–2500 KV for 4S (not the 1750 KV 6S variants) | | 72–90 |
+| Props | 5-inch, CW and CCW, many spares | You will break them | 15 |
+| Batteries + charger | 3 × 4S 1500 mAh LiPo, balance charger, **LiPo safety bag** | | 120–195 |
+| RC link | ExpressLRS **EU-LBT** receiver and radio | **Manual kill switch** and mode switch; non-negotiable | 100–115 |
+| Debug probe | ST-LINK V3MINIE | Flash and step through your code | 27–36 |
+| Magnetometer | GNSS module with an I2C compass (IST8310 or QMC5883L), on a mast away from motor currents | Heading reference for the Module 6 MEKF; without it, yaw is unobservable | 25–38 |
+| Range sensor (Module 9) | VL53L1X breakout | Altitude for guided hover and landing | 23 |
+| Optical flow (Modules 9–10) | Matek 3901-L0X (PMW3901 flow + range, UART) | Horizontal velocity for hover | 43 |
+| Bench supply | 0–30 V, 0–5 A with current limit; smoke stopper for the first power-up | First powered tests without fire risk | 85–92 |
+| Safety | EN 166 safety glasses; optional polycarbonate shield | Props at full speed cut | 10–130 |
+| Stands and tools | 608 bearings, 8 mm shaft, M8 rod end, 2 clamps, 5 kg / 1 g scale, tether, ground anchor, soft mat, multimeter, USB-C cable | Self-built 1-DOF and 3-DOF stands, thrust curve, tethered flights | 185–205 |
 
 ## Test stands before free flight
 
@@ -49,10 +57,13 @@ You already plan a multimeter and basic tools from the old list.
 
 ## Rules and safety
 
-- Before any outdoor flight, check the current EU/EASA "open category"
-  rules and the German registration duties (Luftfahrt-Bundesamt). Weight
-  and camera decide what applies. Stand tests and indoor tethered tests
-  avoid most of this.
+- Before any free flight in Germany: LBA operator registration (drones
+  of 250 g or more, which includes this 5-inch quad), the A1/A3 pilot
+  competency, liability insurance, and subcategory A3 only (a self-built
+  drone has no class label). Details and sources:
+  [sourcing-germany.md](sourcing-germany.md#rules-in-germany-check-the-sources-yourself).
+  Stand tests avoid this; ask the LBA or your insurer whether indoor
+  tethered flights count.
 - LiPo batteries: charge in the safety bag, never unattended, never
   damaged cells.
 - Kill switch tested at the start of every session.

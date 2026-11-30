@@ -29,7 +29,7 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 | 9 | Guidance: ascent and powered descent | 3 | 3 | [Guided landing](labs/m09_guided_landing.md) |
 | 10 | 6-DOF integration, flight code in C, and V&V | 4 | 4 | [Autonomous hover](labs/m10_autonomous_hover.md) |
 
-About 34 weeks at 5–10 h/week. Hardware plan: [hardware/drone.md](hardware/drone.md).
+About 34 weeks at 5–10 h/week. Hardware plan: [hardware/drone.md](hardware/drone.md); every part with a German shop (no marketplaces) and the German flying rules: [hardware/sourcing-germany.md](hardware/sourcing-germany.md).
 Read every lab's safety section before you power anything with props on.
 
 ## Start (under 1 hour to your first green check)
