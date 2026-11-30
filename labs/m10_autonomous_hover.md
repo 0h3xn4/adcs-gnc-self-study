@@ -20,15 +20,20 @@ the flight logs with the simulation of the same manoeuvre.
 
 - All `hardware/drone.md` rules apply. Test the kill switch at the start
   of every session. Charge the LiPo in its bag, never unattended.
-- **Props off** for stages 1–3. Props on only for stages 4–6.
+- **Props off** for stages 1–2. Stage 3: props on only with the frame
+  clamped to the thrust stand and nobody in the prop plane. Props on in
+  flight only for stages 4–6.
 - Flights **indoors, tethered**, over a soft surface, in a clear area of at
   least 3 m × 3 m. Nobody inside the tether radius. The safety pilot holds
   the transmitter with the kill switch and a mode switch back to the
   Module 7 manual attitude mode.
 - The autonomous mode can only be **armed** on the ground, level, with a
-  healthy estimator. It disarms on: kill switch, tilt above 35 deg, altitude
-  above a software ceiling (for example 1.5 m), loss of the range sensor for
-  more than 100 ms, or loss of the RC link. Test every one of these on the
+  healthy estimator. It **disarms** only when control is lost or the pilot
+  demands it: kill switch, or tilt above 35 deg. For the other faults a
+  disarm would mean a free fall, so it switches to a fixed, gentle descent
+  throttle with attitude hold and lands: altitude above a software ceiling
+  (for example 1.5 m), loss of the range sensor for more than 100 ms (as in
+  the Module 9 lab), or loss of the RC link. Test every one of these on the
   bench (props off) before the first flight, and log the result.
 - One change per flight. Log everything. Before a session, write down
   what you expect to see.
@@ -68,7 +73,7 @@ latency measured and added to the SIL model; zero unexplained packet
 losses; the safety disarm conditions trigger in HIL (inject a sensor
 loss and a 40 deg tilt).
 
-### Stage 3 — Motor and thrust check (bench, props off, then a thrust stand)
+### Stage 3 — Motor and thrust check (props off for the command check, then props on with the frame clamped to a thrust stand)
 
 Map motor command to thrust per motor (a kitchen scale under the arm
 with the prop mounted, frame fixed, people clear). Fit the thrust
