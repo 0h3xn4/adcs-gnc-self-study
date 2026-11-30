@@ -1,0 +1,298 @@
+"""Self-tests of Module 5 content (not of your workspace code).
+
+SPOILER WARNING: these tests check drill answers and derivation targets
+against independent references.
+"""
+
+import importlib
+import re
+
+import numpy as np
+import pytest
+import scipy.linalg as sla
+import sympy as sp
+from scipy.integrate import solve_ivp
+from scipy.optimize import minimize_scalar
+
+from gnclab import content
+
+derive = importlib.import_module("gnclab.derive")
+M05 = content.module("m05")
+C = importlib.import_module("gnclab.content.m05")
+
+
+@pytest.fixture(autouse=True)
+def _tmp_progress(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+
+
+def _after(text, key):
+    m = re.search(re.escape(key) + r"\s*=\s*([-+]?\d+\.?\d*)", text)
+    assert m, (key, text)
+    return float(m.group(1))
+
+
+def _matrix(text):
+    rows = re.findall(r"\[([-+0-9., ]+)\]", text)
+    return [np.array([float(x) for x in r.split(",")]) for r in rows]
+
+
+# ---- drills -------------------------------------------------------------------
+
+@pytest.mark.parametrize("cid", list(M05.concepts))
+def test_generators_produce_valid_problems(cid):
+    rng = np.random.default_rng(1)
+    for gen in M05.concepts[cid].generators:
+        for _ in range(200):
+            p = gen(rng)
+            assert p.prompt and p.why
+            assert np.all(np.isfinite(np.atleast_1d(p.answer)))
+
+
+def test_lin_var_monte_carlo():
+    rng = np.random.default_rng(2)
+    for _ in range(5):
+        p = C.g_lin_var(rng)
+        s1, s2, rho = _after(p.prompt, "s1"), _after(p.prompt, "s2"), _after(p.prompt, "rho")
+        a, b = [float(x) for x in re.findall(r"y = ([-+]?\d+)\*x1 \+ ([-+]?\d+)\*x2", p.prompt)[0]]
+        P = np.array([[s1 ** 2, rho * s1 * s2], [rho * s1 * s2, s2 ** 2]])
+        X = rng.multivariate_normal([0, 0], P, 400_000)
+        assert np.isclose(np.var(a * X[:, 0] + b * X[:, 1]), p.answer, rtol=0.02)
+
+
+def test_chol_entry_matches_scipy():
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        p = C.g_chol_entry(rng)
+        P = np.array(_matrix(p.prompt)[:2])
+        L = sla.cholesky(P, lower=True)
+        ref = L[1, 0] if "L21" in p.prompt.splitlines()[-1] else L[1, 1]
+        assert np.isclose(p.answer, ref)
+
+
+def test_fuse_two_matches_lstsq():
+    rng = np.random.default_rng(4)
+    for _ in range(50):
+        p = C.g_fuse_two(rng)
+        y1, s1, y2, s2 = [float(x) for x in re.findall(
+            r"y1 = ([-\d.]+) \(sigma ([\d.]+)\), y2 = ([-\d.]+) \(sigma ([\d.]+)\)", p.prompt)[0]]
+        A = np.array([[1 / s1], [1 / s2]])
+        x, *_ = sla.lstsq(A, np.array([y1 / s1, y2 / s2]))
+        assert np.isclose(p.answer, x[0])
+
+
+def test_scalar_update_matches_information_form():
+    rng = np.random.default_rng(5)
+    for _ in range(50):
+        p = C.g_scalar_update(rng)
+        x, var, z, r = (_after(p.prompt, "x_hat"), _after(p.prompt, "variance p"),
+                        _after(p.prompt, "z"), _after(p.prompt, "variance r"))
+        info = 1 / var + 1 / r
+        assert np.allclose(p.answer, [(x / var + z / r) / info, 1 / info])
+
+
+def test_scalar_gain_minimises_variance():
+    rng = np.random.default_rng(6)
+    for _ in range(30):
+        p = C.g_scalar_gain(rng)
+        pv, h, r = _after(p.prompt, "p"), _after(p.prompt, "h"), _after(p.prompt, "r")
+        res = minimize_scalar(lambda k: (1 - k * h) ** 2 * pv + k * k * r, bounds=(-5, 5),
+                              method="bounded", options={"xatol": 1e-10})
+        assert np.isclose(p.answer, res.x, atol=1e-6)
+
+
+def _lyap(A, GQG, dt):
+    n = A.shape[0]
+    sol = solve_ivp(lambda _, y: (A @ y.reshape(n, n) + y.reshape(n, n) @ A.T + GQG).ravel(),
+                    (0, dt), np.zeros(n * n), rtol=1e-12, atol=1e-14)
+    return sol.y[:, -1].reshape(n, n)
+
+
+def test_cv_qd_matches_ode():
+    rng = np.random.default_rng(7)
+    A = np.array([[0.0, 1.0], [0.0, 0.0]])
+    for _ in range(20):
+        p = C.g_cv_qd(rng)
+        q = _after(p.prompt, "q")
+        dt = _after(p.prompt, "dt")
+        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        Q = _lyap(A, np.array([[0, 0], [0, q]]), dt)
+        assert np.isclose(p.answer, Q[i, j], rtol=1e-8)
+
+
+def test_gauss_markov_matches_ode():
+    rng = np.random.default_rng(8)
+    for _ in range(20):
+        p = C.g_gm(rng)
+        tau, sigma, dt = _after(p.prompt, "tau"), _after(p.prompt, "sigma"), _after(p.prompt, "dt")
+        qd = _lyap(np.array([[-1 / tau]]), np.array([[2 * sigma ** 2 / tau]]), dt)[0, 0]
+        assert np.allclose(p.answer, [np.exp(-dt / tau), qd], rtol=1e-7)
+
+
+def test_zoh_scalar_matches_scipy():
+    from scipy.signal import cont2discrete
+    rng = np.random.default_rng(9)
+    for _ in range(20):
+        p = C.g_zoh_scalar(rng)
+        a, b, dt = _after(p.prompt, "a"), _after(p.prompt, "b"), _after(p.prompt, "dt")
+        Ad, Bd, *_ = cont2discrete((np.array([[a]]), np.array([[b]]), np.eye(1), np.zeros((1, 1))), dt, method="zoh")
+        assert np.allclose(p.answer, [Ad[0, 0], Bd[0, 0]])
+
+
+def test_nees_2d_matches_cholesky():
+    rng = np.random.default_rng(10)
+    for _ in range(30):
+        p = C.g_nees_2d(rng)
+        rows = _matrix(p.prompt)
+        e, P = rows[0], np.array(rows[1:3])
+        w = sla.solve_triangular(sla.cholesky(P, lower=True), e, lower=True)
+        assert np.isclose(p.answer, w @ w)
+
+
+def test_riccati_matches_dare():
+    rng = np.random.default_rng(11)
+    for _ in range(30):
+        p = C.g_riccati(rng)
+        q, r = _after(p.prompt, "q"), _after(p.prompt, "r")
+        Pm = sla.solve_discrete_are(np.eye(1), np.eye(1), np.array([[q]]), np.array([[r]]))[0, 0]
+        ref = Pm if "PRIOR" in p.prompt else Pm / (Pm + r)
+        assert np.isclose(p.answer, ref, rtol=1e-9)
+
+
+def test_obs_rank_cases_match_matrices():
+    dt = 1.0
+    F1 = np.array([[1.0, dt], [0.0, 1.0]])
+    F2 = np.kron(F1, np.eye(2))
+    Fa = np.array([[1.0, dt, dt * dt / 2], [0.0, 1.0, dt], [0.0, 0.0, 1.0]])
+    mats = [
+        (F1, [[1, 0]]), (F1, [[0, 1]]), (F2, [[1, 0, 0, 0]]), (F2, [[1, 0, 0, 0], [0, 1, 0, 0]]),
+        (np.array([[1.0, -dt], [0.0, 1.0]]), [[1, 0]]), (np.eye(2), [[1, 1]]),
+        (Fa, [[1, 0, 0]]), (Fa, [[0, 0, 1]]),
+    ]
+    import control
+    assert len(mats) == len(C._OBS_CASES)
+    for (F, H), (_, rank) in zip(mats, C._OBS_CASES):
+        assert np.linalg.matrix_rank(control.obsv(F, np.array(H, dtype=float))) == rank
+
+
+def test_rts_scalar_matches_batch():
+    """One backward RTS step equals the conditional variance from a joint Gaussian."""
+    rng = np.random.default_rng(12)
+    for _ in range(30):
+        p = C.g_rts_scalar(rng)
+        f, q = _after(p.prompt, "F"), _after(p.prompt, "Q")
+        pk = float(re.findall(r"Filtered variance at k: (\d+\.?\d*)", p.prompt)[0])
+        psn = float(re.findall(r"Smoothed variance at k\+1: (\d+\.?\d*)", p.prompt)[0])
+        # joint of (x_k, x_k+1) given data to k: [[pk, f pk], [f pk, f^2 pk + q]]
+        Pj = np.array([[pk, f * pk], [f * pk, f * f * pk + q]])
+        G = Pj[0, 1] / Pj[1, 1]
+        cond = Pj[0, 0] - G * Pj[0, 1]
+        assert np.isclose(p.answer, cond + G * G * psn)
+
+
+# ---- derivation targets against independent references ------------------------
+
+def _target(did):
+    item = content.derivation(did)
+    syms = [sp.Symbol(s, real=True) for s in item.symbols]
+    f = sp.lambdify(syms, sp.sympify(item.target, locals={s.name: s for s in syms}), "numpy")
+    return item, f
+
+
+def _check(did, ref, n=30, seed=3, rtol=1e-9):
+    item, f = _target(did)
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        pt = item.sampler(rng)
+        assert np.isclose(f(*[pt[s] for s in item.symbols]), ref(pt), rtol=rtol, atol=1e-12), did
+
+
+def test_D1_linear_variance():
+    def ref(p):
+        P = np.array([[p["s1"] ** 2, p["rho"] * p["s1"] * p["s2"]],
+                      [p["rho"] * p["s1"] * p["s2"], p["s2"] ** 2]])
+        c = np.array([p["a"], p["b"]])
+        return c @ P @ c
+    _check("m05.D1", ref)
+
+
+def test_D2_fusion():
+    def ref(p):
+        A = np.array([[1 / np.sqrt(p["r1"])], [1 / np.sqrt(p["r2"])]])
+        y = np.array([p["y1"] / np.sqrt(p["r1"]), p["y2"] / np.sqrt(p["r2"])])
+        return sla.lstsq(A, y)[0][0]
+    _check("m05.D2", ref)
+
+
+def test_D3_optimal_gain():
+    def ref(p):
+        res = minimize_scalar(lambda k: (1 - k * p["h"]) ** 2 * p["p"] + k * k * p["r"],
+                              bounds=(-20, 20), method="bounded", options={"xatol": 1e-12})
+        return res.x
+    _check("m05.D3", ref, rtol=1e-6)
+
+
+def test_D4_any_gain_monte_carlo():
+    def ref(p):
+        T = np.array([[1 - p["k"] * p["h"], -p["k"]]])
+        return (T @ np.diag([p["p"], p["r"]]) @ T.T)[0, 0]
+    _check("m05.D4", ref)
+    # and one Monte Carlo point
+    rng = np.random.default_rng(0)
+    e, v = rng.normal(0, np.sqrt(2.0), 1_000_000), rng.normal(0, np.sqrt(0.5), 1_000_000)
+    k, h = 0.3, 1.5
+    _, f = _target("m05.D4")
+    assert np.isclose(np.var(e - k * (h * e + v)), f(2.0, 0.5, h, k), rtol=0.01)
+
+
+def test_D5_cv_position_variance():
+    A = np.array([[0.0, 1.0], [0.0, 0.0]])
+    _check("m05.D5", lambda p: _lyap(A, np.array([[0, 0], [0, p["q"]]]), p["dt"])[0, 0],
+           n=10, rtol=1e-7)
+
+
+def test_D6_gauss_markov():
+    _check("m05.D6", lambda p: _lyap(np.array([[-1 / p["tau"]]]), np.array([[p["qc"]]]),
+                                     p["dt"])[0, 0], n=10, rtol=1e-7)
+
+
+def test_D7_steady_state():
+    _check("m05.D7", lambda p: sla.solve_discrete_are(
+        np.eye(1), np.eye(1), np.array([[p["q"]]]), np.array([[p["r"]]]))[0, 0], rtol=1e-7)
+
+
+def test_derive_accepts_equivalent_forms_and_rejects_wrong():
+    assert derive.is_correct("m05.D2", "y1 + r1*(y2 - y1)/(r1 + r2)")
+    assert derive.is_correct("m05.D6", "qc*tau*(1 - exp(-dt/tau)**2)/2")
+    assert not derive.is_correct("m05.D5", "q*dt**4/4")
+    assert not derive.is_correct("m05.D6", "qc*dt")
+    assert not derive.is_correct("m05.D7", "(q - sqrt(q**2 + 4*q*r))/2")
+
+
+# ---- content integrity -----------------------------------------------------------
+
+def test_files_exist_and_ids_are_consistent():
+    from gnclab.paths import repo_root
+    root = repo_root()
+    for lesson in M05.lessons:
+        assert lesson.id.startswith("m05.L")
+        assert (root / lesson.grader).exists(), lesson.grader
+        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        for c in lesson.concepts:
+            assert c in M05.concepts
+    for d in M05.derivations.values():
+        assert d.lesson in {lesson.id for lesson in M05.lessons}
+    assert (root / M05.project).exists()
+    assert (root / M05.hardware).exists()
+    assert (root / M05.extra["workspace"]).exists()
+    assert 6 <= len(M05.derivations) <= 8
+    assert 10 <= len(M05.interview) <= 12
+    assert all(len(q.key_points) >= 3 for q in M05.interview)
+
+
+def test_lessons_mention_their_derivations():
+    from gnclab.paths import repo_root
+    for d in M05.derivations.values():
+        lesson = next(item for item in M05.lessons if item.id == d.lesson)
+        text = (repo_root() / lesson.notebook).with_suffix(".md").read_text()
+        assert f'derive("{d.id}"' in text, d.id
