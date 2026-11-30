@@ -1,14 +1,33 @@
 name: tool-tests
 on: [push, pull_request]
+
+# Only the tool is tested here. The graders test YOUR workspace code and are
+# meant to fail until you solve the lessons, so CI never runs them against
+# your solutions (and never needs solutions at all).
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
       - run: pip install -e .
-      # Only the tool's self-tests. The graders test YOUR workspace code and
-      # are meant to fail until you solve the lessons.
       - run: python -m pytest tests -q
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: gcc --version
+      - name: CLI journey, every grader on the stubs, every notebook
+        env:
+          GNCLAB_E2E: "1"
+          MPLBACKEND: Agg
+        run: python -m pytest tests/test_e2e.py -q

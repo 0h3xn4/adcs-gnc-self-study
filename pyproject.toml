@@ -16,6 +16,9 @@ dependencies = [
   "nbformat>=5.9",
   "jupyterlab>=4",
   "ipywidgets>=8",
+  "control>=0.10",
+  "cvxpy>=1.4",
+  "sgp4>=2.23",
 ]
 
 [project.scripts]

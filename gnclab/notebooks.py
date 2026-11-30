@@ -33,11 +33,12 @@ def md_to_notebook(text: str) -> nbformat.NotebookNode:
     return nb
 
 
-def build(force: bool = False) -> list[str]:
+def build(force: bool = False, module: str | None = None) -> list[str]:
     """Write lessons/**/X.ipynb next to each X.md. Keeps your edited notebooks
     unless ``force`` is set."""
     written = []
-    for src in sorted((repo_root() / "lessons").rglob("*.md")):
+    base = repo_root() / "lessons" / (module or "")
+    for src in sorted(base.rglob("*.md")):
         if src.name.lower() == "readme.md":
             continue
         dst = src.with_suffix(".ipynb")

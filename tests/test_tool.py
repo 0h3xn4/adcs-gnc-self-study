@@ -217,3 +217,13 @@ def test_cli_records_exam_and_interview():
     st = state.load()
     assert st["exams"][-1]["score"] == 7.5
     assert st["interview"]["m01.i01"]["scores"] == [2]
+
+
+def test_reset_needs_confirmation(tmp_path, monkeypatch):
+    from gnclab.cli import main
+    state.record_concept("m01.quat-def", True)
+    assert main(["reset"]) == 1
+    assert state.load()["concepts"]
+    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))  # keep the real PROGRESS.md
+    assert main(["reset", "--yes"]) == 0
+    assert state.load()["concepts"] == {}
