@@ -20,7 +20,7 @@ previous one went.
 | 6 | Estimation II | 4 | EKF, MEKF, UKF, sensor models | **Your MEKF runs on the drone** (gyro + accel + mag) | Logged data, offline replay |
 | 7 | Control | 4 | Linearisation, PID, loop shaping, state space, LQR, cascaded attitude/rate loops | **Attitude hold on a test stand** | python-control |
 | 8 | Flight dynamics | 4 | Orbit determination, Lambert, manoeuvre planning, Δv budgets, Monte Carlo | – | Orekit / GMAT |
-| 9 | Guidance | 4 | Proportional navigation, powered descent (polynomial and convex guidance), ascent | **Guided altitude hold and landing** | CVXPY |
+| 9 | Guidance | 3 | Ascent (gravity turn, linear tangent steering), powered descent (polynomial and convex guidance) | **Guided altitude hold and landing** | CVXPY |
 | 10 | 6-DOF integration and V&V | 4 | 6-DOF sim, SIL/HIL, requirements, test campaigns, Monte Carlo dispersions | **Autonomous take-off, hover, land with your own estimator and controller** | Your sim vs flight logs |
 
 **Total:** 35 weeks of modules. At 7 h/week that is about 8 months, plus

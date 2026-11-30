@@ -233,3 +233,10 @@ def test_cli_derive_accepts_leading_minus():
     from gnclab.cli import main
     assert main(["derive", "m01.D6", "-(q1*w1 + q2*w2 + q3*w3)/2"]) == 0
     assert main(["derive", "m01.D6", "-", "(q1*w1", "+", "q2*w2", "+", "q3*w3)/2"]) == 0
+
+
+def test_lab_files_exist():
+    from gnclab.paths import repo_root
+    for mod in content.MODULES.values():
+        if mod.hardware.endswith(".md"):   # a lab brief; free text is also allowed
+            assert (repo_root() / mod.hardware).exists(), mod.hardware
