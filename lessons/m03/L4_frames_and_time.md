@@ -30,8 +30,8 @@ equator.
 ### Julian date
 
 A **Julian date** (JD) counts days continuously, starting at noon. No
-months, no leap years: just subtract. For a Gregorian date between 1900
-and 2100 (Vallado's algorithm; INT truncates toward zero):
+months, no leap years: just subtract. For a Gregorian date from 1 March 1900
+to 28 February 2100 (Vallado's algorithm; INT truncates toward zero):
 
 $$ \mathrm{JD} = 367Y - \mathrm{INT}\!\left\{\frac{7\,[Y + \mathrm{INT}((M+9)/12)]}{4}\right\} + \mathrm{INT}\!\left(\frac{275M}{9}\right) + D + 1\,721\,013.5 + \frac{h + m/60 + s/3600}{24} $$
 

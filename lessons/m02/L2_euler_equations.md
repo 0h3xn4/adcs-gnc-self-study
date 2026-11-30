@@ -122,8 +122,9 @@ from gnclab.viz_m02 import polhode_explorer, intermediate_axis_demo
 polhode_explorer()
 ```
 
-The tennis-racket effect. Spin about axis 2 (intermediate) with a
-perturbation of 1e-3 rad/s. Then try axis 0 and axis 2.
+The tennis-racket effect. Spin about the intermediate axis (index 1)
+with a perturbation of 1e-3 rad/s. Then try index 0 (minor axis) and
+index 2 (major axis).
 
 ```python
 intermediate_axis_demo(axis=1)

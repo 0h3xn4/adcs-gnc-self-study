@@ -371,7 +371,7 @@ def g_julian_date(rng) -> Problem:
         prompt=f"Give the Julian date of {d:%Y-%m-%d %H:%M}:00 UT1.",
         answer=_jd(d), atol=2e-5, rtol=0.0, unit="days",
         why=("JD = 367 Y - INT(7 (Y + INT((M + 9)/12)) / 4) + INT(275 M / 9) + D + 1721013.5 "
-             "+ hours/24 (valid 1900-2100). A Julian day starts at noon; J2000.0 = 2451545.0."),
+             "+ hours/24 (valid 1 Mar 1900 - 28 Feb 2100). A Julian day starts at noon; J2000.0 = 2451545.0."),
     )
 
 

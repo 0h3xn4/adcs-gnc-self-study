@@ -17,7 +17,8 @@ Conventions (the graders enforce them)
   (Only the drills use km and km/s, and they say so.)
 * Vectors are numpy arrays of shape (3,). A state is (r, v) or x = [r, v],
   shape (6,).
-* ECI means an Earth-centred inertial frame (think J2000/GCRF axes).
+* ECI: Earth-centred, z along the spin axis. With the simple GMST rotation of
+  Lesson 4 it acts as a frame of date, not J2000/GCRF.
 * DCMs are PASSIVE, as in Module 1: r_B = A_BN @ r_N.
 * Classical orbital elements are the array coe = [a, e, i, raan, argp, nu]:
   semi-major axis a (m, NEGATIVE for a hyperbola), eccentricity e,
@@ -200,7 +201,7 @@ def propagate_kepler(r0, v0, dt, mu=MU_EARTH):
 
 
 def julian_date(year, month, day, hour=0, minute=0, second=0.0):
-    """Julian date (days) of a Gregorian calendar date and time, years 1901-2099.
+    """Julian date (days) of a Gregorian date and time, 1 Mar 1900 - 28 Feb 2100.
 
     The time scale is whatever the input is in (UT1 here). second may be
     fractional.

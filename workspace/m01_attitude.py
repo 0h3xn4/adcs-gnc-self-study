@@ -138,7 +138,7 @@ def error_angle(q, q_ref):
 
 
 def quat_dot(q, omega):
-    """Time derivative of q for body rate omega (4-vector)."""
+    """Time derivative dq/dt, shape (4,), of q for body rate omega, shape (3,), rad/s."""
     raise NotImplementedError
 
 
