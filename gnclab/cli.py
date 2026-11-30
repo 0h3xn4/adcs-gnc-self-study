@@ -20,7 +20,8 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("derive", help="check a hand derivation, e.g. m01.D1")
     s.add_argument("item", nargs="?", help="omit to list all derivations")
-    s.add_argument("expr", nargs="?", help="your final expression (else you are prompted)")
+    s.add_argument("expr", nargs=argparse.REMAINDER,
+                   help="your final expression (else you are prompted); may start with '-'")
 
     s = sub.add_parser("drill", help="random numeric drills for a lesson or module")
     s.add_argument("target", help="m01.L1, m01, or a concept id such as m01.quat-error")
@@ -71,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
                 for d in mod.derivations.values():
                     print(f"{d.id} ({d.lesson}): {d.prompt}")
             return 0
-        expr = a.expr
+        expr = " ".join(a.expr) if a.expr else None
         if expr is None:
             derive(a.item)
             expr = input("your result> ")
