@@ -124,7 +124,8 @@ class PID:
       reset(), take y_{k-1} = y_k and D_{k-1} = 0.
     * v_k = P_k + I_k + D_k is the unsaturated output; the returned output
       is u_k = clip(v_k, u_min, u_max).
-    * anti-windup: if k_aw is a number > 0, back-calculation:
+    * anti-windup: if k_aw is a number >= 0, back-calculation (k_aw = 0
+      means no anti-windup):
       I_{k+1} = I_k + dt (ki e_k + k_aw (u_k - v_k)).
       If k_aw is None: clamping (conditional integration): do not
       integrate in a step where the output is saturated AND e_k pushes it
