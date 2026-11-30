@@ -94,8 +94,10 @@ simple tests and fails in a turning vehicle. To first order $P$ does not
 change in the reset.
 
 With several vectors at the same time, process them one after the other,
-with a reset after each one. This is exact here because their noises are
-independent ($R$ is block diagonal).
+with a reset after each one. This is valid because their noises are
+independent ($R$ is block diagonal). It is not identical to one batch
+update: the reset re-linearises the second Jacobian, so the two results
+differ at second order (noticeable only for large errors).
 
 ### Is it working?
 

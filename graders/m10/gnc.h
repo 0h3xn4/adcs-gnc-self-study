@@ -46,7 +46,7 @@ typedef struct {
     double gate;   /* accel is used only if | |accel| - g | <= gate, m/s^2    */
 } gnc_cf_params_t;
 
-/* One filter step. Exactly this algorithm (the grader compares to 1e-6):
+/* One filter step. Exactly this algorithm (the grader compares to 1e-9):
  *
  *  1. Propagate with the gyro, omega held constant over dt:
  *       th = |gyro| dt

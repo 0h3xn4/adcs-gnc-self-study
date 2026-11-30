@@ -23,9 +23,10 @@ controller holds the drone level. Horizontal drift is limited by the tether
 - **Indoors, tethered,** over a soft surface, with a clear area of at least
   3 m × 3 m. Nobody inside the tether radius.
 - Props **off** for every bench stage. Props on only for stages 3–5.
-- A software **altitude ceiling** (for example 1.5 m) and a **descent-rate
-  limit** cut the throttle to a safe descent if exceeded. Test both on the
-  bench first.
+- A software **altitude ceiling** (for example 1.5 m): if exceeded, command
+  a gentle descent. A **descent-rate limit**: if the vehicle sinks faster,
+  increase thrust (clamp the commanded descent rate); never cut throttle
+  when the descent is already too fast. Test both on the bench first.
 - Sensor fault (no new range sample for 100 ms, or an out-of-range value):
   switch to a fixed, gentle descent throttle and land. Test it by covering
   the sensor on the bench.
@@ -71,8 +72,9 @@ no oscillation growing over time; step 0.8 → 1.0 m settles in under 3 s.
 From a hover at $h_0 \approx 1.2$ m, run your vertical ZEM/ZEV law at the
 guidance rate (for example 50 Hz) with target $h_f = 0.05$ m,
 $v_f = -0.1$ m/s and a chosen $t_f$ (start with 6 s). The guidance output is
-an acceleration command; add $g$ and multiply by the mass for the
-feed-forward thrust, and keep the altitude loop of Stage 3 as feedback
+the **thrust** acceleration (gravity is already inside ZEM/ZEV, as in
+Lesson 2). Multiply it by the mass for the feed-forward thrust. Add $g$
+only if you run the law with $g = 0$. Keep the altitude loop of Stage 3 as feedback
 around the guided reference. Freeze the command when $t_{go} < 0.5$ s and
 hand over to a constant slow descent until contact.
 
