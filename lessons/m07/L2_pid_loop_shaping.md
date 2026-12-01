@@ -20,36 +20,42 @@ follow:
 
 $$ S = \frac{1}{1+L}, \qquad T = \frac{L}{1+L}, \qquad S + T = 1 . $$
 
-$T$ maps the reference to the output. $S$ maps an output disturbance to the
-output, and the reference to the error. Where $|L| \gg 1$, $S$ is small:
+$T$ maps the reference to the output. $S$ maps an output disturbance
+(measurement noise added at the output) to the measured output, and the
+reference to the error (FBS §12.1, Table 12.1 and Eq. 12.2). Where $|L| \gg 1$, $S$ is small:
 good tracking and disturbance rejection. Where $|L| \ll 1$, $T$ is small:
 sensor noise does not reach the output. *Loop shaping* means: choose $C$
 so that $|L|$ is large at low frequency, small at high frequency, and
-crosses 1 with enough phase margin.
+crosses 1 with enough phase margin (FBS §12.3, Fig. 12.8).
 
 ### PID
 
 $$ u = k_p e + k_i\!\int e\,dt + k_d\,\dot e, \qquad e = r - y . $$
 
-Three practical changes turn this textbook law into flight code.
+Three practical changes turn this textbook law into flight code (FBS
+§11.4–11.5).
 
 1. **Derivative filter.** A pure derivative has infinite gain at high
    frequency. It amplifies sensor noise. Use
    $k_d s/(\tau_d s + 1)$ instead. Its high-frequency gain is
-   $k_d/\tau_d$.
+   $k_d/\tau_d$. FBS suggests $\tau_d = (k_d/k_p)/N$ with $N$ = 5–20.
 2. **Derivative on the measurement.** If the derivative acts on $e$, a
    setpoint step makes a huge spike (the *derivative kick*). Use $-y$
-   instead of $e$ in the D term. For constant setpoints the loop is the
-   same.
+   instead of $e$ in the D term (setpoint weight $\gamma = 0$ in FBS
+   §11.5). The response to load disturbances and noise does not change;
+   only the response to the reference changes.
 3. **Anti-windup.** When the actuator saturates, the integrator still
    integrates the error. The integral grows ("winds up"). When the error
    changes sign, the controller stays saturated for a long time and the
    output overshoots. Two common fixes:
    * *Back-calculation:* feed the saturation excess back into the
      integrator: $\dot I = k_i e + k_{aw}(u_{sat} - v)$, with $v$ the
-     unsaturated output.
-   * *Clamping (conditional integration):* stop integrating while the
-     output is saturated and the error pushes it further into saturation.
+     unsaturated output (FBS §11.4, Fig. 11.11; FBS suggests $k_{aw}$ as a
+     multiple of $k_i$).
+   * *Conditional integration:* stop integrating under a condition. FBS
+     (Exercise 11.11) stops it while the error is large. The workspace uses
+     another condition ("clamping"): stop while the output is saturated
+     and the error pushes it further into saturation.
 
 ### From continuous to discrete
 
@@ -63,34 +69,48 @@ a difference equation. Common substitutions for $s$:
 | Tustin (bilinear) | $s \to \frac{2}{T}\frac{z-1}{z+1}$ | Maps the whole left half-plane onto the unit disc. Warps frequency. |
 | ZOH | exact for piecewise-constant input | Maps each pole exactly: $z = e^{sT}$. |
 
+Sources: the three substitutions are the cases $\alpha = 0,\ 1,\ 1/2$ of
+the generalised bilinear transform $s = \frac{1}{T}\frac{z-1}{\alpha z + 1 - \alpha}$
+in Chen et al., arXiv:2601.09549, §II-B (the left half-plane maps into a
+disc of centre $1 - 1/(2\alpha)$ and radius $1/(2\alpha)$; stable only for
+$\alpha \ge 1/2$). ZOH: FBS §6.3, "Sampling" (the eigenvalues of
+$e^{AT}$ are $e^{\lambda T}$).
+
 The workspace PID uses forward Euler for the integral and backward Euler for
-the derivative filter. Work out the difference equation of the filter
+the derivative filter, as in FBS §11.5. Work out the difference equation of the filter
 yourself. The grader compares your output with the discrete transfer
 function built by python-control.
 
 **ZOH for state space.** If $u$ is constant over a step,
 $\mathbf x_{k+1} = A_d\mathbf x_k + B_d\mathbf u_k$ with
 
-$$ A_d = e^{AT}, \qquad B_d = \int_0^T e^{A\sigma}d\sigma\; B . $$
+$$ A_d = e^{AT}, \qquad B_d = \int_0^T e^{A\sigma}d\sigma\; B $$
 
-Do not compute the integral by inverting $A$: $A$ may be singular (an
-integrator). One matrix exponential of a block matrix gives both. Find
+(FBS §6.3, Eq. 6.28; M&C §12.1.3). FBS gives
+$B_d = A^{-1}(e^{AT} - I)B$ only "if $A$ is invertible". Do not compute it
+that way: $A$ may be singular (an integrator). One matrix exponential of a block matrix gives both. Find
 which block matrix.
 
 **Tustin frequency warping.** Tustin maps the continuous frequency
 $\omega_c$ to the discrete frequency $\omega_d$ with
 $\omega_c = \frac{2}{T}\tan\frac{\omega_d T}{2}$. Near the Nyquist
 frequency the difference is large. If one frequency matters (a notch, a
-crossover), *pre-warp* it.
+crossover), *pre-warp* it (Chen et al., arXiv:2601.09549, §II-C).
 
-**Sampling costs phase.** A sample-and-hold acts like a delay of about
-$T/2$. A delay $\tau$ adds a phase of $-\omega\tau$. At the crossover this
-directly eats phase margin.
+**Sampling costs phase.** The zero-order hold adds phase lag. The lag
+falls as the sample rate rises, and it reduces the phase margin (NASA
+report "Real time flight simulation methodology", 1976, NTRS 19760023114,
+§1.0).
+A pure delay $\tau$ adds a phase of $-\omega\tau$ and does not change the
+gain (FBS §9.6, p. 9-35). Model the computation delay and the hold, and
+check the margin of the discrete loop.
 
 ### Margins
 
 Draw $L(j\omega)$ for $\omega > 0$. The closed loop is in danger when
 $L(j\omega)$ comes close to $-1$.
+
+Definitions as in FBS §10.3:
 
 * **Phase crossover** $\omega_{pc}$: where $\angle L = -180°$. The
   **gain margin** is $GM = 1/|L(j\omega_{pc})|$, the factor the gain can
@@ -98,20 +118,26 @@ $L(j\omega)$ comes close to $-1$.
   factor.
 * **Gain crossover** $\omega_{gc}$: where $|L| = 1$. The **phase margin**
   is $PM = 180° + \angle L(j\omega_{gc})$.
-* **Delay margin:** $PM_{rad}/\omega_{gc}$. A pure delay of that size
-  makes the loop unstable.
+* **Delay margin:** the smallest delay that makes the loop unstable. With
+  one gain crossover, a delay $\tau$ lowers the phase at $\omega_{gc}$ by
+  $\omega_{gc}\tau$, so the delay margin is $PM_{rad}/\omega_{gc}$. FBS
+  notes that this link to the phase margin holds for loops whose gain
+  decays quickly (p. 10-17).
 * **Sensitivity peak** $M_s = \max_\omega |S(j\omega)|$. Since
   $|1 + L| = |L - (-1)|$, the distance from the Nyquist curve to $-1$
-  is at least $1/M_s$. One number covers gain and phase together. A
-  common goal is $M_s < 2$. It guarantees $GM \ge 2$ and $PM \ge 2\arcsin(1/4) \approx 29°$.
+  is $s_m = 1/M_s$ (the stability margin). One number covers gain and
+  phase together. From FBS Eq. (10.7), $M_s = 2$ gives $GM \ge 2$ and
+  $PM \ge 2\arcsin(1/4) \approx 29°$.
 
 For an open loop with no right-half-plane poles in $L$ (poles at the
 origin are allowed) and one crossing of each kind, positive margins mean a
-stable closed loop. With an unstable open loop, use the full
-Nyquist criterion.
+stable closed loop (simplified Nyquist criterion, FBS Theorem 10.1). With
+an unstable open loop, use the full Nyquist criterion (FBS Theorem 10.3).
 
-Typical goals: $PM$ 45–60°, $GM$ > 2 (6 dB). The crossover frequency is
-roughly the closed-loop bandwidth.
+FBS (p. 10-17) calls these values reasonable: $PM$ 30–60°, $GM$ 2–5,
+$s_m$ 0.5–0.8 (that is, $M_s$ about 1.25–2). The gain crossover frequency
+sets the bandwidth and the response time of the closed loop (FBS §12.3,
+Fig. 12.8).
 
 ---
 
@@ -187,8 +213,8 @@ derive("m07.D4", "...")   # symbols: a, T
 ```
 
 After D3: the closed loop of this $L$ is the standard second-order system.
-Compute its phase margin and compare it with the rule of thumb
-$\zeta \approx PM/100$.
+Compute its phase margin for several $\zeta$ and plot one against the
+other.
 
 ---
 
@@ -202,9 +228,10 @@ $\zeta \approx PM/100$.
 
 1. Why does the D term act on $y$ and not on $e$?
 2. Your loop has $PM = 50°$ at 20 rad/s. How much extra delay does it
-   tolerate? What does a 100 Hz sample-and-hold cost in phase there?
+   tolerate? How would you find what a 100 Hz sample-and-hold costs in
+   phase there?
 3. GM and PM both look fine, but the step response rings. What do you
-   check?
+   check? (FBS Example 10.8 is such a case.)
 
 ## Go deeper (optional)
 

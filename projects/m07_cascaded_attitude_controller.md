@@ -42,7 +42,8 @@ measured them yet, use these placeholders and say so in the report:
    loops, tuned with your `tune_cascade`. Explain the bandwidth ratio and
    the PI zero location. Add a rate-command limit and anti-windup. Use the
    quaternion error with `sign(dq4)` for the attitude loop. Since
-   `dq = q ⊗ q_ref^-1` is "current minus reference" and `dq_v ≈ dθ/2`, the
+   `dq = q ⊗ q_ref^-1` is "current minus reference" and `dq_v ≈ dθ/2`
+   (M&C §6.2.1 and §7.2), the
    outer law is `omega_cmd = −2 k_att sign(dq4) dq_v`: without the factor 2
    the outer crossover halves, and with the wrong sign the loop diverges.
 3. **Linear verification.** For each axis: Bode plots with margins (your
@@ -61,7 +62,8 @@ measured them yet, use these placeholders and say so in the report:
    priority); a constant disturbance torque; a sweep of the motor time
    constant. Report each requirement as pass/fail with the number.
 6. **Allocation trade study.** Compare your fixed-thrust allocator with a
-   thrust-shifting one ("air mode") at low throttle: which keeps roll
+   thrust-shifting one (it moves the collective thrust to make room for
+   roll/pitch, as PX4's "Airmode" does) at low throttle: which keeps roll
    authority? What is the cost? One plot, one paragraph.
 7. **One-page summary** (portfolio): requirements table with pass/fail,
    the key plots, open risks, and what the test stand must confirm.

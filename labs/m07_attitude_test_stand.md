@@ -14,7 +14,8 @@ simulation model and update the model where it is wrong.
 ## Safety rules (read before every session)
 
 1. **Props off** for all bench work: firmware, logging, motor direction,
-   mixer sign checks. Props go on only when the drone is fixed to a stand.
+   mixer sign checks (PX4 gives the same warning for its actuator tests:
+   PX4 Guide, "Actuator Configuration and Testing"). Props go on only when the drone is fixed to a stand.
 2. **Kill switch first.** At the start of every session, arm with props
    off and test that the RC kill switch stops all motors at once. No kill
    switch, no test.
@@ -29,8 +30,8 @@ simulation model and update the model where it is wrong.
    motors. Use tilt, not total attitude error: a large yaw command must not
    trip it. Test each failsafe with props off.
 6. **LiPo care.** Charge in the safety bag, never unattended, never use
-   damaged cells. Watch the battery voltage: a sagging battery changes
-   the thrust per command.
+   damaged cells. Log the battery voltage, and check in your data whether
+   the thrust per command changes as the voltage falls.
 
 ## Stage 0 — bench, props off
 
@@ -52,7 +53,8 @@ simulation model and update the model where it is wrong.
    motor time constant from the logged rate response. Compare with your
    project values.
 2. **Rate loop.** Start with low gains (half of your design). Raise them
-   in steps. At each step record short rate doublets (for example
+   in small steps (the PX4 tuning guide also starts from low gains and
+   raises them slowly). At each step record short rate doublets (for example
    +100/−100 deg/s, at most 0.15 s each), after you have checked the stand
    travel and the failsafe limit, and compare rise time and overshoot with the simulation of
    the same loop.
@@ -67,9 +69,9 @@ simulation model and update the model where it is wrong.
 
 ## Stage 2 — 3-DOF ball-joint stand
 
-1. Repeat the rate and attitude steps on roll, pitch and yaw. The pivot
-   is rarely at the centre of mass: expect a gravity torque. Measure it
-   and add it to your simulation model.
+1. Repeat the rate and attitude steps on roll, pitch and yaw. If the pivot
+   is not at the centre of mass, gravity makes a torque that depends on
+   the tilt. Measure it and add it to your simulation model.
 2. Test a combined large tilt (as far as the stand allows) and a yaw step
    at the same time. Confirm in the logs that the allocator gives up yaw
    first and that no motor command leaves its limits.

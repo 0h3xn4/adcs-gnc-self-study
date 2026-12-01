@@ -422,7 +422,7 @@ def g_torque_saturation(rng) -> Problem:
         prompt=(f"Commanded tau = {_vec(tau, 2)} N m, limit |tau| <= {tmax} N m (2-norm).\n"
                 "Give the torque after direction-preserving saturation."),
         answer=tau * tmax / np.linalg.norm(tau),
-        why="Scale the whole vector by tau_max/|tau|; per-axis clipping would turn the torque direction.",
+        why="Scale the whole vector by tau_max/|tau|; per-axis clipping can turn the torque direction.",
     )
 
 
@@ -445,7 +445,7 @@ def g_cascade_zeta(rng) -> Problem:
         prompt=(f"Inner rate loop modelled as T_in = wi/(s + wi), wi = {wi:.0f} rad/s. Choose the outer gain "
                 f"k (omega_cmd = k theta_err) for zeta = {zeta}. Give k (1/s)."),
         answer=wi / (4 * zeta ** 2), unit="1/s",
-        why="zeta = sqrt(wi/(4k)), so k = wi/(4 zeta^2): the outer loop must be several times slower.",
+        why="zeta = sqrt(wi/(4k)), so k = wi/(4 zeta^2): the more damping you want, the smaller k must be compared with wi.",
     )
 
 
@@ -651,20 +651,20 @@ INTERVIEW = [
     InterviewQuestion("m07.i01", "Why do attitude controllers use an inner rate loop and an outer attitude loop?", [
         "The rate loop sees the fast dynamics (inertia, actuator lag) and rejects torque disturbances early.",
         "The outer loop then sees an almost ideal rate actuator: simple design, about first-order behaviour.",
-        "Bandwidth separation: outer crossover several times (typ. 3-10x) below the inner one, else they interact.",
+        "Bandwidth separation: the inner loop must be fast relative to the outer one (FBS 12.6 uses a factor 10), else they interact.",
         "Each loop can be tuned and tested on its own (rate mode first on a test stand); rate limits are easy to add.",
     ]),
     InterviewQuestion("m07.i02", "Define gain margin and phase margin. Why is one of them not enough?", [
         "GM: factor by which the loop gain can grow at the phase crossover (phase -180 deg) before instability.",
         "PM: extra phase lag tolerated at the gain crossover (|L| = 1); PM/w_gc is the delay margin.",
         "Both can be good while the Nyquist curve still passes close to -1: check the sensitivity peak Ms.",
-        "1/Ms is the shortest distance from L(jw) to -1; typical goal Ms < 2 (6 dB).",
+        "1/Ms is the shortest distance from L(jw) to -1; FBS calls s_m = 0.5-0.8 (Ms about 1.25-2) reasonable.",
     ]),
     InterviewQuestion("m07.i03", "What is integrator windup and how do you prevent it?", [
         "During actuator saturation the integrator keeps integrating an error the actuator cannot remove.",
         "Result: large overshoot and slow recovery after the saturation ends.",
         "Fixes: back-calculation (feed u_sat - u into the integrator with gain k_aw), clamping / conditional integration.",
-        "Also: limit the integrator state, use setpoint ramps, and keep the controller aware of the actual actuator output.",
+        "Also: limit the integrator state, and keep the controller aware of the actual actuator output (actuator model).",
     ]),
     InterviewQuestion("m07.i04", "How do you implement the derivative term of a PID in flight software?", [
         "Pure derivative amplifies noise without limit: add a low-pass, kd s/(tau s + 1), high-frequency gain kd/tau.",
@@ -673,16 +673,16 @@ INTERVIEW = [
         "Discretise consistently (e.g. backward Euler or Tustin) and check the phase loss at crossover.",
     ]),
     InterviewQuestion("m07.i05", "LQR versus pole placement: when do you use which, and how do you pick Q and R?", [
-        "Pole placement fixes the eigenvalues but not the gains' size or the robustness; unique only for SISO.",
-        "LQR trades state error against control effort; result always stabilising if (A,B) stabilisable, (A,Q^1/2) detectable.",
-        "Start with Bryson's rule: Q_ii = 1/x_i,max^2, R_jj = 1/u_j,max^2, then iterate on simulations.",
-        "SISO LQR with full state feedback: gain margin [1/2, inf), phase margin >= 60 deg.",
+        "Pole placement fixes the eigenvalues but not the size of the inputs or the robustness; K is unique for one input.",
+        "LQR trades state error against control effort; result always stabilising if (A,B) stabilisable, (Q,A) detectable.",
+        "Start with Bryson's rule: Q_ii = 1/x_i,max^2, R_jj = 1/u_j,max^2, then adjust the weights.",
+        "SISO LQR with full state feedback: gain margin from 1/2 to inf, phase margin >= 60 deg (per channel needs diagonal R).",
     ]),
     InterviewQuestion("m07.i06", "What is the separation principle, and what does it NOT guarantee?", [
         "For a linear plant, controller (A - BK) and observer (A - LC) eigenvalues are designed independently.",
         "The closed loop of order 2n has exactly the union of both sets.",
-        "It does not guarantee robustness: LQG loses the LQR margins (Doyle 1978: 'There are none').",
-        "Model errors couple the two; check margins at the plant input; loop transfer recovery is one fix.",
+        "It does not guarantee robustness: LQG has no guaranteed margins (Doyle 1978).",
+        "So check the margins of the combined loop at the plant input.",
     ], level="deep"),
     InterviewQuestion("m07.i07", "Explain unwinding in quaternion attitude control and how to avoid it.", [
         "q and -q are the same attitude; a law -Kp dq_v without the sign treats them as different equilibria.",
@@ -692,33 +692,32 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m07.i08", "When should a spacecraft or drone attitude controller compensate the gyroscopic term?", [
         "Euler: J omega' = -omega x (J omega) + tau; the term is quadratic in the rate.",
-        "Small for slow slews or near-symmetric bodies about a principal axis; then PD alone is enough.",
-        "Large for fast slews, spinning bodies or momentum wheels: add omega x (J omega) (+ wheel terms) as feedforward.",
+        "It does no work, so the regulation PD law converges without it; it is zero for rotation about one principal axis.",
+        "It grows with the square of the rate: for fast motion or tracking, add omega x (J omega) (+ wheel terms) as feedforward.",
         "Needs a good inertia estimate; a wrong J turns the cancellation into a disturbance.",
     ]),
     InterviewQuestion("m07.i09", "How do you handle actuator saturation in a 3-axis attitude controller?", [
-        "Per-axis clipping changes the torque direction and can couple the axes badly in large slews.",
+        "Per-axis clipping can change the torque direction.",
         "Scale the whole torque vector (direction preserving) or limit the commanded rate in a cascade.",
         "Anti-windup for any integrators; verify large-angle slews in nonlinear simulation, not only linear margins.",
-        "Plan feasible slews (rate and acceleration profiles) so that the feedback rarely saturates.",
+        "Or plan the slew so that the feedback does not saturate.",
     ]),
     InterviewQuestion("m07.i10", "Describe the quadrotor mixer and what happens when a motor saturates.", [
         "Linear map from motor thrusts to [T, tau_x, tau_y, tau_z]; roll/pitch from moment arms, yaw from rotor drag torque.",
-        "Yaw authority is small (k_yaw << arm length), so yaw saturates first.",
-        "Priority: keep roll/pitch (needed for stability and translation), give up yaw, then scale roll/pitch or shift thrust.",
-        "Saturation-aware allocation (or 'air mode') keeps the attitude loops alive at zero or full throttle.",
+        "Yaw authority is small (k_yaw << arm length); PX4 gives yaw a lower priority for this reason (MC_YAW_WEIGHT).",
+        "Priority: keep roll/pitch (they set the thrust direction), give up yaw, then scale roll/pitch or shift thrust.",
+        "Shifting the collective thrust makes room for roll/pitch at the cost of the commanded thrust (PX4 'Airmode').",
     ]),
     InterviewQuestion("m07.i11", "You must implement a continuous controller at a fixed sample rate. What do you watch?", [
-        "Sample fast enough: typically 10-30x the closed-loop bandwidth.",
-        "Sample-and-hold adds about T/2 of delay (phase w T/2 at crossover); add computation and sensor delays too.",
+        "The zero-order hold adds phase lag that falls as the sample rate rises; add computation and sensor delays too.",
         "ZOH maps poles exactly (z = e^(sT)) for the plant; Tustin preserves stability and warps frequency (pre-warp if needed).",
         "Check the margins of the discrete loop, and use anti-aliasing filters on measurements.",
     ]),
     InterviewQuestion("m07.i12", "Your linear design looks good. How do you convince yourself it works on the real nonlinear vehicle?", [
         "Linearisation holds near the equilibrium only: check the operating envelope (angles, rates, saturation).",
         "Nonlinear simulation with actuator limits, delays, sensor noise and parameter errors.",
-        "Monte Carlo over dispersions (inertia, motor constants, delays) and worst-case margins over the set.",
-        "Hardware tests in stages (bench, test stand, tethered) and compare logged step responses with the model.",
+        "Vary the uncertain parameters (inertia, motor constants, delays) and recheck the margins.",
+        "Then test on hardware (e.g. this module's test stand) and compare logged step responses with the model.",
     ]),
 ]
 

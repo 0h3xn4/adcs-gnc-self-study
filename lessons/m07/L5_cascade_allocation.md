@@ -14,18 +14,26 @@
 
 ### Why a cascade
 
-Lesson 4 used one PD law from attitude error to torque. Most drones, and
-many launchers and landers, split it in two:
+Lesson 4 used one PD law from attitude error to torque. A nested
+(cascaded) loop structure is common in control (FBS §1.5, Fig. 1.13).
+Here it splits the attitude controller in two:
 
 * an **inner rate loop**: body-rate error → torque command, fast;
 * an **outer attitude loop**: attitude error → body-rate command, slower.
 
-Reasons: the gyro measures the rate directly, with little delay and noise.
-The rate loop rejects torque disturbances (gusts, motor mismatch, centre of
-gravity offset) before they become attitude errors. The outer loop then
-sees a nearly ideal "rate actuator", and a limit on the rate command
-limits the slew rate in a natural way. You can also tune and test the rate
-loop alone, first (rate mode on a test stand).
+Reasons: the gyro measures the rate directly; a rate from differenced
+attitude amplifies noise (M&C §12.2.1.1, p. 440). The inner loop acts on
+disturbances that enter there (torque disturbances: gusts, motor
+mismatch, centre of gravity offset) before they reach the outer
+variable, and the outer loop then sees a simple, nearly ideal "rate
+actuator" (FBS §1.5, pp. 1-16 to 1-17, for the same idea in a motor
+drive). A limit on the rate command limits the slew rate. You can also
+tune and test the loops one at a time, starting with the inner loop (FBS
+§1.5) — rate mode on a test stand.
+
+PX4, an open-source flight stack, uses this structure for multicopters:
+a P attitude loop gives a rate setpoint, and a PID rate loop gives the
+torque command (PX4 Guide, "Controller Diagrams").
 
 ### One axis
 
@@ -38,8 +46,9 @@ theta_ref ─►(+)─► k_att ─► omega_cmd ─►(+)─► kp + ki/s ─�
              └──────────────────────────────────────── attitude estimate ────────────────────────────────┘
 ```
 
-$\tau_m$ models the motor and ESC response (thrust does not change
-instantly). A PI rate controller gives the inner open loop
+$\tau_m$ models the motor and ESC response as a first-order lag (a
+modelling choice of this course; Lee et al., arXiv:1003.2005, §II, note
+that their model can be extended with linear rotor dynamics). A PI rate controller gives the inner open loop
 
 $$ L_{in}(s) = \left(k_p + \frac{k_i}{s}\right)\frac{1}{\tau_m s + 1}\,\frac{1}{Js}, \qquad T_{in} = \frac{L_{in}}{1 + L_{in}} . $$
 
@@ -48,8 +57,8 @@ $L_{out}(s) = k_{att}\,T_{in}(s)/s$. Write $T_{out}$ yourself.
 
 ### Bandwidth separation
 
-Close the inner loop with crossover $\omega_{c,in}$. Up to roughly that
-frequency $T_{in} \approx 1$. The outer loop then sees a pure integrator
+Close the inner loop with crossover $\omega_{c,in}$. Well below that
+frequency $|L_{in}| \gg 1$, so $T_{in} \approx 1$ (FBS §12.3, Fig. 12.8). The outer loop then sees a pure integrator
 $1/s$, and a proportional gain $k_{att}$ puts its crossover at
 $\approx k_{att}$. That simple picture holds only if the outer crossover
 is well below $\omega_{c,in}$.
@@ -57,14 +66,16 @@ is well below $\omega_{c,in}$.
 To see the coupling, model the closed inner loop as a first-order lag,
 $T_{in}\approx\omega_i/(s+\omega_i)$, and close the outer loop. You get a
 second-order system. Its damping ratio (D8) falls as $k_{att}$ approaches
-$\omega_i$. A common rule: outer crossover 3 to 10 times below the inner
-one. Too close: oscillation. Too far: a sluggish attitude response.
+$\omega_i$. How far apart? FBS (§12.6) designs an inner loop with 10 times
+the bandwidth of the outer loop, and notes that the inner/outer split is
+valid only if the inner loop is fast relative to the outer one. Use D8 to
+see what a smaller ratio costs in damping.
 
 For tuning by crossover frequency you must invert $|L(j\omega)| = 1$.
 The actuator lag and the integral term both change $|L_{in}|$ at the
-crossover. The PI zero is usually placed about a decade below the
-crossover ($k_i = 0.1\,\omega_{c,in}\,k_p$ in the workspace default), so
-the integral term costs only a few degrees of phase there. The outer gain
+crossover. The workspace default places the PI zero a decade below the
+crossover ($k_i = 0.1\,\omega_{c,in}\,k_p$), so the integral term costs
+about $\arctan(0.1) \approx 6°$ of phase there. The outer gain
 must use the real $T_{in}$, not $T_{in} = 1$.
 
 ### The quadrotor X mixer
@@ -82,9 +93,14 @@ Geometry of the workspace (body FRD: $x$ forward, $y$ right, $z$ down):
 | 3 | front left $(+d, -d)$ | clockwise |
 | 4 | rear right $(-d, +d)$ | clockwise |
 
-with $d = l/\sqrt2$ for arm length $l$ (rotors on the diagonals).
+with $d = l/\sqrt2$ for arm length $l$ (rotors on the diagonals). This is
+the motor numbering and spin of the PX4 "Quadrotor x" airframe (PX4 Guide,
+"Airframes Reference").
 Diagonally opposite rotors spin the same way, so the reaction torques of
-the two pairs cancel in hover.
+the two pairs cancel in hover. (Lee et al., arXiv:1003.2005, §II, use the
+same kind of model for a "+" layout: opposite rotors with the same spin,
+thrust along $-\mathbf b_3$, rotor torque proportional to thrust. Your
+motor numbers and layout differ, so derive your own matrix.)
 
 * **Thrust** $T_i$ acts along $-z$ (up). Its torque is
   $\mathbf r_i\times(0, 0, -T_i)$. Expand this cross product yourself. It
@@ -92,19 +108,26 @@ the two pairs cancel in hover.
 * **Yaw** comes from the rotor drag. Each rotor needs a shaft torque to
   turn against the air. The body feels the opposite torque. Model:
   $|\tau_{z,i}| = k_{yaw}T_i$, opposite to the spin. Both thrust and drag
-  torque grow with the square of the rotor speed, so $k_{yaw}$ (in m) is
-  the ratio of the two coefficients. Find the sign for a
+  torque grow with the square of the rotor speed (a common model
+  assumption, e.g. Demirbilek, arXiv:2202.07021, §II), so $k_{yaw}$ (in m)
+  is the ratio of the two coefficients. Find the sign for a
   counter-clockwise rotor in FRD yourself (D7 depends on it).
 
-$k_{yaw}$ is about a hundredth of a metre, much smaller than the arm. So
-**yaw has the least authority**, and yaw saturates first.
+For one example vehicle, Lee et al. (§VII) give $k_{yaw} = 8.0\cdot10^{-3}$ m
+with $d = 0.315$ m. When $k_{yaw}$ is much smaller than $l/\sqrt2$, the same
+thrust differences give much less yaw torque than roll or pitch torque:
+**yaw has the least authority**. PX4 gives yaw a lower priority than roll
+and pitch in its attitude controller for this reason (parameter
+`MC_YAW_WEIGHT`, PX4 Parameter Reference).
 
 ### Allocation with limits
 
 Motors can only push, and only up to a maximum:
 $t_{min} \le T_i \le t_{max}$. If $M^{-1}[T;\boldsymbol\tau]$ leaves that
-box, you must decide what to give up. Roll and pitch keep the vehicle
-upright. Yaw errors are harmless for a short time. So:
+box, you must decide what to give up. The thrust vector is along the body
+$z$ axis (Lee et al., §II), so roll and pitch set its direction. Yaw turns
+the body about that axis and does not change the thrust direction. So the
+workspace gives up yaw first:
 
 1. Clip the total thrust to the achievable range.
 2. If the full command fits, use it.
@@ -114,10 +137,15 @@ upright. Yaw errors are harmless for a short time. So:
    by the largest $\beta \in [0,1]$.
 
 Each motor thrust is linear in $\alpha$ (or $\beta$), so the largest
-factor is a minimum over four motors. Flight stacks add one more trick:
-when roll/pitch do not fit at the commanded thrust, they **shift the
-collective thrust** to make room (often called "air mode"). The workspace
-keeps $T$ fixed; the project asks you to discuss the alternative.
+factor is a minimum over four motors. Another option is to **shift the
+collective thrust** to make room when roll/pitch do not fit at the
+commanded thrust. PX4 calls this "Airmode": it raises the thrust so that
+no motor command is below zero. The price: the vehicle can climb even
+at zero throttle, for example when it oscillates. With Airmode off, PX4 reduces the roll/pitch
+torque instead. At the upper limit PX4 reduces the thrust in both cases
+(PX4 Guide, "Multicopter PID Tuning Guide (Manual/Advanced)", section
+"Airmode & Mixer Saturation"). The workspace keeps $T$ fixed; the project
+asks you to compare the two.
 
 ---
 
@@ -201,5 +229,6 @@ derive("m07.D8", "...")   # symbols: wi, k
 
 * Beard & McLain, "Small Unmanned Aircraft": the chapter on successive
   loop closure (cascaded design) for fixed-wing autopilots.
-* The PX4 and Betaflight documentation on their multicopter control
-  architecture and mixers: compare their loop structure with yours.
+* PX4 Guide (docs.px4.io, main branch): "Controller Diagrams", "Airframes
+  Reference" and "Multicopter PID Tuning Guide (Manual/Advanced)". Compare their
+  loop structure, motor numbering and mixer saturation with yours.
