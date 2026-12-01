@@ -51,7 +51,8 @@ ACCENT = "#58c4dd"
 VOICE = "am_michael"            # "Voice 2", chosen by the learner
 SPEED = 1.0
 SR = 24000
-GAP = 0.25                      # s of silence after each say() clip
+SENTENCE_PAUSE = 0.32           # s between sentences inside one say()
+GAP = 0.45                      # s of silence after each say() clip
 
 # Words the default phonemizer gets wrong. Values are IPA as used by Kokoro.
 LEXICON = {
@@ -63,24 +64,46 @@ LEXICON = {
     "Shepperd": "ʃˈɛpɚd", "Rodrigues": "ɹoʊdɹˈiːɡɛs", "Euler": "ˈɔɪlɚ",
     "eigenvector": "ˈaɪɡənvˌɛktɚ", "eigenvectors": "ˈaɪɡənvˌɛktɚz",
     "eigenvalue": "ˈaɪɡənvˌæljuː", "eigenvalues": "ˈaɪɡənvˌæljuːz",
+    "Greenwich": "ɡɹˈɛnɪtʃ", "sidereal": "saɪdˈɪɹiəl",
+    # names (reviewed against the course's word list)
+    "Agresti": "ɐɡɹˈɛsti", "Dzhanibekov": "dʒˌænɪbˈɛkɔf", "Eigen": "ˈaɪɡən", "Encke": "ˈɛŋkə",
+    "Fehse": "fˈeɪzə", "Hempel": "hˈɛmpəl", "Heun": "hˈɔɪn", "Holzmann": "hˈoʊltsmən",
+    "Jacchia": "jˈɑːkiə", "Julier": "dʒˈuːliɚ", "Kirubarajan": "kˌɪɹuːbəɹˈɑːdʒən", "Kozai": "koʊzˈaɪ",
+    "Mahony": "mˈɑːhəni", "Merwe": "mˈɛɹvə", "Naeini": "nɑːˈiːni", "Pflimlin": "pflˈɪmlɪn",
+    "Pontryagin": "pɑːntɹiˈɑːɡɪn", "Rauch": "ɹˈaʊk", "Sanfelice": "sɑːnfɛlˈiːtʃɛ", "Schaub": "ʃˈaʊb",
+    "Schutz": "ʃˈʊts", "Shalom": "ʃɑːlˈoʊm", "Tschauner": "tʃˈaʊnɚ", "Vandenberghe": "vˌændənbˈɜːɡ",
+    "Molniya": "mˈoʊlnijə", "Kourou": "kuːɹˈuː",
+    # technical terms
+    "apoapsis": "ˌæpoʊˈæpsɪs", "apsides": "ˈæpsɪdiːz", "ephemerides": "ˌɛfəmˈɛɹɪdiːz",
 }
 # Written forms that should be spoken differently (applied before phonemizing).
 SPOKEN = {
     "M&C": "Markley and Crassidis", "e.g.": "for example", "i.e.": "that is", "vs.": "versus",
-    "RK4": "R K four", "J2": "J two", "SGP4": "S G P four", "6-DOF": "six D O F", "3-DOF": "three D O F",
-    "1-DOF": "one D O F", "§": "section ",
+    "RK4": "RK four", "J2": "J two", "SGP4": "SGP four", "6-DOF": "six DOF", "3-DOF": "three DOF",
+    "1-DOF": "one DOF", "§": "section ",
+    "atan2": "two-argument arc tangent", "arccos": "arc cosine", "arcsin": "arc sine",
+    "arctan": "arc tangent", "acos": "arc cosine", "asin": "arc sine", "atan": "arc tangent",
+    "sinh": "hyperbolic sine", "cosh": "hyperbolic cosine", "tanh": "hyperbolic tangent",
 }
 _ACRONYM = re.compile(r"\b([A-Z]{2,5})(s?)\b")
+# Spelled-out letters: placeholder words "ltrA" … "ltrZ", pronounced via LEXICON.
+_LETTER = {c: f"ltr{c}" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+LEXICON.update({f"ltr{c}": ipa for c, ipa in zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [
+    "ˈeɪ", "bˈiː", "sˈiː", "dˈiː", "ˈiː", "ˈɛf", "dʒˈiː", "ˈeɪtʃ", "ˈaɪ", "dʒˈeɪ", "kˈeɪ", "ˈɛl", "ˈɛm",
+    "ˈɛn", "ˈoʊ", "pˈiː", "kjˈuː", "ˈɑːɹ", "ˈɛs", "tˈiː", "jˈuː", "vˈiː", "dˈʌbəljuː", "ˈɛks", "wˈaɪ", "zˈiː"])})
 _KEEP = {"NASA", "I", "A", "OK", "LIDAR"}
 
 
 def speakable(text: str) -> str:
-    for k, v in SPOKEN.items():
-        text = text.replace(k, v)
+    for k, v in sorted(SPOKEN.items(), key=lambda kv: -len(kv[0])):
+        if k[0].isalnum() and k[-1].isalnum():
+            text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text)
+        else:
+            text = text.replace(k, v)
 
     def spell(m):
         w, pl = m.group(1), m.group(2)
-        return m.group(0) if w in _KEEP else " ".join(w) + ("s" if pl else "")
+        return m.group(0) if w in _KEEP else " ".join(_LETTER[c] for c in w) + ("s" if pl else "")
 
     return _ACRONYM.sub(spell, text)
 
@@ -96,14 +119,15 @@ class Voice:
         self.style = self.k.get_voice_style(VOICE)
         self.cache = base / "cache"
         self.cache.mkdir(parents=True, exist_ok=True)
-        self._rx = re.compile(r"\b(%s)\b" % "|".join(sorted(map(re.escape, LEXICON), key=len, reverse=True)))
+        self._lex = {k.lower(): v for k, v in LEXICON.items()}
+        self._rx = re.compile(r"\b(%s)\b" % "|".join(sorted(map(re.escape, self._lex), key=len, reverse=True)), re.I)
 
     def phonemes(self, text: str) -> str:
         out, pos = [], 0
         for m in self._rx.finditer(text):
             if text[pos:m.start()].strip():
                 out.append(self.k.tokenizer.phonemize(text[pos:m.start()]))
-            out.append(LEXICON[m.group(1)])
+            out.append(self._lex[m.group(1).lower()])
             pos = m.end()
         if text[pos:].strip():
             out.append(self.k.tokenizer.phonemize(text[pos:]))
@@ -112,11 +136,19 @@ class Voice:
 
     def wav(self, text: str) -> tuple[Path, float]:
         spoken = speakable(text)
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{spoken}|{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{GAP}|{spoken}|{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
-            audio, sr = self.k.create(self.phonemes(spoken), self.style, speed=SPEED, is_phonemes=True)
-            assert sr == SR
+            # One sentence at a time: no automatic mid-sentence chunking, and the
+            # pauses between sentences are ours, not the model's.
+            parts = []
+            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", spoken.strip()):
+                if not sent.strip():
+                    continue
+                audio, sr = self.k.create(self.phonemes(sent), self.style, speed=SPEED, is_phonemes=True)
+                assert sr == SR
+                parts += [audio, np.zeros(int(SENTENCE_PAUSE * SR), np.float32)]
+            audio = np.concatenate(parts[:-1]) if parts else np.zeros(1, np.float32)
             pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
             pcm = np.concatenate([pcm, np.zeros(int(GAP * SR), np.int16)])
             with wave.open(str(path), "wb") as w:
@@ -221,7 +253,7 @@ def _ts(t: float) -> str:
     return f"{int(h):02d}:{int(m):02d}:{s:06.3f}"
 
 
-def render(src: Path, out: Path, quality: str = "medium_quality") -> dict:
+def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     import importlib.util
     import shutil
     import subprocess
@@ -234,7 +266,11 @@ def render(src: Path, out: Path, quality: str = "medium_quality") -> dict:
     lid = cls.lecture_id
     m, les = lid.split(".")
     work = repo_root() / "lectures" / "build" / "media"
-    config.quality = quality
+    # Minimum output resolution is 1080p (learner requirement). "2160p" is allowed for 4K.
+    height = {"1080p": 1080, "1440p": 1440, "2160p": 2160}[quality]
+    config.pixel_height = height
+    config.pixel_width = height * 16 // 9
+    config.frame_rate = 30
     config.media_dir = str(work)
     config.output_file = f"{m}_{les}"
     config.disable_caching = True
@@ -258,7 +294,13 @@ def render(src: Path, out: Path, quality: str = "medium_quality") -> dict:
     (dest / f"{les}.vtt").write_text("\n".join(vtt))
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(mp4)], capture_output=True, text=True).stdout)
+    # QA: silences longer than 1.2 s (dead air while an animation runs without narration).
+    det = subprocess.run(["ffmpeg", "-v", "info", "-i", str(mp4), "-af", "silencedetect=noise=-45dB:d=1.2",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr
+    silences = [{"start": round(float(a), 1), "length": round(float(b), 1)} for a, b in
+                re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)", det)]
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
+            "long_silences": silences,
             "citations": scene.citations, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
@@ -272,12 +314,15 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m gnclab.lecture_anim")
     p.add_argument("sources", nargs="+", type=Path)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--quality", default="medium_quality", choices=["low_quality", "medium_quality", "high_quality"])
+    p.add_argument("--quality", default="1080p", choices=["1080p", "1440p", "2160p"],
+                   help="output resolution; 1080p is the minimum")
     a = p.parse_args(argv)
     for src in a.sources:
         meta = render(src, a.out, a.quality)
         print(f"{meta['id']}: {meta['duration'] / 60:.1f} min, {meta['size_bytes'] / 1e6:.1f} MB, "
-              f"{len(meta['citations'])} citations")
+              f"{len(meta['citations'])} citations, {len(meta['long_silences'])} silences > 1.2 s")
+        for sil in meta["long_silences"]:
+            print(f"   silence {sil['length']} s at {sil['start'] / 60:.2f} min")
     return 0
 
 
