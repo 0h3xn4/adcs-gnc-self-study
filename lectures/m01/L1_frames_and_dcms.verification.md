@@ -1,67 +1,60 @@
-# Verification: m01.L1 "Frames and direction cosine matrices"
+# Verification v3 lecture: m01.L1 "Frames and direction cosine matrices"
 
-Verifier: independent agent. All cited pages opened as page IMAGES (M&C pp. 4, 25-29, 31, 32, 40-44, 52 (text), 54, 55).
-Computed results re-run in scratchpad (numpy copy of `A_ax`, `R1`, `R3`, `trap_data`).
-Count: 45 `say` blocks (35 cited, 10 uncited), matches the claims table.
+Verifier: independent agent. Cited pages opened as page IMAGES: M&C pp. 25, 26, 27, 28, 31, 40, 41, 42, 43, 55.
+Numbers recomputed with /home/user/.venv-gnclab/bin/python (scratchpad chk_l1v2.py, numpy copy of A_ax, R1, R3, trap_data).
+Count: 35 `say` blocks, 25 cited, 10 uncited (matches the claims table header).
 
-| say # | first words | verdict | evidence (page, eq.) | required change |
+| say # | first words | verdict | evidence | required change |
 |---|---|---|---|---|
-| 1 | "Welcome to lesson one. Here is a bold claim" | CONFIRMED | §2.8 p.40, first sentence ("basically the study of methods for estimating the proper orthogonal matrix that transforms vectors from a reference frame fixed in space to a frame fixed in the spacecraft body") | none ("bold claim" is editorial tone only) |
-| 2 | "In the next eleven minutes" | OK-uncited | questions / transition | none |
-| 3 | "Here is a reference frame, N" | CONFIRMED | §2.4 p.25 (x as abstract vector "independent of any particular reference frame") | none |
-| 4 | "To put numbers on it, project it" | CONFIRMED | §2.4 p.25 Eq. (2.41): x_F = [e_i . x] | none |
-| 5 | "Now bring in a second frame" | CONFIRMED | §2.4 p.25 Eq. (2.41) (x_F' with e'_i); live r_B = A r computed | none |
-| 6 | "The attitude matrix, A B N, converts" | CONFIRMED | §2.8 p.40 Eq. (2.99) A_GF x_F = x_G; on-screen r_B = A_BN r_N matches | none |
-| 7 | "The book calls this the passive interpretation" | CONFIRMED | §2.4 p.26 ("passive ... also known as the alias sense"; fixed abstract vector, change of reference frame) | none |
-| 8 | "Why the name, direction cosine matrix?" | CONFIRMED | §2.4 p.25 Eq. (2.43b) element (i,j) = e'_i . e_j; p.26 first sentence (cosines of angles between basis vectors). On-screen A_ij = b_i . n_j = cos theta_ij matches | none |
-| 9 | "Now the most useful reading trick. Row one" | CONFIRMED | §2.4 p.25 Eq. (2.43b) rows; p.26 Eqs. (2.44), (2.45a,b); p.27 text "columns and rows of a DCM are just the representations ... of the basis vectors in the other reference frame" | none |
-| 10 | "And the columns? Column j" | CONFIRMED | §2.4 p.26 Eq. (2.45b) D_F'F = [e_1F' ... e_nF'] | none |
-| 11 | "Go from N to B, and then back" | CONFIRMED | §2.4 p.27 Eq. (2.48) and text ("transpose of an orthogonal matrix is equal to its inverse"); p.26 Eq. (2.44). On-screen A_NB A_BN = I, A^T A = I, A^-1 = A^T match | none |
-| 12 | "A useful consequence: lengths and angles" | CONFIRMED | §2.4 p.28 Eq. (2.50) and text below | none |
-| 13 | "Now the determinant." | FIX | §2.4 p.28 (det = ±1, SO(n)); §2.8 p.40 (attitude matrices in SO(3)); §2.5 p.31 (improper: right-handed into left-handed, "inside out"). The book does NOT say det = -1 "would flip an axis". | Change "Minus one would flip an axis and turn the frame inside out" to "Minus one, like the axis flip shown here, would turn the frame inside out" (the flip becomes a description of the animation, not a general claim). |
-| 14 | "Count the freedom. Nine numbers." | FIX (on-screen only) | §2.9.1 p.42, text below Eq. (2.110): six scalar constraints because A A^T is symmetric; three independent parameters. Narration confirmed. | The graphic colours the 6 off-diagonal cells red ("six constraints") and the 3 diagonal cells green ("three independent parameters"). This suggests the diagonal elements are the free parameters, which the book does not say and is not true. Show the counts only (e.g. fade all nine cells uniformly to 3/9, or no cell mapping). |
-| 15 | "Suppose you go from frame F to frame G" | CONFIRMED | §2.4 p.27 Eq. (2.47) D_HF = D_HG D_GF; on-screen A_HF = A_HG A_GF matches | none |
-| 16 | "So the newest rotation always stands on the left" | CONFIRMED | §2.9.6 p.54 Eq. (2.161) A_ijk = A(e_k,psi)A(e_j,theta)A(e_i,phi); p.55 text (variables assigned by order of rotations) and Eq. (2.164) A_321 = A(e1,psi)A(e2,theta)A(e3,phi), matches screen | optional: add "p. 52, Eq. (2.152)", where the book states the order explicitly ("a rotation first from I to ... H, ... and finally to frame F") |
-| 17 | "Does the order really matter? Let's compute it." | OK-uncited | computed: RL = R3(90°)R1(90°), RR = R1(90°)R3(90°) | none |
-| 18 | "Two different attitudes. Compare the red axis" | OK-uncited | computed: R3R1 = [[0,0,1],[-1,0,0],[0,-1,0]] (row 1 = n3), R1R3 = [[0,1,0],[0,0,1],[1,0,0]] (row 1 = n2); matrices on screen match | none |
-| 19 | "There is a second way to read a rotation matrix" | CONFIRMED | §2.4 p.26 (active / alibi: fixed frame, rotated vector) | none |
-| 20 | "Same size of rotation, opposite sense." | CONFIRMED | §2.4 p.26 (same magnitude, opposite sense; x'_1, x'_2 same in Fig. 2.2b,c, p.27); §2.9.1 p.43 Eq. (2.111b) A^T(e,ϑ) = A(e,-ϑ) matches screen | none |
-| 21 | "Here is the trap. Overlooking this sign" | FIX (citation label only) | §2.4 p.26 text + footnote 1 (wrong sign, velocity aberration correction, star tracker, WMAP, "fortunately was easily corrected"); full name on p.4 | Chapter 1 has no numbered sections: change "§1, p. 4" to "Ch. 1, p. 4". Content confirmed. |
-| 22 | "This course follows the book" | CONFIRMED | §2.4 p.26 ("this book will rarely, if ever, employ the active interpretation"); 90° test = instruction | none |
-| 23 | "Let's build the simplest attitude matrix by hand" | CONFIRMED | §2.9.1 p.42 below Eq. (2.107): positive sense about e3 = e1 x e2, outward normal of the figure plane | none |
-| 24 | "Project b one onto the grey axes" | CONFIRMED | §2.4 p.25 Eq. (2.43b) row i = projections of e'_i; geometry drawn on screen | none |
-| 25 | "Now b two. It leans back over n one" | CONFIRMED | §2.4 p.25 Eq. (2.43b); R3(a) on screen = third factor of Eq. (2.164), p.55 | none |
-| 26 | "This is exactly the book's matrix for a rotation about e three" | CONFIRMED | §2.9.6 p.55 Eq. (2.164) A(e3,phi); §2.6.3 p.32 Eq. (2.67) r_E = A_EI r_I with [[cos, sin, 0],[-sin, cos, 0],[0,0,1]] in theta_GMST, GCI to ECEF. On-screen A_EI = R3(theta_GMST) matches | none |
-| 27 | "Here are all three, as the book writes them." | CONFIRMED | §2.9.6 p.55 Eq. (2.164): A(e1,·), A(e2,·), A(e3,·) match R1, R2, R3 on screen; +s at (2,3), (3,1), (1,2) checked in code (`plus`) | none |
-| 28 | "Take any attitude, however twisted" | CONFIRMED | §2.8 p.40 (any rotation is about a fixed axis; same representation in F and G), Eq. (2.100) A e = e; p.41 (eigenvalue λ = 1) | none |
-| 29 | "Watch it happen." | OK-uncited | describes animation (trails of rows of A(e, sϑ)) | none |
-| 30 | "Why must such an axis exist?" | CONFIRMED | §2.8 p.41 Eq. (2.104) = screen formula exactly; §2.9.1 pp.43-44 (SO(2n+1) has eigenvalue +1; "holds in any space of odd dimensionality") | none |
-| 31 | "Where does the formula for A come from? Split" | CONFIRMED | §2.9.1 p.42 Eqs. (2.105)-(2.107) | note: the animation turns x by +ϑ (code uses A(e,-ϑ)x), i.e. the alibi picture; the book does the same in Fig. 2.6 (p.41, "more illustrative of an active (alibi) rotation"). Optional caption "drawn as alibi, like M&C Fig. 2.6" to avoid confusion with chapter "Passive versus active". |
-| 32 | "Write that out for every vector" | CONFIRMED | §2.9.1 p.42 Eq. (2.108) matches screen; §2.5 p.29 Eq. (2.55) [x×] matches screen | none |
-| 33 | "Look at that minus sign." | CONFIRMED | §2.9.1 p.42 text below (2.107) (sign chosen to agree with Fig. 2.2b, positive sense); p.43 Eq. (2.111b); p.43 text above (2.111) (period 2π) | none |
-| 34 | "Now go backwards: from a matrix to its axis" | CONFIRMED | §2.9.1 p.43 Eq. (2.112) (trace depends on ϑ only). Computed: tr = 0.6527 = 1 + 2cos100°, axis-independent | none |
-| 35 | "The book gives the closed form, and the angle as an inverse cosine of the trace" | FIX | §2.9.1 p.43 Eq. (2.113): ϑ = cos⁻¹((trA − 1)/2), i.e. arccos of a function of the trace, not of the trace | Change "the angle as an inverse cosine of the trace" to "the angle as an inverse cosine of a simple function of the trace" (accurate, and still does not reveal derivation D1) |
-| 36 | "Then the axis. Subtract A transpose from A." | CONFIRMED | §2.9.1 p.43 Eq. (2.114) matches screen; "only the sine term survives" is algebra on Eq. (2.108) with [e×] skew (§2.5 p.29) | optional: add "§2.5, p. 29" to cite for skew symmetry |
-| 37 | "Two special cases. At zero degrees" | FIX | §2.9.1 p.43: cosϑ = 1 gives I3, axis undefined; cosϑ = -1: "normalizing any nonzero column of A + I3 = 2ee^T" (2.115); sign irrelevant (2.111c) | Narration omits the normalization step: change "the book takes the axis from any nonzero column of A plus I" to "the book normalizes any nonzero column of A plus I". On-screen text "any nonzero column; sign free" → "normalize any nonzero column; sign free". |
-| 38 | "The trouble starts close to zero and one eighty" | OK-uncited | computed; code matches narration (40 axes, seed 1; red = arccos((trA−1)/2); green = atan2(‖vee(A−Aᵀ)‖/2, (trA−1)/2)) | none |
-| 39 | "Look at the red curve." | OK-uncited | recomputed: arccos median rel. error at 1e-5 rad = 10^-7.38 ≈ 4e-8 ("about half of sixteen digits" OK); arccos returns exactly 0 for ϑ ≤ 1e-8 (also at 1.05e-8); green max 10^-15.6 | none |
-| 40 | "Why? Near zero, the cosine is flat." | OK-uncited | computed: np.cos(1e-8) == 1.0 is True | none |
-| 41 | "Now the other end. Take the symmetric part" | FIX (citation) | §2.9.1 p.42 Eq. (2.108), p.43 Eq. (2.115); formula on screen ½(A+Aᵀ) − cosϑ I3 = (1−cosϑ)eeᵀ checked algebraically, reduces to A+I = 2eeᵀ at π. Skew symmetry of [e×] is on §2.5 p.29, not in the cited pages | Add "§2.5, p. 29" to cite (the claims table #34 already lists it) |
-| 42 | "Here is the axis error close to one eighty" | OK-uncited | code: red = Eq. (2.114); green = largest-diagonal column of ½(A+Aᵀ) − cI | none |
-| 43 | "The red error grows as one over the distance" | FIX | computed: red slope −1.00 per decade (1/distance OK; 10^-7.43 ≈ 4e-8 at 1e-9); green 10^-15.95 everywhere. But the last sentence "Each method is strong exactly where the other one is weak" is a generalisation: the near-zero behaviour of the two axis methods is not computed on screen and not in M&C. (My scratch check, for matrices built with Eq. 2.108: near 0 the antisymmetric axis error ≈ 1e-17, the symmetric one ≈ 1e-2 at 1e-7 rad, so it is true, but not shown.) | Either remove the last sentence (replace with "Near one eighty, use the symmetric part.") or add the near-zero axis curves to `trap_data()` and the plot so the statement is computed on screen. |
-| 44 | "Three things to remember." | CONFIRMED | §2.4 pp.26-27 (rows; Eq. 2.47 order); §2.8 p.40 (one axis); §2.9.1 p.43 (special cases) + computed trap chapter | none |
-| 45 | "Now open the lesson notebook." | OK-uncited | instruction | none |
+| 1 | "Welcome to lesson one. Markley and Crassidis put it plainly" | CONFIRMED | §2.8 p.40, first sentence: AD "is basically the study of methods for estimating the proper orthogonal matrix that transforms vectors from a reference frame fixed in space to a frame fixed in the spacecraft body" | none |
+| 2 | "Picture this. The yellow arrow points" | CONFIRMED | §2.4 p.25: x as abstract vector "independent of any particular reference frame"; representations x_F, x_F' | none |
+| 3 | "Take the grey frame, N. Drop the arrow's shadow" | CONFIRMED | §2.4 p.25 Eq. (2.41) x_F = [e_i·x]; 0.2/0.9/0.8 are example numbers | none |
+| 4 | "Now a second frame arrives" | OK-uncited | question + description of animation | none |
+| 5 | "Here it turns. Watch the arrow" | CONFIRMED | §2.4 p.26: passive = fixed abstract vector, change of reference frame. Animation R3(30°) about n3 | none |
+| 6 | "The matrix that converts the numbers" | CONFIRMED | §2.8 p.40 Eq. (2.99) A_GF x_F = x_G; screen r_B = A_BN r_N, "from N to B" matches | none |
+| 7 | "Let's check it with real numbers" | CONFIRMED | Eq. (2.99) p.40; recomputed A·r_N = (0.6232, 0.6794, 0.80) → 0.62, 0.68, 0.80 OK; takeaway = restatement of (2.99) + p.25 | none |
+| 8 | "Next situation. Someone hands you this matrix" | CONFIRMED | §2.4 p.25 Eq. (2.43b) element (i,j) = e'_i·e_j; p.26 first sentence ("cosines of the angles between the basis vectors"). Screen 0.87 = cos 30° OK | none |
+| 9 | "Now read the whole first row" | CONFIRMED | p.26 Eqs. (2.44), (2.45a,b) "and vice versa"; p.27 "columns and rows of a DCM are just the representations in one reference frame of the basis vectors in the other". cos30=0.866, cos60=0.5, cos90=0 OK | none |
+| 10 | "Your turn. If the rows are the body axes" | OK-uncited | question | none |
+| 11 | "The columns are the reference axes" | CONFIRMED | p.26 Eq. (2.45b) D_F'F = [e_1F' … e_nF'] (F=N, F'=B: columns = n_i in B); p.27 text | none |
+| 12 | "A practical worry. A number got corrupted" | CONFIRMED | p.27 Eq. (2.48) I = D_FG D_GF = D_GF^T D_GF; text "transpose of an orthogonal matrix is equal to its inverse"; p.26 Eq. (2.44). Screen A_NB A_BN = I, AᵀA = I, A⁻¹ = Aᵀ match | none |
+| 13 | "In plain words: the rows are unit vectors" | FIX (on-screen arithmetic) | p.27 text below (2.48): columns orthonormal "as do its rows"; rows = basis vectors of other frame. Recomputed: exact row1·row1 = 1, row1·row2 = 0; but the on-screen line `0.87^2 + 0.50^2 + 0^2 = 1` is false as written (= 1.0069), and the narration "0.75 + 0.25" are cos²30°, cos²60°, not 0.87². Row1·row2 line (0.87)(−0.50)+(0.50)(0.87)=0 is exact | Change w1 to `\cos^2 30^\circ + \cos^2 60^\circ + 0^2 = 0.75 + 0.25 = 1` (matches narration), or keep 0.87² and write `\approx 1` |
+| 14 | "Test two is the determinant" | CONFIRMED | §2.4 p.28: det of orthogonal matrix = ±1, proper = +1, SO(n); §2.8 p.40 attitude matrices are proper orthogonal (SO(3)). Flip computed: rows still orthonormal, det = −1 | none |
+| 15 | "No. The determinant is now minus one" | CONFIRMED | §2.5 p.31: improper (det −1) "would change a right-handed reference frame into a left-handed one; they would turn the reference frame inside out"; §2.8 p.40 (attitude = proper); takeaway = p.27 (2.48) + p.28. Screen "det = −1", "left-handed: not an attitude" OK (previous FIX applied) | none |
+| 16 | "Your drone turns ninety degrees about its axis one" | OK-uncited | question; code RL = R3(90°)R1(90°) (axis 1 then new axis 3, per Eq. 2.47), RR = R1(90°)R3(90°) | none |
+| 17 | "Let's watch, one turn at a time" | OK-uncited | computed: RL = [[0,0,1],[−1,0,0],[0,−1,0]] (row 1 = n3), RR = [[0,1,0],[0,0,1],[1,0,0]] (row 1 = n2); screen matrices match | none |
+| 18 | "So how do you write a chain?" | CONFIRMED | §2.4 p.27 Eq. (2.46)–(2.47) D_HF = D_HG D_GF (F→G first, then G→H; the later transform G→H stands on the left). Screen A_HF = A_HG A_GF matches. "newest on the left" is a direct reading of (2.46)–(2.47) | none (optional: cite "Eqs. (2.46)–(2.47)", (2.46) shows the order explicitly) |
+| 19 | "Good news: you never need to memorize" | CONFIRMED | §2.9.1 p.42 below Eq. (2.107): positive sense about e3 = e1×e2, outward normal of the figure plane (Fig. 2.2b, p.27: counter-clockwise as drawn). "never need to memorize" is editorial | none |
+| 20 | "Row one is b one, written in N" | CONFIRMED | Eq. (2.43b) p.25 (row i = e'_i projections); geometry: b1 = (cos a, sin a, 0) | none |
+| 21 | "Now b two. It leans back over n one" | CONFIRMED | Eq. (2.43b); b2 = (−sin a, cos a, 0); assembled R3(a) on screen = A(e3,φ) factor of Eq. (2.164), p.55 | none |
+| 22 | "Put in thirty degrees" | OK-uncited | computed: R3(30°) = [[0.87,0.50,0],[−0.50,0.87,0],[0,0,1]] = chapter 1 matrix | none |
+| 23 | "The book writes all three elementary rotations" | CONFIRMED | §2.9.6 p.55 Eq. (2.164): A(e1,ψ) = [[1,0,0],[0,c,s],[0,−s,c]], A(e3,φ) = [[c,s,0],[−s,c,0],[0,0,1]]: +s at (2,3), (1,2), above diagonal. Screen R1, R3 match | none |
+| 24 | "Below the diagonal, in row three. That is the classic trap." | FIX | p.55 Eq. (2.164): A(e2,θ) = [[c,0,−s],[0,1,0],[s,0,c]]: +s at (3,1) OK; cycle (1,2),(2,3),(3,1) is a correct observation of the printed matrices; row i = b_i in N from (2.43b). BUT "That is the classic trap" is a claim about practice (common error) with no source; not in claims table row 19 | Delete "That is the classic trap." (or replace with a neutral description such as "Note the difference from axes one and three.") |
+| 25 | "Back to the drone from idea four" | OK-uncited | question | none |
+| 26 | "Euler's theorem says yes, always" | CONFIRMED | §2.8 p.40: "any rotation is a rotation about a fixed axis"; e has same representation in F and G; Eq. (2.100) A e = e; p.41: eigenvalue λ = 1, e the eigenvector. Screen matches | none |
+| 27 | "Let's compute it for our drone" | OK-uncited | computed: v = (A23−A32, A31−A13, A12−A21) = (1,−1,1), tr = 0, ϑ = 120.000°, e = (1,−1,1)/√3; A(e,ϑ) reproduces RL; A e = e | none |
+| 28 | "The book writes this single turn as a formula" | CONFIRMED | §2.9.1 p.42 Eq. (2.108) = screen formula exactly (cos ϑ I3 − sin ϑ [e×] + (1−cos ϑ) e eᵀ); p.42 text: "The rotation leaves x_∥ alone, but rotates x_⊥", Eqs. (2.105)–(2.107) | none |
+| 29 | "Now go backwards. Given A, how do you get the angle?" | CONFIRMED | §2.9.1 p.43 Eq. (2.112) (trace depends on ϑ only) and Eq. (2.113) (ϑ = cos⁻¹ of a function of tr). Computed: tr stays 0.00 (|tr| < 1e-15) while the axis swings. D1 check: screen shows ϑ = cos⁻¹(f(tr A)) and "derive f yourself"; f and 1 + 2cos ϑ are not shown or spoken → D1 answer NOT revealed | none |
+| 30 | "Here is a trap. Take a tiny angle" | OK-uncited | question; screen hides the argument "cos⁻¹(…)" | none |
+| 31 | "Zero. Exactly zero." | OK-uncited | computed: np.cos(1e-8) == 1.0 True; arccos returns exactly 0 for all 40 axes at 1e-8 | none |
+| 32 | "Now the whole picture, for forty random axes" | FIX (wording of computed result) | Inputs sourced: cosine from trace Eq. (2.112), sine from A − Aᵀ (off-diagonal differences = 2 sin ϑ e, Eq. (2.114), p.43). atan2 itself is not in M&C; shown as computation (OK). Recomputed medians: red 5.6e-15 (1e-1), 7.8e-12 (1e-3), 4.1e-8 (1e-5), 4.4e-5 (1e-6), 1.2e-2 (1e-7), 1.0 (≤1e-8: answer exactly 0). Green ≤ 2.8e-16 everywhere ("machine precision" OK). "until the answer is pure noise" misdescribes the computed result: the error is the same for all axes (spread ≈ 0) and ends at an answer of exactly zero (100 % error), not noise | Change "until the answer is pure noise" to "until, below about ten to the minus eight, the answer is exactly zero" (or "…the answer is completely wrong") |
+| 33 | "Takeaway six: every attitude is one turn" | CONFIRMED | §2.8 p.40 ("any rotation is a rotation about a fixed axis"); atan2 advice = conclusion of computation in #31–#32 | none |
+| 34 | "Let's recap." | CONFIRMED | items 1–5: §2.4 pp.25–28 (2.41, 2.43b, 2.45, 2.47, 2.48, det p.28), §2.8 p.40 (proper, 2.99); item 6: p.40 + computed. Screen items match narration | none |
+| 35 | "Now open the lesson notebook" | OK-uncited | instruction; gnclab/viz.py defines axis_angle_explorer() | none |
 
-## Counts (each block once, total 45)
+## Counts (35 blocks)
 
-- CONFIRMED: 29 (# 1, 3-12, 15, 16, 19, 20, 22-28, 30-34, 36, 44)
-- FIX: 7 (# 13, 14, 21, 35, 37, 41, 43). #21 and #41 are citation-only; #14 is the on-screen graphic only.
+- CONFIRMED: 22 (# 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 14, 15, 18, 19, 20, 21, 23, 26, 28, 29, 33, 34)
+- FIX: 3 (# 13 on-screen arithmetic, # 24 unsourced "classic trap", # 32 "pure noise" wording)
 - REMOVE: 0
-- OK-uncited: 9 (# 2, 17, 18, 29, 38, 39, 40, 42, 45)
+- OK-uncited: 10 (# 4, 10, 16, 17, 22, 25, 27, 30, 31, 35)
 
-## Optional (not required)
+## D1 (trace formula)
 
-- #16: add §2.9.6 p.52 Eq. (2.152) to cite.
-- #31: caption that the split animation is drawn in the alibi sense (as M&C Fig. 2.6).
-- #36: add §2.5 p.29 for skew symmetry.
-- Claims table row 18 "§1, p. 4" → "Ch. 1, p. 4" (same as #21).
+Not revealed. The lecture says the trace depends only on the angle (Eq. 2.112, which D1 asks the learner to show) and that ϑ is cos⁻¹ of "a simple function" of the trace; f is never shown. The code uses (tr A − 1)/2 internally only. Residual hint (acceptable): live "tr A = 0.00" at 120°.
+
+## Claims-table housekeeping (not a lecture change)
+
+- "Uncited say blocks" paragraph lists "Now the whole picture …" as uncited, but in the lecture it is cited (row 23). Remove it from that list.
+- Row 19 should not cover "classic trap" (see #24).
+- Optional: row 14 cite Eqs. (2.46)–(2.47).
