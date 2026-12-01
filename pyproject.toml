@@ -21,6 +21,9 @@ dependencies = [
   "sgp4>=2.23",
 ]
 
+[project.optional-dependencies]
+lectures = ["markdown>=3.5", "piper-tts>=1.3"]
+
 [project.scripts]
 gnclab = "gnclab.cli:main"
 
