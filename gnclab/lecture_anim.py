@@ -121,6 +121,29 @@ def speakable(text: str) -> str:
     return _ACRONYM.sub(spell, text)
 
 
+_WH = {"where", "what", "why", "how", "which", "when", "who", "whose", "whom"}
+_AUX = {"does", "do", "did", "is", "are", "was", "were", "can", "could", "would", "should", "will", "has", "have"}
+
+
+def question_stress(sentence: str, phonemes: str) -> str:
+    """Learner-chosen prosody: in a wh-question, the question word carries the
+    main stress and a helper verb right after it is unstressed."""
+    words = sentence.strip().split()
+    toks = phonemes.split(" ")
+    if not sentence.rstrip().endswith("?") or len(words) < 2 or len(toks) < 2:
+        return phonemes
+    if words[0].lower().strip(",") not in _WH:
+        return phonemes
+    first = toks[0].replace("ˌ", "")
+    if "ˈ" not in first:   # the stress mark stands before the first vowel (espeak style)
+        i = next((k for k, c in enumerate(first) if c in "aeiouæɑɐɒɔəɛɜɪʊʌɚɝᵻ"), 0)
+        first = first[:i] + "ˈ" + first[i:]
+    toks[0] = first
+    if words[1].lower().strip(",") in _AUX:
+        toks[1] = toks[1].replace("ˈ", "").replace("ˌ", "")
+    return " ".join(toks)
+
+
 def narration_warnings(text: str) -> list[str]:
     """Script style problems that make the voice sound unnatural."""
     out = []
@@ -170,7 +193,7 @@ class Voice:
     def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
         cfg = TONES[tone]
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|{spoken}|"
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|{spoken}|"
                            f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
@@ -181,7 +204,8 @@ class Voice:
             for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", spoken.strip()):
                 if not sent.strip():
                     continue
-                audio, sr = self.k.create(self.phonemes(sent), style, speed=SPEED * cfg["speed"], is_phonemes=True)
+                ph = question_stress(sent, self.phonemes(sent))
+                audio, sr = self.k.create(ph, style, speed=SPEED * cfg["speed"], is_phonemes=True)
                 assert sr == SR
                 pause = QUESTION_PAUSE if sent.rstrip().endswith("?") else SENTENCE_PAUSE
                 parts += [audio, np.zeros(int(pause * SR), np.float32)]
