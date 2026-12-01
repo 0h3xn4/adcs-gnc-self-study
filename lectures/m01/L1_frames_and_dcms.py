@@ -492,7 +492,10 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(txt[0]), 1.5), (Indicate(VGroup(B[0], B[1]), scale_factor=1.0, color=WHITE), 1.5),
                          (FadeIn(txt[1]), 1.5)])
 
-            w1 = MathTex(r"\cos^2 30^\circ + \cos^2 60^\circ + 0^2 = 0.75 + 0.25 = 1", font_size=42).move_to(RIGHT * 3.2 + UP * 0.9)
+            w1 = MathTex(r"\cos^2 30^\circ + \cos^2 60^\circ + 0^2 = 0.75 + 0.25 = 1", font_size=38)
+            if w1.width > 6.4:
+                w1.scale_to_fit_width(6.4)
+            w1.move_to(RIGHT * 3.4 + UP * 0.9)
             w2 = MathTex(r"(0.87)(-0.50) + (0.50)(0.87) = 0", font_size=44).move_to(RIGHT * 3.0 + DOWN * 0.6)
             l1 = Text("row 1 · row 1", font_size=30, color=C1).next_to(w1, UP, buff=0.2)
             l2 = Text("row 1 · row 2", font_size=30, color=C2).next_to(w2, UP, buff=0.2)
