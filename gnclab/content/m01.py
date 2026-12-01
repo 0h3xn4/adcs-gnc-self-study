@@ -79,7 +79,7 @@ def g_elem_entry(rng) -> Problem:
         answer=A[i, j],
         why=("R_k(a) has 1 at (k,k), cos a on the other two diagonal places, +sin a at the "
              "cyclic position (1,2), (2,3) or (3,1), and -sin a at its mirror place "
-             "(M&C Eq. 2.164 factors). The passive matrix is the transpose of the active "
+             "(M&C §2.9.6). The passive matrix is the transpose of the active "
              "one (M&C p. 26, Eq. 2.111b)."),
     )
 
@@ -122,7 +122,7 @@ def g_principal_angle(rng) -> Problem:
         prompt=f"Give the principal rotation angle (deg, 0..180) of this DCM:\n{_mat(A)}",
         answer=phi, atol=0.05, unit="deg",
         why=("trace(A) = 1 + 2 cos(phi), so phi = acos((trace(A) - 1) / 2) "
-             "(M&C Eqs. 2.112-2.113; M&C write the angle as vartheta)."),
+             "(M&C §2.9.1; M&C write the angle as vartheta)."),
     )
 
 
@@ -146,7 +146,7 @@ def g_euler_pitch(rng) -> Problem:
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the pitch theta (deg):\n{_mat(A)}",
         answer=th, atol=0.05, unit="deg",
-        why="For 3-2-1, A13 = -sin(theta), so theta = -asin(A13) (M&C Eqs. 2.164, 2.171).",
+        why="For 3-2-1, A13 = -sin(theta), so theta = -asin(A13) (M&C §2.9.6, Eq. 2.171).",
     )
 
 
@@ -241,7 +241,7 @@ def g_quat_dot(rng) -> Problem:
         prompt=(f"q = {_vec(q)},  omega_B = {_vec(w, 2)} rad/s.\n"
                 "Give dq/dt (4 numbers)."),
         answer=0.5 * xi @ w, atol=1e-4,
-        why="dq/dt = 1/2 Xi(q) omega, Xi(q) = [q4 I + [q_v x]; -q_v^T] (M&C Eqs. 3.20, 2.88).",
+        why="dq/dt = 1/2 Xi(q) omega, Xi(q) = [q4 I + [q_v x]; -q_v^T] (M&C §3.2.1, §2.7).",
     )
 
 
@@ -397,7 +397,7 @@ INTERVIEW = [
         "No singularity: every global 3-parameter set has one (M&C p. 45; gimbal lock for Euler "
         "angles); M&C call the quaternion the choice for estimation and control (p. 313).",
         "Kinematics are linear in q for given omega and in omega for given q, with no "
-        "trigonometric functions (M&C Eqs. 3.18, 3.20).",
+        "trigonometric functions (M&C §3.2.1).",
         "Composition is one bilinear quaternion product, A(q ⊗ p) = A(q) A(p) (M&C Eq. 2.133); "
         "one norm constraint instead of six for the DCM (M&C p. 46).",
         "Cost: 4 parameters with one constraint, and the 2:1 mapping (q and -q) must be "
@@ -408,7 +408,7 @@ INTERVIEW = [
         "are collinear (M&C pp. 57-58).",
         "psi and phi are no longer unique; only their sum or difference is defined (M&C Eq. 2.173).",
         "The rate equation has 1/cos(theta): the yaw and roll rates become infinite for a "
-        "general finite body rate (M&C Eq. 3.44, p. 75).",
+        "general finite body rate (M&C §3.2.5, p. 75).",
         "For a strapdown spacecraft it is a property of the parameterisation; on a gimbaled "
         "platform it is physical (M&C p. 75).",
     ]),
@@ -467,7 +467,7 @@ INTERVIEW = [
     InterviewQuestion("m01.i09", "State Euler's rotation theorem and how you get axis and angle from a DCM.", [
         "Any rotation equals one rotation about a fixed axis e by angle phi (M&C §2.8).",
         "e is the eigenvector of A with eigenvalue 1 (M&C Eq. 2.100).",
-        "cos(phi) = (trace(A) - 1) / 2 (M&C Eq. 2.113); e from the antisymmetric part when "
+        "cos(phi) = (trace(A) - 1) / 2 (M&C §2.9.1); e from the antisymmetric part when "
         "sin(phi) is not small (Eq. 2.114).",
         "At 180 deg use A + I = 2 e e^T (M&C Eq. 2.115); near 180 deg the symmetric part "
         "of A in general.",

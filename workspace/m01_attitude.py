@@ -17,7 +17,7 @@ Conventions (Markley & Crassidis, "M&C"; the graders enforce them)
   phi = rotation angle (M&C Eq. 2.124, where it is written vartheta).
 * Quaternion product: A(q ⊗ p) = A(q) @ A(p)  (M&C Eq. 2.133).
 * Euler 3-2-1: A = R1(phi) @ R2(theta) @ R3(psi)  (yaw psi, pitch theta, roll phi).
-  M&C Eq. 2.164 names the yaw angle phi and the roll angle psi (see Lesson 2).
+  M&C §2.9.6 names the yaw angle phi and the roll angle psi (see Lesson 2).
 * omega is the angular velocity of B relative to N, in B components, rad/s
   (M&C Eq. 3.4).
 * Angles are in radians.

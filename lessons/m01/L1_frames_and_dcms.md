@@ -73,7 +73,7 @@ $$ R_3(a) = \begin{bmatrix} \cos a & \sin a & 0\\ -\sin a & \cos a & 0 \\ 0 & 0 
 (M&C writes it $A(\mathbf e_3, a)$, p. 55.) Do the same projection yourself
 for $R_1(a)$ and $R_2(a)$. Watch $R_2$: its $+\sin a$ sits **below** the
 diagonal. Rule: $+\sin$ is at the cyclic position (1,2), (2,3) or (3,1).
-You can check all three against the factors of M&C Eq. (2.164).
+You can check all three against the 3-2-1 example in M&C §2.9.6.
 
 ### Euler's rotation theorem
 
@@ -97,11 +97,11 @@ $$ A(\mathbf e,\varphi) = \cos\varphi\, I \;-\; \sin\varphi\,[\mathbf e\times] \
 choose the sign so that the frame, not the vector, turns (p. 42).
 
 **Inverse problem.** The trace gives the angle (derivation D1 below; M&C
-Eqs. 2.112–2.113). The antisymmetric part
+§2.9.1). The antisymmetric part
 $A - A^T = -2\sin\varphi\,[\mathbf e\times]$ gives the axis (it follows from
 Eq. 2.108; M&C Eq. 2.114 writes it element by element). Two cases need care:
 
-* **Near 0 deg**, $\cos\varphi$ is flat. M&C's Eq. (2.113) uses the inverse
+* **Near 0 deg**, $\cos\varphi$ is flat. M&C §2.9.1 uses the inverse
   cosine. Run the cell in *See it* to see what `arccos` does to small angles
   in double precision, and compare it with `atan2(sin, cos)`.
 * **Near 180 deg**, $\sin\varphi \to 0$. M&C's axis formula (2.114) holds only

@@ -34,7 +34,7 @@ The first rotation is on the **right**.
 *Notation — read this before you open M&C.* M&C name the angles by their
 order in the sequence: their first angle is $\phi$, their last is $\psi$, so
 M&C's $A_{321}(\phi,\theta,\psi) = A(\mathbf e_1,\psi)A(\mathbf e_2,\theta)A(\mathbf e_3,\phi)$
-(Eq. 2.164). This course uses the other common convention, which M&C also
+(§2.9.6). This course uses the other common convention, which M&C also
 mention (p. 55): roll $\phi$, pitch $\theta$, yaw $\psi$. So **our yaw
 $\psi$ is M&C's $\phi$, and our roll $\phi$ is M&C's $\psi$**. Pitch
 $\theta$ is the same. Multiply it out on paper once
@@ -63,19 +63,19 @@ expressed in B components:
 $$ \boldsymbol\omega = \begin{bmatrix}\dot\phi\\0\\0\end{bmatrix} + R_1(\phi)\begin{bmatrix}0\\\dot\theta\\0\end{bmatrix} + R_1(\phi)R_2(\theta)\begin{bmatrix}0\\0\\\dot\psi\end{bmatrix} $$
 
 Each rate vector is rotated into B by the rotations that come *after* it
-(M&C Eq. 3.34 and the 3-2-1 case, Eq. 3.43, with M&C's angle names). This
+(M&C §3.2.5, with M&C's angle names). This
 is a linear map $\boldsymbol\omega = M(\theta,\phi)\,[\dot\psi,\dot\theta,\dot\phi]^T$.
-To propagate the angles you need its inverse (derivation D3; M&C Eq. 3.38).
+To propagate the angles you need its inverse (derivation D3; M&C §3.2.5).
 
 ### Gimbal lock
 
-$|\det M| = |\cos\theta|$ (M&C Eq. 3.37). At $\theta = \pm 90°$ the matrix
+$|\det M| = |\cos\theta|$ (M&C §3.2.5). At $\theta = \pm 90°$ the matrix
 is singular:
 
 * The yaw axis and the roll axis line up. Only the sum (or difference) of
   yaw and roll is determined (M&C Eq. 2.173 and p. 58). One degree of
   freedom is lost in the description.
-* The inverse map contains $1/\cos\theta$ (M&C Eq. 3.44). Yaw and roll rates
+* The inverse map contains $1/\cos\theta$ (M&C §3.2.5). Yaw and roll rates
   become infinitely large as $\cos\theta \to 0$, unless the body rate has a
   special direction (M&C p. 75).
 * `dcm_to_euler321` cannot separate $\psi$ and $\phi$. You set one of them

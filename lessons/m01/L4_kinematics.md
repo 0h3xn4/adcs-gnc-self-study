@@ -45,10 +45,10 @@ $q(t+\Delta t) = \delta q\otimes q(t)$ (M&C Eq. 3.17). Take the limit:
 
 $$ \dot q = \tfrac12 \begin{bmatrix}\boldsymbol\omega\\0\end{bmatrix}\otimes q $$
 
-(M&C product; M&C Eq. 3.18). For given $\boldsymbol\omega$ this is linear in
+(M&C product; M&C §3.2.1). For given $\boldsymbol\omega$ this is linear in
 $q$. It is also linear in $\boldsymbol\omega$ for given $q$:
 $\dot q = \tfrac12\,\Xi(q)\,\boldsymbol\omega$ with a $4\times3$ matrix
-$\Xi(q)$ (M&C Eq. 3.20). Write $\Xi$ out yourself. Note: no trigonometry
+$\Xi(q)$ (M&C §3.2.1). Write $\Xi$ out yourself. Note: no trigonometry
 and no singularity. Compare that with the Euler rates of Lesson 2.
 
 One more property: $q^T\dot q = 0$, so the exact solution keeps

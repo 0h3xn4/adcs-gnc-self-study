@@ -30,7 +30,7 @@ check.
 
 Substitute the half-angle identities into the axis–angle formula of
 Lesson 1. The result is quadratic in $q$ and has **no trigonometric
-functions** (M&C Eq. 2.125 and p. 46):
+functions** (M&C §2.9.3):
 
 $$ A(q) = \left(q_4^2 - \|\mathbf q_v\|^2\right) I \;-\; 2q_4\,[\mathbf q_v\times] \;+\; 2\,\mathbf q_v\mathbf q_v^T $$
 
