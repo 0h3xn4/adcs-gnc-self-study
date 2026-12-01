@@ -14,10 +14,13 @@
 
 ### Why this case
 
-Most bodies have no closed-form solution. The **axisymmetric** body does.
-Spin-stabilised satellites, upper stages, spinning re-entry vehicles and
-momentum wheels are all (nearly) axisymmetric. The closed form is also the
-best test for your numerical simulator in Lesson 4 and in the project.
+Torque-free motion has closed-form solutions. For a general (triaxial)
+body the rates are Jacobian elliptic functions (M&C §3.3.4.2). For an
+**axisymmetric** body they are plain sines and cosines, and the attitude
+follows from three Euler angles with constant rates (M&C §3.3.4.1). An
+ideal reaction wheel is an example of an axisymmetric body (M&C p. 100).
+In Lesson 4 and in the project you use this closed form to test your
+numerical simulator.
 
 ### Set-up and conventions
 
@@ -25,54 +28,61 @@ Body axis $\mathbf b_3$ is the symmetry axis. In principal axes
 
 $$ I = \operatorname{diag}(I_t,\; I_t,\; I_a), $$
 
-with $I_t$ the **transverse** and $I_a$ the **axial** moment. The body is
-*oblate* (disk-like) if $I_a > I_t$, and *prolate* (rod-like) if
-$I_a < I_t$. No external torque.
+with $I_t$ the **transverse** and $I_a$ the **axial** moment (M&C
+§3.3.4.1 writes $J_t$ and $J_3$). The body is *oblate* if $I_a > I_t$, and
+*prolate* if $I_a < I_t$ (M&C Fig. 3.4). No external torque.
 
 ### Motion seen in the body
 
 Write Euler's equations for this $I$. The third equation gives
-$\dot\omega_3 = 0$: the axial rate is constant. The first two equations
-are linear in $(\omega_1, \omega_2)$ with constant coefficients:
+$\dot\omega_3 = 0$: the axial rate is constant (M&C §3.3.4.1). The first
+two equations are linear in $(\omega_1, \omega_2)$ with constant
+coefficients:
 
 $$ \dot\omega_1 = -\lambda\,\omega_2, \qquad \dot\omega_2 = \lambda\,\omega_1 . $$
 
 So the transverse rate $\boldsymbol\omega_\perp = (\omega_1, \omega_2)$
 keeps its length and turns about $\mathbf b_3$ at the constant rate
-$\lambda$, the **body nutation rate**. Find $\lambda$ yourself (D5).
+$\lambda$, the **body nutation rate** (M&C pp. 90–91). Find $\lambda$
+yourself (D5).
 
 **Sign convention.** $\lambda > 0$ means $\boldsymbol\omega_\perp$ turns
 right-handed about $+\mathbf b_3$, seen in the body frame. With this
 convention $\lambda$ has the sign of $\omega_3$ for an oblate body and the
-opposite sign for a prolate body. Other texts define the nutation rate as
-a magnitude, or with the opposite sign. Always state your convention.
+opposite sign for a prolate body. M&C define the body nutation rate
+$\omega_p$ with the opposite sign: $\lambda = -\omega_p$ (M&C §3.3.4.1).
+Always state your convention.
 
 ### Motion seen in inertial space
 
 $\mathbf H$ is fixed in N. $\mathbf b_3$, $\boldsymbol\omega$ and
-$\mathbf H$ always lie in one plane. Show this: write $\mathbf H$ and
-$\boldsymbol\omega$ in body components and compare them. So you can split
+$\mathbf H$ always lie in one plane (M&C p. 91). Show this: write
+$\mathbf H$ and $\boldsymbol\omega$ in body components and compare them. So you can split
 the angular velocity into two parts:
 
 $$ \boldsymbol\omega = \dot\phi\,\hat{\mathbf h} + \dot\psi\,\mathbf b_3 , $$
 
-with $\hat{\mathbf h} = \mathbf H/\|\mathbf H\|$ and both rates constant.
-The body turns about the fixed $\hat{\mathbf h}$ at the **inertial
-precession rate** $\dot\phi$ (D6). At the same time it turns about its own
+with $\hat{\mathbf h} = \mathbf H/\|\mathbf H\|$ and both rates constant
+(M&C §3.3.4.1). The body turns about the fixed $\hat{\mathbf h}$
+at the rate $\dot\phi$ (D6). This course calls $\dot\phi$ the **inertial
+precession rate**; M&C call the same rate the *inertial nutation rate*
+$\omega_\ell$ (M&C §3.3.4.1). At the same time the body turns about its own
 symmetry axis at $\dot\psi$. Relate $\dot\psi$ to $\lambda$ yourself.
 
 The **nutation angle** $\theta$ is the angle between $\mathbf b_3$ and
-$\mathbf H$. It is constant:
+$\mathbf H$. It is constant, between 0 and 180 deg:
 
-$$ \cos\theta = \frac{I_a\,\omega_3}{\|\mathbf H\|}. $$
+$$ \cos\theta = \frac{I_a\,\omega_3}{\|\mathbf H\|} $$
 
-It is **not** the angle between $\boldsymbol\omega$ and $\mathbf b_3$. The
-two angles differ in general. With $\omega_3 < 0$, $\theta$ is
-larger than 90 deg. Use a function that gets the quadrant right.
+(M&C Eqs. 3.106–3.107). It is **not** the angle between
+$\boldsymbol\omega$ and $\mathbf b_3$ (the body cone angle, M&C
+Eq. 3.114). The two angles differ in general. With $\omega_3 < 0$,
+$\theta$ is larger than 90 deg. Use a function that gets the quadrant
+right.
 
 Geometrically: a *body cone* (around $\mathbf b_3$) rolls without
 slipping on a *space cone* (around $\mathbf H$). The contact line is
-$\boldsymbol\omega$.
+$\boldsymbol\omega$ (M&C pp. 93–94, Fig. 3.4).
 
 ### The closed-form attitude
 
@@ -93,12 +103,18 @@ The grader compares your closed form with a numerical integration over
 ### Gyroscopic stiffness
 
 With a torque, $\dot{\mathbf H} = \boldsymbol\tau$ (inertial derivative). A
-torque perpendicular to $\mathbf H$ does not change $\|\mathbf H\|$. It
-turns $\mathbf H$ at the rate $\|\boldsymbol\tau\|/\|\mathbf H\|$, **at 90
-deg to the push**. A large $\mathbf H$ makes the spin axis stiff against
-disturbance torques. Spin-stabilised spacecraft and momentum-bias wheels
-use this for passive pointing of one axis. The cost: you need large torques
-or long times to move that axis on purpose.
+torque perpendicular to $\mathbf H$ does not change $\|\mathbf H\|$ to first
+order. In a time $\Delta t$ it changes $\mathbf H$ by $\boldsymbol\tau\,\Delta t$,
+so $\mathbf H$ turns at the rate $\|\boldsymbol\tau\|/\|\mathbf H\|$ (M&C
+Eq. 3.82). $\mathbf H$ moves **in the direction of the torque vector**,
+not in the direction of the force that makes the torque. A large
+$\mathbf H$ makes the spin axis stiff against disturbance torques. Spin
+stabilisation uses this to stabilise the pointing of one axis (M&C
+§3.3.3.1, pp. 84–85), and a momentum-bias wheel helps to stabilise an
+Earth-pointing spacecraft in roll and yaw (M&C §3.3.8, pp. 114–116). The
+cost: from Eq. 3.82, a turn by an angle $\Delta\vartheta$ needs
+$\|\boldsymbol\tau\|\Delta t = H\Delta\vartheta$, so you need large
+torques or long times to move that axis on purpose.
 
 ---
 
@@ -163,6 +179,8 @@ derive("m02.D6", "...")   # in It, Ia, wt, w3
 
 ## Go deeper (optional)
 
-* Markley & Crassidis, Chapter 3 (attitude dynamics).
+* Markley & Crassidis, §3.3.3–3.3.4 (rigid-body motion, torque-free motion).
 * Schaub & Junkins, "Analytical Mechanics of Space Systems": torque-free rigid-body motion.
 * Wie, "Space Vehicle Dynamics and Control": spinning spacecraft.
+
+Full references for the citations in this lesson: `sources/m02.md`.

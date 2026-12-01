@@ -71,8 +71,8 @@ def g_parallel_axis(rng) -> Problem:
                 f"Its centre of mass is at r = {_vec(r, 1)} m from point O (same axes).\n"
                 f"Give element ({i + 1},{j + 1}) of the inertia about O (kg m^2)."),
         answer=I_O[i, j], unit="kg m^2",
-        why=("I_O = I_cm + m (|r|^2 I3x3 - r r^T). Diagonal: + m (sum of the other two r_k^2). "
-             "Off-diagonal: - m r_i r_j."),
+        why=("I_O = I_cm + m (|r|^2 I3x3 - r r^T) (M&C Eq. 3.67). Diagonal: + m (sum of the other "
+             "two r_k^2). Off-diagonal: - m r_i r_j."),
     )
 
 
@@ -89,7 +89,8 @@ def g_composite_cm(rng) -> Problem:
                 "about the composite CM (kg m^2)."),
         answer=I1 + I2 + mu * d * d, unit="kg m^2",
         why=("Find the composite CM first (m1 x1 + m2 x2 = 0), then shift each part with the "
-             "parallel-axis theorem. The two shift terms add up to m1 m2 / (m1 + m2) d^2."),
+             "parallel-axis theorem (M&C Eq. 3.68). The two shift terms add up to "
+             "m1 m2 / (m1 + m2) d^2."),
     )
 
 
@@ -103,7 +104,8 @@ def g_rotate_inertia(rng) -> Problem:
         prompt=(f"I_N = diag{_vec(Id, 0)} kg m^2. Frame B is N rotated by {ang:.0f} deg "
                 f"about axis 3 (A_BN = R3({ang:.0f} deg)).\nGive element ({i + 1},{j + 1}) of I_B."),
         answer=I_B[i, j], unit="kg m^2",
-        why="I_B = A_BN I_N A_BN^T. The inertia is a tensor: it transforms with A on both sides.",
+        why=("I_B = A_BN I_N A_BN^T. The inertia is a tensor: it transforms with A on both sides "
+             "(M&C Eq. 3.66 and p. 80, footnote 5)."),
     )
 
 
@@ -128,7 +130,8 @@ def g_triangle(rng) -> Problem:
                 "Give the LARGEST value the third principal moment can have (kg m^2)."),
         answer=a + b, unit="kg m^2",
         why=("Triangle inequality: each principal moment is at most the sum of the other two "
-             "(I1 + I2 - I3 = 2 * sum m z^2 >= 0). Equality: a flat plate."),
+             "(I1 + I2 - I3 = 2 * sum m z^2 >= 0; M&C Eqs. 3.72-3.73). Equality: all mass in one "
+             "plane (a flat plate)."),
     )
 
 
@@ -149,7 +152,7 @@ def g_omega_dot(rng) -> Problem:
         prompt=(f"I = diag{_vec(Id, 0)} kg m^2, omega = {_vec(w, 2)} rad/s.\n{wheel}"
                 f"External torque {_vec(tau, 3)} N m. Give d(omega_{k + 1})/dt (rad/s^2)."),
         answer=wd[k], atol=1e-5, rtol=2e-3, unit="rad/s^2",
-        why="I dw/dt = -w x (I w + h) - dh/dt + tau, all in body components.",
+        why=("I dw/dt = -w x (I w + h) - dh/dt + tau, all in body components (M&C §3.3.5.1)."),
     )
 
 
@@ -163,7 +166,8 @@ def g_energy(rng) -> Problem:
                    else "Give the magnitude of the angular momentum |H| (N m s).")),
         answer=0.5 * w @ (Id * w) if ask_T else float(np.linalg.norm(Id * w)),
         atol=1e-5, unit="J" if ask_T else "N m s",
-        why="T = 1/2 w^T I w and H = I w. Torque-free, both |H| and T are constant.",
+        why=("T = 1/2 w^T I w and H = I w (M&C Eqs. 3.66, 3.76). Torque-free, both |H| and T are "
+             "constant."),
     )
 
 
@@ -181,8 +185,8 @@ def g_polhode(rng) -> Problem:
                 f"omega = {_vec(w, 2)} rad/s. Which body axis (1, 2 or 3) does the polhode "
                 "encircle?"),
         answer=float(axis + 1), atol=1e-6,
-        why=("Compare H^2 / (2T) with the intermediate moment. Larger: the polhode circles the "
-             "major axis. Smaller: the minor axis."),
+        why=("Compare H^2 / (2T) with the intermediate moment. Larger: the motion circles the "
+             "major axis. Smaller: the minor axis (M&C p. 94)."),
     )
 
 
@@ -192,7 +196,8 @@ def g_unstable_axis(rng) -> Problem:
         prompt=(f"Rigid body, principal moments diag{_vec(Id, 0)} kg m^2, no energy loss.\n"
                 "Spin about which body axis (1, 2 or 3) is unstable?"),
         answer=float(int(np.argsort(Id)[1]) + 1), atol=1e-6,
-        why="Rigid body: major and minor axis spins are stable, the intermediate axis is unstable.",
+        why=("Rigid body: major and minor axis spins are stable, the intermediate axis is unstable "
+             "(M&C pp. 85-86)."),
     )
 
 
@@ -204,7 +209,7 @@ def g_dissipation_axis(rng) -> Problem:
                 "in the long run?"),
         answer=float(int(np.argmax(Id)) + 1), atol=1e-6,
         why=("Energy sink, constant |H|: T = H^2/(2 I) is lowest about the major axis. "
-             "Only the major-axis spin is stable (major-axis rule)."),
+             "Only the major-axis spin is stable (major-axis rule; M&C §3.3.3.2)."),
     )
 
 
@@ -220,7 +225,7 @@ def g_spin_frequency(rng) -> Problem:
                 "transverse rate oscillations (seen in the body)."),
         answer=float(np.sqrt(kk)), unit="rad/s",
         why=("Linearise Euler's equations: d^2 w_j/dt^2 = -k w_j with "
-             "k = Omega^2 (Is - Ij)(Is - Ik) / (Ij Ik). Frequency sqrt(k)."),
+             "k = Omega^2 (Is - Ij)(Is - Ik) / (Ij Ik) (M&C §3.3.3.1). Frequency sqrt(k)."),
     )
 
 
@@ -245,7 +250,8 @@ def g_nutation_rate(rng) -> Problem:
                 "signed: positive = omega_perp turns right-handed about +b3)."),
         answer=(Ia - It) / It * w3, unit="rad/s",
         why=("Euler: dw1/dt = -lambda w2, dw2/dt = lambda w1 with lambda = (Ia - It)/It * w3. "
-             "Oblate (Ia > It): same sense as the spin. Prolate: opposite."),
+             "Oblate (Ia > It): same sense as the spin. Prolate: opposite. M&C §3.3.4.1 uses "
+             "omega_p = -lambda."),
     )
 
 
@@ -270,7 +276,8 @@ def g_precession_rate(rng) -> Problem:
                 f"omega = {_vec(w, 2)} rad/s.\nGive the inertial precession rate of b3 "
                 "about H (rad/s)."),
         answer=H / It, unit="rad/s",
-        why="omega = (H/It) h_hat + psi_dot b3, so b3 cones about H at |H| / It.",
+        why=("omega = (H/It) h_hat + psi_dot b3, so b3 cones about H at |H| / It (M&C §3.3.4.1; "
+             "M&C call this rate the inertial nutation rate)."),
     )
 
 
@@ -282,7 +289,8 @@ def g_nutation_angle(rng) -> Problem:
         prompt=(f"Axisymmetric body, It = {It:.0f}, Ia = {Ia:.0f} kg m^2, "
                 f"omega = {_vec(w, 2)} rad/s.\nGive the nutation angle between b3 and H (deg)."),
         answer=np.degrees(np.arctan2(It * wt, Ia * w[2])), atol=0.02, unit="deg",
-        why="tan(theta) = It |w_perp| / (Ia w3). Do not confuse it with the angle between omega and b3.",
+        why=("tan(theta) = It |w_perp| / (Ia w3) (M&C Eqs. 3.106-3.107). Do not confuse it with the "
+             "angle between omega and b3."),
     )
 
 
@@ -297,7 +305,7 @@ def g_gyro_stiffness(rng) -> Problem:
                 "rate of the spin axis (deg/s)."),
         answer=np.degrees(tau / H), unit="deg/s",
         why=("dH/dt = tau. With tau perpendicular to H, |H| stays constant and H turns at "
-             "tau / |H|: large H means a stiff axis."),
+             "tau / |H| (M&C Eq. 3.82): large H means a stiff axis."),
     )
 
 
@@ -314,7 +322,8 @@ def g_step_tol(rng) -> Problem:
         prompt=(f"{name} with dt = {dt} s gives a final error of {err:.0e}.\n"
                 f"Which dt (s) gives an error of {tol:.0e}? (asymptotic error model, no safety factor)"),
         answer=dt * (tol / err) ** (1 / p), rtol=5e-3, atol=1e-9, unit="s",
-        why="Global error ~ C dt^p, so dt_new = dt (tol / err)^(1/p).",
+        why=("Global error ~ C dt^p (order p = 4 for RK4, Vallado p. 529), so "
+             "dt_new = dt (tol / err)^(1/p)."),
     )
 
 
@@ -345,8 +354,9 @@ def g_gg_vector(rng) -> Problem:
                 f"vector in body axes n = {_vec(n, 3)}.\nGive component {k + 1} of the "
                 "gravity-gradient torque in micro-N m."),
         answer=tau[k] * 1e6, atol=2e-3, rtol=5e-3, unit="uN m",
-        why=("tau = 3 mu / R^3 * n x (I n). For diagonal I, tau1 = 3 mu/R^3 (I3 - I2) n2 n3, "
-             "cyclic for the others. 3 mu / R^3 = 3 n_orbit^2."),
+        why=("tau = 3 mu / R^3 * n x (I n) (M&C §3.3.6.1). For diagonal I, "
+             "tau1 = 3 mu/R^3 (I3 - I2) n2 n3, cyclic for the others. 3 mu / R^3 = 3 n_orbit^2 "
+             "for a circular orbit."),
     )
 
 
@@ -362,7 +372,8 @@ def g_gg_pitch(rng) -> Problem:
                 "axis 2, so the nadir vector lies in the 1-3 plane.\nGive the magnitude of the "
                 "gravity-gradient torque (micro-N m)."),
         answer=tau * 1e6, atol=2e-3, rtol=5e-3, unit="uN m",
-        why="|tau| = 3 mu / R^3 |I3 - I1| sin(theta) cos(theta) for a tilt theta in the 1-3 plane.",
+        why=("|tau| = 3 mu / R^3 |I3 - I1| sin(theta) cos(theta) for a tilt theta in the 1-3 plane "
+             "(M&C §3.3.6.1)."),
     )
 
 
@@ -522,8 +533,8 @@ INTERVIEW = [
     InterviewQuestion("m02.i01", "Write Euler's equations for a spacecraft with reaction wheels. Where does each term come from?", [
         "Start from dH/dt = tau in an inertial frame; H = I omega + h about the CM.",
         "Transport theorem: inertial derivative = body derivative + omega x H.",
-        "I dw/dt = -omega x (I omega + h) - dh/dt + tau; dh/dt is the (negative) wheel motor torque on the body.",
-        "The omega x h term is the gyroscopic coupling: stored wheel momentum turns with the body.",
+        "I dw/dt = -omega x (I omega + h) - dh/dt + tau (M&C §3.3.5.1); the wheels act on the body through -dh/dt (Newton's third law; in M&C's Eq. 3.147 form the wheel momentum rate is exactly the motor torque).",
+        "The omega x h term couples the stored wheel momentum to the body rate (a gyroscopic term).",
     ]),
     InterviewQuestion("m02.i02", "Which spin axes are stable for a rigid body, and what changes with energy dissipation?", [
         "Rigid: spin about the major and the minor axis is stable; the intermediate axis is unstable.",
@@ -532,20 +543,20 @@ INTERVIEW = [
         "So only the major-axis spin survives (Explorer 1 was a minor-axis spinner with flexible antennas).",
     ]),
     InterviewQuestion("m02.i03", "Explain the tennis-racket (Dzhanibekov) effect.", [
-        "Spin near the intermediate axis is unstable: small errors grow exponentially.",
-        "The state moves along the separatrix: the body flips by about 180 deg, then flips back, periodically.",
-        "Geometrically: the polhode (intersection of the momentum sphere and energy ellipsoid) passes near the intermediate axis only on the separatrix.",
+        "Spin near the intermediate axis is unstable: small errors grow exponentially (M&C §3.3.3.1).",
+        "The motion follows a path near the separatrix: the body makes a half-turn flip (Mardesic et al. 2020); off the separatrix the motion is periodic, so the flips repeat.",
+        "Geometrically: the separatrices on the momentum sphere are two great circles through the intermediate axis (M&C p. 87).",
         "H stays constant in inertial space throughout; only the body moves.",
     ]),
     InterviewQuestion("m02.i04", "What is a polhode? How do you know which axis it circles?", [
-        "The path of omega (or H) seen in the body frame.",
-        "Intersection of |I omega| = H (sphere in H space) and omega^T I omega = 2T (ellipsoid).",
+        "The path of omega on the inertia ellipsoid, seen in the body frame (M&C p. 89).",
+        "It corresponds to a path of H_B on the momentum sphere |H_B| = H, cut by the energy ellipsoid 2T = sum H_i^2/I_i (M&C Eq. 3.85).",
         "Compare H^2/(2T) with the intermediate moment: larger means it circles the major axis, smaller the minor.",
         "Equality is the separatrix.",
     ]),
     InterviewQuestion("m02.i05", "Describe torque-free motion of an axisymmetric spacecraft.", [
         "omega3 is constant; omega_perp turns about b3 at lambda = (Ia - It)/It omega3 in the body.",
-        "In inertial space b3 cones about the fixed H at |H|/It (precession); the nutation angle is constant.",
+        "In inertial space b3 cones about the fixed H at |H|/It (M&C: inertial nutation rate); the nutation angle is constant.",
         "tan(theta) = It omega_perp / (Ia omega3).",
         "Oblate: lambda has the sign of the spin; prolate: the opposite sign.",
     ]),
@@ -553,42 +564,42 @@ INTERVIEW = [
         "Analytic cases: axisymmetric torque-free solution, pure spin, constant torque on a sphere.",
         "Invariants: inertial H vector and T conserved torque-free; drift as a health metric.",
         "Convergence: halving dt reduces the error by 2^p (16 for RK4).",
-        "Cross-check with an independent tool (e.g. Basilisk), and test conventions with a hand-made case.",
+        "Cross-check with an independent tool (e.g. the open-source Basilisk framework), and test conventions with a hand-made case.",
     ]),
     InterviewQuestion("m02.i07", "How do you choose the integration step for attitude dynamics?", [
-        "Resolve the fastest dynamics: |omega| dt, nutation and controller rates, sensor and actuator rates.",
-        "Estimate the error: step doubling / Richardson, or an embedded pair (adaptive RK45/DOP853).",
-        "Error of order p scales with dt^p: dt_new = dt (tol/err)^(1/p), with a safety factor in practice.",
-        "Fixed step in flight software and HIL for determinism; renormalise q.",
+        "Resolve the most rapidly varying part of the dynamics: tumble, nutation, controller (Vallado §8.5.1).",
+        "Estimate the error: step doubling / Richardson (Fehlberg 1968), or an embedded pair such as Runge-Kutta-Fehlberg (Vallado §8.5).",
+        "Global error of order p scales with dt^p: dt_new = dt (tol/err)^(1/p).",
+        "With a fixed step, choose it from such a study; renormalise q after each step.",
     ]),
     InterviewQuestion("m02.i08", "Derive or state the gravity-gradient torque. When does it matter?", [
-        "tau = 3 mu/R^3 n x (I n), n the unit position (nadir) vector in body axes.",
-        "Zero when n is along a principal axis; scales with inertia differences and 1/R^3.",
-        "In LEO typically micro- to milli-N m: a main disturbance for large, elongated spacecraft.",
-        "It gives a stable equilibrium (minor axis along nadir, major normal to the orbit) used for passive stabilisation.",
+        "tau = 3 mu/R^3 n x (I n), n the unit nadir vector in body axes (M&C §3.3.6.1).",
+        "Zero when n is along a principal axis; perpendicular to n; scales with inertia differences and 1/R^3.",
+        "3 mu/R^3 = 3 n^2 for a circular orbit (M&C Eqs. 3.180-3.181).",
+        "It gives a stable equilibrium (minor axis along nadir, major normal to the orbit; M&C Eq. 3.198) used for passive stabilisation with gravity-gradient booms.",
     ], level="deep"),
     InterviewQuestion("m02.i09", "Why is gyroscopic stiffness useful, and what does it cost?", [
-        "dH/dt = tau: a disturbance torque turns a large H only slowly (rate tau/|H|).",
-        "Spin-stabilised spacecraft and momentum-bias wheels use it for passive pointing of one axis.",
-        "Cost: reorienting needs large torque or time; nutation must be damped.",
-        "The torque precesses H at 90 deg to the push (counter-intuitive for an operator).",
+        "dH/dt = tau: a disturbance torque turns a large H only slowly (rate tau/|H|, M&C Eq. 3.82).",
+        "Spin stabilisation uses it to stabilise one axis; a momentum-bias wheel helps roll/yaw stability (M&C §3.3.3.1, §3.3.8).",
+        "Cost: reorienting needs large torque or time; nutation dampers are often added (M&C p. 88).",
+        "H moves in the direction of the torque vector, not of the force that makes it.",
     ]),
     InterviewQuestion("m02.i10", "How do you get principal axes from a CAD inertia matrix, and what can go wrong?", [
         "Eigen-decomposition of the symmetric I; moments are the eigenvalues.",
         "Rows of A_PB are the eigenvectors; fix the sign so det = +1 (right-handed).",
-        "Near-equal moments: axes are ill-defined and jump between CAD revisions.",
-        "Check the reference point (CM versus origin) and the sign of products of inertia (some tools omit the minus).",
+        "Near-equal moments: the axes are sensitive to small changes of I (eigenvector bound ~ 1/eigengap, Davis-Kahan).",
+        "Check the reference point (CM versus origin) and the sign convention of the products of inertia (authors differ, M&C p. 82).",
     ]),
     InterviewQuestion("m02.i11", "Your simulator's kinetic energy grows slowly in a torque-free run. Diagnose.", [
-        "Integrator error: forward Euler and similar methods add energy; RK4 with too large dt drifts.",
+        "Integrator error: forward Euler amplifies an oscillation (|1 + i nu dt| > 1) and adds energy; RK4 slowly loses it, and beyond its stability limit it grows.",
         "Check convergence with smaller dt; drift should drop by about 16 per halving for RK4.",
         "Check the equations: wrong inertia frame, missing I^-1 coupling for non-diagonal I, wrong sign of omega x H.",
         "Inertial H drift (not |H|) also tests the attitude kinematics coupling.",
     ], level="deep"),
     InterviewQuestion("m02.i12", "Which conditions must a matrix satisfy to be a physical inertia matrix?", [
-        "Symmetric and positive semi-definite.",
-        "Triangle inequality on the principal moments: each is at most the sum of the other two.",
-        "Equality is a flat body (plate); a zero moment is a thin rod.",
+        "Symmetric and positive semi-definite (M&C Eq. 3.64; principal moments >= 0, p. 82).",
+        "Triangle inequality on the principal moments: each is at most the sum of the other two (M&C Eq. 3.73).",
+        "Equality is a flat body (plate); a zero moment is an ideal thin rod (all mass on a line).",
         "Check it on principal moments, not only on the diagonal of an arbitrary frame.",
     ]),
 ]

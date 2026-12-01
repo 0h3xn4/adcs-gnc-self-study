@@ -35,10 +35,12 @@ a known instability.
    and compare it with $\sqrt{-k}$ from `spin_k`. Show that $\mathbf H_N$ stays
    fixed during the flips.
 5. **Optional: Basilisk cross-check.** Run the same asymmetric case with
-   Basilisk's `spacecraft` module (torque-free, no gravity). Compare
-   attitude and rates after 600 s. Basilisk uses MRPs and its own
-   conventions for the attitude states: write the adapter, and document every
-   convention difference in a table, as in the Module 1 project.
+   the spacecraft dynamics of Basilisk, an open-source astrodynamics
+   simulation framework (Gupta 2026, arXiv:2605.12443), torque-free and
+   without gravity. Compare attitude and rates after 600 s. Find out from
+   the Basilisk documentation which attitude parameters and conventions it
+   uses. Write the adapter, and document every convention difference in a
+   table, as in the Module 1 project.
 6. **One-page write-up** (portfolio): problem, model, verification
    evidence (analytic, conservation, convergence, stability), what the
    simulator does **not** model (orbit, gravity gradient, flexibility,

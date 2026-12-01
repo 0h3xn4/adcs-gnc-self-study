@@ -9,7 +9,9 @@
 3. Compute the gravity-gradient torque and know when it matters.
 
 Constants used in this course: $\mu_\oplus = 3.986004418\times10^{14}$ m³/s²,
-$R_\oplus = 6378137.0$ m, $J_2 = 1.08262668\times10^{-3}$ ($J_2$ comes in Module 4).
+$R_\oplus = 6378137.0$ m (both Vallado §1.3.5, p. 31),
+$J_2 = 1.08262668\times10^{-3}$ ($J_2$ comes in Module 4; Vallado p. 547
+gives 0.0010826269).
 
 ---
 
@@ -23,74 +25,98 @@ depend on the attitude. So you integrate one state of seven numbers:
 
 $$ \mathbf x = \begin{bmatrix} q\\ \boldsymbol\omega\end{bmatrix}, \qquad
 \dot{\mathbf x} = \begin{bmatrix} \tfrac12\,[\boldsymbol\omega; 0]\otimes q\\
-I^{-1}\left(-\boldsymbol\omega\times I\boldsymbol\omega + \boldsymbol\tau(t, q, \boldsymbol\omega)\right)\end{bmatrix}. $$
+I^{-1}\left(-\boldsymbol\omega\times I\boldsymbol\omega + \boldsymbol\tau(t, q, \boldsymbol\omega)\right)\end{bmatrix} $$
 
-The RK4 stages must evaluate the torque at the **stage** time and the
-**stage** state. A gravity-gradient torque depends on the orbit position at
+(M&C Eqs. 3.79d and 3.81: these two equations describe the motion
+completely). The classic RK4 step evaluates the derivative at $t_0$, twice
+at $t_0 + h/2$ and at $t_0 + h$, each time with its own stage state
+(Vallado §8.5, Eq. 8-6). So the torque must be evaluated at the **stage**
+time and the **stage** state. A gravity-gradient torque depends on the orbit position at
 time $t$, so a wrong stage time shows up as an error. After each full
 step, normalise $q$, as in Module 1.
 
 ### Choosing the step
 
-RK4 has global error $C\,\Delta t^4$ for a smooth problem. Three rules
-guide the first choice:
+RK4 has fifth-order local error and fourth-order global error (Vallado
+§8.5, p. 529). So for a smooth problem the global error behaves as
+$C\,\Delta t^4$. Three rules guide the first choice:
 
-* **Resolve the fastest motion.** Keep $\|\boldsymbol\omega\|\Delta t$
-  small (about 0.01–0.1 rad). Nutation, a controller and sensor sampling
-  can be faster than the tumble. Use the fastest of them.
+* **Resolve the fastest motion.** The step depends on the most rapidly
+  varying part of what you integrate, and on how accurately you want to
+  track it (Vallado §8.5.1, p. 536). In an attitude simulation the tumble,
+  the nutation and a controller can all set this pace. Use the fastest of
+  them.
 * **Stability.** For $\dot x = a x$, one RK4 step multiplies $x$ by a
-  polynomial in $z = a\Delta t$ (D8). For a pure oscillation ($a = i\nu$)
-  this factor is slightly below 1 in magnitude, so RK4 slowly **loses**
-  energy. Too large a step makes the method unstable.
+  polynomial in $z = a\Delta t$ (D8, from Vallado Eq. 8-6). A method is
+  stable for a mode when this factor has magnitude at most 1 (Doehring
+  et al. 2024, Eq. 2.7). For a pure oscillation ($a = i\nu$) the RK4
+  factor is slightly below 1 in magnitude: compute it yourself. So RK4
+  slowly **loses** energy. Too large a step makes the factor larger than 1:
+  the method becomes unstable.
 * **Measure, do not guess.** Use step doubling.
 
 **Step doubling (Richardson).** Integrate with $\Delta t$ and with
-$\Delta t/2$. With the error model $x_{\Delta t} - x = C\Delta t^p$, the
-difference of the two results tells you the error of the finer one.
-Derive the factor yourself. Then the error model gives the step for your
-tolerance. Production integrators (RK45, DOP853 in `scipy`) do the same
-inside every step with an *embedded* lower-order formula. Flight software
-and hardware-in-the-loop tests use a **fixed** step, so you must choose it
-with this kind of study.
+$\Delta t/2$. This is the classic way to control the step of a Runge-Kutta
+method: Richardson's extrapolation, or recomputing two steps as one step
+of double size (Fehlberg 1968, Introduction; Fehlberg 1969, p. 16). With the error
+model $x_{\Delta t} - x = C\Delta t^p$, the difference of the two results
+tells you the error of the finer one. Derive the factor yourself. Then the
+error model gives the step for your tolerance. *Embedded* methods such as
+Runge-Kutta-Fehlberg do a similar check inside every step: they compute
+two results of different order and adjust the step from their difference
+(Vallado §8.5, pp. 530–531). This course uses a **fixed** step, so you
+must choose it with this kind of study (Vallado §8.5.1 discusses the
+choice of a fixed step).
 
 ### Conservation drift: a free health check
 
 Torque-free, the exact solution keeps $T$ and the **inertial** vector
-$\mathbf H_N = A(q)^T I\boldsymbol\omega$ constant. Your numerical solution
-does not. The relative drift
+$\mathbf H_N = A(q)^T I\boldsymbol\omega$ constant (M&C Eqs. 3.58, 3.77).
+Your numerical solution does not. The relative drift
 
 $$ \delta H = \max_k \frac{\|\mathbf H_N(t_k) - \mathbf H_N(t_0)\|}{\|\mathbf H_N(t_0)\|}, \qquad
 \delta T = \max_k \frac{|T(t_k) - T(t_0)|}{T(t_0)} $$
 
-measures the integration error without any reference solution. It should
-shrink by about 16 when you halve $\Delta t$. A drift that does **not**
-shrink is a bug, not round-off: a wrong sign, a wrong frame for $I$, or a
-torque that is not really zero. Why does $\delta H$ see attitude errors,
+measures the integration error without any reference solution. With
+fourth-order global error it should shrink by about $2^4 = 16$ when you
+halve $\Delta t$. A drift that does **not** shrink with $\Delta t$ does not
+come from the step size. Look for an error in the model: a wrong sign, a
+wrong frame for $I$, or a torque that is not really zero. Why does $\delta H$ see attitude errors,
 but $\delta T$ does not?
 
 ### Gravity-gradient torque
 
 Gravity is slightly stronger on the near side of a body than on the far
-side. For a body of size $\ll R$, expand the force on each mass element to
-first order in its offset $\boldsymbol\rho$ from the CM. The torque about
-the CM is
+side ($g \propto 1/r^2$, M&C §3.3.6.1). For a body of size $\ll R$, expand
+the force on each mass element to first order in its offset
+$\boldsymbol\rho$ from the CM (M&C §3.3.6.1). With a spherically
+symmetric gravity field, the torque about the CM is
 
-$$ \boldsymbol\tau_{gg} = \frac{3\mu}{R^3}\;\hat{\mathbf n}\times\left(I\,\hat{\mathbf n}\right), $$
+$$ \boldsymbol\tau_{gg} = \frac{3\mu}{R^3}\;\hat{\mathbf n}\times\left(I\,\hat{\mathbf n}\right) $$
 
-with $R$ the orbit radius and $\hat{\mathbf n}$ the unit position (or
-nadir) vector **in body components**. The sign of $\hat{\mathbf n}$ cancels.
+(M&C §3.3.6.1), with $R$ the orbit radius and
+$\hat{\mathbf n}$ the unit nadir vector **in body components**. The
+formula is quadratic in $\hat{\mathbf n}$, so the unit position vector
+$-\hat{\mathbf n}$ gives the same torque.
 Derive the first component yourself for a diagonal $I$ (D7).
 
 Properties to check:
 
-* It is zero when $\hat{\mathbf n}$ is along a principal axis.
-* It is perpendicular to $\hat{\mathbf n}$: it never rolls the body about
-  the local vertical.
-* $3\mu/R^3 = 3n^2$ for a circular orbit with mean motion $n$. In LEO it is
-  about $4\times10^{-6}$ s⁻². With inertia differences of 100 kg m² the
-  torque is of order $10^{-4}$ N m: small, but it acts all the time.
-* A long body tends to point its **minor** axis at the Earth. Some small
-  satellites use this for passive stabilisation.
+* It is zero when $\hat{\mathbf n}$ is along a principal axis, and it
+  falls off as $1/R^3$ (M&C p. 104).
+* It is perpendicular to $\hat{\mathbf n}$ (M&C p. 104): it cannot turn
+  the body about the local vertical, so it gives no stability about the
+  nadir vector (M&C p. 105).
+* $3\mu/R^3 = 3n^2$ for a circular orbit with mean motion $n$ (M&C
+  Eqs. 3.180–3.181 with $e = 0$). With the course constants at 500 km
+  altitude this is about $3.7\times10^{-6}$ s⁻². With inertia differences
+  of 100 kg m² the torque is then of order $10^{-4}$ N m at most.
+* The torque tends to align the axis of **minimum** inertia with the nadir
+  vector (M&C §3.3.6.1, p. 105). Gravity-gradient booms use this for
+  passive stabilisation (M&C p. 105). With $I_{nadir} < I_{roll} < I_{pitch}$
+  (pitch axis normal to the orbit) the attitude is stable; almost all
+  gravity-gradient-stabilised spacecraft use this case (M&C §3.3.8,
+  Eq. 3.198, p. 118).
 
 ---
 
@@ -187,6 +213,9 @@ derive("m02.D8", "...")   # in z
 
 ## Go deeper (optional)
 
-* Markley & Crassidis, Chapter 3 (attitude dynamics).
+* Markley & Crassidis, §3.3.6 (external torques) and §3.3.8 (Earth-pointing spacecraft).
+* Vallado, §8.5 (numerical integration methods and step size).
+* E. Fehlberg, NASA TR R-287 (1968) and TR R-315 (1969): Runge-Kutta formulas with step-size control (NTRS, open).
 * E. Hairer, S. P. Nørsett, G. Wanner, "Solving Ordinary Differential Equations I" — step-size control.
-* Vallado, "Fundamentals of Astrodynamics and Applications" — the gravity field (Modules 3 and 4).
+
+Full references for the citations in this lesson: `sources/m02.md`.
