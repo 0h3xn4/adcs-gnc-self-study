@@ -20,8 +20,9 @@ convention, and you must document every convention difference you find.
    - 3-2-1 Euler angles → DCM (`euler3212C`) and back (`C2Euler321`),
    - quaternion composition (`addEP`): find out which order it uses.
 
-   Basilisk stores Euler parameters **scalar first**. Write a small
-   adapter. Do not change your library.
+   Basilisk stores Euler parameters **scalar first** (module docstring of
+   `src/utilities/RigidBodyKinematics.py` in your Basilisk checkout). Write
+   a small adapter. Do not change your library.
 2. **Convention table.** In `projects/m01/README.md`, a table with one row
    per difference you found (storage order, product order, active/passive,
    angle ranges). For each: how you detected it, and the adapter.
