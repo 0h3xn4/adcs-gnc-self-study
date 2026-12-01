@@ -108,7 +108,9 @@ measured mass and thrust curve. Overlay the logs.
 
 **Accept:** a table of the main differences (hover throttle, attitude
 noise, altitude overshoot, settling time) with a physical explanation for
-each (drag, motor lag, ground effect, battery sag, vibration).
+each, backed by a measurement. Start from the effects that the Lesson 1
+model leaves out (drag, motor dynamics, rotor gyroscopic effects, ground
+effect).
 
 ## Deliverables
 

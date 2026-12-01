@@ -14,8 +14,10 @@
 
 ### Software-in-the-loop
 
-In a **SIL** simulation, the flight software runs on your PC in a closed
-loop with the plant model of Lesson 1. The flight software sees only
+In a **SIL** simulation, the flight software runs on a workstation (your
+PC), not on its target processor, in a closed loop with the plant model of
+Lesson 1 (compare JPL's workstation testing of embedded flight software,
+NASA Tech Briefs NPO-30689). The flight software sees only
 **sensor outputs**: noisy, biased, sampled. It never reads the true state.
 It uses the **nominal** vehicle parameters, while the plant may use
 different ("true") ones. Keep these two worlds apart in your code. If the
@@ -32,11 +34,15 @@ p_ref → [position PID] → a_cmd → [thrust & attitude cmd] → T, q_cmd
       → [attitude P] → ω_cmd → [rate PID] → τ → [allocation] → f → plant
 ```
 
-The inner loops must be faster. A common rule: each loop has 3–10 times
-the bandwidth of the loop outside it. Tune from the inside out.
+The inner loops must be faster. Then the outer loop can treat the inner
+loop as nearly ideal. Åström & Murray's vectored-thrust example uses an
+inner bandwidth 10 times the outer one (Feedback Systems, Example 12.9,
+p. 12-28). Design and tune loop by loop, from the inside out
+(Feedback Systems §15.4, p. 15-19).
 
 **Position.** A PID on each NED axis gives a commanded acceleration. The
-integrator removes steady errors, for example from a wrong mass
+integrator removes steady errors (Feedback Systems §11.1, p. 11-4), for
+example from a wrong mass
 (derivation **D3** shows what happens without it). Limit the result: a
 horizontal limit keeps the tilt small, a vertical limit keeps the thrust
 positive. The workspace docstring gives the exact form.
@@ -54,56 +60,67 @@ $\psi$ when the vehicle tilts. Find the construction that gives exactly
 $\psi$.
 
 **Attitude.** Use the error quaternion of Module 1,
-$\delta q = q\otimes q_{cmd}^{-1}$, and a proportional law on twice its
-vector part. Choose the sign of $\delta q$ so that the vehicle takes the
-short way round. The output is a rate command.
+$\delta q = q\otimes q_{cmd}^{-1}$ (M&C §7.2), and a proportional law on
+twice its vector part. Choose the sign of $\delta q$ so that the vehicle
+takes the short way round (M&C §7.2 discusses this sign choice). The
+output is a rate command.
 
-**Rate.** A PID per body axis gives the torque. It is the most
-time-critical loop, so it moves to C in Lesson 3. Its exact algorithm is
+**Rate.** A PID per body axis gives the torque. It is the innermost,
+fastest loop, so it moves to C in Lesson 3. Its exact algorithm is
 in `workspace/m10_c/gnc.h`. Your Python version must do exactly the same,
 so that you can test one against the other.
 
 **Allocation.** Invert the mixer of Lesson 1. Clip each rotor to
-$[0, f_{max}]$. Simple clipping can disturb other axes when one rotor
-saturates. Real allocators give priority to roll and pitch. Here, keep it
-simple and keep the margins large.
+$[0, f_{max}]$. Each rotor appears in every row of $B$, so clipping one
+rotor changes the thrust and all three torques. Here, keep it simple and
+keep the margins large. Real autopilots do more. PX4, for example, offers
+a pseudo-inverse with output clipping or with sequential desaturation
+(parameter `CA_METHOD`); its optional air-mode lets the mixer raise the
+total thrust to keep attitude and rate control (`MC_AIRMODE`); and its
+attitude controller gives yaw less priority than roll and pitch
+(`MC_YAW_WEIGHT`) (PX4 Parameter Reference).
 
 ### What an accelerometer measures
 
-An accelerometer measures **specific force**: the non-gravitational
-force per unit mass,
+An accelerometer measures **specific force**: the sum of all external
+forces except gravity, per unit mass (Martin & Sarras 2016, §II),
 
 $$ \mathbf f = \mathbf a - \mathbf g . $$
 
 On a table, $\mathbf a = 0$, so the body reading is $-g$ along the down
-axis: in FRD, about $[0, 0, -g]$. In free fall it reads zero. That is the
-classic way to estimate tilt: the reading points "up".
+axis: in FRD, about $[0, 0, -g]$. In free fall it reads zero. Control laws that use only
+inertial sensors usually assume that the accelerometer measures gravity in
+body axes, so the reading points "up" (Martin & Sarras 2016, §I).
 
 Now look at an ideal quadrotor in flight. The only non-gravitational
 force is the thrust. So the reading is **always** $[0, 0, -T/m]$ in body
 components, at any tilt, also while the vehicle accelerates sideways. It
 contains **no tilt information** at all. It points "up" only on average,
 because a vehicle that holds its position has zero mean acceleration.
-(Real rotors also make drag forces, which carry some velocity information.
-We ignore them.)
+(Real rotors also make drag forces. They are small, but they dominate
+the horizontal accelerometer readings and carry velocity information:
+Martin & Sarras 2016, §II. We ignore them.)
 
 Consequence: a tilt correction from the accelerometer is only a weak
-"probably level" hint. Use a small gain and a gate. Real autopilots fuse
-position and velocity measurements in a full EKF instead (Module 6).
+"probably level" hint. This course uses a small gain and a gate. The
+alternatives are a model with rotor drag (Martin & Sarras 2016) or a
+Kalman filter (Module 6).
 
 ### The complementary filter
 
 The attitude estimator here is a **complementary filter**. Each step:
 
 1. Propagate with the gyro: rotate the estimate by $\boldsymbol\omega\,\Delta t$
-   (the exact constant-rate step of Module 1).
+   (the exact constant-rate step of Module 1; M&C §6.2.2, p. 251).
 2. If $\big|\,\|\mathbf f\| - g\,\big|$ is small (the gate), compare the
    measured "down" direction $-\mathbf f/\|\mathbf f\|$ with the predicted one,
    the third column of $A(q)$. Rotate the estimate a fraction $k$ of the
    way toward the measurement.
 
-The gyro path is high-pass, the accelerometer path low-pass; the two add
-to one, hence the name. With $k$ per step, a tilt error decays like
+The drifting sensor (the integrated gyro) goes through a high-pass, the
+noisy but drift-free sensor (the accelerometer) through a low-pass, and the
+two filters add to one, hence the name (Feedback Systems §15.4,
+pp. 15-23–15-24). With $k$ per step, a tilt error decays like
 $(1-k)^n$. A small $k$ filters accelerometer noise and the false "level"
 hint during manoeuvres. But it lets more gyro bias through (derivation
 **D4**). The yaw is not corrected at all: it drifts with the gyro bias.
@@ -130,7 +147,9 @@ A SIL run is useful only against **requirements**. Here:
   hover.
 
 The grader runs these scenarios twice. First with **its** loop and gains
-around **your** functions. Then with **your** `run_sil` and your own gains.
+around **your** functions; there the hover check is stricter and starts at
+$t \ge 2$ s. Then with **your** `run_sil` and your own gains, against
+R-HOVER as written ($t \ge 3$ s).
 It also checks that your logged states really follow the Lesson 1 plant,
 step by step. A SIL that does not obey its plant is not a SIL.
 
@@ -226,10 +245,11 @@ derive("m10.D4", "...")   # symbols: k, b, dt
 
 ## Go deeper (optional)
 
-* Beard & McLain, "Small Unmanned Aircraft", the chapters on sensors and
-  state estimation.
-* Åström & Murray, "Feedback Systems", the chapter on PID control
-  (integrator windup, bandwidth).
+* P. Martin, I. Sarras, "A semi-global model-based state observer for the
+  quadrotor using only inertial measurements", arXiv:1510.03249 (what the
+  accelerometer of a quadrotor really measures).
+* Åström & Murray, "Feedback Systems", 2nd ed., Chapter 11 (PID control,
+  integrator windup) and §15.4 (cascade control, complementary filtering).
 * R. Mahony, T. Hamel, J.-M. Pflimlin, "Nonlinear complementary filters
   on the special orthogonal group", IEEE Transactions on Automatic
-  Control, 2008.
+  Control 53, 2008, pp. 1203–1218.

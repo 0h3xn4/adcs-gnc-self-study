@@ -22,7 +22,7 @@ Conventions (the graders enforce them)
   dq/dt = 1/2 [omega; 0] ⊗ q.
 * State vector x (13,) = [p_N (3), v_N (3), q_BN (4), omega_B (3)];
   p and v are position and velocity of the centre of mass in N.
-* Rotor layout (quad X, PX4 numbering), arm length l, a = l / sqrt(2):
+* Rotor layout (quad X, numbering as PX4 "Quadrotor x"), arm length l, a = l / sqrt(2):
 
       rotor  position in B      yaw-torque sign s_i
         1    [+a, +a, 0]  front right       +1
@@ -45,7 +45,7 @@ import numpy as np
 
 
 def default_params():
-    """Nominal vehicle: a 5-inch quadcopter. Returns a new dict each call.
+    """Nominal vehicle: model of the 5-inch quad of hardware/drone.md. Returns a new dict each call.
 
     m (kg), J (3x3, kg m^2, about the CoM in B), g (m/s^2), arm (m, centre to
     rotor), c_tau (m, yaw torque per thrust), f_max (N, per rotor),

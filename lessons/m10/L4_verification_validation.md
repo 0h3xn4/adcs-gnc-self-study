@@ -14,56 +14,73 @@
 
 ### Two questions
 
-* **Verification:** did we build the thing right? The system meets its
-  specified requirements.
-* **Validation:** did we build the right thing? The requirements and the
-  models fit the real mission and the real vehicle.
+* **Verification:** was the product done right? It gives objective
+  evidence that every "shall" in the requirements is met.
+* **Validation:** was the right product done? The system works as
+  expected in its intended environment (NASA SE Handbook Rev 2, §5.4,
+  p. 116). For a simulation model, validation asks how well the model
+  reflects reality (Gundy-Burlet 2013, §III).
 
 Your Lesson 1 checks verified the code. A comparison of the simulator
 with flight logs (the drone lab) validates the model. A Monte Carlo
-campaign verifies the GNC design, but only **inside** the model. Keep
-these claims apart in every report.
+campaign checks the GNC design, but only **inside** the model: its result
+depends on correct input uncertainties and a correct system model
+(Hanson & Beard 2010, §1.2). Keep these claims apart in every report.
 
 ### Requirements you can verify
 
-A good requirement has one subject, one measurable quantity, a limit, and
-the conditions:
+A good requirement says what the product shall do, with a measurable
+value, its tolerance and the conditions, and it can be verified (NASA SE
+Handbook Rev 2, App. C, pp. 236–239):
 
 > **R-01** In hover at 1 m with the sensor noise of Table 2, the position
 > error shall stay within 0.1 m on each axis for $t \ge 3$ s after
 > engagement.
 
-"The vehicle shall hover precisely" cannot be verified. Each requirement
-also gets a **verification method**. ECSS (ECSS-E-ST-10-02) uses four:
-**test**, **analysis**, **review of design**, **inspection**. NASA uses
-test, analysis, inspection and demonstration. "No dynamic allocation in
+"The vehicle shall hover precisely" cannot be verified: "-ly" words are
+on NASA's list of unverifiable terms (App. C.4). Each requirement also
+gets a **verification method**. ECSS-E-ST-10-02C Rev.1 (§5.2.2, p. 15)
+uses four: **test** (including demonstration), **analysis** (including
+similarity), **review of design**, **inspection**, in this order of
+confidence (§4.2.2, p. 14). NASA uses analysis, demonstration, inspection
+and test (Handbook, p. 108). ECSS counts checking source code against
+coding standards as inspection (§5.2.2.5), so "no dynamic allocation in
 the flight code" is verified by inspection (or a tool, like the L3
-grader's symbol check). "Hover within 0.1 m" is verified by test in SIL,
-then HIL, then flight.
+grader's symbol check). Both standards count modelling and computational
+simulation as **analysis** (ECSS §5.2.2.3; NASA Handbook §6.1, p. 142,
+names a Monte Carlo simulation as analysis). So "hover within 0.1 m" is
+verified by analysis in SIL, then by test in HIL and in flight.
 
-**Traceability** links them. Every requirement must have at least one
-test (no gaps). Every test must verify a known requirement (no
-**orphans**). A traceability matrix is a table of the two. Your
-`trace_matrix` finds gaps and orphans automatically. Real projects run
-such checks on every release.
+**Traceability** links them, in both directions (NASA Handbook §6.2,
+p. 150). Every requirement must have at least one test (no gaps). Every
+test must verify a known requirement (no **orphans**). A traceability
+matrix is a table of the two. Your `trace_matrix` finds gaps and orphans
+automatically. LADEE, for example, generated its verification matrix
+automatically from naming conventions (Gundy-Burlet 2013, §§VI–VII).
 
 ### Monte Carlo dispersion campaigns
 
-One nominal run proves little: the real vehicle is never nominal. A
-**dispersion campaign** samples the uncertain parameters and runs the
-closed loop many times:
+One nominal run proves little: inputs and processes are never completely
+deterministic (Hanson & Beard 2010, §1.2). A **dispersion campaign**
+samples the uncertain parameters and runs the closed loop many times. The
+distributions should come from the people who know each subsystem; if a
+distribution is not known, a uniform one is a conservative choice (Hanson
+& Beard 2010, §2.4). This module uses:
 
-| Parameter | Typical model |
+| Parameter | Model in this module |
 | --- | --- |
 | Mass, inertia | uniform ± a tolerance (only bounds known) |
 | Motor thrust constant (per motor) | uniform ± a few % |
 | Gyro and accelerometer bias | normal, σ from the datasheet or your Module 5 lab |
 | Noise | the sensor models of Lesson 2, new seed per run |
 
-Uniform on $[-b, b]$ has $\sigma = b/\sqrt3$. Keep the seed and every
-sample. A failed run must be **reproducible** from its index alone. Never
-"fix" a failure by rerunning with another seed. Investigate it: which
-parameters were extreme, which requirement failed, why.
+Uniform on $[-b, b]$ has $\sigma = b/\sqrt3$ (Hanson & Beard 2010,
+App. D.6). Keep the seed and every sample: a reused seed regenerates the
+same random sequence, which makes debugging possible (Hanson & Beard 2010,
+§4.5). A failed run must be **reproducible** from its index alone. Never
+"fix" a failure by rerunning with another seed. Investigate every failed
+run (Hanson & Beard 2010, §3): which parameters were extreme, which
+requirement failed, why.
 
 The controller always uses the **nominal** parameters. The plant gets the
 dispersed ones. The sensor biases are something the flight software does
@@ -77,54 +94,69 @@ the true pass probability $p$. State it with a **confidence interval**.
 * **Clopper–Pearson** ("exact"): the lower bound is the $p$ at which
   seeing $k$ or more passes has probability $\alpha/2$; the upper bound is
   the $p$ at which seeing $k$ or fewer has probability $\alpha/2$
-  ($\alpha = 1 - $ confidence). It is conservative: the true coverage is at
-  least the nominal one. You can compute it with quantiles of the beta
-  distribution (`scipy.stats.beta`). Find the parameters yourself.
+  ($\alpha = 1 - $ confidence). It is conservative: the coverage is at
+  least the nominal one for every $p$. You can compute it with quantiles
+  of the beta distribution (`scipy.stats.beta`). Find the parameters
+  yourself. (Thulin 2013, §2.1; Hanson & Beard 2010, App. B.2.)
 * **Wilson score:** solve $(\hat p - p)^2 = z^2 p(1-p)/n$ for $p$, with
-  $z$ the normal quantile. Shorter than Clopper–Pearson, and still sensible
-  at $\hat p = 1$. The common "Wald" interval $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$
-  collapses to zero width at $\hat p = 1$. Do not use it for
-  high-reliability claims.
+  $z$ the normal quantile (Thulin 2013, §2.3). Usually shorter than
+  Clopper–Pearson, because exact intervals are wider by construction
+  (Thulin 2013, §1). It always stays inside $[0, 1]$ and keeps a non-zero
+  width at $\hat p = 1$ (O'Neill 2021, §1). The "Wald" interval
+  $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$ has erratic coverage and is
+  not recommended (Thulin 2013, §2.3); at $\hat p = 1$ its width is zero.
+  Do not use it for high-reliability claims.
 
 The most useful special case: **zero failures**. If all $n$ runs pass, the
 claim "$p \ge R$" holds with confidence $C$ when $R^n \le 1 - C$
-(derivation **D7**). For $R = 0.99$ and $C = 0.9$ that is 230 runs, often
-quoted in interviews. One failure raises the number a lot. Plan the
-campaign size **before** you run it.
+(derivation **D7**; one-sided Clopper–Pearson bound, Thulin 2013, §2).
+For $R = 0.99$ and $C = 0.9$ that is 230 runs. If you allow one failure,
+the same claim needs 388 runs (check it with your `clopper_pearson`).
+Plan the campaign size **before** you run it.
 
 ### The test report
 
-A short ECSS-style test report has a fixed structure. The reader finds
-each item in the same place:
+ECSS-E-ST-10-02C Rev.1 fixes the content of a test report (Annex C,
+pp. 42–43). It contains the scope, the test description, the test article
+and set-up configuration, and the results, in these sections:
 
-1. **Purpose and scope** — which requirements, which item (software
-   version, model version, commit hash).
-2. **References** — requirement document, test procedure.
-3. **Test set-up** — SIL configuration, rates, models, seeds, tools.
-4. **Procedure** — scenarios and dispersions (tables).
-5. **Results** — per requirement: method, pass/fail, the numbers, the
-   confidence bound, plots.
-6. **Non-conformances** — every failure, its analysis and its status.
-7. **Conclusion** — which requirements are verified, at what level
-   (SIL/HIL/flight).
+1. **Introduction** — purpose, objective, open issues, assumptions.
+2. **Applicable and reference documents** — including the test procedure
+   and test specification.
+3. **Definitions and abbreviations.**
+4. **Test results** — the data, the as-run procedure, the analysis and a
+   synthesis.
+5. **Anomalies** — deviations from the procedure, non-conformances
+   including failures.
+6. **Conclusions** — the requirements verified (traced to the
+   verification matrix), conformance or deviation, the close-out
+   judgement, open issues.
+
+For this module, also state in it: software and model versions (commit
+hash), the SIL configuration (rates, models, seeds, tools), the
+dispersion tables, and per requirement the method, pass count and
+confidence bound.
 
 ### From SIL to HIL
 
 In **HIL** (hardware in the loop), the real flight computer runs the real
-flight code. A real-time simulator on a PC computes the plant and sends
-simulated sensor data to the flight computer over its real interfaces
-(here: a serial link). The motor commands come back the same way. Compared
-with SIL, HIL adds:
+flight code. In the lab, a simulator on a PC computes the plant and sends
+simulated sensor data to the flight computer over its real interface (a
+serial link). The motor commands come back the same way. Compared with
+SIL, the steps add (LADEE practice, Gundy-Burlet 2013, §V):
 
-* the real processor, compiler and floating-point unit (that alone is
-  sometimes called **PIL**, processor in the loop),
-* real timing: task scheduling, jitter, interrupt load, communication
-  latency, and the question whether everything fits in its period,
-* the real interfaces: byte order, scaling, packet loss, start-up order,
-  watchdogs.
+* **PIL** (processor in the loop): the code on a flight-like processor.
+  LADEE used it to test software integration, timing, communications and
+  the effect of communication delay on control. PIL and HIL are also the
+  usual place for worst-case execution time analysis and memory profiling
+  (NASA TM-20200012040, §3.2.4).
+* **HIL** with the flight avionics: LADEE's highest-fidelity tests,
+  with definitive answers on integrated performance and resource use.
+* Real interfaces: LADEE's early interface tests found defects that would
+  otherwise have appeared only in spacecraft integration.
 
-HIL does not add real aerodynamics or real sensor errors. Those come only
-in flight. Run the **same scenarios and pass criteria** at every level.
+In this lab's HIL, the sensors and the air are still simulated. Real
+aerodynamics and real sensor errors come only in flight. Run the **same scenarios and pass criteria** at every level.
 Then a difference between levels points to the cause.
 
 ---
@@ -205,10 +237,14 @@ derive("m10.D8", "...")   # symbols: k, n, z
 
 ## Go deeper (optional)
 
-* ECSS-E-ST-10-02 (Space engineering — Verification): verification
-  methods, levels and stages.
-* NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2), the
-  chapters on product verification and validation.
+* ECSS-E-ST-10-02C Rev.1 (Space engineering — Verification), 2018:
+  verification methods, levels and stages (ecss.nl).
+* NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2), §5.3
+  (product verification) and §5.4 (product validation).
+* J. M. Hanson, B. B. Beard, "Applying Monte Carlo simulation to launch
+  vehicle design and requirements analysis", NASA/TP-2010-216447.
+* M. Thulin, "The cost of using exact confidence intervals for a binomial
+  proportion", arXiv:1303.1288.
 * A. Agresti, B. A. Coull, "Approximate is better than 'exact' for
-  interval estimation of binomial proportions", The American Statistician,
-  1998.
+  interval estimation of binomial proportions", The American Statistician
+  52, 1998, pp. 119–126.

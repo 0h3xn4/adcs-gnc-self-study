@@ -6,7 +6,7 @@ targets. Do not read it while you study Module 10.
 Conventions (same as workspace/m10_sixdof.py):
 * World frame N = NED (z down), body frame B = FRD. Gravity [0, 0, +g].
 * q = q_BN scalar last, A(q) = A_BN passive, M&C product (Module 1).
-* Quad X, PX4 numbering: rotor 1 front right, 2 rear left, 3 front left,
+* Quad X, numbering as PX4 "Quadrotor x": rotor 1 front right, 2 rear left, 3 front left,
   4 rear right; a = arm / sqrt(2); yaw-torque signs s = [+1, +1, -1, -1].
   [T, L, M, N] = B f with rows
   T: [1, 1, 1, 1]; L: a[-1, 1, 1, -1]; M: a[1, -1, 1, -1]; N: c_tau[1, 1, -1, -1].
@@ -39,7 +39,7 @@ def _mixer(arm, c_tau):
                      [c_tau, c_tau, -c_tau, -c_tau]])
 
 
-_LAYOUT = ("Quad X, FRD body, PX4 numbering: rotor 1 front right, 2 rear left, "
+_LAYOUT = ("Quad X, FRD body, course rotor numbering: rotor 1 front right, 2 rear left, "
            "3 front left, 4 rear right. Yaw-torque signs s = [+1, +1, -1, -1].")
 
 
@@ -93,7 +93,7 @@ def g_hover_thrust(rng) -> Problem:
         prompt=(f"Quadrotor mass {m:.3f} kg, g = 9.81 m/s^2, maximum thrust {fmax:.1f} N per rotor.\n"
                 "Give the thrust-to-weight ratio."),
         answer=4 * fmax / (m * G),
-        why="Thrust-to-weight = 4 f_max / (m g). Below about 2 there is little control margin.")
+        why="Thrust-to-weight = 4 f_max / (m g): the maximum total thrust over the weight.")
 
 
 def g_tilt_for_accel(rng) -> Problem:
@@ -266,8 +266,9 @@ def g_norm_newton(rng) -> Problem:
         prompt=(f"A quaternion has |q|^2 = {s:.4f}. Flight code scales it by (3 - |q|^2)/2 "
                 "instead of 1/|q|.\nGive the norm after this one correction."),
         answer=np.sqrt(s) * (3 - s) / 2, atol=1e-6,
-        why=("(3 - s)/2 is the first-order Taylor polynomial of 1/sqrt(s) at s = 1. The norm error "
-             "goes from eps to about -3/2 eps^2 (eps = |q| - 1): no sqrt needed."),
+        why=("(3 - s)/2 is the first-order Taylor polynomial of 1/sqrt(s) at s = 1. With |q| = 1 + eps: "
+             "(1 + eps)(3 - (1 + eps)^2)/2 = 1 - 3/2 eps^2 - 1/2 eps^3, so the norm error drops from "
+             "eps to about -3/2 eps^2, without a sqrt."),
     )
 
 
@@ -390,7 +391,7 @@ def _s_wilson(rng):
 DERIVATIONS = {d.id: d for d in [
     Derivation(
         "m10.D1", "m10.L1",
-        "Quad X, FRD, PX4 numbering (1 front right, 2 rear left, 3 front left, 4 rear right), "
+        "Quad X, FRD, course rotor numbering (1 front right, 2 rear left, 3 front left, 4 rear right), "
         "arm length l from the centre to each rotor. Each rotor pushes with f_i along -z_B. Give "
         "the roll torque L (about x_B) from r_i x F_i.",
         ["f1", "f2", "f3", "f4", "l"], "l*(-f1 + f2 + f3 - f4)/sqrt(2)", _s_rotors),
@@ -481,70 +482,70 @@ INTERVIEW = [
         "State the conventions (NED vs ENU, FRD vs FLU, quaternion order and product) before writing anything.",
     ]),
     InterviewQuestion("m10.i02", "SIL, PIL, HIL: what is the difference and what does each catch?", [
-        "SIL: flight software compiled for the host, closed loop with the simulated plant; fast, finds logic and algorithm bugs.",
-        "PIL: the code runs on the target processor; finds compiler, numeric and timing (execution time) issues.",
-        "HIL: real flight computer with real I/O (sensor and actuator interfaces) against a real-time simulator; finds interface, timing and scheduling bugs.",
-        "Each step adds realism and cost; the same test scenarios and pass criteria should run at every level.",
+        "SIL: flight software runs on a workstation in a closed loop with the simulated plant; workstation timing differs from the target CPU (JPL, NASA Tech Briefs NPO-30689).",
+        "PIL: the code runs on a flight-like processor; LADEE used it for software integration, timing, communications and the effect of delay on control (Gundy-Burlet 2013, sec. V).",
+        "HIL: real flight avionics against the simulator; LADEE's highest-fidelity tests (integrated performance, resource use). PIL/HIL are where WCET and memory are profiled (NASA TM-20200012040, 3.2.4).",
+        "Run the same scenarios and pass criteria at each level, so that a difference between levels points to its cause (this course's practice).",
     ]),
     InterviewQuestion("m10.i03", "Why do flight-software standards forbid dynamic memory allocation and recursion?", [
-        "Determinism: bounded memory and worst-case execution time can be shown before flight.",
-        "No fragmentation or allocation failure in the middle of a mission.",
-        "Static analysis and coding standards (e.g. MISRA C, NASA/JPL rules) are easier to apply.",
-        "Allocate everything at initialisation; fixed-size arrays; every function returns a status.",
+        "MISRA C:2012 forbids dynamic allocation (Dir 4.12, Rule 21.3) and recursion (Rule 17.2) (Bagnara et al. 2021).",
+        "Allocation: out-of-memory failures, fragmentation and variable allocation time are hard to rule out.",
+        "Recursion: the maximum stack size becomes hard to bound.",
+        "If allocation is needed, do it at start-up only (as the JSF C++ standard recommends, per Bagnara et al. 2021); use fixed-size arrays.",
     ]),
     InterviewQuestion("m10.i04", "How do you show that your C flight code matches the design model?", [
         "Back-to-back tests: the same input vectors into the model and the code, compare outputs with a stated tolerance.",
         "Cover nominal, saturation, edge and invalid inputs (NaN, zero norm, dt <= 0).",
-        "Check determinism and absence of hidden state; run on the target (PIL) as well as the host.",
-        "Keep the tolerance justified (float64 vs float32, operation order) and version the test vectors.",
+        "Check determinism and absence of hidden state; run on the target (PIL) as well as the host (as LADEE did with its auto-generated code).",
+        "Keep the tolerance justified (float64 vs float32, operation order, compiler and math library) and keep the test vectors as a regression suite.",
     ]),
     InterviewQuestion("m10.i05", "What does an accelerometer on a flying quadrotor measure? Can it give tilt?", [
         "It measures specific force: non-gravitational force per mass, f = a - g.",
         "With rotor thrust only, f = -T/m along body z at any tilt: no tilt information in steady flight.",
-        "Tilt from the accelerometer is valid only when the acceleration is small (near hover) or with a model of rotor drag.",
-        "So filters use it with a small gain and a gate, or fuse position/velocity (GNSS, vision) in an EKF.",
+        "Tilt from the accelerometer is valid only when the acceleration is small (near hover) or with a model of rotor drag (Martin & Sarras 2016).",
+        "So this course's filter uses it with a small gain and a gate; a drag-model observer or a Kalman filter are the alternatives.",
     ], level="deep"),
     InterviewQuestion("m10.i06", "What is integrator windup and how do you prevent it?", [
         "When the actuator saturates, the integral keeps growing; after the error changes sign the output stays saturated: overshoot.",
-        "Conditional integration (clamping): stop integrating when saturated and the error pushes further into saturation.",
-        "Back-calculation: feed the difference between saturated and unsaturated output back into the integrator.",
-        "Also limit the integrator itself and reset it on mode changes (e.g. on the ground).",
+        "Conditional integration (clamping): switch the integration off under a condition, e.g. when saturated and the error pushes further into saturation.",
+        "Back-calculation (tracking): feed the difference between saturated and unsaturated output back into the integrator.",
+        "Also limit the integrator itself, and avoid transients when switching modes (tracking, Feedback Systems 11.4).",
     ]),
     InterviewQuestion("m10.i07", "How many Monte Carlo runs do you need to claim 99 % success with 90 % confidence?", [
         "With zero failures: 0.99^n <= 0.10, so n = 230 runs.",
-        "With failures, use an exact binomial (Clopper-Pearson) bound; more runs are needed.",
+        "With failures, use an exact binomial (Clopper-Pearson) bound; more runs are needed (one failure: 388).",
         "The claim is about the dispersed model, not reality: it is only as good as the dispersions.",
         "Report the confidence interval, not only the pass fraction.",
     ]),
     InterviewQuestion("m10.i08", "How do you make a requirement verifiable and keep track of verification?", [
         "Quantitative, with conditions: '... within 0.1 m for t >= 3 s under the noise of table X'.",
-        "One verification method per requirement: test, analysis, inspection, review of design (ECSS) or demonstration (NASA).",
+        "A verification method per requirement: test, analysis, review of design, inspection (ECSS-E-ST-10-02); NASA: test, analysis, inspection, demonstration.",
         "A traceability matrix links every requirement to tests and every test back to requirements (no orphans).",
-        "Coverage gaps and failed tests go to a non-conformance process, not into silence.",
+        "Failed tests are reported as non-conformances in the test report (ECSS-E-ST-10-02 Annex C), not hidden.",
     ]),
     InterviewQuestion("m10.i09", "Why use cascaded loops on a multirotor, and how do you tune them?", [
-        "Each loop handles one integration of the dynamics: rate, attitude, velocity/position.",
-        "Inner loops are faster (rule of thumb: about 3-10x the bandwidth of the next outer loop).",
+        "Several sensors, one actuator: each inner loop controls a faster variable (rate inside attitude inside position), like current/velocity/position in a motor drive.",
+        "Inner loops are much faster; Feedback Systems Example 12.9 uses a factor of 10 in bandwidth.",
         "Tune from the inside out; the outer loop then sees the inner one as nearly ideal.",
-        "Limits between loops (tilt, rate, acceleration) keep commands feasible.",
+        "With integrators, the outer loop must know when the inner loop saturates (anti-windup, Feedback Systems 15.4).",
     ]),
     InterviewQuestion("m10.i10", "Your flight logs show 10 % more hover throttle than your SIL. What do you check?", [
-        "Mass and centre of mass, battery voltage sag, the motor/propeller thrust curve (bench test).",
-        "Prop damage, ground effect, frame or wire drag, temperature/air density.",
-        "Sensor and actuator scaling (units, throttle mapping, ESC calibration).",
+        "Measure the inputs of the model again: mass, centre of mass, the motor/propeller thrust curve on the bench.",
+        "Check the effects the model leaves out (e.g. aerodynamic drag: Faessler et al. 2018) with a measurement each.",
+        "Sensor and actuator scaling (units, throttle mapping).",
         "Update the model with measured values and re-run the campaign; record the discrepancy as a model-validation finding.",
     ]),
     InterviewQuestion("m10.i11", "float or double in flight code? Name a classic float32 trap.", [
-        "float32 has about 7 significant digits; double about 16. Many MCUs only have a single-precision FPU.",
+        "float32 has a 24-bit significand (about 7 digits); double 53 bits (about 16) (Benner & Liu 2026, Table 1.1).",
         "Accumulating time in float32: at t = 1e5 s the spacing is about 8 ms, so 1 ms steps are lost.",
         "Use integer tick counters for time, double or careful scaling for long integrations.",
         "Test the actual precision (PIL) against the design model with a justified tolerance.",
     ], level="deep"),
     InterviewQuestion("m10.i12", "How do you choose dispersions for a Monte Carlo campaign?", [
-        "From data: tolerances, datasheets, measured spread; uniform when only bounds are known, normal for noise-like errors.",
-        "Include correlations where physics links parameters; keep the seed and samples for reproducibility.",
-        "Investigate every failure (sensitivity, root cause); never just rerun with a new seed.",
-        "Add stress cases beyond the dispersions (worst-case corners) to find margins.",
+        "From the subsystem experts and data; if the distribution is not known, uniform is conservative (Hanson & Beard 2010, 2.4).",
+        "Include correlations between parameters; keep the seed and samples for reproducibility (Hanson & Beard 4.5).",
+        "Investigate every failed run or outlier; never just rerun with a new seed (Hanson & Beard 3).",
+        "Add challenging vehicle models and find where the design breaks (sensitivity) (Hanson & Beard 2.1).",
     ]),
 ]
 

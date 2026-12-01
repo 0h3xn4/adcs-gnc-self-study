@@ -48,8 +48,9 @@ You answer with evidence, not with one nice plot.
    that matters most. Say which one it is and why (physics, not only
    statistics).
 7. **Test report** (`projects/m10/test_report.md`, at most 4 pages): use
-   the structure of Lesson 4 (purpose and scope, references, set-up,
-   procedure, results per requirement, non-conformances, conclusion).
+   the structure of Lesson 4 (ECSS-E-ST-10-02C Annex C: introduction,
+   applicable and reference documents, definitions, test results,
+   anomalies, conclusions).
    State versions (commit hash), seeds and tool versions. State clearly
    what the SIL does **not** verify.
 
@@ -60,8 +61,8 @@ You answer with evidence, not with one nice plot.
 - [ ] C-in-the-loop and Python SIL agree; the difference is quantified and explained.
 - [ ] Campaign: ≥ 300 runs, reproducible from (seed, run index); every
       failure analysed in the report.
-- [ ] Each requirement verified by test has a pass count and a 95 %
-      Clopper–Pearson interval; the claim in the conclusion follows from
+- [ ] Each requirement checked by the Monte Carlo campaign has a pass
+      count and a 95 % Clopper–Pearson interval; the claim in the conclusion follows from
       the interval, not from the pass fraction alone.
 - [ ] The report separates verification (in the model) from validation
       (against the real drone) and lists the model's known limits (no drag,

@@ -5,6 +5,7 @@
  * Grader:   gnclab check m10.L3
  *           It compiles this file with
  *             gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off
+ *                 -fno-stack-protector -fPIC
  *           into a shared library in a temporary folder, calls it through
  *           ctypes, and compares every function back-to-back with a Python
  *           reference.

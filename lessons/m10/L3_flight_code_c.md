@@ -15,9 +15,10 @@
 ### From design model to flight code
 
 Your Python functions from Lesson 2 are the **design model**: easy to plot,
-easy to change. A flight controller runs C (or C++, Ada). The question
-every GNC team must answer: does the flight code do **exactly** what the
-design model does? Lesson 3 moves three pieces to C:
+easy to change. The flight code is often C: for example, the LADEE
+spacecraft's control software was C code generated from Simulink models
+(Gundy-Burlet 2013). The question to answer: does the flight code do
+**exactly** what the design model does? Lesson 3 moves three pieces to C:
 
 * quaternion product and normalisation,
 * one step of the complementary filter,
@@ -32,17 +33,21 @@ The files:
 
 ### Rules for flight code
 
-These rules come from flight-software coding standards (for example the
-JPL "Power of Ten" rules and MISRA C). Each one has a reason:
+The first two rules are in MISRA C:2012 (Dir 4.12, Rules 21.3 and 17.2;
+see Bagnara et al. 2021, §III-G). The "Power of Ten" rules of the NASA/JPL
+Laboratory for Reliable Software (Holzmann) contain them too: no direct
+or indirect recursion (Rule 1), a fixed upper bound for every loop
+(Rule 2), and no dynamic memory allocation after initialization (Rule 3). The others are rules of this course's
+contract. Each one has a reason:
 
 | Rule | Reason |
 | --- | --- |
-| No `malloc`/`free` after start-up | Memory use and timing must be known before flight. No fragmentation, no allocation failure in the air. |
-| Fixed-size arrays, no recursion | Stack depth and loop bounds are provable. |
-| No mutable global or `static` data in algorithms | The function result depends only on its inputs. You can test it and run two copies (redundancy). |
-| No I/O, no libc beyond `<math.h>` | The function runs on any target, also without an operating system. |
+| No `malloc`/`free` (MISRA C Dir 4.12, Rule 21.3) | Out-of-memory failures, fragmentation and variable allocation time are hard to rule out. Some standards allow allocation at start-up only (Bagnara et al. 2021). |
+| Fixed-size arrays, no recursion (MISRA C Rule 17.2) | Recursion makes the maximum stack size hard to bound (Bagnara et al. 2021). |
+| No mutable global or `static` data in algorithms | The function result depends only on its inputs and the state you pass. Same inputs, same outputs; two instances cannot disturb each other. |
+| No I/O, no libc beyond `<math.h>` | The function needs no operating-system services. |
 | Every function returns a status | The caller must know when an output is a fallback, not a result. |
-| Never output NaN or Inf | One NaN in a control loop spreads to every state in one step. |
+| Never output NaN or Inf | A NaN fed into the next step of the loop corrupts every result computed from it. |
 
 The PID keeps memory between steps (integrator, last measurement). That
 memory lives in a **state struct that the caller owns**
@@ -54,7 +59,9 @@ Sensors fail. A bus error can deliver NaN, a timer glitch can give
 $\Delta t = 0$. The contract says what to do in each case. Read it
 carefully:
 
-* `isfinite()` from `<math.h>` (C99) catches NaN and ±Inf.
+* Check inputs for NaN and ±Inf. C99 `<math.h>` has the classification
+  macro `isfinite`: it is true only for zero, subnormal and normal values,
+  not for infinities or NaN (ISO/IEC 9899:TC3, draft N1256, §7.12.3.2).
 * A zero-length quaternion cannot be normalised: return the identity and
   `GNC_ERR_BAD_INPUT`.
 * In the filter, an accelerometer sample that fails the gate is not an
@@ -73,28 +80,43 @@ The contract fixes every detail: derivative on the **measurement** (no
 pushes further into saturation, the integrator does not grow. This
 prevents **windup**: without it, the integrator fills up during a long
 saturation, and the output stays saturated long after the error has
-changed sign. Derivation **D6** gives the transfer function of the
-integral path. Note: the extra factor $z$ means "no delay".
+changed sign (Feedback Systems §11.4, p. 11-15). Conditional integration
+(integrator clamping) is one of the common cures (Caparroz et al. 2026,
+§3). Derivation **D6** gives the transfer function of the integral path.
+A running sum, written with the shift operator $z^{-1}$, is treated in
+Chen et al. 2026, §II-A (rectangle rules for discretising an integrator).
+
+Derivative on the measurement is the setpoint-weighting choice $\gamma = 0$
+of Feedback Systems (§11.5, p. 11-20): it avoids the large control peak
+that a step in the reference would cause.
 
 ### Floating point
 
-The contract uses `double`. Many flight controllers only have a
-single-precision FPU, so real code often uses `float`. Know the cost:
-`float` has a 24-bit significand, about 7 decimal digits. Classic trap:
-a flight-time counter in `float` seconds. After a day its spacing is
-about 8 ms, so adding 1 ms does nothing (drill). Use integer ticks for
-time.
+The contract uses `double`. If your target only computes fast in
+`float`, know the cost: IEEE binary32 has a 24-bit significand (unit
+roundoff about $6\times10^{-8}$, so about 7 decimal digits); binary64 has
+53 bits (Benner & Liu 2026, Table 1.1). A trap: a flight-time counter in
+`float` seconds. After a day its spacing is $2^{-7}$ s ≈ 7.8 ms, so adding
+1 ms gives the same number back (this is called *absorption*: Bagnara et
+al. 2021b, §2). Use integer ticks for time.
 
 Two runs of the same C code with the same inputs must give
 **bit-identical** results. Your Python model and your C code will
-**not** agree to the last bit: the order of operations differs. So
+usually **not** agree to the last bit: the order of operations, compiler
+transformations and math libraries differ (Bagnara et al. 2021b, §1). So
 back-to-back tests need a tolerance. Choose it with care: too loose, and
 it hides real bugs (a float32 implementation); too tight, and it fails
 on round-off. The grader uses $10^{-9}$ in float64.
 
-The compiler can also change results: `-ffp-contract=fast` (fused
-multiply-add) or `-ffast-math` break bit-exact reproducibility and
-`isfinite()`. The grader compiles with
+Compilers may transform floating-point code in ways that change the
+result; some compilers have options that forbid this (Bagnara et al.
+2021b, §1). Two gcc examples (GCC manual, "Options That Control
+Optimization"): `-ffp-contract=fast` lets gcc form fused multiply-add
+operations where the target has them, and `-ffp-contract=off` disables
+this contraction. `-ffast-math` enables, among others,
+`-ffinite-math-only`, which lets gcc assume that no value is NaN or ±Inf;
+the manual warns that it can give incorrect output for programs that
+depend on exact IEEE or ISO rules. The grader fixes the options. It compiles with
 
 ```
 gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector
@@ -111,8 +133,10 @@ through the gate, 2000 PID steps in and out of saturation, and a list of
 edge inputs. It also checks the object file: only allowed headers, no
 undefined symbols outside `libm`, no writable global data.
 
-This is the same method used to qualify auto-generated or hand-written
-flight code against a Simulink or Python model. The test vectors become
+Model-based projects compare their code with the model in the same
+spirit: LADEE tested its auto-generated C code in processor-in-the-loop
+and hardware-in-the-loop test beds and kept its unit tests as a permanent
+regression suite (Gundy-Burlet 2013, §§V–VI). Your test vectors become
 part of the code's verification record (Lesson 4).
 
 ---
@@ -162,10 +186,10 @@ check("m10.L3")
 ## Derive it (paper first)
 
 **D5.** Give the first-order Taylor polynomial of $1/\sqrt{s}$ about
-$s = 1$. (Flight code uses it to renormalise $q$ without a square root.)
+$s = 1$. (It gives a way to renormalise $q$ without a square root.)
 
 **D6.** Ignore the clamps. Give the transfer function $I(z)/E(z)$ of the
-integral path in `gnc_rate_pid_step`.
+integral path in `gnc_rate_pid_step`. (Background: Chen et al. 2026, §II-A.)
 
 ```python
 from gnclab import derive
@@ -192,9 +216,16 @@ derive("m10.D6", "...")   # symbols: ki, dt, z
 
 ## Go deeper (optional)
 
-* G. J. Holzmann, "The Power of Ten — Rules for Developing Safety-Critical
-  Code", IEEE Computer, 2006.
-* Åström & Murray, "Feedback Systems", the chapter on PID control
-  (windup and its cures).
-* D. Goldberg, "What Every Computer Scientist Should Know About
-  Floating-Point Arithmetic", ACM Computing Surveys, 1991.
+* R. Bagnara, A. Bagnara, P. M. Hill, "A rationale-based classification
+  of MISRA C guidelines", arXiv:2112.12823.
+* G. J. Holzmann, "The Power of Ten — Rules for Developing Safety
+  Critical Code", NASA/JPL Laboratory for Reliable Software,
+  https://spinroot.com/gerard/pdf/P10.pdf.
+* S. Chen et al., "A novel αβ-approximation method based on numerical
+  integration for discretizing continuous systems", arXiv:2601.09549.
+* Åström & Murray, "Feedback Systems", 2nd ed., §§11.4–11.5 (windup,
+  implementation of PID controllers).
+* M. Caparroz, K. Soltesz, T. Hägglund, J. L. Guzmán, "Anti-windup in PID
+  control: review, analysis, and new tuning directions", arXiv:2606.01959.
+* R. Bagnara et al., "Correct approximation of IEEE 754 floating-point
+  arithmetic for program verification", arXiv:1903.06119.
