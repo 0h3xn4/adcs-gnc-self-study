@@ -20,21 +20,26 @@ centre. The relative motion obeys
 
 $$ \ddot{\mathbf r} = -\frac{\mu}{r^3}\,\mathbf r, \qquad r = \|\mathbf r\|, \qquad \mu = G(m_1 + m_2) \approx GM_\oplus . $$
 
-The satellite mass is negligible, so $\mu$ is the Earth's gravitational
-parameter. This course uses SI units and these Earth constants:
+(Vallado §1.3, Eqs. 1-13, 1-14, 1-28.) The satellite mass is negligible,
+so $\mu$ is the Earth's gravitational parameter (Vallado §1.3.1). This
+course uses SI units and these Earth constants (WGS-84/EGM-96 values from
+the constants table inside Vallado's back cover):
 
 | Constant | Value | Use |
 | --- | --- | --- |
 | $\mu$ | 3.986004418e14 m³/s² | gravity |
 | $R_E$ | 6378137.0 m | equatorial radius (WGS-84 $a$) |
-| $J_2$ | 1.08262668e-3 | oblateness; ignored here, used in Module 4 |
+| $J_2$ | 1.08262668e-3 | oblateness ($= -\sqrt5\,\bar C_{2,0}$); ignored here, used in Module 4 |
 
 Real orbits feel $J_2$, drag, the Sun and the Moon. The two-body problem
-ignores all of them. It is still the base of every propagator: the
-perturbations are small corrections to a conic.
+ignores all of them. It is still the starting point: Cowell's formulation
+adds the perturbing accelerations to the two-body acceleration (Vallado
+§8.4, Eq. 8-3). Not every perturbation is small; drag during re-entry,
+for example, is not (Vallado §8.2).
 
 For a numerical integrator, write the motion as six first-order ODEs:
-$\mathbf x = [\mathbf r;\ \mathbf v]$, $\dot{\mathbf x} = [\mathbf v;\ -\mu\mathbf r/r^3]$.
+$\mathbf x = [\mathbf r;\ \mathbf v]$, $\dot{\mathbf x} = [\mathbf v;\ -\mu\mathbf r/r^3]$
+(Vallado §8.4, p. 526).
 
 ### Three integrals of motion
 
@@ -43,27 +48,29 @@ the specific angular momentum
 
 $$ \mathbf h = \mathbf r\times\mathbf v $$
 
-is constant. Consequence: $\mathbf r$ and $\mathbf v$ always stay in the
-plane perpendicular to $\mathbf h$. The orbit is planar.
+is constant (Vallado §1.3.2, Eq. 1-15). Consequence: $\mathbf r$ and
+$\mathbf v$ always stay in the plane perpendicular to $\mathbf h$. The
+orbit is planar.
 
 **Energy.** Gravity is conservative, so the specific mechanical energy
 
 $$ \varepsilon = \frac{v^2}{2} - \frac{\mu}{r} $$
 
-is constant (units J/kg = m²/s²).
+is constant (units J/kg = m²/s²; Vallado §1.3.3, Eq. 1-20 with $c = 0$).
 
 **Eccentricity vector.** Special to the $1/r^2$ law:
 
 $$ \mathbf e = \frac{\mathbf v\times\mathbf h}{\mu} - \frac{\mathbf r}{r} $$
 
 is constant. It lies in the orbit plane and points to **periapsis**, the
-closest point. Its magnitude $e$ is the eccentricity. Show for yourself
+closest point. Its magnitude $e$ is the eccentricity (Vallado §1.3.4
+and §2.4.1). Show for yourself
 that $\dot{\mathbf e} = 0$ (use $\dot{\mathbf h} = 0$ and
 $\ddot{\mathbf r} = -\mu\mathbf r/r^3$).
 
 A constant $\mathbf e$ means that the orbit does not turn in its plane.
-Under $J_2$ (Module 4) $\mathbf e$ does turn. Watching it is a good way to
-see perturbations.
+Under $J_2$ (Module 4) the line of apsides turns (Vallado §9.6.1, p. 660),
+so $\mathbf e$ turns. Watching it is a good way to see perturbations.
 
 ### The conic equation
 
@@ -72,37 +79,45 @@ between them the **true anomaly** $\nu$. One line of algebra gives
 
 $$ r = \frac{p}{1 + e\cos\nu}, \qquad p = \frac{h^2}{\mu} . $$
 
-This is a conic section with the Earth at one focus. $p$ is the
-semi-latus rectum (the radius at $\nu = 90°$).
+This is the polar form of a conic section with the Earth at the primary
+focus (Vallado §1.3.4, Eqs. 1-19, 1-24). $p$ is the semi-latus rectum
+(Vallado: *semiparameter*), the radius at $\nu = 90°$.
 
 | $e$ | Conic | Energy | Semi-major axis $a = -\mu/(2\varepsilon)$ |
 | --- | --- | --- | --- |
 | 0 | circle | $< 0$ | $a = r$ |
 | $0 < e < 1$ | ellipse | $< 0$ | $a > 0$ |
 | 1 | parabola | $= 0$ | infinite |
-| $> 1$ | hyperbola | $> 0$ | $a < 0$ (this course's convention) |
+| $> 1$ | hyperbola | $> 0$ | $a < 0$ (Vallado's convention too) |
 
-For all conics except the parabola, $p = a(1 - e^2)$. For an ellipse,
-periapsis and apoapsis radii are $r_p = a(1 - e)$ and $r_a = a(1 + e)$.
-For a hyperbola $r_p = a(1-e)$ is still right (both factors are negative).
-The true anomaly of a hyperbola is limited to
-$|\nu| < \nu_\infty = \arccos(-1/e)$, the asymptote direction.
+(Vallado Table 1-1, §1.3.6 and §2.2.3.)
+
+For all conics except the parabola, $p = a(1 - e^2)$ (Vallado Eq. 1-19).
+For an ellipse, periapsis and apoapsis radii are $r_p = a(1 - e)$ and
+$r_a = a(1 + e)$ (Vallado Eq. 2-75). For a hyperbola $r_p = a(1-e)$ is
+still right (both factors are negative). The true anomaly of a hyperbola
+is limited to $|\nu| < \nu_\infty = \arccos(-1/e)$, the asymptote
+direction (Vallado Eq. 2-29, Table 2-1).
 
 ### Vis-viva, period, escape
 
-Energy depends only on $a$: $\varepsilon = -\mu/(2a)$. Combine this with
-the definition of $\varepsilon$ and you get the **vis-viva** equation for
-the speed at any radius (derive it: D1). Special cases:
+Energy depends only on $a$: $\varepsilon = -\mu/(2a)$ (Vallado §1.3.3).
+Combine this with the definition of $\varepsilon$ and you get the
+**vis-viva** equation for the speed at any radius (derive it: D1).
+Special cases (Vallado §1.3.3 and §1.3.6):
 
-* circular speed $v_c = \sqrt{\mu/r}$ (about 7.7 km/s in low Earth orbit),
-* escape speed $v_{esc} = \sqrt{2\mu/r} = \sqrt2\,v_c$,
-* hyperbolic excess speed $v_\infty$, from $v^2 = v_{esc}^2 + v_\infty^2$.
+* circular speed $v_c = \sqrt{\mu/r}$ (Eq. 1-33; about 7.7 km/s at
+  $r$ = 6778 km),
+* escape speed $v_{esc} = \sqrt{2\mu/r} = \sqrt2\,v_c$ (Eq. 1-34),
+* hyperbolic excess speed $v_\infty$, with $v_\infty^2 = -\mu/a$, so
+  $v^2 = v_{esc}^2 + v_\infty^2$.
 
 **Kepler's third law** gives the period of an ellipse:
 
 $$ T = 2\pi\sqrt{\frac{a^3}{\mu}} . $$
 
-It depends on $a$ only, not on $e$. An open orbit has no period.
+It depends on $a$ only, not on $e$ (Vallado §1.3.5, Eq. 1-26). An open
+orbit is not closed, so it has no period (Vallado p. 33).
 
 ### Integrate, then check the invariants
 
@@ -111,12 +126,15 @@ for you. The integrator makes errors. You cannot see them in a plot of the
 orbit, but you can see them in the invariants: $\varepsilon$, $\mathbf h$
 and $\mathbf e$ must stay constant. Their drift is your error budget. A
 change of $\varepsilon$ by a relative $\delta$ shifts $a$ by the same
-relative $\delta$ and the period by $1.5\,\delta$. Over many orbits this
-becomes an along-track error that grows linearly in time.
+relative $\delta$ and the period by $1.5\,\delta$ (differentiate the
+energy–$a$ relation and Kepler's third law). Over many orbits this becomes an along-track error
+that grows linearly in time.
 
-Always state the integrator, the tolerances and the invariant drift when
-you report a numerical propagation. Module 4 adds perturbations, and then
-energy is no longer conserved. You need a trusted two-body baseline first.
+In this course, always state the integrator, the tolerances and the
+invariant drift when you report a numerical propagation. Module 4 adds
+perturbations, and then the two-body energy is no longer constant. You
+need a trusted two-body baseline first. Vallado §8.8.1 discusses how to
+verify a propagator against independent results.
 
 ---
 
@@ -147,7 +165,7 @@ check("m03.L1")
 
 ## See it — with your own code
 
-Integrate an ISS-like orbit for one day with your `two_body_rhs` and two
+Integrate a low Earth orbit (420 km altitude) for one day with your `two_body_rhs` and two
 tolerances. Plot the relative energy error. Predict the shape of the curve
 **before** you run the cell.
 
@@ -206,5 +224,5 @@ derive("m03.D2", "...")   # symbols: mu, eps, h
 
 ## Go deeper (optional)
 
-* Vallado, "Fundamentals of Astrodynamics and Applications", Chapters 1–2.
-* Curtis, "Orbital Mechanics for Engineering Students", Chapter 2.
+* Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,
+  §1.3 (two-body equation) and §2.4 (classical elements).

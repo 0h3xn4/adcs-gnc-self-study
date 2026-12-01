@@ -6,8 +6,8 @@ graders · **Result:** a small, tested orbit package for your portfolio
 ## Scenario
 
 A flight-dynamics lead asks: "Before we add J2 and drag, show me a
-two-body propagator I can trust, and show me where the ISS will fly over
-in the next three hours." Your answer is a package with its own test
+two-body propagator I can trust, and show me where our LEO satellite will
+fly over in the next three hours." Your answer is a package with its own test
 suite, a validation report against independent references, and one
 ground-track figure. Module 4 builds directly on this package.
 
@@ -23,8 +23,8 @@ ground-track figure. Module 4 builds directly on this package.
 2. **Validation against numerical integration.** In
    `projects/m03/test_validation.py` (your own pytest file) compare
    `propagate` with `solve_ivp` (DOP853, tight tolerances) for at least
-   six orbit classes: LEO near-circular, GEO (e ≈ 0, i ≈ 0), Molniya
-   (e ≈ 0.74), e = 0.95, a hyperbolic flyby, and a retrograde orbit.
+   six orbit classes: LEO near-circular, GEO (e ≈ 0, i ≈ 0), Molniya-like
+   (e ≈ 0.74, i = 63.4°; compare Vallado 4th ed., p. 420), e = 0.95, a hyperbolic flyby, and a retrograde orbit.
    Propagate 10 periods (or ±1 day for the hyperbola). Report the maximum
    position error per class.
 3. **Textbook test cases.** Reproduce at least two worked examples from
@@ -35,7 +35,7 @@ ground-track figure. Module 4 builds directly on this package.
    $\mathbf e$ stay constant along your propagation, that
    $f\dot g - \dot f g = 1$, and that propagating by $+\Delta t$ then
    $-\Delta t$ returns the start state.
-5. **Ground track.** Plot three hours of an ISS-like orbit (two-body only:
+5. **Ground track.** Plot three hours of a LEO orbit (two-body only:
    $a$ = R_E + 420 km, $e$ = 0.0005, $i$ = 51.6°, RAAN, argument of
    perigee and anomaly of your choice) over a world map outline (a simple
    lat/lon grid is enough), starting at an epoch of your choice. Mark the

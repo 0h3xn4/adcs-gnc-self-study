@@ -9,7 +9,9 @@ cable · **Result:** your own firmware streams time-stamped IMU samples at
 ## Why this lab
 
 Every estimator from Module 5 on needs sensor data with **known** timing.
-A gyro sample with a wrong or jittery time stamp is a wrong attitude
+The attitude increment of each gyro sample is the angular rate times the
+time between samples (Kok, Hol & Schön, arXiv:1704.06053, §3.5,
+Eq. 3.57), so a wrong or jittery time stamp gives a wrong attitude
 increment. This lab builds the data path you will use until Module 10:
 sensor → your driver → time stamp → USB → Python log → analysis. Module 4
 uses these logs for the Allan variance.
@@ -40,21 +42,22 @@ uses these logs for the Allan variance.
 ## Tasks
 
 1. **Toolchain and blink.** Build with `arm-none-eabi-gcc` and a Makefile
-   or CMake. Flash over SWD (ST-LINK) or DFU. A LED blinks at 1 Hz from a
+   or CMake. Flash with the ST-LINK probe (or another method that your
+   MCU reference manual documents). A LED blinks at 1 Hz from a
    hardware timer, not from a busy loop. Step through `main` with the
    debugger once.
-2. **SPI driver.** Talk to the IMU over SPI. Read the WHO_AM_I register at
-   boot and stop with a clear error code (LED pattern) if the value is
-   wrong. Write and read back one configuration register.
+2. **SPI driver.** Talk to the IMU over SPI. Read the device-ID register
+   that your datasheet names (WHO_AM_I or chip ID) at boot and stop with a
+   clear error code (LED pattern) if the value is wrong. Write and read back one configuration register.
 3. **Configure the IMU** for a 1 kHz output data rate. Choose and write
    down the full-scale ranges and the on-chip filter settings, with the
-   reason (for example ±2000 deg/s for the gyro on a racing-class frame).
+   reason and the datasheet section you used.
    Enable the data-ready interrupt. Check the rate tables in your
-   datasheet: if the accelerometer has no 1 kHz setting (the BMI088 has
-   none), run the gyro at 1 kHz as the master and read the latest
-   accelerometer sample with each gyro sample. Write down the
-   accelerometer's own rate.
-4. **Time stamps.** Run a free-running 32-bit hardware timer at 1 MHz.
+   datasheet: if the accelerometer has no 1 kHz setting, run the gyro at
+   1 kHz as the master and read the latest accelerometer sample with each
+   gyro sample. Write down the accelerometer's own rate.
+4. **Time stamps.** Run a free-running hardware timer at 1 MHz (use a
+   32-bit timer if your MCU reference manual offers one).
    In the data-ready interrupt, latch the timer value first, then read the
    sample (burst read of all axes in one SPI transaction). Explain in
    your write-up why the latch comes first.
@@ -78,7 +81,10 @@ uses these logs for the Allan variance.
    log (two independent clocks: which one is right?).
 9. **Static sanity check.** From the same log: gyro mean (bias) and
    standard deviation per axis, accelerometer mean and the norm of the
-   mean specific force.
+   mean specific force. At rest the gyro output is mainly bias and noise,
+   and the accelerometer measures the specific force, which is then
+   mainly gravity (Kok, Hol & Schön, arXiv:1704.06053, §2.3, Eq. 2.3, and
+   Example 2.3).
 
 ## Acceptance criteria
 
@@ -90,7 +96,9 @@ uses these logs for the Allan variance.
 - [ ] Measured mean sample rate reported with the clock ratio from task 8;
       the write-up states which clock you treat as reference and why.
 - [ ] Norm of the mean accelerometer reading on a level desk within 2 % of
-      9.81 m/s² (no calibration yet); gyro means and standard deviations
+      9.81 m/s² (no calibration yet; theoretical gravity on the WGS-84
+      ellipsoid is 9.780 m/s² at the equator and 9.832 m/s² at the
+      poles, Vallado 4th ed., Eq. 3-12, p. 141); gyro means and standard deviations
       reported per axis in rad/s.
 - [ ] `A_BS` verified: all three tilt tests show gravity on the expected
       body axis with the expected sign.

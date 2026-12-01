@@ -25,6 +25,9 @@ Conventions (the graders enforce them)
   inclination i in [0, pi], right ascension of the ascending node raan,
   argument of periapsis argp and true anomaly nu, all three in [0, 2*pi).
   Parabolic orbits (e == 1) are out of scope.
+* Constants: mu and R_EARTH from Vallado 4th ed. (constants table inside
+  the back cover); WGS-84 a and f from M&C 2.6.3 and Karney,
+  arXiv:1109.4448, Table 1. Sources for the module: sources/m03.md.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ MU_EARTH = 3.986004418e14       # m^3/s^2, Earth gravitational parameter
 R_EARTH = 6378137.0             # m, Earth equatorial radius (WGS-84 a)
 WGS84_A = 6378137.0             # m, WGS-84 semi-major axis
 WGS84_F = 1.0 / 298.257223563   # WGS-84 flattening
-OMEGA_EARTH = 7.292115e-5       # rad/s, Earth rotation rate (WGS-84 value)
+OMEGA_EARTH = 7.292115e-5       # rad/s, Earth rotation rate (Vallado 4th ed., p. 132)
 J2000_JD = 2451545.0            # Julian date of the J2000.0 epoch
 
 # ==========================================================================

@@ -7,7 +7,9 @@ Conventions:
 * Drills use km, km/s and degrees (each prompt says so). The workspace and
   the graders use SI units (m, m/s, rad).
 * mu_Earth = 398600.4418 km^3/s^2, R_E = 6378.137 km (WGS-84 a),
-  WGS-84 e^2 = 6.69437999014e-3.
+  WGS-84 e^2 = 6.69437999014e-3. Sources: Vallado 4th ed., constants
+  table inside the back cover (mu, R_E); M&C 2.6.3 p. 34 and Karney,
+  arXiv:1109.4448, Table 1 (WGS-84 a, f, e^2). Claims table: sources/m03.md.
 * Classical elements [a, e, i, raan, argp, nu]; a < 0 for a hyperbola.
 * DCMs are passive (Module 1): A_PN = R3(argp) R1(i) R3(raan) maps ECI
   components to perifocal components; ECEF = R3(GMST) ECI.
@@ -246,9 +248,10 @@ def g_true_longitude(rng) -> Problem:
                 "Give the true longitude (deg, 0..360), measured from the x axis in the "
                 "direction of motion."),
         answer=ans, atol=0.05, rtol=0.0, unit="deg",
-        why=("True longitude = angle from the x axis to r in the direction of motion. Prograde: "
-             "atan2(y, x). Retrograde: the motion is clockwise seen from +z, so the angle is "
-             "-atan2(y, x), wrapped to 0..360."),
+        why=("Course convention: true longitude = angle from the x axis to r in the direction "
+             "of motion. Prograde: atan2(y, x). Retrograde: the motion is clockwise seen from +z, "
+             "so the angle is -atan2(y, x), wrapped to 0..360. (Vallado Eq. 2-92 measures it "
+             "eastward instead and mentions this alternative in a footnote on p. 101.)"),
     )
 
 
@@ -600,24 +603,24 @@ INTERVIEW = [
     InterviewQuestion("m03.i01", "Which quantities are conserved in the two-body problem, and why?", [
         "Specific energy eps = v^2/2 - mu/r: the force is conservative (potential -mu/r).",
         "Angular momentum h = r x v: the force is central, so the torque about the centre is zero; motion stays in a plane.",
-        "Eccentricity (Laplace-Runge-Lenz) vector: special to the 1/r^2 law; the orbit is closed and does not precess.",
+        "Eccentricity vector (Vallado Eq. 1-23, 2-78): constant, points to periapsis; the orbit does not turn in its plane.",
         "Use them as checks: drift in a numerical propagation shows integrator error (or a perturbation).",
     ]),
     InterviewQuestion("m03.i02", "Derive or state vis-viva and use it to compare circular and escape speed.", [
         "v^2 = mu (2/r - 1/a), from the energy integral with eps = -mu/(2a).",
         "Circular: a = r, v_c = sqrt(mu/r). Escape: a -> infinity, v_esc = sqrt(2 mu/r) = sqrt(2) v_c.",
-        "LEO numbers: about 7.7 km/s circular, about 11 km/s escape.",
-        "Hyperbola: v^2 = v_esc^2 + v_inf^2.",
+        "LEO numbers (r = 6778 km): about 7.7 km/s circular, about 10.8 km/s escape.",
+        "Hyperbola: v_inf^2 = -mu/a (Vallado 1.3.3), so v^2 = v_esc^2 + v_inf^2.",
     ]),
     InterviewQuestion("m03.i03", "Which orbital elements become undefined, and how do you handle that in software?", [
         "Circular (e = 0): argument of periapsis and true anomaly are undefined; use the argument of latitude u.",
-        "Equatorial (i = 0 or 180 deg): the node is undefined; use the longitude of periapsis.",
+        "Equatorial (i = 0 or 180 deg): the node is undefined; use the true longitude of periapsis (Vallado Eq. 2-87).",
         "Circular equatorial: use the true longitude.",
-        "Better for software and filters: non-singular sets (equinoctial elements) or just Cartesian state.",
+        "Near these cases angles change rapidly; Vallado recommends an alternate set such as equinoctial elements (2.4.1), or keep the Cartesian state.",
     ]),
     InterviewQuestion("m03.i04", "How do you solve Kepler's equation robustly?", [
         "Newton on F(E) = E - e sin E - M; F' = 1 - e cos E is small near E = 0 when e -> 1.",
-        "A good start value matters (e.g. E0 = pi, or a series start); with a bad one Newton can overshoot for high e.",
+        "A good start value matters: the start must be close enough for the linear step (Vallado 2.2.5); E0 = M struggles at small M and e near 1 (Fig. 2-10); Vallado uses M +/- e or a series start (pp. 74-77).",
         "Reduce M to [-pi, pi] or [0, 2 pi) first, add the revolutions back afterwards.",
         "Limit the iterations, test convergence on the step size, and know that the hyperbolic case uses e sinh H - H.",
     ]),
@@ -637,25 +640,25 @@ INTERVIEW = [
         "ECI is (quasi-)inertial: Newton's laws hold there; ECEF rotates with the Earth.",
         "The simple model: r_ECEF = R3(GMST) r_ECI.",
         "It ignores precession and nutation of the Earth's axis and polar motion; the IAU-76/FK5 or IAU-2006/2000 chain includes them.",
-        "Error scale: precession alone moves the axes by about 50 arcsec per year from J2000, many km at GEO; use the full model for real operations.",
+        "Error scale: general precession is about 50 arcsec per year (Vallado p. 206), so after 25 years about 0.35 deg, some 250 km at GEO radius; use the full model for real operations.",
     ]),
     InterviewQuestion("m03.i08", "Sidereal versus solar day: what is the difference and why?", [
         "Sidereal day (rotation relative to the stars) is about 23 h 56 min 4 s.",
         "Solar day (relative to the Sun) is 24 h, because the Earth also moves about 1 deg per day on its orbit.",
         "So GMST advances about 360.9856 deg per solar day.",
-        "Ground tracks of repeat orbits and GEO station keeping use the sidereal rate.",
+        "A geosynchronous orbit has a period of one sidereal day, not one solar day (Vallado p. 30, Example 1-1).",
     ]),
     InterviewQuestion("m03.i09", "Geodetic versus geocentric latitude: what is the difference?", [
         "Geocentric latitude: angle of the position vector above the equator.",
         "Geodetic latitude: angle of the ellipsoid normal (local vertical) above the equator.",
-        "The difference reaches about 0.19 deg (about 11.5 arcmin) near 45 deg latitude on WGS-84.",
+        "The difference reaches about 0.19 deg (about 11.5 arcmin) near 45 deg latitude on WGS-84 (M&C p. 35: 12 arcmin at most).",
         "Geodetic from ECEF needs iteration or a closed-form method; watch the poles (x = y = 0).",
     ]),
     InterviewQuestion("m03.i10", "Define the RIC (or LVLH) frame and give a use.", [
         "R along r, C along h = r x v, I = C x R completes the right-handed frame.",
-        "I equals the velocity direction only for circular orbits (flight-path angle zero).",
-        "Uses: relative motion (Clohessy-Wiltshire), rendezvous, covariance and error reporting (radial/along/cross-track).",
-        "Many LVLH conventions exist (e.g. z to nadir, y = -h); always state the axes.",
+        "I equals the velocity direction only where the flight-path angle is zero: circular orbits, periapsis, apoapsis (Vallado p. 156).",
+        "Uses: relative motion (Clohessy-Wiltshire, a rotated RSW, Vallado p. 389), rendezvous, describing orbital errors (radial/along/cross-track).",
+        "Several LVLH conventions exist (e.g. M&C Eq. 2.78: z to nadir, y = -h); always state the axes.",
     ]),
     InterviewQuestion("m03.i11", "How do you verify an orbit propagator?", [
         "Conserved quantities: energy, h, eccentricity vector (two-body).",
@@ -665,7 +668,7 @@ INTERVIEW = [
     ], level="deep"),
     InterviewQuestion("m03.i12", "What is a Julian date and why do we use J2000 and time scales?", [
         "A continuous day count from noon, 1 Jan 4713 BC (Julian calendar); no months or leap-year logic.",
-        "J2000.0 = JD 2451545.0 (2000-01-01 12:00 TT) is the reference epoch of the current frames.",
+        "J2000.0 = JD 2451545.0 (2000-01-01 12:00 TT) is the epoch from which Julian centuries are counted in the GMST and precession-nutation formulas (Vallado pp. 183-184).",
         "Time scales differ: UTC (with leap seconds), UT1 (Earth rotation, |UT1 - UTC| < 0.9 s), TAI, TT = TAI + 32.184 s.",
         "Earth rotation (GMST) uses UT1; ephemerides and dynamics use TT/TDB.",
     ]),

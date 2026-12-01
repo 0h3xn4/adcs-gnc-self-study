@@ -27,14 +27,17 @@ one has a geometric meaning:
 | argument of periapsis | $\omega$ | where periapsis lies in the plane, from the node |
 | true anomaly | $\nu$ | where the satellite is, from periapsis |
 
-The first five are constant in the two-body problem. Only $\nu$ changes.
-That is why elements are popular for analysis and for perturbation theory
-(Module 4).
+(Vallado §2.4.1, pp. 95–100.) The first five are constant in the two-body
+problem. Only $\nu$ changes (Vallado §2.3.1, p. 80). Under perturbations
+the elements other than the anomaly change only slowly, which makes them
+the basis of perturbation theory (Vallado §9.2, p. 615; Module 4).
 
 **Frames.** ECI has $\hat{\mathbf x}$ to the vernal equinox and
-$\hat{\mathbf z}$ to the north pole (Lesson 4 is precise about this). The
-**perifocal frame** PQW has $\hat{\mathbf p}$ to periapsis, $\hat{\mathbf w}$
-along $\mathbf h$, and $\hat{\mathbf q} = \hat{\mathbf w}\times\hat{\mathbf p}$.
+$\hat{\mathbf z}$ to the north pole (Vallado §3.3.2, p. 151; Lesson 4 is
+precise about this). The **perifocal frame** PQW has $\hat{\mathbf p}$ to
+periapsis, $\hat{\mathbf w}$ along $\mathbf h$, and
+$\hat{\mathbf q} = \hat{\mathbf w}\times\hat{\mathbf p}$ (Vallado §3.3.3,
+p. 155).
 
 ### From state to elements (rv2coe)
 
@@ -43,6 +46,7 @@ Compute three vectors first:
 $$ \mathbf h = \mathbf r\times\mathbf v, \qquad \mathbf n = \hat{\mathbf z}\times\mathbf h, \qquad \mathbf e \ \text{(Lesson 1)} . $$
 
 $\mathbf n$ is the **node vector**. It points to the ascending node. Then
+(Vallado §2.5, Algorithm 9; Eqs. 2-82 to 2-86)
 
 $$ a = -\frac{\mu}{2\varepsilon}, \quad \cos i = \frac{h_z}{h}, \quad \cos\Omega = \frac{n_x}{n}, \quad \cos\omega = \frac{\mathbf n\cdot\mathbf e}{n\,e}, \quad \cos\nu = \frac{\mathbf e\cdot\mathbf r}{e\,r} . $$
 
@@ -51,8 +55,7 @@ cover $[0, 2\pi)$, so each needs a **quadrant check**: one sign test that
 tells you whether the angle is past 180°. Find the right test for each
 angle yourself. Think about which component of $\mathbf n$, $\mathbf e$
 or the motion changes sign at 180°. (`atan2` with a suitable sine term is
-an alternative without separate checks, and it is more accurate near 0
-and 180°.)
+an alternative without separate checks; Vallado p. 100, footnote.)
 
 ### From elements to state (coe2rv)
 
@@ -60,22 +63,25 @@ In PQW the state is simple:
 
 $$ \mathbf r_P = \frac{p}{1 + e\cos\nu}\begin{bmatrix}\cos\nu\\ \sin\nu\\ 0\end{bmatrix}, \qquad \mathbf v_P = \sqrt{\frac{\mu}{p}}\begin{bmatrix}-\sin\nu\\ e + \cos\nu\\ 0\end{bmatrix}, \qquad p = a(1 - e^2) . $$
 
-The DCM from ECI to PQW is a passive 3-1-3 sequence of elementary
-rotations (Module 1) with the angles $\Omega$, $i$, $\omega$. Work out
+(Vallado §2.6.) The DCM from ECI to PQW is a
+passive 3-1-3 sequence of elementary rotations (Module 1) with the angles
+$\Omega$, $i$, $\omega$. Vallado's ROT matrices (Eq. 3-15) are passive,
+like Module 1's, so his COE2RV algorithm (§2.6) states the same rotation. Work out
 the order from the definitions: start in ECI, turn to the node, tilt the
 plane, turn to periapsis. Then $\mathbf r_N = A_{PN}^T\mathbf r_P$. You
 may import `R1` and `R3` from your Module 1 workspace.
 
 ### Hyperbolas
 
-Everything above works for $e > 1$ with $a < 0$, so $p = a(1-e^2) > 0$.
-The true anomaly stays inside the asymptotes,
-$|\nu| < \arccos(-1/e)$. In this course $\nu$ is reported in
+Everything above works for $e > 1$ with $a < 0$, so $p = a(1-e^2) > 0$
+(Vallado Algorithm 9 covers all conics). The true anomaly stays inside the
+asymptotes, $|\nu| < \arccos(-1/e)$ (Vallado Eq. 2-29). In this course $\nu$ is reported in
 $[0, 2\pi)$, so an incoming hyperbola has $\nu$ just below $2\pi$.
 
 ### When angles are undefined
 
-Three cases break the formulas:
+Three cases break the formulas (Vallado §2.4.1, "Special Cases",
+pp. 100–103):
 
 * **Circular orbit** ($e = 0$): there is no periapsis, so $\omega$ and
   $\nu$ are undefined. Their sum is still defined: the **argument of
@@ -86,12 +92,15 @@ Three cases break the formulas:
 * **Circular and equatorial**: only the **true longitude** is left, the
   angle from $\hat{\mathbf x}$ to $\mathbf r$.
 
-Longitudes are measured in the direction of motion. For a retrograde
-equatorial orbit ($i = 180°$) that is clockwise seen from $+\hat{\mathbf z}$.
+In this course, longitudes are measured in the direction of motion. For
+a retrograde equatorial orbit ($i = 180°$) that is clockwise seen from
+$+\hat{\mathbf z}$. Vallado measures both longitudes eastward and notes
+this alternative for retrograde equatorial orbits (p. 101, footnote).
 
 **Course convention** (the grader enforces it): if $e < $ `tol` the orbit
 is circular; if $i < $ `tol` or $\pi - i <$ `tol` it is equatorial. Set the
-undefined angles to zero and put the combined angle in the free slot:
+undefined angles to zero and put the combined angle in the free slot
+(the same substitution as Vallado Eqs. 2-105 and 2-107):
 
 | Case | $\Omega$ | $\omega$ | $\nu$ |
 | --- | --- | --- | --- |
@@ -107,9 +116,12 @@ in every case. Check that claim for $i = 180°$ on paper.
 Real orbits are rarely exactly circular. For $e = 10^{-6}$ the formulas
 still work, but $\omega$ and $\nu$ are badly conditioned: a tiny change
 in $\mathbf v$ moves periapsis a lot, while $u = \omega + \nu$ stays
-stable. GEO satellites ($e\approx 0$, $i\approx 0$) are the classic case.
-Operational codes and filters therefore use non-singular sets
-(equinoctial elements) or just the Cartesian state.
+stable (Vallado §2.4.1, footnote on eccentricity: angles near the circular boundary can
+change rapidly). Geostationary satellites are equatorial and stay over
+one spot (Vallado p. 30), so both special cases apply at once. For such
+orbits Vallado recommends an alternate set such as equinoctial elements
+(§2.4.1; §2.4.3). Position and velocity vectors are the usual form
+for numerical processing and orbit determination (Vallado §2.5, p. 112).
 
 ---
 
@@ -145,7 +157,7 @@ $h = r^2\dot\nu$. Give the radial velocity $\dot r$ in terms of `mu`, `h`,
 `e`, `nu`. What does its sign tell you about $\nu$?
 
 **D4.** The flight-path angle $\gamma$ is the angle of $\mathbf v$ above
-the local horizontal. Give $\gamma$ in terms of `e` and `nu` for an
+the local horizontal (Vallado §1.3.2). Give $\gamma$ in terms of `e` and `nu` for an
 ellipse.
 
 ```python
@@ -171,6 +183,5 @@ derive("m03.D4", "...")   # symbols: e, nu
 
 ## Go deeper (optional)
 
-* Vallado, "Fundamentals of Astrodynamics and Applications", Chapter 2
-  (the RV2COE and COE2RV algorithms and the special cases).
-* Curtis, "Orbital Mechanics for Engineering Students", Chapter 4.
+* Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,
+  §2.4–2.6 (the RV2COE and COE2RV algorithms and the special cases).

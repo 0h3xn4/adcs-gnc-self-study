@@ -15,15 +15,17 @@
 ### Where is the satellite at time t?
 
 Lesson 1 gave the shape of the orbit, $r(\nu)$. It did not give
-$\nu(t)$. The satellite moves fast near periapsis and slowly near
-apoapsis, so $\nu$ does not grow linearly in time. Kepler solved this
-with two auxiliary angles.
+$\nu(t)$. The satellite sweeps out equal areas in equal times (Kepler's
+second law), so it moves fast near periapsis and slowly near apoapsis,
+and $\nu$ does not grow linearly in time. Two auxiliary angles solve this
+(Vallado §2.2, pp. 43–46).
 
 **Mean anomaly.** It grows linearly in time by definition:
 
 $$ M = n\,(t - t_p), \qquad n = \sqrt{\mu/a^3}, $$
 
-with $t_p$ the time of periapsis passage and $n$ the mean motion.
+with $t_p$ the time of periapsis passage and $n$ the mean motion
+(Vallado Eqs. 2-4 to 2-6).
 
 **Eccentric anomaly.** Draw the circle of radius $a$ around the centre of
 the ellipse (the auxiliary circle). Project the satellite perpendicular to
@@ -32,45 +34,51 @@ that point has the angle $E$. In the perifocal frame:
 
 $$ x = a(\cos E - e), \qquad y = a\sqrt{1-e^2}\,\sin E, \qquad r = a(1 - e\cos E) . $$
 
-Kepler's area law gives **Kepler's equation**:
+(Vallado §2.2.) Kepler's area law gives **Kepler's equation**
+(Vallado §2.2):
 
 $$ M = E - e\sin E . $$
 
-$M \to E$ is easy. $E \to M$, the direction you need, has no closed-form
-solution.
+$E \to M$ is easy: evaluate the formula. $M \to E$, the direction you
+need, is transcendental and needs iteration (Vallado §2.2.5, p. 63).
 
-$\nu$ and $E$ are related by a half-angle formula (derive it: D5). It
-keeps $\nu$ and $E$ in the same half-revolution. Use `atan2`, and $\nu =
-180°$ causes no problem.
+$\nu$ and $E$ are related by a half-angle formula (derive it: D5). $\nu$,
+$E$ and $M$ always lie in the same half-revolution (Vallado §2.2). With
+the sine and cosine forms and `atan2`, $\nu = 180°$ causes no problem.
 
 **Hyperbolas.** With $a < 0$ and $n = \sqrt{\mu/(-a)^3}$ the analogues are
 
 $$ M = e\sinh H - H, \qquad r = a(1 - e\cosh H), \qquad \tanh\frac H2 = \sqrt{\frac{e-1}{e+1}}\,\tan\frac\nu2 . $$
 
-$M$ is not an angle here. It can be any real number.
+(Vallado §2.2.3, Eqs. 2-33, 2-35, 2-38, 2-39.) $H$ is not an angle: it
+measures an area (Vallado p. 54). $M$ can be any real number.
 
 ### Solving Kepler's equation
 
-Newton's method on $F(E) = E - e\sin E - M$ is standard (derive the
-iteration: D6). Two facts make it harder than it looks:
+Newton's method on $F(E) = E - e\sin E - M$ is the method Vallado
+recommends (§2.2.5; derive the iteration: D6). Two
+facts make it harder than it looks:
 
 1. The slope $F'(E) = 1 - e\cos E$ is $1 - e$ at periapsis. For
-   $e = 0.99$ that is 0.01. A start value in the wrong place can make the
-   first step jump far away, and the iteration can then wander or cycle.
+   $e = 0.99$ that is 0.01. Newton's step assumes that $F$ is close to
+   linear between the start value and the root, so the start value must
+   be close enough (Vallado §2.2.5). With $E_0 = M$, small $M$ and $e$ near
+   1 are the hard region (Vallado Fig. 2-10, p. 74).
    Choose a start value that is safe for **all** $M$ and $e$. Look at the
    shape of $F$ (the "See it" plot below): where is it convex, and from
    which side does Newton approach the root monotonically?
 2. $M$ can be any real number (many revolutions, negative time). Reduce
-   it to one revolution before you iterate. Add the revolutions back to
-   $E$ afterwards.
+   it to one revolution before you iterate (Vallado §2.2.5). Add the
+   revolutions back to $E$ afterwards.
 
-Stop when the Newton step is below the tolerance. Also stop after
-`max_iter` steps and raise an error: a silent wrong answer in a flight
-code is worse than an exception.
+Stop when the Newton step is below the tolerance (Vallado §2.2.5).
+Also stop after `max_iter` steps and raise an error; the grader requires
+this.
 
-The hyperbolic equation has the same issues for large $M$, where
-$\sinh$ grows exponentially. A start value from $\sinh H \approx M/e$ or a
-log-based guess works; check that the first step does not overshoot.
+The hyperbolic equation also needs a good start value, and for large $M$
+$\sinh$ grows exponentially. Vallado discusses start values for both
+cases in §2.2.5 (Algorithm 4, p. 71, and "Hybrid Solutions", pp. 74–77).
+Check that the first step does not overshoot.
 
 ### Propagation with f and g
 
@@ -79,19 +87,21 @@ state is a linear combination of the initial vectors:
 
 $$ \mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0, \qquad \mathbf v = \dot f\,\mathbf r_0 + \dot g\,\mathbf v_0 . $$
 
-$f$ and $g$ are scalar **Lagrange coefficients**. In terms of the change
-in true anomaly $\Delta\nu$:
+$f$ and $g$ are scalar **Lagrange coefficients** (Vallado §2.3.1,
+Eq. 2-58). In terms of the change in true anomaly $\Delta\nu$
+(Vallado Eq. 2-64):
 
 $$ f = 1 - \frac{r}{p}(1 - \cos\Delta\nu), \quad g = \frac{r\,r_0\sin\Delta\nu}{\sqrt{\mu p}}, \quad \dot g = 1 - \frac{r_0}{p}(1 - \cos\Delta\nu), $$
 
 and conservation of $\mathbf h$ gives the identity
-$f\dot g - \dot f g = 1$, which fixes $\dot f$.
+$f\dot g - \dot f g = 1$ (Vallado Eq. 2-63), which fixes $\dot f$.
 
-In terms of $\Delta E = E - E_0$ the coefficients need no $p$ and no
-$\nu$, which helps for near-circular orbits (derive $f$: D7). Then
+In terms of $\Delta E = E - E_0$ the coefficients contain $a$, $r_0$ and
+$r$, but no $p$ and no $\nu$ (Vallado §2.3.1; derive $f$: D7). Then
 $g = \Delta t - (\Delta E - \sin\Delta E)/n$.
 
-A propagator `propagate_kepler(r0, v0, dt)` then does:
+A propagator `propagate_kepler(r0, v0, dt)` then does (compare Vallado
+Algorithm 7, p. 81):
 
 1. state → $a$, $e$, and the anomaly at $t_0$;
 2. $M = M_0 + n\,\Delta t$;
@@ -100,7 +110,7 @@ A propagator `propagate_kepler(r0, v0, dt)` then does:
 
 Step 1 does not need the full element set. You need $a$, $e$ and the
 anomaly only. This avoids the special cases of Lesson 2. Universal
-variables (Vallado Ch. 2, Curtis Ch. 3) do all conics in one formulation;
+variables (Vallado §2.2.4 and §2.3.1) do all conics in one formulation;
 they are an optional, more elegant route.
 
 ### Verify against numerical integration
@@ -140,7 +150,9 @@ check("m03.L3")
 
 ## See it — with your own code
 
-Propagate a Molniya-like orbit ($e = 0.74$) for one day in steps of 10
+Propagate a Molniya-like orbit ($e = 0.74$, $i = 63.4°$; Vallado's
+Molniya problem uses $a$ = 26 500 km, $e$ = 0.7, $i$ = 63.4°, p. 420)
+for one day in steps of 10
 minutes and compare with `solve_ivp`. Which error grows, and why does the
 integrator error grow faster near perigee?
 
@@ -206,6 +218,6 @@ derive("m03.D7", "...")   # symbols: a, r0, dE
 
 ## Go deeper (optional)
 
-* Vallado, "Fundamentals of Astrodynamics and Applications", Chapter 2
-  (Kepler's problem, f and g functions, universal variables).
-* Curtis, "Orbital Mechanics for Engineering Students", Chapter 3.
+* Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,
+  §2.2–2.3 (Kepler's equation, Kepler's problem, f and g functions,
+  universal variables).
