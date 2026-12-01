@@ -23,6 +23,10 @@ Conventions (the graders enforce them)
 * Altitude h = |r| - R_E (spherical Earth) in Lessons 1-3. Lesson 4 uses
   the WGS-84 ellipsoid for ground stations.
 * The constants below are the course values. Use them; do not edit them.
+  Sources: Vallado, Fundamentals of Astrodynamics and Applications, 4th ed.
+  (constants table p. 1108; Earth rotation p. 132; tropical year Table D-3;
+  atmosphere Table 8-4) and Karney 2012, arXiv:1109.4448 (WGS-84 f).
+  Full list: sources/m04.md.
 """
 
 from __future__ import annotations
@@ -36,7 +40,8 @@ OMEGA_E = 7.292115e-5        # rad/s, Earth rotation rate
 SUN_RATE = 2 * np.pi / (365.2421897 * 86400.0)   # rad/s, one turn per tropical year
 WGS84_F = 1 / 298.257223563  # -, WGS-84 flattening
 
-# Course exponential atmosphere (Lesson 3). One row per band:
+# Course exponential atmosphere (Lesson 3): the 100-1000 km rows of
+# Vallado Table 8-4. One row per band:
 #   [base altitude h0 (m), base density rho0 (kg/m^3), scale height H (m)]
 # For h0_k <= h < h0_{k+1}:  rho(h) = rho0_k * exp(-(h - h0_k) / H_k).
 # Below the first row use the first row; above the last row use the last row.

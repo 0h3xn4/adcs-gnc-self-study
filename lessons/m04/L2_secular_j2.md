@@ -16,32 +16,38 @@
 
 Convert any state $(\mathbf r, \mathbf v)$ to classical elements with the
 two-body formulas of Module 3. The result is the set of **osculating**
-elements: the Kepler orbit that touches the true path at that instant.
-Under J2 they oscillate. In the Lesson 1 picture, the osculating $a$ swings
+elements: the two-body orbit the satellite would follow if the
+perturbations stopped at that instant (Vallado §9.2, p. 616). Under J2
+they oscillate. In the Lesson 1 picture, the osculating $a$ swings
 by kilometres every orbit.
 
-Separate three kinds of change:
+Separate three kinds of change (Vallado §9.2, pp. 614–615):
 
-* **short-period**: period of one orbit (or half an orbit);
-* **long-period**: period of the perigee rotation (weeks to months);
+* **short-period**: repeats within about one orbital period or less;
+* **long-period**: cycles one or two orders of magnitude longer, often
+  tied to the motion of node and perigee (a few weeks to a month or more);
 * **secular**: a steady drift that grows without bound.
 
 **Mean elements** are averaged elements: the short-period terms (and, in
 some theories, the long-period terms) are removed. Analytic theories
-(Kozai, Brouwer) define them precisely, and their definitions differ at
-order $J_2$. The rates below are **first order in $J_2$** and use mean
-$a$, $e$, $i$. For a check against a numerical propagation, a first-order
-mean element is good enough: average the osculating value over whole
-orbits.
+(Kozai, Brouwer) define them precisely, and their definitions differ
+(Vallado §9.7.2–9.7.3: Kozai's mean $a$ already differs from the
+osculating one by a term of order $J_2$; Vallado warns never to mix
+elements from different theories). The rates below are **first order in
+$J_2$** and ideally use mean $a$, $e$, $i$; at first order the choice
+changes the rate only at order $J_2^2$ (Vallado §9.6.1, p. 650). For a
+check against a numerical propagation, a first-order mean element is good
+enough: average the osculating value over whole orbits.
 
 ### The averaged disturbing function
 
 Average $U_{J_2}$ over one orbit (over the mean anomaly $M$). With
-$\eta = \sqrt{1-e^2}$, the result is
+$\eta = \sqrt{1-e^2}$, the result is (Vallado §9.6.1)
 
 $$ \bar R = \frac{\mu J_2 R^2}{4a^3\eta^3}\left(2 - 3\sin^2 i\right). $$
 
-It depends on $a$, $e$, $i$ only. Lagrange's planetary equations turn a
+It depends on $a$, $e$, $i$ only. Lagrange's planetary equations
+(Vallado §9.3.1) turn a
 disturbing function into element rates. Since $\bar R$ does not contain
 $M$, the mean $a$ does not change: **J2 has no secular effect on $a$, $e$
 or $i$.** The angles drift. For the node, the Lagrange equation is
@@ -50,55 +56,70 @@ $$ \dot\Omega = \frac{1}{n a^2\eta\,\sin i}\,\frac{\partial \bar R}{\partial i}.
 
 **Work out $\dot\Omega$ yourself** (D3). Write it with $n$, $J_2$,
 $(R/p)^2$ and $\cos i$, where $p = a(1-e^2)$. The other two rates are
+(Vallado §9.6.1, Eqs. 9-39 and 9-41; the $\dot M$ there is the J2 part,
+to which you add $n$)
 
 $$ \dot\omega = \tfrac34\,n J_2\left(\frac{R}{p}\right)^2\left(5\cos^2 i - 1\right), \qquad
    \dot M = n\left[1 + \tfrac34 J_2\left(\frac{R}{p}\right)^2 \eta\,\left(3\cos^2 i - 1\right)\right]. $$
 
-Here $n = \sqrt{\mu/a^3}$ with the mean $a$ (Brouwer's definition). In
-low LEO the node moves by several degrees per day. That is large. The
-ISS orbit plane (400 km, 51.6°) turns once in about 70 days.
+Here $n = \sqrt{\mu/a^3}$ with the mean $a$. In low LEO the node moves
+by several degrees per day (Vallado §9.6.1, Fig. 9-4). That is large.
+Put numbers into your $\dot\Omega$: the ISS orbit plane (400 km, 51.6°)
+turns once in about 70 days.
 
 ### Sun-synchronous orbits
 
-The mean Sun moves eastward along the ecliptic by 360° per tropical year
-(365.2422 days): $\dot\Omega_\odot = 1.991\times10^{-7}$ rad/s
-= 0.9856°/day. In the workspace this is `SUN_RATE`.
+The Earth goes once around the Sun in a tropical year of 365.2421897
+days, so the mean Sun moves eastward by 360° per tropical year:
+$\dot\Omega_\odot = 1.991\times10^{-7}$ rad/s = 0.9856°/day (Vallado
+§11.4.1, p. 863; Table D-3). In the workspace this is `SUN_RATE`.
 
-If $\dot\Omega = \dot\Omega_\odot$, the orbit plane keeps the same angle to
-the Sun all year. The **local time of the ascending node** (LTAN) stays
-fixed. Earth-observation missions want this: the same lighting on every
-pass, and steady power and thermal conditions. A "10:30 descending"
-orbit crosses the equator going south at 10:30 local time, every day.
+If $\dot\Omega = \dot\Omega_\odot$, the line of nodes keeps a constant
+angle to the Sun (Vallado §11.4.1). The **local time of the ascending
+node** (LTAN) stays fixed; Vallado names Sun-synchronous orbits by this
+time (Fig. 11-11). Missions use this for a constant source of solar
+power and for constant viewing conditions of the Earth (Vallado §11.4.1,
+p. 862). A "10:30 descending" orbit crosses the equator going south at
+10:30 local time, every day.
 
 $\dot\Omega$ must be positive. So $\cos i < 0$: the orbit is
-**retrograde**, about 97–98° in LEO. **Solve for $i$ yourself** (D4).
+**retrograde**, about 97–100° between 300 and 1200 km (Vallado's example:
+98.6° at 800 km, Example 11-2). **Solve for $i$ yourself** (D4).
 
-Drag lowers $a$ slowly (Lesson 3). Then $\dot\Omega$ changes, and the
-LTAN drifts. Missions correct this with in-plane manoeuvres, or they bias
-the initial inclination so that the drift cancels over the mission.
+The node rate is most sensitive to $i$ (Vallado §11.4.1, Eq. 11-17), and
+it also depends on $a$, which drag lowers slowly (Lesson 3). Vallado
+names the Sun's perturbation of the inclination as the main drift of a
+Sun-synchronous orbit. Missions keep the node–Sun angle inside a window
+with out-of-plane burns that change $i$, and they overshoot $i$ on
+purpose so that the node drifts back through the window (Vallado §11.4.1,
+pp. 866–868).
 
 ### Critical inclination
 
-$\dot\omega = 0$ where $5\cos^2 i = 1$: at $i = 63.43°$ and $116.57°$.
-At this **critical inclination** the line of apsides does not turn. The
-Russian Molniya orbits use it. Their apogee stays over the northern
-hemisphere for years.
+$\dot\omega = 0$ where $5\cos^2 i = 1$: at $i = 63.43°$ and $116.57°$
+(Vallado §9.6.1, p. 660). At this **critical inclination** the line of
+apsides does not turn secularly under J2. The Soviet Molniya
+communication orbits use an inclination near it, with apogee over the
+northern latitudes (Vallado §9.9.2, p. 714).
 
 ### Frozen orbits (the idea)
 
-The odd zonal harmonic $J_3$ (Earth: $J_3 \approx -2.5327\times10^{-6}$)
-makes the north–south asymmetry. With J2 and J3, the mean eccentricity
-vector $(e\cos\omega, e\sin\omega)$ turns on a small circle. The centre
-of that circle is a fixed point: the **frozen orbit**. To first order in
-$e$, and away from the critical inclination, it is at
+The odd zonal harmonic $J_3$ (Earth: $J_3 \approx -2.5327\times10^{-6}$,
+Vallado p. 1108) is not symmetric about the equator (Vallado §8.6.1,
+Fig. 8-4). With J2 and J3, the mean eccentricity vector
+$(e\cos\omega, e\sin\omega)$ moves on a closed circle. The centre of
+that circle is the **frozen orbit** (Vallado §11.4.4, pp. 886–887). To
+first order in $e$, and away from the critical inclination, it is at
+(Vallado §11.4.4, p. 886)
 
 $$ \omega = 90°, \qquad e_f = -\frac{J_3}{2J_2}\frac{R}{a}\sin i \;\approx\; 10^{-3}\text{ in LEO}. $$
 
-A frozen orbit has the same altitude over a given latitude on every
-pass. Altimetry and imaging missions use this. Note: the frozen
-condition is on the **mean** $e$ and $\omega$. If you put
-$e_{\text{osc}} = e_f$ into a propagator, the short-period terms (also of
-order $10^{-3}$) put you far from the fixed point.
+Vallado's examples give $e_f \approx 0.001$ (Landsat, NROSS). A frozen
+orbit minimises the variations in altitude (Vallado §11.4.4). Note: the
+frozen condition is on the **mean** $e$ and $\omega$. To start a
+propagator there, add the short-period terms to get osculating values
+(Vallado p. 886). If you start away from the fixed point, $e$ and
+$\omega$ circle around it.
 
 ### Measuring a secular rate
 
@@ -197,8 +218,6 @@ derive("m04.D5", "...")   # symbol: i
 
 ## Go deeper (optional)
 
-* Vallado, "Fundamentals of Astrodynamics and Applications", the
-  perturbation and mission-analysis chapters (Lagrange's planetary
-  equations, secular J2 rates, Sun-synchronous and frozen orbits).
-* Schaub & Junkins, "Analytical Mechanics of Space Systems", the chapter
-  on orbital element perturbations (variational equations, J2).
+* Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,
+  §9.2, §9.3, §9.6.1, §9.7 and §11.4 (Lagrange's planetary equations,
+  secular J2 rates, mean elements, Sun-synchronous and frozen orbits).

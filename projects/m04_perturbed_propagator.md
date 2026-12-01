@@ -58,13 +58,17 @@ EO-DEMO (fictitious)
      example Vallado's algorithm or the Astronomical Almanac) and cite
      it.
    - LTAN drift over 5 years if the semi-major axis decays as your Lesson 3
-     model predicts for $B$ = 50 kg/m². Then choose an inclination bias
+     model predicts for $B$ = 50 kg/m² (drag only; Vallado §11.4.1 names
+     the Sun's effect on $i$ as the main real drift, which this task
+     leaves out). Then choose an inclination bias
      at launch that keeps the local time within ±15 minutes over the 5
      years. Show the drift curve.
 5. **Lifetime and disposal.** Lifetime from 550 km for $B$ = 30, 50 and
    100 kg/m². Repeat with the course density multiplied by 0.5 and by 3
-   (solar minimum and maximum, roughly). Give the result as a range and
-   compare it with the 25-year and 5-year disposal rules.
+   (a course choice for a low-density and a high-density case; the real
+   spread depends on the solar cycle, Vallado §8.6.2). Give the result as
+   a range and compare it with the 25-year (IADC) and 5-year (US FCC)
+   post-mission rules (Shukla & Sawant 2024, arXiv:2408.13562, §1).
 6. **One-page write-up** (portfolio): problem, approach, verification,
    results, open points. One figure with the SGP4 comparison, one with
    the LTAN drift.

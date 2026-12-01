@@ -178,8 +178,9 @@ def g_ltan_drift(rng) -> Problem:
                 "how many minutes has the local time of the ascending node changed? "
                 "(positive = later)"),
         answer=(rate - SUN_RATE_DEG_DAY) * days * 4.0, atol=0.05, unit="min",
-        why=("The mean Sun moves 360/365.2422 = 0.98565 deg/day. The node-to-Sun angle changes "
-             "by the difference; 1 deg of hour angle = 4 min of local time."),
+        why=("The mean Sun moves 360/365.2422 = 0.98565 deg/day (Vallado §11.4.1). The "
+             "node-to-Sun angle changes by the difference; 1 deg of hour angle = 4 min of "
+             "local time (360 deg in 24 h)."),
     )
 
 
@@ -202,8 +203,8 @@ def g_frozen_e(rng) -> Problem:
         prompt=(f"Frozen orbit, J2 + J3 (J3 = {J3:.4e}). a = R_E + {h:.0f} km, i = {i:.1f} deg, "
                 "argp = 90 deg.\nGive the frozen mean eccentricity times 1000."),
         answer=-J3 / (2 * J2) * (R_E / a) * np.sin(i * D2R) * 1e3, atol=0.002,
-        why=("First order in e: e_f = -(J3 / (2 J2)) (R/a) sin(i), with argp = 90 deg. "
-             "J3 < 0 for Earth, so e_f > 0."),
+        why=("First order in e: e_f = -(J3 / (2 J2)) (R/a) sin(i), with argp = 90 deg "
+             "(Vallado §11.4.4). J3 < 0 for Earth, so e_f > 0."),
     )
 
 
@@ -309,7 +310,8 @@ def g_checksum(rng) -> Problem:
     return Problem(
         prompt=f"Give the checksum digit (the '?') of this TLE line:\n{line[:68]}?",
         answer=float(line[68]), atol=1e-6,
-        why="Sum of all digits in columns 1-68, plus 1 for each minus sign, modulo 10.",
+        why=("Sum of all digits in columns 1-68, plus 1 for each minus sign, modulo 10 "
+             "(reference SGP4 code, sgp4/io.py)."),
     )
 
 
@@ -529,75 +531,75 @@ LESSONS = [
 
 INTERVIEW = [
     InterviewQuestion("m04.i01", "What is J2 and what does it do to a LEO orbit?", [
-        "Second zonal harmonic: Earth's oblateness, about 1.08e-3; by far the largest term after the point mass.",
-        "Secular regression of the node and rotation of the line of apsides; a, e, i have no secular change.",
-        "Short-period oscillations of all elements (tens of km in osculating a in LEO).",
-        "Node rate about -7 deg/day x cos(i) in low LEO; used on purpose for Sun-synchronous orbits.",
+        "Second zonal harmonic: Earth's oblateness, about 1.08e-3; almost 1000 times the next zonal term (Vallado §8.6.1).",
+        "Secular motion of the node and of the line of apsides; a, e, i have no secular change at first order (Vallado §9.6.1).",
+        "Periodic variations in all elements (Vallado §9.6.1); the osculating a swings by kilometres in LEO.",
+        "Node rate about -6 to -8.5 deg/day x cos(i) between 1200 and 300 km (Vallado Fig. 9-4); used on purpose for Sun-synchronous orbits.",
     ]),
     InterviewQuestion("m04.i02", "Explain Cowell's method. How do you choose the integrator and its tolerances?", [
         "Integrate the full Cartesian equations of motion: r'' = -mu r / r^3 + sum of perturbations.",
-        "Simple and general; the cost is small steps near perigee and error growth along track.",
-        "Use an adaptive high-order method (e.g. DOP853) with tight rtol (1e-10 to 1e-12) and atol in metres.",
-        "Verify: tolerance sweep, conserved quantities (J2 energy, h_z), comparison with an independent tool.",
+        "Simple and general; any perturbation is one more term (Vallado §8.4). The cost: many small steps, largest error usually along track.",
+        "Use a variable-step method for eccentric orbits (Vallado §8.5), e.g. DOP853 (order 8 in scipy); choose rtol/atol by a sweep against the accuracy requirement.",
+        "Verify: tolerance sweep, conserved quantities (J2 energy, h_z), comparison with an independent program (Vallado §8.8.1).",
     ]),
     InterviewQuestion("m04.i03", "Is energy conserved under J2? Under drag? What do you monitor in a propagator?", [
         "Two-body energy is not conserved under J2; the energy including the J2 potential is.",
-        "This holds because J2 is axisymmetric about a spin axis fixed in inertial space; tesseral terms make the potential time-dependent in ECI (then the Jacobi integral in the rotating frame).",
+        "This holds because J2 is axisymmetric about a spin axis fixed in inertial space; sectoral and tesseral terms are fixed to the rotating Earth, so the potential becomes time-dependent in ECI.",
         "h_z is also conserved (no torque about the symmetry axis).",
-        "Drag removes energy at the rate v . a_drag; use that as a check instead.",
+        "Drag is non-conservative (Vallado §8.6.2); energy changes at the rate v . a_drag; use that as a check instead.",
     ]),
     InterviewQuestion("m04.i04", "What is a Sun-synchronous orbit and how do you design one?", [
-        "Node rate equals the mean motion of the Sun, 360 deg per tropical year (about 0.9856 deg/day).",
-        "J2 node rate -(3/2) n J2 (R/p)^2 cos i: needs cos i < 0, i.e. retrograde, about 97-98 deg in LEO.",
-        "Keeps local time of the node fixed: constant lighting for imaging, stable power and thermal.",
-        "Drag lowers a and the rate changes, so LTAN drifts; inclination is often biased to compensate.",
+        "Node rate equals the mean motion of the Sun, 360 deg per tropical year (about 0.9856 deg/day, Vallado §11.4.1).",
+        "J2 node rate -(3/2) n J2 (R/p)^2 cos i: needs cos i < 0, i.e. retrograde, about 97-100 deg between 300 and 1200 km.",
+        "Keeps the node-Sun angle and the local time of the node fixed: constant solar power and viewing conditions (Vallado §11.4.1).",
+        "The node rate drifts (most sensitive to i; the Sun perturbs i, drag lowers a); out-of-plane burns that overshoot i keep the node in its window (Vallado §11.4.1).",
     ]),
     InterviewQuestion("m04.i05", "What are osculating and mean elements? Why does it matter?", [
         "Osculating: the two-body elements of the instantaneous state; they oscillate under perturbations.",
-        "Mean: averaged elements of an analytic theory (e.g. Brouwer, Kozai), without short-period terms.",
-        "Secular-rate formulas, TLE elements and frozen-orbit conditions use MEAN elements.",
-        "Mixing them gives km-level errors in a and wrong drift rates (e.g. mean versus osculating a in J2 rates).",
+        "Mean: averaged elements of an analytic theory (e.g. Brouwer, Kozai), without short-period terms; each theory defines them differently (Vallado §9.7.3).",
+        "Secular-rate formulas, TLE elements and frozen-orbit conditions use MEAN elements (Vallado §9.6.1, §2.4.2, §11.4.4).",
+        "Mixing them gives km-level errors in a, and small errors (order J2^2) in first-order drift rates.",
     ]),
     InterviewQuestion("m04.i06", "What is the critical inclination? What is a frozen orbit?", [
-        "Critical inclination 63.43 / 116.57 deg: secular d(argp)/dt from J2 vanishes.",
-        "Used by Molniya orbits to keep apogee over the northern hemisphere.",
-        "Frozen orbit: J3 (odd zonal) and J2 balance so mean e and argp stay constant; e about 1e-3, argp = 90 deg in LEO.",
-        "Gives a repeatable altitude profile over each latitude: useful for altimetry and imaging.",
+        "Critical inclination 63.43 / 116.57 deg: secular d(argp)/dt from J2 vanishes (Vallado §9.6.1).",
+        "Molniya communication orbits fly near it, with apogee over northern latitudes (Vallado §9.9.2).",
+        "Frozen orbit: J3 (odd zonal) and J2 balance so mean e and argp stay constant; e about 1e-3, argp = 90 deg in LEO (Vallado §11.4.4).",
+        "Minimises the variation of altitude; Earth-observation missions use it (Vallado §11.4.4).",
     ], level="deep"),
     InterviewQuestion("m04.i07", "How do you model drag, and what dominates the uncertainty?", [
-        "a = -1/2 rho |v_rel| v_rel / B, B = m / (C_D A); v_rel relative to the co-rotating atmosphere.",
-        "Density: exponential tables, Jacchia, NRLMSISE-00, DTM; driven by solar flux (F10.7) and geomagnetic activity (Ap).",
-        "Density uncertainty of tens of percent dominates; C_D and attitude-dependent area next.",
-        "Operators estimate a drag scale factor (or B*) in orbit determination.",
+        "a = -1/2 rho |v_rel| v_rel / B, B = m / (C_D A); v_rel relative to the co-rotating atmosphere (Vallado §8.6.2).",
+        "Density: exponential tables, Jacchia, NRLMSIS-00, DTM, JB-08; driven by solar flux (F10.7) and geomagnetic activity (Ap) (Vallado §8.6.2).",
+        "Density is the most difficult parameter; the area normal to the velocity (attitude) is also uncertain (Vallado p. 552).",
+        "A drag parameter (e.g. B*) is estimated as a free parameter in orbit determination (Vallado §2.4.2).",
     ]),
     InterviewQuestion("m04.i08", "How fast does a circular orbit decay? How do you estimate the lifetime?", [
-        "da/dt = -rho sqrt(mu a) / B; per revolution Delta a = -2 pi rho a^2 / B.",
+        "da/dt = -rho sqrt(mu a) / B; per revolution Delta a = -2 pi rho a^2 / B (Vallado §9.6.2).",
         "Lifetime is roughly H / |da/dt| at the start when the orbit spans several scale heights.",
-        "Integrate quasi-circular decay through the density bands; the end goes fast below about 200 km.",
-        "Solar cycle can change the lifetime by a factor of several; give a range, not one number.",
+        "Integrate quasi-circular decay through the density bands; density rises steeply as the orbit sinks, so the end goes fast.",
+        "Lifetime depends heavily on the density model and the solar flux prediction (Vallado §10.10.2); give a range, not one number.",
     ]),
     InterviewQuestion("m04.i09", "What is a TLE and what is it good for? What are its limits?", [
-        "Two-line element set: mean elements in the SGP4 theory, plus B* and an epoch.",
-        "Use only with SGP4/SDP4: the elements are not osculating, so do not feed them to another propagator.",
-        "Accuracy roughly 1 km at epoch in LEO, growing by a few km per day; no covariance.",
-        "Output frame is TEME; checksum and the two-digit year rule (57-99 -> 19xx) are classic traps.",
+        "Two-line element set: mean elements, plus B* and an epoch in UTC (Vallado §2.4.2).",
+        "Use only with SGP4/SDP4: the elements are not osculating, so do not feed them to another propagator (Acciarini et al. 2024).",
+        "Accuracy about 1 km at epoch, errors growing by about 1-3 km per day; no accuracy information in the TLE.",
+        "Output frame is TEME; checksum and the two-digit year rule (57-99 -> 19xx) are classic traps (sgp4 package).",
     ]),
     InterviewQuestion("m04.i10", "SGP4 gives TEME. How do you get to an Earth-fixed frame, and what can go wrong?", [
-        "TEME: true equator, mean equinox; rotate by GMST (IAU-82) about z to pseudo-Earth-fixed.",
-        "Then polar motion to ITRF if needed (metre level).",
-        "Treating TEME as J2000/GCRF ignores precession since 2000 (about 50 arcsec per year): kilometres to tens of km in LEO.",
-        "UT1 versus UTC: 1 s of time error is about 465 m along the equator on the ground.",
+        "TEME: true equator, mean equinox; rotate by GMST (1982 formula, with UT1) about z to pseudo-Earth-fixed (Vallado §3.7.4).",
+        "Then polar motion to ITRF if needed (about 16 m in Vallado's Table 3-6 example).",
+        "Treating TEME as J2000/GCRF ignores precession since 2000 (about 50 arcsec per year): about 10 km in Vallado's 2004 example, growing with time.",
+        "UT1 versus UTC (kept within 0.9 s): 1 s of time error is about 465 m along the equator on the ground (omega_E R).",
     ], level="deep"),
     InterviewQuestion("m04.i11", "How do you check if a ground station can see a satellite?", [
         "Satellite and station in the same Earth-fixed frame; station from geodetic lat, lon, h on WGS-84.",
-        "Line of sight to local ENU; elevation = asin(up . d / |d|) with the ellipsoid normal as up.",
-        "Visible when elevation exceeds a mask (typically 5-10 deg).",
-        "Pass prediction: sample, then refine rise/set with root finding; include light time for precision work.",
+        "Line of sight to local ENU (or SEZ); elevation = asin(up . d / |d|) with the ellipsoid normal as up (Vallado §4.4.3).",
+        "Visible when elevation exceeds the station's elevation mask.",
+        "Pass prediction (a method): sample the elevation, then refine rise and set times with a root finder.",
     ]),
     InterviewQuestion("m04.i12", "Your J2 propagator and SGP4 disagree by 5 km after one day. Is that a bug?", [
-        "Not necessarily: SGP4 includes drag (B*), J3, J4 and its own mean-element theory.",
+        "Not necessarily: SGP4 includes drag (B*), more zonal terms and its own mean-element theory (Vallado §9.7.4).",
         "Initialising from the SGP4 osculating state is fine; using TLE mean elements as osculating is a bug (km errors at once).",
-        "Check frame (TEME treated as inertial), units, constants (SGP4 uses WGS-72).",
+        "Check frame (TEME treated as inertial), units, constants (SGP4 uses WGS-72 by default).",
         "Separate effects: add perturbations one by one and watch along-track error growth.",
     ], level="deep"),
 ]

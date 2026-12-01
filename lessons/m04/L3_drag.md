@@ -14,31 +14,37 @@
 
 ### The drag acceleration
 
-A satellite in LEO flies through a very thin gas. The drag acceleration is
+A satellite in LEO flies through a very thin gas. The drag acceleration
+is (Vallado §8.6.2, Eq. 8-28)
 
 $$ \mathbf a_D = -\frac12\,\frac{\rho}{B}\,\|\mathbf v_{\text{rel}}\|\,\mathbf v_{\text{rel}}, \qquad B = \frac{m}{C_D A}. $$
 
 * $\rho$: air density (kg/m³) at the satellite.
 * $B$: the **ballistic coefficient** in kg/m². This course uses
-  $B = m/(C_D A)$. A large $B$ means a dense satellite with little drag.
-  Some books and tools define the inverse, $C_D A/m$. Always check.
-* $C_D$: drag coefficient, typically 2.0–2.5 for satellites in free
-  molecular flow. $A$: the area normal to $\mathbf v_{\text{rel}}$. Both
-  depend on attitude.
+  $B = m/(C_D A)$, as Vallado does. A large $B$ means little drag. Many
+  organisations use the inverse, $C_D A/m$ (Vallado §8.6.2, p. 552).
+  Always check.
+* $C_D$: drag coefficient, often about 2.2 for satellites (flat-plate
+  model); spheres have about 2.0–2.1 (Vallado §8.6.2, p. 551). $A$: the
+  area normal to the velocity. For precise work $A$ needs the attitude
+  (Vallado p. 552).
 * $\mathbf v_{\text{rel}}$: velocity **relative to the air**. The
   atmosphere rotates with Earth, approximately:
   $\mathbf v_{\text{rel}} = \mathbf v - \boldsymbol\omega_E\times\mathbf r$,
-  with $\boldsymbol\omega_E = [0, 0, \omega_E]$ in ECI.
+  with $\boldsymbol\omega_E = [0, 0, \omega_E]$ in ECI (Vallado p. 552).
 
 At the equator the air moves east at $\omega_E r \approx 0.5$ km/s. That is
-about 6 % of the orbital speed. Winds add more, but we ignore them.
+about 6 % of the orbital speed. Winds come on top of this rotation
+(Vallado p. 552); we ignore them.
 
 ### The course atmosphere
 
-Real density depends on altitude, solar activity (the F10.7 index),
-geomagnetic activity (Ap), local time and season. Operational models
-(NRLMSISE-00, Jacchia–Bowman, DTM) capture this. Between solar minimum and
-maximum, the density at 400–500 km changes by an order of magnitude.
+Real density depends on altitude, solar flux (the F10.7 index),
+geomagnetic activity (Ap), local time, latitude and season (Vallado
+§8.6.2, pp. 553–557). Models such as NRLMSIS-00, Jacchia–Bowman (JB-08)
+and DTM capture this (Vallado Fig. 8-16). The 11-year solar cycle
+strongly changes the incoming solar radiation and with it the density
+(Vallado p. 555).
 
 This course uses a simple **piecewise exponential** model. In band $k$,
 for $h_{0,k}\le h < h_{0,k+1}$:
@@ -48,8 +54,11 @@ $$ \rho(h) = \rho_{0,k}\,\exp\!\left(-\frac{h - h_{0,k}}{H_k}\right). $$
 $H_k$ is the **scale height**: the density falls by the factor $e$ over
 $H_k$. Below the first row, use the first row. Above the last row, use the
 last row. The altitude is $h = \|\mathbf r\| - R$: a spherical Earth.
-(Over the poles the true height above the ellipsoid is up to 21 km
-larger. We accept this error.) The table is `ATMO_TABLE` in your workspace:
+(The polar radius is about 21 km smaller than the equatorial one, so
+over the poles the true height above the ellipsoid is up to 21 km larger.
+Vallado uses the height above the ellipsoid. We accept this error.) The
+table is `ATMO_TABLE` in your workspace. It is the 100–1000 km part of
+Vallado's exponential model (Vallado §8.6.2, Table 8-4):
 
 | $h_0$ (km) | $\rho_0$ (kg/m³) | $H$ (km) | | $h_0$ (km) | $\rho_0$ (kg/m³) | $H$ (km) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -64,12 +73,15 @@ larger. We accept this error.) The table is `ATMO_TABLE` in your workspace:
 | 250 | 7.248e-11 | 45.546 | | 1000 | 3.019e-15 | 268.00 |
 | 300 | 2.418e-11 | 53.628 | | | | |
 
-These values represent average conditions. They are this course's
-definition, not a substitute for a real model.
+Vallado's source for these rows is CIRA-72 (with an exospheric
+temperature of 1000 K above 500 km), and he calls the model a very simple
+approach for general studies. In this course it is a definition, not a
+substitute for a real model.
 
 ### Energy and the drag paradox
 
-Drag does negative work. With the J2 energy $E$ of Lesson 1,
+Drag does negative work (Vallado §9.6.2, p. 676). With the J2 energy $E$
+of Lesson 1,
 
 $$ \dot E = \mathbf v\cdot\mathbf a_D . $$
 
@@ -79,12 +91,15 @@ yourself** (D6): use $|\mathbf a_D| = \rho v^2/(2B)$ along $-\mathbf v$
 (non-rotating air) and $v^2 = \mu/a$.
 
 A surprise: as $a$ decreases, the circular speed $\sqrt{\mu/a}$
-**increases**. Drag speeds the satellite up. Gravity does more positive
-work than drag does negative work. This is the *drag paradox*.
+**increases**. Drag speeds the satellite up. This is the *drag paradox*
+(Vallado §9.6.2, pp. 676–677, Table 9-3). In energy terms: as the orbit
+shrinks, the potential energy drops by twice the energy that drag
+removes, and the difference goes into kinetic energy.
 
-The co-rotating air reduces $v_{\text{rel}}$ for prograde orbits. The
-decay rate drops roughly by the factor $(1 - (\omega_E/n)\cos i)^2$:
-about 0.88 for an equatorial LEO orbit, 1 for a polar one.
+The co-rotating air reduces $v_{\text{rel}}$ for prograde orbits. Vallado
+(§9.6.2) gives the rotation factor $(1 - (r\omega_E/v)\cos i)^2$; for a
+circular orbit $r\omega_E/v = \omega_E/n$. Put numbers in: about 0.88
+for an equatorial orbit at 300 km, 1 for a polar one.
 
 ### Lifetime
 
@@ -94,17 +109,21 @@ integrate
 
 $$ t_{\text{life}} = \int_{a_{\text{end}}}^{a_0} \frac{da}{|\dot a(a)|}. $$
 
-$\dot a$ grows fast as the orbit sinks into denser air. Most of the
-lifetime is spent near the start altitude. Below about 150–200 km the
-orbit decays within days, so the exact end altitude matters little.
+$\dot a$ grows fast as the orbit sinks into denser air: in Table 8-4 the
+density rises by about six orders of magnitude from 1000 km down to
+150 km. So most of the lifetime is spent near the start altitude, and the
+exact end altitude matters little (check it with your own
+`lifetime_circular`).
 
 With one scale height $H$ and $\sqrt{\mu a}$ frozen, the integral has a
 closed form (D7). It shows that the lifetime is roughly $H / |\dot a_0|$.
 
-Lifetime predictions are uncertain. Density (solar cycle!), $C_D$ and the
-attitude-dependent area all enter. Give a range, not one number. Space
-debris guidelines limit the post-mission lifetime in LEO (25 years in the
-classic IADC guideline; the US FCC adopted a 5-year rule in 2022).
+Lifetime predictions are uncertain. They depend heavily on the density
+model and the predicted solar flux (Vallado §10.10.2, p. 833); $C_D$ and
+the attitude-dependent area also enter. Give a range, not one number.
+Space debris rules limit the post-mission lifetime in LEO: 25 years in
+the IADC guidelines, and no more than 5 years under the newer US FCC rule
+(Shukla & Sawant 2024, arXiv:2408.13562, §1).
 
 ---
 
@@ -203,7 +222,6 @@ derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
 
 ## Go deeper (optional)
 
-* Vallado, "Fundamentals of Astrodynamics and Applications", the
-  perturbation chapters (atmospheric drag, density models, lifetime).
-* Curtis, "Orbital Mechanics for Engineering Students", the chapter on
-  orbital perturbations (atmospheric drag, an exponential atmosphere).
+* Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,
+  §8.6.2 (drag, density models, Table 8-4) and §9.6.2 (drag analysis,
+  drag paradox, lifetime).

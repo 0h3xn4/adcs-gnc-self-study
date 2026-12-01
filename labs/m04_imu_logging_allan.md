@@ -41,15 +41,20 @@ numbers into a validated noise model.
 ## Background: what to read off the plot
 
 The **Allan variance** of a rate signal at averaging time $\tau$ is half
-the mean squared difference of consecutive $\tau$-averages:
+the mean squared difference of consecutive $\tau$-averages (Malkin 2016,
+arXiv:1607.04712, Eq. 6; Greenhall 1987, NTRS 19870008536, Eq. 4):
 
 $$ \sigma^2(\tau) = \tfrac12\left\langle(\bar\omega_{k+1} - \bar\omega_k)^2\right\rangle . $$
 
 Compute it from the integrated angle $\theta_k = \Delta t\sum_{j\le k}\omega_j$
 with **overlapping** clusters (every start index, not only every
-$m$-th): this uses the data much better. On a log-log plot of the Allan
-deviation $\sigma(\tau)$, each noise term has its own slope
-(IEEE Std 952-1997):
+$m$-th), as in the averaging over all start times of Wheeler et al. 2022
+(arXiv:2202.09360, Eq. 4). On a log-log plot of the Allan deviation
+$\sigma(\tau)$, each noise term has its own slope. The table follows
+Wheeler et al. 2022 (§II: $N\tau^{-1/2}$, $K\sqrt{\tau/3}$, $N$ read at
+1 s) and Hu et al. 2026 (arXiv:2608.21433, Eq. 16: flat level
+$\approx 0.664B$); the standard reference is IEEE Std 952-1997 (not
+open):
 
 | Term | $\sigma(\tau)$ | Slope | Parameter |
 | --- | --- | --- | --- |
@@ -77,18 +82,21 @@ Datasheet units: $N$ in deg/√h, $B$ in deg/h, $K$ in (deg/h)/√h.
    and foot traffic. Note the room temperature. Log the IMU temperature
    too, if your sensor has one.
 3. **Warm-up.** Power on and wait at least 15 minutes before you start
-   the log. Bias changes fastest right after power-on.
+   the log. Check in your temperature log that the sensor has settled.
 4. **Record.** At least one log of 1 h; 3 h is better, because the $+1/2$
    slope appears only at long $\tau$. Raw packets to disk, converted to SI
    in a separate step (Module 3 logger).
 5. **Data quality.** Before any Allan analysis: lost sequence numbers,
-   sample-interval statistics, and the temperature over the log. A gap
-   or a temperature ramp shows up in the Allan deviation as a fake noise
-   term. Do not interpolate over gaps silently: report them.
+   sample-interval statistics, and the temperature over the log. A
+   single jump mimics white noise, and a linear drift (for example from a
+   temperature ramp) adds a slope of +1 (Greenhall 1987, §II.B). Do not
+   interpolate over gaps silently: report them.
 6. **Allan deviation of your gyro.** Per axis, for log-spaced $\tau$ from
    one sample period to one tenth of the log length. Plot all three axes
    in one log-log figure, with error bars of relative size about
-   $1/\sqrt{2(n-1)}$ for $n$ independent clusters.
+   $1/\sqrt{2(n-1)}$ for $n$ independent clusters (Greenhall 1987, the
+   "naive" error estimate, Eq. 5; he warns not to take it seriously for
+   $n < 4$).
 7. **Extract the parameters.** Fit a line of slope exactly $-1/2$ in the
    $\tau$ range where the curve has that slope, and read $N$ at 1 s.
    Find the minimum for $B$. Fit slope $+1/2$ at long $\tau$ for $K$, if
@@ -128,7 +136,7 @@ not fit the curves for you.
 ## Go deeper (optional)
 
 * IEEE Std 952-1997, the annex on Allan variance analysis (the standard
-  reference for the slope table).
-* N. El-Sheimy, H. Hou and X. Niu, "Analysis and Modeling of Inertial
-  Sensors Using Allan Variance", IEEE Transactions on Instrumentation and
-  Measurement 57(1), 2008.
+  reference for the slope table; not openly available).
+* Open: Wheeler et al., arXiv:2202.09360; Greenhall, "Frequency Stability
+  Review", TDA Progress Report 42-88 (NTRS 19870008536); Malkin,
+  arXiv:1607.04712. Full list: `sources/m04.md`.
