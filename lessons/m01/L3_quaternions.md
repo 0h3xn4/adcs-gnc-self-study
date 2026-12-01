@@ -17,71 +17,90 @@
 Take the principal axis $\mathbf e$ and angle $\varphi$ from Lesson 1. The
 attitude quaternion is
 
-$$ q = \begin{bmatrix}\mathbf q_v\\ q_4\end{bmatrix} = \begin{bmatrix}\mathbf e\sin(\varphi/2)\\ \cos(\varphi/2)\end{bmatrix}, \qquad \|q\| = 1 . $$
+$$ q = \begin{bmatrix}\mathbf q_v\\ q_4\end{bmatrix} = \begin{bmatrix}\mathbf e\sin(\varphi/2)\\ \cos(\varphi/2)\end{bmatrix}, \qquad \|q\| = 1 $$
 
-Four numbers, one constraint, three degrees of freedom. We store the scalar
-**last** (M&C). Many libraries store it first. Always check.
+(M&C Eqs. 2.81 and 2.124; M&C write $\mathbf q_{1:3}$ for $\mathbf q_v$ and
+$\vartheta$ for $\varphi$.) Four numbers, one constraint, three degrees of
+freedom (M&C p. 46). We store the scalar **last** (M&C). Some authors label
+the scalar $q_0$ and put it first (M&C p. 38); the Hamilton convention as
+described by Solà puts it first too (Solà 2017, Table 2, p. 34). Always
+check.
 
 ### Attitude matrix
 
 Substitute the half-angle identities into the axis–angle formula of
 Lesson 1. The result is quadratic in $q$ and has **no trigonometric
-functions**:
+functions** (M&C Eq. 2.125 and p. 46):
 
 $$ A(q) = \left(q_4^2 - \|\mathbf q_v\|^2\right) I \;-\; 2q_4\,[\mathbf q_v\times] \;+\; 2\,\mathbf q_v\mathbf q_v^T $$
 
 Because $A$ is quadratic, $A(-q) = A(q)$. Every attitude has **two**
-quaternions (the *double cover*). A rotation by $\varphi$ and by
-$\varphi + 360°$ give opposite quaternions. This matters for control: an
-error quaternion with $q_4 < 0$ describes the long way round.
+quaternions (a 2:1 mapping). A rotation by $\varphi$ and by
+$\varphi + 360°$ give opposite quaternions (M&C p. 47). This matters for
+control: if the error quaternion starts with $q_4 < 0$, a control law that
+ignores the sign does not take the shortest path (M&C §7.2, p. 291;
+"unwinding", §7.6, p. 313).
 
 ### From a DCM back to a quaternion
 
 The trace gives $4q_4^2 - 1$. Each diagonal element gives one more
 $q_i^2$. The off-diagonal sums and differences give the products $q_iq_j$.
 So you can compute all four squares, then **divide by the largest one**.
-Dividing by $q_4$ only fails at 180 deg, where $q_4 = 0$. This idea is
-*Shepperd's method*. The grader tests the 180 deg case.
+Dividing by $q_4$ only fails at 180 deg, where $q_4 = 0$. M&C present this
+method in §2.9.3 (Eq. 2.135, p. 48, after Markley 2008): use the candidate
+with the largest $|q_i|$ to minimise numerical errors. The grader tests the
+180 deg case.
 
 ### The product and its convention
 
 Composition of rotations becomes a quaternion product. This course uses the
-M&C (Shuster) convention, defined by one requirement:
+M&C product $\otimes$ (M&C credit the notation to Lefferts, Markley and
+Shuster 1982, p. 37), defined so that
 
 $$ A(q\otimes p) = A(q)\,A(p) $$
 
-so $q_{CN} = q_{CB}\otimes q_{BN}$, the same order as the DCM chain.
+(M&C Eq. 2.133), so $q_{CN} = q_{CB}\otimes q_{BN}$, the same order as the
+DCM chain.
 
 The **Hamilton** product is
 
 $$ q\otimes_H p = \begin{bmatrix} q_4\mathbf p_v + p_4\mathbf q_v + \mathbf q_v\times\mathbf p_v\\ q_4p_4 - \mathbf q_v\cdot\mathbf p_v\end{bmatrix} $$
 
-The two conventions differ in exactly one place. **Find it yourself**:
-take two 90 deg rotations about different axes, compute $A(q)A(p)$ with
-your `quat_to_dcm`, and see which product reproduces it. (Hamilton with
-passive matrices composes in reverse order: $A(q\otimes_H p) = A(p)A(q)$.)
+(M&C write it $q \odot p$, Eq. 2.82b, and say that Hamilton's product
+corresponds to it, p. 38). The two products differ in exactly one place
+(M&C p. 37). **Find it yourself**: take two 90 deg rotations about
+different axes, compute $A(q)A(p)$ with your `quat_to_dcm`, and see which
+product reproduces it. (With M&C's $A(q)$, the Hamilton product composes in
+reverse order: $A(q\otimes_H p) = A(p)A(q)$; M&C Eq. 2.83 and p. 47.)
 
-This is the most common source of attitude bugs between teams. ROS,
-Eigen and most graphics code use Hamilton. M&C, many NASA/JPL flight codes
-and Basilisk-style passive DCMs fit the Shuster product. Neither is wrong.
-Mixing them is.
+M&C warn that you must understand the conventions of any quaternion
+equation you take from a source (p. 38). Solà describes the two most common
+conventions: Hamilton, used by robotics libraries such as Eigen, ROS and
+Google Ceres, and JPL, mostly used in aerospace (Solà 2017, §3.1,
+pp. 34–36; Table 2 lists the differences — read it after you have done the
+exercise above). He also shows how easy it is to get confused when mixing them
+(p. 37).
 
 The inverse of a unit quaternion is its conjugate: flip the sign of
-$\mathbf q_v$.
+$\mathbf q_v$ (M&C Eqs. 2.91, 2.95 and p. 46).
 
 ### Attitude error
 
 The error between an estimate (or actual) $q$ and a reference $q_{ref}$ is
 
-$$ \delta q = q\otimes q_{ref}^{-1}, \qquad A(\delta q) = A(q)\,A(q_{ref})^T . $$
+$$ \delta q = q\otimes q_{ref}^{-1}, \qquad A(\delta q) = A(q)\,A(q_{ref})^T $$
 
-For small errors, $\delta q \approx [\,\delta\boldsymbol\theta/2;\;1\,]$:
-twice the vector part is the small rotation vector. Attitude controllers
-and the MEKF (Module 6) use exactly this.
+(M&C Eq. 7.2 for control; the body-frame error of Eq. 2.179.) For small
+errors, $\delta q \approx [\,\delta\boldsymbol\theta/2;\;1\,]$: twice the
+vector part is the small rotation vector (M&C Eq. 2.184). M&C's attitude
+controllers feed back $\delta\mathbf q_{1:3}$ (§7.2, Eq. 7.7), and the MEKF
+(Module 6) writes the true attitude as $\delta q(\delta\boldsymbol\vartheta)\otimes\hat q$
+(M&C Eq. 6.11).
 
-The error **angle** is $2\arccos|\delta q_4|$ in theory. In code, use
-`2 * atan2(norm(dq_v), abs(dq4))`. The absolute value handles the double
-cover. `atan2` keeps full precision for tiny angles.
+The error **angle** follows from the definition of $q$:
+$2\arccos|\delta q_4|$, or `2 * atan2(norm(dq_v), abs(dq4))`. The absolute
+value handles the double cover. For tiny angles, look again at the small-angle
+cell in Lesson 1 before you choose.
 
 ---
 
@@ -143,7 +162,9 @@ derive("m01.D5", "...")   # symbol: dth
 
 ## Go deeper (optional)
 
-* M&C, Chapter 2 (quaternions, attitude error).
+* M&C §2.7 (quaternion algebra), §2.9.3 (quaternion representation), §2.10
+  (attitude errors).
 * J. Solà, "Quaternion kinematics for the error-state Kalman filter",
-  arXiv:1711.02508 — Section 3 compares Hamilton and JPL conventions in
-  detail.
+  arXiv:1711.02508 (2017) — Section 3 compares the Hamilton and JPL
+  conventions. Solà uses Hamilton: convert before you reuse his formulas.
+* Sources for this lesson: `sources/m01.md`.

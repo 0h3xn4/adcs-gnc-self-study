@@ -15,8 +15,11 @@
 ### Three elementary rotations in a row
 
 Euler angles describe an attitude as three successive elementary rotations,
-each about an axis of the *current* (already rotated) frame. The
-aerospace standard is the **3-2-1** sequence (yaw–pitch–roll):
+each about an axis of the *current* (already rotated) frame: from the initial
+frame to a first intermediate frame, then to a second, then to the final
+frame (M&C §2.9.6, Eq. 2.152). M&C note that the **3-2-1** sequence is often
+used for the attitude of Earth-pointing spacecraft (p. 55). By convention
+roll is about axis 1, pitch about axis 2 and yaw about axis 3 (M&C p. 55):
 
 1. yaw $\psi$ about axis 3 → intermediate frame N′
 2. pitch $\theta$ about the new axis 2 → frame N″
@@ -26,18 +29,31 @@ The chain rule from Lesson 1 gives the DCM directly:
 
 $$ A_{BN} = R_1(\phi)\, R_2(\theta)\, R_3(\psi) $$
 
-The first rotation is on the **right**. Multiply it out on paper once
+The first rotation is on the **right**.
+
+*Notation — read this before you open M&C.* M&C name the angles by their
+order in the sequence: their first angle is $\phi$, their last is $\psi$, so
+M&C's $A_{321}(\phi,\theta,\psi) = A(\mathbf e_1,\psi)A(\mathbf e_2,\theta)A(\mathbf e_3,\phi)$
+(Eq. 2.164). This course uses the other common convention, which M&C also
+mention (p. 55): roll $\phi$, pitch $\theta$, yaw $\psi$. So **our yaw
+$\psi$ is M&C's $\phi$, and our roll $\phi$ is M&C's $\psi$**. Pitch
+$\theta$ is the same. Multiply it out on paper once
 (derivation D2). You will see that the first row and the third column are
 simple. Those elements let you read the angles back: one angle from a
-single element with `arcsin`, the other two with `atan2` of two elements.
-Always use `atan2(y, x)`, never `arctan(y/x)`: only `atan2` keeps the
-quadrant, and yaw and roll cover the full circle. Ranges:
-$\psi,\phi \in (-\pi, \pi]$, $\theta \in [-\pi/2, \pi/2]$.
+single element with `arcsin`, the other two with `atan2` of two elements
+(M&C Eqs. 2.171–2.172). `atan2(y, x)` gives the argument of $x + iy$
+(M&C p. 56), so it keeps the quadrant; `arctan(y/x)` does not. Yaw and roll
+cover the full circle. Ranges: $\psi,\phi \in (-\pi, \pi]$, and
+$\theta \in [-\pi/2, \pi/2]$ as the principal value of the inverse sine
+(M&C p. 57).
 
-There are 12 valid sequences. Six are **asymmetric** (all three axes
-differ, e.g. 3-2-1, 1-2-3). Six are **symmetric** (first axis = last axis,
-e.g. 3-1-3, used for orbit elements). Always state the sequence: "Euler
-angles" alone means nothing.
+There are 12 valid sequences (M&C p. 54). Six are **asymmetric** (all three
+axes differ, e.g. 3-2-1, 1-2-3; also called Tait-Bryan angles, M&C p. 55).
+Six are **symmetric** (first axis = last axis, e.g. 3-1-3). M&C use 3-1-3
+for spinning spacecraft and rigid-body analysis (p. 54); Vallado's orbit
+element rotation $\Omega, i, \omega$ is also a 3-1-3 sequence (Vallado §2.6,
+Algorithm 10, p. 119). Always state the sequence and the angle names: M&C
+warn that conventions differ between sources (p. 55).
 
 ### Euler angle rates
 
@@ -46,31 +62,40 @@ expressed in B components:
 
 $$ \boldsymbol\omega = \begin{bmatrix}\dot\phi\\0\\0\end{bmatrix} + R_1(\phi)\begin{bmatrix}0\\\dot\theta\\0\end{bmatrix} + R_1(\phi)R_2(\theta)\begin{bmatrix}0\\0\\\dot\psi\end{bmatrix} $$
 
-Each rate vector is rotated into B by the rotations that come *after* it.
-This is a linear map $\boldsymbol\omega = M(\theta,\phi)\,[\dot\psi,\dot\theta,\dot\phi]^T$.
-To propagate the angles you need its inverse (derivation D3).
+Each rate vector is rotated into B by the rotations that come *after* it
+(M&C Eq. 3.34 and the 3-2-1 case, Eq. 3.43, with M&C's angle names). This
+is a linear map $\boldsymbol\omega = M(\theta,\phi)\,[\dot\psi,\dot\theta,\dot\phi]^T$.
+To propagate the angles you need its inverse (derivation D3; M&C Eq. 3.38).
 
 ### Gimbal lock
 
-$\det M \propto \cos\theta$. At $\theta = \pm 90°$ the matrix is singular:
+$|\det M| = |\cos\theta|$ (M&C Eq. 3.37). At $\theta = \pm 90°$ the matrix
+is singular:
 
 * The yaw axis and the roll axis line up. Only the sum (or difference) of
-  yaw and roll changes the attitude. One degree of freedom is lost in the
-  description.
-* The inverse map contains $1/\cos\theta$. A small, finite body rate needs an
-  **unbounded** Euler rate.
-* `dcm_to_euler321` cannot separate $\psi$ and $\phi$. You must choose one
-  (for example $\phi = 0$) and compute the other.
+  yaw and roll is determined (M&C Eq. 2.173 and p. 58). One degree of
+  freedom is lost in the description.
+* The inverse map contains $1/\cos\theta$ (M&C Eq. 3.44). Yaw and roll rates
+  become infinitely large as $\cos\theta \to 0$, unless the body rate has a
+  special direction (M&C p. 75).
+* `dcm_to_euler321` cannot separate $\psi$ and $\phi$. You set one of them
+  to any convenient value and compute the other from the sum or difference
+  (M&C pp. 57–58).
 
-Gimbal lock is a property of the **description**, not of the motion. The
-spacecraft does nothing special at 90 deg pitch. Asymmetric sequences lock
-at ±90 deg on the middle angle. Symmetric sequences lock at 0 and 180 deg.
-And it is unavoidable: **no** set of three parameters describes every
-attitude without a singularity. That is the main reason flight software
-uses quaternions (Lesson 3).
+Gimbal lock comes from the **description**: the physical axes of the first
+and third rotations become collinear (M&C pp. 56–58). For a strapdown
+spacecraft nothing special happens at 90 deg pitch; on a real gimbaled
+platform, where the angles are the gimbal angles, it is a physical problem
+(M&C p. 75). Asymmetric sequences lock at ±90 deg on the middle angle;
+symmetric sequences lock at 0 and 180 deg (M&C pp. 56–57). And it is
+unavoidable: the rotation group has **no** global three-parameter
+description without singular points (M&C p. 45, citing Stuelpnagel 1964).
+M&C call the quaternion the parameterization of choice for estimation and
+control because it avoids these singularities (§7.6, p. 313; Lesson 3).
 
-Euler angles stay useful for people: telemetry displays, small-angle
-pointing errors, and launch vehicle attitude near a known trajectory.
+Euler angles stay useful: asymmetric (Tait-Bryan) angles have useful
+small-angle approximations (M&C p. 56 and §2.10, Eq. 2.185), and 3-2-1 is
+a common description for Earth-pointing spacecraft (M&C p. 55).
 
 ---
 
@@ -148,7 +173,7 @@ derive("m01.D3", "...")   # symbols: theta, phi, w1, w2, w3
 
 ## Go deeper (optional)
 
-* M&C, Chapter 2 (Euler angles) and Chapter 3 (kinematics).
-* J. Diebel, "Representing Attitude: Euler Angles, Unit Quaternions, and
-  Rotation Vectors", Stanford tech report, 2006 — all 12 sequences, both
-  directions, with rate equations.
+* M&C §2.9.6 (Euler angles) and §3.2.5 (Euler angle kinematics).
+* M&C Chapter 9 collects the attitude matrices of all 12 sequences
+  (p. 54) and the rate matrices for them (p. 76).
+* Sources for this lesson: `sources/m01.md`.

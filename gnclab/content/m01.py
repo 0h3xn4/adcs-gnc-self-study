@@ -78,8 +78,9 @@ def g_elem_entry(rng) -> Problem:
                 f"Give the element in row {i + 1}, column {j + 1}."),
         answer=A[i, j],
         why=("R_k(a) has 1 at (k,k), cos a on the other two diagonal places, +sin a at the "
-             "cyclic position (1,2), (2,3) or (3,1), and -sin a at its mirror place. "
-             "The passive matrix is the transpose of the active one."),
+             "cyclic position (1,2), (2,3) or (3,1), and -sin a at its mirror place "
+             "(M&C Eq. 2.164 factors). The passive matrix is the transpose of the active "
+             "one (M&C p. 26, Eq. 2.111b)."),
     )
 
 
@@ -92,7 +93,8 @@ def g_transform_vector(rng) -> Problem:
         prompt=(f"Frame B is frame N rotated by {ang:.0f} deg about axis {axis + 1}.\n"
                 f"r_N = {_vec(r_N, 1)}.  Give r_B (3 numbers)."),
         answer=A @ r_N,
-        why="r_B = A_BN r_N with A_BN = R_k(angle): the passive matrix acts on components.",
+        why=("r_B = A_BN r_N with A_BN = R_k(angle): the passive matrix acts on components "
+             "(M&C Eqs. 2.42, 2.99)."),
     )
 
 
@@ -107,7 +109,8 @@ def g_compose(rng) -> Problem:
         prompt=(f"A_BN = R{a1 + 1}({t1:.0f} deg), A_CB = R{a2 + 1}({t2:.0f} deg).\n"
                 f"Give element ({i + 1},{j + 1}) of A_CN."),
         answer=A_CN[i, j],
-        why="A_CN = A_CB A_BN: the newest rotation stands on the left (subscripts cancel inside).",
+        why=("A_CN = A_CB A_BN: the newest rotation stands on the left (subscripts cancel "
+             "inside; M&C Eq. 2.47)."),
     )
 
 
@@ -118,7 +121,8 @@ def g_principal_angle(rng) -> Problem:
     return Problem(
         prompt=f"Give the principal rotation angle (deg, 0..180) of this DCM:\n{_mat(A)}",
         answer=phi, atol=0.05, unit="deg",
-        why="trace(A) = 1 + 2 cos(phi), so phi = acos((trace(A) - 1) / 2).",
+        why=("trace(A) = 1 + 2 cos(phi), so phi = acos((trace(A) - 1) / 2) "
+             "(M&C Eqs. 2.112-2.113; M&C write the angle as vartheta)."),
     )
 
 
@@ -130,8 +134,9 @@ def g_principal_axis(rng) -> Problem:
         prompt=("Give the principal axis e (unit vector, 3 numbers) of this DCM.\n"
                 f"The angle is between 0 and 180 deg.\n{_mat(A)}"),
         answer=e, atol=3e-3,
-        why=("The axis is the eigenvector with eigenvalue 1. With A passive: "
-             "[e x] = (A^T - A) / (2 sin phi), so e1 = (A23 - A32) / (2 sin phi), etc."),
+        why=("The axis is the eigenvector with eigenvalue 1 (M&C Eq. 2.100). With A passive: "
+             "[e x] = (A^T - A) / (2 sin phi), so e1 = (A23 - A32) / (2 sin phi), etc. "
+             "(M&C Eq. 2.114)."),
     )
 
 
@@ -141,7 +146,7 @@ def g_euler_pitch(rng) -> Problem:
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the pitch theta (deg):\n{_mat(A)}",
         answer=th, atol=0.05, unit="deg",
-        why="For 3-2-1, A13 = -sin(theta), so theta = -asin(A13).",
+        why="For 3-2-1, A13 = -sin(theta), so theta = -asin(A13) (M&C Eqs. 2.164, 2.171).",
     )
 
 
@@ -151,7 +156,8 @@ def g_euler_yaw(rng) -> Problem:
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the yaw psi (deg, -180..180):\n{_mat(A)}",
         answer=psi, atol=0.05, unit="deg",
-        why="For 3-2-1, psi = atan2(A12, A11). atan2 keeps the quadrant.",
+        why=("For 3-2-1, psi = atan2(A12, A11) when cos(theta) > 0. atan2 keeps the quadrant. "
+             "(M&C Eq. 2.172a, where this first angle is called phi.)"),
     )
 
 
@@ -163,8 +169,8 @@ def g_singularity(rng) -> Problem:
                 "middle angle where the sequence is singular (gimbal lock)."),
         answer=0.0 if symmetric else 90.0, atol=1e-6, unit="deg",
         why=("Asymmetric sequences (all three axes differ) lock at +/-90 deg; symmetric "
-             "sequences (first axis = last axis) lock at 0 and 180 deg. At lock the first "
-             "and third rotation axes coincide."),
+             "sequences (first axis = last axis) lock at 0 and 180 deg. At lock the physical "
+             "axes of the first and third rotations are collinear (M&C pp. 56-58)."),
     )
 
 
@@ -177,7 +183,7 @@ def g_quat_from_axis_angle(rng) -> Problem:
         prompt=(f"Rotation of {phi:.0f} deg about e = {_vec(e, 0)}.\n"
                 "Give q = [q1, q2, q3, q4] (scalar last)."),
         answer=q, sign_ambiguous=True,
-        why="q = [e sin(phi/2); cos(phi/2)]. q and -q are the same attitude.",
+        why="q = [e sin(phi/2); cos(phi/2)] (M&C Eq. 2.124). q and -q are the same attitude (M&C p. 47).",
     )
 
 
@@ -192,9 +198,9 @@ def g_quat_product(rng) -> Problem:
         prompt=(f"q = {_vec(q)}\np = {_vec(p)}\n"
                 "Give q ⊗ p in the M&C convention, where A(q ⊗ p) = A(q) A(p)."),
         answer=ans,
-        why=("q ⊗ p = [q4 p_v + p4 q_v - q_v x p_v ;  q4 p4 - q_v . p_v]. "
-             "The minus sign on the cross product is the M&C (Shuster) convention; "
-             "Hamilton has a plus sign."),
+        why=("q ⊗ p = [q4 p_v + p4 q_v - q_v x p_v ;  q4 p4 - q_v . p_v] (M&C Eq. 2.82a). "
+             "The minus sign on the cross product is the M&C convention; Hamilton's product "
+             "has a plus sign (M&C Eq. 2.82b and p. 38)."),
     )
 
 
@@ -207,8 +213,9 @@ def g_error_angle(rng) -> Problem:
         prompt=(f"q     = {_vec(q)}\nq_ref = {_vec(q_ref)}\n"
                 "Give the attitude error angle between them (deg, 0..180)."),
         answer=ang, atol=0.05, unit="deg",
-        why=("dq = q ⊗ q_ref^-1; angle = 2 atan2(|dq_v|, |dq4|). The absolute value of "
-             "dq4 picks the short way round, because q and -q are the same attitude."),
+        why=("dq = q ⊗ q_ref^-1 (M&C Eq. 7.2); angle = 2 atan2(|dq_v|, |dq4|) from "
+             "q = [e sin(a/2); cos(a/2)] (M&C Eq. 2.124). The absolute value of dq4 picks the "
+             "short way round, because q and -q are the same attitude (M&C p. 47)."),
     )
 
 
@@ -219,7 +226,7 @@ def g_small_angle(rng) -> Problem:
         prompt=(f"Error quaternion dq = {_vec(dq, 6)}.\n"
                 "Use the small-angle form to give the error rotation vector dtheta (rad, 3 numbers)."),
         answer=2 * dq[:3], atol=2e-5,
-        why="For small angles dq ≈ [dtheta/2; 1], so dtheta ≈ 2 dq_v.",
+        why="For small angles dq ≈ [dtheta/2; 1], so dtheta ≈ 2 dq_v (M&C Eq. 2.184).",
     )
 
 
@@ -234,7 +241,7 @@ def g_quat_dot(rng) -> Problem:
         prompt=(f"q = {_vec(q)},  omega_B = {_vec(w, 2)} rad/s.\n"
                 "Give dq/dt (4 numbers)."),
         answer=0.5 * xi @ w, atol=1e-4,
-        why="dq/dt = 1/2 Xi(q) omega, Xi(q) = [q4 I + [q_v x]; -q_v^T].",
+        why="dq/dt = 1/2 Xi(q) omega, Xi(q) = [q4 I + [q_v x]; -q_v^T] (M&C Eqs. 3.20, 2.88).",
     )
 
 
@@ -248,18 +255,21 @@ def g_constant_spin(rng) -> Problem:
         prompt=(f"The body starts aligned with N (q = [0,0,0,1]) and spins at a constant "
                 f"{rate:.0f} deg/s about body axis {axis + 1} for {t:.0f} s.\nGive q at the end."),
         answer=q, sign_ambiguous=True,
-        why="Constant omega about a fixed axis: total angle = |omega| t, q = [e sin(phi/2); cos(phi/2)].",
+        why=("Constant omega about a fixed axis: total angle = |omega| t (M&C Eq. 2.134), "
+             "q = [e sin(phi/2); cos(phi/2)] (M&C Eq. 2.124)."),
     )
 
 
 def g_integrator_order(rng) -> Problem:
-    name, order = [("forward Euler", 1), ("Heun (RK2)", 2), ("classic RK4", 4)][int(rng.integers(0, 3))]
+    name, order = [("forward Euler", 1), ("classic RK4", 4)][int(rng.integers(0, 2))]
     k = int(rng.choice([2, 4]))
     return Problem(
         prompt=(f"You integrate a smooth ODE over a fixed time span with {name}.\n"
                 f"You divide the step size by {k}. By what factor does the global error shrink?"),
         answer=float(k ** order), atol=1e-6,
-        why="Global error of an order-p method scales with h^p.",
+        why=("Global error of an order-p method scales with h^p. Vallado §8.5, p. 529: "
+             "a fourth-order method has fourth-order global error; forward Euler is the "
+             "first-order Taylor series (Eq. 8-5)."),
     )
 
 
@@ -384,75 +394,107 @@ LESSONS = [
 
 INTERVIEW = [
     InterviewQuestion("m01.i01", "Why do flight codes prefer quaternions to Euler angles?", [
-        "No singularity anywhere: every 3-parameter set has one (gimbal lock for Euler angles).",
-        "Kinematics are bilinear in q and omega: no trigonometric functions, cheap and smooth.",
-        "Composition is one quaternion product; normalisation is trivial.",
-        "Cost: 4 parameters with one constraint, and the double cover (q and -q) must be handled.",
+        "No singularity: every global 3-parameter set has one (M&C p. 45; gimbal lock for Euler "
+        "angles); M&C call the quaternion the choice for estimation and control (p. 313).",
+        "Kinematics are linear in q for given omega and in omega for given q, with no "
+        "trigonometric functions (M&C Eqs. 3.18, 3.20).",
+        "Composition is one bilinear quaternion product, A(q ⊗ p) = A(q) A(p) (M&C Eq. 2.133); "
+        "one norm constraint instead of six for the DCM (M&C p. 46).",
+        "Cost: 4 parameters with one constraint, and the 2:1 mapping (q and -q) must be "
+        "handled (M&C p. 47).",
     ]),
     InterviewQuestion("m01.i02", "What is gimbal lock? Is it a physical problem?", [
-        "For 3-2-1 at theta = +/-90 deg the first and third rotation axes line up.",
-        "psi and phi are no longer unique; only their sum or difference is defined.",
-        "The rate equation has 1/cos(theta): finite body rates need infinite Euler rates.",
-        "It is a property of the parameterisation, not of the motion (a real gimbal is the physical analogue).",
+        "For 3-2-1 at theta = +/-90 deg the physical axes of the first and third rotations "
+        "are collinear (M&C pp. 57-58).",
+        "psi and phi are no longer unique; only their sum or difference is defined (M&C Eq. 2.173).",
+        "The rate equation has 1/cos(theta): the yaw and roll rates become infinite for a "
+        "general finite body rate (M&C Eq. 3.44, p. 75).",
+        "For a strapdown spacecraft it is a property of the parameterisation; on a gimbaled "
+        "platform it is physical (M&C p. 75).",
     ]),
     InterviewQuestion("m01.i03", "q and -q: what do they mean and why should a control engineer care?", [
-        "Both give the same A(q), because A is quadratic in q (double cover of SO(3)).",
-        "An error quaternion with dq4 < 0 is the long way round (angle > 180 deg).",
-        "Control laws that ignore the sign can 'unwind': rotate almost 360 deg needlessly.",
-        "Fix: use sign(dq4) in the control law, or force dq4 >= 0 (with hysteresis near 180 deg).",
+        "Both give the same A(q), because A is quadratic in q (2:1 mapping; M&C p. 47).",
+        "With dq4 < 0 the error quaternion describes a rotation of more than 180 deg about "
+        "its axis (from q = [e sin(a/2); cos(a/2)], M&C Eq. 2.124).",
+        "A control law that ignores the sign may not take the shortest path; this is "
+        "'unwinding' (M&C §7.2, p. 291; §7.6, p. 313).",
+        "Fix: use sign(dq4) in the control law (M&C Eq. 7.12); with noise near 180 deg, a "
+        "hysteresis region (M&C §7.6, Fig. 7.14).",
     ]),
     InterviewQuestion("m01.i04", "List the properties of a DCM and what its rows and columns mean.", [
-        "Orthogonal: A^T A = I, and det(A) = +1 (proper rotation, no reflection).",
-        "9 numbers, 6 constraints, 3 degrees of freedom.",
-        "Rows of A_BN are the B axes written in N; columns are the N axes written in B.",
-        "Inverse = transpose; A_CN = A_CB A_BN.",
+        "Orthogonal: A^T A = I, and det(A) = +1 (proper rotation, no reflection; M&C pp. 27-31).",
+        "9 numbers, 6 constraints, 3 degrees of freedom (M&C p. 42).",
+        "Rows of A_BN are the B axes written in N; columns are the N axes written in B "
+        "(M&C Eq. 2.45, p. 27).",
+        "Inverse = transpose; A_CN = A_CB A_BN (M&C Eqs. 2.44, 2.47).",
     ]),
     InterviewQuestion("m01.i05", "How do you compute the attitude error between the estimate and the command?", [
-        "dq = q ⊗ q_c^-1 (state the convention; error in body or reference frame).",
-        "Small angles: dq ≈ [dtheta/2; 1], so dtheta ≈ 2 dq_v is the vector a PD law uses.",
-        "Angle: 2 atan2(|dq_v|, |dq4|) is robust; 2 acos(dq4) loses precision near zero.",
-        "Handle the sign of dq4 (shortest rotation).",
+        "dq = q ⊗ q_c^-1 (M&C Eq. 7.2; state the convention: error in body or reference "
+        "frame, M&C Eqs. 2.178-2.179).",
+        "Small angles: dq ≈ [dtheta/2; 1], so dtheta ≈ 2 dq_v (M&C Eq. 2.184); M&C's PD law "
+        "feeds back dq_1:3 (Eq. 7.7).",
+        "Angle: 2 atan2(|dq_v|, |dq4|); 2 acos(dq4) loses precision near zero (computed in "
+        "the L1 'See it' cell).",
+        "Handle the sign of dq4 (shortest rotation; M&C Eq. 7.12).",
     ]),
     InterviewQuestion("m01.i06", "Your quaternion propagator drifts off unit norm. What do you do?", [
-        "Cause: truncation and round-off in a general-purpose integrator.",
-        "Normalise after each step: q / |q| (first-order correct, standard practice).",
-        "Better: closed-form step for constant omega over dt, which is norm-preserving by construction.",
-        "Monitor | |q| - 1 | as a health check; a big value means a bug, not round-off.",
+        "Cause: the exact kinematics preserve the norm (M&C Eq. 3.19), so the drift comes "
+        "from the numerical integration.",
+        "Normalise after each step: q / |q| (Solà 2017, p. 52; M&C §5.8, p. 222).",
+        "Better: closed-form step for constant omega over dt, a product of unit quaternions, so "
+        "norm-preserving (Solà 2017, p. 52; M&C Eqs. 6.60-6.61).",
+        "Check the evolution of the norm over time (Solà 2017, p. 52).",
     ]),
     InterviewQuestion("m01.i07", "Active versus passive rotation: explain and give a typical bug.", [
-        "Active rotates the vector in one frame; passive keeps the vector and changes the frame.",
-        "The matrices are transposes of each other (same angle).",
-        "Typical bug: sign error or inverted attitude after mixing libraries (e.g. scipy is active).",
+        "Active (alibi) rotates the vector in one frame; passive (alias) keeps the vector and "
+        "changes the frame (M&C p. 26).",
+        "Same magnitude, opposite sense: the matrices are transposes of each other "
+        "(M&C p. 26, Eq. 2.111b).",
+        "Typical bug: an unexpected minus sign; M&C report a real flight-software sign error "
+        "(WMAP velocity aberration, p. 26, footnote 1).",
         "Remedy: write the convention down and unit-test against a hand-made 90 deg case.",
     ]),
     InterviewQuestion("m01.i08", "Hamilton versus JPL/Shuster quaternions: what is different?", [
-        "Hamilton: ij = k. Shuster/JPL: ij = -k (the product of quaternions changes sign in the cross term).",
-        "Scalar-first versus scalar-last storage is a separate, independent choice.",
-        "With Shuster's product, A(q ⊗ p) = A(q) A(p): composition in natural order for passive DCMs.",
-        "Mixing them silently inverts compositions; ROS/Eigen use Hamilton, M&C and many NASA codes use JPL.",
+        "Hamilton: ij = k. JPL: ij = -k, so the cross term of the product changes sign "
+        "(Solà 2017, Eqs. 144-145, p. 36; M&C Eqs. 2.82a-b).",
+        "Scalar-first versus scalar-last storage is a separate choice: Eigen stores the scalar "
+        "last but is Hamilton (Solà 2017, §3.1.1, p. 35).",
+        "With M&C's product, A(q ⊗ p) = A(q) A(p): same order as the DCM chain (M&C Eq. 2.133); "
+        "with Hamilton's the order is reversed (M&C p. 47).",
+        "Mixing them inverts compositions; Eigen, ROS, Ceres use Hamilton, JPL is mostly used "
+        "in aerospace (Solà 2017, p. 34).",
     ]),
     InterviewQuestion("m01.i09", "State Euler's rotation theorem and how you get axis and angle from a DCM.", [
-        "Any rotation equals one rotation about a fixed axis e by angle phi.",
-        "e is the eigenvector of A with eigenvalue 1.",
-        "cos(phi) = (trace(A) - 1) / 2; e from the antisymmetric part when sin(phi) is not small.",
-        "Near 180 deg use the symmetric part (A + A^T) / 2 + ... instead.",
+        "Any rotation equals one rotation about a fixed axis e by angle phi (M&C §2.8).",
+        "e is the eigenvector of A with eigenvalue 1 (M&C Eq. 2.100).",
+        "cos(phi) = (trace(A) - 1) / 2 (M&C Eq. 2.113); e from the antisymmetric part when "
+        "sin(phi) is not small (Eq. 2.114).",
+        "At 180 deg use A + I = 2 e e^T (M&C Eq. 2.115); near 180 deg the symmetric part "
+        "of A in general.",
     ], level="deep"),
     InterviewQuestion("m01.i10", "Why is acos((trace - 1)/2) a poor way to compute small angles?", [
-        "cos is flat near 0: a round-off of eps in the argument gives an angle error of order sqrt(eps).",
-        "With double precision that is about 1e-8 rad, far worse than the data.",
+        "cos is flat near 0, so arccos near 1 is badly conditioned.",
+        "In double precision arccos cannot return a non-zero angle below about 1.5e-8 rad "
+        "(computed in the L1 'See it' cell).",
         "Use atan2(|antisymmetric part|, (trace - 1)/2) or the quaternion vector part.",
     ], level="deep"),
     InterviewQuestion("m01.i11", "You integrate gyro rates at 100 Hz on a flight computer. Which integrator and why?", [
-        "Treat omega as constant over the step: exact quaternion exponential update.",
-        "Multi-axis vibrating rates cause coning: the order of rotations matters (non-commutative).",
-        "Use coning-compensated algorithms (e.g. two-sample rotation vector) or a higher rate.",
-        "Normalise and monitor the norm.",
+        "Treat omega as constant over the step: exact quaternion exponential update "
+        "(M&C Eqs. 6.60-6.61).",
+        "Two axes oscillating out of phase cause coning; rotations do not commute "
+        "(Blaha & Gilmore 1973, p. 5-15; M&C p. 38).",
+        "Use a coning-compensating attitude algorithm; the coning error grows with coning "
+        "frequency times step size (Blaha & Gilmore 1973, pp. 3-11, 5-21).",
+        "Normalise and check the norm (Solà 2017, p. 52).",
     ], level="deep"),
     InterviewQuestion("m01.i12", "What is the dimension of SO(3)? Compare common attitude parameterisations.", [
-        "3 degrees of freedom.",
-        "Euler angles: 3, singular. Rotation vector: 3, singular at 2*pi. MRPs: 3, singular at 360 deg (shadow set fixes it).",
-        "Quaternion: 4, one constraint, no singularity, double cover. DCM: 9, six constraints, unique.",
-        "No 3-parameter set is global and non-singular (topology of SO(3)).",
+        "3 degrees of freedom (M&C p. 42).",
+        "Euler angles: 3, singular (gimbal lock). Rotation vector: 3, kinematics singular at "
+        "multiples of 2*pi (M&C p. 73). MRPs: 3, singular at 360 deg; the shadow set avoids it "
+        "(M&C pp. 51, 236). Gibbs vector: infinite at 180 deg (M&C p. 49).",
+        "Quaternion: 4, one constraint, no singularity, 2:1 mapping (M&C pp. 46-47). "
+        "DCM: 9, six constraints, one matrix per attitude (M&C p. 42).",
+        "No global 3-parameter set without singular points (M&C p. 45, citing Stuelpnagel 1964).",
     ]),
 ]
 

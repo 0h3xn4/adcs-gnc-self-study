@@ -14,13 +14,16 @@
 
 ### Kinematics versus dynamics
 
-*Kinematics* links attitude and angular velocity: given $\boldsymbol\omega(t)$,
-how does $q(t)$ evolve? *Dynamics* (Module 2) links torque and angular
-velocity. A gyro measures $\boldsymbol\omega$ directly, so kinematics alone
-already gives you attitude propagation: the core of every navigation
-filter.
+*Kinematics* covers the motion without forces or torques: given
+$\boldsymbol\omega(t)$, how does $q(t)$ evolve? *Dynamics* (Module 2) brings
+in the torques (M&C Ch. 3 introduction, p. 67). Rate gyros measure the
+angular rate, and rate-integrating gyros its integral (M&C §4.7, p. 140).
+So kinematics alone already gives you attitude propagation: M&C's
+multiplicative EKF propagates the quaternion with the estimated rate
+(§6.2.1, p. 251).
 
-$\boldsymbol\omega$ is the rate of B relative to N, in **B** components.
+$\boldsymbol\omega$ is the rate of B relative to N, in **B** components
+(M&C Eq. 3.4 and p. 71).
 
 ### The DCM equation
 
@@ -30,23 +33,27 @@ $A \approx I - \varphi[\mathbf e\times]$):
 
 $$ A(t+\Delta t) \approx \left(I - [\boldsymbol\omega\times]\Delta t\right)A(t) \quad\Longrightarrow\quad \dot A = -[\boldsymbol\omega\times]\,A $$
 
+(M&C Eqs. 3.1–3.3.)
+
 ### The quaternion equation
 
 Do the same with quaternions. The small rotation is
-$\delta q \approx [\boldsymbol\omega\Delta t/2;\;1]$. It is the
-**newest** rotation, and its axis is given in B components, so it composes
-on the left:
-$q(t+\Delta t) = \delta q\otimes q(t)$. Take the limit:
+$\delta q \approx [\boldsymbol\omega\Delta t/2;\;1]$ (M&C Eq. 2.184). It is
+the **newest** rotation, and its axis is given in B components, so it
+composes on the left:
+$q(t+\Delta t) = \delta q\otimes q(t)$ (M&C Eq. 3.17). Take the limit:
 
 $$ \dot q = \tfrac12 \begin{bmatrix}\boldsymbol\omega\\0\end{bmatrix}\otimes q $$
 
-(M&C product). Expanded, this is linear in $q$ for given $\boldsymbol\omega$:
+(M&C product; M&C Eq. 3.18). For given $\boldsymbol\omega$ this is linear in
+$q$. It is also linear in $\boldsymbol\omega$ for given $q$:
 $\dot q = \tfrac12\,\Xi(q)\,\boldsymbol\omega$ with a $4\times3$ matrix
-$\Xi(q)$. Write $\Xi$ out yourself. Note: no trigonometry and no
-singularity. Compare that with the Euler rates of Lesson 2.
+$\Xi(q)$ (M&C Eq. 3.20). Write $\Xi$ out yourself. Note: no trigonometry
+and no singularity. Compare that with the Euler rates of Lesson 2.
 
-One more property: $q^T\dot q = 0$. The exact solution keeps $\|q\| = 1$.
-A numerical integrator does not.
+One more property: $q^T\dot q = 0$, so the exact solution keeps
+$\|q\| = 1$ (M&C Eq. 3.19). A numerical integrator only approximates the
+exact solution; the cell below shows what happens to the norm.
 
 ### Exact step for constant rate
 
@@ -54,7 +61,10 @@ If $\boldsymbol\omega$ is constant over a step, the body turns by the angle
 $\|\boldsymbol\omega\|\Delta t$ about the fixed axis
 $\boldsymbol\omega/\|\boldsymbol\omega\|$. Build that rotation as a
 quaternion (Lesson 3) and compose it on the correct side. This step is
-exact and keeps unit norm. Flight software uses it at the gyro rate. Watch
+exact for constant rate, and it keeps unit norm because it is a product of
+unit quaternions (Solà 2017, §4.6.2, pp. 51–52; Solà composes on the other
+side because he uses the Hamilton convention). M&C use this discrete step to
+propagate the quaternion in the MEKF (§6.2.1, p. 251). Watch
 $\boldsymbol\omega = 0$.
 
 ### Runge–Kutta 4 for varying rate
@@ -64,16 +74,22 @@ For $\dot{\mathbf x} = f(t,\mathbf x)$ the classic RK4 step is
 
 $$ \begin{aligned} k_1 &= f(t,\;\mathbf x) & k_2 &= f(t+\tfrac h2,\;\mathbf x+\tfrac h2 k_1)\\ k_3 &= f(t+\tfrac h2,\;\mathbf x+\tfrac h2 k_2) & k_4 &= f(t+h,\;\mathbf x+h k_3) \end{aligned} \qquad \mathbf x_{+} = \mathbf x + \tfrac h6(k_1+2k_2+2k_3+k_4) $$
 
-Its global error scales with $h^4$: halve the step, and the error drops by
-16. You will **measure** this. After each step, normalise $q$. That is a
-first-order correct projection back onto the unit sphere.
+(Vallado §8.5, Eq. 8-6, p. 529.) It is a fourth-order method: its global
+error scales with $h^4$ (Vallado p. 529). Halve the step, and the error
+drops by 16. You will **measure** this. After each step, normalise $q$,
+$q \leftarrow q/\|q\|$ (Solà 2017, p. 52; M&C normalise quaternion
+estimates explicitly "for numerical precision", §5.8, p. 222).
 
 ### Coning (preview)
 
-Rotations do not commute. If the rate vector itself turns (vibration at
-two axes, out of phase), integrating $\boldsymbol\omega$ component by
-component gives a growing error called *coning*. Strapdown navigation uses
-special coning algorithms. The grader's last test is a coning motion.
+Rotations do not commute (M&C p. 18 for matrices, p. 38 for quaternions).
+If two axes oscillate 90 deg out of phase, the rate vector itself turns:
+this is a *coning* motion. A strapdown attitude algorithm must compensate
+it, or the attitude drifts (Blaha & Gilmore 1973, §3.2.3, p. 3-11, and
+§5.2.2.a, p. 5-15). In that report the remaining coning error grows with the
+product of coning frequency and step size (p. 5-21). Solà shows the
+correction term that appears when the rotation axis changes within a step
+(§4.6.2, Eq. 227, p. 51). The grader's last test is a coning motion.
 
 ---
 
@@ -160,8 +176,12 @@ derive("m01.D6", "...")
 
 ## Go deeper (optional)
 
-* M&C, Chapter 3 (attitude kinematics).
-* P. G. Savage, "Strapdown Inertial Navigation Integration Algorithm
-  Design, Part 1: Attitude Algorithms", *J. Guidance, Control, and
-  Dynamics* 21(1), 1998 — coning algorithms, for when you build the drone
-  estimator.
+* M&C §3.1 (attitude matrix kinematics) and §3.2.1 (quaternion kinematics).
+* Vallado §8.5 (numerical integration, Runge–Kutta).
+* J. Solà, arXiv:1711.02508 (2017), §4.6 — quaternion integration with a
+  changing rotation axis (Hamilton convention).
+* R. J. Blaha, J. P. Gilmore, *Strapdown System Performance Optimization
+  Test Evaluations (SPOT)*, Vol. I, MIT Draper Lab R-743 / NASA CR-135484,
+  1973, https://ntrs.nasa.gov/citations/19730022877 — coning tests of a
+  strapdown attitude algorithm.
+* Sources for this lesson: `sources/m01.md`.

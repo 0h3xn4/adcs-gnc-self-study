@@ -45,8 +45,8 @@ def test_dcm_to_quat_180():
                 pytest.fail(f"non-finite result for 180 deg about {fmt(e)}", pytrace=False)
             err = np.abs(ref_A_q(got / np.linalg.norm(got)) - A).max()
             if err > 1e-9 or abs(np.linalg.norm(got) - 1) > 1e-12:
-                pytest.fail(f"180 deg about {fmt(e)}: error {err:.1e}. Division by a "
-                            f"small q4 is the usual cause.", pytrace=False)
+                pytest.fail(f"180 deg about {fmt(e)}: error {err:.1e}. A division by a "
+                            f"small q4 would cause this.", pytrace=False)
 
 
 def test_quat_mult_composition():

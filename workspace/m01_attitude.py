@@ -8,14 +8,18 @@ Rules
 * Run `gnclab check m01.L1` (… L4) to grade. Each lesson grades only its
   own functions, so you can work lesson by lesson.
 
-Conventions (Markley & Crassidis; the graders enforce them)
------------------------------------------------------------
+Conventions (Markley & Crassidis, "M&C"; the graders enforce them)
+------------------------------------------------------------------
 * A (also A_BN) is the attitude matrix / DCM. It maps the components of a
-  vector in frame N to its components in frame B:  r_B = A @ r_N.
-* Quaternions are numpy arrays [q1, q2, q3, q4], scalar LAST. q4 = cos(phi/2).
-* Quaternion product: A(q ⊗ p) = A(q) @ A(p).
+  vector in frame N to its components in frame B:  r_B = A @ r_N
+  (M&C Eq. 2.99).
+* Quaternions are numpy arrays [q1, q2, q3, q4], scalar LAST. q4 = cos(phi/2),
+  phi = rotation angle (M&C Eq. 2.124, where it is written vartheta).
+* Quaternion product: A(q ⊗ p) = A(q) @ A(p)  (M&C Eq. 2.133).
 * Euler 3-2-1: A = R1(phi) @ R2(theta) @ R3(psi)  (yaw psi, pitch theta, roll phi).
-* omega is the angular velocity of B relative to N, in B components, rad/s.
+  M&C Eq. 2.164 names the yaw angle phi and the roll angle psi (see Lesson 2).
+* omega is the angular velocity of B relative to N, in B components, rad/s
+  (M&C Eq. 3.4).
 * Angles are in radians.
 """
 
