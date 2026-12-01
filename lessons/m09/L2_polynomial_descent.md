@@ -23,12 +23,15 @@ A lander in the last few kilometres above an airless body:
 
 $$ \ddot{\mathbf r} = \mathbf a + \mathbf g . $$
 
+  (Malyuta Survey, Eq. 59b.)
+
 * Target: position $\mathbf r_f$ and velocity $\mathbf v_f$ at the final
   time $t_f$. The time-to-go is $t_{go} = t_f - t$.
 
 The mass does not appear. Once you know $\mathbf a(t)$, the thrust is
 $m(t)\,\mathbf a(t)$, and the propellant follows from the rocket equation
-with $\Delta v = \int|\mathbf a|\,dt$.
+with $\Delta v = \int|\mathbf a|\,dt$ (Vallado §6.7, p. 373,
+Eq. 6-42 and the ideal rocket equation).
 
 ### Zero-effort miss and zero-effort velocity
 
@@ -36,6 +39,8 @@ Ask: "If I switch the engine off now, where will I be at $t_f$?" The
 answer is the ballistic prediction. Its errors to the targets are
 
 $$ \mathbf{ZEM} = \mathbf r_f - \left(\mathbf r + \mathbf v\,t_{go} + \tfrac12\mathbf g\,t_{go}^2\right), \qquad \mathbf{ZEV} = \mathbf v_f - \left(\mathbf v + \mathbf g\,t_{go}\right). $$
+
+(Malyuta Survey, Eqs. 61a–61b.)
 
 ZEM and ZEV contain everything the guidance must correct. Gravity is
 inside them. So a law written in ZEM and ZEV commands only the thrust.
@@ -46,12 +51,12 @@ Choose $\mathbf a(t)$ to minimise
 
 $$ J = \tfrac12\int_t^{t_f}|\mathbf a|^2\,d\tau $$
 
-and reach $\mathbf r_f$, $\mathbf v_f$ exactly at $t_f$. The three axes
-separate. For one axis, Pontryagin gives: the position costate is constant,
-the velocity costate is linear in time, and $a = -\lambda_v$. So:
+and reach $\mathbf r_f$, $\mathbf v_f$ exactly at $t_f$ (Malyuta Survey,
+§3.1; Everett & Iyer 2020, guidance-law section). The cost and the
+dynamics separate by axis. The solution has:
 
-* the optimal **acceleration is linear in time**,
-* the optimal **position is a cubic polynomial** in time.
+* an **affine (linear) acceleration** in time (Malyuta Survey, §3.1),
+* so a **position that is a cubic polynomial** in time.
 
 A cubic has four coefficients. Four boundary conditions fix it: $r$, $v$
 now and $r_f$, $v_f$ at $t_f$. Solve for the current acceleration and
@@ -63,36 +68,49 @@ Finding the constants $k_1$ and $k_2$ is derivation **D3**. Check your
 answer with a case you can solve in your head: start at rest on the target
 with $\mathbf g = 0$. The command must be zero.
 
-This law has the name **E-guidance** (Cherry, 1964) and is also called
-ZEM/ZEV guidance. It uses minimum energy, not minimum fuel: the costs
+This law has the name **E-guidance** (Cherry 1964, as cited in Malyuta
+Survey, §3.1). It minimises control effort (energy), not fuel
+(Malyuta Survey, §3.1; Everett & Iyer 2020): the costs
 $\int|\mathbf a|^2$ and $\int|\mathbf a|$ differ. Lesson 3 treats minimum fuel.
 
 ### Feedback = open loop
 
 Evaluate the law again at a later time, from the state on the optimal path.
-The remaining problem is the "tail" of the same problem. By Bellman's
-principle of optimality, the tail of an optimal path is optimal. So the
-feedback law gives the same command as the open-loop profile. In flight,
-the state is never exactly on the path. Re-evaluating every cycle corrects
-the errors. This is why the law is a guidance law and not only a plan.
+The remaining problem is the "tail" of the same problem. Objective 2 asks
+you to show that the feedback law then gives the same command as the
+open-loop profile; the grader checks it numerically. In flight, the state
+is never exactly on the path. *Explicit* guidance computes the command
+from the current state and the targets every time it runs (Malyuta
+Survey, §3.1). This is why the law is a guidance law and not only a plan.
 
 The gains grow like $1/t_{go}^2$. Near touchdown, small state errors give
-large commands. Flight codes stop updating a few seconds before the end
-and hold the last command, or switch to a terminal descent-rate mode.
+large commands. Apollo did not run the quadratic law to touchdown: under
+automatic guidance, a vertical descent started at a time-to-go of 10 s, and
+the final landing phase nulled velocity errors at a constant rate of
+descent (normally 3 ft/s) (Kraft et al. 1970, pp. 2–3).
 
 ### Apollo: a quadratic acceleration
 
 Apollo lunar descent guidance also targeted the **acceleration** at the
-end of each phase. With one more condition, the position is a quartic and
-the acceleration a quadratic in time. Derivation **D4** asks for the
-command of this law.
+end of a phase (Klumpp 1974, as cited in Malyuta Survey, §3.1).
+The braking and approach phases used the same quadratic-acceleration law,
+each with its own targets (Kraft et al. 1970, pp. 2–3). The final
+acceleration fixes the final attitude, which mattered for crew visibility
+(Everett & Iyer 2020). With one more condition, the acceleration is a
+quadratic in time and the position a quartic. Derivation **D4** asks for
+the command of this law.
 
 ### Choosing the time-to-go
 
-$t_f$ is free in the real problem. It is a trade:
+$t_f$ is free in the real problem. Flight practice varies: solve a
+free-final-time condition (a quartic in $t_{go}$), or load a value found
+before flight in simulations and count it down (Everett & Iyer 2020, p. 4).
+Here you search it. Look at the trade:
 
-* **Too short:** large accelerations, perhaps more than the engine can give.
-* **Too long:** the lander fights gravity longer. A pure hover costs
+* **Too short:** the command scales like $1/t_{go}^2$, perhaps more than
+  the engine can give.
+* **Too long:** the lander fights gravity longer. A pure hover needs
+  $|\mathbf a| = g$, so with $\Delta v = \int|\mathbf a|\,dt$ it costs
   $\Delta v = g\,t$.
 
 A simple, robust method: compute the delta-v of the open-loop profile,
@@ -184,10 +202,20 @@ derive("m09.D4", "...")   # symbols: r, v, rf, vf, af, T
 2. Why does the feedback law reproduce the open-loop profile? What breaks this in flight?
 3. Why does $\Delta v(t_f)$ have a minimum? What happens to it for large $t_f$?
 
-## Go deeper (optional)
+## Sources and further reading
 
-* Bryson and Ho, *Applied Optimal Control*: linear-quadratic terminal
-  control of a double integrator, the general form of this lesson.
-* G. W. Cherry, "A General, Explicit, Optimizing Guidance Law for
-  Rocket-Propelled Spaceflight", AIAA paper, 1964 (E-guidance).
-* A. R. Klumpp, "Apollo Lunar Descent Guidance", *Automatica* 10, 1974.
+All statements in this lesson are checked in `sources/m09.md`.
+
+* D. Malyuta, Y. Yu, P. Elango, B. Açıkmeşe, "Advances in Trajectory
+  Optimization for Space Vehicle Control", arXiv:2108.02335, 2021
+  ("Malyuta Survey"), §3
+  (powered descent guidance): E-guidance and Apollo guidance in ZEM/ZEV
+  form.
+* J. M. Everett, A. R. Iyer, "Path-Adaptive Guidance Algorithm Trades for a
+  Two-Stage Lunar Descent Vehicle", 2020 (NTRS 20230009339).
+* C. C. Kraft et al., "Development of Guidance-Monitoring Techniques and
+  Guidance-Monitoring Experience During the Apollo 11 Lunar Descent",
+  NASA TM X-58038, 1970 (NTRS 19700023940).
+* Original papers (not open; cited through Malyuta et al.): G. W. Cherry,
+  AIAA paper, 1964 (E-guidance); A. R. Klumpp, "Apollo Lunar Descent
+  Guidance", *Automatica* 10, 133–146, 1974.

@@ -40,7 +40,10 @@ controller holds the drone level. Horizontal drift is limited by the tether
    I2C at a fixed rate (check the datasheet for the rate and range of the
    mode you choose).
 2. Correct for tilt with your Module 6 attitude estimate:
-   $h = d\cos\phi\cos\theta$ (roll $\phi$, pitch $\theta$).
+   $h = d\cos\phi\cos\theta$ (roll $\phi$, pitch $\theta$; flat floor,
+   sensor along the body 3-axis). The factor is the element $A_{33}$ of the
+   3-2-1 attitude matrix, M&C §2.9.6, p. 55, Eq. (2.164); M&C call roll
+   $\psi$ and the first (yaw) angle $\phi$, so rename the angles.
 3. Fuse range and accelerometer in a 2-state vertical Kalman filter
    (altitude, vertical speed), accelerometer as input. Reuse Module 5.
 4. Log 60 s at rest and 60 s of hand-held up/down motion.
@@ -73,10 +76,13 @@ From a hover at $h_0 \approx 1.2$ m, run your vertical ZEM/ZEV law at the
 guidance rate (for example 50 Hz) with target $h_f = 0.05$ m,
 $v_f = -0.1$ m/s and a chosen $t_f$ (start with 6 s). The guidance output is
 the **thrust** acceleration (gravity is already inside ZEM/ZEV, as in
-Lesson 2). Multiply it by the mass for the feed-forward thrust. Add $g$
-only if you run the law with $g = 0$. Keep the altitude loop of Stage 3 as feedback
+Lesson 2; Malyuta Survey, §3.1). Multiply it by the mass for the
+feed-forward thrust. Add the gravity compensation only if you run the law
+with $g = 0$ (Everett & Iyer 2020 do exactly this). Keep the altitude loop of Stage 3 as feedback
 around the guided reference. Freeze the command when $t_{go} < 0.5$ s and
-hand over to a constant slow descent until contact.
+hand over to a constant slow descent until contact. (Apollo did the same
+kind of hand-over: a vertical descent at a constant rate after the
+quadratic guidance; Kraft et al. 1970, NASA TM X-58038, pp. 2–3.)
 
 **Accept:** five descents in a row with altitude tracking error below
 10 cm, no saturation of the thrust command, and the command history
@@ -96,6 +102,8 @@ the filter log), no bounce, and motors off within 1 s after contact.
 - `labs/m09/` (your own folder): firmware commit hash, flight logs, and a
   short report with one plot per stage (altitude, reference, command).
 - A comparison of SIL and flight: what did the model miss?
+
+Sources for the technical statements in this lab: `sources/m09.md`.
 
 ## Review
 

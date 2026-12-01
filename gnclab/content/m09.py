@@ -42,7 +42,8 @@ def g_gt_rates(rng) -> Problem:
                 "Give [dV/dt (m/s^2), d(gamma)/dt (deg/s)]."),
         answer=np.array([Vdot, gdot]), atol=1e-4, rtol=2e-3,
         why=("Thrust along the velocity: dV/dt = a - g sin(gamma), "
-             "d(gamma)/dt = -g cos(gamma) / V. Gravity turns the velocity down."),
+             "d(gamma)/dt = -g cos(gamma) / V. Gravity turns the velocity down "
+             "(Han et al. 2024, arXiv:2409.01465, Eqs. 1a-1b, with +a for ascent)."),
     )
 
 
@@ -58,8 +59,9 @@ def g_gt_round(rng) -> Problem:
                 f"altitude). V = {V:.0f} m/s, h = {h:.0f} km, gamma = {gam:.0f} deg.\n"
                 "Give d(gamma)/dt in deg/s."),
         answer=gdot, atol=1e-5, rtol=2e-3, unit="deg/s",
-        why=("Round planet: d(gamma)/dt = -(g/V - V/(R + h)) cos(gamma). The second term is "
-             "the turn of the local horizontal; at orbital speed the two cancel."),
+        why=("Round planet: d(gamma)/dt = -(g/V - V/(R + h)) cos(gamma) (Ridderhof et al., "
+             "arXiv:2103.05168, §II, with no lift and no rotation). The second term is "
+             "the turn of the local horizontal; at circular speed V^2 = g r the two cancel."),
     )
 
 
@@ -72,7 +74,8 @@ def g_lts_angle(rng) -> Problem:
         prompt=(f"Linear tangent steering: tan(theta) = tan(theta0) - c t, theta0 = {th0:.0f} deg, "
                 f"c = {c:.4f} 1/s.\nGive theta (deg) at t = {t:.0f} s."),
         answer=ans, atol=0.02, unit="deg",
-        why="tan(theta) is linear in time; theta = atan(tan(theta0) - c t), in (-90, 90) deg.",
+        why=("tan(theta) is linear in time (Mahajan & Condon, AAS 25-844, PEG derivation section); "
+             "theta = atan(tan(theta0) - c t), in (-90, 90) deg."),
     )
 
 
@@ -98,7 +101,7 @@ def g_rocket_eq(rng) -> Problem:
         prompt=(f"Isp = {isp:.0f} s, initial mass {m0:.0f} kg, final mass {mf:.0f} kg.\n"
                 "Give the ideal delta-v (m/s). g0 = 9.80665 m/s^2."),
         answer=isp * G0 * np.log(m0 / mf), atol=1.0, rtol=1e-3, unit="m/s",
-        why="Rocket equation: dv = Isp g0 ln(m0 / mf).",
+        why="Ideal rocket equation: dv = Isp g0 ln(m0 / mf) (Vallado §6.7, p. 373).",
     )
 
 
@@ -115,8 +118,9 @@ def g_gravity_loss(rng) -> Problem:
                 f"{tf:.0f} s. It ends with vx = {vx:.0f} m/s, vh = 0.\n"
                 "Give the loss (m/s): ideal delta-v minus the final speed."),
         answer=dv - vx, atol=1.0, rtol=2e-3, unit="m/s",
-        why=("mdot = F / (Isp g0); ideal dv = Isp g0 ln(m0 / (m0 - mdot t_f)). The difference "
-             "to the final speed is gravity loss plus steering loss."),
+        why=("mdot = F / (Isp g0); ideal dv = Isp g0 ln(m0 / (m0 - mdot t_f)) (Vallado §6.7, "
+             "p. 373). The ideal dv is the velocity change with no gravity losses (LANDER "
+             "manual, NASA-CR-172088); the difference to the final speed is the loss."),
     )
 
 
@@ -146,7 +150,8 @@ def g_zem(rng) -> Problem:
     return Problem(
         prompt=_vert_text(h, vh, hf, vf, g, T) + "\nGive [ZEM (m), ZEV (m/s)].",
         answer=np.array([zem, zev]), atol=0.05, rtol=1e-4,
-        why="ZEM = r_f - (r + v t_go + g t_go^2/2), ZEV = v_f - (v + g t_go): errors with no thrust.",
+        why=("ZEM = r_f - (r + v t_go + g t_go^2/2), ZEV = v_f - (v + g t_go): errors with no "
+             "thrust (Malyuta et al., arXiv:2108.02335, Eqs. 61a-61b)."),
     )
 
 
@@ -158,7 +163,8 @@ def g_eguid_cmd(rng) -> Problem:
         prompt=(_vert_text(h, vh, hf, vf, g, T) +
                 "\nGive the minimum-energy THRUST acceleration command now (m/s^2, up positive)."),
         answer=6 * zem / T ** 2 - 2 * zev / T, atol=2e-3, rtol=1e-3, unit="m/s^2",
-        why="a = 6 ZEM / t_go^2 - 2 ZEV / t_go (thrust only; gravity is inside ZEM and ZEV).",
+        why=("a = 6 ZEM / t_go^2 - 2 ZEV / t_go (Malyuta et al., arXiv:2108.02335, §3.1; "
+             "thrust only, gravity is inside ZEM and ZEV)."),
     )
 
 
@@ -170,8 +176,9 @@ def g_eguid_end(rng) -> Problem:
                 f"(vertical), t_f = {T:.0f} s.\nGive the thrust acceleration at touchdown, t = t_f "
                 "(m/s^2)."),
         answer=-6 * zem / T ** 2 + 4 * zev / T, atol=2e-3, rtol=1e-3, unit="m/s^2",
-        why=("The optimal command is linear in time, a(t) = a0 + (a1 - a0) t / t_f with "
-             "a0 = 6 ZEM/T^2 - 2 ZEV/T and a1 = -6 ZEM/T^2 + 4 ZEV/T."),
+        why=("The optimal command is affine in time (Malyuta et al., arXiv:2108.02335, p. 32), "
+             "a(t) = a0 + (a1 - a0) t / t_f with a0 = 6 ZEM/T^2 - 2 ZEV/T and "
+             "a1 = -6 ZEM/T^2 + 4 ZEV/T (from the integrals of a(t) over [0, T])."),
     )
 
 
@@ -199,8 +206,8 @@ def g_hover_dv(rng) -> Problem:
         prompt=(f"A lander hovers (no motion) for {T:.0f} s in gravity {g:.2f} m/s^2.\n"
                 "Give the delta-v spent (m/s)."),
         answer=g * T, atol=0.05, rtol=1e-4, unit="m/s",
-        why=("Hover needs thrust acceleration g, so dv = g t. Long flight times cost delta-v; "
-             "this is why the t_go choice has an optimum."),
+        why=("Hover needs thrust acceleration g; with dv = integral of the thrust acceleration "
+             "(Vallado §6.7, Eq. 6-42) this gives dv = g t. Long flight times cost delta-v."),
     )
 
 
@@ -216,7 +223,8 @@ def g_sigma_bounds(rng) -> Problem:
         prompt=(f"Thrust bounds {r1:.0f} N <= Gamma <= {r2:.0f} N, current mass {m:.0f} kg.\n"
                 "Give the exact bounds [lower, upper] on sigma = Gamma / m (m/s^2)."),
         answer=np.array([r1 / m, r2 / m]), atol=1e-3, rtol=1e-3,
-        why="sigma = Gamma / m, so rho1 / m <= sigma <= rho2 / m, i.e. rho e^(-z) with z = ln m.",
+        why=("sigma = Gamma / m, so rho1 / m <= sigma <= rho2 / m, i.e. rho e^(-z) with z = ln m "
+             "(Malyuta et al., arXiv:2106.09125, Eq. 100)."),
     )
 
 
@@ -231,8 +239,9 @@ def g_taylor_lower(rng) -> Problem:
                 f"exp(z) = {m:.0f} kg.\nGive the second-order Taylor lower bound on sigma "
                 "used in the convex problem (m/s^2)."),
         answer=r1 * np.exp(-z0) * (1 - d + d ** 2 / 2), atol=1e-4, rtol=1e-5, unit="m/s^2",
-        why=("rho1 e^(-z) ~ rho1 e^(-z0) [1 - (z - z0) + (z - z0)^2 / 2]: convex in z, so the "
-             "constraint sigma >= ... is a second-order cone."),
+        why=("rho1 e^(-z) ~ rho1 e^(-z0) [1 - (z - z0) + (z - z0)^2 / 2] (Malyuta et al., "
+             "arXiv:2106.09125, rocket-landing example): convex in z, so sigma >= ... is a "
+             "second-order cone constraint."),
     )
 
 
@@ -247,7 +256,8 @@ def g_zoh_pos(rng) -> Problem:
                 f"u_k = {u:.3f} m/s^2 held for dt = {dt:.2f} s, gravity {g} m/s^2.\n"
                 "Give [r_k+1 (m), v_k+1 (m/s)] (exact zero-order hold)."),
         answer=np.array([r + v * dt + 0.5 * (u + g) * dt ** 2, v + (u + g) * dt]), atol=1e-3,
-        why="Constant acceleration w = u + g over dt: r+ = r + v dt + w dt^2 / 2, v+ = v + w dt.",
+        why=("Constant acceleration w = u + g over dt: r+ = r + v dt + w dt^2 / 2, v+ = v + w dt. "
+             "With a zero-order hold this discrete step is exact at the nodes."),
     )
 
 
@@ -261,7 +271,8 @@ def g_mass_final(rng) -> Problem:
         prompt=(f"Isp = {isp:.0f} s, m0 = {m0:.0f} kg. sigma = |T| / m is held at {s:.2f} m/s^2 "
                 f"for {t:.0f} s.\nGive the propellant used (kg)."),
         answer=m0 * (1 - np.exp(-alpha * s * t)), atol=0.05, rtol=1e-4, unit="kg",
-        why="dz/dt = -alpha sigma with z = ln m, alpha = 1 / (Isp g0): m = m0 exp(-alpha sigma t).",
+        why=("dz/dt = -alpha sigma with z = ln m, alpha = 1 / (Isp g0) (Malyuta et al., "
+             "arXiv:2106.09125, Eqs. 96, 99): m = m0 exp(-alpha sigma t)."),
     )
 
 
@@ -273,7 +284,9 @@ def g_glide_slope(rng) -> Problem:
                 f"the landing site. Horizontal distance to the site {d:.0f} m.\n"
                 "Give the minimum allowed altitude (m)."),
         answer=d * np.tan(gs * D2R), atol=0.1, rtol=1e-4, unit="m",
-        why="r3 >= tan(gs) |(r1, r2)|: a cone with its apex at the landing site (an SOC constraint).",
+        why=("r3 >= tan(gs) |(r1, r2)|: a cone with its apex at the landing site, a "
+             "second-order cone constraint (Malyuta et al., arXiv:2106.09125, Eq. S9, angle "
+             "from the vertical = 90 deg - gs)."),
     )
 
 
@@ -401,67 +414,67 @@ LESSONS = [
 INTERVIEW = [
     InterviewQuestion("m09.i01", "What is a gravity turn, and why do launchers fly one?", [
         "Thrust is kept along the velocity (zero angle of attack): gravity alone turns the path.",
-        "Zero angle of attack keeps aerodynamic normal loads and bending moments small in the dense atmosphere.",
-        "d(gamma)/dt = -g cos(gamma) / V: a small pitch kick at low speed sets the whole turn.",
-        "Above the atmosphere, closed-loop optimal guidance (e.g. linear tangent / PEG-like) takes over.",
+        "Zero angle of attack in the high-dynamic-pressure region keeps the load indicator Q*alpha small.",
+        "d(gamma)/dt = -g cos(gamma) / V: the turn rate is large at low speed, so the initial pitch-over sets the turn.",
+        "After the bulk of the atmosphere, closed-loop vacuum guidance (IGM on Saturn, PEG on the Shuttle) takes over.",
     ]),
     InterviewQuestion("m09.i02", "Derive or justify the linear tangent steering law. What are its assumptions?", [
-        "Flat planet, uniform gravity, no drag; thrust magnitude a known function of time.",
+        "Flat planet, uniform gravity, no drag; thrust magnitude a known function of time (full thrust).",
         "Position costates are constant, so velocity costates are linear in time.",
         "Thrust direction is along minus the velocity costate (primer vector): tan(theta) linear in t.",
-        "With free downrange the horizontal costate is zero: linear tangent; with fixed downrange: bilinear tangent.",
+        "With free downrange the horizontal position costate is zero: linear tangent; with fixed downrange: bilinear tangent.",
     ]),
     InterviewQuestion("m09.i03", "Your flat-planet ascent targets orbital speed on the Moon. What goes wrong?", [
         "It ignores the centrifugal term V^2 / r: near orbital speed it cancels gravity.",
-        "The flat model over-estimates the vertical thrust needed and gives a non-optimal, biased trajectory.",
-        "Real ascent guidance uses a round-planet model or updates the targets in closed loop (re-solve each cycle).",
+        "The flat model overstates the net downward acceleration near burnout, so its open-loop answer is not optimal.",
+        "Flight guidance (PEG) keeps the linear-tangent form, predicts burnout with a better model and re-runs every cycle.",
     ], level="deep"),
     InterviewQuestion("m09.i04", "Explain ZEM/ZEV guidance for powered descent.", [
         "ZEM, ZEV: terminal position and velocity errors if the thrust were zero from now on (gravity included).",
         "Minimum-energy command a = 6 ZEM / t_go^2 - 2 ZEV / t_go, fixed final time.",
         "It is a feedback law: re-evaluated every cycle it reproduces the open-loop optimum and rejects disturbances.",
-        "Gains grow like 1/t_go^2: stop updating or freeze the command just before touchdown.",
+        "Gains grow like 1/t_go^2 near the end; Apollo switched to a vertical descent at t_go = 10 s and a rate-of-descent mode.",
     ]),
     InterviewQuestion("m09.i05", "How do you choose the time-to-go for polynomial guidance?", [
-        "Too short: large accelerations, may exceed the thrust limit. Too long: gravity (hover) losses grow like g t.",
+        "Too short: the command grows like 1/t_go^2 and may exceed the thrust limit. Too long: a hover alone costs g t.",
         "Search t_go for the minimum delta-v (integral of |a|) subject to the acceleration limit.",
-        "Other choices: fix it from mission design and count down, or solve the free-final-time condition.",
-        "Check the throttle margins along the profile, not only at the start.",
+        "Other choices: load a value found in pre-flight simulation and count down, or solve a quartic free-final-time condition.",
+        "The acceleration limit must hold along the whole profile, not only at the start.",
     ]),
     InterviewQuestion("m09.i06", "What did Apollo lunar descent guidance do, at the level of the law?", [
-        "Each phase (braking, approach) has its own targets: position, velocity and acceleration at its end.",
-        "The commanded acceleration is a polynomial in time-to-go: a quadratic profile, quartic in position.",
-        "It runs in closed loop: targets fixed, the command is re-computed from the current state every cycle.",
-        "The crew could re-designate the landing site during the approach phase.",
+        "Braking and approach phases use the same law with their own targets, including the final acceleration.",
+        "The commanded acceleration is quadratic in time, so the position is quartic; the final acceleration is a target.",
+        "It is explicit guidance: the command is re-computed from the current state and the targets.",
+        "The crew could re-designate the landing site during the approach phase; a rate-of-descent mode followed.",
     ], level="deep"),
     InterviewQuestion("m09.i07", "Why is the powered-descent problem non-convex, and how does lossless convexification fix it?", [
         "The lower thrust bound 0 < rho1 <= |T| is a non-convex set (an annulus / shell).",
         "Relax with a slack Gamma: |T| <= Gamma, rho1 <= Gamma <= rho2, mass flow on Gamma.",
-        "Açıkmeşe & Ploen 2007 prove the optimum of the relaxed problem has |T| = Gamma: no loss.",
-        "Change of variables u = T/m, sigma = Gamma/m, z = ln m, plus a Taylor bound, gives an SOCP.",
+        "Açıkmeşe & Ploen 2007 prove (maximum principle, under stated conditions) the relaxed optimum has |T| = Gamma.",
+        "Change of variables u = T/m, sigma = Gamma/m, z = ln m, plus conservative Taylor bounds, gives an SOCP.",
     ]),
     InterviewQuestion("m09.i08", "What does the minimum-fuel thrust profile look like, and why?", [
-        "Max-min-max in thrust magnitude: the throttle sits on its bounds, with few switches.",
-        "Fuel is the integral of |T|, an L1-type cost; its optimum lies on the constraint bounds, unlike an L2 cost.",
-        "Minimum-energy (polynomial) guidance gives smooth thrust and uses more fuel.",
-        "The bounds are hit, so robustness margins must be kept separately (throttle margin for closed-loop).",
+        "Max-min-max in thrust magnitude: the thrust is bang-bang, on its bounds.",
+        "The Hamiltonian is linear in the thrust magnitude, so a switching function puts it on a bound.",
+        "Minimum-energy (polynomial) guidance gives an affine acceleration and is not fuel-optimal.",
+        "Lawden (1963) and Topcu et al. (2007) showed this profile is optimal for 3-DoF powered descent.",
     ]),
     InterviewQuestion("m09.i09", "How would you make convex guidance run on board?", [
-        "SOCP with a few hundred variables; interior-point solvers converge in a bounded number of iterations.",
-        "Use an embedded solver with code generation (fixed memory, no dynamic allocation) and warm data.",
-        "Time-of-flight search: a 1-D line search outside the solver, or a fixed t_f with re-solves.",
-        "Re-solve at a few Hz and track between solves with a simpler feedback law; fallback if infeasible.",
+        "Interior-point solvers solve an SOCP in a few tens of iterations, with a polynomial bound on the work.",
+        "G-FOLD used a custom C SOCP solver (Bsocp): about 100 ms on a 1.4 GHz Pentium M; flown on Masten Xombie.",
+        "Time-of-flight search: a 1-D line search outside the solver; time-of-flight interpolation reduces the cost.",
+        "The trajectory is usually tracked by a feedback controller; re-solving from the current state adds robustness.",
     ], level="deep"),
     InterviewQuestion("m09.i10", "Compare polynomial and convex powered-descent guidance for a flight project.", [
-        "Polynomial: closed form, trivially fast, smooth commands, no constraint handling (check margins afterwards).",
-        "Convex: explicit thrust bounds, glide slope, pointing; minimum fuel; needs a solver and verification.",
-        "Robustness: both run in closed loop; Monte Carlo on dispersions shows constraint margins and fuel spread.",
-        "Typical trade: convex divert planning, polynomial terminal phase.",
+        "Polynomial: closed form, not fuel-optimal, cannot handle many operational constraints.",
+        "Convex: explicit thrust bounds, glide slope, pointing; minimum fuel; needs an onboard solver.",
+        "Validation: an extensive simulation campaign is needed to show a 3-DoF trajectory is flyable by the 6-DoF lander.",
+        "Your project numbers (fuel, margins, Monte Carlo spread) decide the trade.",
     ]),
     InterviewQuestion("m09.i11", "What is a glide-slope constraint and why is it convex?", [
-        "Keeps the lander inside a cone above the landing site: terrain clearance and sensor view.",
+        "Keeps the lander inside a cone above the landing site: enough elevation, no collision with nearby terrain.",
         "r3 >= tan(gs) |(r1, r2)| is a second-order cone in position.",
-        "In discrete time it is imposed at the nodes; between nodes the path can cut slightly under it.",
+        "In discrete time it is imposed at the nodes; between nodes the path can clip it slightly.",
     ]),
 ]
 
