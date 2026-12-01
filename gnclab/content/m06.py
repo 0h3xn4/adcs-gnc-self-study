@@ -576,8 +576,8 @@ LESSONS = [
 INTERVIEW = [
     InterviewQuestion("m06.i01", "Why does an attitude filter use a multiplicative error instead of "
                       "estimating the four quaternion components directly?", [
-        "The quaternion has a unit-norm constraint: a 4x4 covariance of q is singular, and an "
-        "additive update breaks the norm.",
+        "The quaternion has a unit-norm constraint: an additive update breaks the norm, and a "
+        "norm-keeping estimate has an ill-conditioned 4x4 covariance (M&C 6.1.2).",
         "The error is a small rotation dq = q_true ⊗ q_est^-1 ≈ [dtheta/2; 1]: three parameters, "
         "no constraint, no singularity for small errors.",
         "The full attitude stays a quaternion (global, non-singular); only the small error is 3D.",
@@ -587,7 +587,8 @@ INTERVIEW = [
         "Propagate q with the bias-corrected rate omega_meas - beta (exact step), beta constant.",
         "Propagate P with Phi of F = [[-[omega x], -I], [0, 0]] and the gyro process noise Q.",
         "Update: H = [[A(q) r x], 0], K = P H^T (H P H^T + R)^-1, dx = K (b - A(q) r).",
-        "Reset: q = dq(dtheta) ⊗ q, beta += dbeta; Joseph form keeps P symmetric positive definite.",
+        "Reset: q = dq(dtheta) ⊗ q, beta += dbeta; the Joseph form guards P against round-off "
+        "(M&C 12.3.7.4).",
     ]),
     InterviewQuestion("m06.i03", "How do you know your Kalman filter is working on real data, where "
                       "you have no truth?", [
@@ -595,25 +596,26 @@ INTERVIEW = [
         "NIS = nu^T S^-1 nu must follow chi-square with m DOF (check the average and the "
         "fraction outside bounds).",
         "In simulation with truth: NEES over Monte Carlo runs inside chi-square bounds.",
-        "Too-small NIS: filter too pessimistic (Q or R too big); too-large: overconfident or "
-        "a model error.",
+        "Too-small NIS: filter too pessimistic (covariances too large, e.g. Q or R too big); "
+        "too-large: overconfident or a model error.",
     ]),
     InterviewQuestion("m06.i04", "What is an Allan variance plot and what do you read from it?", [
-        "Variance of the difference of successive cluster averages, as a function of cluster time tau.",
+        "Half the mean-square difference of successive cluster averages, as a function of "
+        "cluster time tau.",
         "Log-log slopes identify noise types: -1/2 white rate (ARW), 0 bias instability, "
-        "+1/2 rate random walk.",
+        "+1/2 rate random walk (flat part: flicker noise, quoted as bias instability).",
         "ARW N is read at tau = 1 s on the -1/2 line; RRW K at tau = 3 s on the +1/2 line.",
-        "Needs long static data (hours); the uncertainty grows at large tau because there are "
-        "few clusters.",
+        "Needs long static data (hours); at large tau there are few clusters, so the estimate "
+        "is unreliable.",
     ]),
     InterviewQuestion("m06.i05", "EKF versus UKF: when would you choose which?", [
         "EKF: linearises at the estimate, needs Jacobians, cheap; fine when nonlinearity is mild "
         "over the uncertainty.",
         "UKF: propagates 2n+1 sigma points, no Jacobians, mean correct to second order.",
-        "UKF helps when uncertainty is large relative to curvature (e.g. range/bearing at close "
-        "range, initial acquisition).",
-        "Both assume Gaussian posteriors; for multimodal problems use particle filters or "
-        "Gaussian mixtures.",
+        "UKF helps with large initial errors: the USQUE attitude filter converged where an EKF "
+        "did not (Markley, Crassidis & Cheng 2005).",
+        "Both rest on the Gaussian assumption; for multi-peaked posteriors use particle filters "
+        "or Gaussian sum filters.",
     ]),
     InterviewQuestion("m06.i06", "TRIAD versus q-method / QUEST: what are the differences?", [
         "TRIAD uses exactly two vectors and trusts the first one completely: not optimal.",
@@ -632,9 +634,9 @@ INTERVIEW = [
         "First-order Qd ≈ G Qc G^T dt is only good when dt is small compared with the dynamics.",
     ]),
     InterviewQuestion("m06.i08", "Can a drone attitude filter with gyro and accelerometer only "
-                      "estimate yaw? What about gyro bias?", [
-        "Gravity gives roll and pitch only; rotation about the gravity vector is unobservable.",
-        "The yaw-axis gyro bias (rotated into the vertical) is unobservable as well.",
+                      "estimate yaw?", [
+        "Gravity gives roll and pitch only; one vector leaves the rotation about itself free.",
+        "So yaw is unobservable: its variance grows without bound in the filter.",
         "Add a magnetometer (or GNSS heading, vision) to observe yaw.",
         "The accelerometer measures specific force: during manoeuvres it is not a gravity "
         "reference; gate or de-weight it when |f| differs from g.",
@@ -643,20 +645,22 @@ INTERVIEW = [
         "Check conventions first: quaternion product, frame of omega, sign of the error and of H.",
         "Check Jacobians against finite differences.",
         "Look at innovations and NIS; check that P stays symmetric positive definite (Joseph form).",
-        "Run in simulation with truth and NEES; then tune Q/R from sensor data (Allan variance), "
-        "not by trial and error.",
+        "Run in simulation with truth and NEES; take starting values of Q/R from sensor data "
+        "(Allan variance), then tune with NIS on real data.",
     ], level="deep"),
     InterviewQuestion("m06.i10", "Why do you scale gyro noise by sqrt(dt) in a discrete simulation?", [
         "ARW sigma_v is a density (rad/s per sqrt(Hz)); a sample averages white noise over dt.",
         "Per-sample rate noise std = sigma_v / sqrt(dt); bias random-walk step std = sigma_u sqrt(dt).",
         "With this scaling the statistics (angle random walk, Allan plot) do not depend on the "
         "sample rate.",
-        "Getting it wrong makes the simulated sensor too good or too bad by orders of magnitude.",
+        "Getting it wrong makes the simulated sensor too good or too bad by a factor that "
+        "changes with the sample rate.",
     ]),
     InterviewQuestion("m06.i11", "How do you choose alpha, beta and kappa in a UKF?", [
         "alpha sets the spread of the points (small alpha: points close to the mean).",
-        "beta = 2 is optimal for Gaussian priors (fourth moment).",
-        "kappa is often 0 or 3 - n; negative values can make P non-positive-definite.",
+        "beta = 2 is the suggested value for a Gaussian prior (it enters only the centre "
+        "covariance weight).",
+        "kappa = 0 is common; a negative lambda can make P non-positive-definite.",
         "Check with the unscented transform of known functions: linear exact, quadratic mean exact.",
     ], level="deep"),
     InterviewQuestion("m06.i12", "What does the attitude covariance from a star tracker or from two "

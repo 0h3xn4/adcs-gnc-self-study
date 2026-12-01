@@ -22,13 +22,15 @@ measure the timing budget of every step.
 
 ## Magnetometer
 
-The flight controllers in the bill of materials often have no
-magnetometer. Options:
-1. An external magnetometer on I2C (many GNSS modules for drones carry
-   one). Mount it away from the power wires and the motors.
+The bill of materials (`hardware/drone.md`) lists the magnetometer as an
+external GNSS module with an I2C compass. Options:
+1. That external magnetometer on I2C. Mount it away from the power wires
+   and the motors: currents and motors make local fields that the
+   magnetometer also measures (M&C §4.5).
 2. No magnetometer: run the 6-state MEKF with gyro and accelerometer only.
-   Yaw and the vertical gyro bias are then unobservable (project Task 5).
-   Show the yaw variance growth on board.
+   Yaw is then unobservable, because gravity alone leaves the rotation
+   about the vertical free (M&C §5.1). Use your project Task 5 result for
+   the bias states. Show the yaw variance growth on board.
 
 Write down which option you use. The acceptance criteria hold for both;
 for option 2, compare yaw only over short windows.
@@ -37,10 +39,11 @@ for option 2, compare yaw only over short windows.
 
 ### Stage 1 — Design for the target (desk)
 
-- Choose the numeric type: `float` (single precision) is the usual choice
-  on an STM32F4/F7 with an FPU. Write down which quantities need care in
-  single precision (quaternion normalisation, covariance symmetry,
-  small time steps in $Q_d$).
+- Choose the numeric type (single or double precision). Check in the
+  reference manual of your MCU which precision its FPU supports in
+  hardware. Write down which quantities need care in single precision
+  (quaternion normalisation, covariance symmetry, small time steps in
+  $Q_d$).
 - Fix the sizes: 6×6 covariance, 3×6 $H$, 3×3 innovation covariance. No
   dynamic memory. Write the few matrix routines you need (multiply,
   transpose, 3×3 solve or inverse via Cholesky). No general-purpose
@@ -79,21 +82,19 @@ for option 2, compare yaw only over short windows.
 ### Stage 5 — Timing budget
 
 - Measure the execution time of propagation, accelerometer update,
-  magnetometer update and reset with the cycle counter (DWT->CYCCNT on
-  Cortex-M) or a GPIO pin and an oscilloscope/logic analyser.
+  magnetometer update and reset with the core's cycle counter (see your
+  MCU reference manual) or a GPIO pin and an oscilloscope/logic analyser.
 - Report worst case and mean over ≥ 10 000 calls, as a fraction of the
   gyro period.
 
 ## Acceptance criteria
 
 - [ ] PC back-to-back, (a) versus (b): attitude difference ≤ 5e-4 rad
-      at every sample; bias difference ≤ 1e-5 rad/s. (Single precision in
-      C, double in Python: the difference is round-off, kept small by the
-      measurement feedback.)
+      at every sample; bias difference ≤ 1e-5 rad/s (single precision in
+      C against double in Python).
 - [ ] Board replay, (b) versus (c): attitude difference ≤ 1e-4 rad over the
       whole log (same C code, different compiler and FPU); any larger
-      difference is explained (for example fused multiply-add or the order
-      of operations).
+      difference is investigated and explained.
 - [ ] Live run: the filter runs at the planned gyro rate with no missed
       samples (count them) for ≥ 10 min.
 - [ ] Timing: worst-case filter time per gyro period ≤ 30% of the period;

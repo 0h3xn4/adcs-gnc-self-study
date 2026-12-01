@@ -22,12 +22,13 @@ $$ \mathbf x_{k+1} = f(\mathbf x_k) + \mathbf w_k, \qquad \mathbf z_k = h(\mathb
 with $\mathbf w_k \sim N(0, Q)$ and $\mathbf v_k \sim N(0, R)$. A Gaussian
 that goes through a nonlinear function is no longer Gaussian. The
 **extended** Kalman filter (EKF) makes one approximation: near the current
-estimate, $f$ and $h$ are linear. It uses the Jacobians
+estimate, $f$ and $h$ are linear (M&C §12.3.7.2, p. 467). It uses the
+Jacobians
 
 $$ F = \frac{\partial f}{\partial \mathbf x}\Big|_{\hat{\mathbf x}^+}, \qquad H = \frac{\partial h}{\partial \mathbf x}\Big|_{\hat{\mathbf x}^-} $$
 
 The **mean** goes through the nonlinear functions. Only the **covariance**
-uses the Jacobians:
+uses the Jacobians (M&C Table 12.3; discrete form Eqs. 12.129–12.131):
 
 | Step | Mean | Covariance |
 | --- | --- | --- |
@@ -38,10 +39,12 @@ For the covariance update use the **Joseph form**
 
 $$ P^+ = (I - KH)\,P^-\,(I - KH)^T + K R K^T . $$
 
-It is a sum of two positive semi-definite terms, so round-off cannot make
-$P^+$ indefinite. The short form $(I-KH)P^-$ is algebraically the same for
-the optimal $K$, but it subtracts two large numbers when the sensor is much
-better than the prior. The grader tests that case.
+It is valid for any gain $K$, and for the optimal $K$ it equals the short
+form $(I-KH)P^-$ (M&C Eqs. 12.124 and 12.127). M&C recommend the Joseph
+form when numerical problems are a concern: round-off can make a
+covariance non-positive definite (M&C §12.3.7.4, pp. 465 and 468). Look at
+the structure: two symmetric positive semi-definite terms. The grader tests
+a sensor that is much better than the prior.
 
 ### The example: range/bearing tracking
 
@@ -51,8 +54,7 @@ $\mathbf s = [s_x, s_y]$ measures
 
 $$ h(\mathbf x) = \begin{bmatrix} \sqrt{d_x^2 + d_y^2} \\ \operatorname{atan2}(d_y, d_x) \end{bmatrix}, \qquad d_x = p_x - s_x,\; d_y = p_y - s_y . $$
 
-The bearing is measured counter-clockwise from the $+x$ axis. Radar, sonar
-and many lander and rendezvous sensors give this kind of data.
+The bearing is measured counter-clockwise from the $+x$ axis.
 
 The motion model is **nearly constant velocity** (CV). Per axis,
 $\dot p = v$, $\dot v = w$, where $w$ is white acceleration noise with
@@ -61,10 +63,11 @@ The discrete process noise over one step $\Delta t$ is
 
 $$ Q = \int_0^{\Delta t} \Phi(s)\, G\, q\, G^T\, \Phi(s)^T\, ds, \qquad G = \begin{bmatrix}0\\1\end{bmatrix} \text{ per axis.} $$
 
-Work out this integral yourself (D2). Noise that enters the velocity also
-reaches the position during the step. So $Q$ is **not** zero in the
-position rows. Van Loan's method gives $\Phi$ and $Q$ with one matrix
-exponential. The grader uses it.
+This is the general conversion from a spectral density to a discrete
+covariance (M&C §6.2.4). Work out this integral yourself (D2). Noise
+that enters the velocity also reaches the position during the step. So $Q$
+is **not** zero in the position rows. Van Loan's method gives $\Phi$ and
+$Q$ with one matrix exponential (M&C Eqs. 6.56–6.58). The grader uses it.
 
 ### Jacobians: derive, then test
 
@@ -73,9 +76,8 @@ test it against **central finite differences**:
 
 $$ \frac{\partial h}{\partial x_j} \approx \frac{h(\mathbf x + \varepsilon\mathbf e_j) - h(\mathbf x - \varepsilon\mathbf e_j)}{2\varepsilon} $$
 
-The truncation error is $O(\varepsilon^2)$ and the round-off error is
-$O(\epsilon_{mach}/\varepsilon)$. A step near $10^{-6}$ times the size of
-$x_j$ is a good compromise. Derive the bearing row yourself (D1). Check
+Try several step sizes $\varepsilon$ and watch how the agreement changes.
+Derive the bearing row yourself (D1). Check
 what the range row and bearing row look like geometrically: one is along the
 line of sight, one is across it.
 
@@ -89,15 +91,18 @@ a target across that line.
 
 ### Linearisation error
 
-The EKF is exact only if $h$ is linear over the spread of the estimate.
-Take a range/bearing fix: range $r$ known well, bearing uncertain by
-$\sigma_\theta$. The true set of positions is a curved arc (a "banana").
-The linearised Gaussian is a straight ellipse centred at the range $r$
-on the line of sight. The true mean lies **inside** the arc, closer to the
-sensor. For large $\sigma_\theta$ the linearised Gaussian misses this bias
-and the spread along the line of sight that the curvature causes. So the
-EKF is **overconfident** in that direction: its $P$ is smaller than the
-real error. The usual signs: the filter rejects good data, then diverges. Lesson 5 fixes this with the
+The EKF assumes that the true state is close enough to the estimate for a
+first-order Taylor series to hold (M&C p. 467). It does not have
+guaranteed convergence (M&C p. 2). Take a range/bearing fix: range $r$
+known well, bearing uncertain by $\sigma_\theta$. The true set of positions
+is a curved arc (a "banana"). The linearised Gaussian is a straight ellipse
+centred at the range $r$ on the line of sight. The true mean lies
+**inside** the arc, closer to the sensor: the polar-to-Cartesian
+conversion is biased (Wang & Bao 2020, §I–II). For large $\sigma_\theta$
+the linearised Gaussian misses this bias and the spread along the line of
+sight that the curvature causes. So the EKF is **overconfident** in that
+direction: its $P$ is smaller than the real error. The drills of this
+lesson let you compute both effects. Lesson 5 reduces them with the
 unscented transform.
 
 ### Consistency: NEES
@@ -107,11 +112,13 @@ In simulation you know the truth. The normalised estimation error squared
 $$ \epsilon_k = \mathbf e_k^T P_k^{-1} \mathbf e_k, \qquad \mathbf e_k = \mathbf x_k - \hat{\mathbf x}_k , $$
 
 is $\chi^2$ with $n$ degrees of freedom for a consistent filter, so its
-mean is $n$. Average it over $M$ Monte Carlo runs: $M\bar\epsilon_k$ is
-$\chi^2$ with $nM$ degrees of freedom. A filter is consistent if
-$\bar\epsilon_k$ stays inside the two-sided bounds (for example 99%) at
-most time steps. Above the band: overconfident. Below: too pessimistic.
-The graders of this module use exactly this test.
+mean is $n$ (Chen et al. 2018, §II; Chen et al. 2023, §III.A, Eqs. 9–11). Average
+it over $M$ Monte Carlo runs: $M\bar\epsilon_k$ is then a sum of $nM$
+squared unit normal variables, so it is $\chi^2$ with $nM$ degrees of
+freedom. A filter is consistent if $\bar\epsilon_k$ stays inside the
+two-sided bounds (for example 99%). Above the band: overconfident. Below:
+too pessimistic (Chen et al. 2023, §III.B). More runs give a tighter band.
+The graders of this module use this test at most time steps.
 
 ---
 
@@ -206,10 +213,17 @@ derive("m06.D2", "...")   # symbols: q, dt
 
 ## Go deeper (optional)
 
-* Simon, "Optimal State Estimation", the chapter on nonlinear Kalman
-  filtering (EKF, iterated EKF, second-order filters).
-* Bar-Shalom, Li & Kirubarajan, "Estimation with Applications to Tracking
-  and Navigation" — NEES, NIS and the range/bearing (polar to Cartesian)
-  conversion problem.
-* Crassidis & Junkins, "Optimal Estimation of Dynamic Systems", the
-  extended Kalman filter sections.
+* M&C §12.3.7 (linear and extended Kalman filter, stability and tuning).
+* J. L. Crassidis and J. L. Junkins, *Optimal Estimation of Dynamic
+  Systems*, 2nd ed., CRC Press, 2012 (cited by M&C).
+* Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?:
+  Auto-tuning Kalman Filters with Bayesian Optimization",
+  arXiv:1807.08855 — NEES and NIS tests.
+* Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman, "Kalman Filter
+  Auto-tuning through Enforcing Chi-Squared Normalized Error
+  Distributions with Bayesian Optimization", arXiv:2306.07225 — why the
+  NEES is chi-square, and the Monte Carlo band.
+* S. Wang, Q. Bao, "Decorrelated Unbiased Converted Measurement for
+  Bistatic Radar Tracking", arXiv:2004.00793 — the conversion bias.
+
+Sources for this lesson: `sources/m06.md`.

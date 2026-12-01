@@ -14,59 +14,72 @@
 
 ### The gyro model
 
-A filter is only as good as its sensor model. The standard rate-gyro model
-(Farrenkopf; used in M&C) is, per axis,
+A filter is only as good as its sensor model. The widely used rate-gyro
+model (M&C §4.7.1, Eqs. 4.31–4.32, after Farrenkopf 1978) is, per axis,
 
 $$ \tilde\omega = \omega + \beta + \eta_v, \qquad \dot\beta = \eta_u , $$
 
 with zero-mean white noises $E[\eta_v(t)\eta_v(s)] = \sigma_v^2\,\delta(t-s)$
 and $E[\eta_u(t)\eta_u(s)] = \sigma_u^2\,\delta(t-s)$.
 
-* $\sigma_v$ is the **angle random walk** (ARW). Unit: rad/s$^{1/2}$, the
-  same as rad/s/$\sqrt{\text{Hz}}$. Integrate the rate and the angle error
-  grows like $\sigma_v\sqrt t$.
+* $\sigma_v$ is the **angle random walk** (ARW). Unit: rad/s$^{1/2}$
+  (M&C Example 6.2, p. 261), the same as rad/s/$\sqrt{\text{Hz}}$.
+  Integrate the rate and the angle error grows like $\sigma_v\sqrt t$
+  (Wheeler et al. 2022, Eq. 7).
 * $\sigma_u$ is the **rate random walk** (RRW). Unit: rad/s$^{3/2}$. It
   makes the bias $\beta$ wander.
 
-Datasheets give ARW in deg/$\sqrt{\text{h}}$. Convert carefully:
-$\sqrt{\text{h}} = 60\sqrt{\text{s}}$.
+Gyro specifications quote ARW in units such as deg/$\sqrt{\text{h}}$ or
+(deg/h)/$\sqrt{\text{Hz}}$ (Wheeler et al. use the second). Convert
+carefully: $\sqrt{\text{h}} = 60\sqrt{\text{s}}$.
 
-Real MEMS gyros also show **bias instability** (flicker noise). This model
-does not contain it. A filter usually covers it with a slightly larger
-$\sigma_u$.
+Real gyros also show a flat part in the Allan plot (see below). It comes
+from flicker noise (Malkin 2016, §2), and gyro specifications call its
+level **bias instability**. This model does not contain it. In practice,
+filters are tuned: M&C describe adjusting the process noise until the
+performance is acceptable (§12.3.7.4, p. 469).
 
 ### From continuous to discrete
 
 $\eta_v$ has infinite variance: it is a density, not a number. A digital
 gyro sample is (roughly) the average rate over one sample interval
-$\Delta t$. So ask: what is the variance of the **average** of white noise
-over $\Delta t$? And what is the variance of the **integral** of $\eta_u$
-over $\Delta t$ (one bias step)? Answer both before you write
-`simulate_gyro`. One scales with $1/\sqrt{\Delta t}$, the other with
-$\sqrt{\Delta t}$. A wrong scaling makes your simulated sensor wrong by
-orders of magnitude, and the error changes with the sample rate. The
-grader runs your simulator at three rates.
+$\Delta t$ (M&C Eq. 4.35). So ask: what is the variance of the
+**average** of white noise over $\Delta t$? And what is the variance of
+the **integral** of $\eta_u$ over $\Delta t$ (one bias step)? Answer both
+before you write `simulate_gyro`. One scales with $1/\sqrt{\Delta t}$, the
+other with $\sqrt{\Delta t}$. A wrong scaling makes your simulated sensor
+wrong by a factor that changes with the sample rate. The grader runs your
+simulator at three rates.
+
+After you have answered, read M&C §4.7.1 (pp. 144–147). It derives the
+discrete model in full. Its version uses the mean of the two bias values in
+each sample and adds a small rate-random-walk term to the white-noise
+variance. The workspace uses the simpler form in the `simulate_gyro`
+docstring.
 
 ### Allan variance
 
 How do you measure $\sigma_v$ and $\sigma_u$? Record the gyro at rest for
-hours. Then compute the **Allan variance**. Cut the record into clusters of
-$m$ samples, length $\tau = m\Delta t$. Let $\bar y_k(\tau)$ be the mean
-of the cluster that starts at sample $k$. Then
+hours (Wheeler et al. 2022, §II). Then compute the **Allan variance**
+(Malkin 2016, Eq. 6). Cut the record into clusters of $m$ samples, length
+$\tau = m\Delta t$. Let $\bar y_k(\tau)$ be the mean of the cluster that
+starts at sample $k$. Then
 
 $$ \sigma^2(\tau) = \tfrac12\, E\!\left[\big(\bar y_{k+m}(\tau) - \bar y_k(\tau)\big)^2\right] . $$
 
 The **overlapping** estimator uses every start index $k$, not only
-multiples of $m$. With $N$ samples there are $N - 2m + 1$ differences.
-This uses the data much better at large $\tau$. The Allan **deviation** is
-$\sigma(\tau)$, in the unit of the rate.
+multiples of $m$ (Wheeler et al. average over every start time, Eq. 4).
+With $N$ samples there are $N - 2m + 1$ differences instead of about
+$N/m - 1$. The Allan **deviation** is $\sigma(\tau)$, in the unit of the
+rate.
 
-On a log-log plot, each noise type has its own slope:
+On a log-log plot, each noise type has its own slope (Wheeler et al.
+2022, §II; Malkin 2016, §2):
 
 | Noise | Slope of $\sigma(\tau)$ | Coefficient |
 | --- | --- | --- |
 | White rate noise (ARW) | $-1/2$ | $N = \sigma_v$, read at $\tau = 1$ s |
-| Bias instability | $0$ | flat minimum |
+| Flicker noise ("bias instability") | $0$ | flat minimum |
 | Rate random walk (RRW) | $+1/2$ | $K = \sigma_u$, read at $\tau = ?$ (D4) |
 
 Derive both laws yourself (D3, D4). They tell you where to read each
@@ -77,24 +90,29 @@ your filter.
 
 ### Vector sensors: accelerometer and magnetometer
 
-An accelerometer measures **specific force**, not acceleration:
+An accelerometer measures **specific force**, not acceleration (Solà
+2017, Eq. 231, with $R_t^T = A_{BN}$):
 
 $$ \mathbf f_B = A_{BN}\,(\mathbf a_N - \mathbf g_N) . $$
 
 For a drone, N is NED and B is FRD, so $\mathbf g_N = [0, 0, +g]$. At rest
 ($\mathbf a_N = 0$) a level drone reads $\mathbf f_B = [0, 0, -g]$: the
 sensor "feels" the floor push up. So at rest $\mathbf f_B$ gives the
-direction of gravity in B, which fixes roll and pitch but **not** yaw. When
-the drone accelerates, the accelerometer is no longer a gravity sensor.
-Filters check $\|\mathbf f\| \approx g$ and down-weight the measurement
-when it is not.
+direction of gravity in B. One vector leaves the rotation about itself
+free (M&C §5.1, p. 184): gravity fixes roll and pitch but **not** yaw.
+When the drone accelerates, the accelerometer is no longer a pure gravity
+sensor. Low-cost attitude filters treat the linear acceleration as part of
+the accelerometer noise (De Silva & Mann 2016, §2.1). In this course you
+check $\|\mathbf f\| \approx g$ and down-weight the measurement when it is
+not.
 
-A magnetometer measures the local field:
+A magnetometer measures the sum of the ambient field and local fields of
+the vehicle (M&C §4.5, p. 136):
 $\mathbf m_B = A_{BN}\mathbf m_N + \mathbf b_{hi} + \text{noise}$.
-$\mathbf m_N$ comes from a model such as the World Magnetic Model (WMM).
-At mid latitudes the field points steeply down, so the horizontal part
-(the one that gives heading) is small. Hard-iron offsets $\mathbf b_{hi}$
-come from magnetised parts and motor currents. Calibrate them first.
+$\mathbf m_N$ comes from a field model (M&C use the IGRF, §11.1). The
+constant offset $\mathbf b_{hi}$ ("hard iron") comes from ferromagnetic
+parts and current loops such as motors (M&C §4.5). Calibrate it first
+(M&C §6.4 estimates such a bias vector).
 
 ### Star tracker
 
@@ -103,10 +121,13 @@ rotation in **body** (sensor) axes:
 
 $$ q_{meas} = \delta q(\delta\boldsymbol\theta) \otimes q_{true}, \qquad \delta\boldsymbol\theta \sim N(0, \operatorname{diag}(\sigma_1^2, \sigma_2^2, \sigma_3^2)) . $$
 
-The error about the boresight is several times larger than across it,
-because a roll about the boresight moves the stars only a little on the
-detector. The grader checks that your error covariance is diagonal in
-**body** axes. Composing on the other side puts it in the reference frame.
+This is the error definition M&C use for quaternion-out star trackers
+(Eq. 6.21). The error about the boresight is much larger than across it:
+a rotation about the boresight needs a lever arm between the stars, so the
+roll accuracy is worse by the RMS star distance from the boresight in
+radians (M&C §4.2.1 and §4.2.3, p. 128). The grader checks that your error
+covariance is diagonal in **body** axes. Composing on the other side puts
+it in the reference frame (M&C p. 239).
 
 ---
 
@@ -180,10 +201,16 @@ derive("m06.D4", "...")   # symbols: K, tau
 
 ## Go deeper (optional)
 
-* IEEE Std 952-1997, "IEEE Standard Specification Format Guide and Test
-  Procedure for Single-Axis Interferometric Fiber Optic Gyros" — the
-  Allan variance method and its noise terms.
-* M&C, the chapter on sensors and actuators (gyro noise model, star
-  trackers, magnetometers).
+* M&C Ch. 4 (gyro noise model §4.7.1, star trackers §4.2, magnetometers
+  §4.5).
+* J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet, "Analytic
+  Method for Estimating Aircraft Fix Displacement from Gyroscope's
+  Allan-Deviation Parameters", arXiv:2202.09360 — Allan plot of white
+  noise and rate random walk.
+* Z. Malkin, "Application of the Allan Variance to Time Series Analysis in
+  Astrometry and Geodesy: A Review", arXiv:1607.04712 — definition and
+  noise slopes.
 * Your drone IMU datasheet: find ARW and bias instability, and compare them
   with your Module 4 Allan plot.
+
+Sources for this lesson: `sources/m06.md`.

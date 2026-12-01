@@ -116,6 +116,7 @@ def simulate_gyro(omega_true, dt, sigma_v, sigma_u, b0, rng):
         omega_meas[k] = omega_true[k] + bias[k] + (white noise sample)
         bias[k + 1]   = bias[k] + (random walk step)
     Scale both noise samples correctly for the sample time dt.
+    (This is a simplified form of the discrete model in M&C §4.7.1.)
     Return (omega_meas, bias), both (N, 3), with bias[0] == b0.
     """
     raise NotImplementedError

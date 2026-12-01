@@ -15,44 +15,52 @@
 ### Why not a plain EKF on q?
 
 The obvious state is $[q;\ \beta]$: seven numbers. But $q$ must keep
-$\|q\| = 1$. An additive update $q + K\nu$ breaks the norm, and the
-$4\times4$ covariance of a unit quaternion is singular (no uncertainty
-along $q$ itself). The **multiplicative EKF** (MEKF; Lefferts, Markley &
-Shuster, 1982) splits the attitude in two parts:
+$\|q\| = 1$. An additive update $q + K\nu$ breaks the norm. Worse, an
+estimator that keeps the unit norm has a $4\times4$ quaternion covariance
+that becomes ill-conditioned as the errors get small (not exactly
+singular; M&C §6.1.2, Eq. 6.8 and footnote 2). The **multiplicative EKF**
+(MEKF) avoids both problems. It was first used in SPARS in 1969 and is
+described in detail by Lefferts, Markley & Shuster (1982) (M&C §6.1.3,
+p. 239; Markley et al. 2005, §II.C). It splits the attitude in two parts
+(M&C Eqs. 6.11 and 6.16):
 
 $$ q_{true} = \delta q(\delta\boldsymbol\theta) \otimes \hat q, \qquad \delta q \approx \begin{bmatrix}\delta\boldsymbol\theta/2\\ 1\end{bmatrix}. $$
 
 The **estimate** $\hat q$ is a full unit quaternion: global and
 non-singular. The **error** $\delta\boldsymbol\theta$ is a small rotation
-vector in body axes: three numbers, no constraint. This is the error
+vector in body axes (because $\delta q$ is on the left, M&C p. 239):
+three numbers, no constraint. This is the error
 convention of Module 1, $\delta q = q_{true}\otimes\hat q^{-1}$. The filter
 estimates the **error state**
 
 $$ \Delta\mathbf x = \begin{bmatrix}\delta\boldsymbol\theta\\ \Delta\boldsymbol\beta\end{bmatrix} \in \mathbb R^6, \qquad \Delta\boldsymbol\beta = \boldsymbol\beta_{true} - \hat{\boldsymbol\beta} , $$
 
-with a $6\times6$ covariance $P$.
+with a $6\times6$ covariance $P$ (M&C §6.2.4, the 6-state filter).
 
 ### Propagation
 
 The gyro model from Lesson 2 gives the estimated rate
-$\hat{\boldsymbol\omega} = \tilde{\boldsymbol\omega} - \hat{\boldsymbol\beta}$.
-Propagate the estimate with it:
+$\hat{\boldsymbol\omega} = \tilde{\boldsymbol\omega} - \hat{\boldsymbol\beta}$
+(M&C Table 6.3). Propagate the estimate with it:
 
-* $\hat q$: the exact constant-rate step of Module 1 (`quat_step_exact`).
+* $\hat q$: the exact constant-rate step of Module 1 (`quat_step_exact`;
+  M&C Eqs. 6.60–6.61).
 * $\hat{\boldsymbol\beta}$: constant.
 
-The error obeys, to first order (M&C),
+The error obeys, to first order (M&C Eq. 6.35 with the gyro model; F and G
+in Eq. 6.82),
 
 $$ \delta\dot{\boldsymbol\theta} = -[\hat{\boldsymbol\omega}\times]\,\delta\boldsymbol\theta - \Delta\boldsymbol\beta - \boldsymbol\eta_v, \qquad \Delta\dot{\boldsymbol\beta} = \boldsymbol\eta_u . $$
 
 Read off $F$ and $G$ from these equations. Then
-$P^- = \Phi P^+ \Phi^T + Q_d$. For a gyro at 100 Hz or more,
-$\Phi \approx I + F\Delta t$ is accurate enough
-($\|\hat{\boldsymbol\omega}\|\Delta t \ll 1$). Derive $Q_d$ exactly (D6),
-as you did for the CV model in Lesson 1. Two physical checks: a positive
-bias error makes the attitude error drift **negative**, so after one step
-$P_{\theta\beta} < 0$; and the $[\hat{\boldsymbol\omega}\times]$ term turns
-the attitude covariance with the body.
+$P^- = \Phi P^+ \Phi^T + Q_d$ (M&C Eq. 12.131). M&C give $\Phi$ in closed
+form, and note that the first-order $\Phi \approx I + F\Delta t$ is often
+adequate when $\|\hat{\boldsymbol\omega}\|\Delta t$ is small (M&C §6.2.2
+and §6.2.4). Derive $Q_d$ for one axis (D6), as you did for the CV model in
+Lesson 1. Two physical checks: a positive bias error makes the attitude
+error drift **negative**, so after one step $P_{\theta\beta} < 0$; and the
+$[\hat{\boldsymbol\omega}\times]$ term turns the attitude covariance with
+the body.
 
 ### Update with a vector measurement
 
@@ -68,36 +76,41 @@ Find $H_\theta$ yourself (D7, and the grader compares your $H$ with finite
 differences). The bias does not enter, so $H = [H_\theta\ \ 0_{3\times3}]$.
 
 $R = \sigma^2 I_3$ looks wrong because a unit vector has only two
-degrees of freedom. It works all the same (M&C explain why): the extra
-component lies along $\hat{\mathbf b}$. A small rotation moves
-$\hat{\mathbf b}$ only sideways, so that part of the residual never reaches
-the state.
+degrees of freedom. The physically correct (QUEST) model is singular, and
+$HP^-H^T + R$ then cannot be inverted. Shuster showed that the filter with
+$\sigma^2 I_3$ is the same filter as one that measures only the two
+components perpendicular to $\hat{\mathbf b}$ (M&C §6.2.3). So the update uses two components of information per vector.
 
 The prior of the error state is always $\Delta\hat{\mathbf x}^- = 0$. So
-the update is
+the update is (M&C Eq. 6.24)
 
 $$ \Delta\hat{\mathbf x}^+ = K\,\big(\mathbf b - \hat{\mathbf b}\big), \qquad K = P^-H^T\big(HP^-H^T + R\big)^{-1}, $$
 
-and $P^+$ in Joseph form.
+and $P^+$ in Joseph form (M&C uses the short form; both are valid,
+Lesson 1).
 
 ### The reset
 
 Now move the information from $\Delta\hat{\mathbf x}^+$ into the full
-state, and set the error state back to zero:
+state, and set the error state back to zero (M&C §6.2.1.2, Eqs.
+6.23–6.28):
 
 $$ \hat q^+ = \delta q(\delta\hat{\boldsymbol\theta}^+) \otimes \hat q^-, \qquad \hat{\boldsymbol\beta}^+ = \hat{\boldsymbol\beta}^- + \Delta\hat{\boldsymbol\beta}^+, \qquad \Delta\hat{\mathbf x} \leftarrow 0 . $$
 
-Build $\delta q = [\delta\boldsymbol\theta/2;\ 1]$ and normalise. Note the
-**side** of the product. It follows from the error definition above. The
-wrong side applies the correction in the reference frame. That passes many
-simple tests and fails in a turning vehicle. To first order $P$ does not
-change in the reset.
+Build $\delta q = [\delta\boldsymbol\theta/2;\ 1]$ and normalise (M&C
+Eqs. 6.27–6.28). Note the **side** of the product. It follows from the
+error definition above. The other side corresponds to an error defined in
+the reference frame (M&C p. 239). M&C argue that the reset does not change
+$P$, because the update has zero mean (p. 243; they note that not everyone
+agrees).
 
-With several vectors at the same time, process them one after the other,
-with a reset after each one. This is valid because their noises are
-independent ($R$ is block diagonal). It is not identical to one batch
-update: the reset re-linearises the second Jacobian, so the two results
-differ at second order (noticeable only for large errors).
+With several vectors at the same time, you can process them one after
+the other, because their noises are independent ($R$ is block diagonal).
+Murrell's version does this and delays the reset until all vectors are
+processed; then it equals the batch update (M&C §6.2.5). In this course
+`mekf_update` resets after each vector, which M&C also allow (Eq. 6.24).
+Then the next vector uses a Jacobian at the corrected attitude, so the
+result is not exactly the batch update.
 
 ### Is it working?
 
@@ -207,12 +220,16 @@ derive("m06.D7", "...")   # symbols: b1, b2, b3
 
 ## Go deeper (optional)
 
-* M&C, the chapter on filtering for attitude estimation (MEKF, reset,
-  covariance propagation in closed form).
-* E. J. Lefferts, F. L. Markley and M. D. Shuster, "Kalman Filtering for
-  Spacecraft Attitude Estimation", *J. Guidance, Control, and Dynamics*,
-  1982.
-* F. L. Markley, "Attitude Error Representations for Kalman Filtering",
-  *J. Guidance, Control, and Dynamics*, 2003.
+* M&C Ch. 6 (MEKF, reset, covariance propagation in closed form).
+* E. J. Lefferts, F. L. Markley and M. D. Shuster, "Kalman filtering for
+  spacecraft attitude estimation", *J. Guid. Contr. Dynam.* 5(5),
+  417–429, 1982 (M&C Ch. 6 ref. 21).
+* F. L. Markley, "Attitude error representations for Kalman filtering",
+  *J. Guid. Contr. Dynam.* 26(2), 311–317, 2003 (M&C Ch. 6 ref. 23); an
+  earlier version is open on NASA NTRS (20020060647).
+* F. L. Markley, J. L. Crassidis, Y. Cheng, "Nonlinear Attitude Filtering
+  Methods", AIAA GNC Conference 2005 (NASA NTRS 20050212421) — a survey.
 * J. Solà, "Quaternion kinematics for the error-state Kalman filter",
-  arXiv:1711.02508 — the same filter in Hamilton convention.
+  arXiv:1711.02508 — an error-state filter in the Hamilton convention.
+
+Sources for this lesson: `sources/m06.md`.

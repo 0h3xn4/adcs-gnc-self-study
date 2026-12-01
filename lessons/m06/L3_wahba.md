@@ -22,13 +22,15 @@ $$ \mathbf b_i \approx A\,\mathbf r_i, \qquad i = 1, \dots, n $$
 
 (unit vectors, $\mathbf b_i$ in B, $\mathbf r_i$ in N). Find $A = A_{BN}$.
 One pair is not enough: it leaves the rotation about $\mathbf b_1$ free.
-Two non-parallel pairs fix all three degrees of freedom. This is
-**static** attitude determination: no dynamics, no memory, one snapshot.
-It initialises filters and serves as a fallback.
+Two non-parallel pairs fix all three degrees of freedom (M&C §5.1,
+p. 184). This is **static** attitude determination: no dynamics, no
+memory, one snapshot. It needs no a priori attitude estimate (M&C Ch. 5
+introduction, p. 183), so it can start a filter.
 
 ### TRIAD
 
-TRIAD builds an orthonormal triad from each pair of vectors:
+TRIAD (Black 1964, M&C §5.1) builds an orthonormal triad from each pair
+of vectors:
 
 $$ \mathbf t_1 = \frac{\mathbf v_1}{\|\mathbf v_1\|}, \qquad \mathbf t_2 = \frac{\mathbf v_1 \times \mathbf v_2}{\|\mathbf v_1 \times \mathbf v_2\|}, \qquad \mathbf t_3 = \mathbf t_1 \times \mathbf t_2 $$
 
@@ -39,26 +41,28 @@ and $M_r$ yourself.
 
 TRIAD trusts the first vector **completely**: $A\mathbf r_1$ is exactly
 parallel to $\mathbf b_1$. The second vector only fixes the rotation about
-the first. So put the more accurate sensor first. TRIAD is simple and
-robust, but it is not optimal, and it cannot use a third vector.
+the first. So put the more accurate sensor first (M&C p. 185). TRIAD is
+simple, but it uses exactly two vectors and gives them no weights (M&C
+§5.1–5.2).
 
 ### Wahba's problem
 
-Grace Wahba (1965) posed the optimal version: find the rotation that
-minimises
+Grace Wahba (1965) posed the weighted version for any number of vectors
+(M&C §5.2, Eq. 5.7): find the rotation that minimises
 
 $$ L(A) = \tfrac12 \sum_i w_i\, \|\mathbf b_i - A\,\mathbf r_i\|^2 , \qquad A^TA = I,\ \det A = 1 . $$
 
-Choose the weights $w_i = 1/\sigma_i^2$ from the sensor noise. For unit
-vectors, expand the square. Minimising $L$ is the same as maximising the
-**gain** $\operatorname{tr}(A B^T)$ with the attitude profile matrix
+Choose the weights $w_i = 1/\sigma_i^2$ from the sensor noise (M&C
+Eq. 5.112). For unit vectors, expand the square. Minimising $L$ is the
+same as maximising the **gain** $\operatorname{tr}(A B^T)$ with the
+attitude profile matrix (M&C Eqs. 5.9–5.11)
 
 $$ B = \sum_i w_i\, \mathbf b_i \mathbf r_i^T . $$
 
 ### Davenport's q-method
 
 Substitute $A(q)$ (quadratic in $q$) into the gain. The result is a
-quadratic form:
+quadratic form (M&C §5.3.1, Eqs. 5.16–5.17):
 
 $$ \operatorname{tr}\!\big(A(q) B^T\big) = q^T K q, \qquad K = \begin{bmatrix} B + B^T - \operatorname{tr}(B)\, I_3 & \mathbf z \\ \mathbf z^T & \operatorname{tr}(B) \end{bmatrix} $$
 
@@ -70,30 +74,39 @@ the same test.
 
 Now maximise $q^TKq$ subject to $q^Tq = 1$. With a Lagrange multiplier
 you get an eigenvalue problem. The optimal quaternion is the eigenvector
-of $K$ for its **largest** eigenvalue. This works for any attitude and
-any number of vectors. QUEST (Shuster) solves the same problem faster on
-old flight computers, through the characteristic polynomial. On a modern
-processor `numpy.linalg.eigh` of a 4×4 matrix is fine.
+of $K$ for its **largest** eigenvalue (M&C Eq. 5.23). The solution is not
+unique only if the two largest eigenvalues are equal: then the data do not
+fix the attitude (M&C p. 189). QUEST (Shuster) was devised because the
+computers of the time could not run the q-method often enough for MAGSAT
+(1979); it solves
+the characteristic equation of $K$ by Newton–Raphson iteration (M&C
+§5.3.2, pp. 189–191). M&C still call Davenport's method the best choice
+when a robust eigenvalue solver is available (p. 189), so
+`numpy.linalg.eigh` of a 4×4 matrix is fine.
 
 ### How good is the answer?
 
 For unit vectors with isotropic noise $\sigma_i$ (the QUEST measurement
 model), the covariance of the optimal attitude error
-$\delta\boldsymbol\theta$ (body axes) is
+$\delta\boldsymbol\theta$ (body axes) is (M&C §5.5.2, Eqs. 5.113–5.114)
 
 $$ P_{\theta\theta} = \Big[\sum_i \sigma_i^{-2}\,\big(I - \mathbf b_i\mathbf b_i^T\big)\Big]^{-1} . $$
 
-Each term is a projection onto the plane perpendicular to $\mathbf b_i$: a
-vector carries no information about a rotation about itself. Two vectors
-far apart give a small, nearly round covariance. Two vectors close
-together give a large error about their common direction. Geometry matters
-as much as sensor quality.
+Each term is the information of one vector: a projection onto the plane
+perpendicular to $\mathbf b_i$ (M&C p. 207). A vector carries no
+information about a rotation about itself. M&C use the predicted vectors
+$\hat A\mathbf r_i$ in place of the true ones (p. 207). Two vectors far
+apart give a small, nearly round covariance. Two vectors close together
+give a large error about their common direction (see the two-vector case,
+M&C §5.5.3). Geometry matters as much as sensor quality.
 
 ### A trap when you compare with scipy
 
 `scipy.spatial.transform.Rotation.align_vectors(a, b, weights)` solves
-Wahba's problem too. It returns the **active** rotation $R$ with
-$\mathbf a_i \approx R\,\mathbf b_i$. With $\mathbf a$ = body vectors and
+Wahba's problem too (its docstring, scipy 1.18). It minimises
+$\tfrac12\sum_i w_i\|\mathbf a_i - C\mathbf b_i\|^2$, so it returns the
+rotation with $\mathbf a_i \approx C\,\mathbf b_i$. Vector length acts as
+an extra weight, so pass unit vectors. With $\mathbf a$ = body vectors and
 $\mathbf b$ = reference vectors, `R.as_matrix()` is your $A_{BN}$ itself.
 But `R.as_quat()` is not your $q$: scipy's quaternion describes the active
 rotation, so it is the **conjugate** of the M&C quaternion of $A_{BN}$.
@@ -154,9 +167,10 @@ derive("m06.D5", "...")   # symbols: s1, s2
 
 ## Go deeper (optional)
 
-* M&C, the chapter on static attitude determination methods (TRIAD, q-method,
-  QUEST, SVD and FOAM, covariance).
-* M. D. Shuster and S. D. Oh, "Three-Axis Attitude Determination from
-  Vector Observations", *J. Guidance and Control*, 1981 — TRIAD and QUEST.
-* G. Wahba, "A Least Squares Estimate of Satellite Attitude", *SIAM
-  Review*, 1965 — the one-page problem statement.
+* M&C Ch. 5 (TRIAD, q-method, QUEST, ESOQ, SVD and FOAM, covariance).
+* M. D. Shuster and S. D. Oh, "Attitude determination from vector
+  observations", *J. Guid. Contr.* 4(1), 70–77, 1981 (M&C Ch. 5 ref. 35).
+* G. Wahba, "A least-squares estimate of satellite attitude", *SIAM Rev.*
+  7(3), 409, 1965 (M&C Ch. 5 ref. 36) — the problem statement.
+
+Sources for this lesson: `sources/m06.md`.

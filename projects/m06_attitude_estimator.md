@@ -37,9 +37,10 @@ Everything lives in `projects/m06/`. The filter core comes from your
    Document every tuning choice.
 4. **Consistency in simulation.** ≥ 50 Monte Carlo runs. Plot: attitude and
    bias errors with ±3σ bounds (one run), average NEES with the 95% and
-   99% $\chi^2$ bands, and average NIS of each sensor. For a unit-vector sensor with $R = \sigma^2 I_3$, the residual along
-   the measured direction is about zero, so its NIS has **2** degrees of
-   freedom, not 3. Repeat with the
+   99% $\chi^2$ bands, and average NIS of each sensor. For a unit-vector sensor with
+   $R = \sigma^2 I_3$, the filter is the same as one that measures only the
+   two components perpendicular to the predicted vector (M&C §6.2.3), so
+   its NIS has **2** degrees of freedom, not 3. Repeat with the
    accelerometer gate off and explain what changes during the turns.
 5. **Observability study.** Run without the magnetometer. Show which
    states lose observability (covariance growth) and explain why in three

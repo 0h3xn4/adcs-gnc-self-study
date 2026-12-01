@@ -15,16 +15,19 @@
 ### Approximate the distribution, not the function
 
 The EKF replaces $h$ by a straight line. Julier and Uhlmann turned the idea
-around: keep $h$ exact, and approximate the **distribution** of
-$\mathbf x$ by a few deterministic points, the **sigma points**. Push every
-point through $h$, then compute the mean and covariance of the results.
-This is the **unscented transform** (UT). No Jacobians are needed, and the
-mean is correct to second order.
+around: it should be easier to approximate a Gaussian distribution than an
+arbitrary nonlinear function (Markley et al. 2005, §VI). Keep $h$ exact,
+and approximate the **distribution** of $\mathbf x$ by a few deterministic
+points, the **sigma points**. Push every point through $h$, then compute
+the mean and covariance of the results. This is the **unscented
+transform** (UT). No Jacobians are needed, and the result has second-order
+accuracy (Vedvik & Karlgaard 2024, §1).
 
 ### Scaled sigma points
 
 For $\mathbf x \sim N(\bar{\mathbf x}, P)$ with $n$ states, choose
-$\alpha$, $\beta$, $\kappa$ and set
+$\alpha$, $\beta$, $\kappa$ and set (the scaled form of Wan & van der Merwe
+2000, as given by Vedvik & Karlgaard 2024, Eqs. 4 and 7)
 
 $$ \lambda = \alpha^2(n + \kappa) - n, \qquad L L^T = (n + \lambda)\,P \quad (\text{lower Cholesky factor}) . $$
 
@@ -37,12 +40,17 @@ with mean weights and covariance weights
 $$ W^m_0 = \frac{\lambda}{n+\lambda}, \qquad W^c_0 = \frac{\lambda}{n+\lambda} + 1 - \alpha^2 + \beta, \qquad W^m_i = W^c_i = \frac{1}{2(n+\lambda)} . $$
 
 * $\alpha$ sets the spread. Small $\alpha$ keeps the points close to the
-  mean (then $W_0$ becomes large and negative; that is normal).
-* $\beta$ adds prior knowledge about the fourth moment. $\beta = 2$ is
-  the usual choice for Gaussians. Find out why in D8.
-* $\kappa$ is a secondary scaling, often $0$ or $3 - n$.
+  mean, and then $W_0$ becomes large and negative (Vedvik & Karlgaard,
+  Table 1: $\alpha = 10^{-3}$ gives $W^m_0 = 1 - 10^6$).
+* $\beta$ enters only the centre covariance weight. $\beta = 2$ is the
+  suggested value for a Gaussian $\mathbf x$ (Luo et al. 2010, §3.1).
+  Find out why in D8.
+* $\kappa$ is a secondary scaling; $\kappa = 0$ is a common setting
+  (Vedvik & Karlgaard, Table 1). Negative $\lambda$ can make the covariance
+  estimate non-positive definite (Vedvik & Karlgaard, §2.1).
 
-Any square root of $P$ gives valid points. This course fixes the lower
+Any matrix square root of $P$ gives valid points; the Cholesky factor is
+the usual choice (Vedvik & Karlgaard, §2.1). This course fixes the lower
 Cholesky factor and the order above, so the grader can compare your points
 one by one.
 
@@ -51,31 +59,36 @@ one by one.
 Push the points through: $\mathcal Y_j = h(\mathcal X_j)$. Then the
 predicted mean is a $W^m$-weighted sum of the $\mathcal Y_j$. The
 covariance $P_{yy}$ and the cross-covariance $P_{xy}$ are $W^c$-weighted
-sums of outer products of deviations. Write the three formulas yourself.
+sums of outer products of deviations (Vedvik & Karlgaard, §2.1). Write
+the three formulas yourself.
 Watch which deviations enter $P_{xy}$, and its shape ($n \times m$).
 
 Test your UT on cases with an exact answer:
 
-* **Linear** $\mathbf y = M\mathbf x + \mathbf c$: mean, $P_{yy}$ and
-  $P_{xy}$ are exact for every $\alpha$, $\beta$, $\kappa$.
+* **Linear** $\mathbf y = M\mathbf x + \mathbf c$: the weighted points
+  reproduce $\bar{\mathbf x}$ and $P$ exactly for any parameters (Luo et al.
+  2010, §3.1, Eq. 5), so mean, $P_{yy}$ and $P_{xy}$ are exact.
 * **Quadratic** $y = \mathbf x^T M\mathbf x$: the exact mean is
   $\bar{\mathbf x}^TM\bar{\mathbf x} + \operatorname{tr}(MP)$. The UT
-  gets it exactly. The EKF (which uses $h(\bar{\mathbf x})$) misses
-  $\operatorname{tr}(MP)$.
+  mean matches the Taylor series of the true mean up to the second-order
+  term (Ebeigbe et al. 2021, §II), so it gets this exactly. The EKF (which
+  uses $h(\bar{\mathbf x})$) misses $\operatorname{tr}(MP)$.
 * The **variance** of a quadratic is exact only for some parameter
   choices. For a scalar $x$ and $y = x^2$, D8 tells you which.
 
 ### The UKF update
 
-With additive measurement noise $R$:
+With additive measurement noise $R$ (Vedvik & Karlgaard, Eqs. 9–10 with
+one iteration; Luo et al., Eqs. 15–16, where
+$K P_{xz}^T = K S K^T$):
 
 $$ S = P_{zz} + R, \qquad K = P_{xz}\,S^{-1}, \qquad \hat{\mathbf x}^+ = \hat{\mathbf x}^- + K(\mathbf z - \hat{\mathbf z}), \qquad P^+ = P^- - K S K^T . $$
 
 Here $\hat{\mathbf z}$, $P_{zz}$, $P_{xz}$ come from the UT of $h$ at
 $(\hat{\mathbf x}^-, P^-)$. For a linear $h$ this is exactly the Kalman
 filter; the grader checks that first. For the time update with a
-nonlinear $f$ you push the points through $f$ and add $Q$. Our CV model
-is linear, so the KF prediction is already exact.
+nonlinear $f$ you push the points through $f$ and add $Q$ (Luo et al.,
+Eq. 14a). Our CV model is linear, so the KF prediction is already exact.
 
 Angles need care again. The weighted mean of bearings near $\pm\pi$ is
 wrong if you average the raw numbers. In this lesson the grader keeps the
@@ -85,12 +98,15 @@ a reference angle, and wrap each residual.
 ### Cost and limits
 
 The UKF needs $2n+1$ evaluations of $h$ and one Cholesky factor per step.
-That is similar to an EKF with numerical Jacobians. It does not need
-derivatives, so it is easy to use with complex models. It still assumes a
-Gaussian posterior: for strongly multimodal problems (for example an
-ambiguous initial position), particle filters or Gaussian mixtures are
-the next step. For attitude, the unscented filter needs the same
-multiplicative error idea as the MEKF (see Go deeper).
+It needs no Jacobians and can be applied to non-differentiable functions
+(Markley et al. 2005, §I). It still rests on the Gaussian assumption: when
+the posterior is multi-peaked, heavy-tailed or skewed, particle filters
+are the next step (Markley et al. 2005, §I); Gaussian sum filters are
+another (Luo et al. 2010, §1). For attitude, a plain UKF on the
+quaternion does not keep the unit norm; the USQUE filter uses an
+unconstrained three-component attitude error and a reset, as in the MEKF
+(Markley et al. 2005, §VI). It converged from large initial errors where
+an EKF did not (same section; M&C p. 263).
 
 ---
 
@@ -174,12 +190,23 @@ derive("m06.D8", "...")   # symbols: s, alpha, beta, kappa
 
 ## Go deeper (optional)
 
+* S. Vedvik and C. D. Karlgaard, "Iterated Sigma-Point Kalman Filtering
+  for Trajectory Reconstruction", NASA/TM-20240001235, 2024 (open on
+  NTRS) — the scaled sigma points and weights used here.
 * S. J. Julier and J. K. Uhlmann, "Unscented Filtering and Nonlinear
-  Estimation", *Proceedings of the IEEE*, 2004.
-* E. A. Wan and R. van der Merwe, "The Unscented Kalman Filter for
-  Nonlinear Estimation", IEEE AS-SPCC Symposium, 2000 — the scaled sigma
-  points used here.
-* J. L. Crassidis and F. L. Markley, "Unscented Filtering for Spacecraft
-  Attitude Estimation", *J. Guidance, Control, and Dynamics*, 2003.
-* Simon, "Optimal State Estimation", the chapter on the unscented Kalman
-  filter.
+  Estimation", *Proc. IEEE* 92(3), 401–422, 2004, and E. A. Wan and
+  R. van der Merwe, "The Unscented Kalman Filter for Nonlinear
+  Estimation", IEEE AS-SPCC Symposium, 2000 (both cited by Vedvik &
+  Karlgaard).
+* J. L. Crassidis and F. L. Markley, "Unscented filtering for spacecraft
+  attitude estimation", *J. Guid. Contr. Dynam.* 26(4), 536–542, 2003
+  (M&C Ch. 6 ref. 11); summarised in Markley, Crassidis & Cheng,
+  "Nonlinear Attitude Filtering Methods", AIAA GNC 2005 (NTRS
+  20050212421), §VI.
+* X. Luo, I. M. Moroz, I. Hoteit, "Scaled unscented transform Gaussian
+  sum filter: theory and application", arXiv:1005.2665 (2010).
+* D. Ebeigbe et al., "A Generalized Unscented Transformation for
+  Probability Distributions", arXiv:2104.01958 — what the UT mean gets
+  right and wrong.
+
+Sources for this lesson: `sources/m06.md`.
