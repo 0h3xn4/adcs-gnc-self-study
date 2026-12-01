@@ -87,3 +87,13 @@ All three applied: cos² form of row1·row1 (#23), "classic trap" removed (#42),
 ## Claims table
 
 Consistent with the lecture (37 rows = 37 cited blocks; uncited list matches). Optional: rows 19-22 could cite Eqs. (2.46)-(2.47).
+
+## Intro (added after this report) — verification of rows I1–I3
+
+| Row | Claim | Checked against | Verdict |
+|---|---|---|---|
+| I1 | Attitude determination and control: find the orientation, then control it to point where desired | M&C Ch. 1, p. 1, first sentence | CONFIRMED |
+| I2 | Hubble (inertially pointing) holds its main mirror on a fixed spot in the sky for several hours to collect faint light | M&C Ch. 1, p. 3 | CONFIRMED |
+| I3 | Hubble deviates no more than 7/1000 arcsec, about a human hair seen from about 1.5 km | M&C Ch. 1, p. 6 | CONFIRMED |
+
+Course statements in the intro (quaternions next, attitude filter in Module 6) match gnclab/content and docs/roadmap.md.

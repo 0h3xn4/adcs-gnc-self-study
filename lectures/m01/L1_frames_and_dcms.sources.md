@@ -79,6 +79,40 @@ re-check every *reworded* and *new* row: 1–8, 10–37.
 | 36 | Key: every attitude is one turn about one axis (Euler's theorem); for small angles read the angle back with the arc tangent (conclusion of the on-screen computation, using Eqs. 2.112/2.114). | M&C §2.8, p. 40; §2.9.1, p. 43, Eqs. (2.112), (2.114) | text + page image | reworded (v3 #24; p. 43 added) |
 | 37 | Recap montage of keys #8, #13, #18, #22, #29, #36. | M&C §2.4, pp. 25–28; §2.8, p. 40; §2.9.1, p. 43 | as those rows | reworded (v3 #25) |
 
+## Intro (new, learner decision: context before chapter 1)
+
+Added between the title card (row #1) and chapter 1, in the order the learner
+set: big picture with one real mission → course map → prerequisites (first
+lecture, so no recap) → learning goals (`tone="key"`) → agenda. Nothing else
+in the lecture changed. I read M&C Ch. 1, pp. 1–6 in full (text layer; no
+formulas involved).
+
+| # | claim (paraphrase) | source + location | how checked | status |
+|---|---|---|---|---|
+| I1 | Attitude determination and control has two jobs: find out which way the spacecraft points, then turn it so that it points where you want. | M&C Ch. 1, p. 1 (first sentence of the chapter) | text | new (intro) |
+| I2 | Hubble (an inertially pointing spacecraft) holds its main mirror on one fixed spot in the sky for several hours, to collect enough faint light for an image. | M&C Ch. 1, p. 3 (pointing modes paragraph) | text | new (intro) |
+| I3 | Hubble locks onto a target without deviating more than 7/1000 of an arcsecond, about the width of a human hair seen from about 1.5 km. | M&C Ch. 1, p. 6 (attitude control history paragraph) | text | new (intro) |
+
+Course statements in the intro (not technical claims; checked against the
+course content):
+- "Module one, lesson one, the first lecture of the course" and the course
+  map: `course_map("m01.L1")`, built from `gnclab/content/`.
+- "Euler angles and quaternions come next": m01.L2 "Euler angles and gimbal
+  lock", m01.L3 "Quaternions" (`gnclab/content/m01.py`).
+- "In Module six, you build an attitude filter": m06.L4 "Multiplicative EKF
+  for attitude" (`gnclab/content/m06.py`); roadmap row 6 (MEKF).
+- Prerequisites (vectors, dot products, matrix times vector): what the
+  lecture itself uses; no claim about the course's entry requirements.
+- Learning goals: the three objectives of m01.L1 in `gnclab/content/m01.py`
+  (passive meaning of A_BN; R1, R2, R3 and composition order; axis and angle
+  from a DCM), plus "read the body axes from the rows" (chapter 2). The
+  "also near 0 and 180 deg" part of objective 3 is not promised, because the
+  lecture shows only the small-angle case.
+- Agenda: the six chapter headings of the lecture plus the recap.
+
+Uncited intro blocks: course map, prerequisites, learning goals, agenda
+(course statements, see above).
+
 ## Uncited `say` blocks (questions, descriptions, computed results)
 
 "Now a second frame arrives …" (description); every `tone="question"` block

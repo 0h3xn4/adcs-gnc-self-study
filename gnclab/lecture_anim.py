@@ -379,16 +379,16 @@ def course_map(lecture_id: str):
 
     mod_id, _ = lecture_id.split(".")
     mods = list(content.MODULES.values())
-    rects = VGroup(*[RoundedRectangle(width=1.22, height=0.62, corner_radius=0.08,
+    rects = VGroup(*[RoundedRectangle(width=1.12, height=0.62, corner_radius=0.08,
                                       stroke_color=YELLOW if m.id == mod_id else GREY_D,
                                       stroke_width=4 if m.id == mod_id else 2,
                                       fill_color=BLUE_E if m.id == mod_id else "#13253d", fill_opacity=1)
-                     for m in mods]).arrange(RIGHT, buff=0.2)   # align boxes first, then attach text
+                     for m in mods]).arrange(RIGHT, buff=0.3)   # align boxes first, then attach text
     boxes = VGroup()
     for m, r in zip(mods, rects):
         cur = m.id == mod_id
         t = Text(m.id[1:], font_size=24, color=WHITE if cur else GREY_B).move_to(r)
-        lab = Text(MODULE_SHORT.get(m.id, ""), font_size=17, color=YELLOW if cur else GREY_B)
+        lab = Text(MODULE_SHORT.get(m.id, ""), font_size=16, color=YELLOW if cur else GREY_B)
         lab.next_to(r, DOWN, buff=0.1)
         boxes.add(VGroup(r, t, lab))
     cur_mod = content.module(mod_id)

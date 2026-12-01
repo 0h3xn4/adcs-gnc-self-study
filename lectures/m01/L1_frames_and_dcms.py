@@ -23,8 +23,8 @@ import re
 from manim import *
 import numpy as np
 
-from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, col_vector,
-                                 matrix_tex)
+from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
+                                 col_vector, course_map, matrix_tex)
 
 GREYN = GREY_B                    # reference frame N
 C1, C2, C3 = RED, GREEN, BLUE     # body axes b1, b2, b3
@@ -337,6 +337,7 @@ class Lecture(LectureScene):
 
     def construct(self):
         self.intro()
+        self.intro_context()
         self.ch_two_frames()
         self.ch_rows()
         self.ch_tests()
@@ -347,7 +348,7 @@ class Lecture(LectureScene):
 
     # ------------------------------------------------------------------
     def intro(self):
-        card_ = self.title_card("Module 1 · about 11 minutes").to_edge(UP, buff=0.9)
+        card_ = self.title_card("Module 1 · about 13 minutes").to_edge(UP, buff=0.9)
         v0 = View((0.0, -1.9), 1.5)
         t0 = ValueTracker(0)
         e0 = unit([0.3, -0.5, 1.0])
@@ -359,6 +360,135 @@ class Lecture(LectureScene):
                     cite="M&C §2.8, p. 40") as t:
             self.seq(t, [(FadeIn(card_, shift=0.3 * UP), 1.5), ([FadeIn(N0), FadeIn(B0)], 1.5),
                          (t0.animate(rate_func=smooth).set_value(70 * DEGREES), 6.0)])
+
+    # ------------------------------------------------------------------
+    # Intro (learner decision): why -> where we are -> prerequisites ->
+    # learning goals -> agenda. No chapter number.
+    def telescope(self):
+        """A simple side view of a space telescope, boresight along +x."""
+        tube = RoundedRectangle(width=2.4, height=0.8, corner_radius=0.12, fill_color=GREY_C,
+                                fill_opacity=1, stroke_color=WHITE, stroke_width=4)
+        door = Rectangle(width=0.22, height=0.95, fill_color=GREY_D, fill_opacity=1, stroke_color=WHITE,
+                         stroke_width=4).next_to(tube, RIGHT, buff=0)
+        boom = Line(UP * 1.5, DOWN * 1.5, color=GREY_B, stroke_width=5).move_to(tube.get_center() + 0.2 * LEFT)
+        pan_u = Rectangle(width=0.55, height=0.95, fill_color=BLUE_E, fill_opacity=1, stroke_color=BLUE,
+                          stroke_width=4).move_to(boom.get_top() + 0.3 * UP)
+        pan_d = pan_u.copy().move_to(boom.get_bottom() + 0.3 * DOWN)
+        b1 = Arrow(tube.get_center(), tube.get_center() + 2.4 * RIGHT, buff=0, color=C1, stroke_width=7,
+                   max_tip_length_to_length_ratio=0.15)
+        b1l = MathTex(r"\mathbf b_1", font_size=MT, color=C1).next_to(b1.get_end(), UP, buff=0.15)
+        return VGroup(boom, pan_u, pan_d, tube, door, b1, b1l)
+
+    def intro_context(self):
+        rng = np.random.default_rng(7)
+        stars = VGroup(*[Dot([x, y, 0], radius=0.03, color=GREY_B)
+                         for x, y in zip(rng.uniform(-7, 7, 45), rng.uniform(-3.8, 3.8, 45))
+                         if not (x < 1.5 and y > 1.8) and not (-1.5 < x < 4.2 and y < -2.4)])   # keep text areas clear
+        target = Star(n=5, outer_radius=0.32, inner_radius=0.14, color=YELLOW, fill_opacity=1).move_to([4.6, 1.9, 0])
+        tel = self.telescope()
+        c0 = np.array([-3.0, -1.3, 0])
+        tel.shift(c0 - tel[3].get_center())
+        aim = np.arctan2(*(target.get_center() - c0)[[1, 0]])
+        start = -30 * DEGREES
+        tel.rotate(start, about_point=c0)
+        tel[6].rotate(-start)          # keep the label upright
+        job1 = Text("1 · Determine: where does it point?", font_size=32, color=WHITE)
+        job2 = Text("2 · Control: turn it to the target", font_size=32, color=WHITE)
+        jobs = VGroup(job1, job2).arrange(DOWN, aligned_edge=LEFT, buff=0.3).to_corner(UL, buff=0.6)
+
+        txt = ("Here is why it matters. Attitude determination and control has two jobs. Find out which way "
+               "the spacecraft points. Then turn it to where you want.")
+        with self.S(txt, cite="M&C Ch. 1, p. 1") as t:
+            T = self.sent_times(txt)
+            self.seq(t, [(self.fade_old(), 0.8), ([FadeIn(stars), FadeIn(target), FadeIn(tel)], 1.5)])
+            self.at(t, T[2][0])
+            self.play(FadeIn(job1, shift=0.2 * RIGHT), Indicate(tel[5], color=C1, scale_factor=1.15), run_time=1.5)
+            self.at(t, T[3][0])
+            lab = tel[6]
+            tel_body = VGroup(*tel[:6])
+            self.play(FadeIn(job2, shift=0.2 * RIGHT), run_time=0.8)
+            self.play(Rotate(tel_body, aim - start, about_point=c0),
+                      lab.animate.move_to(lab.get_center() + (rotate_vector(tel[5].get_end() - c0, aim - start)
+                                                               - (tel[5].get_end() - c0))),
+                      run_time=max(1.5, min(2.5, t.remaining - 0.6)), rate_func=smooth)
+
+        los = DashedLine(tel[5].get_end(), target.get_center(), color=YELLOW, stroke_width=4, dash_length=0.15)
+        name = Text("Hubble Space Telescope", font_size=34, color=WHITE).move_to([1.3, -2.9, 0])
+        with self.S("Take the Hubble Space Telescope. It holds its mirror on one spot in the sky for several "
+                    "hours, to collect faint light.",
+                    cite="M&C Ch. 1, p. 3") as t:
+            self.seq(t, [([FadeOut(jobs)], 0.8), (FadeIn(name), 1.0), (Create(los), 1.5),
+                         (Indicate(target, color=YELLOW, scale_factor=1.4), 1.5)])
+
+        big = Text("drift < 0.007 arcsec", font_size=44, color=YELLOW, weight="BOLD")
+        hair = Text("= a human hair seen from 1.5 km", font_size=32, color=WHITE)
+        acc = VGroup(big, hair).arrange(DOWN, aligned_edge=LEFT, buff=0.3).to_corner(UL, buff=0.6)
+        txt = ("It drifts by no more than seven thousandths of an arcsecond. That is a human hair, seen from "
+               "about one and a half kilometres.")
+        with self.S(txt, cite="M&C Ch. 1, p. 6") as t:
+            T = self.sent_times(txt)
+            self.seq(t, [(FadeIn(big, shift=0.2 * DOWN), 1.5)])
+            self.at(t, T[1][0])
+            self.play(FadeIn(hair, shift=0.2 * DOWN), run_time=1.5)
+
+        # where we are
+        cmap = course_map(self.lecture_id).move_to(ORIGIN)
+        mods, ltitle, lessons = cmap
+        txt = ("This is where you are. Module one, lesson one, the first lecture of the course. Euler angles "
+               "and quaternions come next. In Module six, you build an attitude filter on top of them.")
+        with self.S(txt) as t:
+            T = self.sent_times(txt)
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(cmap), 1.5)])
+            self.at(t, T[2][0])
+            self.play(Indicate(VGroup(lessons[1], lessons[2]), color=WHITE, scale_factor=1.08), run_time=1.6)
+            self.at(t, T[3][0])
+            self.play(Circumscribe(mods[5], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.8)
+
+        # prerequisites (first lecture: no recap)
+        need_h = Text("What you need", font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.8)
+        v_ic = VGroup(Arrow(ORIGIN, 1.3 * RIGHT + 0.7 * UP, buff=0, color=YELLOW, stroke_width=7),
+                      MathTex(r"\mathbf r", font_size=56, color=YELLOW))
+        v_ic[1].next_to(v_ic[0].get_end(), RIGHT, buff=0.15)
+        d_ic = MathTex(r"\mathbf a \cdot \mathbf b", font_size=60)
+        m_ic = MathTex(r"M\,\mathbf x", font_size=60)
+        icons = VGroup(v_ic, d_ic, m_ic)
+        caps = VGroup(Text("vectors", font_size=32, color=GREY_B), Text("dot products", font_size=32, color=GREY_B),
+                      Text("matrix times vector", font_size=32, color=GREY_B))
+        cols = VGroup(*[VGroup(i, c).arrange(DOWN, buff=0.45) for i, c in zip(icons, caps)]).arrange(RIGHT, buff=1.3)
+        cols.move_to(0.3 * DOWN)
+        with self.S("You only need vectors, dot products, and a matrix times a vector.") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(need_h), 0.8),
+                         (LaggedStart(*[FadeIn(c, shift=0.2 * UP) for c in cols], lag_ratio=0.5), 2.2)])
+
+        # learning goals
+        gh = Text("After this lecture you can", font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.6)
+        goals = VGroup(
+            Tex(r"1 $\,\cdot\,$ say what $A_{BN}$ does to a vector's numbers", font_size=42),
+            Tex(r"2 $\,\cdot\,$ read the body axes from the rows of $A_{BN}$", font_size=42),
+            Tex(r"3 $\,\cdot\,$ write $R_1, R_2, R_3$ and chain rotations in order", font_size=42),
+            Tex(r"4 $\,\cdot\,$ find the axis and angle of a rotation", font_size=42),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
+        if goals.width > 12.6:
+            goals.scale_to_fit_width(12.6)
+        goals.next_to(gh, DOWN, buff=0.7)
+        txt = ("By the end, you can do four things. Say what A B N does to a vector's numbers. Read the body axes from "
+               "its rows. Write the elementary rotations, and chain them in order. And find the axis and angle "
+               "of a rotation.")
+        with self.S(txt, tone="key") as t:
+            T = self.sent_times(txt, "key")
+            self.seq(t, [(self.fade_old(), 0.6), (FadeIn(gh), 0.8)])
+            for k in range(4):
+                self.at(t, max(0.0, T[k + 1][0] - 0.2))
+                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
+
+        # agenda
+        ah = Text("The route", font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.6)
+        route = agenda(["One arrow, two sets of numbers", "What the rows mean",
+                        "Two tests for a real attitude matrix", "Order matters", "Build a rotation from shadows",
+                        "One axis, one angle", "Recap"]).next_to(ah, DOWN, buff=0.6)
+        with self.S("Here is the route. Six ideas, then a short recap.") as t:
+            self.seq(t, [(self.fade_old(), 0.6), (FadeIn(ah), 0.6),
+                         (LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.4)])
 
     # ------------------------------------------------------------------
     def ch1_picture(self, tb, n3_label=r"\mathbf n_3"):
