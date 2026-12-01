@@ -360,6 +360,62 @@ def matrix_tex(rows, decimals: int = 2, **kwargs):
     return MathTex(_bracketed([list(r) for r in rows], decimals), **kwargs)
 
 
+def _short(title: str, n: int = 22) -> str:
+    t = title.split(":")[0].strip()
+    return t if len(t) <= n else t[: n - 1].rstrip() + "…"
+
+
+MODULE_SHORT = {"m01": "Attitude", "m02": "Dynamics", "m03": "Orbits I", "m04": "Orbits II",
+                "m05": "Estim. I", "m06": "Estim. II", "m07": "Control", "m08": "Flight dyn.",
+                "m09": "Guidance", "m10": "6-DOF, V&V"}
+
+
+def course_map(lecture_id: str):
+    """A VGroup: the 10 modules as a strip (current one highlighted) and, below
+    it, the lessons of the current module (current lesson highlighted).
+    Built from the course content, so every lecture shows the same map."""
+    from manim import (BLUE_E, GREY_D, RoundedRectangle, Text, VGroup, YELLOW, DOWN, RIGHT)
+    from gnclab import content
+
+    mod_id, _ = lecture_id.split(".")
+    mods = list(content.MODULES.values())
+    rects = VGroup(*[RoundedRectangle(width=1.22, height=0.62, corner_radius=0.08,
+                                      stroke_color=YELLOW if m.id == mod_id else GREY_D,
+                                      stroke_width=4 if m.id == mod_id else 2,
+                                      fill_color=BLUE_E if m.id == mod_id else "#13253d", fill_opacity=1)
+                     for m in mods]).arrange(RIGHT, buff=0.2)   # align boxes first, then attach text
+    boxes = VGroup()
+    for m, r in zip(mods, rects):
+        cur = m.id == mod_id
+        t = Text(m.id[1:], font_size=24, color=WHITE if cur else GREY_B).move_to(r)
+        lab = Text(MODULE_SHORT.get(m.id, ""), font_size=17, color=YELLOW if cur else GREY_B)
+        lab.next_to(r, DOWN, buff=0.1)
+        boxes.add(VGroup(r, t, lab))
+    cur_mod = content.module(mod_id)
+    title = Text(f"Module {int(mod_id[1:])} · {_short(cur_mod.title, 48)}", font_size=30, color=YELLOW)
+    lessons = VGroup()
+    for les in cur_mod.lessons:
+        cur = les.id == lecture_id
+        t = Text(f"L{les.id.split('.L')[1]} · {_short(les.title, 60)}", font_size=26,
+                 color=YELLOW if cur else GREY_B, weight="BOLD" if cur else "NORMAL")
+        lessons.add(t)
+    lessons.arrange(DOWN, aligned_edge=LEFT, buff=0.18)
+    grp = VGroup(boxes, title, lessons).arrange(DOWN, buff=0.45)
+    if grp.width > 13.0:
+        grp.scale_to_fit_width(13.0)
+    return grp
+
+
+def agenda(chapter_titles: list[str]):
+    """A VGroup: numbered chapter list for the intro's route overview."""
+    from manim import Text, VGroup, DOWN
+    rows = VGroup(*[Text(f"{i} · {t}", font_size=30, color=WHITE) for i, t in enumerate(chapter_titles, 1)])
+    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.22)
+    if rows.height > 5.6:
+        rows.scale_to_fit_height(5.6)
+    return rows
+
+
 class LectureScene(_LectureMixin, MovingCameraScene):
     pass
 
