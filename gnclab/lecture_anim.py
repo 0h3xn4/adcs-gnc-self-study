@@ -115,10 +115,19 @@ def speakable(text: str) -> str:
         w, pl = m.group(1), m.group(2)
         return m.group(0) if w in _KEEP else " ".join(_LETTER[c] for c in w) + ("s" if pl else "")
 
-    # Two or more single capital letters in a row ("A B N") are symbols: spell
-    # every letter (otherwise "A" is read as the article).
-    text = re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+", lambda m: " ".join(_LETTER[c] for c in m.group(0).split()), text)
-    return _ACRONYM.sub(spell, text)
+    # Two or more single capital letters in a row ("A B N") are a symbol with
+    # subscripts. They become a marker that Voice.wav() speaks in the
+    # learner-chosen way (first letter as its own word, subscripts softer).
+    text = _ACRONYM.sub(spell, text)   # multi-letter acronyms first ("DCM" -> letters)
+    return re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+", lambda m: "⟦" + "".join(m.group(0).split()) + "⟧", text)
+
+
+SYMBOL_GAPS = (0.08, 0.06, 0.08)   # s: before the symbol, between main letter and subscripts, after
+
+
+def _letter_ipa(c: str, stress: str) -> str:
+    ipa = LEXICON[f"ltr{c}"]
+    return ipa.replace("ˈ", stress)
 
 
 _WH = {"where", "what", "why", "how", "which", "when", "who", "whose", "whom"}
@@ -193,7 +202,7 @@ class Voice:
     def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
         cfg = TONES[tone]
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|{spoken}|"
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|{spoken}|"
                            f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
@@ -201,14 +210,38 @@ class Voice:
             # pauses between sentences are ours, not the model's.
             parts = [np.zeros(int(cfg["pre"] * SR), np.float32)]
             style = self.style_for(tone)
-            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", spoken.strip()):
+            speed = SPEED * cfg["speed"]
+
+            def synth(ph):
+                a, sr = self.k.create(ph, style, speed=speed, is_phonemes=True)
+                assert sr == SR
+                return a
+
+            def silence(t):
+                return np.zeros(int(t * SR), np.float32)
+
+            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(⟦])", spoken.strip()):
                 if not sent.strip():
                     continue
-                ph = question_stress(sent, self.phonemes(sent))
-                audio, sr = self.k.create(ph, style, speed=SPEED * cfg["speed"], is_phonemes=True)
-                assert sr == SR
+                if "⟦" not in sent:
+                    parts.append(synth(question_stress(sent, self.phonemes(sent))))
+                else:
+                    # Symbol names (learner's choice, "variant 3"): main letter as its own
+                    # word with full emphasis, then the subscript letters softer.
+                    for k, seg in enumerate(re.split(r"(⟦[A-Z]+⟧)", sent)):
+                        if not seg.strip():
+                            continue
+                        if seg.startswith("⟦"):
+                            letters = seg[1:-1]
+                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + "."),
+                                      silence(SYMBOL_GAPS[1])]
+                            subs = [_letter_ipa(c, "ˌ") for c in letters[1:-1]] + [_letter_ipa(letters[-1], "ˈ")]
+                            parts += [synth(" ".join(subs)), silence(SYMBOL_GAPS[2])]
+                        else:
+                            ph = self.phonemes(seg)
+                            parts.append(synth(question_stress(sent, ph) if k == 0 else ph))
                 pause = QUESTION_PAUSE if sent.rstrip().endswith("?") else SENTENCE_PAUSE
-                parts += [audio, np.zeros(int(pause * SR), np.float32)]
+                parts.append(silence(pause))
             audio = np.concatenate(parts[:-1]) if len(parts) > 1 else np.zeros(1, np.float32)
             pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
             pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
