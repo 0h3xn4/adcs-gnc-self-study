@@ -27,9 +27,11 @@ the result is
 
 $$ (P^+)^{-1} = (P^-)^{-1} + H^TR^{-1}H, \qquad (P^+)^{-1}\hat{\mathbf x}^+ = (P^-)^{-1}\hat{\mathbf x}^- + H^TR^{-1}\mathbf z . $$
 
-This is **recursive least squares**. It inverts $n\times n$ matrices. The
-Kalman form below inverts only the $m\times m$ matrix $S$, which is
-cheaper when there are fewer measurements than states.
+This is **recursive least squares** (M&C §12.3.3, Eqs. 12.84–12.86). It
+inverts $n\times n$ matrices. The matrix inversion lemma turns it into
+the covariance form (M&C Eqs. 12.87–12.90), which inverts only the
+$m\times m$ matrix $S$ below, which is cheaper when there are fewer
+measurements than states.
 
 ### The linear Kalman filter
 
@@ -38,13 +40,16 @@ The discrete model is
 $$ \mathbf x_{k+1} = F\mathbf x_k + \mathbf w_k, \quad \mathbf w_k\sim N(0,Q); \qquad \mathbf z_k = H\mathbf x_k + \mathbf v_k,\quad \mathbf v_k\sim N(0,R), $$
 
 with white $\mathbf w_k$, $\mathbf v_k$, uncorrelated with each other and
-with the initial state. Superscript $-$ means "before the measurement"
+with the initial state (M&C Table 12.2; NFBP §1.1, Eqs. 1.6, 1.9, 1.13–1.16).
+Superscript $-$ means "before the measurement"
 (prior), $+$ means "after" (posterior).
 
 **Predict.** Apply the linear-map rule of Lesson 1 to $F\mathbf x + \mathbf
 w$:
 
-$$ \hat{\mathbf x}^-_{k+1} = F\hat{\mathbf x}^+_k, \qquad P^-_{k+1} = FP^+_kF^T + Q . $$
+$$ \hat{\mathbf x}^-_{k+1} = F\hat{\mathbf x}^+_k, \qquad P^-_{k+1} = FP^+_kF^T + Q $$
+
+(M&C Eqs. 12.129, 12.131).
 
 **Update.** Form the innovation and its covariance:
 
@@ -55,40 +60,46 @@ Then correct the state with a gain $K$ ($n\times m$):
 $$ \hat{\mathbf x}^+ = \hat{\mathbf x}^- + K\boldsymbol\nu . $$
 
 The **Kalman gain** is the $K$ that minimises $\operatorname{trace}(P^+)$,
-the mean squared error. You derive it:
+the mean squared error (M&C §12.3.7.1). You derive it:
 
 1. Write $\mathbf e^+ = \mathbf x - \hat{\mathbf x}^+$ in terms of
    $\mathbf e^-$ and $\mathbf v$.
 2. Take the covariance (Lesson 1 rules; $\mathbf e^-$ and $\mathbf v$
    are uncorrelated). This gives $P^+$ **for any gain**.
-3. Minimise its trace over $K$. Useful identities, for symmetric $B$:
-   $\partial\,\mathrm{tr}(KBK^T)/\partial K = 2KB$ and
-   $\partial\,\mathrm{tr}(KC)/\partial K = C^T$.
+3. Minimise its trace over $K$. (Åström & Murray, *Feedback Systems*,
+   prove the same gain by completing the square, Theorem 8.4, p. 8-19.)
 
 Do the scalar case first (D3, D4), then the matrix case.
 
 ### The Joseph form, and why
 
-Step 2 gives the **Joseph form** of the covariance update. If you insert
-the optimal gain and simplify, you get the familiar short form
-$P^+ = (I-KH)P^-$. Both are equal **only for the optimal gain**. Three
-reasons to prefer Joseph in flight code:
+Step 2 gives the **Joseph form** of the covariance update (M&C
+§12.3.7.1). If you insert the optimal gain and simplify, you get the
+familiar short form $P^+ = (I-KH)P^-$ (M&C §12.3.7.1). Both are equal
+**only for the optimal gain** (NFBP §1.1.5, p. 6; §2.3.1). Three reasons
+to prefer Joseph in flight code:
 
-* It is correct for **any** gain: a gain from a lookup table, a gain
-  limited for robustness, or a gain with round-off error.
-* It is a sum of terms $ABA^T$ with positive semi-definite $B$, so the
-  result stays symmetric and positive semi-definite. The short form is a
-  difference of two large numbers and can lose definiteness when $R$ is
-  small compared with $HP^-H^T$.
-* An error $\delta K$ in the gain changes Joseph's result only at second
-  order in $\delta K$. It changes the short form at first order.
+* It is correct for **any** gain (M&C §12.3.7.1; NFBP §1.1.5), for
+  example a gain from a stored schedule or a suboptimal gain.
+* It is a sum of symmetric positive semi-definite terms. M&C (p. 453)
+  says it keeps the covariance positive definite; NFBP (p. 6) adds that
+  in floating point a non-positive-definite result is much less likely
+  than with the short form, but not impossible. The short form can lose
+  symmetry and definiteness through round-off (M&C §12.3.7.4, p. 468).
+* For a gain $K^\ast + \delta K$, the Joseph covariance is the optimal one
+  plus a term quadratic in $\delta K$ (the completed square in Åström &
+  Murray's proof of Theorem 8.4). The short form changes by
+  $-\delta K\,HP^-$, which is first order.
 
-The cost is a few more matrix products. Square-root and UD filters go
-further; see "Go deeper".
+The cost is a few more matrix products. Square-root and U-D filters go
+further (M&C §12.3.7.4, p. 469; NFBP Ch. 7).
 
 ### Kalman filter = recursive least squares
 
-Set $Q = 0$. Then every state is a known function of the initial state:
+The Kalman gain is the same as the gain of sequential least squares
+(M&C §12.3.7.1), and sequential least squares is the batch
+problem processed one measurement at a time (M&C §12.3.3). So:
+set $Q = 0$. Then every state is a known function of the initial state:
 $\mathbf x_k = F^k\mathbf x_0$. All measurements are measurements of
 $\mathbf x_0$: $\mathbf z_k = HF^k\mathbf x_0 + \mathbf v_k$. Batch WLS on
 $\mathbf x_0$, with the prior $(\hat{\mathbf x}_0, P_0)$ as a
@@ -96,14 +107,16 @@ pseudo-measurement, gives an estimate and a covariance. Map them to step
 $k$ with $F^k$. The Kalman filter gives **exactly** the same numbers at
 every step, up to round-off. The grader checks this to $10^{-8}$.
 
-With $Q > 0$ the filter still solves a least-squares problem, but over
-the whole state history. Lesson 4 returns to this (smoothing).
+With $Q > 0$, the estimate of the whole state history from all data is
+a fixed-interval smoothing problem (M&C §12.3.7.3; NFBP Ch. 10). Lesson 4
+returns to this.
 
 ### The innovation
 
 For a correct filter, $\boldsymbol\nu_k\sim N(0, S_k)$, and innovations at
-different steps are uncorrelated. The filter "knows" how big its
-surprises should be. Lesson 4 turns this into a test you can run on real
+different steps are uncorrelated: they form a white sequence (Åström &
+Murray §8.4, p. 8-18; Chen et al. 2018, Eqs. 13–15). The filter "knows"
+how big its surprises should be. Lesson 4 turns this into a test you can run on real
 data.
 
 ### Indexing convention for this course
@@ -111,9 +124,9 @@ data.
 `kalman_filter(x0, P0, F, Q, H, R, zs)` starts at step 0 with
 $(\hat{\mathbf x}_0, P_0)$ and no measurement. For $k = 1..N$ it
 predicts, then updates with `zs[k-1]`. It returns the posteriors with
-index 0 = the initial values. Write this down before you code. Off-by-one
-errors in time tags are among the most common filter bugs in real
-projects.
+index 0 = the initial values. Write this down before you code. Real
+filters must match each measurement to the right time tag (NFBP §3.1
+treats measurements that arrive late).
 
 ---
 
@@ -215,9 +228,12 @@ derive("m05.D4", "...")   # symbols: p, r, h, k
 
 ## Go deeper (optional)
 
-* Simon, "Optimal State Estimation", Chapter 5 (the discrete-time Kalman
-  filter) and Chapter 6 (sequential, information and square-root forms).
-* Crassidis & Junkins, "Optimal Estimation of Dynamic Systems",
-  Chapter 3 (sequential state estimation).
+* M&C §12.3.3 and §12.3.7.1 (sequential least squares, linear Kalman
+  filter, steady state).
+* NFBP (NASA/TP-2018-219822) Ch. 1 (the Kalman filter and its
+  assumptions), §2.3 (covariance update) and Ch. 7 (U-D factorisation).
+* K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., §8.4 (Kalman
+  filtering, with a short proof of the gain).
 * R. E. Kalman, "A New Approach to Linear Filtering and Prediction
-  Problems", *Journal of Basic Engineering*, 1960.
+  Problems", *Transactions of the ASME – Journal of Basic Engineering*
+  82, 35–45, 1960 (as cited in NFBP, ref. 36).

@@ -143,7 +143,8 @@ def g_cond_square(rng) -> Problem:
         prompt=(f"cond(H) = 1e{k} (2-norm). Give log10 of cond(H^T H)."),
         answer=float(2 * k), atol=1e-6,
         why=("The singular values of H^T H are the squares of those of H, so "
-             "cond(H^T H) = cond(H)^2. The normal equations lose twice as many digits as QR."),
+             "cond(H^T H) = cond(H)^2. In double precision the normal equations are "
+             "numerically singular once cond(H) >= 1e7 (Ipsen 2025, arXiv:2507.18466, sec. 1)."),
     )
 
 
@@ -508,21 +509,21 @@ LESSONS = [
 INTERVIEW = [
     InterviewQuestion("m05.i01", "In what sense is the Kalman filter optimal? Under which assumptions?", [
         "Linear model, known F, H, Q, R, white noises uncorrelated with each other and with x0.",
-        "With Gaussian noise: the minimum mean-square-error estimate (the conditional mean).",
-        "Without the Gaussian assumption: still the best LINEAR unbiased estimator.",
+        "With Gaussian noise: minimum variance and maximum likelihood (NFBP sec. 1.1.3).",
+        "The gain minimises trace(P+); Joseph's P+ holds for any gain (M&C sec. 12.3.7.1).",
         "Optimal only if the model and the noise statistics are right; mis-modelling breaks it.",
     ]),
     InterviewQuestion("m05.i02", "Why use the Joseph form of the covariance update?", [
         "(I - KH) P (I - KH)^T + K R K^T is valid for ANY gain; (I - KH) P only for the optimal gain.",
-        "Sum of congruences of PSD matrices: stays symmetric and positive semi-definite.",
-        "First-order insensitive to errors in K (round-off, sub-optimal or scheduled gains).",
+        "Symmetric sum of PSD terms: M&C says it keeps P positive definite; NFBP: far less likely to fail.",
+        "A gain error enters only at second order (completed square, Astrom & Murray Thm 8.4).",
         "Cost: more multiplications. Alternatives: square-root or UD filters.",
     ]),
     InterviewQuestion("m05.i03", "How do you choose Q and R for a new filter?", [
-        "R from sensor data: static logs, datasheets, Allan deviation.",
+        "R from sensor data first (lab measurements, datasheets, Allan deviation), then tune Q.",
         "Q from the physics: spectral density of unmodelled accelerations or bias drift, discretised (Van Loan).",
         "Check with NEES in simulation and NIS on real data against chi-square bounds.",
-        "Q also covers model errors; too small makes the filter overconfident and can diverge.",
+        "Q also covers model errors (M&C p. 463); too small makes P overly optimistic (NFBP 2.3.2).",
     ]),
     InterviewQuestion("m05.i04", "What are NEES and NIS? How do you use them?", [
         "NEES = e^T P^-1 e needs the truth: only in simulation (Monte Carlo).",
@@ -538,8 +539,8 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m05.i06", "Normal equations or QR for least squares? Why?", [
         "cond(H^T H) = cond(H)^2: the normal equations lose twice the digits.",
-        "QR (or SVD) works on H directly: error of order cond(H) times eps.",
-        "Normal equations are fine and cheap when H is well conditioned; information form is useful for fusion.",
+        "QR or SVD is the preferred direct method; it works on H and never forms H^T H.",
+        "The information form (information adds, M&C Eq. 12.86) is useful for fusing data.",
         "Scale the states (units) first; poor scaling causes bad conditioning.",
     ]),
     InterviewQuestion("m05.i07", "How do you get the discrete process noise from a continuous model?", [
@@ -555,26 +556,25 @@ INTERVIEW = [
         "Batch is natural for orbit determination; recursive for real-time navigation.",
     ]),
     InterviewQuestion("m05.i09", "What is observability? Give an unobservable example from GNC.", [
-        "The initial state follows uniquely from the outputs; linear test: rank of [H; HF; ...] = n.",
+        "The state can be found from the outputs; linear test: rank of [H; HF; ...] = n.",
         "Example: absolute position with only velocity measurements.",
-        "Example: gyro bias and attitude about an axis with no attitude sensor information.",
+        "Example: attitude from one vector measurement: rotation about that vector (M&C 5.6.1).",
         "Unobservable states keep their prior covariance (or grow with Q); the filter cannot correct them.",
     ]),
     InterviewQuestion("m05.i10", "Filter or smoother: when do you use which?", [
         "Filter: causal, real time, uses past data only.",
         "Smoother: uses all data, lower covariance; post-flight reconstruction, orbit determination, sensor calibration.",
         "RTS: forward filter, then a backward pass with gain C = P_k F^T (P-_{k+1})^-1.",
-        "The last smoothed point equals the filter; the biggest gain is in the middle of the data.",
+        "The last smoothed point equals the filter (M&C Eq. 12.138); RTS needs the stored filter output.",
     ], level="deep"),
     InterviewQuestion("m05.i11", "How do you build a gyro error model for a navigation filter?", [
         "Allan deviation of a static log: ARW slope -1/2 (N at tau = 1 s), RRW slope +1/2 (K at tau = 3 s).",
         "Bias instability: the flat part, value about 0.664 B; often a Gauss-Markov state.",
         "Filter: white rate noise (var N^2/dt per sample) plus a bias random-walk state (Q = K^2 dt).",
-        "Validate: simulate the model and compare its Allan deviation with the measured one.",
     ], level="deep"),
     InterviewQuestion("m05.i12", "The filter's covariance looks fine but the estimates are wrong. How can that be?", [
         "P is computed from the model only; it does not see the data. A wrong model gives a confident but wrong P.",
-        "Causes: wrong Q or R, unmodelled biases, wrong time alignment, wrong frame or sign.",
+        "Causes: wrong Q or R, unmodelled biases or parameters, wrong time alignment.",
         "Check consistency: NEES in Monte Carlo with the TRUE model differing from the filter model.",
         "Fixes: model the bias as a state, inflate Q, consider states (Schmidt-Kalman).",
     ], level="deep"),

@@ -9,9 +9,9 @@ model and the discrete process noise for your Module 6 attitude filter
 ## Why this lab
 
 In Module 6 your MEKF runs on the drone. It needs two numbers per gyro
-axis that you cannot guess: the white rate noise and the bias drift.
-Wrong values give a filter that is overconfident (it diverges) or too
-pessimistic (it trusts the accelerometer during manoeuvres). This lab
+axis that you cannot guess: the white rate noise and the bias drift
+(the gyro model of M&C §4.7.1). Wrong values make the filter
+overconfident or pessimistic (Chen et al. 2018, §II.B). This lab
 gets the numbers from **your** sensor, builds a model from the Lesson 3
 blocks, and checks the model the honest way: simulate it and compare its
 Allan deviation with the measured one.
@@ -41,11 +41,14 @@ $$ \omega_{meas} = \omega + b + \eta_v, \qquad \dot b = \eta_u , $$
 
 with $\eta_v$ white rate noise of PSD $N^2$ (angle random walk, ARW) and
 $\eta_u$ white noise of PSD $K^2$ (rate random walk, RRW: the bias random
-walk). Optional third term: a first-order Gauss–Markov bias for the flat
-"bias instability" part of the curve. A constant turn-on bias does not
-show in the Allan deviation; ignore it here.
+walk). This is M&C Eq. (4.31) with $\sigma_v = N$, $\sigma_u = K$.
+Optional third term: a first-order Gauss–Markov bias for the flat
+"bias instability" part of the curve (Hu et al. 2026, §3, Eqs. 17–21).
+The Allan variance uses differences of successive averages (Nirmal et
+al. 2016, Eq. 4), so a constant turn-on bias cancels; ignore it here.
 
-Allan deviation of each term (IEEE Std 952-1997):
+Allan deviation of each term (Hu et al. 2026, Eqs. 13–16; Nirmal et al.
+2016, Table 1):
 
 | Term | Allan deviation $\sigma(\tau)$ | Slope (log-log) | Read the parameter |
 | --- | --- | --- | --- |
@@ -57,34 +60,39 @@ Allan deviation of each term (IEEE Std 952-1997):
 
 1. **Data check.** Take your longest static log from the Module 4 lab.
    You need at least 1 h at a fixed rate; 3 h is better, because the
-   $+1/2$ slope only shows at long $\tau$. If your log is shorter, record a
+   $+1/2$ slope of a drifting bias shows at long $\tau$, with logs of
+   hours (Nirmal et al. 2016, §3.2). If your log is shorter, record a
    new one with the Module 3 firmware. Note the temperature at start and
    end if your IMU reports it.
 2. **Measured Allan deviation.** Per gyro axis, overlapping Allan
    deviation in rad/s for log-spaced $\tau$ from one sample period to
-   one tenth of the log length. Plot it with error bars: the relative
-   uncertainty is about $1/\sqrt{2(n-1)}$ for $n$ independent clusters of
-   length $\tau$.
+   one tenth of the log length (the range Nirmal et al. 2016 use, §3.2).
+   Plot it with error bars; find and cite a published confidence
+   estimate for the Allan variance and state which one you use.
 3. **Fit the parameters.** Fit lines of slope $-1/2$ and $+1/2$ only in
    the $\tau$ ranges where the curve really has that slope. Give $N$, $K$
    and $B$ per axis in SI units (rad/√s, rad/s^(3/2), rad/s) **and** in
    datasheet units (deg/√h, (deg/h)/√h, deg/h). Compare with the
    datasheet.
-4. **Short-$\tau$ check.** At very short $\tau$ the measured curve can
-   leave the $-1/2$ line. Explain why with your IMU's digital low-pass
-   filter setting from the Module 3 lab. Fit $N$ above that region.
+4. **Short-$\tau$ check.** Check whether the measured curve leaves the
+   $-1/2$ line at very short $\tau$. If it does, relate the $\tau$ range
+   to your IMU's digital low-pass filter setting from the Module 3 lab,
+   and fit $N$ above that region.
 5. **Simulate the model.** Generate gyro errors with the same sample rate
    and length as the log: white noise with standard deviation
    $N/\sqrt{\Delta t}$ per sample, plus a bias random walk with increments
-   of variance $K^2\Delta t$ (plus your Gauss–Markov term with
+   of variance $K^2\Delta t$ (M&C Eqs. 4.50, 4.39–4.40; M&C Eq. 4.54 is
+   the exact discrete version, with an extra $K^2\Delta t/12$ term in the
+   rate noise) (plus your Gauss–Markov term with
    `gauss_markov`, if you use one). Make 20 independent realisations.
 6. **Compare.** Compute the Allan deviation of each realisation with the
    **same** code as in task 2. Plot the measured curve over the median
    and the 5–95 % envelope of the simulated curves, one figure per axis.
 7. **Filter noise for Module 6.** For the one-axis model with state
    $[\theta, b]$, $\dot\theta = \omega_{meas} - b - \eta_v$,
-   $\dot b = \eta_u$: compute $Q_d$ with your `van_loan` at your filter
-   rate. Derive $Q_d$ by hand as well and compare. Write the final
+   $\dot b = \eta_u$ (the single-axis model of M&C §6.3): compute $Q_d$
+   with your `van_loan` at your filter rate. Derive $Q_d$ by hand as well
+   and compare. Write the final
    numbers into a small config file for Module 6.
 
 ## Acceptance criteria
@@ -94,9 +102,9 @@ Allan deviation of each term (IEEE Std 952-1997):
 - [ ] For each axis, the measured Allan deviation lies inside the
       simulated 5–95 % envelope for every $\tau$ between 10 sample
       periods and one tenth of the log length, **or** the write-up names
-      the cause of each excursion (for example a temperature trend).
-- [ ] Task 4 answered: the $\tau$ range where the low-pass filter changes
-      the curve, with the reason.
+      the cause of each excursion.
+- [ ] Task 4 answered: whether the curve leaves the $-1/2$ line at short
+      $\tau$, and if so the $\tau$ range and your explanation.
 - [ ] `van_loan` and your hand-derived $Q_d$ agree to a relative error
       ≤ 1e-12.
 - [ ] Analysis notebook, figures and the Module 6 config file committed
@@ -105,6 +113,14 @@ Allan deviation of each term (IEEE Std 952-1997):
 ## Review
 
 Run `/examine m05 project` and mention that the lab is done. The examiner
-asks how you read $N$ and $K$ from the plot, why the curve bends at short
-$\tau$, and how $N$ turns into the discrete noise of your filter. It does
+asks how you read $N$ and $K$ from the plot, what the curve does at short
+$\tau$ and why, and how $N$ turns into the discrete noise of your filter. It does
 not fit the curves for you.
+
+## Sources
+
+M&C §4.7.1 (Eqs. 4.31–4.54) and §6.3; Z. Chen et al., arXiv:1807.08855;
+Q. Hu et al., "The Setting of IMU Parameters in Kalman Filtering-based
+Information Fusion", arXiv:2608.21433; K. Nirmal et al., "Noise modeling
+and analysis of an IMU-based attitude sensor", arXiv:1608.07053.
+Full claims table: `sources/m05.md`.

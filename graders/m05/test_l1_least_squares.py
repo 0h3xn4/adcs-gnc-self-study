@@ -23,7 +23,7 @@ def test_sample_mean_cov():
         if not np.allclose(P, ref, rtol=1e-10, atol=1e-12):
             hint = ""
             if np.allclose(P, np.atleast_2d(np.cov(X, rowvar=False, ddof=0)), rtol=1e-10, atol=1e-12):
-                hint = "  Your result is the biased (maximum-likelihood) estimate."
+                hint = "  Your result is the biased estimate (divided by N)."
             elif np.allclose(P, (X.T @ X) / (n_samp - 1), rtol=1e-10):
                 hint = "  The mean is not removed."
             pytest.fail(f"wrong covariance for {n_samp} samples of dimension {n_dim}.{hint}",

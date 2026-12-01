@@ -15,10 +15,11 @@
 
 ### Why estimation
 
-Every GNC system works with uncertain numbers. A star tracker, a GNSS
-receiver and a radar give noisy measurements. The estimator combines them
-with a model and gives the best guess **and** how good the guess is. This
-module builds the linear tools. Module 6 extends them to nonlinear
+Measurements are never perfect: each one is the true value plus an
+error that you never know exactly (M&C §12.3.1, p. 451). An estimator
+combines measurements with a model and gives the best guess **and** how
+good the guess is, as an error covariance (M&C p. 450). This module
+builds the linear tools. Module 6 extends them to nonlinear
 models and attitude (EKF, MEKF).
 
 ### Mean and covariance
@@ -29,9 +30,9 @@ $\mathbf m = E[\mathbf x]$ and the covariance
 $$ P = E\big[(\mathbf x-\mathbf m)(\mathbf x-\mathbf m)^T\big]. $$
 
 $P$ is symmetric and positive semi-definite. The diagonal holds the
-variances $\sigma_i^2$. The off-diagonal terms give the correlation
-coefficients $\rho_{ij} = P_{ij}/\sqrt{P_{ii}P_{jj}}$, with
-$|\rho_{ij}|\le 1$.
+variances $\sigma_i^2$. An off-diagonal term is $P_{ij} =
+\rho_{ij}\sigma_i\sigma_j$, with the correlation coefficient
+$-1\le\rho_{ij}\le 1$ (NFBP App. A, p. 105; §2.1.1).
 
 In this course the estimation error is $\mathbf e = \mathbf x_{true} -
 \hat{\mathbf x}$, and "the covariance of the estimate" means $E[\mathbf
@@ -42,8 +43,9 @@ From $N$ samples $\mathbf x_1,\dots,\mathbf x_N$ you estimate
 $$ \bar{\mathbf x} = \frac1N\sum_i \mathbf x_i, \qquad \hat P = \frac{1}{N-1}\sum_i (\mathbf x_i-\bar{\mathbf x})(\mathbf x_i-\bar{\mathbf x})^T . $$
 
 The factor $N-1$ makes $\hat P$ unbiased: the sample mean uses up one
-degree of freedom. With $1/N$ you get the maximum-likelihood estimate,
-which is too small on average.
+degree of freedom. With $1/N$ the estimate is biased and too small on
+average, by the factor $(N-1)/N$ (Reichel 2025, §3, scalar case; the
+matrix case follows element by element).
 
 ### Linear maps
 
@@ -54,21 +56,25 @@ lesson of this module:
 
 $$ \mathbf m_y = A\mathbf m + \mathbf b, \qquad P_y = A\,P\,A^T . $$
 
-These rules hold for any distribution. If $\mathbf x$ is Gaussian, then
-$\mathbf y$ is Gaussian too, so mean and covariance describe it fully.
+These rules use only the linearity of the expectation, so they hold for
+any distribution (M&C uses the covariance rule in Example 12.4, p. 460,
+and Eq. 12.131). A Gaussian keeps its form under such a map (NFBP builds
+Gaussian samples this way, App. A, Eq. A.6), and mean and covariance
+describe a Gaussian fully (NFBP App. A, p. 105).
 
 ### Sampling a Gaussian
 
 Monte Carlo tests need samples of $N(\mathbf m, P)$. A generator gives
 you independent standard normals $\mathbf z\sim N(0, I)$. Factor $P$ with
 the **Cholesky decomposition** $P = LL^T$, where $L$ is lower triangular
-with a positive diagonal. Then use the linear-map rule to find which
+(NFBP App. A, Eq. A.4; M&C §12.3.6, p. 462). Then use the linear-map rule to find which
 affine function of $\mathbf z$ has mean $\mathbf m$ and covariance $P$.
 Watch the shapes: numpy stores samples as rows.
 
 Cholesky needs $P$ to be positive definite. A covariance that is only
 semi-definite (a perfectly known direction) needs an eigen-decomposition
-or an $LDL^T$ factor instead.
+instead (NFBP App. A, Eqs. A.7–A.8; M&C Example 12.4) or a $UDU^T$ factor
+(NFBP §7.2).
 
 ### Least squares
 
@@ -76,29 +82,36 @@ The measurement model is linear:
 
 $$ \mathbf y = H\mathbf x + \mathbf v, \qquad E[\mathbf v] = 0,\; E[\mathbf v\mathbf v^T] = R , $$
 
-with $H$ of size $m\times n$, $m\ge n$, and full column rank. **Weighted
-least squares** (WLS) minimises
+with $H$ of size $m\times n$, $m\ge n$, and full column rank (M&C
+§12.3.2). **Weighted least squares** (WLS) minimises
 
 $$ J(\mathbf x) = (\mathbf y - H\mathbf x)^T\,W\,(\mathbf y - H\mathbf x). $$
 
-Set the gradient to zero. You get the **normal equations**
+Set the gradient to zero (M&C §12.3.2 does this for
+$W = R^{-1}$). You get the **normal equations**
 
 $$ H^TWH\,\hat{\mathbf x} = H^TW\mathbf y . $$
 
-The best choice is $W = R^{-1}$: accurate measurements get large weights.
-With that choice, $\hat{\mathbf x}$ is the minimum-variance linear
-unbiased estimate (the Gauss–Markov theorem), and
+The usual choice is $W = R^{-1}$: accurate measurements get large
+weights. With that choice, $\hat{\mathbf x}$ is unbiased (M&C Eq. 12.83)
+and its covariance is
 
-$$ P = E[\mathbf e\mathbf e^T] = (H^TR^{-1}H)^{-1}. $$
+$$ P = E[\mathbf e\mathbf e^T] = (H^TR^{-1}H)^{-1} $$
 
-$H^TR^{-1}H$ is the **information matrix**. Information from independent
-measurements adds. This fact is the bridge to the Kalman filter in
-Lesson 2.
+(M&C Eq. 12.102). For Gaussian noise this covariance equals the
+Cramér–Rao lower bound, so no unbiased estimator does better: the
+estimator is efficient (M&C §12.3.4, Eqs. 12.98–12.102).
+
+$H^TR^{-1}H$ is the **Fisher information matrix** (M&C Eq. 12.100).
+Information from new, independent measurements adds (M&C Eq. 12.86).
+This fact is the bridge to the Kalman filter in Lesson 2.
 
 **Whitening.** Factor $W = L_wL_w^T$. Then
 $J = \|L_w^T(\mathbf y - H\mathbf x)\|^2$: a weighted problem is an
 ordinary least-squares problem in the scaled quantities $L_w^TH$ and
 $L_w^T\mathbf y$. With $W = R^{-1}$, the scaled noise has covariance $I$.
+NFBP App. A (p. 106) uses a Cholesky factor of $R$ in the same way, to
+turn correlated measurements into uncorrelated ones.
 
 ### Normal equations versus QR
 
@@ -107,9 +120,9 @@ The normal equations are short to write but numerically poor. The
 
 $$ \operatorname{cond}(H^TH) = \operatorname{cond}(H)^2 . $$
 
-A solver loses about $\log_{10}\operatorname{cond}$ decimal digits. With
-$\operatorname{cond}(H) = 10^7$, an orthogonal method keeps about 9 of
-the 16 digits. The normal equations keep about 2.
+So in IEEE double precision the normal equations are numerically
+singular once $\operatorname{cond}(H)\ge 10^7$. The preferred direct
+methods are QR and the SVD (Ipsen 2025, §1, arXiv:2507.18466).
 
 The **QR decomposition** avoids the square. Write the (whitened) $H$ as
 $H = Q_1R_1$, with $Q_1$ ($m\times n$) having orthonormal columns and
@@ -123,9 +136,11 @@ $R_1$ ($n\times n$) upper triangular. `np.linalg.qr` gives exactly this
 The grader fits a degree-10 polynomial with $\operatorname{cond}(H)\approx
 2\times10^7$ and exact data. It tests that you keep the digits.
 
-Ill conditioning in practice often comes from **scaling**: one state in
-metres, another in kilometres per second. Scale the states first; then
-choose the solver.
+Poor **scaling** of the states (one in metres, another in kilometres
+per second) widens the range of the numbers. NFBP §7.1 (p. 64) lists
+scaling the variables as one precaution; M&C §12.3.6 (p. 462) notes that
+the batch matrix becomes ill-conditioned when observability is low.
+Scale the states first; then choose the solver.
 
 ---
 
@@ -197,8 +212,10 @@ derive("m05.D2", "...")   # symbols: y1, y2, r1, r2
 
 ## Go deeper (optional)
 
-* Crassidis & Junkins, "Optimal Estimation of Dynamic Systems",
-  Chapters 1–2 (least squares, probability concepts).
-* Simon, "Optimal State Estimation", Chapters 2–3.
-* Golub & Van Loan, "Matrix Computations", the chapter on least squares
-  (QR, conditioning).
+* M&C §12.3.1–12.3.4 (batch and sequential least squares, maximum
+  likelihood, Cramér–Rao bound).
+* NFBP = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best
+  Practices", NASA/TP-2018-219822, App. A (random variables, sampling).
+* I. C. F. Ipsen, "Solution of Least Squares Problems with Randomized
+  Preconditioned Normal Equations", arXiv:2507.18466, §1 (normal
+  equations versus QR).

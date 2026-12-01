@@ -14,11 +14,13 @@
 
 ### A filter must know how wrong it is
 
-A filter gives two things: $\hat{\mathbf x}$ and $P$. Downstream users
-trust $P$: a guidance law decides whether to abort, a fault detector
-decides whether a measurement is an outlier. A filter is **consistent**
-if its errors are zero-mean and their actual covariance matches $P$. You
-cannot see that from one run. You test it statistically.
+A filter gives two things: $\hat{\mathbf x}$ and $P$. Other functions
+use $P$. For example, measurement editing compares each innovation with
+its covariance to reject outliers (NFBP §9.1, p. 93). A filter is
+**consistent** if its errors are zero-mean and their actual covariance
+matches $P$, and its innovations are white with covariance $S$ (Chen et
+al. 2018, Eqs. 11–15). You cannot see that from one run. You test it
+statistically.
 
 ### NEES
 
@@ -27,67 +29,85 @@ The normalised estimation error squared at step $k$ is
 $$ \epsilon_k = \mathbf e_k^TP_k^{-1}\mathbf e_k, \qquad \mathbf e_k = \mathbf x_k - \hat{\mathbf x}_k . $$
 
 If $\mathbf e_k\sim N(0,P_k)$, then $\epsilon_k$ is chi-square with $n$
-degrees of freedom: whiten $\mathbf e_k$ with the Cholesky factor of
-$P_k$ and you get a sum of $n$ squared standard normals. Its mean is $n$.
-Compute it with a linear solve, not with `inv(P)`.
+degrees of freedom: whiten $\mathbf e_k$ with a square root of $P_k$
+and you get a sum of $n$ squared standard normals. Its mean is $n$
+(Chen et al. 2023, Eqs. 7–11). Compute it with a linear solve, not with
+`inv(P)`.
 
 NEES needs the **truth**. So you use it in simulation: run $M$ Monte
-Carlo runs with independent noise and initial errors, and average:
+Carlo runs with independent noise and initial errors, and average
+(Chen et al. 2018, Eq. 20):
 
 $$ \bar\epsilon_k = \frac1M\sum_{i=1}^M\epsilon_k^{(i)}, \qquad M\bar\epsilon_k \sim \chi^2_{Mn}. $$
 
-Choose a two-sided interval with probability $1-\alpha$ for the
-chi-square variable, then divide by $M$. With $n = 2$, $M = 100$ and
-$\alpha = 0.05$ the interval is about $[1.63,\;2.41]$. About 95 % of the
-time steps should fall inside.
+(The sum $M\bar\epsilon_k$ is a sum of $Mn$ independent squared standard
+normals, by the whitening argument above.) Choose a two-sided interval
+with probability $1-\alpha$ for the chi-square variable, then divide by
+$M$. With $n = 2$, $M = 100$ and $\alpha = 0.05$ the interval is about
+$[1.63,\;2.41]$ (computed with `scipy.stats.chi2`). About 95 % of the
+time steps should fall inside (Chen et al. 2018, §II.B).
 
-* Average NEES **above** the interval: the filter is **overconfident**.
-  $P$ is too small. Typical cause: $Q$ too small, or a model error.
-* **Below**: the filter is too pessimistic. $Q$ or $R$ too large. It
-  works, but it wastes information and its outputs mislead users.
+* Average NEES **above** the interval: the filter is **overconfident**
+  ("optimistic"). $P$ is too small compared with the true errors (Chen
+  et al. 2018, §II.B). One cause: uncertainty that the filter ignores,
+  e.g. a $Q$ that is too small or an unmodelled parameter (NFBP §2.3.2,
+  "filter smugness").
+* **Below**: the filter is too pessimistic ("underconfident"). $P$ is
+  too large compared with the true errors (Chen et al. 2018). The filter
+  then does not blend model and measurements in the right proportion.
 
 ### NIS
 
 The normalised innovation squared
 $\nu_k^TS_k^{-1}\nu_k$ is chi-square with $m$ degrees of freedom for a
-consistent filter. It needs **no truth**. You can compute it on real
-flight data. On one long run, average it over time instead of over runs.
-Also check that innovations are white: their sample autocorrelation at
-lags $\ne 0$ should be small.
+consistent filter (Chen et al. 2023, §III.A; NFBP §9.1, Eq. 9.2). It
+needs **no truth**. You can compute it on real flight data. On one long
+run, average it over time instead of over runs (Chen et al. 2018,
+footnote 1). Also check that innovations are white: for a consistent
+filter they are uncorrelated between steps (Chen et al. 2018, Eq. 15), so
+their sample autocorrelation at lags $\ne 0$ should be small.
 
 ### Divergence
 
-If $Q$ is too small, $P$ shrinks too fast. The gain $K$ goes to zero.
-The filter stops listening to measurements and follows its own wrong
-model. The errors grow, but $P$ says everything is fine. This is
-**divergence**. NEES shows it immediately. NIS shows it a little later.
+Process noise gives the filter a fading memory and compensates for
+model errors (M&C p. 463). If $Q$ is too small, $P$ shrinks too fast.
+As the covariance decreases, the filter puts more weight on its previous
+estimate and less on new measurements (M&C p. 454). It then follows its
+own wrong model. The errors grow, but $P$ says everything is fine
+(overly optimistic covariance, NFBP §2.3.2). Filters can be prone to
+such **divergence** (M&C p. 450).
 
 A second cause: a state that the measurements cannot see.
 
 ### Observability
 
 For a time-invariant model, the state is observable if and only if
+(NFBP §1.1.3, Eq. 1.25; Åström & Murray Theorem 8.1 for continuous time)
 
 $$ \mathcal O = \begin{bmatrix} H\\ HF\\ HF^2\\ \vdots\\ HF^{n-1}\end{bmatrix} $$
 
 has rank $n$. Each block row tells you what $\mathbf z_{k+j}$ says about
 $\mathbf x_k$ (without noise). The null space of $\mathcal O$ contains the
-directions you can never learn. In those directions $P$ keeps its initial
-value or grows with $Q$, and the estimate is only a guess.
+directions you can never learn (Åström & Murray, proof of Theorem 8.1).
+NFBP Ch. 5 shows the effect on $P$: an unobservable random constant
+keeps its initial variance, and an unobservable random walk grows
+without bound (§5.1.1, §5.2.1).
 
-Examples: absolute position from velocity measurements only; the
-heading of a drone that has only a gyro and an accelerometer (gravity
-says nothing about a rotation about the vertical). Numerical
-rank needs care: scale the states, and use the singular values of
-$\mathcal O$ (what `np.linalg.matrix_rank` does), not its determinant.
+Examples: absolute position from velocity measurements only (check it
+with the rank test); attitude from one vector measurement, such as
+gravity from an accelerometer: the rotation about that vector is not
+observable (M&C §5.6.1, Eq. 5.140). Numerical rank needs care: scale the
+states, and use the singular values of $\mathcal O$ (what
+`np.linalg.matrix_rank` does), not its determinant.
 
 ### Steady state
 
-For a time-invariant model that is observable, and with every mode
-driven by process noise (formally: detectable and stabilisable),
-$P_k^-$ converges to the solution of the discrete algebraic
-Riccati equation (DARE), and $K$ becomes constant. Many flight
-filters use this constant gain. D7 asks for the scalar case.
+For a time-invariant model, $P_k^-$ usually converges quickly to a
+solution of the discrete algebraic Riccati equation (DARE), and $K$
+becomes constant (M&C §12.3.7.1). NFBP §1.1.3
+(p. 4) states the condition as detectability, and warns that the
+steady-state gain belongs to linear time-invariant problems. D7 asks for
+the scalar case.
 
 ### Smoothing
 
@@ -95,6 +115,9 @@ The filter estimate at step $k$ uses $\mathbf z_1..\mathbf z_k$. After a
 flight, you have all data. The **Rauch–Tung–Striebel (RTS) smoother**
 runs the filter forward, stores the posteriors, then runs backward from
 $k = N-1$ to $0$:
+
+(M&C §12.3.7.3, Eqs. 12.138–12.139, there with $\mathcal K_k$ for $C_k$
+and the covariance line written as $P^+_k - C_k(P^-_{k+1} - P^s_{k+1})C_k^T$):
 
 $$ C_k = P^+_kF^T\big(P^-_{k+1}\big)^{-1}, \qquad \hat{\mathbf x}^s_k = \hat{\mathbf x}^+_k + C_k\big(\hat{\mathbf x}^s_{k+1} - \hat{\mathbf x}^-_{k+1}\big), $$
 
@@ -104,11 +127,18 @@ with $\hat{\mathbf x}^-_{k+1} = F\hat{\mathbf x}^+_k$,
 $P^-_{k+1} = FP^+_kF^T + Q$, and the start
 $\hat{\mathbf x}^s_N = \hat{\mathbf x}^+_N$, $P^s_N = P^+_N$.
 
-The smoother gives the solution of one big least-squares problem over
+Rauch, Tung and Striebel derived it as the maximum-likelihood estimate
+of the states over a fixed interval (NFBP Ch. 10, p. 95). For Gaussian
+noise, maximum likelihood is weighted least squares (M&C §12.3.4), so
+the smoother gives the solution of one big least-squares problem over
 the whole trajectory: prior, process noise and measurements together.
-The grader builds exactly that problem and compares. Uses: post-flight
-reconstruction, orbit determination, sensor calibration. The smoother
-is not causal, so it does not run in a real-time loop.
+The grader builds exactly that problem and compares. Its covariance is
+smaller than the filter's (M&C p. 468). Uses: trajectory reconstruction
+on the ground and help with filter tuning (NFBP Ch. 10), and sensor
+calibration (M&C §6.2.2, a gyro calibration smoother). The smoother is
+not causal, so it does not run in a real-time loop (M&C p. 468). NFBP
+notes that the RTS form can have numerical problems and prefers the
+Fraser–Potter form; this course uses RTS for its simple structure.
 
 ---
 
@@ -209,8 +239,13 @@ derive("m05.D7", "...")   # symbols: q, r
 
 ## Go deeper (optional)
 
-* Bar-Shalom, Li & Kirubarajan, "Estimation with Applications to Tracking
-  and Navigation", the chapter on filter consistency (NEES, NIS tests).
-* Simon, "Optimal State Estimation", Chapter 9 (optimal smoothing).
+* Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?:
+  Auto-tuning Kalman Filters with Bayesian Optimization",
+  arXiv:1807.08855, 2018, §II (consistency, NEES/NIS tests).
+* Z. Chen et al., "Kalman Filter Auto-tuning through Enforcing
+  Chi-Squared Normalized Error Distributions with Bayesian
+  Optimization", arXiv:2306.07225, 2023, §III.
+* NFBP (NASA/TP-2018-219822) Ch. 10 (smoothing) and §9.1 (editing).
 * H. E. Rauch, F. Tung, C. T. Striebel, "Maximum Likelihood Estimates of
-  Linear Dynamic Systems", *AIAA Journal*, 1965.
+  Linear Dynamic Systems", *AIAA Journal* 3(8), 1445–1450, 1965 (as cited
+  in M&C Ch. 12, ref. 23).

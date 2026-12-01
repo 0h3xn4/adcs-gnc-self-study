@@ -62,9 +62,9 @@ gives noisy 2-D positions at 1 Hz. The team asks three questions:
 
 - [ ] Correct tuning: at least 85 % of the time steps have average NEES
       and average NIS inside the 95 % bounds (100 runs). (The expected
-      value is 95 %; neighbouring steps are correlated, so one seed set
-      can land lower by chance. Report the fraction for two independent
-      seed sets.)
+      value is 95 % by construction of the bounds; one seed set can land
+      lower by chance. Report the fraction for two independent seed
+      sets.)
 - [ ] `q_true / 100`: average NEES above the upper bound for most of the
       second half of the run, and the write-up names the mechanism
       (gain too small, overconfident covariance).
