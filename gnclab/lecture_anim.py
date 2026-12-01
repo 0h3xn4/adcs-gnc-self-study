@@ -51,8 +51,18 @@ ACCENT = "#58c4dd"
 VOICE = "am_michael"            # "Voice 2", chosen by the learner
 SPEED = 1.0
 SR = 24000
-SENTENCE_PAUSE = 0.32           # s between sentences inside one say()
-GAP = 0.45                      # s of silence after each say() clip
+SENTENCE_PAUSE = 0.42           # s between sentences inside one say()
+QUESTION_PAUSE = 0.65           # s after a sentence that ends with "?"
+GAP = 0.55                      # s of silence after each say() clip
+
+# Tones mark inflection points, as a human speaker would: slower, framed by
+# pauses, and with a slightly different timbre (a blend with a second voice).
+TONES = {
+    "normal":   {"speed": 1.00, "pre": 0.0,  "post": 0.0, "blend": None},
+    "key":      {"speed": 0.90, "pre": 0.45, "post": 0.35, "blend": ("am_fenrir", 0.25)},
+    "plain":    {"speed": 0.95, "pre": 0.25, "post": 0.2, "blend": ("am_puck", 0.15)},
+    "question": {"speed": 0.95, "pre": 0.2,  "post": 0.6, "blend": None},
+}
 
 # Words the default phonemizer gets wrong. Values are IPA as used by Kokoro.
 LEXICON = {
@@ -105,7 +115,22 @@ def speakable(text: str) -> str:
         w, pl = m.group(1), m.group(2)
         return m.group(0) if w in _KEEP else " ".join(_LETTER[c] for c in w) + ("s" if pl else "")
 
+    # Two or more single capital letters in a row ("A B N") are symbols: spell
+    # every letter (otherwise "A" is read as the article).
+    text = re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+", lambda m: " ".join(_LETTER[c] for c in m.group(0).split()), text)
     return _ACRONYM.sub(spell, text)
+
+
+def narration_warnings(text: str) -> list[str]:
+    """Script style problems that make the voice sound unnatural."""
+    out = []
+    if re.search(r"[:;]", text):
+        out.append("colon/semicolon chains clauses; split into sentences")
+    if re.search(r"\b(Honestly|Well|So|Now|Okay|Right)[,.!]?\s*$", text.split(".")[0] if "." in text else text):
+        out.append("lone interjection")
+    if re.search(r"\b(your turn|guess|predict|think)\b[^?]*\.$", text, re.I):
+        out.append("prompt to the viewer should be a question ending with '?'")
+    return out
 
 
 class Voice:
@@ -117,6 +142,7 @@ class Voice:
         base = Path(os.environ.get("GNCLAB_KOKORO", repo_root() / "lectures/build/kokoro"))
         self.k = Kokoro(str(base / "model.onnx"), str(base / "voices.npz"))
         self.style = self.k.get_voice_style(VOICE)
+        self.voices = {v: self.k.get_voice_style(v) for v in self.k.get_voices()}
         self.cache = base / "cache"
         self.cache.mkdir(parents=True, exist_ok=True)
         self._lex = {k.lower(): v for k, v in LEXICON.items()}
@@ -134,23 +160,34 @@ class Voice:
         joined = " ".join(out)
         return re.sub(r"\s+([.,;:!?])", r"\1", joined)
 
-    def wav(self, text: str) -> tuple[Path, float]:
+    def style_for(self, tone: str):
+        blend = TONES[tone]["blend"]
+        if not blend:
+            return self.style
+        other, w = blend
+        return (1 - w) * self.style + w * self.voices[other]
+
+    def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{GAP}|{spoken}|{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
+        cfg = TONES[tone]
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|{spoken}|"
+                           f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
             # One sentence at a time: no automatic mid-sentence chunking, and the
             # pauses between sentences are ours, not the model's.
-            parts = []
-            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", spoken.strip()):
+            parts = [np.zeros(int(cfg["pre"] * SR), np.float32)]
+            style = self.style_for(tone)
+            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", spoken.strip()):
                 if not sent.strip():
                     continue
-                audio, sr = self.k.create(self.phonemes(sent), self.style, speed=SPEED, is_phonemes=True)
+                audio, sr = self.k.create(self.phonemes(sent), style, speed=SPEED * cfg["speed"], is_phonemes=True)
                 assert sr == SR
-                parts += [audio, np.zeros(int(SENTENCE_PAUSE * SR), np.float32)]
-            audio = np.concatenate(parts[:-1]) if parts else np.zeros(1, np.float32)
+                pause = QUESTION_PAUSE if sent.rstrip().endswith("?") else SENTENCE_PAUSE
+                parts += [audio, np.zeros(int(pause * SR), np.float32)]
+            audio = np.concatenate(parts[:-1]) if len(parts) > 1 else np.zeros(1, np.float32)
             pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
-            pcm = np.concatenate([pcm, np.zeros(int(GAP * SR), np.int16)])
+            pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
             with wave.open(str(path), "wb") as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
         with wave.open(str(path), "rb") as r:
@@ -181,16 +218,22 @@ class _LectureMixin:
         self.cues: list[tuple[float, float, str]] = []
         self.citations: list[dict] = []
         self.chapters: list[dict] = []
+        self.style_warnings: list[str] = []
         self._cite_mob = None
 
     # -- narration -------------------------------------------------------
     @contextmanager
-    def say(self, text: str, cite: str | None = None):
+    def say(self, text: str, cite: str | None = None, tone: str = "normal"):
+        """Narrate ``text``. tone: "normal", "key" (takeaways, inflection
+        points), "plain" (restating in plain words), "question" (to the viewer)."""
         text = " ".join(text.split())
-        path, dur = self._voice.wav(text)
+        for w in narration_warnings(text):
+            self.style_warnings.append(f"{w}: {text[:60]}…")
+        path, dur = self._voice.wav(text, tone)
         start = self.renderer.time
         self.add_sound(str(path))
-        self.cues.append((start, start + dur - GAP, text))
+        lead = TONES[tone]["pre"]
+        self.cues.append((start + lead, start + dur - GAP - TONES[tone]["post"], text))
         if cite:
             self.citations.append({"time": round(start, 1), "cite": cite, "text": text})
             self._show_cite(cite)
@@ -233,6 +276,26 @@ class _LectureMixin:
         """A section heading at the top; also marks a chapter."""
         self.chapter(text)
         return Text(text, font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.4)
+
+
+def _num(x: float, decimals: int) -> str:
+    # Reserve the minus sign's width for positive numbers so columns stay aligned.
+    body = f"{abs(x):.{decimals}f}"
+    return ("-" if x < 0 else r"\phantom{-}") + body
+
+
+def col_vector(values, decimals: int = 2, **kwargs):
+    """A column vector as one LaTeX bmatrix: brackets always fit the content."""
+    from manim import MathTex
+    rows = r" \\ ".join(_num(v, decimals) for v in values)
+    return MathTex(r"\begin{bmatrix}" + rows + r"\end{bmatrix}", **kwargs)
+
+
+def matrix_tex(rows, decimals: int = 2, **kwargs):
+    """A numeric matrix as one LaTeX bmatrix (fixed width, aligned columns)."""
+    from manim import MathTex
+    body = r" \\ ".join(" & ".join(_num(v, decimals) for v in row) for row in rows)
+    return MathTex(r"\begin{bmatrix}" + body + r"\end{bmatrix}", **kwargs)
 
 
 class LectureScene(_LectureMixin, MovingCameraScene):
@@ -300,7 +363,7 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     silences = [{"start": round(float(a), 1), "length": round(float(b), 1)} for a, b in
                 re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)", det)]
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
-            "long_silences": silences,
+            "long_silences": silences, "style_warnings": scene.style_warnings,
             "citations": scene.citations, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
@@ -320,7 +383,10 @@ def main(argv=None) -> int:
     for src in a.sources:
         meta = render(src, a.out, a.quality)
         print(f"{meta['id']}: {meta['duration'] / 60:.1f} min, {meta['size_bytes'] / 1e6:.1f} MB, "
-              f"{len(meta['citations'])} citations, {len(meta['long_silences'])} silences > 1.2 s")
+              f"{len(meta['citations'])} citations, {len(meta['long_silences'])} silences > 1.2 s, "
+              f"{len(meta['style_warnings'])} narration style warnings")
+        for w in meta["style_warnings"]:
+            print(f"   style: {w}")
         for sil in meta["long_silences"]:
             print(f"   silence {sil['length']} s at {sil['start'] / 60:.2f} min")
     return 0
