@@ -335,24 +335,24 @@ class _LectureMixin:
         return Text(text, font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.4)
 
 
-def _num(x: float, decimals: int) -> str:
-    # Reserve the minus sign's width for positive numbers so columns stay aligned.
-    body = f"{abs(x):.{decimals}f}"
-    return ("-" if x < 0 else r"\phantom{-}") + body
+def _bracketed(rows, decimals: int) -> str:
+    """Right-aligned numbers (signs and decimal points line up) inside
+    brackets with the same small margin on both sides."""
+    ncol = len(rows[0])
+    body = r" \\ ".join(" & ".join(f"{v:.{decimals}f}" for v in row) for row in rows)
+    return (r"\left[\,\begin{array}{" + "r" * ncol + "}" + body + r"\end{array}\,\right]")
 
 
 def col_vector(values, decimals: int = 2, **kwargs):
-    """A column vector as one LaTeX bmatrix: brackets always fit the content."""
+    """A column vector as one LaTeX expression: brackets always fit the content."""
     from manim import MathTex
-    rows = r" \\ ".join(_num(v, decimals) for v in values)
-    return MathTex(r"\begin{bmatrix}" + rows + r"\end{bmatrix}", **kwargs)
+    return MathTex(_bracketed([[v] for v in values], decimals), **kwargs)
 
 
 def matrix_tex(rows, decimals: int = 2, **kwargs):
-    """A numeric matrix as one LaTeX bmatrix (fixed width, aligned columns)."""
+    """A numeric matrix (or row vector) as one LaTeX expression, right-aligned."""
     from manim import MathTex
-    body = r" \\ ".join(" & ".join(_num(v, decimals) for v in row) for row in rows)
-    return MathTex(r"\begin{bmatrix}" + body + r"\end{bmatrix}", **kwargs)
+    return MathTex(_bracketed([list(r) for r in rows], decimals), **kwargs)
 
 
 class LectureScene(_LectureMixin, MovingCameraScene):
