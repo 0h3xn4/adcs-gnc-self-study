@@ -61,6 +61,8 @@ LEXICON = {
     "Lyapunov": "ljəpˈuːnɑːf", "Stumpff": "ʃtˈʊmpf", "Cholesky": "ʃəlˈɛski",
     "Runge": "ɹˈʊŋə", "Kutta": "kˈʊtɑː", "Bode": "bˈoʊdi", "Crassidis": "kɹəsˈiːdɪs",
     "Shepperd": "ʃˈɛpɚd", "Rodrigues": "ɹoʊdɹˈiːɡɛs", "Euler": "ˈɔɪlɚ",
+    "eigenvector": "ˈaɪɡənvˌɛktɚ", "eigenvectors": "ˈaɪɡənvˌɛktɚz",
+    "eigenvalue": "ˈaɪɡənvˌæljuː", "eigenvalues": "ˈaɪɡənvˌæljuːz",
 }
 # Written forms that should be spoken differently (applied before phonemizing).
 SPOKEN = {
