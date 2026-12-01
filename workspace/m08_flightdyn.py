@@ -22,7 +22,8 @@ Units and conventions (the graders enforce them)
 * mu is the gravitational parameter in m^3/s^2. Default: MU_EARTH. Every
   function must use the mu it is given (one grader uses km and km/s with
   mu = 398600 km^3/s^2; the formulas do not care about the unit system).
-* Standard gravity g0 = 9.80665 m/s^2 (exact, by definition).
+* Standard gravity g0 = 9.80665 m/s^2 (adopted constant, U.S. Standard
+  Atmosphere 1976, p. 3).
 * "Prograde" means the angular momentum r x v has a positive z component.
 * RIC / LVLH relative frame (Lesson 5):
     x = R, radial, along r_chief (outward),

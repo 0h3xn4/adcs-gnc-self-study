@@ -23,17 +23,21 @@ chief's orbit. This module uses **RIC**:
 * $\hat{\mathbf y}$ = I, in-track: $\hat{\mathbf z}\times\hat{\mathbf x}$
   (along the velocity for a circular chief).
 
-Many names exist for similar frames: LVLH, Hill, RSW, RTN. Worse, some
-communities (for example much of the rendezvous literature following
-Fehse) call LVLH a frame with $x$ along the velocity and $z$ towards the
-Earth. **Always state your axes.** A sign flip in one axis turns a safe
-approach into a collision course.
+These are the axes of Vallado's RSW / Hill frame (§6.8, Fig. 6-25).
+Many names exist for similar frames. Vazquez et al. (arXiv:1511.00869)
+call the same axes "LVLH". The Space Shuttle's LVLH frame instead had $+Z$
+towards the centre of the Earth, $+Y$ opposite to the angular momentum
+and $+X$ along the direction of travel (NASA TM-78668, p. 12). Clohessy
+and Wiltshire's own axes also differ from RSW, so several signs change
+(Vallado p. 389, footnote). **Always state your axes.** A sign flip in
+one axis turns a safe approach into a collision course.
 
 The rows of the matrix $C_{RIC,N} = [\hat{\mathbf x}^T; \hat{\mathbf y}^T; \hat{\mathbf z}^T]$
 map ECI components to RIC components. The frame rotates with angular
-velocity $\boldsymbol\omega = \mathbf h_c/r_c^2$ (two-body chief). The
-relative velocity **seen in the rotating frame** follows from the
-transport theorem:
+velocity $\boldsymbol\omega = \mathbf h_c/r_c^2$ (two-body chief; from
+$h = r^2\dot\nu$, Vallado Eq. 1-18). The relative velocity **seen in the
+rotating frame** follows from the transport theorem (Vallado §3.4.2,
+Eqs. 3-25 and 3-26):
 
 $$ \dot{\boldsymbol\rho}\big|_{RIC} = \dot{\boldsymbol\rho}\big|_{N} - \boldsymbol\omega\times\boldsymbol\rho, \qquad \boldsymbol\rho = \mathbf r_d - \mathbf r_c . $$
 
@@ -44,28 +48,33 @@ common bug. At 1 km separation in LEO it is about 1 m/s: large.
 
 Linearise the two-body motion of the deputy about a **circular** chief
 orbit with mean motion $n = \sqrt{\mu/a^3}$. For separations much smaller
-than the orbit radius:
+than the orbit radius (Vallado §6.8, Hill's or Clohessy–Wiltshire
+equations, with no thrust):
 
 $$ \ddot x - 3n^2x - 2n\dot y = 0, \qquad \ddot y + 2n\dot x = 0, \qquad \ddot z + n^2z = 0 . $$
 
-The $2n$ terms are Coriolis terms. The $3n^2x$ term combines the gravity
-gradient ($2n^2x$) and the centrifugal term ($n^2x$). Cross-track motion is a separate harmonic
-oscillator. In-plane motion is coupled.
+The $2n$ terms are Coriolis terms. The $3n^2x$ term combines the
+linearised gravity difference ($2n^2x$) and the centripetal term ($n^2x$)
+(Vallado p. 393). Cross-track motion is a separate harmonic oscillator.
+In-plane motion is coupled (Vallado §6.8.1).
 
 The equations are linear and time-invariant, so the solution is
 $\mathbf x(t) = \Phi(t)\,\mathbf x_0$ with $\Phi(t) = e^{At}$, written in
 closed form with $\sin nt$ and $\cos nt$ (you derive the radial row in
 D7). Key facts that come out of it:
 
-* The in-track position has a term linear in $t$: the **secular drift**.
-  One condition on $\dot y_0$ removes it (D8). Without it, the deputy
-  drifts away.
-* A deputy on a **lower** circular orbit moves **ahead** (it is faster).
-  This is how **phasing** works: lower the orbit, let the drift close the
-  angle, raise it again.
-* The model fails for large separations (curvature), eccentric chiefs
-  (use the Tschauner–Hempel / Yamanaka–Ankersen equations) and long times
-  (perturbations such as differential drag and J2).
+* The in-track position has a term linear in $t$: the **secular drift**
+  (Vallado §6.8.1–6.8.2). One condition on $\dot y_0$ removes it (D8).
+  Without it, the deputy drifts away.
+* A deputy on a **lower** circular orbit moves **ahead** (it has the
+  shorter period; NASA TM-78668, p. 41). Phasing orbits use this idea
+  (Vallado §6.6.1).
+* The derivation assumes satellites within a few km, a circular target and
+  no external forces (Vallado p. 411). For eccentric targets, use the
+  Tschauner–Hempel equations, whose transition matrix Yamanaka and
+  Ankersen gave in closed form (Vazquez et al., arXiv:1511.00869, §3).
+  Perturbations (for example drag and J2) need extended models or a
+  nonlinear propagation (Vallado §6.8.3).
 
 ### Two-impulse targeting
 
@@ -75,47 +84,59 @@ To reach the position $\mathbf r_f$ after $t_f$, you need the initial
 relative velocity $\mathbf v_0^+$ with
 $\mathbf r_f = \Phi_{rr}\mathbf r_0 + \Phi_{rv}\mathbf v_0^+$. The first
 burn is $\mathbf v_0^+ - \mathbf v_0$. The second burn cancels the arrival
-velocity. Look at $\det\Phi_{rv}$ as a function of $t_f$: some times of
-flight make the problem singular (one is a full orbit). Avoid them.
+velocity (Vallado solves the same problem in §6.8.2). Look at
+$\det\Phi_{rv}$ as a function of $t_f$: some times of flight make the
+problem singular (one is a full orbit). Avoid them.
 
 ### Execution errors and Monte Carlo
 
-A thruster never gives exactly the commanded $\Delta\mathbf v$. A simple
-error model has two independent parts:
+A thruster never gives exactly the commanded $\Delta\mathbf v$: the thrust
+profile is never ideal (Vallado §8.6.4, p. 591). This module uses a
+simple error model with two independent parts:
 
 * **magnitude**: $|\Delta\mathbf v_{act}| = (1+\epsilon)|\Delta\mathbf v|$, $\epsilon\sim N(0,\sigma_m)$;
 * **pointing**: the direction tilts by a small rotation vector
   $a\,\mathbf e_1 + b\,\mathbf e_2$ perpendicular to $\Delta\mathbf v$,
   with $a, b\sim N(0,\sigma_a)$.
 
-To first order the error vector has covariance
+To first order (expand the rotation for small angles) the error vector
+has covariance
 
 $$ P_{\Delta v} = |\Delta\mathbf v|^2\left(\sigma_m^2\,\hat{\mathbf d}\hat{\mathbf d}^T + \sigma_a^2(I - \hat{\mathbf d}\hat{\mathbf d}^T)\right), \qquad \hat{\mathbf d} = \Delta\mathbf v/|\Delta\mathbf v| . $$
 
 Because CW is linear, a velocity error at $t = 0$ maps exactly to a
-position error at $t_f$ through $\Phi_{rv}$. That is **linear covariance
-analysis**. A **Monte Carlo** samples the errors, runs the (possibly
+position error at $t_f$ through $\Phi_{rv}$; the same idea propagates an
+error covariance with the STM (Vallado §10.8.4). That is **linear
+covariance analysis**. A **Monte Carlo** samples the errors, runs the (possibly
 nonlinear) simulation many times, and computes statistics. Use both: the
 linear result checks the Monte Carlo, and the Monte Carlo checks the
 linearisation.
 
 ### How many runs?
 
-Monte Carlo statistics are random too.
+Monte Carlo statistics are random too (Hanson & Beard, NASA/TP-2010-216447,
+"Applying Monte Carlo Simulation to Launch Vehicle Design and
+Requirements Analysis").
 
-* A mean from $N$ samples has standard error $\sigma/\sqrt N$.
-* A failure probability estimated as $\hat p = k/N$ has standard error
-  $\sqrt{\hat p(1-\hat p)/N}$.
+* A mean from $N$ samples has standard error $\sigma/\sqrt N$ (Hanson &
+  Beard, pp. 2 and 21).
+* A failure probability estimated as $\hat p = k/N$: the count $k$ is
+  binomial with variance $Np(1-p)$ (Hanson & Beard, Eqs. 24–25), so the
+  standard error of $\hat p$ is about $\sqrt{\hat p(1-\hat p)/N}$.
 * **Zero failures in $N$ runs.** If the true failure probability were
-  $p$, all $N$ runs succeed with probability $(1-p)^N$. To claim
-  $p < p_{max}$ with confidence $c$, you need $(1-p_{max})^N \le 1-c$.
-  For 95 % this is close to the *rule of three*: $N \approx 3/p_{max}$.
+  $p$, all $N$ runs succeed with probability $(1-p)^N$ (Hanson & Beard,
+  Eq. 26). To claim $p < p_{max}$ with confidence $c$, you need
+  $(1-p_{max})^N \le 1-c$, so $p_{max} \approx -\ln(1-c)/N$ (their
+  example: $\ln 10/N$ for 90 %). For 95 % this gives the *rule of three*:
+  $N \approx 3/p_{max}$, because $\ln 20 \approx 3$.
 * **Percentiles** (for example the 99th percentile of total
-  $\Delta v$ for the budget) need many samples beyond that percentile to be
-  stable. Order statistics or a bootstrap give a confidence interval.
+  $\Delta v$ for the budget) have their own uncertainty. Order statistics
+  give the number of runs for a stated confidence (Hanson & Beard,
+  §1.3 and appendix B).
 
-Always fix and record the random seed. A Monte Carlo that cannot be
-repeated cannot be reviewed.
+Always fix and record the random seed: reusing the seed regenerates the
+whole sequence, which makes runs repeatable (Hanson & Beard, p. 29). A
+Monte Carlo that cannot be repeated cannot be reviewed.
 
 ---
 
@@ -217,9 +238,10 @@ derive("m08.D8", "...")   # symbols: n, x0
 
 ## Go deeper (optional)
 
-* Curtis, Chapter 7 (relative motion and rendezvous).
 * Vallado, Chapter 6 (relative motion, Hill's equations).
 * W. Fehse, "Automated Rendezvous and Docking of Spacecraft" (approach
-  strategies, safety; note its LVLH axis convention).
+  strategies, safety; check which LVLH axis convention it uses).
+* W. I. Hall, "An introduction to Shuttle/LDEF retrieval operations: the
+  R-bar approach option", NASA TM-78668, 1978 (open on ntrs.nasa.gov).
 * Schaub & Junkins, "Analytical Mechanics of Space Systems", chapter on
   spacecraft formation flying (relative orbit elements).

@@ -15,20 +15,22 @@
 ### Why initial orbit determination
 
 A batch or Kalman orbit determination (Lesson 4) linearises about a
-reference orbit. It needs a first guess that is close enough to converge.
-**Initial orbit determination** (IOD) makes that first guess from a few
-observations, with no prior orbit. Typical cases: a new object in a
-radar or telescope track, a lost-in-space start, a launcher's first
-tracking pass.
+reference orbit. It needs a first guess that is close enough to converge;
+otherwise the iteration can diverge or converge to a wrong answer
+(Vallado §10.3, p. 756). **Initial orbit determination** (IOD) makes that
+first guess from observations when little is known about the orbit
+(Vallado p. 766 and footnote p. 761).
 
-All methods here use the two-body model. With good data they give an
-orbit to a few km or better; the batch OD then does the rest.
+All methods here use the two-body model. Vallado notes that Gauss's
+method seldom gives an exact answer and is best used together with
+differential correction (p. 442).
 
 ### Gibbs: three positions, wide spacing
 
 Three position vectors $\mathbf r_1, \mathbf r_2, \mathbf r_3$ on one
-orbit (for example from a radar) are coplanar. Gibbs' method uses only
-geometry and the conic equation, not the times. With
+orbit (for example from a radar) are coplanar. Gibbs' method is a
+geometric solution and does not use the times (Vallado §7.5.1,
+Algorithm 54). The vectors must be in time order. With
 $r_i = |\mathbf r_i|$:
 
 $$ \mathbf N = r_1(\mathbf r_2\times\mathbf r_3) + r_2(\mathbf r_3\times\mathbf r_1) + r_3(\mathbf r_1\times\mathbf r_2) $$
@@ -41,40 +43,45 @@ $$ \mathbf v_2 = \sqrt{\frac{\mu}{ND}}\left(\frac{\mathbf D\times\mathbf r_2}{r_
 
 with $N = |\mathbf N|$, $D = |\mathbf D|$. First test coplanarity: the
 angle between $\hat{\mathbf r}_1$ and the plane of $\mathbf r_2$,
-$\mathbf r_3$ must be near zero. Real data are noisy, so a small angle is
-normal; a large one means bad data or a wrong association.
+$\mathbf r_3$ (Vallado Eq. 7-27) must be near zero. Real data are noisy:
+Vallado reports values of up to 2 or 3 deg for real sensor data (p. 460)
+and tells you to set your tolerance before you solve (p. 455).
 
-Gibbs is exact for perfect data. But when the vectors are close together,
-$\mathbf N$ and $\mathbf D$ are small differences of large numbers. The
-method becomes ill-conditioned. For separations of a few degrees or less,
-switch to Herrick–Gibbs. Where exactly depends on the noise: you will find
-the crossover yourself below.
+Gibbs is a geometric method, and small angles between the vectors cause
+numerical instability. Vallado (p. 459) finds it works tolerably down to
+about 1 deg and degrades quickly below that; he puts the crossover with
+Herrick–Gibbs between 1 deg and 5 deg (p. 467). Where exactly depends on
+the noise: you will find the crossover yourself below.
 
 ### Herrick–Gibbs: three positions, close spacing
 
 For close spacing, expand $\mathbf r(t)$ in a Taylor series about $t_2$
 and use $\ddot{\mathbf r} = -\mu\mathbf r/r^3$ to replace the second
-derivative. With $\Delta t_{ij} = t_i - t_j$:
+derivative (Vallado §7.5.2, Algorithm 55). With $\Delta t_{ij} = t_i - t_j$:
 
 $$ \mathbf v_2 = -\Delta t_{32}\left(\frac{1}{\Delta t_{21}\Delta t_{31}} + \frac{\mu}{12r_1^3}\right)\mathbf r_1 + (\Delta t_{32} - \Delta t_{21})\left(\frac{1}{\Delta t_{21}\Delta t_{32}} + \frac{\mu}{12r_2^3}\right)\mathbf r_2 + \Delta t_{21}\left(\frac{1}{\Delta t_{32}\Delta t_{31}} + \frac{\mu}{12r_3^3}\right)\mathbf r_3 $$
 
 Without the $\mu$ terms this is a finite-difference formula. The $\mu$
-terms put the physics in. The error grows quickly with the spacing; you
-will **measure** how quickly.
+terms put the physics in. It is only a Taylor-series approximation:
+Vallado (p. 462) calls 3 deg spacing acceptable and 70 deg erroneous, and
+notes that the closer the vectors, the larger the effect of observation
+errors. You will **measure** how the error grows.
 
 ### Angles only: Gauss's method
 
-An optical sensor measures only directions: right ascension $\alpha$ and
-declination $\delta$, which give the unit line of sight
+An optical sensor measures only directions (Vallado §7.3): topocentric
+right ascension $\alpha$ and declination $\delta$, which give the unit line
+of sight (Vallado Eq. 7-4)
 
 $$ \hat{\mathbf L} = [\cos\delta\cos\alpha,\ \cos\delta\sin\alpha,\ \sin\delta]^T . $$
 
-The satellite is at $\mathbf r_i = \mathbf R_i + \rho_i\hat{\mathbf L}_i$,
-where $\mathbf R_i$ is the observer's inertial position (it moves: the
-Earth rotates) and $\rho_i$ is the unknown slant range. Three
-observations give three unknown ranges.
+The satellite is at $\mathbf r_i = \mathbf R_i + \rho_i\hat{\mathbf L}_i$
+(Vallado Eq. 7-5), where $\mathbf R_i$ is the observer's position in the
+common inertial frame (it moves: the Earth rotates; Vallado p. 434 and
+p. 442) and $\rho_i$ is the unknown slant range. Three observations give
+three unknown ranges.
 
-Gauss's idea, step by step:
+Gauss's idea, step by step (Vallado §7.3.2, Algorithm 52):
 
 1. Times relative to the middle one: $\tau_1 = t_1 - t_2 < 0$,
    $\tau_3 = t_3 - t_2$, $\tau = \tau_3 - \tau_1$.
@@ -96,19 +103,23 @@ Gauss's idea, step by step:
    known numbers.
 5. Close the loop with $r_2^2 = \rho_2^2 + 2\rho_2(\mathbf R_2\cdot\hat{\mathbf L}_2) + R_2^2$.
    This is a polynomial of **degree eight** in $r_2$ (only the powers 8,
-   6, 3 and 0 appear). Find its positive real root(s). With more than one,
-   you need extra information; the grader avoids that case.
+   6, 3 and 0 appear; Vallado Eq. 7-16). Find its positive real root(s).
+   Choosing between several positive roots is a known difficulty
+   (Vallado p. 441); the grader avoids that case.
 6. Compute the three ranges, $\mathbf r_1, \mathbf r_2, \mathbf r_3$, and
-   $\mathbf v_2 = (-f_3\mathbf r_1 + f_1\mathbf r_3)/(f_1g_3 - f_3g_1)$.
-7. **Refine.** The series are approximate. Recompute exact $f_i$, $g_i$
-   from the current $(\mathbf r_2, \mathbf v_2)$ with the universal
-   variable (Lesson 2), and repeat steps 3 and 6 until the ranges stop
-   changing. Averaging the new and old $f$, $g$ helps convergence.
+   $\mathbf v_2 = (-f_3\mathbf r_1 + f_1\mathbf r_3)/(f_1g_3 - f_3g_1)$
+   (eliminate $\mathbf r_2$ from the two relations of step 2). Vallado
+   instead gets $\mathbf v_2$ from Gibbs or Herrick–Gibbs.
+7. **Refine.** The series are approximate. Use exact $f_i$, $g_i$ instead
+   of the series (Vallado p. 441, after Prussing and Conway), here from the
+   current $(\mathbf r_2, \mathbf v_2)$ with the universal variable
+   (Lesson 2), and repeat steps 3 and 6 until the ranges stop changing
+   (Vallado p. 442).
 
-Gauss works best when the arc is not too short (the geometry must show
-the curvature) and not too long (the series must be good enough for the
-first estimate). Laplace's method and the double-r method are
-alternatives; Vallado compares them.
+Vallado (p. 439, after Long et al.) says Gauss works best when the
+observations are less than about 60 deg apart and very well at 10 deg or
+less. Laplace's method and the double-r method are alternatives; Vallado
+compares them (§7.3, p. 434).
 
 ---
 
@@ -195,6 +206,5 @@ derive("m08.D4", "...")   # symbols: mu, r, tau
 
 ## Go deeper (optional)
 
-* Curtis, Chapter 5 (preliminary orbit determination).
 * Vallado, Chapter 7 (initial orbit determination: Gibbs, Herrick–Gibbs,
   Gauss, Laplace, double-r).

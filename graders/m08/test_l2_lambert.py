@@ -111,8 +111,8 @@ def _check_lambert(r1, r2, tof, prograde, label):
                     f"{'> 0' if prograde else '< 0'} (wrong transfer direction)", pytrace=False)
 
 
-def test_lambert_curtis_example():
-    """lambert reproduces a published test case (Curtis, Example 5.2, km units)"""
+def test_lambert_fixed_case():
+    """lambert solves a fixed test case (km units; verified by propagation to r2)"""
     out = ws.lambert(np.array([5000.0, 10000.0, 2100.0]), np.array([-14600.0, 2500.0, 7000.0]),
                      3600.0, 398600.0, True)
     v1 = arr(out[0], (3,), "lambert v1")

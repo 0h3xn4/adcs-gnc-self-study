@@ -48,7 +48,7 @@ def g_rocket_dv(rng) -> Problem:
         prompt=(f"A stage has Isp = {isp:.0f} s. It burns from {m0:.0f} kg down to {mf:.0f} kg.\n"
                 "Give the ideal delta-v (m/s). Use g0 = 9.80665 m/s^2."),
         answer=isp * G0 * np.log(m0 / mf), unit="m/s",
-        why="Tsiolkovsky: dv = Isp g0 ln(m0 / mf).",
+        why="Ideal rocket equation: dv = Isp g0 ln(m0 / mf) (Vallado §6.7.1).",
     )
 
 
@@ -60,7 +60,8 @@ def g_prop_mass(rng) -> Problem:
         prompt=(f"A satellite of {m0:.0f} kg (wet) with Isp = {isp:.0f} s needs a "
                 f"{dv:.0f} m/s budget.\nGive the propellant mass (kg)."),
         answer=m0 * (1 - np.exp(-dv / (isp * G0))), unit="kg",
-        why="m_p = m0 (1 - exp(-dv / (Isp g0))). For small dv: m_p ≈ m0 dv / (Isp g0).",
+        why=("Invert the ideal rocket equation (Vallado §6.7.1): m_p = m0 (1 - exp(-dv / (Isp g0))). "
+             "For small dv: m_p ≈ m0 dv / (Isp g0)."),
     )
 
 
@@ -78,7 +79,7 @@ def g_hohmann_total(rng) -> Problem:
                 f"{h2:.0f} km altitude\n(R_E = 6378.137 km). Give the total delta-v (m/s)."),
         answer=dv, unit="m/s",
         why=("Vis-viva v^2 = mu (2/r - 1/a) with a_t = (r1 + r2)/2. "
-             "dv1 = v_p - v_c1, dv2 = v_c2 - v_a."),
+             "dv1 = v_p - v_c1, dv2 = v_c2 - v_a (Vallado §6.3.1)."),
     )
 
 
@@ -90,7 +91,7 @@ def g_hohmann_tof(rng) -> Problem:
         prompt=(f"Hohmann transfer from {h1:.0f} km to {h2:.0f} km altitude "
                 "(R_E = 6378.137 km).\nGive the transfer time (minutes)."),
         answer=np.pi * np.sqrt(at ** 3 / MU) / 60, unit="min",
-        why="Half the period of the transfer ellipse: tof = pi sqrt(a_t^3 / mu).",
+        why="Half the period of the transfer ellipse: tof = pi sqrt(a_t^3 / mu) (Vallado §6.3.1).",
     )
 
 
@@ -104,7 +105,8 @@ def g_pure_plane_change(rng) -> Problem:
         prompt=(f"Circular orbit at {h:.0f} km altitude. Give the delta-v (m/s) of a pure "
                 f"inclination change of {di:.0f} deg."),
         answer=2 * v * np.sin(di * D2R / 2), unit="m/s",
-        why="Same speed before and after: dv = 2 v sin(di / 2). Expensive at high speed.",
+        why=("Same speed before and after: dv = 2 v sin(di / 2) for a circular orbit "
+             "(Vallado §6.4.2). Expensive at high speed."),
     )
 
 
@@ -117,7 +119,7 @@ def g_combined_burn(rng) -> Problem:
                 f"remove {di} deg.\nOne combined burn at apogee. Give |dv| (km/s)."),
         answer=np.sqrt(v1 ** 2 + v2 ** 2 - 2 * v1 * v2 * np.cos(di * D2R)), unit="km/s",
         why=("Law of cosines on the velocity triangle: dv^2 = v1^2 + v2^2 - 2 v1 v2 cos(di). "
-             "Combining is cheaper than circularising and then turning the plane."),
+             "Combining is cheaper than circularising and then turning the plane (Vallado §6.5)."),
     )
 
 
@@ -139,7 +141,7 @@ def g_transfer_angle(rng) -> Problem:
                 "Give the transfer angle (deg, 0..360)."),
         answer=th / D2R, atol=0.05, unit="deg",
         why=("cos(dth) = r1.r2 / (|r1||r2|) gives dth in [0, 180]. If the sign of (r1 x r2)_z "
-             "disagrees with the direction of motion, use 360 deg - dth."),
+             "disagrees with the direction of motion, use 360 deg - dth (short/long way, Vallado §7.6)."),
     )
 
 
@@ -152,7 +154,7 @@ def g_amin(rng) -> Problem:
         prompt=(f"|r1| = {r1:.3f}, |r2| = {r2:.3f} (1000 km), transfer angle {dth:.0f} deg.\n"
                 "Give the semi-major axis of the minimum-energy transfer (1000 km)."),
         answer=(r1 + r2 + c) / 4, unit="1000 km",
-        why="Chord c from the law of cosines, semi-perimeter s = (r1 + r2 + c)/2, a_min = s/2.",
+        why="Chord c from the law of cosines, semi-perimeter s = (r1 + r2 + c)/2, a_min = s/2 (Vallado §7.6).",
     )
 
 
@@ -166,7 +168,8 @@ def g_c3(rng) -> Problem:
                 "Give the injection delta-v (km/s), tangential burn."),
         answer=np.sqrt(c3 + 2 * MU_KM / r) - np.sqrt(MU_KM / r), unit="km/s",
         why=("C3 = v_inf^2 = 2 x specific energy. At periapsis v_p^2 = C3 + 2 mu / r "
-             "(vis-viva). dv = v_p - v_circ. Lambert's v_inf comes from the porkchop plot."),
+             "(vis-viva). dv = v_p - v_circ (Vallado §12.2, Algorithm 77). The v_inf comes "
+             "from the Lambert solution."),
     )
 
 
@@ -181,7 +184,7 @@ def g_radec(rng) -> Problem:
         prompt=(f"Topocentric right ascension {ra:.0f} deg, declination {dec:.0f} deg.\n"
                 "Give the unit line-of-sight vector (3 numbers, inertial axes)."),
         answer=u,
-        why="L = [cos(dec) cos(ra), cos(dec) sin(ra), sin(dec)].",
+        why="L = [cos(dec) cos(ra), cos(dec) sin(ra), sin(dec)] (Vallado §7.3, Eq. 7-4).",
     )
 
 
@@ -192,8 +195,8 @@ def g_lagrange_g(rng) -> Problem:
         prompt=(f"|r2| = {r:.0f} km, tau = {tau:.0f} s, mu = 398600.4418 km^3/s^2.\n"
                 "Give the Lagrange coefficient g to third order in tau (s)."),
         answer=tau - MU_KM * tau ** 3 / (6 * r ** 3), unit="s", rtol=2e-5, atol=0.01,
-        why=("From the Taylor series of r(tau) with r'' = -mu r / r^3: g ≈ tau - mu tau^3 / (6 r^3). "
-             "Gauss uses this series for its first estimate."),
+        why=("From the Taylor series of r(tau) with r'' = -mu r / r^3: g ≈ tau - mu tau^3 / (6 r^3) "
+             "(Vallado §2.3.1). Gauss uses this series for its first estimate (Vallado §7.3.2)."),
     )
 
 
@@ -207,8 +210,8 @@ def g_coplanar(rng) -> Problem:
                 "Give the angle (deg) between r1 and the plane of r2 and r3 (signed, + on the "
                 "side of r2 x r3)."),
         answer=np.arcsin(val) / D2R, atol=0.05, unit="deg",
-        why=("sin(angle) = u1 . (r2 x r3) / |r2 x r3| with u1 = r1/|r1|. Gibbs needs this near 0; "
-             "measurement noise makes it non-zero."),
+        why=("sin(angle) = u1 . (r2 x r3) / |r2 x r3| with u1 = r1/|r1| (Vallado §7.5.1). Gibbs "
+             "needs this near 0; measurement noise makes it non-zero."),
     )
 
 
@@ -223,7 +226,8 @@ def g_weighted_mean(rng) -> Problem:
                 f"{s1:.0f} m each.\nSensor B gives one measurement, sigma = {s2:.0f} m. Give the "
                 "1-sigma (m) of the weighted least-squares estimate."),
         answer=1 / np.sqrt(n / s1 ** 2 + 1 / s2 ** 2), unit="m",
-        why="Information adds: P^-1 = sum H^T R^-1 H = n/s1^2 + 1/s2^2. sigma = sqrt(P).",
+        why=("Information adds: P^-1 = sum H^T R^-1 H = n/s1^2 + 1/s2^2. sigma = sqrt(P) "
+             "(P = (A^T W A)^-1, Vallado §10.2–10.3)."),
     )
 
 
@@ -234,7 +238,8 @@ def g_range_rate(rng) -> Problem:
         prompt=(f"Satellite minus station: position {_vec(d, 0)} km, velocity {_vec(dv, 2)} km/s "
                 "(inertial).\nGive the range rate (km/s)."),
         answer=d @ dv / np.linalg.norm(d), unit="km/s",
-        why="rho_dot = (rho_vec . rho_vec_dot) / rho: the projection of the relative velocity on the line of sight.",
+        why=("rho_dot = (rho_vec . rho_vec_dot) / rho: the projection of the relative velocity on "
+             "the line of sight (Vallado §4.4, Algorithm 26)."),
     )
 
 
@@ -246,7 +251,7 @@ def g_stm_compose(rng) -> Problem:
         prompt=(f"Phi(t1, t0) = {A.tolist()}, Phi(t2, t1) = {B.tolist()}.\n"
                 f"Give element ({i + 1},{j + 1}) of Phi(t2, t0)."),
         answer=(B @ A)[i, j],
-        why="Phi(t2, t0) = Phi(t2, t1) Phi(t1, t0): the later interval stands on the left.",
+        why="Phi(t2, t0) = Phi(t2, t1) Phi(t1, t0): the later interval stands on the left (Vallado §10.6).",
     )
 
 
@@ -262,7 +267,7 @@ def g_phasing_drift(rng) -> Problem:
                 "of the target, CW model)."),
         answer=-3 * np.pi * x0, unit="km",
         why=("Circular relative orbit: ydot = -3/2 n x. Over one period 2 pi / n the in-track "
-             "drift is -3 pi x. Lower orbits are faster and move ahead."),
+             "drift is -3 pi x. Lower orbits are faster and move ahead (Vallado §6.8.2)."),
     )
 
 
@@ -276,7 +281,7 @@ def g_cross_track(rng) -> Problem:
         prompt=(f"n = 0.0011 rad/s. Cross-track z0 = {z0:.0f} m, zdot0 = {zd} m/s.\n"
                 f"Give z (m) after {frac} of an orbit."),
         answer=z0 * np.cos(n * t) + zd / n * np.sin(n * t), unit="m",
-        why="Cross-track is a harmonic oscillator: z = z0 cos(nt) + (zdot0 / n) sin(nt).",
+        why="Cross-track is a harmonic oscillator: z = z0 cos(nt) + (zdot0 / n) sin(nt) (Vallado §6.8.1).",
     )
 
 
@@ -289,8 +294,8 @@ def g_zero_fail(rng) -> Problem:
         prompt=(f"You want to claim P(failure) < {p} with {c * 100:.0f} % confidence.\n"
                 "All runs succeed. Give the smallest number of Monte Carlo runs."),
         answer=float(np.ceil(np.log(1 - c) / np.log(1 - p))), atol=0.5,
-        why=("(1 - p)^N <= 1 - confidence, so N = ceil(ln(1 - c) / ln(1 - p)). "
-             "For 95 %: N ≈ 3 / p (rule of three)."),
+        why=("(1 - p)^N <= 1 - confidence, so N = ceil(ln(1 - c) / ln(1 - p)) (Hanson & Beard, "
+             "NASA/TP-2010-216447, App. A.4.1). For 95 %: N ≈ 3 / p (rule of three, ln 20 ≈ 3)."),
     )
 
 
@@ -302,7 +307,8 @@ def g_mc_std_err(rng) -> Problem:
         prompt=(f"{k} of {N} Monte Carlo runs fail. Give the standard error of the estimated "
                 "failure probability (normal approximation)."),
         answer=np.sqrt(p * (1 - p) / N), rtol=5e-3,
-        why="Binomial: p_hat = k/N, standard error sqrt(p_hat (1 - p_hat) / N).",
+        why=("Binomial: p_hat = k/N, standard error sqrt(p_hat (1 - p_hat) / N) (binomial variance "
+             "N p (1 - p); Hanson & Beard, NASA/TP-2010-216447, App. A.4.1)."),
     )
 
 
@@ -315,7 +321,8 @@ def g_exec_sigma(rng) -> Problem:
                 f"{sa} deg per axis\n(two perpendicular axes). Give the RMS size of the delta-v "
                 "error vector (m/s), first order."),
         answer=dv * np.sqrt((sm / 100) ** 2 + 2 * (sa * D2R) ** 2), unit="m/s",
-        why=("Covariance |dv|^2 (s_mag^2 d d^T + s_ang^2 (I - d d^T)); "
+        why=("Course error model (Lesson 5), first order: covariance "
+             "|dv|^2 (s_mag^2 d d^T + s_ang^2 (I - d d^T)); "
              "RMS = sqrt(trace) = |dv| sqrt(s_mag^2 + 2 s_ang^2)."),
     )
 
@@ -476,79 +483,103 @@ LESSONS = [
 
 INTERVIEW = [
     InterviewQuestion("m08.i01", "Hohmann or bi-elliptic: when is each one better?", [
-        "Hohmann is optimal among two-impulse transfers between coplanar circular orbits.",
-        "Bi-elliptic needs three burns and can be cheaper when r2/r1 > about 11.94 (with rb very large), "
-        "and is cheaper for any rb > r2 when r2/r1 > about 15.58.",
-        "The price is a much longer transfer time.",
-        "Practical: the gain is small, so time, radiation and operations usually decide.",
+        "Hohmann is the minimum-dv two-impulse transfer between coplanar circular orbits (Vallado §6.3).",
+        "Bi-elliptic needs three burns. Hohmann is better for r2/r1 < 11.94; between 11.94 and 15.58 a "
+        "further test decides; above 15.58 bi-elliptic can be better, possibly with a very large rb "
+        "(Vallado §6.3.2).",
+        "The price is a much longer transfer time (Vallado Examples 6-1, 6-2: about 5 h against 594 h).",
+        "Practical: the gain can be small (3.935 against 3.904 km/s in those examples), so transfer "
+        "time and mission constraints usually decide.",
     ]),
     InterviewQuestion("m08.i02", "Why do you do the GTO-to-GEO plane change at apogee?", [
-        "The plane-change cost scales with speed: 2 v sin(di/2) for a pure turn.",
+        "The plane-change cost scales with speed: 2 v sin(di/2) for a pure turn (Vallado §6.4.2).",
         "Apogee is the slowest point of the orbit.",
-        "Combine it with the circularisation: one burn, law of cosines, cheaper than two burns.",
-        "Launch sites near the equator need less plane change (e.g. Kourou vs Cape Canaveral).",
+        "Combine it with the circularisation: one burn, law of cosines, cheaper than separate burns "
+        "(Vallado §6.5); the optimum puts only a few percent of di into the first burn (Table 6-3).",
+        "Launch sites near the equator need less plane change (e.g. Kourou 5.2 deg vs Cape Canaveral "
+        "28.5 deg minimum inclination, Vallado Table 6-2).",
     ]),
     InterviewQuestion("m08.i03", "What is Lambert's problem and how do you solve it?", [
-        "Given r1, r2 and time of flight, find the conic (v1, v2) that connects them.",
-        "Two solutions per revolution count: short and long way (direction of motion); more with multi-rev.",
-        "Universal variable: iterate on z until the time-of-flight equation matches (bisection or Newton); "
-        "Izzo's method or Gooding's for robust, fast solvers.",
-        "Singular at a transfer angle of 180 deg: the plane is undefined.",
+        "Given r1, r2 and time of flight, find the conic (v1, v2) that connects them (Vallado §7.6).",
+        "Short way and long way (t_m = +/-1, direction of motion); more solutions with multiple "
+        "revolutions (Vallado Figs. 7-8, 7-9).",
+        "Universal variable: iterate on z until the time-of-flight equation matches (Vallado uses "
+        "bisection; Newton can fail on hyperbolic cases). Gooding's and Izzo's methods also handle "
+        "multiple revolutions (Izzo 2015, arXiv:1403.2705).",
+        "Singular at a transfer angle of 180 deg: the plane is undefined (Vallado p. 468).",
     ]),
     InterviewQuestion("m08.i04", "What is a porkchop plot and how do you read it?", [
-        "Grid of departure date x arrival date (or tof); each cell is one Lambert solution.",
-        "Contours of C3 (departure) and v_inf (arrival) or total delta-v.",
-        "Minima form 'valleys': the launch window; the two lobes are type I and type II transfers.",
-        "Width of the valley tells how much margin the launch period needs.",
+        "Grid of departure date x arrival date (or tof); each cell is one Lambert solution (Vallado §12.3).",
+        "Contours of departure C3 and arrival v_inf; other quantities can be added.",
+        "It shows the favourable transfers quickly; the two families of minima are type I (short "
+        "way) and type II (long way) transfers.",
+        "The minimum-C3 and minimum-v_inf points need not coincide, which complicates planning "
+        "(Vallado p. 956).",
     ]),
     InterviewQuestion("m08.i05", "Gibbs versus Herrick-Gibbs: when do you use which?", [
-        "Both give v2 from three positions on one orbit.",
-        "Gibbs is exact geometry but ill-conditioned when the positions are close together (a few degrees).",
-        "Herrick-Gibbs is a Taylor-series method: accurate for short arcs, poor for long arcs.",
-        "Choose by angular separation (Herrick-Gibbs below a few degrees) and noise level; check coplanarity first.",
+        "Both give v2 from three positions on one orbit (Vallado §7.5).",
+        "Gibbs is geometric; it works tolerably down to about 1 deg and degrades quickly below.",
+        "Herrick-Gibbs is a Taylor-series method: good for close spacing (3 deg acceptable), "
+        "wrong for wide spacing (70 deg).",
+        "Vallado puts the crossover between 1 and 5 deg; check coplanarity first (Vallado pp. 459-467).",
     ]),
     InterviewQuestion("m08.i06", "Walk me through Gauss's angles-only method.", [
-        "Three lines of sight plus the observer positions; unknown slant ranges.",
+        "Three lines of sight plus the observer positions; unknown slant ranges (Vallado §7.3.2).",
         "Series f and g give a first estimate; an eighth-degree polynomial in r2.",
         "Pick the physical root; compute slant ranges, r1, r2, r3, then v2.",
-        "Refine with exact f and g (universal variable) until the ranges converge; "
-        "short arcs and multiple roots are the weak points.",
+        "Refine with exact f and g until the ranges converge; wide spacing (above about 60 deg) "
+        "and multiple positive roots are the weak points.",
     ]),
     InterviewQuestion("m08.i07", "How does batch least-squares orbit determination work?", [
-        "Linearise about a reference trajectory: residual = H dx0 + noise, H = H_tilde Phi(t, t0).",
+        "Linearise about a reference trajectory: residual = H dx0 + noise, H = H_tilde Phi(t, t0) "
+        "(Vallado §10.4).",
         "Normal equations: (sum H^T W H) dx0 = sum H^T W residual; W = R^-1.",
-        "Iterate (differential correction) because the problem is nonlinear; stop on small dx or rms change.",
-        "Covariance P0 = (H^T W H)^-1; it is only realistic if the noise model and the dynamics are right.",
+        "Iterate (differential correction) because the problem is nonlinear; stop when the weighted "
+        "rms stops changing (Vallado §10.3).",
+        "Covariance P0 = (H^T W H)^-1; it is only realistic if the noise model and the dynamics are "
+        "right (Vallado p. 757).",
     ]),
     InterviewQuestion("m08.i08", "How do you get the state transition matrix, and how do you test it?", [
-        "Integrate Phi_dot = A(t) Phi with Phi(t0) = I, A = df/dx along the trajectory.",
-        "For two-body, A = [[0, I], [G, 0]] with the gravity gradient G = mu/r^5 (3 r r^T - r^2 I).",
+        "Integrate Phi_dot = A(t) Phi with Phi(t0) = I, A = df/dx along the trajectory (Vallado §10.6).",
+        "For two-body, A = [[0, I], [G, 0]] with the gravity gradient G = mu/r^5 (3 r r^T - r^2 I) "
+        "(Vallado §10.7).",
         "Test against finite differences of the nonlinear propagation (choose the step size with care).",
-        "Properties: det Phi = 1; symplectic for Hamiltonian dynamics; Phi(t2,t0) = Phi(t2,t1) Phi(t1,t0).",
+        "Properties: Phi(t2,t0) = Phi(t2,t1) Phi(t1,t0); symplectic for Hamiltonian dynamics, so "
+        "det Phi = 1 (NTRS 20260005716, Eqs. 9-11).",
     ], level="deep"),
     InterviewQuestion("m08.i09", "Your OD covariance says 5 m but the next pass is off by 500 m. Why?", [
-        "Covariance realism: P only reflects modelled errors.",
-        "Missing dynamics (drag, SRP, J2), wrong measurement biases, station position or timing errors.",
-        "Check normalised residuals (rms near 1?), and consistency tests (NEES) in simulation.",
-        "Fixes: consider parameters, process noise, estimate biases or drag, inflate with care.",
+        "Covariance realism: P is only right if the models match reality (Vallado p. 757).",
+        "Force-model errors (drag, SRP, gravity), unmodelled sensor biases, station position errors "
+        "(Vallado §10.8.4-10.8.6).",
+        "Check normalised residuals (rms near 1?), and consistency tests (NEES) in simulation "
+        "(arXiv:1807.08855).",
+        "Fixes: consider parameters, process noise, sensor calibration / bias estimation "
+        "(Vallado §10.6, §10.8.1, §10.8.6).",
     ], level="deep"),
     InterviewQuestion("m08.i10", "Explain the Clohessy-Wiltshire equations and their limits.", [
-        "Linearised relative motion about a circular chief orbit, in the rotating RIC/LVLH frame.",
+        "Linearised relative motion about a circular chief orbit, in the rotating RIC (RSW) frame "
+        "(Vallado §6.8).",
         "In-plane x-y coupled (Coriolis terms), cross-track z is a harmonic oscillator at n.",
         "Secular drift unless ydot0 = -2 n x0; a radial offset on a circular orbit drifts -3 pi x per orbit.",
-        "Limits: separation << radius, circular chief; use Yamanaka-Ankersen or nonlinear models for eccentric orbits.",
+        "Limits: separation of a few km, circular chief, no forces (Vallado p. 411); Tschauner-Hempel / "
+        "Yamanaka-Ankersen for eccentric chiefs (arXiv:1511.00869), nonlinear propagation otherwise.",
     ]),
     InterviewQuestion("m08.i11", "How do you size a Monte Carlo campaign for a rendezvous delta-v budget?", [
         "Define the statistic: e.g. 99th percentile of total delta-v, or probability of a requirement failure.",
-        "Zero failures in N runs supports p < -ln(1 - c)/N: about 3/N at 95 % confidence.",
-        "Percentiles from samples have their own uncertainty: use order statistics or bootstrap.",
-        "Model execution errors (magnitude, pointing), navigation errors, and fix the seed for reproducibility.",
+        "Zero failures in N runs supports p < -ln(1 - c)/N: about 3/N at 95 % confidence "
+        "(Hanson & Beard, NASA/TP-2010-216447, App. A.4.1).",
+        "Percentiles from samples have their own uncertainty: order statistics give N for a stated "
+        "confidence (Hanson & Beard, §1.3).",
+        "Model execution errors (magnitude, pointing), navigation errors, and fix the seed for "
+        "reproducibility (Hanson & Beard, p. 29).",
     ]),
     InterviewQuestion("m08.i12", "Why do rendezvous approaches often use a V-bar or R-bar approach?", [
-        "V-bar: approach along the in-track axis; holding points are natural equilibria in CW.",
-        "R-bar: approach along the radial axis; orbital mechanics brakes the motion, passively safer for some failures.",
-        "Passive safety: what happens if a burn fails? Analyse free drift trajectories.",
-        "Choice depends on sensors, lighting, plume impingement and abort strategy.",
+        "V-bar: approach along the in-track axis; a point on V-bar at rest is an equilibrium of the CW "
+        "equations, and moving along V-bar is cheap (NASA TM-78668, p. 39).",
+        "R-bar: approach along the radial axis; orbital mechanics brakes the closing velocity, so "
+        "braking plume impingement on the target can be avoided (NASA TM-78668, p. 4); station "
+        "keeping on R-bar is not natural and needs thrust (p. 41).",
+        "Lighting (sunrise timing) also constrains the final approach (NASA TM-78668, p. 9).",
     ], level="deep"),
 ]
 

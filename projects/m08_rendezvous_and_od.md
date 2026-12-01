@@ -53,7 +53,7 @@ every frame and convention you use.
 1. **Simulate** 6 hours of tracking of the chaser (before the phasing
    burn) from three ground stations of your choice: range and range rate
    every 10 s above 10 deg elevation, spherical rotating Earth
-   ($\omega_E$ = 7.292115e-5 rad/s), noise 5 m and 5 mm/s (1-sigma). Write
+   ($\omega_E$ = 7.292115e-5 rad/s, Vallado §3.2, p. 132), noise 5 m and 5 mm/s (1-sigma). Write
    down the station positions and the seed.
 2. **IOD.** Get the first guess from your Lesson 3 functions (for example
    Gibbs or Herrick–Gibbs on positions you form from the first
@@ -82,7 +82,8 @@ every frame and convention you use.
 - [ ] Batch OD converges from the IOD guess; final normalised rms is
       between 0.8 and 1.2 with the correct noise model.
 - [ ] Mean NEES over the noise draws is within the 95 % chi-square
-      interval for the number of draws; the biased case is clearly flagged.
+      interval for the number of draws (Chen et al., arXiv:1807.08855,
+      §II); the biased case is clearly flagged.
 - [ ] A two-page write-up: problem, conventions (frames, axes, units),
       method, verification, results, limitations (no J2, no drag, no
       navigation errors in the Monte Carlo), next steps.

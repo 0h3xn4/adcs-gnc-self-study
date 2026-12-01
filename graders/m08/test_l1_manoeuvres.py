@@ -29,7 +29,7 @@ def test_rocket_dv():
             if np.isclose(got, expected / G0, rtol=1e-6):
                 hint = "  Off by a factor g0: Isp is in seconds."
             elif np.isclose(got, isp * 9.81 * np.log(m0 / mf), rtol=1e-9):
-                hint = "  Standard gravity g0 is not the exact value."
+                hint = "  Use g0 = 9.80665 m/s^2, not 9.81."
             pytest.fail(f"Isp = {isp:.1f} s, m0 = {m0:.1f} kg, mf = {mf:.1f} kg: expected "
                         f"{expected:.4f} m/s, got {got:.4f}.{hint}", pytrace=False)
 
