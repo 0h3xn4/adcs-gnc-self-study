@@ -61,7 +61,7 @@ TONES = {
     "normal":   {"speed": 1.00, "pre": 0.0,  "post": 0.0, "blend": None},
     "key":      {"speed": 0.90, "pre": 0.45, "post": 0.35, "blend": ("am_fenrir", 0.25)},
     "plain":    {"speed": 0.95, "pre": 0.25, "post": 0.2, "blend": ("am_puck", 0.15)},
-    "question": {"speed": 0.95, "pre": 0.2,  "post": 0.6, "blend": None},
+    "question": {"speed": 0.86, "pre": 0.2,  "post": 0.6, "blend": None},
 }
 
 # Words the default phonemizer gets wrong. Values are IPA as used by Kokoro.
