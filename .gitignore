@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 progress/*.tmp
 .pytest_cache/
+media/
