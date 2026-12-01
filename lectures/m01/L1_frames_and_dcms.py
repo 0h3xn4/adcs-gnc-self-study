@@ -1,26 +1,42 @@
-"""m01.L1 - Frames and direction cosine matrices (animated lecture, v3).
+"""m01.L1 - Frames and direction cosine matrices (animated lecture, v6).
 
 Six ideas, each as: situation -> picture -> name -> formula -> plain words ->
-worked numbers -> prediction pause -> takeaway card.
+worked numbers -> prediction pause -> quick check (question, pause, answer on
+the picture, one key sentence). The recap is a montage of the six pictures.
 
 Every cited narration block is listed in L1_frames_and_dcms.sources.md.
 3-D pictures use a small orthographic projection (``View``) so that labels
 stay flat and readable on a phone.
 
+Script rules (learner review 2): no colons or semicolons in narration, no
+lone interjections, questions as real questions with tone="question",
+tone="key" for rules and tone="plain" for plain-words restatements, and a
+slide is never removed inside the say block that talks about it (removals
+happen at the start of a later block).
+
 Conventions (M&C): passive attitude matrix, r_B = A_BN r_N, the rows of
 A_BN are the body axes in N components.
 """
 
+import re
+
 from manim import *
 import numpy as np
 
-from gnclab.lecture_anim import LectureScene
+from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, col_vector,
+                                 matrix_tex)
 
 GREYN = GREY_B                    # reference frame N
 C1, C2, C3 = RED, GREEN, BLUE     # body axes b1, b2, b3
 VEC = YELLOW                      # the physical vector / the Euler axis
 MT = 48                           # default MathTex size
 PAUSE = 1.5                       # prediction pause (intended silence)
+QPAUSE = 2.0                      # quick-check pause (intended silence)
+OVL = 0.3                         # a key sentence starts 0.3 s into the tail silence of the answer clip
+
+# Wider column spacing for numeric matrices that get labels above their columns.
+WIDE = TexTemplate()
+WIDE.add_to_preamble(r"\setlength{\arraycolsep}{10pt}")
 
 
 # ----------------------------------------------------------------------------
@@ -65,8 +81,13 @@ def clean(x, nd=2):
 
 # worked example used through chapters 1-3 and 5
 A30 = R3(30 * DEGREES)
-R_N = np.array([0.20, 0.90, 0.80])
-assert np.allclose(np.round(A30 @ R_N, 2), [0.62, 0.68, 0.80])
+# r is chosen so that all three shadows lie well away from the axes in the
+# chapter-1 view (az 25 deg, el 25 deg) and from each other.
+R_N = np.array([0.60, 0.80, 0.90])
+R_B = A30 @ R_N
+assert np.allclose(np.round(R_B, 2), [0.92, 0.39, 0.90])
+R_B60 = R3(60 * DEGREES) @ R_N
+assert np.allclose(np.round(R_B60, 2), [0.99, -0.12, 0.90])
 # chapter 4 / 6 example: 90 deg about axis 1, then 90 deg about the new axis 3
 A_TWO = R3(PI / 2) @ R1(PI / 2)
 _tr = np.trace(A_TWO)
@@ -164,6 +185,19 @@ def comp_box(view, getv, color, width=4):
     return always_redraw(build)
 
 
+def shadows3(view, v, color=VEC):
+    """Static shadows of a fixed vector v: dashed construction lines plus a
+    thick segment on each axis (the three components)."""
+    v = np.asarray(v, float)
+    O, P, F = view.p([0, 0, 0]), view.p(v), view.p([v[0], v[1], 0])
+    X, Y, Z = view.p([v[0], 0, 0]), view.p([0, v[1], 0]), view.p([0, 0, v[2]])
+    dash = VGroup(*[DashedLine(a, b, color=color, stroke_width=4, dash_length=0.1)
+                    for a, b in ((P, F), (F, X), (F, Y), (P, Z))]).set_z_index(-5)
+    segs = VGroup(*[Line(O, E, color=color, stroke_width=12).set_opacity(0.85).set_z_index(15)
+                    for E in (X, Y, Z)])
+    return dash, segs
+
+
 def arc3(view, a, b, radius, color, width=5):
     pts = [view.p(radius * slerp(a, b, s)) for s in np.linspace(0, 1, 30)]
     m = VMobject(color=color, stroke_width=width).set_points_smoothly(pts)
@@ -171,57 +205,46 @@ def arc3(view, a, b, radius, color, width=5):
     return m
 
 
-class LiveCol(VGroup):
-    """Column vector with live numbers. Fixed width: brackets are sized for '-0.00',
-    numbers are right-aligned inside, so nothing ever touches a bracket."""
-
-    def __init__(self, getvals, color=WHITE, size=48, dy=0.72):
-        super().__init__()
-        self.getvals = getvals
-        self.nums = VGroup(*[DecimalNumber(0.0, num_decimal_places=2, font_size=size, color=color)
-                             for _ in range(3)])
-        w = DecimalNumber(-0.88, num_decimal_places=2, font_size=size).width
-        h0 = self.nums[0].height
-        pad = 0.18
-        tick = 0.14
-        top, bot = dy + h0 / 2 + 0.15, -dy - h0 / 2 - 0.15
-        xl, xr = -w / 2 - pad - tick, w / 2 + pad + tick
-        self.lb = VMobject(color=color, stroke_width=4).set_points_as_corners(
-            [[xl + tick, top, 0], [xl, top, 0], [xl, bot, 0], [xl + tick, bot, 0]])
-        self.rb = VMobject(color=color, stroke_width=4).set_points_as_corners(
-            [[xr - tick, top, 0], [xr, top, 0], [xr, bot, 0], [xr - tick, bot, 0]])
-        self.dy, self.pad, self.w = dy, pad + tick, w
-        self.add(self.lb, self.rb, self.nums)
-        self.add_updater(lambda m: m.refresh())
-        self.refresh()
-
-    def refresh(self):
-        xr = self.rb.get_right()[0] - self.pad
-        yc = (self.lb.get_top()[1] + self.lb.get_bottom()[1]) / 2
-        for i, (n, v) in enumerate(zip(self.nums, self.getvals())):
-            n.set_value(clean(v))
-            n.move_to([xr - n.width / 2, yc + self.dy * (1 - i), 0])
-
-
-def num_matrix(M, size=44, h_buff=1.5, color=WHITE):
-    rows = [[f"{clean(x):.2f}" for x in r] for r in M]
-    # bracket_h_buff leaves room for highlight boxes between entries and brackets
-    m = Matrix(rows, element_to_mobject=MathTex, element_to_mobject_config={"font_size": size},
-               h_buff=h_buff, v_buff=0.75, bracket_h_buff=0.42, element_alignment_corner=RIGHT)
-    m.set_color(color)
-    return m
+def cells(mt, nrows, ncols):
+    """Entries of a one-piece LaTeX bmatrix (from matrix_tex / col_vector), as
+    rows[i][j] = VGroup of glyphs. Bracket glyphs are left out."""
+    g = list(mt[0].submobjects)
+    L, R = mt.get_left()[0], mt.get_right()[0]
+    content = [m for m in g if m.get_left()[0] > L + 0.12 and m.get_right()[0] < R - 0.12
+               and m.height < 0.6 * mt.height]
+    content.sort(key=lambda m: -m.get_center()[1])
+    rows_g = []
+    for m in content:
+        y = m.get_center()[1]
+        for r in rows_g:
+            if abs(r[0] - y) < 0.25:
+                r[1].append(m)
+                break
+        else:
+            rows_g.append([y, [m]])
+    assert len(rows_g) == nrows, len(rows_g)
+    out = []
+    for _, ms in rows_g:
+        ms.sort(key=lambda m: m.get_left()[0])
+        ents = [[ms[0]]]
+        for a, b in zip(ms, ms[1:]):
+            if b.get_left()[0] - a.get_right()[0] > 0.18:
+                ents.append([b])
+            else:
+                ents[-1].append(b)
+        assert len(ents) == ncols, len(ents)
+        out.append([VGroup(*e) for e in ents])
+    return out
 
 
-def card(text):
-    t = MarkupText(text, font_size=36, color=WHITE, line_spacing=1.2)
-    if t.width > 11.5:
-        t.scale_to_fit_width(11.5)
-    k = Text("Takeaway", font_size=30, color=VEC)
-    box = RoundedRectangle(corner_radius=0.25, width=max(t.width, k.width) + 1.2, height=t.height + 1.6,
-                           stroke_color=VEC, stroke_width=5, fill_color=BLACK, fill_opacity=0.35)
-    k.next_to(box.get_top(), DOWN, buff=0.3)
-    t.next_to(k, DOWN, buff=0.3)
-    return VGroup(box, k, t)
+def symmat(rows, size=48):
+    body = r" \\ ".join(r"\;" + " & ".join(r) + r"\;" for r in rows)
+    return MathTex(r"\begin{bmatrix}" + body + r"\end{bmatrix}", font_size=size)
+
+
+def fmt2(x):
+    x = clean(x)
+    return ("-" if x < 0 else r"\phantom{-}") + f"{abs(x):.2f}"
 
 
 # ----------------------------------------------------------------------------
@@ -265,39 +288,52 @@ class Lecture(LectureScene):
     def subhead(self, text):
         return Text(text, font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.4)
 
-    def clear_all(self, rt=0.4):
-        self.clear_cite()
-        mobs = self.content()
+    def S(self, text, cite=None, tone="normal"):
+        """say(); an uncited block also clears the previous citation."""
+        if cite is None:
+            self.clear_cite()
+        return self.say(text, cite=cite, tone=tone)
+
+    def fade_old(self, keep=()):
+        """FadeOut animations for everything on screen except `keep`. Used only as
+        the FIRST step of a new say block, so a slide is never removed while the
+        narration about it is still running."""
+        mobs = [m for m in self.content() if m not in keep]
         for m in mobs:
             m.clear_updaters()
-        if mobs:
-            self.play(*[FadeOut(m) for m in mobs], run_time=rt)
-        for m in list(self.mobjects):
-            self.remove(m)
+        return [FadeOut(m) for m in mobs]
 
     def seq(self, t, steps):
         """Play steps [(anims, seconds), ...] one after another inside a say clip.
         Durations shrink only if the clip is too short (warned on stdout)."""
+        steps = [(a, d) for a, d in steps if not (isinstance(a, (list, tuple)) and len(a) == 0)]
         total = sum(d for _, d in steps)
         room = t.remaining - 0.05
         k = min(1.0, room / total) if total > 0 else 1.0
         if k < 0.999:
-            print(f"[seq] {self.title}: squeezed by {k:.2f} (need {total:.1f} s, have {room:.1f} s)")
+            print(f"[seq] {self.renderer.time:.1f}s: squeezed by {k:.2f} (need {total:.1f} s, have {room:.1f} s)")
         for anims, d in steps:
             anims = anims if isinstance(anims, (list, tuple)) else [anims]
             self.play(*anims, run_time=max(0.3, d * k))
 
-    def show_card(self, t, text, fade_rest=True):
-        c = card(text)
-        steps = []
-        if fade_rest:
-            mobs = self.content()
-            for m in mobs:
-                m.clear_updaters()
-            steps.append(([FadeOut(m) for m in mobs], 1.0))
-        steps.append((FadeIn(c, scale=0.95), 1.5))
-        self.seq(t, steps)
-        return c
+    def sent_times(self, text, tone="normal"):
+        """(start, end) of each sentence inside the clip, measured from the
+        per-sentence audio (the clip is synthesized one sentence at a time)."""
+        text = " ".join(text.split())
+        cfg = TONES[tone]
+        sents = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", text.strip()) if s.strip()]
+        out, t0 = [], cfg["pre"]
+        for s in sents:
+            _, d = self._voice.wav(s, tone)
+            dur = d - cfg["pre"] - GAP - cfg["post"]
+            out.append((t0, t0 + dur))
+            t0 += dur + (QUESTION_PAUSE if s.rstrip().endswith("?") else SENTENCE_PAUSE)
+        return out
+
+    def at(self, t, rel):
+        dt = t.start + rel - self.renderer.time
+        if dt > 0.02:
+            self.wait(dt)
 
     def construct(self):
         self.intro()
@@ -311,58 +347,64 @@ class Lecture(LectureScene):
 
     # ------------------------------------------------------------------
     def intro(self):
-        card_ = self.title_card("Module 1 · about 10 minutes").to_edge(UP, buff=0.9)
+        card_ = self.title_card("Module 1 · about 11 minutes").to_edge(UP, buff=0.9)
         v0 = View((0.0, -1.9), 1.5)
         t0 = ValueTracker(0)
         e0 = unit([0.3, -0.5, 1.0])
         N0 = frame3(v0, lambda: np.eye(3), ["", "", ""], [GREYN] * 3, sw=5)
         B0 = frame3(v0, lambda: A_ax(e0, t0.get_value()), ["", "", ""], [C1, C2, C3], sw=6)
-        with self.say("Welcome to lesson one. Markley and Crassidis put it plainly: attitude determination is "
-                      "basically about estimating one matrix. It turns vectors from a frame fixed in space into a "
-                      "frame fixed in the spacecraft. Today we take that matrix apart, one idea at a time.",
-                      cite="M&C §2.8, p. 40") as t:
+        with self.S("Welcome to lesson one. Markley and Crassidis put it plainly. Attitude determination is "
+                    "basically about estimating one matrix. It turns vectors from a frame fixed in space into a "
+                    "frame fixed in the spacecraft.",
+                    cite="M&C §2.8, p. 40") as t:
             self.seq(t, [(FadeIn(card_, shift=0.3 * UP), 1.5), ([FadeIn(N0), FadeIn(B0)], 1.5),
                          (t0.animate(rate_func=smooth).set_value(70 * DEGREES), 6.0)])
-        self.clear_all()
 
     # ------------------------------------------------------------------
+    def ch1_picture(self, tb, n3_label=r"\mathbf n_3"):
+        v = View((-3.9, -1.2), 2.6, az=25, el=25)
+        LA = 1.25
+        getR = lambda: R3(tb.get_value() * 30 * DEGREES)
+        N = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", n3_label], [GREYN] * 3, length=LA)
+        rv = Vec3(v, lambda: R_N, VEC, r"\mathbf r", sw=9, tip=0.3, loff=(0.12, 0.05, 0))
+        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", ""], [C1, C2, C3], length=LA,
+                   loffs=[(0.1, -0.05, 0), (0.1, 0.15, 0), (0, 0, 0)])
+        return v, getR, N, rv, B
+
     def ch_two_frames(self):
         h = self.heading("1 · One arrow, two sets of numbers")
-        v = View((-3.7, -0.9), 2.35)
         tb = ValueTracker(0)
-        getR = lambda: R3(tb.get_value() * 30 * DEGREES)
-        N = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", r"\mathbf n_3"], [GREYN] * 3)
-        rv = Vec3(v, lambda: R_N, VEC, r"\mathbf r", sw=9, tip=0.3, loff=(0.15, 0.1, 0))
-        with self.say("Picture this. The yellow arrow points from your spacecraft to the Sun. What are its three "
-                      "numbers? Honestly, that depends on whose axes you use. The arrow itself exists on its own, "
-                      "without any frame.",
-                      cite="M&C §2.4, p. 25") as t:
-            self.seq(t, [(FadeIn(h), 1.0), (FadeIn(N), 1.5), ([GrowArrow(rv.arrow), FadeIn(rv.lab)], 1.5)])
+        v, getR, N, rv, B = self.ch1_picture(tb)
+        with self.S("Picture this. The yellow arrow points from your spacecraft to the Sun. What are its three "
+                    "numbers? That depends on whose axes you use. The arrow itself exists on its own, without "
+                    "any frame.",
+                    cite="M&C §2.4, p. 25") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), (FadeIn(N), 1.5), ([GrowArrow(rv.arrow), FadeIn(rv.lab)], 1.5)])
             self.add(rv)
 
-        box = comp_box(v, lambda: R_N, VEC)
-        rN = LiveCol(lambda: R_N, color=GREYN).move_to(RIGHT * 2.0 + UP * 0.5)
+        dash, segs = shadows3(v, R_N)
+        rN = col_vector(R_N, font_size=MT, color=GREYN).move_to(RIGHT * 2.0 + UP * 0.5)
         lN = MathTex(r"\mathbf r_N", font_size=MT, color=GREYN).next_to(rN, UP, buff=0.3)
-        with self.say("Take the grey frame, N. Drop the arrow's shadow onto each grey axis. Those three shadows "
-                      "are its components in N: zero point two, zero point nine, and zero point eight.",
-                      cite="M&C §2.4, p. 25, Eq. (2.41)") as t:
-            self.seq(t, [(Create(box), 2.0), ([FadeIn(rN), FadeIn(lN)], 1.5)])
+        with self.S("Take the grey frame, N. Drop the arrow's shadow onto each grey axis. Those three shadows "
+                    "are its components in N. Zero point six, zero point eight, and zero point nine.",
+                    cite="M&C §2.4, p. 25, Eq. (2.41)") as t:
+            self.seq(t, [(Create(dash), 2.0), (Create(segs[0]), 0.8), (Create(segs[1]), 0.8),
+                         (Create(segs[2]), 0.8), ([FadeIn(rN), FadeIn(lN)], 1.5)])
 
-        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", ""], [C1, C2, C3],
-                   loffs=[(0.1, -0.1, 0), (0.1, 0.25, 0), (0, 0, 0)])
         for vec in B[:2]:
             vec.lab.set_opacity(0)
-        n3lab = MathTex(r"\mathbf n_3{=}\mathbf b_3", font_size=44, color=GREYN)
-        with self.say("Now a second frame arrives: the body frame, B. It will turn thirty degrees about the "
-                      "vertical axis. Before I turn it, predict: does the yellow arrow move?") as t:
-            self.seq(t, [(FadeOut(box), 1.0), (FadeIn(B), 1.5)])
-        self.wait(PAUSE)
+        with self.S("Now a second frame arrives. It is the body frame, B. It will turn thirty degrees about "
+                    "the vertical axis.") as t:
+            self.seq(t, [([FadeOut(dash), FadeOut(segs)], 1.0), (FadeIn(B), 1.5)])
 
-        rB = LiveCol(lambda: getR() @ R_N, color=C3).move_to(RIGHT * 4.6 + UP * 0.5)
-        lB = MathTex(r"\mathbf r_B", font_size=MT, color=C3).next_to(rB, UP, buff=0.3)
-        with self.say("Here it turns. Watch the arrow: it stays exactly where it was. Only the numbers change. "
-                      "The book calls this the passive view: a fixed vector, described in a new frame.",
-                      cite="M&C §2.4, p. 26") as t:
+        rB = always_redraw(lambda: col_vector([clean(x) for x in getR() @ R_N], font_size=MT, color=C3)
+                           .move_to(RIGHT * 4.6 + UP * 0.5))
+        lB = MathTex(r"\mathbf r_B", font_size=MT, color=C3).move_to(RIGHT * 4.6 + UP * 0.5 + UP * 1.5)
+        lB.align_to(lN, UP)
+        n3lab = MathTex(r"\mathbf n_3{=}\mathbf b_3", font_size=44, color=GREYN)
+        with self.S("Here it turns. Watch the arrow. It stays exactly where it was. Only the numbers change. "
+                    "The book calls this the passive view. A fixed vector is described in a new frame.",
+                    cite="M&C §2.4, p. 26") as t:
             n3lab.move_to(N[2].lab.get_center())
             self.seq(t, [([FadeIn(rB), FadeIn(lB)], 1.5),
                          (tb.animate(rate_func=smooth).set_value(1), 4.0),
@@ -371,92 +413,140 @@ class Lecture(LectureScene):
 
         eq = MathTex(r"\mathbf r_B", "=", r"A_{BN}", r"\,\mathbf r_N", font_size=60).move_to(RIGHT * 3.3 + DOWN * 1.9)
         eq[0].set_color(C3); eq[3].set_color(GREYN)
-        rl = Text("read right to left: from N to B", font_size=30, color=GREY_B).next_to(eq, DOWN, buff=0.3)
-        with self.say("The matrix that converts the numbers is the attitude matrix, A B N. r in B equals A B N "
-                      "times r in N. Read the subscripts from right to left: it takes you from N, to B.",
-                      cite="M&C §2.8, p. 40, Eq. (2.99)") as t:
+        rl = Text("read right to left, from N to B", font_size=30, color=GREY_B).next_to(eq, DOWN, buff=0.3)
+        with self.S("The matrix that converts the numbers is the attitude matrix, A B N. r in B equals A B N "
+                    "times r in N. Read the subscripts from right to left. The matrix takes you from N to B.",
+                    cite="M&C §2.8, p. 40, Eq. (2.99)") as t:
             self.seq(t, [(Write(eq), 2.5), (FadeIn(rl), 1.5)])
 
         # worked example: full-width computation
-        Am = num_matrix(A30)
-        rn = num_matrix(R_N.reshape(3, 1), color=GREYN, h_buff=1.2)
-        rb = num_matrix((A30 @ R_N).reshape(3, 1), color=C3, h_buff=1.2)
+        Am = matrix_tex(A30, font_size=MT)
+        rn = col_vector(R_N, font_size=MT, color=GREYN)
+        rb = col_vector(R_B, font_size=MT, color=C3)
         eqs = VGroup(Am, MathTex(r"\cdot", font_size=60), rn, MathTex("=", font_size=60), rb).arrange(RIGHT, buff=0.35)
         labs = VGroup(MathTex(r"A_{BN}", font_size=44).next_to(Am, UP, buff=0.25),
                       MathTex(r"\mathbf r_N", font_size=44, color=GREYN).next_to(rn, UP, buff=0.25),
                       MathTex(r"\mathbf r_B", font_size=44, color=C3).next_to(rb, UP, buff=0.25))
         grp = VGroup(eqs, labs).move_to(DOWN * 0.3)
-        rb_entries = rb.get_entries()
-        for e_ in rb_entries:
-            e_.set_opacity(0)
-        hl = [SurroundingRectangle(Am.get_rows()[i], color=VEC, buff=0.18, stroke_width=4) for i in range(3)]
-        with self.say("Let's check it with real numbers. Row one of A, times r in N, gives zero point six two. Row "
-                      "two gives zero point six eight. Row three gives zero point eight. Those are exactly the numbers "
-                      "we saw in B. So here is the first takeaway. One arrow can have many sets of numbers. The "
-                      "attitude matrix translates the N numbers into B numbers.",
-                      cite="M&C §2.8, p. 40, Eq. (2.99)") as t:
-            mobs = self.content()
-            for m in mobs:
-                m.clear_updaters()
-            self.seq(t, [([FadeOut(m) for m in mobs if m is not h], 1.0), (FadeIn(grp), 1.5),
-                         ([Create(hl[0]), rb_entries[0].animate.set_opacity(1)], 1.5),
-                         ([ReplacementTransform(hl[0], hl[1]), rb_entries[1].animate.set_opacity(1)], 1.5),
-                         ([ReplacementTransform(hl[1], hl[2]), rb_entries[2].animate.set_opacity(1)], 1.5)])
-            self.show_card(t, "One arrow, many sets of numbers.\nA<sub>BN</sub> turns N numbers into B numbers.")
-        self.clear_all()
+        arows = cells(Am, 3, 3)
+        brows = cells(rb, 3, 1)
+        for r_ in brows:
+            r_[0].set_opacity(0)
+        txt = ("Let's check it with real numbers. Row one of the matrix, times r in N, gives zero point nine two. "
+               "Row two gives zero point three nine. Row three gives zero point nine. Those are exactly the "
+               "numbers we saw in B.")
+        with self.S(txt, cite="M&C §2.8, p. 40, Eq. (2.99)") as t:
+            T = self.sent_times(txt)
+            self.seq(t, [(self.fade_old(keep=[h]), 0.8), (FadeIn(grp), 1.2)])
+            for i in range(3):
+                self.at(t, T[i + 1][0])
+                anims = [VGroup(*arows[i]).animate.set_color(VEC), brows[i][0].animate.set_opacity(1)]
+                if i > 0:
+                    anims.append(VGroup(*arows[i - 1]).animate.set_color(WHITE))
+                self.play(*anims, run_time=1.2)
+            self.at(t, T[4][0])
+            self.play(VGroup(*arows[2]).animate.set_color(WHITE), Indicate(rb, color=C3, scale_factor=1.15),
+                      run_time=1.5)
+
+        # quick check
+        tb2 = ValueTracker(1)
+        v2, getR2, N2, rv2, B2 = self.ch1_picture(tb2, n3_label=r"\mathbf n_3{=}\mathbf b_3")
+        rN2 = col_vector(R_N, font_size=MT, color=GREYN).move_to(RIGHT * 2.0 + UP * 0.5)
+        lN2 = MathTex(r"\mathbf r_N", font_size=MT, color=GREYN).next_to(rN2, UP, buff=0.3)
+        rB2 = always_redraw(lambda: col_vector([clean(x) for x in getR2() @ R_N], font_size=MT, color=C3)
+                            .move_to(RIGHT * 4.6 + UP * 0.5))
+        lB2 = MathTex(r"\mathbf r_B", font_size=MT, color=C3).move_to(RIGHT * 4.6 + UP * 1.5).align_to(lN2, UP)
+        with self.S("Quick check. The body turns on, to sixty degrees. Which numbers change, r in N, or r in B?",
+                    tone="question") as t:
+            self.seq(t, [(self.fade_old(keep=[h]), 0.8),
+                         ([FadeIn(N2), FadeIn(B2), FadeIn(rv2), FadeIn(rN2), FadeIn(lN2), FadeIn(rB2), FadeIn(lB2)], 1.2)])
+        self.wait(QPAUSE)
+
+        with self.S("Only r in B changes. r in N stays zero point six, zero point eight, zero point nine, because "
+                    "the arrow itself does not move.",
+                    cite="M&C §2.4, p. 26") as t:
+            self.seq(t, [(tb2.animate(rate_func=smooth).set_value(2), 3.5),
+                         (Indicate(VGroup(rN2, lN2), color=WHITE, scale_factor=1.15), 1.5)])
+            self.at(t, t.duration - OVL)
+            eqk = MathTex(r"\mathbf r_B", "=", r"A_{BN}", r"\,\mathbf r_N", font_size=60).move_to(RIGHT * 3.3 + DOWN * 1.9)
+            eqk[0].set_color(C3); eqk[3].set_color(GREYN)
+            with self.S("One arrow has many sets of numbers, and A B N turns the N numbers into the B numbers.",
+                        cite="M&C §2.8, p. 40, Eq. (2.99)", tone="key") as t2:
+                self.seq(t2, [(Write(eqk), 2.0)])
 
     # ------------------------------------------------------------------
     def ch_rows(self):
         h = self.heading("2 · What the rows mean")
-        v = View((-3.9, -1.3), 2.7)
+        v = View((-4.1, -1.3), 2.6)
         N = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", r"\mathbf n_3{=}\mathbf b_3"], [GREYN] * 3)
         B = frame3(v, lambda: A30, [r"\mathbf b_1", r"\mathbf b_2", ""], [C1, C2, C3],
                    loffs=[(0.1, -0.1, 0), (0.1, 0.25, 0), (0, 0, 0)])
-        Am = num_matrix(A30, h_buff=1.65).move_to(RIGHT * 3.55 + DOWN * 0.4)
+        Am = matrix_tex(A30, font_size=44, tex_template=WIDE).move_to(RIGHT * 3.75 + DOWN * 0.4)
         lab = MathTex(r"A_{BN}=", font_size=MT).next_to(Am, LEFT, buff=0.2)
-        e11 = Am.get_entries()[0]
+        E = cells(Am, 3, 3)
+        with self.S("Someone hands you this matrix. Where does b one point?") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), ([FadeIn(Am), FadeIn(lab)], 1.5),
+                         ([FadeIn(N), FadeIn(B)], 1.5)])
+
         arc = arc3(v, [1, 0, 0], A30[0], 0.75, VEC)
         ang = MathTex(r"30^\circ", font_size=44, color=VEC).move_to(v.p(1.0 * slerp([1, 0, 0], A30[0], 0.5)) + 0.45 * DOWN + 0.35 * LEFT)
         cosl = MathTex(r"=\cos 30^\circ", font_size=44, color=VEC).next_to(Am, DOWN, buff=0.45).align_to(Am, LEFT)
-        with self.say("Next situation. Someone hands you this matrix and asks: where does the body x axis point? "
-                      "Start with one entry. Row one, column one, is the dot product of b one with n one. Both have "
-                      "length one, so the entry is the cosine of the angle between them. That is why it is called a "
-                      "direction cosine matrix.",
-                      cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
-            self.seq(t, [(FadeIn(h), 1.0), ([FadeIn(Am), FadeIn(lab)], 1.5), ([FadeIn(N), FadeIn(B)], 1.5),
-                         (Indicate(e11, color=VEC, scale_factor=1.3), 1.5), ([Create(arc), FadeIn(ang)], 1.5),
-                         (FadeIn(cosl), 1.5)])
+        with self.S("Start with one entry. Row one, column one, is the dot product of b one with n one. Both have "
+                    "length one, so the entry is the cosine of the angle between them. That is why it is called a "
+                    "direction cosine matrix.",
+                    cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
+            self.seq(t, [(E[0][0].animate.set_color(VEC), 1.0), (Indicate(E[0][0], color=VEC, scale_factor=1.3), 1.5),
+                         ([Create(arc), FadeIn(ang)], 1.5), (FadeIn(cosl), 1.5)])
 
-        row1 = SurroundingRectangle(Am.get_rows()[0], color=C1, buff=0.17, stroke_width=5)
         b1box = comp_box(v, lambda: A30[0], C1)
         cap = MathTex(r"\text{row 1} = \mathbf b_1 \text{ in } N", font_size=44, color=C1).move_to(cosl, aligned_edge=LEFT)
-        with self.say("Now read the whole first row. It holds the cosines of b one with n one, n two and n three. In "
-                      "other words: row one is the body axis b one, written in N components. Check it on the picture. "
-                      "b one is thirty degrees from n one: cosine, zero point eight seven. Sixty degrees from n two: "
-                      "zero point five. Ninety degrees from n three: zero.",
-                      cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)") as t:
-            self.seq(t, [([FadeOut(arc), FadeOut(ang)], 1.0), (Create(row1), 1.5), (Create(b1box), 2.0),
-                         (ReplacementTransform(cosl, cap), 1.5)])
-            cosrow = VGroup(*[MathTex(rf"\cos {d}^\circ", font_size=44, color=VEC) for d in (30, 60, 90)])
-            for k, cm in enumerate(cosrow):
-                cm.move_to([Am.get_columns()[k].get_center()[0], Am.get_top()[1] + 0.45, 0])
-            self.seq(t, [(FadeIn(cosrow[0]), 2.0), (FadeIn(cosrow[1]), 2.0), (FadeIn(cosrow[2]), 2.0)])
+        with self.S("Now read the whole first row. It holds the cosines of b one with n one, n two and n three. "
+                    "So row one is the body axis b one, written in N components.",
+                    cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)") as t:
+            self.seq(t, [([FadeOut(arc), FadeOut(ang), FadeOut(cosl)], 0.8), (VGroup(*E[0]).animate.set_color(C1), 1.5),
+                         (Create(b1box), 2.0), (FadeIn(cap), 1.5)])
 
-        with self.say("Your turn. If the rows are the body axes in N, what do the columns hold?") as t:
-            self.seq(t, [(FadeOut(cosrow), 1.0)])
+        cosrow = VGroup(*[MathTex(rf"\cos {d}^\circ", font_size=44, color=VEC) for d in (30, 60, 90)])
+        for k, cm in enumerate(cosrow):
+            cm.move_to([E[0][k].get_center()[0], Am.get_top()[1] + 0.45, 0])
+        txt = ("Check it on the picture. b one is thirty degrees from n one, so the cosine is zero point eight "
+               "seven. It is sixty degrees from n two, so zero point five. It is ninety degrees from n three, "
+               "so zero.")
+        with self.S(txt) as t:
+            T = self.sent_times(txt)
+            for k in range(3):
+                self.at(t, T[k + 1][0])
+                self.play(FadeIn(cosrow[k]), run_time=1.5)
+
+        with self.S("Here is a question for you. The rows are the body axes in N. What do the columns hold?",
+                    tone="question") as t:
+            self.seq(t, [([FadeOut(cosrow), FadeOut(cap)], 1.0)])
         self.wait(PAUSE)
 
-        col1 = SurroundingRectangle(Am.get_columns()[0], color=WHITE, buff=0.17, stroke_width=5)
         cap2 = MathTex(r"\text{column 1} = \mathbf n_1 \text{ in } B", font_size=44).move_to(cap, aligned_edge=LEFT)
-        with self.say("The columns are the reference axes, written in B components. Column one is n one, as seen from "
-                      "the body. Takeaway two. Rows of A B N are the body axes in N. Columns are the reference axes in "
-                      "B.",
-                      cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)") as t:
+        with self.S("The columns are the reference axes, written in B components. Column one is n one, as seen "
+                    "from the body.",
+                    cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)") as t:
             b1box.clear_updaters()
-            self.seq(t, [([FadeOut(b1box), ReplacementTransform(row1, col1)], 1.5), (ReplacementTransform(cap, cap2), 1.5),
+            self.seq(t, [([FadeOut(b1box), VGroup(*E[0]).animate.set_color(WHITE)], 1.0),
+                         (VGroup(*[r[0] for r in E]).animate.set_color(VEC), 1.5), (FadeIn(cap2), 1.5),
                          (Indicate(N[0].lab, color=WHITE, scale_factor=1.4), 1.5)])
-            self.show_card(t, "Rows of A<sub>BN</sub> = body axes in N.\nColumns = reference axes in B.")
-        self.clear_all()
+
+        # quick check
+        with self.S("Quick check. Where in the matrix do you read b two?", tone="question") as t:
+            self.seq(t, [([FadeOut(cap2), VGroup(*[r[0] for r in E]).animate.set_color(WHITE)], 1.0)])
+        self.wait(QPAUSE)
+
+        cap3 = MathTex(r"\text{row 2} = \mathbf b_2 \text{ in } N", font_size=44, color=C2).move_to(cap, aligned_edge=LEFT)
+        with self.S("Row two. It reads minus zero point five, zero point eight seven, and zero. That is b two, "
+                    "written in N.",
+                    cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)") as t:
+            self.seq(t, [(VGroup(*E[1]).animate.set_color(C2), 1.5), (FadeIn(cap3), 1.5),
+                         (Indicate(B[1], color=C2, scale_factor=1.0), 1.5)])
+            self.at(t, t.duration - OVL)
+            with self.S("The rows of A B N are the body axes in N, and the columns are the reference axes in B.",
+                        cite="M&C §2.4, pp. 26–27, Eqs. (2.44)–(2.45)", tone="key") as t2:
+                self.seq(t2, [(Circumscribe(Am, color=VEC, stroke_width=5, buff=0.3), 2.0)])
 
     # ------------------------------------------------------------------
     def ch_tests(self):
@@ -470,58 +560,70 @@ class Lecture(LectureScene):
         b3.lab.set_opacity(0)
         B = VGroup(Vec3(v, lambda: getR()[0], C1, r"\mathbf b_1", loff=(0.1, -0.1, 0)),
                    Vec3(v, lambda: getR()[1], C2, r"\mathbf b_2", loff=(0.1, 0.25, 0)), b3)
+        with self.S("A practical worry. A number got corrupted on its way to you. Is it still a real attitude "
+                    "matrix? How do you check?") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), ([FadeIn(N), FadeIn(B)], 1.5)])
+
         e1 = MathTex(r"A_{NB}\,A_{BN} = I", font_size=56).move_to(RIGHT * 3.3 + UP * 1.7)
         e2 = MathTex(r"A^T A = I", font_size=56).move_to(RIGHT * 3.3 + UP * 0.6)
         e3 = MathTex(r"A^{-1} = A^T", font_size=56, color=VEC).move_to(RIGHT * 3.3 + DOWN * 0.5)
-        with self.say("A practical worry. A number got corrupted on its way to you. How do you check that a matrix "
-                      "is still a real attitude matrix? Test one: go from N to B, then back from B to N. You must "
-                      "land where you started. So A transpose times A is the identity, and the inverse is simply "
-                      "the transpose.",
-                      cite="M&C §2.4, pp. 26–27, Eqs. (2.44), (2.48)") as t:
-            self.seq(t, [(FadeIn(h), 1.0), ([FadeIn(N), FadeIn(B)], 1.5),
-                         (tb.animate(rate_func=smooth).set_value(0), 2.0), (Write(e1), 1.5),
+        with self.S("Test one is a round trip. Go from N to B, then back from B to N. You must land where you "
+                    "started. So the transpose times the matrix is the identity, and the inverse is simply the "
+                    "transpose.",
+                    cite="M&C §2.4, pp. 26–27, Eqs. (2.44), (2.48)") as t:
+            self.seq(t, [(tb.animate(rate_func=smooth).set_value(0), 2.0), (Write(e1), 1.5),
                          (tb.animate(rate_func=smooth).set_value(1), 2.0), (Write(e2), 1.5), (FadeIn(e3), 1.5)])
 
         txt = VGroup(Text("rows: length one", font_size=32), Text("rows: perpendicular", font_size=32)
                      ).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to(RIGHT * 3.3 + DOWN * 1.9)
-        with self.say("In plain words: the rows are unit vectors, and they are perpendicular to each other. Of course "
-                      "they are. The rows are the body axes. Check our matrix. Row one dotted with itself: zero point "
-                      "seven five, plus zero point two five. That is one. Row one dotted with row two: minus zero "
-                      "point four three, plus zero point four three. That is zero.",
-                      cite="M&C §2.4, p. 27") as t:
+        with self.S("In plain words, the rows are unit vectors, and they are perpendicular to each other. The "
+                    "rows are the body axes.",
+                    cite="M&C §2.4, p. 27", tone="plain") as t:
             self.seq(t, [(FadeIn(txt[0]), 1.5), (Indicate(VGroup(B[0], B[1]), scale_factor=1.0, color=WHITE), 1.5),
                          (FadeIn(txt[1]), 1.5)])
 
-            w1 = MathTex(r"\cos^2 30^\circ + \cos^2 60^\circ + 0^2 = 0.75 + 0.25 = 1", font_size=38)
-            if w1.width > 6.4:
-                w1.scale_to_fit_width(6.4)
-            w1.move_to(RIGHT * 3.4 + UP * 0.9)
-            w2 = MathTex(r"(0.87)(-0.50) + (0.50)(0.87) = 0", font_size=44).move_to(RIGHT * 3.0 + DOWN * 0.6)
-            l1 = Text("row 1 · row 1", font_size=30, color=C1).next_to(w1, UP, buff=0.2)
-            l2 = Text("row 1 · row 2", font_size=30, color=C2).next_to(w2, UP, buff=0.2)
-            self.seq(t, [([FadeOut(e1), FadeOut(e2), FadeOut(e3), FadeOut(txt)], 1.0),
-                         ([FadeIn(l1), Write(w1)], 2.5), ([FadeIn(l2), Write(w2)], 2.5)])
+        w1a = MathTex(r"\cos^2 30^\circ + \cos^2 60^\circ + 0^2", font_size=44)
+        w1b = MathTex(r"= 0.75 + 0.25 = 1", font_size=44)
+        l1 = Text("row 1 · row 1", font_size=30, color=C1)
+        w2 = MathTex(r"(0.87)(-0.50) + (0.50)(0.87) = 0", font_size=44)
+        l2 = Text("row 1 · row 2", font_size=30, color=C2)
+        col = VGroup(l1, w1a, w1b, l2, w2).arrange(DOWN, buff=0.28).move_to(RIGHT * 3.4 + DOWN * 0.2)
+        l2.shift(0.25 * DOWN); w2.shift(0.25 * DOWN)
+        if col.get_right()[0] > 6.7:
+            col.shift((col.get_right()[0] - 6.7) * LEFT)
+        txt2 = ("Check our matrix. Row one dotted with itself gives zero point seven five plus zero point two "
+                "five. That is one. Row one dotted with row two gives minus zero point four three plus zero point "
+                "four three. That is zero.")
+        with self.S(txt2) as t:
+            T = self.sent_times(txt2)
+            self.seq(t, [([FadeOut(e1), FadeOut(e2), FadeOut(e3), FadeOut(txt)], 0.8), ([FadeIn(l1), Write(w1a)], 1.5)])
+            self.at(t, T[1][0])
+            self.play(Write(w1b), run_time=1.5)
+            self.at(t, T[3][0])
+            self.play(FadeIn(l2), Write(w2), run_time=2.0)
 
         d1 = MathTex(r"\det A = \pm 1", font_size=56).move_to(RIGHT * 3.3 + UP * 1.6)
         d2 = MathTex(r"\text{attitude: } \det A = +1", font_size=48, color=GREEN).move_to(RIGHT * 3.3 + UP * 0.5)
-        with self.say("Test two is the determinant. For an orthogonal matrix it is plus one or minus one, and a real "
-                      "attitude has plus one. Now I flip the blue axis upside down. The rows still have length one, "
-                      "and they are still perpendicular. Is this still an attitude?",
-                      cite="M&C §2.4, p. 28; §2.8, p. 40") as t:
-            self.seq(t, [([FadeOut(w1), FadeOut(w2), FadeOut(l1), FadeOut(l2)], 1.0), (Write(d1), 1.5),
-                         (FadeIn(d2), 1.5), (flip.animate(rate_func=smooth).set_value(-1), 2.5),
-                         (b3.lab.animate.set_opacity(1), 1.0)])
-        self.wait(PAUSE)
+        with self.S("Test two is the determinant. For an orthogonal matrix it is plus one or minus one, and a "
+                    "real attitude has plus one.",
+                    cite="M&C §2.4, p. 28; §2.8, p. 40") as t:
+            self.seq(t, [([FadeOut(col)], 0.8), (Write(d1), 1.5), (FadeIn(d2), 1.5)])
+
+        with self.S("Quick check. I flip the blue axis upside down. Is this still an attitude matrix?",
+                    tone="question") as t:
+            self.seq(t, [(flip.animate(rate_func=smooth).set_value(-1), 2.5), (b3.lab.animate.set_opacity(1), 1.0)])
+        self.wait(QPAUSE)
 
         d4 = MathTex(r"\det = -1", font_size=52, color=RED).move_to(RIGHT * 3.3 + DOWN * 0.9)
         d5 = Text("left-handed: not an attitude", font_size=32, color=RED).next_to(d4, DOWN, buff=0.3)
-        with self.say("No. The determinant is now minus one. The frame has turned inside out, from right handed to "
-                      "left handed. Attitude matrices never do that. Takeaway three: two tests. A transpose A equals "
-                      "the identity, and the determinant is plus one.",
-                      cite="M&C §2.5, p. 31; §2.8, p. 40; §2.4, pp. 27–28") as t:
+        with self.S("No. The rows still pass test one, but the determinant is now minus one. The frame has "
+                    "turned inside out, from right handed to left handed. Attitude matrices never do that.",
+                    cite="M&C §2.4, p. 28; §2.5, p. 31; §2.8, p. 40") as t:
             self.seq(t, [(FadeIn(d4), 1.5), (FadeIn(d5), 1.5)])
-            self.show_card(t, "Two tests: AᵀA = I and det A = +1.")
-        self.clear_all()
+            self.at(t, t.duration - OVL)
+            with self.S("A real attitude matrix has its transpose as its inverse, and a determinant of plus one.",
+                        cite="M&C §2.4, pp. 27–28; §2.8, p. 40", tone="key") as t2:
+                self.seq(t2, [(Circumscribe(VGroup(d1, d2), color=VEC, stroke_width=5, buff=0.3), 2.0)])
 
     # ------------------------------------------------------------------
     def ch_order(self):
@@ -537,64 +639,97 @@ class Lecture(LectureScene):
         BR = frame3(vr, RR, bn, [C1, C2, C3])
         tl = Text("axis 1, then axis 3", font_size=32).move_to(LEFT * 3.5 + UP * 2.4)
         tr = Text("axis 3, then axis 1", font_size=32).move_to(RIGHT * 3.5 + UP * 2.4)
-        with self.say("Your drone turns ninety degrees about its axis one, then ninety degrees about its new axis "
-                      "three. A second drone does the same two turns in the opposite order. Do they end up facing "
-                      "the same way?") as t:
-            self.seq(t, [(FadeIn(h), 1.0), ([FadeIn(NL), FadeIn(BL), FadeIn(tl)], 1.5),
+        with self.S("Your drone turns ninety degrees about its axis one, then ninety degrees about its new axis "
+                    "three. A second drone does the same two turns in the opposite order.") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), ([FadeIn(NL), FadeIn(BL), FadeIn(tl)], 1.5),
                          ([FadeIn(NR), FadeIn(BR), FadeIn(tr)], 1.5)])
+
+        with self.S("Do they end up facing the same way?", tone="question") as t:
+            pass
         self.wait(PAUSE)
 
-        with self.say("Let's watch, one turn at a time. Left drone: axis one, then axis three. Right drone: axis "
-                      "three, then axis one. Different. Look at the red axis. On the left it now points along n three. "
-                      "On the right, along n two. The two matrices are different too.") as t:
-            self.seq(t, [(t1.animate(rate_func=smooth).set_value(1), 2.0), (t2.animate(rate_func=smooth).set_value(1), 2.0),
-                         (t3.animate(rate_func=smooth).set_value(1), 2.0), (t4.animate(rate_func=smooth).set_value(1), 2.0)])
+        txt = ("Let's watch, one turn at a time. The left drone turns about axis one, and then about axis three. "
+               "The right drone turns about axis three, and then about axis one.")
+        with self.S(txt) as t:
+            T = self.sent_times(txt)
+            self.at(t, T[1][0])
+            self.seq(t, [(t1.animate(rate_func=smooth).set_value(1), 1.8), (t2.animate(rate_func=smooth).set_value(1), 1.8)])
+            self.at(t, T[2][0])
+            self.seq(t, [(t3.animate(rate_func=smooth).set_value(1), 1.8), (t4.animate(rate_func=smooth).set_value(1), 1.8)])
 
-            ml = MathTex(r"\begin{bmatrix}0&0&1\\-1&0&0\\0&-1&0\end{bmatrix}", font_size=44).move_to(LEFT * 3.5 + DOWN * 2.55)
-            mr = MathTex(r"\begin{bmatrix}0&1&0\\0&0&1\\1&0&0\end{bmatrix}", font_size=44).move_to(RIGHT * 3.5 + DOWN * 2.55)
-            ne = MathTex(r"\neq", font_size=72, color=RED).move_to(DOWN * 2.55)
-            self.seq(t, [(Indicate(BL[0].lab, color=C1, scale_factor=1.5), 1.5),
-                         (Indicate(BR[0].lab, color=C1, scale_factor=1.5), 1.5),
-                         ([FadeIn(ml), FadeIn(mr), FadeIn(ne)], 1.5)])
-        self.clear_all(0.4)
+        ml = matrix_tex(np.round(R3(PI / 2) @ R1(PI / 2)), decimals=0, font_size=44).move_to(LEFT * 3.5 + DOWN * 2.55)
+        mr = matrix_tex(np.round(R1(PI / 2) @ R3(PI / 2)), decimals=0, font_size=44).move_to(RIGHT * 3.5 + DOWN * 2.55)
+        ne = MathTex(r"\neq", font_size=72, color=RED).move_to(DOWN * 2.55)
+        txt = ("They end up different. Look at the red axis. On the left, it now points along n three. On the "
+               "right, it points along n two. The two matrices are different too.")
+        with self.S(txt) as t:
+            T = self.sent_times(txt)
+            self.at(t, T[2][0])
+            self.play(Indicate(BL[0].lab, color=C1, scale_factor=1.5), run_time=1.5)
+            self.at(t, T[3][0])
+            self.play(Indicate(BR[0].lab, color=C1, scale_factor=1.5), run_time=1.5)
+            self.at(t, T[4][0])
+            self.play(FadeIn(ml), FadeIn(mr), FadeIn(ne), run_time=1.5)
 
-        h = self.subhead("4 · Order matters")
-        names = ["F", "G", "H"]
-        xs = [-4.6, 0.0, 4.6]
-        groups = VGroup()
-        for x, nm, a in zip(xs, names, [0, 40, 80]):
-            vv = View((x - 0.2, 0.4), 1.3)
+        # chain F -> G -> H (-> K in the quick check)
+        names = ["F", "G", "H", "K"]
+        xs = [-5.3, -1.77, 1.77, 5.3]
+        frames = []
+        for x, nm, a in zip(xs, names, [0, 35, 70, 105]):
+            vv = View((x - 0.15, 0.35), 1.1)
             R = A_ax(unit([0.2, 0.3, 1]), a * DEGREES)
             fr = frame3(vv, lambda R=R: R, ["", "", ""], [C1, C2, C3], sw=6)
-            fr.add(Text(nm, font_size=44).move_to([x, -0.9, 0]))
-            groups.add(fr)
-        ar1 = CurvedArrow(np.array([-3.4, 1.6, 0]), np.array([-1.1, 1.6, 0]), angle=-0.6, color=VEC, stroke_width=5)
-        ar2 = CurvedArrow(np.array([1.2, 1.6, 0]), np.array([3.5, 1.6, 0]), angle=-0.6, color=VEC, stroke_width=5)
-        l1 = MathTex(r"A_{GF}", font_size=44, color=VEC).next_to(ar1, UP, buff=0.1)
-        l2 = MathTex(r"A_{HG}", font_size=44, color=VEC).next_to(ar2, UP, buff=0.1)
+            fr.add(Text(nm, font_size=44).move_to([x, -0.85, 0]))
+            frames.append(fr)
+        arrows, alabs = [], []
+        for k in range(3):
+            ar = CurvedArrow(np.array([xs[k] + 0.6, 1.65, 0]), np.array([xs[k + 1] - 0.6, 1.65, 0]), angle=-0.6,
+                             color=VEC, stroke_width=5)
+            arrows.append(ar)
+            alabs.append(MathTex(rf"A_{{{names[k + 1]}{names[k]}}}", font_size=44, color=VEC).next_to(ar, UP, buff=0.1))
         eq = MathTex(r"A_{HF}", "=", r"A_{H", r"G", r"}\,A_{", r"G", r"F}", font_size=64).move_to(DOWN * 2.3)
-        with self.say("So how do you write a chain? Go from frame F to G, then from G to H. The combined matrix is A H "
-                      "G times A G F. The inner G's sit next to each other, and cancel. In plain words: the newest "
-                      "rotation stands on the left. Takeaway four: chains read right to left. The newest rotation "
-                      "stands on the left.",
-                      cite="M&C §2.4, p. 27, Eq. (2.47)") as t:
-            self.seq(t, [([FadeIn(h), FadeIn(groups)], 1.5), ([Create(ar1), FadeIn(l1)], 1.5), ([Create(ar2), FadeIn(l2)], 1.5),
+        with self.S("How do you write a chain of turns? Go from frame F to G, then from G to H. The combined "
+                    "matrix is A H G times A G F. The inner G's sit next to each other, and cancel.",
+                    cite="M&C §2.4, p. 27, Eq. (2.47)") as t:
+            self.seq(t, [(self.fade_old(keep=[h]), 0.8), (FadeIn(VGroup(*frames[:3])), 1.5),
+                         ([Create(arrows[0]), FadeIn(alabs[0])], 1.5), ([Create(arrows[1]), FadeIn(alabs[1])], 1.5),
                          (Write(eq), 2.0), ([eq[3].animate.set_color(RED), eq[5].animate.set_color(RED)], 1.5)])
-            self.show_card(t, "Chains read right to left:\nthe newest rotation stands on the left.")
-        self.clear_all()
+
+        with self.S("In plain words, the newest rotation stands on the left.",
+                    cite="M&C §2.4, p. 27, Eq. (2.47)", tone="plain") as t:
+            self.seq(t, [(Indicate(VGroup(eq[2], eq[3], eq[4]), color=VEC, scale_factor=1.2), 1.5)])
+
+        with self.S("Quick check. A fourth frame, K, comes after H. Where does A K H go in the chain?",
+                    tone="question") as t:
+            self.seq(t, [([FadeIn(frames[3]), Create(arrows[2]), FadeIn(alabs[2])], 1.5)])
+        self.wait(QPAUSE)
+
+        eq2 = MathTex(r"A_{KF}", "=", r"A_{KH}", r"\,A_{HG}\,A_{GF}", font_size=64).move_to(DOWN * 2.3)
+        eq2[2].set_color(VEC)
+        with self.S("It goes on the far left. A K F equals A K H times A H G times A G F.",
+                    cite="M&C §2.4, p. 27, Eq. (2.47)") as t:
+            self.seq(t, [(ReplacementTransform(eq, eq2), 2.0), (Indicate(eq2[2], color=VEC, scale_factor=1.3), 1.5)])
+            self.at(t, t.duration - OVL)
+            with self.S("Chains read right to left, so the newest rotation always stands on the left.",
+                        cite="M&C §2.4, p. 27, Eq. (2.47)", tone="key") as t2:
+                self.seq(t2, [(Circumscribe(eq2, color=VEC, stroke_width=5, buff=0.3), 2.0)])
 
     # ------------------------------------------------------------------
+    def shadow_axes(self, o, L):
+        n1 = flat_arrow(o, o + L * RIGHT, GREYN, 6)
+        n2 = flat_arrow(o, o + L * UP, GREYN, 6)
+        ln1 = MathTex(r"\mathbf n_1", font_size=48, color=GREYN).next_to(n1.get_end(), RIGHT, buff=0.15)
+        ln2 = MathTex(r"\mathbf n_2", font_size=48, color=GREYN).next_to(n2.get_end(), UP, buff=0.15).shift(0.35 * RIGHT)
+        n3 = VGroup(Circle(0.16, color=WHITE, stroke_width=4).move_to(o), Dot(o, radius=0.06))
+        return VGroup(n1, n2, ln1, ln2, n3)
+
     def ch_shadows(self):
         h = self.heading("5 · Build a rotation from shadows")
         o = np.array([-4.3, -1.7, 0])
         L = 2.9
         a = ValueTracker(0.001)
         A_ = 30 * DEGREES
-        n1 = flat_arrow(o, o + L * RIGHT, GREYN, 6)
-        n2 = flat_arrow(o, o + L * UP, GREYN, 6)
-        ln1 = MathTex(r"\mathbf n_1", font_size=48, color=GREYN).next_to(n1.get_end(), RIGHT, buff=0.15)
-        ln2 = MathTex(r"\mathbf n_2", font_size=48, color=GREYN).next_to(n2.get_end(), UP, buff=0.15).shift(0.35 * RIGHT)
-        n3 = VGroup(Circle(0.16, color=WHITE, stroke_width=4).move_to(o), Dot(o, radius=0.06))
+        axes = self.shadow_axes(o, L)
         ln3 = Text("axis 3 = out of the screen", font_size=30, color=GREY_B).move_to(np.array([-3.6, -3.3, 0]))
 
         def bvec(k):
@@ -603,7 +738,7 @@ class Lecture(LectureScene):
                 return flat_arrow(o, o + L * np.array([np.cos(ang), np.sin(ang), 0]), C1 if k == 1 else C2, 8)
             return always_redraw(f)
         b1, b2 = bvec(1), bvec(2)
-        # labels sit beyond the tip and to the counter-clockwise side, so b1 never covers n1 (and b2 never n2)
+
         def blab(k):
             def f():
                 ang = a.get_value() + (0 if k == 1 else PI / 2)
@@ -615,12 +750,11 @@ class Lecture(LectureScene):
         lb1, lb2 = blab(1), blab(2)
         arc = always_redraw(lambda: Arc(1.1, 0, a.get_value(), arc_center=o, color=VEC, stroke_width=5))
         la = MathTex("a", font_size=48, color=VEC).move_to(o + 1.45 * np.array([np.cos(A_ / 2), np.sin(A_ / 2), 0]))
-        with self.say("Good news: you never need to memorize a rotation matrix. Turn frame N by an angle a about "
-                      "its third axis, in the positive sense. Axis three points out of the screen, and does not "
-                      "change.",
-                      cite="M&C §2.9.1, p. 42") as t:
-            self.seq(t, [(FadeIn(h), 1.0), ([GrowArrow(n1), GrowArrow(n2), FadeIn(ln1), FadeIn(ln2), FadeIn(n3),
-                                             FadeIn(ln3)], 1.5)])
+        with self.S("You never need to memorize a rotation matrix. Turn frame N by an angle a "
+                    "about its third axis, in the positive sense. Axis three points out of the screen, and does "
+                    "not change.",
+                    cite="M&C §2.9.1, p. 42") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), ([FadeIn(axes), FadeIn(ln3)], 1.5)])
             self.add(b1, b2, lb1, lb2, arc)
             self.seq(t, [(a.animate(rate_func=smooth).set_value(A_), 3.0), (FadeIn(la), 1.5)])
 
@@ -636,9 +770,9 @@ class Lecture(LectureScene):
         M = MathTex(r"R_3(a)=", r"\begin{bmatrix}", r"\;\cos a & \sin a & 0\;", r"\\", r"\;-\sin a & \cos a & 0\;",
                     r"\\", r"\;0 & 0 & 1\;", r"\end{bmatrix}", font_size=48).move_to(RIGHT * 3.25 + DOWN * 0.2)
         row1 = MathTex(r"\cos a \quad \sin a \quad 0", font_size=48, color=C1).move_to(RIGHT * 3.3 + UP * 1.5)
-        with self.say("Row one is b one, written in N. So drop b one's shadows. On n one, the shadow is cosine a. On "
-                      "n two, it is sine a. Row one: cosine a, sine a, zero.",
-                      cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
+        with self.S("Row one is b one, written in N. So drop b one's shadows. On n one, the shadow is cosine a. "
+                    "On n two, it is sine a. Row one reads cosine a, sine a, zero.",
+                    cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
             self.seq(t, [([Create(p1x), Create(seg1x)], 1.5), (FadeIn(t1x), 1.0), ([Create(p1y), Create(seg1y)], 1.5),
                          (FadeIn(t1y), 1.0), (FadeIn(row1, shift=0.2 * RIGHT), 1.5)])
 
@@ -648,61 +782,85 @@ class Lecture(LectureScene):
         p2y = DashedLine(tip2, o + L * c * UP, color=C2, stroke_width=4)
         t2x = MathTex(r"-\sin a", font_size=44, color=C2).next_to(seg2x, DOWN, buff=0.25)
         row2 = MathTex(r"-\sin a \quad \cos a \quad 0", font_size=48, color=C2).next_to(row1, DOWN, buff=0.35)
-        with self.say("Now b two. It leans back over n one, so its first shadow is minus sine a. Its second shadow "
-                      "is cosine a. That is row two. And row three is simply zero, zero, one.",
-                      cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
+        with self.S("Now b two. It leans back over n one, so its first shadow is minus sine a. Its second "
+                    "shadow is cosine a. That is row two. Row three is simply zero, zero, one.",
+                    cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
             M[2].set_color(C1); M[4].set_color(C2)
             self.seq(t, [([FadeOut(VGroup(p1x, p1y))], 1.0), ([Create(p2x), Create(seg2x), Create(p2y)], 1.5),
                          (FadeIn(t2x), 1.0), (FadeIn(row2, shift=0.2 * RIGHT), 1.5),
                          ([ReplacementTransform(row1, M[2]), ReplacementTransform(row2, M[4]),
                            FadeIn(VGroup(M[0], M[1], M[3], M[5], M[6], M[7]))], 2.0)])
 
-        Mn = num_matrix(A30).move_to(RIGHT * 3.6 + DOWN * 0.4)
-        Mnl = MathTex(r"R_3(30^\circ)", font_size=48).next_to(Mn, UP, buff=0.35)
-        with self.say("Put in thirty degrees. Zero point eight seven, zero point five, zero. Minus zero point five, "
-                      "zero point eight seven, zero. Recognize it? It is the body frame from the start of the "
-                      "lecture.") as t:
-            self.seq(t, [(FadeOut(M), 1.0), ([FadeIn(Mn), FadeIn(Mnl)], 1.5),
-                         (Circumscribe(Mn, color=VEC, stroke_width=5), 2.0)])
-        self.clear_all(0.4)
-
-        h = self.subhead("5 · Build a rotation from shadows")
         mats = [[["1", "0", "0"], ["0", "c", "s"], ["0", "-s", "c"]],
-                [["c", "0", "?"], ["0", "1", "0"], ["?", "0", "c"]],
+                [["c", "0", "-s"], ["0", "1", "0"], ["s", "0", "c"]],
                 [["c", "s", "0"], ["-s", "c", "0"], ["0", "0", "1"]]]
         Mm = VGroup()
         for i, mm in enumerate(mats):
-            mat = Matrix(mm, element_to_mobject=MathTex, element_to_mobject_config={"font_size": 48},
-                         h_buff=0.85, v_buff=0.75, bracket_h_buff=0.35)
+            mat = symmat(mm, 48)
             lab = MathTex(f"R_{i + 1}=", font_size=48).next_to(mat, LEFT, buff=0.15)
             Mm.add(VGroup(lab, mat))
-        Mm.arrange(RIGHT, buff=0.5)
+        Mm.arrange(RIGHT, buff=0.6)
         if Mm.width > 12.9:                 # stay inside the frame; 48 * 0.92 = 44 minimum
             Mm.scale(max(12.9 / Mm.width, 0.92))
         Mm.move_to(UP * 0.4)
+        EM = [cells(Mm[i][1], 3, 3) for i in range(3)]
+        hidden = [EM[1][0][2], EM[1][2][0]]
+        for g_ in hidden:
+            g_.set_opacity(0)
+        qs = VGroup(*[MathTex("?", font_size=48, color=VEC).move_to(g_) for g_ in hidden])
         note = MathTex(r"c=\cos a,\quad s=\sin a", font_size=44, color=GREY_B).next_to(Mm, DOWN, buff=0.6)
-        bx1 = SurroundingRectangle(Mm[0][1].get_rows()[1][2], color=VEC, buff=0.12, stroke_width=5)
-        bx3 = SurroundingRectangle(Mm[2][1].get_rows()[0][1], color=VEC, buff=0.12, stroke_width=5)
-        with self.say("The book writes all three elementary rotations. For axes one and three, the plus sine sits "
-                      "above the diagonal. Before I fill in axis two: where do you expect its plus sine?",
-                      cite="M&C §2.9.6, p. 55, Eq. (2.164)") as t:
-            self.seq(t, [(FadeIn(h), 1.0), (FadeIn(Mm), 1.5), (FadeIn(note), 1.0), (Create(bx1), 1.5),
-                         (Create(bx3), 1.5)])
+        bx1 = SurroundingRectangle(EM[0][1][2], color=VEC, buff=0.07, stroke_width=5)
+        bx3 = SurroundingRectangle(EM[2][0][1], color=VEC, buff=0.07, stroke_width=5)
+        with self.S("The book writes all three elementary rotations. For axes one and three, the plus sine sits "
+                    "above the diagonal.",
+                    cite="M&C §2.9.6, p. 55, Eq. (2.164)") as t:
+            self.seq(t, [(self.fade_old(keep=[h]), 0.8), ([FadeIn(Mm), FadeIn(qs)], 1.5), (FadeIn(note), 1.0),
+                         (Create(bx1), 1.5), (Create(bx3), 1.5)])
+
+        with self.S("Before I fill in axis two, here is a question. Where do you expect its plus sine?",
+                    tone="question") as t:
+            self.seq(t, [(Indicate(qs, color=VEC, scale_factor=1.3), 1.5)])
         self.wait(PAUSE)
 
-        q1, q2 = Mm[1][1].get_rows()[0][2], Mm[1][1].get_rows()[2][0]
-        ms = MathTex("-s", font_size=48).move_to(q1)
-        ps = MathTex("s", font_size=48).move_to(q2)
-        bx2 = SurroundingRectangle(ps, color=VEC, buff=0.12, stroke_width=5)
+        bx2 = SurroundingRectangle(EM[1][2][0], color=VEC, buff=0.07, stroke_width=5)
         cyc = Text("+sin at (1,2), (2,3), (3,1): a cycle", font_size=32, color=VEC).move_to(note)
-        with self.say("Below the diagonal, in row three. Note the difference from axes one and three. The positions follow a cycle: one "
-                      "two, two three, three one. Takeaway five: don't memorize rotations, build them from shadows. "
-                      "Row i is b i, projected onto the N axes.",
-                      cite="M&C §2.9.6, p. 55, Eq. (2.164); §2.4, pp. 25–26, Eq. (2.43b)") as t:
-            self.seq(t, [([Transform(q1, ms), Transform(q2, ps)], 1.5), (Create(bx2), 1.5),
+        with self.S("It sits below the diagonal, in row three. That is different from axes one and three. The "
+                    "positions follow a cycle. One two, two three, three one.",
+                    cite="M&C §2.9.6, p. 55, Eq. (2.164)") as t:
+            self.seq(t, [([FadeOut(qs)] + [g_.animate.set_opacity(1) for g_ in hidden], 1.5), (Create(bx2), 1.5),
                          (ReplacementTransform(note, cyc), 1.5)])
-            self.show_card(t, "Build rotations from shadows:\nrow i = b<sub>i</sub> projected onto the N axes.")
-        self.clear_all()
+
+        # quick check: R3(90 deg), row one
+        o2 = np.array([-4.6, -2.2, 0])
+        L2 = 2.9
+        q = ValueTracker(0.0)
+        axes2 = self.shadow_axes(o2, L2)
+        qb1 = always_redraw(lambda: flat_arrow(o2, o2 + L2 * np.array([np.cos(q.get_value()), np.sin(q.get_value()), 0]), C1, 8))
+        qlb = always_redraw(lambda: MathTex(r"\mathbf b_1", font_size=48, color=C1).move_to(
+            o2 + (L2 - 0.5) * np.array([np.cos(q.get_value()), np.sin(q.get_value()), 0])
+            + 0.6 * np.array([np.sin(q.get_value()), -np.cos(q.get_value()), 0])))
+        qtxt = MathTex(r"R_3(90^\circ)\!:\ \ \text{row 1} = \;?", font_size=52).move_to(RIGHT * 2.6 + UP * 1.0)
+        with self.S("Quick check. Turn N by ninety degrees about axis three. What is row one of the new matrix?",
+                    tone="question") as t:
+            self.seq(t, [(self.fade_old(keep=[h]), 0.8), ([FadeIn(axes2), FadeIn(qb1), FadeIn(qlb)], 1.2),
+                         (FadeIn(qtxt), 1.0)])
+        self.wait(QPAUSE)
+
+        sx = always_redraw(lambda: Line(o2, o2 + L2 * max(np.cos(q.get_value()), 0.002) * RIGHT, color=C1,
+                                        stroke_width=12).set_opacity(0.85))
+        sy = always_redraw(lambda: Line(o2, o2 + L2 * max(np.sin(q.get_value()), 0.002) * UP, color=C1,
+                                        stroke_width=12).set_opacity(0.85))
+        ans = VGroup(MathTex(r"\text{row 1} =", font_size=52), matrix_tex([[0, 1, 0]], decimals=0, font_size=52)
+                     ).arrange(RIGHT, buff=0.25).move_to(RIGHT * 2.6 + DOWN * 0.4)
+        with self.S("Row one is zero, one, zero. b one now lies along n two. Its shadow on n one is zero, and its "
+                    "shadow on n two is one.",
+                    cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
+            self.add(sx, sy)
+            self.seq(t, [(q.animate(rate_func=smooth).set_value(PI / 2), 3.0), (FadeIn(ans), 1.5)])
+            self.at(t, t.duration - OVL)
+            with self.S("Build any rotation from shadows, because row i is b i, projected onto the N axes.",
+                        cite="M&C §2.4, pp. 25–26, Eq. (2.43b)", tone="key") as t2:
+                self.seq(t2, [(Circumscribe(ans, color=VEC, stroke_width=5, buff=0.3), 2.0)])
 
     # ------------------------------------------------------------------
     def ch_euler(self):
@@ -712,18 +870,21 @@ class Lecture(LectureScene):
         getR = lambda: A_ax(E_TWO, tb.get_value() * TH_TWO)
         N = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", r"\mathbf n_3"], [GREYN] * 3, sw=5)
         ghost = frame3(v, lambda: A_TWO, ["", "", ""], [C1, C2, C3], sw=12, opacity=0.3)
-        gtxt = Text("faint: the drone after its two turns", font_size=30, color=GREY_B).move_to(np.array([-3.4, -3.3, 0]))
-        with self.say("Back to the drone from idea four. It needed two turns to reach its attitude. Could one single "
-                      "turn, about one fixed axis, do the same job?") as t:
-            self.seq(t, [(FadeIn(h), 1.0), (FadeIn(N), 1.5), ([FadeIn(ghost), FadeIn(gtxt)], 1.5)])
+        gtxt = Text("faint: the drone after its two turns", font_size=30, color=GREY_B).to_edge(DOWN, buff=0.35).to_edge(LEFT, buff=0.6)
+        with self.S("Back to the drone from idea four. It needed two turns to reach its attitude.") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0), (FadeIn(N), 1.2), ([FadeIn(ghost), FadeIn(gtxt)], 1.2)])
+
+        with self.S("Can one single turn about one axis do it?", tone="question") as t:
+            pass
         self.wait(PAUSE)
 
         ev = Vec3(v, lambda: 1.45 * E_TWO, VEC, r"\mathbf e", sw=9, tip=0.3)
         Ae = MathTex(r"A\,\mathbf e = \mathbf e", font_size=64, color=VEC).move_to(RIGHT * 3.4 + UP * 1.6)
         lam = Text("e: eigenvector, eigenvalue 1", font_size=32).next_to(Ae, DOWN, buff=0.4)
-        with self.say("Euler's theorem says yes, always. There is an axis, e, that has the same components in both "
-                      "frames. So A times e equals e: e is an eigenvector of A, with eigenvalue one.",
-                      cite="M&C §2.8, pp. 40–41, Eq. (2.100)") as t:
+        with self.S("Euler's theorem says yes, always. There is an axis, e, that has the same components in both "
+                    "frames. So the matrix times e equals e. The axis e is an eigenvector of the matrix, with "
+                    "eigenvalue one.",
+                    cite="M&C §2.8, pp. 40–41, Eq. (2.100)") as t:
             self.seq(t, [([GrowArrow(ev.arrow), FadeIn(ev.lab)], 1.5), (Write(Ae), 1.5), (FadeIn(lam), 1.5)])
             self.add(ev)
 
@@ -740,26 +901,28 @@ class Lecture(LectureScene):
         nums = VGroup(MathTex(r"\mathbf e = \tfrac{1}{\sqrt3}(1,\,-1,\,1)", font_size=48),
                       MathTex(r"\vartheta = 120^\circ", font_size=48)).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         nums.move_to(RIGHT * 3.4 + DOWN * 1.2)
-        with self.say("Let's compute it for our drone. The axis is one, minus one, one, divided by root three. The "
-                      "angle is one hundred twenty degrees. Now watch one single turn about the yellow axis. It lands "
-                      "exactly on the faint frame.") as t:
+        with self.S("Let's compute it for our drone. The axis is one, minus one, one, divided by root three. The "
+                    "angle is one hundred twenty degrees. Now watch one single turn about the yellow axis. It lands "
+                    "exactly on the faint frame.") as t:
             self.seq(t, [(FadeIn(nums[0]), 1.5), (FadeIn(nums[1]), 1.5), (FadeIn(B), 1.0)])
             self.add(trails)
             self.seq(t, [(tb.animate(rate_func=smooth).set_value(1), 5.0)])
-        self.clear_all(0.4)
 
-        h = self.subhead("6 · One axis, one angle")
+        h2 = self.subhead("6 · One axis, one angle")
         f = MathTex(r"A(\mathbf e,\vartheta)", "=", r"\cos\vartheta\, I_3", r"\;-\;\sin\vartheta\,[\mathbf e\times]",
                     r"\;+\;(1-\cos\vartheta)\,\mathbf e\mathbf e^T", font_size=50).move_to(UP * 0.9)
+        with self.S("The book writes this single turn as a formula in the axis and the angle.",
+                    cite="M&C §2.9.1, p. 42, Eqs. (2.105)–(2.108)") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h2), 0.6), (Write(f), 2.5)])
+
         pw = VGroup(Text("along e: nothing changes", font_size=34, color=VEC),
                     Text("around e: everything turns by ϑ", font_size=34)).arrange(DOWN, buff=0.35).move_to(DOWN * 1.2)
-        with self.say("The book writes this single turn as a formula in the axis and the angle. In plain words: "
-                      "along the axis, nothing changes. Around the axis, everything turns by the angle theta.",
-                      cite="M&C §2.9.1, p. 42, Eqs. (2.105)–(2.108)") as t:
-            self.seq(t, [(FadeIn(h), 1.0), (Write(f), 3.0), (FadeIn(pw[0]), 1.5), (FadeIn(pw[1]), 1.5)])
-        self.clear_all(0.4)
+        with self.S("In plain words, along the axis nothing changes. Around the axis, everything turns by the "
+                    "angle theta.",
+                    cite="M&C §2.9.1, p. 42, Eqs. (2.105)–(2.108)", tone="plain") as t:
+            self.seq(t, [(FadeIn(pw[0]), 1.5), (FadeIn(pw[1]), 1.5)])
 
-        h = self.subhead("6 · Reading the angle back")
+        h3 = self.subhead("6 · Reading the angle back")
         v2 = View((-4.0, -1.0), 1.8, az=35, el=24)
         sw_ = ValueTracker(0)
         getE = lambda: unit([np.cos(sw_.get_value()) * 0.8, np.sin(sw_.get_value()) * 0.8,
@@ -769,88 +932,163 @@ class Lecture(LectureScene):
         B2 = frame3(v2, getR2, ["", "", ""], [C1, C2, C3])
         e2 = Vec3(v2, lambda: 1.4 * getE(), VEC, r"\mathbf e", sw=8)
         trl = MathTex(r"\mathrm{tr}\,A =", font_size=60).move_to(RIGHT * 2.4 + UP * 1.5)
-        trn = DecimalNumber(0.0, num_decimal_places=2, font_size=60, color=VEC)
-        trn.next_to(trl, RIGHT, buff=0.3)
-        anchor = trn.get_left()
-        trn.add_updater(lambda m: m.set_value(clean(np.trace(getR2()))).move_to(anchor, aligned_edge=LEFT))
+        anchor = trl.get_right() + 0.3 * RIGHT
+        trn = always_redraw(lambda: MathTex(fmt2(np.trace(getR2())), font_size=60, color=VEC)
+                            .move_to(anchor, aligned_edge=LEFT))
         sub = Text("angle fixed at 120°, axis moving", font_size=30, color=GREY_B).move_to(RIGHT * 3.1 + UP * 0.5)
+        with self.S("Now go backwards. Given the matrix, how do you get the angle? Watch the trace, the sum of "
+                    "the diagonal, while the axis swings around. It does not move, because the trace depends only "
+                    "on the angle.",
+                    cite="M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h3), 0.6),
+                         ([FadeIn(N2), FadeIn(B2), FadeIn(e2), FadeIn(trl), FadeIn(trn), FadeIn(sub)], 1.5),
+                         (sw_.animate(rate_func=linear).set_value(TAU), 7.0)])
+
         d1 = MathTex(r"\vartheta = \cos^{-1}\!\big(\, f(\mathrm{tr}\,A)\,\big)", font_size=52).move_to(RIGHT * 3.1 + DOWN * 0.8)
         d2 = Text("derive f yourself: derivation D1", font_size=30, color=VEC).next_to(d1, DOWN, buff=0.35)
-        with self.say("Now go backwards. Given A, how do you get the angle? Watch the trace, the sum of the "
-                      "diagonal, while the axis swings around. It does not move: the trace depends only on the "
-                      "angle. The angle is an inverse cosine of a simple function of the trace. Derive that function "
-                      "yourself: it is derivation D one.",
-                      cite="M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)") as t:
-            self.seq(t, [(FadeIn(h), 1.0), ([FadeIn(N2), FadeIn(B2), FadeIn(e2), FadeIn(trl), FadeIn(trn), FadeIn(sub)], 1.5),
-                         (sw_.animate(rate_func=linear).set_value(TAU), 7.0), (Write(d1), 1.5), (FadeIn(d2), 1.5)])
-        self.clear_all(0.4)
+        with self.S("The angle is an inverse cosine of a simple function of the trace. Derive that function "
+                    "yourself. It is derivation D one.",
+                    cite="M&C §2.9.1, p. 43, Eqs. (2.112)–(2.113)") as t:
+            self.seq(t, [(Write(d1), 1.5), (FadeIn(d2), 1.5)])
 
         xs, acs, ats = trap_data()
-        h = self.subhead("6 · The small-angle trap, computed")
+        h4 = self.subhead("6 · The small-angle trap, computed")
+        q = MathTex(r"\vartheta = 10^{-8}\ \text{rad}:\quad \cos^{-1}(\dots) = \,?", font_size=52).move_to(UP * 0.3)
+        ans = MathTex(r"= 0 \ \text{exactly}", font_size=52, color=RED).next_to(q, DOWN, buff=0.4)
+        why = MathTex(r"\cos(10^{-8}) = 1.0 \ \text{in double precision}", font_size=44, color=VEC).next_to(ans, DOWN, buff=0.4)
+        txt = ("Here is a trap. Take a tiny angle, ten to the minus eight radians. Build its matrix, then read the "
+               "angle back with the inverse cosine. You get zero. Exactly zero. In double precision, the cosine of "
+               "ten to the minus eight is exactly one.")
+        with self.S(txt) as t:
+            T = self.sent_times(txt)
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h4), 0.6), (Write(q), 2.0)])
+            self.at(t, T[3][0])
+            self.play(FadeIn(ans), run_time=1.2)
+            self.at(t, T[5][0])
+            self.play(FadeIn(why), run_time=1.2)
+
         ax = Axes(x_range=[0, 8, 1], y_range=[0, 18, 4], x_length=8.6, y_length=4.6,
                   axis_config={"color": GREY_B, "stroke_width": 4, "include_tip": False},
-                  tips=False).move_to(DOWN * 0.3 + LEFT * 0.4)
-        xt = VGroup(*[MathTex(f"10^{{{k}}}", font_size=36).next_to(ax.c2p(k + 9, 0), DOWN, buff=0.2)
+                  tips=False).move_to(UP * 0.1 + LEFT * 0.2)
+        xt = VGroup(*[MathTex(f"10^{{{k}}}", font_size=44).next_to(ax.c2p(k + 9, 0), DOWN, buff=0.2)
                       for k in (-9, -7, -5, -3, -1)])
-        yt = VGroup(*[MathTex(f"10^{{{k}}}", font_size=36).next_to(ax.c2p(0, k + 17), LEFT, buff=0.2)
+        yt = VGroup(*[MathTex(f"10^{{{k}}}", font_size=44).next_to(ax.c2p(0, k + 17), LEFT, buff=0.2)
                       for k in (-17, -13, -9, -5, -1)])
         xl = Text("true angle (rad)", font_size=30, color=GREY_B).next_to(xt, DOWN, buff=0.15)
         yl = Text("relative error", font_size=30, color=GREY_B).rotate(PI / 2).next_to(yt, LEFT, buff=0.2)
         deco = VGroup(xt, yt, xl, yl)
-        q = MathTex(r"\vartheta = 10^{-8}\ \text{rad}:\quad \cos^{-1}(\dots) = \,?", font_size=52).move_to(UP * 0.3)
-        with self.say("Here is a trap. Take a tiny angle: ten to the minus eight radians. Build its matrix, then read "
-                      "the angle back with the inverse cosine. What do you get?") as t:
-            self.seq(t, [(FadeIn(h), 1.0), (Write(q), 2.0)])
-        self.wait(PAUSE)
-
-        ans = MathTex(r"= 0 \ \text{exactly}", font_size=52, color=RED).next_to(q, DOWN, buff=0.4)
-        why = MathTex(r"\cos(10^{-8}) = 1.0 \ \text{in double precision}", font_size=44, color=VEC).next_to(ans, DOWN, buff=0.4)
-        with self.say("Zero. Exactly zero. Let's compute why: in double precision, the cosine of ten to the minus "
-                      "eight is exactly one. The angle was hiding in digits that were never stored.") as t:
-            self.seq(t, [(FadeIn(ans), 1.5), (FadeIn(why), 1.5)])
-
         red = ax.plot_line_graph(xs + 9, acs + 17, line_color=RED, add_vertex_dots=False, stroke_width=6)
         grn = ax.plot_line_graph(xs + 9, ats + 17, line_color=GREEN, add_vertex_dots=False, stroke_width=6)
         leg = VGroup(Text("inverse cosine", font_size=30, color=RED),
                      Text("arc tangent", font_size=30, color=GREEN)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         leg.move_to(ax.c2p(6.3, 15.5))   # empty upper-right corner of the plot
-        with self.say("Now the whole picture, for forty random axes. In red, the inverse cosine. As the angle shrinks, "
-                      "the error climbs, until, below about ten to the minus eight, the answer is exactly zero. The fix is the two argument arc tangent. Feed "
-                      "it the cosine from the trace, and the sine from the antisymmetric part, A minus A transpose. In "
-                      "green: the error stays at machine precision all the way down.",
-                      cite="M&C §2.9.1, p. 43, Eqs. (2.112), (2.114)") as t:
-            self.seq(t, [([FadeOut(q), FadeOut(ans), FadeOut(why)], 1.0), ([Create(ax), FadeIn(deco)], 1.5),
+        with self.S("Now the whole picture, for forty random axes. In red, the inverse cosine. As the angle "
+                    "shrinks, the error climbs. Below about ten to the minus eight, the answer is exactly zero.") as t:
+            self.seq(t, [(self.fade_old(keep=[h4]), 0.8), ([Create(ax), FadeIn(deco)], 1.5),
                          (FadeIn(leg[0]), 1.0), (Create(red, rate_func=linear), 4.0)])
+
+        with self.S("The fix is the two argument arc tangent. Feed it the cosine from the trace, and the sine "
+                    "from the antisymmetric part, the matrix minus its transpose. In green, the error stays at "
+                    "machine precision all the way down.",
+                    cite="M&C §2.9.1, p. 43, Eqs. (2.112), (2.114)") as t:
             self.seq(t, [(FadeIn(leg[1]), 1.0), (Create(grn, rate_func=linear), 4.0)])
 
-        with self.say("Takeaway six: every attitude is one turn about one axis. And to read a small angle back, use "
-                      "the arc tangent, not the inverse cosine.",
-                      cite="M&C §2.8, p. 40") as t:
-            self.show_card(t, "Every attitude = one turn about one axis.\nSmall angles: use atan2, not arccos.")
-        self.clear_all()
+        i7 = int(np.argmin(np.abs(xs + 7)))
+        vline = DashedLine(ax.c2p(2, 0), ax.c2p(2, 18), color=WHITE, stroke_width=4, dash_length=0.12)
+        with self.S("Quick check. Your software must read back an angle of ten to the minus seven radians. Which "
+                    "formula do you trust?", tone="question") as t:
+            self.seq(t, [(Create(vline), 1.5)])
+        self.wait(QPAUSE)
+
+        dr = Dot(ax.c2p(2, acs[i7] + 17), radius=0.12, color=RED)
+        dg = Dot(ax.c2p(2, ats[i7] + 17), radius=0.12, color=GREEN)
+        tr_ = MathTex(r"\approx 1\%", font_size=44, color=RED).next_to(dr, DL, buff=0.2)
+        with self.S("The arc tangent. At ten to the minus seven radians, the inverse cosine is already off by "
+                    "about one percent. The arc tangent stays at machine precision.") as t:
+            self.seq(t, [(FadeIn(dg, scale=2), 1.0), (Indicate(leg[1], color=GREEN, scale_factor=1.3), 1.5),
+                         ([FadeIn(dr, scale=2), FadeIn(tr_)], 1.5)])
+            self.at(t, t.duration - OVL)
+            with self.S("Every attitude is one turn about one axis, and for small angles you read the angle back "
+                        "with the arc tangent.",
+                        cite="M&C §2.8, p. 40; §2.9.1, p. 43, Eqs. (2.112), (2.114)", tone="key") as t2:
+                self.seq(t2, [(Circumscribe(leg[1], color=VEC, stroke_width=5, buff=0.3), 2.0)])
 
     # ------------------------------------------------------------------
+    def thumbs(self):
+        """Six small pictures for the recap montage (3 x 2 grid)."""
+        cx, cy = [-4.6, 0.0, 4.6], [1.15, -1.95]
+        ctr = [(cx[i % 3], cy[i // 3]) for i in range(6)]
+        out = []
+
+        def mini(i, getR, extra=None, scale=1.0, az=25, el=25, names=("", "", "")):
+            x, y = ctr[i]
+            vv = View((x - 0.2, y - 0.35), scale, az=az, el=el)
+            g = VGroup(frame3(vv, lambda: np.eye(3), ["", "", ""], [GREY_D] * 3, sw=5))
+            if getR is not None:
+                g.add(frame3(vv, getR, list(names), [C1, C2, C3], sw=6))
+            if extra is not None:
+                g.add(extra(vv))
+            return g
+
+        def cap(i, mob):
+            x, y = ctr[i]
+            return mob.move_to([x, y - 1.05, 0])
+
+        # 1: one arrow, two sets of numbers
+        g1 = mini(0, None, lambda vv: Vec3(vv, lambda: R_N, VEC, None, sw=8, tip=0.24))
+        out.append(VGroup(g1, cap(0, MathTex(r"\mathbf r_B = A_{BN}\,\mathbf r_N", font_size=44))))
+        # 2: rows
+        g2 = mini(1, lambda: A30)
+        out.append(VGroup(g2, cap(1, MathTex(r"\text{row } i = \mathbf b_i \text{ in } N", font_size=44))))
+        # 3: two tests
+        g3 = mini(2, lambda: A30)
+        c3 = VGroup(MathTex(r"A^TA = I", font_size=44), MathTex(r"\det A = +1", font_size=44)).arrange(RIGHT, buff=0.4)
+        out.append(VGroup(g3, cap(2, c3)))
+        # 4: chains
+        x, y = ctr[3]
+        g4 = VGroup()
+        for k, a in enumerate([0, 45, 90]):
+            vv = View((x - 1.3 + 1.3 * k, y - 0.25), 0.55)
+            R = A_ax(unit([0.2, 0.3, 1]), a * DEGREES)
+            g4.add(frame3(vv, lambda R=R: R, ["", "", ""], [C1, C2, C3], sw=5))
+        out.append(VGroup(g4, cap(3, MathTex(r"A_{HF} = A_{HG}\,A_{GF}", font_size=44))))
+        # 5: shadows (2-D)
+        x, y = ctr[4]
+        o = np.array([x - 0.8, y - 0.65, 0])
+        Ls = 1.4
+        c, s = np.cos(30 * DEGREES), np.sin(30 * DEGREES)
+        tip = o + Ls * np.array([c, s, 0])
+        g5 = VGroup(flat_arrow(o, o + Ls * RIGHT, GREYN, 5), flat_arrow(o, o + Ls * UP, GREYN, 5),
+                    flat_arrow(o, tip, C1, 7),
+                    DashedLine(tip, o + Ls * c * RIGHT, color=C1, stroke_width=4),
+                    DashedLine(tip, o + Ls * s * UP, color=C1, stroke_width=4))
+        out.append(VGroup(g5, cap(4, MathTex(r"\cos a,\ \sin a,\ 0", font_size=44))))
+        # 6: one axis, one angle
+        g6 = mini(5, lambda: A_TWO, lambda vv: Vec3(vv, lambda: 1.3 * E_TWO, VEC, None, sw=8, tip=0.24),
+                  az=35, el=24)
+        out.append(VGroup(g6, cap(5, MathTex(r"A\,\mathbf e = \mathbf e", font_size=44))))
+        return out
+
     def ch_recap(self):
         h = self.heading("Recap")
-        items = VGroup(
-            MarkupText("<span foreground='#FFFF00'>1</span>  One arrow, many sets of numbers: A<sub>BN</sub> translates.", font_size=32),
-            MarkupText("<span foreground='#FFFF00'>2</span>  Rows of A<sub>BN</sub> = body axes in N.", font_size=32),
-            MarkupText("<span foreground='#FFFF00'>3</span>  Two tests: AᵀA = I and det A = +1.", font_size=32),
-            MarkupText("<span foreground='#FFFF00'>4</span>  Chains read right to left.", font_size=32),
-            MarkupText("<span foreground='#FFFF00'>5</span>  Build rotations from shadows.", font_size=32),
-            MarkupText("<span foreground='#FFFF00'>6</span>  One axis, one angle; small angles: atan2.", font_size=32),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.38).move_to(DOWN * 0.2)
-        with self.say("Let's recap. One: one arrow, many sets of numbers, and A B N translates between them. Two: "
-                      "the rows of A B N are the body axes in N. Three: test A transpose A equals I, and determinant "
-                      "plus one. Four: chains read right to left. Five: build rotations from shadows. Six: one axis, "
-                      "one angle, and the arc tangent for small angles.",
-                      cite="M&C §2.4, pp. 25–28; §2.8, p. 40") as t:
-            self.seq(t, [(FadeIn(h), 1.0)] + [(FadeIn(it, shift=0.2 * RIGHT), 2.2) for it in items])
+        with self.S("Here are the six ideas again, one picture each.") as t:
+            self.seq(t, [(self.fade_old(), 0.8), (FadeIn(h), 1.0)])
+
+        th = self.thumbs()
+        txt = ("One arrow has many sets of numbers, and A B N translates them. The rows of A B N are the body "
+               "axes in N. An attitude matrix has its transpose as inverse, and determinant plus one. Chains read "
+               "right to left. You can build any rotation from shadows. Every attitude is one turn about one axis, "
+               "and small angles need the arc tangent.")
+        with self.S(txt, cite="M&C §2.4, pp. 25–28; §2.8, p. 40; §2.9.1, p. 43", tone="key") as t:
+            T = self.sent_times(txt, "key")
+            for k in range(6):
+                self.at(t, max(0.0, T[k][0] - 0.3))
+                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=VEC),
                      Text("axis_angle_explorer()  ·  gnclab check m01.L1", font_size=32, color=GREY_B)).arrange(DOWN, buff=0.4)
-        with self.say("Now open the lesson notebook. Play with the axis angle explorer. Then write the lesson one "
-                      "functions yourself, and run the grader for Module 1, Lesson 1. See you in lesson two.") as t:
-            self.seq(t, [([FadeOut(items), FadeOut(h)], 1.0), (FadeIn(nxt), 1.5)])
+        with self.S("Next, open the lesson notebook and play with the axis angle explorer. Then run the grader. "
+                    "See you in lesson two.") as t:
+            self.seq(t, [(self.fade_old(), 1.0), (FadeIn(nxt), 1.5)])
         self.play(FadeOut(nxt), run_time=0.5)

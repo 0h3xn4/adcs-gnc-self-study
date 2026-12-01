@@ -339,7 +339,12 @@ def _bracketed(rows, decimals: int) -> str:
     """Right-aligned numbers (signs and decimal points line up) inside
     brackets with the same small margin on both sides."""
     ncol = len(rows[0])
-    body = r" \\ ".join(" & ".join(f"{v:.{decimals}f}" for v in row) for row in rows)
+
+    def fmt(v):
+        t = f"{float(v):.{decimals}f}"
+        return t[1:] if t.startswith("-") and float(t) == 0 else t   # never show "-0"
+
+    body = r" \\ ".join(" & ".join(fmt(v) for v in row) for row in rows)
     return (r"\left[\,\begin{array}{" + "r" * ncol + "}" + body + r"\end{array}\,\right]")
 
 
