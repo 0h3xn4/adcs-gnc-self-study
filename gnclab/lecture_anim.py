@@ -280,7 +280,7 @@ class Voice:
     def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
         cfg = TONES[tone]
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|tail7|fade{FADE}|peak{PEAK}|{spoken}|"
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|tail7|let1|fade{FADE}|peak{PEAK}|{spoken}|"
                            f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
@@ -290,8 +290,11 @@ class Voice:
             style = self.style_for(tone)
             speed = SPEED * cfg["speed"]
 
-            def synth(ph, natural_end=True):
-                a, sr = self.k.create(ph, style, speed=speed, is_phonemes=True)
+            def synth(ph, natural_end=True, letter=False):
+                # Symbol letters always at normal speed and timbre: slowed down, a lone
+                # vowel letter gets a soft onset and "A" is heard as "they".
+                a, sr = self.k.create(ph, self.style if letter else style, speed=SPEED if letter else speed,
+                                      is_phonemes=True)
                 assert sr == SR
                 if natural_end and not nasal_sibilant_end(ph):
                     a = tighten_tail(a)
@@ -313,10 +316,10 @@ class Voice:
                             continue
                         if seg.startswith("⟦"):
                             letters = seg[1:-1]
-                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + ".", False),
+                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + ".", False, True),
                                       silence(SYMBOL_GAPS[1])]
                             subs = [_letter_ipa(c, "ˌ") for c in letters[1:-1]] + [_letter_ipa(letters[-1], "ˈ")]
-                            parts += [synth(" ".join(subs), False), silence(SYMBOL_GAPS[2])]
+                            parts += [synth(" ".join(subs), False, True), silence(SYMBOL_GAPS[2])]
                         else:
                             ph = self.phonemes(seg)
                             parts.append(synth(question_stress(sent, ph) if k == 0 else ph))

@@ -241,7 +241,8 @@ def _transcribe(model, audio16: np.ndarray, prompt: str | None = None):
 def speech_check(mp4: Path, cues, model_dir: str | None) -> list[dict]:
     """Whole-lecture check: what a listener hears in each cue's time slot."""
     model = _model(model_dir)
-    words = _transcribe(model, load_audio(mp4, 16000))   # ffmpeg decode avoids PyAV issues
+    audio16 = load_audio(mp4, 16000)                     # ffmpeg decode avoids PyAV issues
+    words = _transcribe(model, audio16)
     owned = words_in_cue(words, cues)
     # A word at a cue boundary can get a timestamp in the neighbouring cue.
     # Move a first/last heard word to the neighbour when that makes both match.
@@ -257,6 +258,11 @@ def speech_check(mp4: Path, cues, model_dir: str | None) -> list[dict]:
     problems = []
     for (a, b, text), heard in zip(cues, owned):
         pr = compare(text, "".join(heard))
+        if pr:
+            # Second hearing: the cue's time slot on its own. Long transcriptions
+            # sometimes skip a passage or shift words; a real defect persists.
+            seg = audio16[max(0, int((a - 0.3) * 16000)):int((b + 0.4) * 16000)]
+            pr = compare(text, "".join(w for _, _, w in _transcribe(model, seg)))
         if pr:
             problems.append({"time": round(a, 1), **pr})
     return problems

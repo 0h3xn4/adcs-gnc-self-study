@@ -80,5 +80,5 @@ def test_boundary_word_is_moved_to_its_cue(monkeypatch):
     words = [(0.1, 0.5, " It"), (0.5, 0.9, " matters."), (1.0, 1.3, " Take"), (1.6, 1.9, " the"), (1.9, 2.4, " telescope.")]
     monkeypatch.setattr(aa, "_model", lambda d: None)
     monkeypatch.setattr(aa, "_transcribe", lambda m, x, prompt=None: words)
-    monkeypatch.setattr(aa, "load_audio", lambda p, r: np.zeros(10, np.float32))
+    monkeypatch.setattr(aa, "load_audio", lambda p, r: np.zeros(16000 * 3, np.float32))
     assert aa.speech_check(None, cues, None) == []
