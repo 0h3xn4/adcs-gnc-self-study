@@ -84,6 +84,7 @@ LEXICON = {
     "Schutz": "ʃˈʊts", "Shalom": "ʃɑːlˈoʊm", "Tschauner": "tʃˈaʊnɚ", "Vandenberghe": "vˌændənbˈɜːɡ",
     "Molniya": "mˈoʊlnijə", "Kourou": "kuːɹˈuː",
     # technical terms
+    "axes": "ˈæksiːz",   # plural of axis; the default sounds like "axis"
     "apoapsis": "ˌæpoʊˈæpsɪs", "apsides": "ˈæpsɪdiːz", "ephemerides": "ˌɛfəmˈɛɹɪdiːz",
 }
 # Written forms that should be spoken differently (applied before phonemizing).
@@ -119,6 +120,9 @@ def speakable(text: str) -> str:
     # subscripts. They become a marker that Voice.wav() speaks in the
     # learner-chosen way (first letter as its own word, subscripts softer).
     text = _ACRONYM.sub(spell, text)   # multi-letter acronyms first ("DCM" -> letters)
+    # A lone "a" after a math word is a symbol ("cosine a"), not the article
+    # (the voice would say "uh", and "an angle a about" sounds like "an angle about").
+    text = re.sub(r"\b(angle|cosine|sine|tangent)\s+a\b", r"\1 ltrA", text)
     return re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+", lambda m: "⟦" + "".join(m.group(0).split()) + "⟧", text)
 
 
@@ -165,6 +169,80 @@ def narration_warnings(text: str) -> list[str]:
     return out
 
 
+FADE = 0.006        # s: fade-in/out at every synthesized segment (no clicks at splices)
+PEAK = 0.89         # max sample level of a clip (-1 dBFS; leaves room for the AAC encoder)
+
+
+def _frames_db(a: np.ndarray, w: int) -> np.ndarray:
+    n = len(a) // w
+    return 20 * np.log10(np.sqrt(np.mean(a[:n * w].reshape(n, w) ** 2, axis=1)) + 1e-9)
+
+
+def tighten_tail(a: np.ndarray, sr: int = SR, keep: int = 6) -> np.ndarray:
+    """Kokoro often leaves 100-200 ms of low sound before a final consonant
+    burst at the end of a sentence or clause ("jobs.", "hours,"): the final s
+    or t then sounds detached, like a hiccup ("job... s").
+
+    Shorten such a stretch, but gently: only the part below -45 dB is touched
+    (a nasal or voiced decay above that belongs to the word), and `keep`
+    frames of 10 ms of it remain, so a fading "n" ("radians") keeps its cue.
+    Real pauses (median below -58 dB) and longer bursts are not touched."""
+    w = int(0.01 * sr)
+    db = _frames_db(a, w)
+    n = len(db)
+    loud = db > -38
+    cuts = []
+    k = n - 1
+    while k > 0:
+        if not loud[k]:
+            k -= 1
+            continue
+        end = k                                   # last frame of a burst
+        while k > 0 and loud[k - 1]:
+            k -= 1
+        start = k                                 # first frame of the burst
+        after = loud[end + 1:end + 9]             # no more speech right after the burst
+        q = start
+        while q > 0 and db[q - 1] <= -38 and start - q < 30:
+            q -= 1
+        low = np.flatnonzero(db[q:start] < -45) + q
+        if (end - start + 1 <= 10 and len(low) > keep + 2 and q > 0 and loud[q - 1] and not after.any()
+                and np.median(db[low[0]:low[-1] + 1]) > -58):
+            a0 = low[0] + keep // 2
+            b0 = low[-1] + 1 - (keep - keep // 2)
+            if b0 - a0 >= 2:
+                cuts.append((a0, b0))
+        k = q - 1 if q < start else start - 1
+    if not cuts:
+        return a
+    x = int(0.004 * sr)
+    ramp = np.linspace(0, 1, x, dtype=np.float32)
+    out = a
+    for fa, fb in cuts:                           # from the end: earlier indices stay valid
+        ca, cb = fa * w, fb * w
+        joined = out[ca - x:ca] * (1 - ramp) + out[cb:cb + x] * ramp
+        out = np.concatenate([out[:ca - x], joined, out[cb + x:]])
+    return out
+
+
+def nasal_sibilant_end(ph: str) -> bool:
+    """True if a word before a pause ends in a nasal plus s/z ("radians,",
+    "turns."). There the low stretch is the fading nasal, which carries the
+    word: shortening it turns "radians" into "radius". Such segments are
+    left as synthesized."""
+    return bool(re.search(r"[nmŋ]ː?[zs](?:[.,!?;:]|$)", ph.strip()))
+
+
+def _fade(a: np.ndarray, sr: int = SR) -> np.ndarray:
+    n = min(int(FADE * sr), len(a) // 2)
+    if n > 1:
+        a = a.copy()
+        r = np.linspace(0, 1, n, dtype=np.float32)
+        a[:n] *= r
+        a[-n:] *= r[::-1]
+    return a
+
+
 class Voice:
     """Kokoro (ONNX) with a pronunciation lexicon and an on-disk cache."""
 
@@ -202,7 +280,7 @@ class Voice:
     def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
         cfg = TONES[tone]
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|{spoken}|"
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|tail7|fade{FADE}|peak{PEAK}|{spoken}|"
                            f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
         if not path.exists():
@@ -212,10 +290,12 @@ class Voice:
             style = self.style_for(tone)
             speed = SPEED * cfg["speed"]
 
-            def synth(ph):
+            def synth(ph, natural_end=True):
                 a, sr = self.k.create(ph, style, speed=speed, is_phonemes=True)
                 assert sr == SR
-                return a
+                if natural_end and not nasal_sibilant_end(ph):
+                    a = tighten_tail(a)
+                return _fade(a)
 
             def silence(t):
                 return np.zeros(int(t * SR), np.float32)
@@ -233,16 +313,19 @@ class Voice:
                             continue
                         if seg.startswith("⟦"):
                             letters = seg[1:-1]
-                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + "."),
+                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + ".", False),
                                       silence(SYMBOL_GAPS[1])]
                             subs = [_letter_ipa(c, "ˌ") for c in letters[1:-1]] + [_letter_ipa(letters[-1], "ˈ")]
-                            parts += [synth(" ".join(subs)), silence(SYMBOL_GAPS[2])]
+                            parts += [synth(" ".join(subs), False), silence(SYMBOL_GAPS[2])]
                         else:
                             ph = self.phonemes(seg)
                             parts.append(synth(question_stress(sent, ph) if k == 0 else ph))
                 pause = QUESTION_PAUSE if sent.rstrip().endswith("?") else SENTENCE_PAUSE
                 parts.append(silence(pause))
             audio = np.concatenate(parts[:-1]) if len(parts) > 1 else np.zeros(1, np.float32)
+            peak = float(np.abs(audio).max())
+            if peak > PEAK:
+                audio = audio * (PEAK / peak)
             pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
             pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
             with wave.open(str(path), "wb") as w:
@@ -273,6 +356,7 @@ class _LectureMixin:
         if _LectureMixin._voice is None:
             _LectureMixin._voice = Voice()
         self.cues: list[tuple[float, float, str]] = []
+        self.narration: list[dict] = []   # every say(): times, text, tone, cache file (for the audio audit)
         self.citations: list[dict] = []
         self.chapters: list[dict] = []
         self.style_warnings: list[str] = []
@@ -291,6 +375,8 @@ class _LectureMixin:
         self.add_sound(str(path))
         lead = TONES[tone]["pre"]
         self.cues.append((start + lead, start + dur - GAP - TONES[tone]["post"], text))
+        self.narration.append({"start": round(start + lead, 3), "end": round(start + dur - GAP - TONES[tone]["post"], 3),
+                               "text": text, "tone": tone, "wav": path.name})
         if cite:
             self.citations.append({"time": round(start, 1), "cite": cite, "text": text})
             self._show_cite(cite)
@@ -482,7 +568,7 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
                 re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)", det)]
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
             "long_silences": silences, "style_warnings": scene.style_warnings,
-            "citations": scene.citations, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
+            "citations": scene.citations, "narration": scene.narration, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     shutil.rmtree(work, ignore_errors=True)

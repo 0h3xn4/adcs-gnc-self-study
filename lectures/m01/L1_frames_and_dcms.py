@@ -586,7 +586,7 @@ class Lecture(LectureScene):
         rB2 = always_redraw(lambda: col_vector([clean(x) for x in getR2() @ R_N], font_size=MT, color=C3)
                             .move_to(RIGHT * 4.6 + UP * 0.5))
         lB2 = MathTex(r"\mathbf r_B", font_size=MT, color=C3).move_to(RIGHT * 4.6 + UP * 1.5).align_to(lN2, UP)
-        with self.S("Quick check. The body turns on, to sixty degrees. Which numbers change, r in N, or r in B?",
+        with self.S("Time for a quick check. The body turns on, to sixty degrees. Which numbers change, r in N, or r in B?",
                     tone="question") as t:
             self.seq(t, [(self.fade_old(keep=[h]), 0.8),
                          ([FadeIn(N2), FadeIn(B2), FadeIn(rv2), FadeIn(rN2), FadeIn(lN2), FadeIn(rB2), FadeIn(lB2)], 1.2)])
@@ -663,7 +663,7 @@ class Lecture(LectureScene):
                          (Indicate(N[0].lab, color=WHITE, scale_factor=1.4), 1.5)])
 
         # quick check
-        with self.S("Quick check. Where in the matrix do you read b two?", tone="question") as t:
+        with self.S("Time for a quick check. Where in the matrix do you read b two?", tone="question") as t:
             self.seq(t, [([FadeOut(cap2), VGroup(*[r[0] for r in E]).animate.set_color(WHITE)], 1.0)])
         self.wait(QPAUSE)
 
@@ -739,7 +739,7 @@ class Lecture(LectureScene):
                     cite="M&C §2.4, p. 28; §2.8, p. 40") as t:
             self.seq(t, [([FadeOut(col)], 0.8), (Write(d1), 1.5), (FadeIn(d2), 1.5)])
 
-        with self.S("Quick check. I flip the blue axis upside down. Is this still an attitude matrix?",
+        with self.S("Time for a quick check. I flip the blue axis upside down. Is this still an attitude matrix?",
                     tone="question") as t:
             self.seq(t, [(flip.animate(rate_func=smooth).set_value(-1), 2.5), (b3.lab.animate.set_opacity(1), 1.0)])
         self.wait(QPAUSE)
@@ -819,7 +819,7 @@ class Lecture(LectureScene):
             alabs.append(MathTex(rf"A_{{{names[k + 1]}{names[k]}}}", font_size=44, color=VEC).next_to(ar, UP, buff=0.1))
         eq = MathTex(r"A_{HF}", "=", r"A_{H", r"G", r"}\,A_{", r"G", r"F}", font_size=64).move_to(DOWN * 2.3)
         with self.S("How do you write a chain of turns? Go from frame F to G, then from G to H. The combined "
-                    "matrix is A H G times A G F. The inner G's sit next to each other, and cancel.",
+                    "matrix is A H G times A G F. The two G's in the middle sit next to each other, and cancel.",
                     cite="M&C §2.4, p. 27, Eq. (2.47)") as t:
             self.seq(t, [(self.fade_old(keep=[h]), 0.8), (FadeIn(VGroup(*frames[:3])), 1.5),
                          ([Create(arrows[0]), FadeIn(alabs[0])], 1.5), ([Create(arrows[1]), FadeIn(alabs[1])], 1.5),
@@ -829,7 +829,7 @@ class Lecture(LectureScene):
                     cite="M&C §2.4, p. 27, Eq. (2.47)", tone="plain") as t:
             self.seq(t, [(Indicate(VGroup(eq[2], eq[3], eq[4]), color=VEC, scale_factor=1.2), 1.5)])
 
-        with self.S("Quick check. A fourth frame, K, comes after H. Where does A K H go in the chain?",
+        with self.S("Time for a quick check. A fourth frame, K, comes after H. Where does A K H go in the chain?",
                     tone="question") as t:
             self.seq(t, [([FadeIn(frames[3]), Create(arrows[2]), FadeIn(alabs[2])], 1.5)])
         self.wait(QPAUSE)
@@ -970,7 +970,7 @@ class Lecture(LectureScene):
             o2 + (L2 - 0.5) * np.array([np.cos(q.get_value()), np.sin(q.get_value()), 0])
             + 0.6 * np.array([np.sin(q.get_value()), -np.cos(q.get_value()), 0])))
         qtxt = MathTex(r"R_3(90^\circ)\!:\ \ \text{row 1} = \;?", font_size=52).move_to(RIGHT * 2.6 + UP * 1.0)
-        with self.S("Quick check. Turn N by ninety degrees about axis three. What is row one of the new matrix?",
+        with self.S("Time for a quick check. Turn N by ninety degrees about axis three. What is row one of the new matrix?",
                     tone="question") as t:
             self.seq(t, [(self.fade_old(keep=[h]), 0.8), ([FadeIn(axes2), FadeIn(qb1), FadeIn(qlb)], 1.2),
                          (FadeIn(qtxt), 1.0)])
@@ -1125,7 +1125,7 @@ class Lecture(LectureScene):
 
         i7 = int(np.argmin(np.abs(xs + 7)))
         vline = DashedLine(ax.c2p(2, 0), ax.c2p(2, 18), color=WHITE, stroke_width=4, dash_length=0.12)
-        with self.S("Quick check. Your software must read back an angle of ten to the minus seven radians. Which "
+        with self.S("Time for a quick check. Your software must read back an angle of ten to the minus seven radians. Which "
                     "formula do you trust?", tone="question") as t:
             self.seq(t, [(Create(vline), 1.5)])
         self.wait(QPAUSE)

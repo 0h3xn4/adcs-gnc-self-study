@@ -59,7 +59,7 @@ re-check every *reworded* and *new* row: 1–8, 10–37.
 | 16 | The determinant of an orthogonal matrix is ±1; a real attitude has +1. | M&C §2.4, p. 28; §2.8, p. 40 | text + page image | reworded (v3 #12; flip demo moved to an uncited block) |
 | 17 | Quick check (flip of b3): the rows still pass test one, but det is now −1; the frame has turned inside out, right-handed to left-handed; attitude matrices never do that. | M&C §2.4, p. 28; §2.5, p. 31; §2.8, p. 40 | text + page image | reworded (v3 #13 without the takeaway; the flip is now the chapter's quick check) |
 | 18 | Key: a real attitude matrix has its transpose as its inverse and a determinant of +1. | M&C §2.4, pp. 27–28; §2.8, p. 40 | text + page image | reworded (v3 #13 takeaway) |
-| 19 | `A_HF = A_HG A_GF`; the inner G's sit next to each other and cancel. | M&C §2.4, p. 27, Eq. (2.47) | page image | reworded (v3 #14, first part) |
+| 19 | `A_HF = A_HG A_GF`; the two G's in the middle sit next to each other and cancel (narration reworded 2026-12-02: "inner G's" sounded like "energies"). | M&C §2.4, p. 27, Eq. (2.47) | page image | reworded (v3 #14, first part) |
 | 20 | Plain words: the newest rotation stands on the left (a reading of Eq. 2.47). | M&C §2.4, p. 27, Eq. (2.47) | page image | reworded (v3 #14, second part) |
 | 21 | Quick check: with a fourth frame K after H, `A_KF = A_KH A_HG A_GF` (Eq. 2.47 applied twice), so A_KH goes on the far left. | M&C §2.4, p. 27, Eq. (2.47) | page image | new |
 | 22 | Key: chains read right to left; the newest rotation stands on the left. | M&C §2.4, p. 27, Eq. (2.47) | page image | reworded (v3 #14 takeaway) |
