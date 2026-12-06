@@ -143,3 +143,39 @@ ideas again …"; the notebook pointer.
 - The lesson's claim that scipy, graphics code and robotics libraries are active is not in M&C. Not used.
 - The lesson's "arccos loses about half the digits" is not in M&C. Shown only as a computation.
 - A quick check on the trace (e.g. "trace 3 → angle 0") was not used: it would give away derivation D1.
+
+## v7 visuals (2026-12-06): on-screen formulas and where they were checked
+
+The visuals were rebuilt from scratch on a fixed layout grid; the narration
+is unchanged (see "Narration changes"). Every formula on screen, with the
+page image it was checked against in this session:
+
+| on screen | checked against |
+|---|---|
+| `r_N = [0.60, 0.80, 0.90]` (shadows on n1, n2, n3) | M&C p. 25, Eq. (2.41) (components = dot products with the basis vectors); numbers from the example vector |
+| `r_B = A_BN r_N`, "from N to B" | M&C p. 40, Eq. (2.99) `A_GF x_F = x_G` |
+| `A_BN · r_N = r_B` with numbers; live r_B while B turns | computed (numpy, asserted: 0.92, 0.39, 0.90; at 60°: 0.99, −0.12, 0.90) |
+| `A_11 = b_1 · n_1 = cos 30°` | M&C p. 25, Eq. (2.43b) (element (i,j) = e'_i · e_j, F' = B, F = N); p. 26 first sentence |
+| `row 1 = b_1 in N`, `column 1 = n_1 in B`, `row 2 = b_2 in N` | M&C p. 26, Eqs. (2.45a), (2.45b) |
+| `(cos 30°, cos 60°, cos 90°)` | computed |
+| `A_NB A_BN = I`, `A_BN^T A_BN = I`, `A_BN^{-1} = A_BN^T` | M&C p. 27, Eq. (2.48) and the text below it; p. 26, Eq. (2.44) |
+| `b_1·b_1 = 0.75 + 0.25 = 1`, `b_1·b_2 = −0.43 + 0.43 = 0` | computed (numpy, asserted) |
+| `det A = ±1` (every orthogonal matrix), `attitude: det A = +1` | M&C p. 28 (det of an orthogonal matrix, SO(n)); p. 40 (SO(3)) |
+| `A^T A = I ✓`, `det = −1`, "left-handed" | computed for the flipped frame; M&C §2.5 p. 31 |
+| `R3(90°)R1(90°)` ≠ `R1(90°)R3(90°)` (integer matrices) | computed |
+| `A_HF = A_HG A_GF`; `A_KF = A_KH A_HG A_GF` | M&C p. 27, Eq. (2.47) |
+| `R_3(a) = [[cos a, sin a, 0], [−sin a, cos a, 0], [0, 0, 1]]` | M&C p. 55, Eq. (2.164), factor `A(e_3, φ)` |
+| `R_1`, `R_2`, `R_3` with c, s; `+s at (1,2), (2,3), (3,1)` | M&C p. 55, Eq. (2.164), the three factors |
+| `R_3(90°): row 1 = [0 1 0]` | computed |
+| `A e = e` | M&C p. 40, Eq. (2.100) |
+| `e = (1/√3)(1, −1, 1)^T`, `ϑ = 120°` | computed (numpy, asserted) |
+| `A(e,ϑ) = cos ϑ I_3 − sin ϑ [e×] + (1 − cos ϑ) e e^T` | M&C p. 42, Eq. (2.108) |
+| `tr A = 0.00` while the axis moves | computed (Eq. 2.112, p. 43) |
+| `ϑ = cos⁻¹(f(tr A))` (f not shown: derivation D1) | M&C p. 43, Eq. (2.113) |
+| `ϑ = 10⁻⁸ rad → build A → cos⁻¹(…) → 0`; `cos(10⁻⁸) = 1 exactly, in double precision` | computed (asserted) |
+| error plot, `≈ 1%` at 10⁻⁷ rad | computed (`trap_data()`, asserted 0.5 %–2 %) |
+
+## Narration changes
+
+None. The narration is frozen (lead's decision of 2026-12-06): every say
+text, tone and cite tag is identical to v6.
