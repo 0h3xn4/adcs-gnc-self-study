@@ -257,6 +257,7 @@ class Voice:
         self.cache = base / "cache"
         self.cache.mkdir(parents=True, exist_ok=True)
         self._lex = {k.lower(): v for k, v in LEXICON.items()}
+        self.last_warnings: list[dict] = []   # sentences of the last wav() without a clean take
         self._rx = re.compile(r"\b(%s)\b" % "|".join(sorted(map(re.escape, self._lex), key=len, reverse=True)), re.I)
 
     def phonemes(self, text: str) -> str:
@@ -278,20 +279,67 @@ class Voice:
         other, w = blend
         return (1 - w) * self.style + w * self.voices[other]
 
+    # -- take selection ------------------------------------------------------
+    TAKES = ((1.0, True), (0.97, True), (1.03, True), (1.0, False), (0.94, True), (1.06, True))
+
+    def _whisper(self):
+        if not hasattr(self, "_asr"):
+            try:
+                from gnclab.audio_audit import _model
+                d = os.environ.get("GNCLAB_WHISPER", str(repo_root() / "lectures/build/whisper"))
+                self._asr = _model(d)
+            except ImportError:
+                self._asr = None
+        return self._asr
+
+    def take_problems(self, sent: str, audio: np.ndarray) -> list[str]:
+        """What is wrong with one synthesized sentence: words the recogniser does
+        not hear as written, and signal defects (detached sounds, clicks, peaks)."""
+        from gnclab.audio_audit import _transcribe, clip_signal_checks, compare
+        pad = np.zeros(int(0.3 * SR), np.float32)
+        probs = list(clip_signal_checks(np.concatenate([pad, audio, pad]), SR))
+        asr = self._whisper()
+        if asr is not None:
+            ref = re.sub(r"ltr([A-Z])", r"\1", sent)
+            ref = re.sub(r"⟦([A-Z]+)⟧", lambda m: " ".join(m.group(1)), ref)
+            x16 = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
+            heard = "".join(w for _, _, w in _transcribe(asr, np.concatenate([np.zeros(4800, np.float32), x16,
+                                                                                np.zeros(4800, np.float32)])))
+            c = compare(ref, heard)
+            if c:
+                probs += c["diffs"]
+        return probs
+
+    def _best_take(self, sent: str, make, text: str) -> np.ndarray:
+        """Try the takes in order; keep the first one without problems, else the
+        one with the fewest (and record it, so the render reports it)."""
+        best = None
+        for factor, tail in self.TAKES:
+            a = make(factor, tail)
+            probs = self.take_problems(sent, a)
+            if not probs:
+                return a
+            if best is None or len(probs) < len(best[1]):
+                best = (a, probs, factor, tail)
+        self._clip_warn.append({"sentence": sent, "problems": best[1]})
+        return best[0]
+
     def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
         spoken = speakable(text)
         cfg = TONES[tone]
-        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|tail7|let1|fade{FADE}|peak{PEAK}|{spoken}|"
+        key = hashlib.sha1(f"{VOICE}|{SPEED}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|{tone}|{json.dumps(cfg)}|qs2|sym3b|tail7|let1|takes1|fade{FADE}|peak{PEAK}|{spoken}|"
                            f"{json.dumps(LEXICON, sort_keys=True)}".encode()).hexdigest()[:16]
         path = self.cache / f"{key}.wav"
-        if not path.exists():
+        side = path.with_suffix(".json")
+        if not path.exists() or not side.exists():
+            self._clip_warn = []
             # One sentence at a time: no automatic mid-sentence chunking, and the
             # pauses between sentences are ours, not the model's.
             parts = [np.zeros(int(cfg["pre"] * SR), np.float32)]
             style = self.style_for(tone)
             speed = SPEED * cfg["speed"]
 
-            def synth(ph, natural_end=True, letter=False):
+            def synth(ph, natural_end=True, letter=False):  # noqa: E306
                 # Symbol letters always at normal speed and timbre: slowed down, a lone
                 # vowel letter gets a soft onset and "A" is heard as "they".
                 a, sr = self.k.create(ph, self.style if letter else style, speed=SPEED if letter else speed,
@@ -304,12 +352,15 @@ class Voice:
             def silence(t):
                 return np.zeros(int(t * SR), np.float32)
 
-            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(⟦])", spoken.strip()):
-                if not sent.strip():
-                    continue
-                if "⟦" not in sent:
-                    parts.append(synth(question_stress(sent, self.phonemes(sent))))
-                else:
+            def sentence(sent, factor, tail):
+                """One sentence at speed factor ``factor`` (symbol letters stay at 1.0)."""
+                nonlocal speed
+                base, speed = speed, speed * factor
+                try:
+                    if "⟦" not in sent:
+                        a = synth(question_stress(sent, self.phonemes(sent)), tail)
+                        return a
+                    out = []
                     # Symbol names (learner's choice, "variant 3"): main letter as its own
                     # word with full emphasis, then the subscript letters softer.
                     for k, seg in enumerate(re.split(r"(⟦[A-Z]+⟧)", sent)):
@@ -317,13 +368,21 @@ class Voice:
                             continue
                         if seg.startswith("⟦"):
                             letters = seg[1:-1]
-                            parts += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + ".", False, True),
-                                      silence(SYMBOL_GAPS[1])]
+                            out += [silence(SYMBOL_GAPS[0]), synth(_letter_ipa(letters[0], "ˈ") + ".", False, True),
+                                    silence(SYMBOL_GAPS[1])]
                             subs = [_letter_ipa(c, "ˌ") for c in letters[1:-1]] + [_letter_ipa(letters[-1], "ˈ")]
-                            parts += [synth(" ".join(subs), False, True), silence(SYMBOL_GAPS[2])]
+                            out += [synth(" ".join(subs), False, True), silence(SYMBOL_GAPS[2])]
                         else:
                             ph = self.phonemes(seg)
-                            parts.append(synth(question_stress(sent, ph) if k == 0 else ph))
+                            out.append(synth(question_stress(sent, ph) if k == 0 else ph, tail))
+                    return np.concatenate(out)
+                finally:
+                    speed = base
+
+            for sent in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(⟦])", spoken.strip()):
+                if not sent.strip():
+                    continue
+                parts.append(self._best_take(sent, lambda f, t: sentence(sent, f, t), text))
                 pause = QUESTION_PAUSE if sent.rstrip().endswith("?") else SENTENCE_PAUSE
                 parts.append(silence(pause))
             audio = np.concatenate(parts[:-1]) if len(parts) > 1 else np.zeros(1, np.float32)
@@ -334,6 +393,8 @@ class Voice:
             pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
             with wave.open(str(path), "wb") as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+            side.write_text(json.dumps(self._clip_warn))
+        self.last_warnings = json.loads(side.read_text())
         with wave.open(str(path), "rb") as r:
             return path, r.getnframes() / r.getframerate()
 
@@ -360,6 +421,7 @@ class _LectureMixin(VisualAuditMixin):
         if _LectureMixin._voice is None:
             _LectureMixin._voice = Voice()
         self.cues: list[tuple[float, float, str]] = []
+        self.take_warnings: list[dict] = []   # narration sentences without a clean take
         self.narration: list[dict] = []   # every say(): times, text, tone, cache file (for the audio audit)
         self.citations: list[dict] = []
         self.chapters: list[dict] = []
@@ -384,6 +446,8 @@ class _LectureMixin(VisualAuditMixin):
         for w in narration_warnings(text):
             self.style_warnings.append(f"{w}: {text[:60]}…")
         path, dur = self._voice.wav(text, tone)
+        for w in self._voice.last_warnings:
+            self.take_warnings.append({"time": round(self.renderer.time, 1), **w})
         start = self.renderer.time
         self.add_sound(str(path))
         lead = TONES[tone]["pre"]
@@ -583,7 +647,7 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
             "long_silences": silences, "style_warnings": scene.style_warnings,
             "citations": scene.citations, "narration": scene.narration,
-            "visual_findings": scene.visual_findings, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
+            "visual_findings": scene.visual_findings, "take_warnings": scene.take_warnings, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     shutil.rmtree(work, ignore_errors=True)
@@ -606,6 +670,8 @@ def main(argv=None) -> int:
               f"{len(meta['style_warnings'])} narration style warnings")
         for w in meta["style_warnings"]:
             print(f"   style: {w}")
+        for tw in meta["take_warnings"]:
+            print(f"   AUDIO {tw['time'] // 60:.0f}:{tw['time'] % 60:04.1f}  no clean take: {tw['sentence'][:60]} {tw['problems']}")
         for vf in meta["visual_findings"]:
             print(f"   VISUAL {vf['time'] // 60:.0f}:{vf['time'] % 60:04.1f}  {vf['problem']}")
         for sil in meta["long_silences"]:
