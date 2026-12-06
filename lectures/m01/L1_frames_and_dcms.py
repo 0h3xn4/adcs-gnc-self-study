@@ -594,8 +594,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(job1, shift=0.2 * RIGHT), FadeIn(q), Indicate(sc[4], color=VEC, scale_factor=1.1),
                       run_time=1.5)
             self.at(t, T[3][0])
-            self.play(FadeIn(job2, shift=0.2 * RIGHT), FadeOut(q), run_time=0.8)
-            self.play(Rotate(sc, aim - start, about_point=c0), run_time=max(1.5, min(2.5, t.remaining - 0.5)),
+            self.play(FadeIn(job2, shift=0.2 * RIGHT), FadeOut(q),
+                      Rotate(sc, aim - start, about_point=c0), run_time=max(1.5, min(2.5, t.remaining - 0.3)),
                       rate_func=smooth)
 
         los = DashedLine(sc[4].get_end(), target.get_center() + 0.4 * LEFT * np.cos(aim) + 0.4 * DOWN * np.sin(aim),
@@ -700,7 +700,7 @@ class Lecture(LectureScene):
     CH1_COLY = 1.15
 
     def ch1_picture(self, getR, n3_label=r"\mathbf n_3"):
-        v = View(15, 35)
+        v = View(25, 30)
         LA = 1.3
         pts = [LA * np.eye(3)[i] for i in range(3)] + [R_N, 1.75 * R_N, np.zeros(3)] + \
               [LA * R3(a)[i] for a in np.linspace(0, 60 * DEGREES, 7) for i in range(2)]
@@ -895,10 +895,10 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h), FadeIn(mat)], rt=1.0)
             self.seq(t, [([FadeIn(N), FadeIn(B)], 1.3), (Indicate(B[0].arrow, color=C1, scale_factor=1.1), 1.0)])
 
-        arc = arc3(v, [1, 0, 0], A30[0], 0.55, VEC)
-        mid = v.p(0.55 * slerp([1, 0, 0], A30[0], 0.5))
+        arc = arc3(v, [1, 0, 0], A30[0], 0.75, VEC)
+        mid = v.p(0.75 * slerp([1, 0, 0], A30[0], 0.5))
         ang = MathTex(r"30^\circ", font_size=MS, color=VEC)
-        ang.move_to(mid + 0.5 * unit(mid - v.p([0, 0, 0])) + 0.15 * DOWN)
+        ang.move_to(mid + 0.6 * unit(mid - v.p([0, 0, 0])))
         f11 = MathTex(r"A_{11} = \mathbf b_1\cdot\mathbf n_1 = \cos 30^\circ", font_size=MS, color=VEC)
         f11.move_to([rx, -0.9, 0])
         txt = ("Start with one entry. Row one, column one, is the dot product of b one with n one. Both have "
