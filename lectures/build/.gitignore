@@ -3,3 +3,5 @@ voices/
 kokoro/
 media/
 whisper/
+venv-qwen
+qwen-cache/

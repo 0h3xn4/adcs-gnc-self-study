@@ -59,11 +59,22 @@ GAP = 0.55                      # s of silence after each say() clip
 # Tones mark inflection points, as a human speaker would: slower, framed by
 # pauses, and with a slightly different timbre (a blend with a second voice).
 TONES = {
-    "normal":   {"speed": 1.00, "pre": 0.0,  "post": 0.0, "blend": None},
-    "key":      {"speed": 0.90, "pre": 0.45, "post": 0.35, "blend": ("am_fenrir", 0.25)},
-    "plain":    {"speed": 0.95, "pre": 0.25, "post": 0.2, "blend": ("am_puck", 0.15)},
-    "question": {"speed": 0.86, "pre": 0.2,  "post": 0.6, "blend": None},
+    "normal":   {"speed": 1.00, "pre": 0.0,  "post": 0.0, "blend": None,
+                 "instruct": "Calm, clear and warm lecture narration, moderate pace."},
+    "key":      {"speed": 0.90, "pre": 0.45, "post": 0.35, "blend": ("am_fenrir", 0.25),
+                 "instruct": "Slower and emphatic, as a key takeaway."},
+    "plain":    {"speed": 0.95, "pre": 0.25, "post": 0.2, "blend": ("am_puck", 0.15),
+                 "instruct": "Relaxed and friendly, explaining in plain everyday words, moderate pace."},
+    "question": {"speed": 0.86, "pre": 0.2,  "post": 0.6, "blend": None,
+                 "instruct": "Curious, questioning tone, a little slower, stress the question word."},
 }
+# speed/blend steer Kokoro; instruct steers Qwen3-TTS (natural-language delivery control).
+
+# Voice backend: "qwen" (default, Qwen3-TTS 1.7B CustomVoice, speaker Ryan) or "kokoro".
+BACKEND = os.environ.get("GNCLAB_TTS", "kokoro")
+QWEN_MODEL = os.environ.get("GNCLAB_QWEN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice")
+QWEN_SPEAKER = "ryan"
+QWEN_TAKES = 4                  # seeds tried per sentence before the best one is kept
 
 # Words the default phonemizer gets wrong. Values are IPA as used by Kokoro.
 LEXICON = {
@@ -399,6 +410,157 @@ class Voice:
             return path, r.getnframes() / r.getframerate()
 
 
+def qwen_text(spoken: str) -> str:
+    """Turn the output of speakable() into plain text for Qwen3-TTS, which
+    reads ordinary spelling (no IPA). Letter placeholders become capitals;
+    a symbol with subscripts ("A B N") keeps the main letter as its own word,
+    the subscripts follow joined ("A, B-N")."""
+    t = re.sub(r"ltr([A-Z])", r"\1", spoken)
+    t = re.sub(r"⟦([A-Z]+)⟧", lambda m: _qwen_symbol(m.group(1)), t)
+    for k, v in QWEN_RESPELL.items():
+        t = re.sub(rf"\b{re.escape(k)}\b", v, t)
+    t = re.sub(r",\s*([.,;:!?])", r"\1", t)        # a symbol before punctuation
+    return " ".join(t.split())
+
+
+QWEN_SYMBOL = "{main}, {subs},"   # Whisper test: "A B N" fuses to "Abn", "A-B-N" reads as minus
+QWEN_RESPELL: dict[str, str] = {}  # written form -> spelling the voice pronounces right
+
+
+def _qwen_symbol(letters: str) -> str:
+    return QWEN_SYMBOL.format(main=letters[0], subs=" ".join(letters[1:]), subs_h="-".join(letters[1:]))
+
+
+def trim_silence(a: np.ndarray, sr: int = SR, db: float = -50.0, lead: float = 0.03, tail: float = 0.08) -> np.ndarray:
+    """Cut the silence the model leaves before and after a sentence (our own
+    pauses replace it). Margins keep soft onsets and final consonants."""
+    w = int(0.01 * sr)
+    if len(a) < 2 * w:
+        return a
+    loud = np.flatnonzero(_frames_db(a, w) > db)
+    if not len(loud):
+        return a[:0]
+    s = max(0, loud[0] * w - int(lead * sr))
+    e = min(len(a), (loud[-1] + 1) * w + int(tail * sr))
+    return a[s:e]
+
+
+class QwenVoice:
+    """Qwen3-TTS 1.7B CustomVoice (speaker Ryan) in its own Python environment.
+
+    The model needs torch and the qwen-tts package, which do not fit the
+    lecture environment, so it runs as a worker process (gnclab/tts_worker_qwen.py)
+    started with GNCLAB_QWEN_PYTHON (default lectures/build/venv-qwen/bin/python).
+    Each tone has a delivery instruction (TONES[...]["instruct"]). Generation is
+    sampled: a take is a seed. Every sentence is checked like a Kokoro take
+    (Whisper + signal checks); the first clean seed wins."""
+
+    def __init__(self):
+        import subprocess
+        self.python = os.environ.get("GNCLAB_QWEN_PYTHON", str(repo_root() / "lectures/build/venv-qwen/bin/python"))
+        self.cache = Path(os.environ.get("GNCLAB_TTS_CACHE", repo_root() / "lectures/build/qwen-cache"))
+        self.cache.mkdir(parents=True, exist_ok=True)
+        self.last_warnings: list[dict] = []
+        self._proc = None
+        self._popen = subprocess.Popen
+
+    # Whisper + signal checks are the same as for Kokoro
+    _whisper = Voice._whisper
+    take_problems = Voice.take_problems
+
+    def _worker(self):
+        if self._proc is None or self._proc.poll() is not None:
+            import subprocess
+            worker = Path(__file__).with_name("tts_worker_qwen.py")
+            self._proc = self._popen([self.python, str(worker), QWEN_MODEL, QWEN_SPEAKER],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                     env={**os.environ, "HF_HUB_DISABLE_XET": "1"})
+            if not self._reply().get("ready"):
+                raise RuntimeError("Qwen3-TTS worker did not start")
+        return self._proc
+
+    def _reply(self) -> dict:
+        for line in self._proc.stdout:          # skip library noise on stdout
+            line = line.strip()
+            if line.startswith("{"):
+                return json.loads(line)
+        raise RuntimeError(f"Qwen3-TTS worker stopped (exit {self._proc.poll()})")
+
+    def synth(self, texts: list[str], instruct: str, seed: int) -> list[np.ndarray]:
+        import tempfile
+        import soundfile as sf
+        p = self._worker()
+        with tempfile.TemporaryDirectory() as d:
+            out = [str(Path(d) / f"{i}.wav") for i in range(len(texts))]
+            p.stdin.write(json.dumps({"texts": texts, "seed": seed, "instruct": [instruct] * len(texts),
+                                      "out": out}) + "\n")
+            p.stdin.flush()
+            r = self._reply()
+            if not r.get("ok"):
+                raise RuntimeError(f"Qwen3-TTS: {r.get('error')}")
+            res = []
+            for f in out:
+                a, sr = sf.read(f, dtype="float32")
+                if sr != SR:
+                    a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a).astype(np.float32)
+                res.append(a)
+            return res
+
+    def problems(self, text: str, a: np.ndarray) -> list[str]:
+        probs = [] if len(a) else ["no audio"]
+        words = len(text.split())
+        if len(a) / SR > 0.9 * words + 1.5:      # runaway generation (babble or long silences)
+            probs.append(f"too long: {len(a) / SR:.1f} s for {words} words")
+        return probs + (self.take_problems(text, a) if len(a) else [])
+
+    def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
+        cfg = TONES[tone]
+        sents = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(⟦])", speakable(text).strip()) if s.strip()]
+        sents = [qwen_text(s) for s in sents]
+        key = hashlib.sha1(f"qwen1|{QWEN_MODEL}|{QWEN_SPEAKER}|{QWEN_TAKES}|{SENTENCE_PAUSE}|{QUESTION_PAUSE}|{GAP}|"
+                           f"{json.dumps(cfg, sort_keys=True)}|fade{FADE}|peak{PEAK}|{json.dumps(sents)}".encode()
+                           ).hexdigest()[:16]
+        path = self.cache / f"{key}.wav"
+        side = path.with_suffix(".json")
+        if not path.exists() or not side.exists():
+            warn = []
+            best: dict[int, tuple[np.ndarray, list[str]]] = {}
+            todo = list(range(len(sents)))
+            for seed in range(QWEN_TAKES):
+                if not todo:
+                    break
+                for i, a in zip(todo, self.synth([sents[i] for i in todo], cfg["instruct"], seed)):
+                    a = _fade(trim_silence(a))
+                    probs = self.problems(sents[i], a)
+                    if i not in best or len(probs) < len(best[i][1]):
+                        best[i] = (a, probs)
+                todo = [i for i in todo if best[i][1]]
+            for i in todo:
+                warn.append({"sentence": sents[i], "problems": best[i][1]})
+            parts = [np.zeros(int(cfg["pre"] * SR), np.float32)]
+            for i, s in enumerate(sents):
+                parts.append(best[i][0])
+                if i < len(sents) - 1:
+                    parts.append(np.zeros(int((QUESTION_PAUSE if s.rstrip().endswith("?") else SENTENCE_PAUSE) * SR),
+                                          np.float32))
+            audio = np.concatenate(parts)
+            peak = float(np.abs(audio).max()) if len(audio) else 0.0
+            if peak > PEAK:
+                audio = audio * (PEAK / peak)
+            pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
+            pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
+            with wave.open(str(path), "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+            side.write_text(json.dumps(warn))
+        self.last_warnings = json.loads(side.read_text())
+        with wave.open(str(path), "rb") as r:
+            return path, r.getnframes() / r.getframerate()
+
+
+def make_voice():
+    return QwenVoice() if BACKEND == "qwen" else Voice()
+
+
 @dataclass
 class Clip:
     start: float
@@ -413,13 +575,13 @@ class Clip:
 class _LectureMixin(VisualAuditMixin):
     lecture_id = "m00.L0"
     title = "Untitled"
-    _voice: Voice | None = None
+    _voice = None
 
     def setup(self):
         super().setup()
         self.camera.background_color = BG
         if _LectureMixin._voice is None:
-            _LectureMixin._voice = Voice()
+            _LectureMixin._voice = make_voice()
         self.cues: list[tuple[float, float, str]] = []
         self.take_warnings: list[dict] = []   # narration sentences without a clean take
         self.narration: list[dict] = []   # every say(): times, text, tone, cache file (for the audio audit)

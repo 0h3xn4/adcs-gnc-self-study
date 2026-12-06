@@ -82,3 +82,18 @@ def test_boundary_word_is_moved_to_its_cue(monkeypatch):
     monkeypatch.setattr(aa, "_transcribe", lambda m, x, prompt=None: words)
     monkeypatch.setattr(aa, "load_audio", lambda p, r: np.zeros(16000 * 3, np.float32))
     assert aa.speech_check(None, cues, None) == []
+
+
+def test_qwen_text_is_plain_spelling():
+    t = la.qwen_text(la.speakable("So r B equals A B N times r N, see M&C."))
+    assert "ltr" not in t and "⟦" not in t and "⟧" not in t
+    assert "Markley and Crassidis" in t
+    assert la.qwen_text(la.speakable("The cosine of angle a.")) == "The cosine of angle A."
+
+
+def test_trim_silence_keeps_margins():
+    x = np.concatenate([np.zeros(int(0.5 * SR), np.float32), _tone(200, 0.4, 0.3),
+                        np.zeros(int(0.7 * SR), np.float32)])
+    y = la.trim_silence(x)
+    assert 0.4 * SR < len(y) < 0.6 * SR
+    assert la.trim_silence(np.zeros(SR, np.float32)).size == 0
