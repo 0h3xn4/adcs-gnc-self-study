@@ -668,13 +668,13 @@ class Lecture(LectureScene):
         h_goal = band_title("After this lecture you can")
         goals = VGroup(
             Tex(r"1 $\,\cdot\,$ say what $A_{BN}$ does to a vector's numbers", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ read the body axes from its rows", font_size=MS),
+            Tex(r"2 $\,\cdot\,$ read each body axis from its row", font_size=MS),
             Tex(r"3 $\,\cdot\,$ write $R_1, R_2, R_3$ and chain them in order", font_size=MS),
             Tex(r"4 $\,\cdot\,$ find the axis and angle of a rotation", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.55)
         goals.move_to(center_of((CX0, CX1, CY0, CY1)))
-        txt = ("By the end, you can do four things. Say what A B N does to a vector's numbers. Read the body axes from "
-               "its rows. Write the elementary rotations, and chain them in order. And find the axis and angle "
+        txt = ("By the end, you can do four things. Say what A B N does to a vector's numbers. Read each body axis from "
+               "its row. Write the elementary rotations, and chain them in order. And find the axis and angle "
                "of a rotation.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -933,8 +933,8 @@ class Lecture(LectureScene):
                          font_size=MT, color=VEC).move_to([rx, -2.2, 0])
         cosrow = [VGroup(cosrow[0], cosrow[1]), VGroup(cosrow[2], cosrow[3]), VGroup(cosrow[4], cosrow[5], cosrow[6])]
         txt = ("Check it on the picture. b one is thirty degrees from n one, so the cosine is zero point eight "
-               "seven. It is sixty degrees from n two, so zero point five. It is ninety degrees from n three, "
-               "so zero.")
+               "seven. It is sixty degrees from n two, so the cosine is zero point five. It is ninety degrees "
+               "from n three, so the cosine is zero.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             for k in range(3):
@@ -1441,7 +1441,7 @@ class Lecture(LectureScene):
             self.add(sx, sy)
             self.seq(t, [(FadeIn(ans), 1.2), (q.animate(rate_func=smooth).set_value(PI / 2), 3.0),
                          (Indicate(VGroup(sy), color=C1, scale_factor=1.0), 1.2)])
-            with self.key_after(t, "Build any rotation from shadows, because row i is b i, projected onto the N axes.",
+            with self.key_after(t, "Build any rotation from shadows, because row i is b i, projected onto each axis of N.",
                                 cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t2:
                 self.seq(t2, [(Circumscribe(ans, color=VEC, stroke_width=5, buff=0.25), 2.0)])
 

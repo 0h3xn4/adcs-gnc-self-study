@@ -17,6 +17,7 @@ It answers one JSON line on stdout: {"ok": true, "sr": 24000} or
 This file must not import gnclab (it runs in another environment).
 """
 
+import gc
 import json
 import sys
 
@@ -37,10 +38,13 @@ def main() -> int:
         try:
             req = json.loads(line)
             torch.manual_seed(int(req.get("seed", 0)))
-            wavs, sr = model.generate_custom_voice(text=req["texts"], speaker=speaker, language="English",
-                                                   instruct=req.get("instruct") or None)
+            with torch.inference_mode():
+                wavs, sr = model.generate_custom_voice(text=req["texts"], speaker=speaker, language="English",
+                                                       instruct=req.get("instruct") or None)
             for w, path in zip(wavs, req["out"]):
                 sf.write(path, np.asarray(w, dtype=np.float32), sr, subtype="FLOAT")
+            del wavs
+            gc.collect()
             print(json.dumps({"ok": True, "sr": sr}), flush=True)
         except Exception as e:  # report and keep serving
             print(json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}), flush=True)

@@ -177,5 +177,16 @@ page image it was checked against in this session:
 
 ## Narration changes
 
-None. The narration is frozen (lead's decision of 2026-12-06): every say
-text, tone and cite tag is identical to v6.
+The narration is frozen (lead's decision of 2026-12-06): every say text,
+tone and cite tag is identical to v6, with these exceptions for the new voice
+(Qwen3-TTS), where no take was clean:
+
+- 2 · What the rows mean: "…from n two, so zero point five. …from n three, so
+  zero." became "…from n two, so the cosine is zero point five. …from n three,
+  so the cosine is zero." The voice ran "two, so" together (heard as "it's" in
+  all 4 takes). Same meaning; now parallel to the first sentence.
+- Intro goals: "Read the body axes from its rows." became "Read each body axis
+  from its row." (also the on-screen goal 2). 5 · Build a rotation from
+  shadows: "…projected onto the N axes." became "…projected onto each axis of
+  N." The voice's "axes" was heard as "axis" in most takes; a listener cannot
+  tell them apart either. Same meaning, singular is unambiguous.

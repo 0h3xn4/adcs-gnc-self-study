@@ -71,7 +71,7 @@ TONES = {
 # speed/blend steer Kokoro; instruct steers Qwen3-TTS (natural-language delivery control).
 
 # Voice backend: "qwen" (default, Qwen3-TTS 1.7B CustomVoice, speaker Ryan) or "kokoro".
-BACKEND = os.environ.get("GNCLAB_TTS", "kokoro")
+BACKEND = os.environ.get("GNCLAB_TTS", "qwen")
 QWEN_MODEL = os.environ.get("GNCLAB_QWEN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice")
 QWEN_SPEAKER = "ryan"
 QWEN_TAKES = 4                  # seeds tried per sentence before the best one is kept
@@ -486,7 +486,23 @@ class QwenVoice:
                 return json.loads(line)
         raise RuntimeError(f"Qwen3-TTS worker stopped (exit {self._proc.poll()})")
 
+    BATCH = 3      # sentences per worker call: 6 long ones at once used > 13 GB and the worker was killed
+
     def synth(self, texts: list[str], instruct: str, seed: int) -> list[np.ndarray]:
+        out = []
+        for i in range(0, len(texts), self.BATCH):
+            chunk = texts[i:i + self.BATCH]
+            try:
+                out += self._synth(chunk, instruct, seed)
+            except RuntimeError as e:
+                if "worker stopped" not in str(e):
+                    raise
+                self._proc = None                     # killed (out of memory): restart, one sentence at a time
+                for t in chunk:
+                    out += self._synth([t], instruct, seed)
+        return out
+
+    def _synth(self, texts: list[str], instruct: str, seed: int) -> list[np.ndarray]:
         import tempfile
         import soundfile as sf
         p = self._worker()
