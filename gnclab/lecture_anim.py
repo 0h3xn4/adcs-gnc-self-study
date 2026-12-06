@@ -45,6 +45,7 @@ from manim import (DOWN, LEFT, RIGHT, UP, UL, DR, BLUE_B, GREY_B, WHITE, YELLOW,
                    MovingCameraScene, Text, ThreeDScene, VGroup, Write, config)
 
 from gnclab.paths import repo_root
+from gnclab.visual_audit import VisualAuditMixin
 
 BG = "#0b1a2e"
 ACCENT = "#58c4dd"
@@ -348,7 +349,7 @@ class Clip:
         return max(0.1, self.start + self.duration - self.scene.renderer.time)
 
 
-class _LectureMixin:
+class _LectureMixin(VisualAuditMixin):
     lecture_id = "m00.L0"
     title = "Untitled"
     _voice: Voice | None = None
@@ -364,6 +365,15 @@ class _LectureMixin:
         self.chapters: list[dict] = []
         self.style_warnings: list[str] = []
         self._cite_mob = None
+        self._visual_setup()
+
+    def play(self, *args, **kwargs):
+        super().play(*args, **kwargs)
+        self._visual_check()
+
+    def wait(self, *args, **kwargs):
+        super().wait(*args, **kwargs)
+        self._visual_check()
 
     # -- narration -------------------------------------------------------
     @contextmanager
@@ -380,6 +390,7 @@ class _LectureMixin:
         self.cues.append((start + lead, start + dur - GAP - TONES[tone]["post"], text))
         self.narration.append({"start": round(start + lead, 3), "end": round(start + dur - GAP - TONES[tone]["post"], 3),
                                "text": text, "tone": tone, "wav": path.name})
+        self._narrating_until = start + dur - GAP - TONES[tone]["post"]
         if cite:
             self.citations.append({"time": round(start, 1), "cite": cite, "text": text})
             self._show_cite(cite)
@@ -571,7 +582,8 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
                 re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_duration: ([\d.]+)", det)]
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
             "long_silences": silences, "style_warnings": scene.style_warnings,
-            "citations": scene.citations, "narration": scene.narration, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
+            "citations": scene.citations, "narration": scene.narration,
+            "visual_findings": scene.visual_findings, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     shutil.rmtree(work, ignore_errors=True)
@@ -594,6 +606,8 @@ def main(argv=None) -> int:
               f"{len(meta['style_warnings'])} narration style warnings")
         for w in meta["style_warnings"]:
             print(f"   style: {w}")
+        for vf in meta["visual_findings"]:
+            print(f"   VISUAL {vf['time'] // 60:.0f}:{vf['time'] % 60:04.1f}  {vf['problem']}")
         for sil in meta["long_silences"]:
             print(f"   silence {sil['length']} s at {sil['start'] / 60:.2f} min")
     return 0
