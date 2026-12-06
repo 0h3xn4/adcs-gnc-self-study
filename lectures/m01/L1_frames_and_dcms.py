@@ -593,9 +593,9 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(job1, shift=0.2 * RIGHT), FadeIn(q), Indicate(sc[4], color=VEC, scale_factor=1.1),
                       run_time=1.5)
-            self.at(t, T[3][0])
+            self.at(t, T[3][0] - 0.5)
             self.play(FadeIn(job2, shift=0.2 * RIGHT), FadeOut(q),
-                      Rotate(sc, aim - start, about_point=c0), run_time=max(1.5, min(2.5, t.remaining - 0.3)),
+                      Rotate(sc, aim - start, about_point=c0), run_time=max(1.2, min(2.5, t.remaining - 0.4)),
                       rate_func=smooth)
 
         los = DashedLine(sc[4].get_end(), target.get_center() + 0.4 * LEFT * np.cos(aim) + 0.4 * DOWN * np.sin(aim),

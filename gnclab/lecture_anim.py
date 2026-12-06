@@ -646,11 +646,11 @@ class _LectureMixin(VisualAuditMixin):
 
     def title_card(self, subtitle: str = ""):
         mod, les = self.lecture_id.split(".")
-        kicker = Text(f"gnclab · Module {int(mod[1:])} · Lesson {les[1:]}", font_size=28, color=ACCENT)
+        kicker = Text(f"gnclab · Module {int(mod[1:])} · Lesson {les[1:]}", font_size=30, color=ACCENT)
         head = Text(self.title, font_size=54, weight="BOLD", color=WHITE)
         if head.width > 12.5:
             head.scale_to_fit_width(12.5)
-        sub = Text(subtitle, font_size=26, color=GREY_B) if subtitle else VGroup()
+        sub = Text(subtitle, font_size=30, color=GREY_B) if subtitle else VGroup()
         grp = VGroup(kicker, head, sub).arrange(DOWN, aligned_edge=LEFT, buff=0.35).to_edge(LEFT, buff=1.0)
         self.chapter(self.title)
         return grp
@@ -705,28 +705,29 @@ def course_map(lecture_id: str):
 
     mod_id, _ = lecture_id.split(".")
     mods = list(content.MODULES.values())
-    rects = VGroup(*[RoundedRectangle(width=1.12, height=0.62, corner_radius=0.08,
-                                      stroke_color=YELLOW if m.id == mod_id else GREY_D,
-                                      stroke_width=4 if m.id == mod_id else 2,
-                                      fill_color=BLUE_E if m.id == mod_id else "#13253d", fill_opacity=1)
-                     for m in mods]).arrange(RIGHT, buff=0.3)   # align boxes first, then attach text
-    boxes = VGroup()
-    for m, r in zip(mods, rects):
+    # Two rows of five, number and short name inside each box: readable on a phone.
+    rects, txts = [], []
+    for m in mods:
         cur = m.id == mod_id
-        t = Text(m.id[1:], font_size=24, color=WHITE if cur else GREY_B).move_to(r)
-        lab = Text(MODULE_SHORT.get(m.id, ""), font_size=16, color=YELLOW if cur else GREY_B)
-        lab.next_to(r, DOWN, buff=0.1)
-        boxes.add(VGroup(r, t, lab))
+        rects.append(RoundedRectangle(width=2.45, height=1.0, corner_radius=0.1,
+                                      stroke_color=YELLOW if cur else GREY_D, stroke_width=5 if cur else 3,
+                                      fill_color=BLUE_E if cur else "#13253d", fill_opacity=1))
+        num = Text(m.id[1:], font_size=30, weight="BOLD", color=WHITE if cur else GREY_B)
+        lab = Text(MODULE_SHORT.get(m.id, ""), font_size=30, color=YELLOW if cur else GREY_B)
+        txts.append(VGroup(num, lab).arrange(DOWN, buff=0.08))
+    k = min(1.0, min(min((2.45 - 0.2) / t.width, (1.0 - 0.14) / t.height) for t in txts))   # one scale for all
+    boxes = VGroup(*[VGroup(r, t.scale(k).move_to(r)) for r, t in zip(rects, txts)])
+    boxes.arrange_in_grid(rows=2, cols=5, buff=(0.2, 0.2))
     cur_mod = content.module(mod_id)
-    title = Text(f"Module {int(mod_id[1:])} · {_short(cur_mod.title, 48)}", font_size=30, color=YELLOW)
+    title = Text(f"Module {int(mod_id[1:])} · {_short(cur_mod.title, 48)}", font_size=34, color=YELLOW)
     lessons = VGroup()
     for les in cur_mod.lessons:
         cur = les.id == lecture_id
-        t = Text(f"L{les.id.split('.L')[1]} · {_short(les.title, 60)}", font_size=26,
+        t = Text(f"L{les.id.split('.L')[1]} · {_short(les.title, 60)}", font_size=30,
                  color=YELLOW if cur else GREY_B, weight="BOLD" if cur else "NORMAL")
         lessons.add(t)
-    lessons.arrange(DOWN, aligned_edge=LEFT, buff=0.18)
-    grp = VGroup(boxes, title, lessons).arrange(DOWN, buff=0.45)
+    lessons.arrange(DOWN, aligned_edge=LEFT, buff=0.14)
+    grp = VGroup(boxes, title, lessons).arrange(DOWN, buff=0.35)
     if grp.width > 13.0:
         grp.scale_to_fit_width(13.0)
     return grp
