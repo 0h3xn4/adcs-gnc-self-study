@@ -191,8 +191,23 @@ def words_in_cue(words, cues):
     return owned
 
 
+def _spoken(text: str) -> str:
+    """Written forms the voice speaks differently ("atan2" -> "two-argument arc
+    tangent"), as in gnclab.lecture_anim.SPOKEN."""
+    try:
+        from gnclab.lecture_anim import SPOKEN
+    except ImportError:
+        return text
+    for k, v in sorted(SPOKEN.items(), key=lambda kv: -len(kv[0])):
+        if k[0].isalnum() and k[-1].isalnum():
+            text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text)
+        else:
+            text = text.replace(k, v)
+    return text
+
+
 def compare(text: str, heard: str) -> dict | None:
-    ref, hyp = normalize(text), normalize(heard)
+    ref, hyp = normalize(_spoken(text)), normalize(heard)
     sm = difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False)
     ratio = sm.ratio()
     ops = [op for op in sm.get_opcodes() if op[0] != "equal" and not _equivalent(ref[op[1]:op[2]], hyp[op[3]:op[4]])]

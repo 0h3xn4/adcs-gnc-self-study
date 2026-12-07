@@ -107,3 +107,7 @@ def test_symbol_starting_with_a_is_one_token():
 def test_phonon_text():
     t = la.phonon_text(la.speakable("The cosine of angle a. Which change, r in N, or r in B, of A B N?"))
     assert t == "The co-sine of angle A. Which change, R in N, or R in B, of A B N?"
+
+
+def test_compare_uses_spoken_forms():
+    assert aa.compare("Use atan2 here.", "Use two argument arc tangent here.") is None
