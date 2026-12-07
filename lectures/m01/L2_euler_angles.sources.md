@@ -35,7 +35,7 @@ named ("at other angles").
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Apollo's guidance platform (IMU) had three gimbals; a three-degree-of-freedom gimbal system can run into gimbal lock; Apollo avoided it with operational procedures, and there were direct means to warn of approaching difficulty. | TN D-8227, p. 5 ("Three-Gimbal-Platform Selection") | text + page image |
+| 1 | Apollo's guidance platform (IMU) had three gimbals; a three-degree-of-freedom gimbal system can run into gimbal lock; the 1961–62 design planned to avoid it with operational procedures, with direct means to warn of approaching difficulty. | TN D-8227, p. 5 ("Three-Gimbal-Platform Selection") | text + page image |
 | 2 | A four-gimbal platform can accommodate all attitudes without gimbal lock; three gimbals were chosen for advantages in complexity, weight, power, reliability and cost ("simpler, lighter, cheaper"). | TN D-8227, p. 5 | text + page image |
 | 3 | Recap of L1: r_B = A_BN r_N; the rows of A_BN are the body axes in N; chains read right to left (newest turn on the left). | M&C §2.8, p. 40, Eq. (2.99); §2.4, pp. 26–27, Eqs. (2.45), (2.47) | page images |
 | 4 | Euler angles: three successive rotations, from the initial frame to a first intermediate frame, then a second, then the final frame; each turn is about an axis of the frame just reached. 3-2-1 is often used for Earth-pointing spacecraft. | M&C §2.9.6, p. 52, Eq. (2.152); p. 55 | text + page image (p. 55) |
@@ -60,7 +60,7 @@ named ("at other angles").
 | 23 | |det M| = |cos θ|; zero at 90°, so M has no inverse. | M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37) with θ0 = −π/2 for 3-2-1 (p. 75) | page images; numeric (asserted) |
 | 24 | With a fixed body rate, yaw (and roll) rates grow without bound as pitch nears 90°, like one over cos θ. Values 1.2, 3.5, ≈35 °/s computed. | M&C §3.2.5, p. 75 (text after Eq. 3.39; sec θ in Eq. 3.44) | page image; numbers computed |
 | 25 | Quick check: for a strapdown spacecraft only the description breaks down; on a gimbaled platform (like Apollo's three-gimbal IMU) the angles are the gimbal angles and the lock is physical. | M&C §3.2.5, p. 75; TN D-8227, p. 5 | page images |
-| 26 | Key: the lock lives in the description; at 90° pitch yaw and roll share one axis. | M&C §2.9.6, pp. 56–58; §3.2.5, p. 75 | page images |
+| 26 | Key: for a strapdown spacecraft the lock lives only in the description; at 90° pitch yaw and roll share one axis. | M&C §2.9.6, pp. 56–58; §3.2.5, p. 75 | page images |
 | 27 | Symmetric sequences lock too (at other angles); the rotation group has no global three-component parameterization without singular points. | M&C §2.9.6, pp. 56–57; §2.9.2, p. 45 (citing Stuelpnagel 1964, ref. [22]) | page images |
 | 28 | The quaternion is the parameterization of choice for estimation and control because it avoids singularity issues. | M&C §7.6, p. 313 | page image |
 | 29 | Euler angles stay useful: 3-2-1 is often used for Earth-pointing spacecraft; roll is about the axis closest to the direction of motion, yaw about the axis closest to local gravity; asymmetric (Tait-Bryan) sequences such as 3-2-1 have useful small-angle approximations (narration: "sequences like three two one"). | M&C §2.9.6, p. 55 (roll/yaw axes, Earth-pointing); p. 56 (small angles) | page images |
@@ -153,3 +153,12 @@ take in the first render:
   "gimbaled" heard as "gimball" (recogniser spelling; the take sounds right);
   a video-pass CUT-END at 3:00 (a separate transcription of 180–198 s has the
   full sentence, so the cut is a segmentation artifact).
+
+### Changes after the independent claim check (2026-12-07)
+
+- Row 1: "They avoided it with flight procedures" became "They planned to avoid it with operational procedures, and with a warning of approaching trouble". TN D-8227 p. 5 states the plan, not the outcome.
+- Row 26: the key sentence now says "For a strapdown spacecraft". The previous wording contradicted the screen (on a gimbaled platform the lock is physical).
+- 3-2-1 use: "roll along the motion, yaw toward the Earth" became "close to" (M&C §2.9.6: "closest to").
+- Ring sketch caption: "Apollo guidance platform" became "gimbaled platform (sketch)"; the drawing is generic.
+- Yaw-rate result: the label and narration now say "1 °/s along n3, in B" instead of equating a rate with a unit vector.
+- Sequence chart: the label "locks" became "all six lock" per row.

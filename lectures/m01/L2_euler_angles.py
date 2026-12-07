@@ -475,12 +475,12 @@ class Lecture(LectureScene):
         vg = View(55, 22)
         vg.fit(sphere_pts(2.45), (1.2, CX1, CY0, 0.9), pad=0.05)
         gim = gimbal(vg, get)
-        cap = VGroup(Text("Apollo guidance platform", font_size=TX),
+        cap = VGroup(Text("gimbaled platform (sketch)", font_size=TX),
                      Text("three gimbals", font_size=TX, color=VEC)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         cap.move_to([-3.6, -1.6, 0])
         txt = ("Welcome to lesson two. Apollo's guidance platform hung inside three gimbals. Its designers knew "
-               "that such a platform can run into gimbal lock. They avoided it with flight procedures, and with a "
-               "warning before trouble came.")
+               "that such a platform can run into gimbal lock. They planned to avoid it with operational "
+               "procedures, and with a warning of approaching trouble.")
         with self.S(txt, cite="NASA TN D-8227 (Holley et al. 1976), p. 5") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -1055,13 +1055,13 @@ class Lecture(LectureScene):
                       MathTex("=", font_size=MT), colv(YAW_B, font_size=MS, color=VEC),
                       MathTex(r"^\circ\!/\mathrm s", font_size=MS, color=VEC)).arrange(RIGHT, buff=0.25)
         calc.move_to([0, -1.7, 0])
-        n3B = MathTex(r"=\ \mathbf n_3 \text{ in } B", font_size=MS, color=VEC).next_to(calc, RIGHT, buff=0.3)
+        n3B = MathTex(r"=\ 1^\circ\!/\mathrm s\cdot\mathbf n_3 \text{ in } B", font_size=MS, color=VEC).next_to(calc, RIGHT, buff=0.3)
         grp = VGroup(calc, n3B)
         if grp.width > CX1 - CX0 - 0.4:
             grp.scale_to_fit_width(CX1 - CX0 - 0.4)
         grp.move_to([0, -1.75, 0])
         txt = ("Along n three. Let's compute it. With roll twenty and pitch thirty degrees, omega in B is minus zero "
-               "point five, zero point three, and zero point eight one. That is n three, written in B.")
+               "point five, zero point three, and zero point eight one. That is one degree per second along n three, written in B.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(calc[:3])], keep=[h, f, under], rt=1.2)
@@ -1216,7 +1216,8 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(gim), FadeIn(ans[2:]), run_time=1.5)
             self.play(ga[1].animate(rate_func=smooth).set_value(90), run_time=max(1.5, min(3.0, t.remaining - 0.4)))
-            with self.key_after(t, "The lock lives in the description. At ninety degrees of pitch, yaw and roll "
+            with self.key_after(t, "For a strapdown spacecraft, the lock lives only in the description. At ninety "
+                                   "degrees of pitch, yaw and roll "
                                    "share one axis.", cite="M&C §2.9.6, pp. 56–58; §3.2.5, p. 75") as t2:
                 self.seq(t2, [(Circumscribe(ans[:2], color=VEC, stroke_width=5, buff=0.15), 2.0)])
 
@@ -1232,7 +1233,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h), FadeIn(chips)], rt=1.2)
         self.wait(PAUSE)
 
-        locks = VGroup(*[Text("locks", font_size=TS, color=RED).next_to(r, DOWN, buff=0.3) for r in chips])
+        locks = VGroup(*[Text("all six lock", font_size=TS, color=RED).next_to(r, DOWN, buff=0.3) for r in chips])
         three = VGroup(Text("any 3 numbers", font_size=TX, color=WHITE),
                        MathTex(r"\to", font_size=MT),
                        Text("a singular point somewhere", font_size=TX, color=RED)).arrange(RIGHT, buff=0.3)
@@ -1266,14 +1267,14 @@ class Lecture(LectureScene):
         sc = Square(0.45, color=WHITE, fill_color=GREY_C, fill_opacity=1, stroke_width=4).move_to(scp)
         roll = arrow2(scp + 0.3 * RIGHT, scp + 1.6 * RIGHT, C1, 8, 0.28)
         yaw = arrow2(scp + 0.3 * DOWN, scp + 1.25 * DOWN, C3, 8, 0.28)
-        lr = Text("roll: along the motion", font_size=TS, color=C1).next_to(roll, RIGHT, buff=0.2)
-        ly = Text("yaw: toward the Earth", font_size=TS, color=C3).move_to([0.3, 0.35, 0]).align_to(lr, LEFT)
+        lr = Text("roll: close to the motion", font_size=TS, color=C1).next_to(roll, RIGHT, buff=0.2)
+        ly = Text("yaw: close to Earth-pointing", font_size=TS, color=C3).move_to([0.3, 0.35, 0]).align_to(lr, LEFT)
         use = VGroup(Text("3-2-1: common for", font_size=TX), Text("Earth-pointing spacecraft", font_size=TX),
                      Text("small angles: simple forms", font_size=TX, color=VEC)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         use.align_to(lr, LEFT).align_to([0, -0.6, 0], UP)
         txt = ("Euler angles stay useful, though. Three, two, one is common for Earth-pointing spacecraft, with roll "
-               "along the motion and yaw toward the Earth. And sequences like three, two, one have handy small-angle forms.")
+               "close to the direction of motion and yaw close to the direction of the Earth. And sequences like three, two, one have handy small-angle forms.")
         with self.S(txt, cite="M&C §2.9.6, pp. 55–56") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(earth), FadeIn(orbit), FadeIn(sc)], keep=[h], rt=1.2)
