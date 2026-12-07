@@ -43,7 +43,7 @@ named ("at other angles").
 | 6 | A_BN = R1(φ) R2(θ) R3(ψ): yaw, the first turn, stands on the right; chain rule from L1. | M&C §2.9.6, p. 55, Eq. (2.164) (first line, renamed); §2.4, p. 27, Eq. (2.47) | page image |
 | 7 | Plain words: the first turn acts first on the vector, so it stands next to it, on the right. | M&C §2.4, p. 27, Eq. (2.47) (x_H = D_HG(D_GF x_F), Eq. 2.46) | page image |
 | 8 | Notation trap: M&C name the angles by their order in the sequence, so M&C φ = our yaw, M&C ψ = our roll; check each source's convention. | M&C §2.9.6, p. 55, Eqs. (2.161), (2.164) and the paragraph on roll, pitch, yaw | page image |
-| 9 | Twelve valid sequences: six with all three axes different (asymmetric; Tait-Bryan angles), six with first axis = last axis (symmetric, e.g. 3-1-3). | M&C §2.9.6, p. 54 (list of 12), p. 55 (Tait-Bryan) | page images |
+| 9 | Twelve valid sequences: six with all three axes different (asymmetric; on screen labelled Tait-Bryan), six with first axis = last axis (symmetric, e.g. 3-1-3). | M&C §2.9.6, p. 54 (list of 12), p. 55 (Tait-Bryan) | page images |
 | 10 | Quick check: roll first, yaw last is the 1-2-3 sequence, a different sequence; the computed attitude differs (b1 elsewhere). | M&C §2.9.6, p. 54 (list of sequences); attitude computed | page image; numeric |
 | 11 | Key: A_BN = R1 R2 R3, first turn on the right. | M&C §2.9.6, p. 55, Eq. (2.164) | page image |
 | 12 | Multiplying out gives a matrix whose first row and third column are simple; pitch comes from one element with an arc sine, yaw and roll each from two elements with atan2. (Elements not named: drills / D2.) | M&C §2.9.6, p. 55, Eq. (2.164); p. 57, Eqs. (2.171)–(2.172) | page images |
@@ -60,10 +60,10 @@ named ("at other angles").
 | 23 | |det M| = |cos θ|; zero at 90°, so M has no inverse. | M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37) with θ0 = −π/2 for 3-2-1 (p. 75) | page images; numeric (asserted) |
 | 24 | With a fixed body rate, yaw (and roll) rates grow without bound as pitch nears 90°, like one over cos θ. Values 1.2, 3.5, ≈35 °/s computed. | M&C §3.2.5, p. 75 (text after Eq. 3.39; sec θ in Eq. 3.44) | page image; numbers computed |
 | 25 | Quick check: for a strapdown spacecraft only the description breaks down; on a gimbaled platform (like Apollo's three-gimbal IMU) the angles are the gimbal angles and the lock is physical. | M&C §3.2.5, p. 75; TN D-8227, p. 5 | page images |
-| 26 | Key: gimbal lock lives in the description; at 90° pitch yaw and roll share one axis. | M&C §2.9.6, pp. 56–58; §3.2.5, p. 75 | page images |
+| 26 | Key: the lock lives in the description; at 90° pitch yaw and roll share one axis. | M&C §2.9.6, pp. 56–58; §3.2.5, p. 75 | page images |
 | 27 | Symmetric sequences lock too (at other angles); the rotation group has no global three-component parameterization without singular points. | M&C §2.9.6, pp. 56–57; §2.9.2, p. 45 (citing Stuelpnagel 1964, ref. [22]) | page images |
 | 28 | The quaternion is the parameterization of choice for estimation and control because it avoids singularity issues. | M&C §7.6, p. 313 | page image |
-| 29 | Euler angles stay useful: 3-2-1 is often used for Earth-pointing spacecraft; roll is about the axis closest to the direction of motion, yaw about the axis closest to local gravity; Tait-Bryan angles have useful small-angle approximations. | M&C §2.9.6, p. 55 (roll/yaw axes, Earth-pointing); p. 56 (small angles) | page images |
+| 29 | Euler angles stay useful: 3-2-1 is often used for Earth-pointing spacecraft; roll is about the axis closest to the direction of motion, yaw about the axis closest to local gravity; asymmetric (Tait-Bryan) sequences such as 3-2-1 have useful small-angle approximations (narration: "sequences like three two one"). | M&C §2.9.6, p. 55 (roll/yaw axes, Earth-pointing); p. 56 (small angles) | page images |
 | 30 | Key: any three numbers lock somewhere; estimation and control use the quaternion. | M&C §2.9.2, p. 45; §7.6, p. 313 | page images |
 | 31 | Recap (key): the five takeaways above. | M&C §2.9.6, pp. 55–58; §3.2.5, pp. 74–75; §2.9.2, p. 45 | as rows 6, 15, 20, 26, 30 |
 
@@ -118,3 +118,26 @@ says gimbal lock is a real physical phenomenon for gimbaled platforms; the word
 - The analogy "longitude at the pole": not in M&C, and it would show which element gives pitch (drill). Not used.
 - Where symmetric sequences lock (0°, 180°): drill answer; the lecture says "at other angles".
 - The explicit 3-2-1 matrix (Eq. 2.164 last line), Eqs. (2.171)–(2.172) element indices, Eq. (3.44): D2, drill and D3 targets.
+
+## Narration changes for the voice (Phonon, Preston)
+
+Same meaning, new wording, because Whisper or the signal checks found no clean
+take in the first render:
+
+- "psi" was heard as "pess" or "c" in every take. The narration no longer says
+  "psi": "First yaw, about axis three…", "R one of roll, times R two of pitch,
+  times R three of yaw", "the book's first angle, phi, is our yaw, and its last
+  angle is our roll". The symbols stay on screen.
+- "Tait-Bryan" was heard as "tape brine" / "tight brine": the name is only on
+  screen now ("sequences like three two one" in chapter 5).
+- "Yaw does…" (heard "ja") → "The yaw turn does…"; "How fast do yaw, pitch and
+  roll change?" (heard "y'all") → "How fast do the three angles change?".
+- L1 recap "the rows … are the body axes" (heard "axis") → "Each row of A B N
+  is one body axis, written in N."
+- "plain arc tangent" (heard "plane") → "ordinary arc tangent"; "Why atan2…" →
+  "Here is a question. Why use atan2…"; "Now y and x are both negative" → "Now
+  both numbers are negative"; "cleverer" → "smarter"; "Gimbal lock lives…" →
+  "The lock lives…".
+- Hiccups: "A fourth gimbal would have avoided…" → "Four gimbals would have
+  avoided…"; "applied one after another" → "one turn after another"; "each
+  come from two elements, with atan2" → "you use atan2 on two elements each".

@@ -465,14 +465,14 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 1 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 1 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.move_to([0, 0, 0]).align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
         self.mark_small(card[0])
         ang = [ValueTracker(0), ValueTracker(0), ValueTracker(0)]
         get = lambda: (ang[0].get_value() * DEGREES, ang[1].get_value() * DEGREES, ang[2].get_value() * DEGREES)
-        vg = View(30, 18)
+        vg = View(55, 22)
         vg.fit(sphere_pts(2.45), (1.2, CX1, CY0, 0.9), pad=0.05)
         gim = gimbal(vg, get)
         cap = VGroup(Text("Apollo guidance platform", font_size=TX),
@@ -497,8 +497,9 @@ class Lecture(LectureScene):
                              Text("simpler, lighter, cheaper", font_size=TX, color=VEC)
                              ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)).arrange(DOWN, aligned_edge=LEFT, buff=0.7)
         opts.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.4, 0], UP)
-        near = Text("pitch near 90°: almost locked", font_size=TX, color=RED).move_to([-3.4, -2.3, 0])
-        txt = ("A fourth gimbal would have avoided the problem. Apollo used three, because three were simpler, "
+        near = Text("pitch near 90°: almost locked", font_size=TX, color=RED)
+        near.align_to([CX0 + 0.3, 0, 0], LEFT).move_to([near.get_center()[0], -1.9, 0])
+        txt = ("Four gimbals would have avoided the problem. Apollo used three, because three were simpler, "
                "lighter and cheaper. In this lecture, you find out where the lock comes from.")
         with self.S(txt, cite="NASA TN D-8227 (Holley et al. 1976), p. 5") as t:
             T = self.sent_times(t, txt)
@@ -506,8 +507,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(opts[1]), run_time=1.2)
             self.at(t, T[2][0])
-            self.play(ang[1].animate(rate_func=smooth).set_value(82), run_time=2.5)
-            self.play(FadeIn(near), run_time=1.0)
+            self.play(ang[1].animate(rate_func=smooth).set_value(82), FadeIn(near), run_time=2.0)
 
         # where we are ------------------------------------------------------
         h_map = band_title("Where you are")
@@ -533,8 +533,8 @@ class Lecture(LectureScene):
         # recap of lesson 1 -----------------------------------------------------
         h_back = band_title("From lesson 1")
         th = self.l1_thumbs()
-        txt = ("A quick look back at lesson one. r in B equals A B N times r in N. The rows of A B N are the body "
-               "axes, written in N. And chains read right to left, so the newest turn stands on the left.")
+        txt = ("A quick look back at lesson one. r in B equals A B N times r in N. Each row of A B N is one body "
+               "axis, written in N. And chains read right to left, so the newest turn stands on the left.")
         with self.S(txt, cite="M&C §2.8, p. 40, Eq. (2.99); §2.4, pp. 26–27, Eqs. (2.45), (2.47)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -632,8 +632,8 @@ class Lecture(LectureScene):
                        Tex(r"roll $\phi$: newest axis 1", font_size=MS, color=C1)
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         steps.move_to([RX, 1.6, 0])
-        txt = ("Picture a spacecraft that points at the Earth. Its attitude is often given as three angles, "
-               "applied one after another. Each turn is about an axis of the frame you have just reached, not "
+        txt = ("Picture a spacecraft that points at the Earth. Its attitude is often described by three angles, "
+               "one turn after another. Each turn is about an axis of the frame you have just reached, not "
                "of the original frame.")
         with self.S(txt, cite="M&C §2.9.6, pp. 52, 55, Eq. (2.152)") as t:
             T = self.sent_times(t, txt)
@@ -643,20 +643,20 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Indicate(B, color=WHITE, scale_factor=1.0), run_time=1.5)
 
-        txt = ("Watch the three two one sequence. First yaw, psi, about axis three. Then pitch, theta, about the "
-               "new axis two. Finally roll, phi, about the newest axis one.")
+        txt = ("Watch the three two one sequence. First yaw, about axis three. Then pitch, about the new axis two. "
+               "Finally roll, about the newest axis one.")
         with self.S(txt, cite="M&C §2.9.6, p. 55") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(FadeIn(steps[0]), Indicate(B[2].arrow, color=C3, scale_factor=1.1), run_time=0.9)
-            self.play(ty.animate(rate_func=smooth).set_value(1), run_time=1.8)
+            self.play(ty.animate(rate_func=smooth).set_value(1), run_time=1.5)
             self.at(t, T[2][0])
             self.play(FadeIn(steps[1]), Indicate(B[1].arrow, color=C2, scale_factor=1.1), run_time=0.9)
-            self.play(tp.animate(rate_func=smooth).set_value(1), run_time=1.8)
+            self.play(tp.animate(rate_func=smooth).set_value(1), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeIn(steps[2]), Indicate(B[0].arrow, color=C1, scale_factor=1.1), run_time=0.9)
             self.play(tr.animate(rate_func=smooth).set_value(1), *[vec.lab.animate.set_opacity(1) for vec in B],
-                      run_time=1.8)
+                      run_time=max(1.0, min(1.5, t.remaining - 0.7)))
 
         boxes = VGroup(*[Square(0.8, color=c, stroke_width=5) for c in (C1, C2, C3)]).arrange(RIGHT, buff=0.2)
         qs = VGroup(*[MathTex("?", font_size=MS, color=VEC).move_to(b) for b in boxes])
@@ -676,8 +676,8 @@ class Lecture(LectureScene):
         rl = CurvedArrow(form[4].get_bottom() + 0.15 * DOWN, form[2].get_bottom() + 0.15 * DOWN, angle=-0.9,
                          color=VEC, stroke_width=5, tip_length=0.22)
         rlt = Text("first turn on the right", font_size=TS, color=VEC).next_to(rl, DOWN, buff=0.15)
-        txt = ("Yaw does, because it comes first. A B N equals R one of phi, times R two of theta, times R three "
-               "of psi. It is the chain rule from lesson one.")
+        txt = ("The yaw turn does, because it comes first. A B N equals R one of roll, times R two of pitch, times "
+               "R three of yaw. It is the chain rule from lesson one.")
         with self.S(txt, cite="M&C §2.9.6, p. 55, Eq. (2.164); §2.4, p. 27, Eq. (2.47)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(qs[2]), ReplacementTransform(boxes[2], form[4]), Indicate(steps[0], color=C3),
@@ -704,13 +704,13 @@ class Lecture(LectureScene):
             c.move_to([x, 0.1, 0])
         cols[0].set_color(GREYN)
         cols[3].set_color(C3)
-        tops = VGroup(MathTex(r"\mathbf r_N", font_size=MT, color=GREYN).next_to(cols[0], UP, buff=0.3),
-                      MathTex(r"\mathbf r_B", font_size=MT, color=C3).next_to(cols[3], UP, buff=0.3))
+        tops = VGroup(MathTex(r"\mathbf r_N", font_size=MT, color=GREYN).move_to([xs[0], 1.5, 0]),
+                      MathTex(r"\mathbf r_B", font_size=MT, color=C3).move_to([xs[3], 1.5, 0]))
         arrs, alabs, names = [], [], []
         for k, (nm, deg, c) in enumerate([("R_3", 40, C3), ("R_2", 30, C2), ("R_1", 20, C1)]):
-            a = arrow2([xs[k] + 0.85, 0.1, 0], [xs[k + 1] - 0.85, 0.1, 0], c, 6, 0.22)
+            a = arrow2(cols[k].get_right() + 0.15 * RIGHT, cols[k + 1].get_left() + 0.15 * LEFT, c, 6, 0.22)
             arrs.append(a)
-            alabs.append(MathTex(rf"{nm}({deg}^\circ)", font_size=MS, color=c).next_to(a, UP, buff=0.25))
+            alabs.append(MathTex(rf"{nm}({deg}^\circ)", font_size=MS, color=c).move_to([a.get_center()[0], 1.5, 0]))
             names.append(Text(["yaw", "pitch", "roll"][k], font_size=TS, color=c).next_to(a, DOWN, buff=0.3))
         title = Text("yaw 40°, pitch 30°, roll 20°", font_size=TX, color=WHITE).move_to([0, 2.3, 0])
         txt = ("Let's push a vector through, with yaw forty, pitch thirty, and roll twenty degrees. Start with "
@@ -721,10 +721,10 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(cols[0]), FadeIn(tops[0]), run_time=1.0)
             for k in range(3):
-                self.at(t, T[k + 2][0])
-                self.play(GrowArrow(arrs[k]), FadeIn(alabs[k]), FadeIn(names[k]), run_time=0.8)
+                self.at(t, max(0.0, T[k + 2][0] - 0.2))
+                self.play(GrowArrow(arrs[k]), FadeIn(alabs[k]), FadeIn(names[k]), run_time=0.6)
                 self.play(FadeIn(cols[k + 1], shift=0.2 * RIGHT), *( [FadeIn(tops[1])] if k == 2 else []),
-                          run_time=0.9)
+                          run_time=0.7)
 
         # notation trap
         hdr = VGroup(Text("this course", font_size=TX, color=WHITE), Text("M&C", font_size=TX, color=WHITE))
@@ -742,7 +742,7 @@ class Lecture(LectureScene):
         mc = MathTex(r"A_{321}(\phi,\theta,\psi) = A(\mathbf e_1,\psi)\,A(\mathbf e_2,\theta)\,A(\mathbf e_3,\phi)",
                      font_size=MS, color=GREY_B).move_to([0, -2.2, 0])
         txt = ("Here is a trap for when you open the book. Markley and Crassidis name the angles by their order in "
-               "the sequence. So their phi is our yaw, and their psi is our roll. Always check which convention "
+               "the sequence. So the book's first angle, phi, is our yaw, and its last angle is our roll. Always check which convention "
                "a source uses.")
         with self.S(txt, cite="M&C §2.9.6, p. 55, Eqs. (2.161), (2.164)") as t:
             T = self.sent_times(t, txt)
@@ -762,14 +762,14 @@ class Lecture(LectureScene):
         l2 = Text("first axis = last axis", font_size=TX, color=WHITE).move_to([0, -0.2, 0])
         b321 = SurroundingRectangle(chips[0][5], color=VEC, buff=0.12, stroke_width=5)
         b313 = SurroundingRectangle(chips[1][4], color=VEC, buff=0.12, stroke_width=5)
-        txt = ("Three two one is one of twelve valid sequences. In six of them, all three axes differ. These are "
-               "the Tait-Bryan angles. In the other six, the first and last axes are the same, as in three one three.")
+        txt = ("Three two one is one of twelve valid sequences. In six of them, all three axes differ. "
+               "In the other six, the first and last axes are the same, as in three one three.")
         with self.S(txt, cite="M&C §2.9.6, pp. 54–55") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(chips[0][5]), Create(b321)], keep=[h], rt=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(l1), FadeIn(VGroup(*chips[0][:5])), run_time=1.5)
-            self.at(t, T[3][0])
+            self.at(t, T[2][0])
             self.play(FadeIn(l2), FadeIn(chips[1]), run_time=1.5)
             self.play(Create(b313), run_time=1.0)
 
@@ -834,8 +834,8 @@ class Lecture(LectureScene):
                              Tex(r"atan2 of two elements", font_size=MS)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.6).move_to([RX, -0.6, 0])
         txt = ("Multiply the product out once, on paper. That is derivation D two. You will find that the first "
-               "row and the third column are simple. Pitch comes from one element, with an arc sine. Yaw and roll "
-               "each come from two elements, with atan2.")
+               "row and the third column are simple. Pitch comes from one element, with an arc sine. For yaw and "
+               "roll, you use atan2 on two elements each.")
         with self.S(txt, cite="M&C §2.9.6, pp. 55, 57, Eqs. (2.164), (2.171)–(2.172)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(d2)], keep=[h, grid], rt=1.0)
@@ -887,7 +887,7 @@ class Lecture(LectureScene):
             return g
 
         v1 = vals(Y1, X1)
-        with self.S("Why atan2, and not the plain arc tangent of y over x?", tone="question") as t:
+        with self.S("Here is a question. Why use atan2, and not the ordinary arc tangent of y over x?", tone="question") as t:
             self.swap([FadeIn(pic), FadeIn(rad), FadeIn(pt)], keep=[h], rt=1.2)
         self.wait(PAUSE)
 
@@ -919,7 +919,7 @@ class Lecture(LectureScene):
 
         v2 = vals(Y2, X2)
         q2 = MathTex(r"\mathrm{atan2}(y, x) = \;?", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
-        with self.S("Time for a quick check. Now y and x are both negative. What does atan2 return?",
+        with self.S("Time for a quick check. Now both numbers are negative. What does atan2 return?",
                     tone="question") as t:
             self.swap([FadeIn(v2), FadeIn(q2), ang.animate(rate_func=smooth).set_value(210 * DEGREES)],
                       keep=[h, pic, pt, rad, prx, pry, good], rt=2.0)
@@ -930,9 +930,9 @@ class Lecture(LectureScene):
                      Dot(c0 + Rc * np.array([np.cos(wrong2), np.sin(wrong2), 0]), radius=0.14, color=RED))
         a2 = MathTex(r"\mathrm{atan2}(y, x) = -150^\circ", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
         b2 = MathTex(r"\tan^{-1}(y/x) = +30^\circ", font_size=MT, color=RED).move_to([RX, -2.0, 0])
-        with self.S("Minus one hundred fifty degrees, in the third quadrant. The plain arc tangent would say plus "
+        with self.S("Minus one hundred fifty degrees, in the third quadrant. The ordinary arc tangent would say plus "
                     "thirty degrees, on the other side of the circle.") as t:
-            T = self.sent_times(t, "Minus one hundred fifty degrees, in the third quadrant. The plain arc tangent "
+            T = self.sent_times(t, "Minus one hundred fifty degrees, in the third quadrant. The ordinary arc tangent "
                                    "would say plus thirty degrees, on the other side of the circle.")
             self.play(ReplacementTransform(q2, a2), Indicate(pt, color=GREEN, scale_factor=1.6), run_time=1.5)
             self.at(t, T[1][0])
@@ -975,12 +975,12 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(gy[0]), 1.2), (FadeIn(gy[1]), 1.2)])
 
         q = MathTex(r"\dot\psi,\ \dot\theta,\ \dot\phi = \;?", font_size=56, color=VEC).move_to([RX, -1.0, 0])
-        with self.S("How fast do yaw, pitch and roll change?", tone="question") as t:
+        with self.S("How fast do the three angles change?", tone="question") as t:
             self.seq(t, [(FadeIn(q), 1.0)])
         self.wait(PAUSE)
 
         ax = self.rate_axes(v, lambda: TH)
-        rates = np.array([0.55, 0.45, 0.6])           # roll, pitch, yaw (picture only)
+        rates = np.array([0.7, 0.6, 0.75])           # roll, pitch, yaw (picture only)
         dirs = [A_EX[0], R3(PSI)[1], np.array([0, 0, 1.0])]
         p0 = np.zeros(3)
         chain = VGroup()
@@ -996,7 +996,7 @@ class Lecture(LectureScene):
                "each along its own axis.")
         with self.S(txt, cite="M&C §3.2.5, p. 74, Eq. (3.34)") as t:
             T = self.sent_times(t, txt)
-            self.swap([B.animate.set_opacity(0.25)], keep=[h, N, B, gy], rt=1.0)
+            self.swap([], keep=[h, N, gy], rt=1.0)
             for k, i in enumerate((0, 1, 2)):
                 self.at(t, T[k + 1][0])
                 self.play(GrowArrow(ax[i].arrow), FadeIn(ax[i].lab), run_time=1.0)
@@ -1094,7 +1094,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         same = VGroup(Text("roll axis and yaw axis:", font_size=TX), Text("one line", font_size=TX, color=VEC)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([RX, 0.2, 0])
+                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([RX, 0.55, 0])
         txt = ("Watch. The roll axis swings down, onto the line of the yaw axis. At ninety degrees, the two lie on "
                "one line.")
         with self.S(txt, cite="M&C §2.9.6, pp. 57–58") as t:
@@ -1106,10 +1106,10 @@ class Lecture(LectureScene):
         # spin demo at lock: yaw and roll move the body about the same line
         sy, sr = ValueTracker(0), ValueTracker(0)
         getL = lambda: A321(PSI + sy.get_value() * DEGREES, PI / 2, PH + sr.get_value() * DEGREES)
-        Bl = frame3(v, getL, [None] * 3, [C1, C2, C3], length=0.85, sw=5)
+        Bl = frame3(v, getL, [None] * 3, [C1, C2, C3], length=1.0, sw=6)
         lockt = Text("gimbal lock", font_size=44, color=VEC, weight="BOLD").move_to([RX, -2.4, 0])
         sumd = VGroup(Text("only their sum or", font_size=TX), Text("difference is known", font_size=TX)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([RX, -0.9, 0])
+                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([RX, -1.0, 0])
         txt = ("Now yaw and roll turn the body about the same line. The matrix only tells you their sum or their "
                "difference, not each one. One degree of freedom is gone from the description. This is gimbal lock.")
         with self.S(txt, cite="M&C §2.9.6, pp. 57–58, Eq. (2.173)") as t:
@@ -1188,7 +1188,7 @@ class Lecture(LectureScene):
             self.play(Create(vline), run_time=1.2)
 
         # quick check: strapdown spacecraft
-        vg = View(30, 18)
+        vg = View(55, 22)
         vg.fit(sphere_pts(2.45), (0.4, CX1, CY0, CY1), pad=0.1)
         ga = [ValueTracker(40), ValueTracker(60), ValueTracker(20)]
         gim = gimbal(vg, lambda: tuple(x.get_value() * DEGREES for x in ga))
@@ -1216,7 +1216,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(gim), FadeIn(ans[2:]), run_time=1.5)
             self.play(ga[1].animate(rate_func=smooth).set_value(90), run_time=max(1.5, min(3.0, t.remaining - 0.4)))
-            with self.key_after(t, "Gimbal lock lives in the description. At ninety degrees of pitch, yaw and roll "
+            with self.key_after(t, "The lock lives in the description. At ninety degrees of pitch, yaw and roll "
                                    "share one axis.", cite="M&C §2.9.6, pp. 56–58; §3.2.5, p. 75") as t2:
                 self.seq(t2, [(Circumscribe(ans[:2], color=VEC, stroke_width=5, buff=0.15), 2.0)])
 
@@ -1228,7 +1228,7 @@ class Lecture(LectureScene):
         asym = ["1-2-3", "1-3-2", "2-3-1", "2-1-3", "3-1-2", "3-2-1"]
         symm = ["1-2-1", "1-3-1", "2-3-2", "2-1-2", "3-1-3", "3-2-3"]
         chips = self.chips(asym, symm)
-        with self.S("Could a cleverer choice of three angles avoid the lock?", tone="question") as t:
+        with self.S("Could a smarter choice of three angles avoid the lock?", tone="question") as t:
             self.swap([FadeIn(h), FadeIn(chips)], rt=1.2)
         self.wait(PAUSE)
 
@@ -1259,21 +1259,21 @@ class Lecture(LectureScene):
             self.play(FadeIn(four[1]), run_time=1.2)
 
         # Earth-pointing picture
-        ec = np.array([-3.4, -2.2, 0])
+        ec = np.array([-3.4, -1.7, 0])
         earth = Circle(1.3, color=BLUE, fill_color=BLUE_E, fill_opacity=1, stroke_width=4).move_to(ec)
-        orbit = Arc(2.9, 25 * DEGREES, 130 * DEGREES, arc_center=ec, color=GREY_B, stroke_width=4)
+        orbit = Arc(2.9, 60 * DEGREES, 60 * DEGREES, arc_center=ec, color=GREY_B, stroke_width=4)
         scp = ec + 2.9 * UP
         sc = Square(0.45, color=WHITE, fill_color=GREY_C, fill_opacity=1, stroke_width=4).move_to(scp)
         roll = arrow2(scp + 0.3 * RIGHT, scp + 1.6 * RIGHT, C1, 8, 0.28)
         yaw = arrow2(scp + 0.3 * DOWN, scp + 1.25 * DOWN, C3, 8, 0.28)
         lr = Text("roll: along the motion", font_size=TS, color=C1).next_to(roll, RIGHT, buff=0.2)
-        ly = Text("yaw: toward the Earth", font_size=TS, color=C3).move_to([0.3, -0.5, 0]).align_to(lr, LEFT)
+        ly = Text("yaw: toward the Earth", font_size=TS, color=C3).move_to([0.3, 0.35, 0]).align_to(lr, LEFT)
         use = VGroup(Text("3-2-1: common for", font_size=TX), Text("Earth-pointing spacecraft", font_size=TX),
                      Text("small angles: simple forms", font_size=TX, color=VEC)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        use.align_to(lr, LEFT).align_to([0, -1.3, 0], UP)
+        use.align_to(lr, LEFT).align_to([0, -0.6, 0], UP)
         txt = ("Euler angles stay useful, though. Three two one is common for Earth-pointing spacecraft, with roll "
-               "along the motion and yaw toward the Earth. And Tait-Bryan angles have handy small-angle forms.")
+               "along the motion and yaw toward the Earth. And sequences like three two one have handy small-angle forms.")
         with self.S(txt, cite="M&C §2.9.6, pp. 55–56") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(earth), FadeIn(orbit), FadeIn(sc)], keep=[h], rt=1.2)
