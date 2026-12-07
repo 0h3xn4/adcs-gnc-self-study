@@ -479,8 +479,8 @@ class Lecture(LectureScene):
                      Text("three gimbals", font_size=TX, color=VEC)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         cap.move_to([-3.6, -1.6, 0]).align_to([CX0 + 0.4, 0, 0], LEFT)
         txt = ("Welcome to lesson two. Apollo's guidance platform hung inside three gimbals. Its designers knew "
-               "that such a platform can run into gimbal lock. They planned to avoid it with operational "
-               "procedures, and with a warning of approaching trouble.")
+               "that such a platform can run into gimbal lock. Their plan was to avoid it with "
+               "operational procedures, and with a warning of approaching trouble.")
         with self.S(txt, cite="NASA TN D-8227 (Holley et al. 1976), p. 5") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)

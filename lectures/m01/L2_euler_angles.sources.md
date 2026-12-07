@@ -163,3 +163,4 @@ take in the first render:
 - Yaw-rate result: the label and narration now say "1 °/s along n3, in B" instead of equating a rate with a unit vector.
 - Sequence chart: the label "locks" became "all six lock" per row.
 - "gimbaled platform" became "gimbal platform" on screen and in the narration. The voice dropped the "-ed" in every spelling and seed tried.
+- Row 1 again: "They planned to avoid it" became "Their plan was to avoid it". The voice said "plan" for "planned" in all six takes.
