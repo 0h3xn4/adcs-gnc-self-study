@@ -69,8 +69,10 @@ def normalize(text: str) -> list[str]:
     # Single letters spelled out ("a b n") and run together by the recogniser
     # ("abn") are the same thing: compare letter sequences without spaces.
     out, buf = [], ""
-    for w in words:
-        if len(w) == 1 and w not in {"a", "i"} or (len(w) == 1 and buf):
+    for k, w in enumerate(words):
+        nxt = words[k + 1] if k + 1 < len(words) else ""
+        # "a" and "i" are words, unless a letter follows ("a k f" is the symbol A K F)
+        if len(w) == 1 and (w not in {"a", "i"} or buf or len(nxt) == 1):
             buf += w
             continue
         if buf:
@@ -301,7 +303,7 @@ def main(argv=None) -> int:
     p.add_argument("mp4", type=Path, nargs="?", help="rendered lecture (needs the .vtt beside it)")
     p.add_argument("--clips", type=Path, help="narration JSON (list or lecture .json with 'narration'); "
                                                "checks each cached clip on its own")
-    p.add_argument("--wav-dir", type=Path, help="folder of the cached clips (default: the Kokoro cache)")
+    p.add_argument("--wav-dir", type=Path, help="folder of the cached clips (default: the cache of the active voice)")
     p.add_argument("--model-dir")
     p.add_argument("--json", type=Path, help="write the full report here")
     a = p.parse_args(argv)
@@ -312,7 +314,11 @@ def main(argv=None) -> int:
         if a.wav_dir is None:
             import os
             from gnclab.paths import repo_root
-            a.wav_dir = Path(os.environ.get("GNCLAB_KOKORO", repo_root() / "lectures/build/kokoro")) / "cache"
+            from gnclab.lecture_anim import BACKEND
+            if BACKEND == "qwen":
+                a.wav_dir = Path(os.environ.get("GNCLAB_TTS_CACHE", repo_root() / "lectures/build/qwen-cache"))
+            else:
+                a.wav_dir = Path(os.environ.get("GNCLAB_KOKORO", repo_root() / "lectures/build/kokoro")) / "cache"
         clips = clip_check(narration, a.wav_dir, a.model_dir)
         report["clips"] = clips
         print(f"{a.clips.name}: {len(narration)} clips, {len(clips)} with problems")

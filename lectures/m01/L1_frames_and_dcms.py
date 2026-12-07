@@ -789,7 +789,7 @@ class Lecture(LectureScene):
         n3lab = MathTex(r"\mathbf n_3{=}\mathbf b_3", font_size=MS, color=GREYN)
         n3lab.move_to(N[2].lab.get_center()).align_to(N[2].lab, LEFT)
         pas = Text("passive view", font_size=36, color=WHITE).move_to([RX, -0.95, 0])
-        txt = ("Here it turns. Watch the arrow. It stays exactly where it was. Only the numbers change. "
+        txt = ("Here it turns. Keep your eye on the arrow. It stays exactly where it was. Only the numbers change. "
                "The book calls this the passive view. A fixed vector is described in a new frame.")
         with self.S(txt, cite="M&C §2.4, p. 26") as t:
             T = self.sent_times(t, txt)

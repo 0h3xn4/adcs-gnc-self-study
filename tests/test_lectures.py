@@ -97,3 +97,8 @@ def test_trim_silence_keeps_margins():
     y = la.trim_silence(x)
     assert 0.4 * SR < len(y) < 0.6 * SR
     assert la.trim_silence(np.zeros(SR, np.float32)).size == 0
+
+
+def test_symbol_starting_with_a_is_one_token():
+    assert aa.normalize("A K F equals A K H") == aa.normalize("AKF equals AKH")
+    assert aa.normalize("a vector") == ["a", "vector"]

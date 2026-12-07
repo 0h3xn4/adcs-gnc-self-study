@@ -190,3 +190,6 @@ tone and cite tag is identical to v6, with these exceptions for the new voice
   shadows: "…projected onto the N axes." became "…projected onto each axis of
   N." The voice's "axes" was heard as "axis" in most takes; a listener cannot
   tell them apart either. Same meaning, singular is unambiguous.
+- 1 · One arrow, two sets of numbers: "Watch the arrow." became "Keep your
+  eye on the arrow." The short imperative was heard as the question "What's
+  the arrow?" in the whole-clip check.
