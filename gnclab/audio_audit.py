@@ -315,8 +315,8 @@ def main(argv=None) -> int:
             import os
             from gnclab.paths import repo_root
             from gnclab.lecture_anim import BACKEND
-            if BACKEND == "qwen":
-                a.wav_dir = Path(os.environ.get("GNCLAB_TTS_CACHE", repo_root() / "lectures/build/qwen-cache"))
+            if BACKEND in ("qwen", "phonon"):
+                a.wav_dir = Path(os.environ.get("GNCLAB_TTS_CACHE", repo_root() / f"lectures/build/{BACKEND}-cache"))
             else:
                 a.wav_dir = Path(os.environ.get("GNCLAB_KOKORO", repo_root() / "lectures/build/kokoro")) / "cache"
         clips = clip_check(narration, a.wav_dir, a.model_dir)

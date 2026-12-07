@@ -70,8 +70,11 @@ TONES = {
 }
 # speed/blend steer Kokoro; instruct steers Qwen3-TTS (natural-language delivery control).
 
-# Voice backend: "qwen" (default, Qwen3-TTS 1.7B CustomVoice, speaker Ryan) or "kokoro".
-BACKEND = os.environ.get("GNCLAB_TTS", "qwen")
+# Voice backend: "phonon" (default, learner's choice in the blind test of 2026-12-07: Phonon 31M,
+# voice Preston), "qwen" (Qwen3-TTS) or "kokoro".
+BACKEND = os.environ.get("GNCLAB_TTS", "phonon")
+PHONON_VOICE = os.environ.get("GNCLAB_PHONON_VOICE", "Preston")   # runner-up: "Edwin" (British)
+PHONON_TAKES = 6                # seeds tried per say() block before the best one is kept
 QWEN_MODEL = os.environ.get("GNCLAB_QWEN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice")
 QWEN_SPEAKER = "ryan"
 QWEN_TAKES = 4                  # seeds tried per sentence before the best one is kept
@@ -573,8 +576,99 @@ class QwenVoice:
             return path, r.getnframes() / r.getframerate()
 
 
+def phonon_text(spoken: str, respell: bool = True) -> str:
+    """Plain text for Phonon: letters as capitals, a symbol as spaced letters
+    ("A B N"; the blind-test passage was heard correctly this way)."""
+    t = re.sub(r"ltr([A-Z])", r"\1", spoken)
+    t = re.sub(r"⟦([A-Z]+)⟧", lambda m: " ".join(m.group(1)), t)
+    for k, v in (PHONON_RESPELL.items() if respell else ()):
+        t = re.sub(rf"\b{k}\b", v, t)
+    return " ".join(t.split())
+
+
+# Fixes found with Whisper on the M01 L1 narration (each clean in every test take):
+PHONON_RESPELL = {
+    r"([Cc])osine(s?)": r"\1o-sine\2",   # "cosine" was read "kazeen" in every take
+    r"r(?= in [A-Z]\b)": "R",             # "r in N" ran together ("rnn"); "R in N" is clear
+}
+
+
+class PhononVoice:
+    """Phonon 31M (gradium/phonon-31m-en, Apache-2.0), voice Preston.
+
+    The whole say() block is generated in ONE call: no sentence splicing, so
+    voice, pace and pauses stay natural inside a block. Runs the ``ptts``
+    command (GNCLAB_PTTS, default lectures/build/venv-phonon/bin/ptts) with the
+    model files in GNCLAB_PHONON_MODELS (default lectures/build/phonon-models).
+    Word rewrites are off: the default rules read "Sun." as "Sunday".
+    Generation is sampled: if Whisper or the signal checks find a problem,
+    the next seed is tried."""
+
+    def __init__(self):
+        self.ptts = os.environ.get("GNCLAB_PTTS", str(repo_root() / "lectures/build/venv-phonon/bin/ptts"))
+        self.models = Path(os.environ.get("GNCLAB_PHONON_MODELS", repo_root() / "lectures/build/phonon-models"))
+        self.cache = Path(os.environ.get("GNCLAB_TTS_CACHE", repo_root() / "lectures/build/phonon-cache"))
+        self.cache.mkdir(parents=True, exist_ok=True)
+        self.last_warnings: list[dict] = []
+
+    _whisper = Voice._whisper
+    take_problems = Voice.take_problems
+    problems = QwenVoice.problems
+
+    def synth(self, text: str, seed: int) -> np.ndarray:
+        import subprocess
+        import tempfile
+        import soundfile as sf
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "a.wav"
+            r = subprocess.run([self.ptts, "-m", str(self.models / "phonon"), "--voice-catalog",
+                                str(self.models / "phonon-voices"), "--lang", "en", "--quant", "q8_0",
+                                "--rewrites", "none", "--seed", str(seed), "--voice", PHONON_VOICE,
+                                "-o", str(out), text], capture_output=True, text=True,
+                               env={**os.environ, "HF_HUB_OFFLINE": "1"})
+            if r.returncode or not out.exists():
+                raise RuntimeError(f"ptts failed: {r.stderr[-500:]}")
+            a, sr = sf.read(out, dtype="float32")
+        if a.ndim > 1:
+            a = a.mean(axis=1)
+        if sr != SR:
+            a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a).astype(np.float32)
+        return a
+
+    def wav(self, text: str, tone: str = "normal") -> tuple[Path, float]:
+        cfg = TONES[tone]
+        plain = phonon_text(speakable(text))
+        ref = phonon_text(speakable(text), respell=False)     # what a listener should hear
+        key = hashlib.sha1(f"phonon1|{PHONON_VOICE}|{PHONON_TAKES}|{GAP}|{cfg['pre']}|{cfg['post']}|"
+                           f"fade{FADE}|peak{PEAK}|{plain}".encode()).hexdigest()[:16]
+        path = self.cache / f"{key}.wav"
+        side = path.with_suffix(".json")
+        if not path.exists() or not side.exists():
+            best = None
+            for seed in range(1, PHONON_TAKES + 1):
+                a = _fade(trim_silence(self.synth(plain, seed)))
+                probs = self.problems(ref, a)
+                if best is None or len(probs) < len(best[1]):
+                    best = (a, probs)
+                if not probs:
+                    break
+            warn = [{"sentence": ref, "problems": best[1]}] if best[1] else []
+            audio = np.concatenate([np.zeros(int(cfg["pre"] * SR), np.float32), best[0]])
+            peak = float(np.abs(audio).max()) if len(audio) else 0.0
+            if peak > PEAK:
+                audio = audio * (PEAK / peak)
+            pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16)
+            pcm = np.concatenate([pcm, np.zeros(int((GAP + cfg["post"]) * SR), np.int16)])
+            with wave.open(str(path), "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+            side.write_text(json.dumps(warn))
+        self.last_warnings = json.loads(side.read_text())
+        with wave.open(str(path), "rb") as r:
+            return path, r.getnframes() / r.getframerate()
+
+
 def make_voice():
-    return QwenVoice() if BACKEND == "qwen" else Voice()
+    return {"phonon": PhononVoice, "qwen": QwenVoice}.get(BACKEND, Voice)()
 
 
 @dataclass

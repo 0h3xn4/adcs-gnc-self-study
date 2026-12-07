@@ -5,3 +5,6 @@ media/
 whisper/
 venv-qwen
 qwen-cache/
+venv-phonon
+phonon-models
+phonon-cache/

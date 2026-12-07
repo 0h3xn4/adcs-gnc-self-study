@@ -102,3 +102,8 @@ def test_trim_silence_keeps_margins():
 def test_symbol_starting_with_a_is_one_token():
     assert aa.normalize("A K F equals A K H") == aa.normalize("AKF equals AKH")
     assert aa.normalize("a vector") == ["a", "vector"]
+
+
+def test_phonon_text():
+    t = la.phonon_text(la.speakable("The cosine of angle a. Which change, r in N, or r in B, of A B N?"))
+    assert t == "The co-sine of angle A. Which change, R in N, or R in B, of A B N?"
