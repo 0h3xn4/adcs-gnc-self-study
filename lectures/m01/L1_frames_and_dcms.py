@@ -534,7 +534,7 @@ class Lecture(LectureScene):
         # 1 ---------------------------------------------------------------
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 1 · about 16 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 1 · about 11 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.move_to([0, 0, 0]).align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
