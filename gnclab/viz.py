@@ -76,8 +76,8 @@ def euler_explorer():
         back = Rot.from_matrix(A.T).as_euler("ZYX", degrees=True)
         txt.text(0, 0.95, f"A_BN =\n{_matrix_text(A)}\n\nangles read back from A:\n"
                  f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n\n"
-                 "At pitch = ±90 deg, change yaw and roll by the same\n"
-                 "amount: the frame does not change. One DOF is lost.",
+                 "Set pitch to 90 deg, then move yaw and roll.\n"
+                 "Watch the frame and the angles read back.",
                  va="top", family="monospace")
         plt.show()
 
