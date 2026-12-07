@@ -564,7 +564,7 @@ class Lecture(LectureScene):
         route = agenda(["Three turns in a row", "Reading the angles back", "How the angles move",
                         "Gimbal lock", "No way around it", "Recap"])
         route.move_to(center_of(CBOX))
-        with self.S("Here is the route. Five ideas, then a short recap.") as t:
+        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
             self.swap([FadeIn(h_route)], rt=0.6)
             self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
 
@@ -762,8 +762,8 @@ class Lecture(LectureScene):
         l2 = Text("first axis = last axis", font_size=TX, color=WHITE).move_to([0, -0.2, 0])
         b321 = SurroundingRectangle(chips[0][5], color=VEC, buff=0.12, stroke_width=5)
         b313 = SurroundingRectangle(chips[1][4], color=VEC, buff=0.12, stroke_width=5)
-        txt = ("Three two one is one of twelve valid sequences. In six of them, all three axes differ. "
-               "In the other six, the first and last axes are the same, as in three one three.")
+        txt = ("Three, two, one is one of twelve valid sequences. In six of them, all three axes differ. "
+               "In the other six, the first and last axes are the same, as in three, one, three.")
         with self.S(txt, cite="M&C §2.9.6, pp. 54–55") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(chips[0][5]), Create(b321)], keep=[h], rt=1.2)
@@ -937,7 +937,7 @@ class Lecture(LectureScene):
             self.play(ReplacementTransform(q2, a2), Indicate(pt, color=GREEN, scale_factor=1.6), run_time=1.5)
             self.at(t, T[1][0])
             self.play(FadeIn(b2), Create(wr2), run_time=1.5)
-            with self.key_after(t, "Read yaw and roll with atan2, because it keeps the quadrant.",
+            with self.key_after(t, "Read the full-circle angles with atan2, because it keeps the quadrant.",
                                 cite="M&C §2.9.6, pp. 56–57, Eq. (2.172)") as t2:
                 self.seq(t2, [(Circumscribe(a2, color=VEC, stroke_width=5, buff=0.2), 2.0)])
 
@@ -1272,8 +1272,8 @@ class Lecture(LectureScene):
                      Text("small angles: simple forms", font_size=TX, color=VEC)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         use.align_to(lr, LEFT).align_to([0, -0.6, 0], UP)
-        txt = ("Euler angles stay useful, though. Three two one is common for Earth-pointing spacecraft, with roll "
-               "along the motion and yaw toward the Earth. And sequences like three two one have handy small-angle forms.")
+        txt = ("Euler angles stay useful, though. Three, two, one is common for Earth-pointing spacecraft, with roll "
+               "along the motion and yaw toward the Earth. And sequences like three, two, one have handy small-angle forms.")
         with self.S(txt, cite="M&C §2.9.6, pp. 55–56") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(earth), FadeIn(orbit), FadeIn(sc)], keep=[h], rt=1.2)
@@ -1372,6 +1372,6 @@ class Lecture(LectureScene):
                      Text("euler_explorer()  ·  gnclab check m01.L2", font_size=TX, color=GREY_B)
                      ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
         with self.S("Next, open the lesson notebook. In the Euler explorer, set the pitch to ninety, and move yaw "
-                    "and roll. Then run the grader. See you in lesson three.") as t:
+                    "and roll. Then run the lesson check. See you in lesson three.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)

@@ -49,7 +49,7 @@ named ("at other angles").
 | 12 | Multiplying out gives a matrix whose first row and third column are simple; pitch comes from one element with an arc sine, yaw and roll each from two elements with atan2. (Elements not named: drills / D2.) | M&C §2.9.6, p. 55, Eq. (2.164); p. 57, Eqs. (2.171)–(2.172) | page images |
 | 13 | Pitch as the principal value of the inverse sine stays in [−90°, +90°]; yaw and roll (from atan2) cover the full circle. | M&C §2.9.6, p. 57 (text after Eq. 2.171; Eq. 2.172) | page image |
 | 14 | atan2(y, x) gives the argument of x + iy ("the angle of the point x, y"), so it uses both signs; yaw 150° is returned as 150°. | M&C §2.9.6, p. 56 (text after Eq. 2.167) | page image; numbers computed |
-| 15 | Key: read yaw and roll with atan2, because it keeps the quadrant. | M&C §2.9.6, pp. 56–57, Eq. (2.172) | page images |
+| 15 | Key: read the full-circle angles (yaw, roll) with atan2, because it keeps the quadrant. | M&C §2.9.6, pp. 56–57, Eq. (2.172) | page images |
 | 16 | Spacecraft gyros are almost always used strapdown (fixed to the body); strapdown gyros give the body rate in body-frame components. | M&C §4.7, p. 140; §3.2.6, p. 77 | text |
 | 17 | The body rate is the sum of the three angle rates, each along its own axis (roll about b1, pitch about the second axis after yaw, yaw about n3). | M&C §3.2.5, p. 74, Eq. (3.34) and text below it | page image |
 | 18 | In B components each rate is rotated into B by the turns that come after it: roll none, pitch R1, yaw R1 R2 (formula on screen). | M&C §3.2.5, p. 74, Eq. (3.34); p. 75, Eq. (3.43) (renamed) | page images; formula also checked numerically against scipy |
@@ -141,3 +141,15 @@ take in the first render:
 - Hiccups: "A fourth gimbal would have avoided…" → "Four gimbals would have
   avoided…"; "applied one after another" → "one turn after another"; "each
   come from two elements, with atan2" → "you use atan2 on two elements each".
+- Audit round 2: "route" (heard "root") → "plan"; "Three two one … three one
+  three" (heard "three hundred twenty one") → "Three, two, one … three, one,
+  three"; key "Read yaw and roll with atan2" (heard "jaw") → "Read the
+  full-circle angles with atan2"; "run the grader" (heard "greater") → "run the
+  lesson check".
+- Audit round 3: chapter 5 "Three two one is common…" and "sequences like
+  three two one" (heard "three hundred twenty one") → "Three, two, one".
+- Left as is, explained: "atan2" items (the audit reference text is not
+  SPOKEN-expanded; the voice says "two-argument arc tangent" correctly);
+  "gimbaled" heard as "gimball" (recogniser spelling; the take sounds right);
+  a video-pass CUT-END at 3:00 (a separate transcription of 180–198 s has the
+  full sentence, so the cut is a segmentation artifact).
