@@ -116,6 +116,8 @@ def test_phonon_text():
 def test_audit_expects_matrix_word(monkeypatch):
     monkeypatch.setattr(la, "BACKEND", "phonon")
     assert aa.compare("Each row of A B N is a body axis.", "Each row of matrix A, B, N is a body axis.") is None
+    ref = la.phonon_text(la.speakable("Each row of A B N is a body axis."), respell=False)
+    assert aa.compare(ref, "Each row of matrix ABN is a body axis.") is None   # the take check
 
 
 def test_compare_uses_spoken_forms():

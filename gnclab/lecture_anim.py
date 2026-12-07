@@ -138,6 +138,8 @@ def speakable(text: str) -> str:
     # A lone "a" after a math word is a symbol ("cosine a"), not the article
     # (the voice would say "uh", and "an angle a about" sounds like "an angle about").
     text = re.sub(r"\b(angle|cosine|sine|tangent)\s+a\b", r"\1 ltrA", text)
+    if re.search(r"\b[A-Z], [A-Z](?: [A-Z])*\b", text):   # already in the spoken form
+        return text
     return re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+", lambda m: "⟦" + "".join(m.group(0).split()) + "⟧", text)
 
 
@@ -605,6 +607,8 @@ def _phonon_symbol(letters: str, before: str) -> str:
 
 def phonon_symbols_plain(text: str) -> str:
     """The same expansion on written text ("A B N"), for the audio audit."""
+    if re.search(r"\b[A-Z], [A-Z](?: [A-Z])*\b", text):   # already in the spoken form
+        return text
     return re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+",
                   lambda m: _phonon_symbol("".join(m.group(0).split()), m.string[:m.start()]), text)
 
