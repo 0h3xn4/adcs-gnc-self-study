@@ -195,9 +195,11 @@ def _spoken(text: str) -> str:
     """Written forms the voice speaks differently ("atan2" -> "two-argument arc
     tangent"), as in gnclab.lecture_anim.SPOKEN."""
     try:
-        from gnclab.lecture_anim import SPOKEN
+        from gnclab.lecture_anim import BACKEND, SPOKEN, phonon_symbols_plain
     except ImportError:
         return text
+    if BACKEND == "phonon":
+        text = phonon_symbols_plain(text)
     for k, v in sorted(SPOKEN.items(), key=lambda kv: -len(kv[0])):
         if k[0].isalnum() and k[-1].isalnum():
             text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text)

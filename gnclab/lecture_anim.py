@@ -580,10 +580,33 @@ def phonon_text(spoken: str, respell: bool = True) -> str:
     """Plain text for Phonon: letters as capitals, a symbol as spaced letters
     ("A B N"; the blind-test passage was heard correctly this way)."""
     t = re.sub(r"ltr([A-Z])", r"\1", spoken)
-    t = re.sub(r"⟦([A-Z]+)⟧", lambda m: " ".join(m.group(1)), t)
+    t = re.sub(r"⟦([A-Z]+)⟧", lambda m: _phonon_symbol(m.group(1), m.string[:m.start()]), t)
     for k, v in (PHONON_RESPELL.items() if respell else ()):
         t = re.sub(rf"\b{k}\b", v, t)
     return " ".join(t.split())
+
+
+# How Phonon speaks a symbol with subscripts. The learner chose this form in a
+# listening test of six (2026-12-07): "A B N" alone sounded wrong. All such
+# symbols in the course are attitude matrices. "matrix" is left out when the
+# narration already says it ("the attitude matrix, A B N") and after "times"
+# in a product chain.
+PHONON_SYMBOL = "matrix {main}, {subs}"
+
+
+def _phonon_symbol(letters: str, before: str) -> str:
+    t = PHONON_SYMBOL.format(main=letters[0], subs=" ".join(letters[1:]))
+    if re.search(r"\b(matri(x|ces)|times)\W*$", before, re.I):   # said already / in a product chain
+        t = t.split(" ", 1)[1]
+    elif re.search(r"(^|[.!?])\s*$", before):
+        t = t[0].upper() + t[1:]
+    return t
+
+
+def phonon_symbols_plain(text: str) -> str:
+    """The same expansion on written text ("A B N"), for the audio audit."""
+    return re.sub(r"\b[A-Z](?:\s+[A-Z]\b)+",
+                  lambda m: _phonon_symbol("".join(m.group(0).split()), m.string[:m.start()]), text)
 
 
 # Fixes found with Whisper on the M01 L1 narration (each clean in every test take):

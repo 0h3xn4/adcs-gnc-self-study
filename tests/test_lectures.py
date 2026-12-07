@@ -106,7 +106,16 @@ def test_symbol_starting_with_a_is_one_token():
 
 def test_phonon_text():
     t = la.phonon_text(la.speakable("The cosine of angle a. Which change, r in N, or r in B, of A B N?"))
-    assert t == "The co-sine of angle A. Which change, R in N, or R in B, of A B N?"
+    assert t == "The co-sine of angle A. Which change, R in N, or R in B, of matrix A, B N?"
+    t = la.phonon_text(la.speakable("The attitude matrix, A B N, maps r in N."))
+    assert t == "The attitude matrix, A, B N, maps R in N."
+    t = la.phonon_text(la.speakable("A K F equals A K H times A H G."))
+    assert t == "Matrix A, K F equals matrix A, K H times A, H G."
+
+
+def test_audit_expects_matrix_word(monkeypatch):
+    monkeypatch.setattr(la, "BACKEND", "phonon")
+    assert aa.compare("Each row of A B N is a body axis.", "Each row of matrix A, B, N is a body axis.") is None
 
 
 def test_compare_uses_spoken_forms():
