@@ -475,9 +475,9 @@ class Lecture(LectureScene):
         vg = View(55, 22)
         vg.fit(sphere_pts(2.45), (1.2, CX1, CY0, 0.9), pad=0.05)
         gim = gimbal(vg, get)
-        cap = VGroup(Text("gimbaled platform (sketch)", font_size=TX),
+        cap = VGroup(Text("gimbal platform (sketch)", font_size=TX),
                      Text("three gimbals", font_size=TX, color=VEC)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        cap.move_to([-3.6, -1.6, 0])
+        cap.move_to([-3.6, -1.6, 0]).align_to([CX0 + 0.4, 0, 0], LEFT)
         txt = ("Welcome to lesson two. Apollo's guidance platform hung inside three gimbals. Its designers knew "
                "that such a platform can run into gimbal lock. They planned to avoid it with operational "
                "procedures, and with a warning of approaching trouble.")
@@ -1203,12 +1203,12 @@ class Lecture(LectureScene):
 
         ans = VGroup(Text("strapdown: no.", font_size=TX, color=GREEN),
                      Text("only the numbers break", font_size=TX, color=GREEN),
-                     Text("gimbaled platform:", font_size=TX, color=RED),
+                     Text("gimbal platform:", font_size=TX, color=RED),
                      Text("the lock is physical", font_size=TX, color=RED)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         ans[2].shift(0.35 * DOWN)
         ans[3].shift(0.35 * DOWN)
         ans.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.2, 0], UP)
-        txt = ("No. Only the three numbers that describe the attitude break down. On a gimbaled platform, like "
+        txt = ("No. Only the three numbers that describe the attitude break down. On a gimbal platform, like "
                "Apollo's, the angles are real gimbal angles, and the lock is physical.")
         with self.S(txt, cite="M&C §3.2.5, p. 75; NASA TN D-8227, p. 5") as t:
             T = self.sent_times(t, txt)

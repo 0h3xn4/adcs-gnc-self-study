@@ -159,6 +159,7 @@ take in the first render:
 - Row 1: "They avoided it with flight procedures" became "They planned to avoid it with operational procedures, and with a warning of approaching trouble". TN D-8227 p. 5 states the plan, not the outcome.
 - Row 26: the key sentence now says "For a strapdown spacecraft". The previous wording contradicted the screen (on a gimbaled platform the lock is physical).
 - 3-2-1 use: "roll along the motion, yaw toward the Earth" became "close to" (M&C §2.9.6: "closest to").
-- Ring sketch caption: "Apollo guidance platform" became "gimbaled platform (sketch)"; the drawing is generic.
+- Ring sketch caption: "Apollo guidance platform" became "gimbal platform (sketch)"; the drawing is generic.
 - Yaw-rate result: the label and narration now say "1 °/s along n3, in B" instead of equating a rate with a unit vector.
 - Sequence chart: the label "locks" became "all six lock" per row.
+- "gimbaled platform" became "gimbal platform" on screen and in the narration. The voice dropped the "-ed" in every spelling and seed tried.
