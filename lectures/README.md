@@ -17,29 +17,41 @@ Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.10.
 pip install -e ".[lectures]"
 ```
 
-Voice: Qwen3-TTS 1.7B CustomVoice (Apache-2.0), speaker "Ryan". The model
-needs torch and the `qwen-tts` package, so it runs in its own environment as a
-worker process (`gnclab/tts_worker_qwen.py`):
+Voice (default, `GNCLAB_TTS=phonon`): Phonon 31M by Gradium (Apache-2.0),
+voice "Preston" (US English). It runs through the `ptts` command-line tool in
+its own environment:
 
 ```bash
-python -m venv lectures/build/venv-qwen
+python -m venv lectures/build/venv-phonon
 ```
 
 ```bash
-lectures/build/venv-qwen/bin/pip install qwen-tts soundfile
+lectures/build/venv-phonon/bin/pip install ptts
 ```
 
-Set `GNCLAB_QWEN_PYTHON` if that environment is elsewhere. The model downloads
-from Hugging Face on first use (set `HF_HUB_DISABLE_XET=1` behind a proxy).
-On a 4-core CPU it needs about 11× real time, so a 12-minute lecture takes
-about 2–3 hours for the first take. Clips are cached in
-`lectures/build/qwen-cache/`, so a re-render after a visual change is fast.
+Put the files of huggingface.co/gradium/phonon-31m-en in
+`lectures/build/phonon-models/phonon/`, and `voices.jsonl` plus `voices/` from
+huggingface.co/gradium/phonon-voices in `lectures/build/phonon-models/phonon-voices/`.
+Download them with curl from `https://huggingface.co/<repo>/resolve/main/<file>`:
+the downloader in `ptts` 0.8.1 fails behind a proxy that blocks Xet. Set
+`GNCLAB_PTTS` and `GNCLAB_PHONON_MODELS` if they are elsewhere, and
+`GNCLAB_PHONON_VOICE` for another voice (runner-up: "Edwin", British).
 
-Each tone (`normal`, `key`, `plain`, `question`) has a delivery instruction
-(`TONES` in `gnclab/lecture_anim.py`). Generation is sampled: every sentence
+Each `say` block is generated in one call, so the voice keeps one rhythm and
+tone through a passage; nothing is spliced. `--rewrites none` stops the text
+normaliser from reading "Sun." as "Sunday". Generation is sampled: every take
 is transcribed with Whisper and checked for signal defects, and the next seed
-is tried until a take is clean (at most `QWEN_TAKES`). A symbol with subscripts
-("A B N") is spoken as "A, B N": main letter, short pause, subscripts.
+is tried until a take is clean (at most `PHONON_TAKES`). Words the voice
+mispronounces are respelled in `PHONON_RESPELL` (for example "co-sine").
+On a 4-core CPU it needs about 6× real time, so a 10-minute lecture takes
+about an hour. Clips are cached in `lectures/build/phonon-cache/`, so a
+re-render after a visual change is fast.
+
+Other backends: `GNCLAB_TTS=qwen` uses Qwen3-TTS 1.7B CustomVoice (Apache-2.0,
+speaker "Ryan") as a worker process (`gnclab/tts_worker_qwen.py`, environment
+in `lectures/build/venv-qwen`, `pip install qwen-tts soundfile`, set
+`GNCLAB_QWEN_PYTHON` if elsewhere). It was dropped because the voice changed
+between sentences.
 
 Fallback voice: `GNCLAB_TTS=kokoro` uses Kokoro-82M (Apache-2.0), voice
 `am_michael`. Put `model.onnx` and `voices.npz` from
@@ -76,7 +88,9 @@ means a problem. Fix the script wording or the lexicon in
 
 ## Credits
 
-Narration voice: Qwen3-TTS-12Hz-1.7B-CustomVoice by the Qwen team, Alibaba
-Cloud (Apache-2.0). Fallback voice: Kokoro-82M by hexgrad (Apache-2.0), ONNX
+Narration voice: Phonon 31M (gradium/phonon-31m-en) by Gradium, Apache-2.0,
+voice "Preston" from gradium/phonon-voices, run with `ptts`. Earlier backends:
+Qwen3-TTS-12Hz-1.7B-CustomVoice by the Qwen team, Alibaba Cloud (Apache-2.0).
+Fallback voice: Kokoro-82M by hexgrad (Apache-2.0), ONNX
 export by onnx-community. Speech check: faster-whisper with Whisper small.en
 (MIT).
