@@ -5,7 +5,9 @@ m02/L1_inertia: DONE, merged earlier. Its media/ copy was lost with the old cont
 m02/L2_euler_equations: DONE (2026-12-08): 9.75 min, verified (0 WRONG; 2 UNSUPPORTED fixed), clean render and audits, frames checked. media/M02_L2_Euler_Equations.mp4. Ships with m01 L4, m02 L3.
 m02/L3_axisymmetric: DONE (2026-12-08): 8.6 min, verified (1 WRONG spoiler layout, 3 UNSUPPORTED fixed; lesson list order fixed), clean render and audits. media/M02_L3_Axisymmetric.mp4.
 m02/L4_numerics: DONE (2026-12-08): 8.1 min, verified (2 WRONG, 4 UNSUPPORTED fixed), clean render and audits (take warning on "1962" is a checker number-format false positive; Whisper hears it right). media/M02_L4_Numerics.mp4.
-m03/L1_two_body: writer running
+m03/L1_two_body: writer done (8.5 min, clean render); verifier running
 m03/L2_orbital_elements: writer running
-Next: m03/L3, m03/L4, then m04.
+m03/L3_kepler_propagation: writer running
+m03/L4_frames_and_time: writer running
+Next: m04 after Module 3 ships (PR + release).
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
