@@ -288,15 +288,20 @@ def test_D7_gravity_gradient():
         n = np.array([p["n1"], p["n2"], p["n3"]])
         # Same physics from a point-mass cloud: the first-order torque is linear in mu/R^3 and in
         # I, so evaluate a valid cloud at large R and scale (removes the triangle restriction).
+        # The torque is also linear in the masses, so the difference of the two clouds is the
+        # torque of the mass difference. Computing it directly avoids subtracting two large,
+        # nearly equal torques: that cancellation left errors near the 1e-5 tolerance and made
+        # the test fail on some CI runners. With R = 1e6 the higher-order terms are ~1e-12
+        # relative and the rounding error is ~1e-8.
         base = np.array([1000.0, 1000.0, 1000.0])
         out = 0.0
         for k in range(3):
             I_k = base.copy()
             I_k[k] += Id[k]
             m, pts = _dumbbell_cloud(I_k)
-            m0, pts0 = _dumbbell_cloud(base)
-            R = 1e9
-            t = _cloud_torque(m, pts, R * n) - _cloud_torque(m0, pts0, R * n)
+            m0, _ = _dumbbell_cloud(base)
+            R = 1e6
+            t = _cloud_torque(m - m0, pts, R * n)
             out += t[0] * R ** 3 / MU
         return out * p["mu"] / p["R"] ** 3
     _check("m02.D7", ref, rtol=1e-5, atol=1e-12)
