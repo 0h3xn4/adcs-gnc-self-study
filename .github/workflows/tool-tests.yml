@@ -1,5 +1,14 @@
 name: tool-tests
-on: [push, pull_request]
+# Pushes run only on main; work branches are tested through their pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same PR cancels the older run. Runs on main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Only the tool is tested here. The graders test YOUR workspace code and are
 # meant to fail until you solve the lessons, so CI never runs them against
@@ -8,8 +17,8 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -19,8 +28,8 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
