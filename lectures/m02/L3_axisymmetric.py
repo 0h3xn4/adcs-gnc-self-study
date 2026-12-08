@@ -863,7 +863,7 @@ class Lecture(LectureScene):
                     ).arrange(DOWN, buff=0.15).move_to([3.3, -2.45, 0])
         txt = ("Take a body with a symmetry axis, b three. Two of its principal moments are equal. That is the "
                "transverse moment. The third one, about b three, is the axial moment. If the axial moment is larger, "
-               "we call the body oblate, like a coin. If it is smaller, the body is prolate, like a pencil.")
+               "the body is oblate, like a coin. If it is smaller, the body is prolate, like a pencil.")
         with self.S(txt, cite="M&C §3.3.4.1, p. 90; Fig. 3.4, p. 94") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(disk), GrowArrow(b3l), FadeIn(b3ll)], rt=1.2)
@@ -1016,7 +1016,7 @@ class Lecture(LectureScene):
                       MathTex(r"\text{rate } \lambda:\ \text{body nutation rate}", font_size=MS, color=YELLOW)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.3, 1.0, 0])
         spd = Text("motion 3x faster", font_size=TS, color=GREY_B).move_to([RX + 0.3, -2.6, 0])
-        txt = ("Now ride on the body. Look down the symmetry axis. The transverse part, omega perp, keeps its length. "
+        txt = ("Now ride on the body. Look down the symmetry axis. Omega perp, the transverse part, does not change its length. "
                "It turns around b three at a steady rate. The lesson calls this rate lambda, the body nutation rate.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100)") as t:
             T = self.sent_times(t, txt)
@@ -1413,7 +1413,7 @@ class Lecture(LectureScene):
         f2 = MathTex(r"\|\Delta\mathbf H\| = \tau\,\Delta t \approx H\,\Delta\vartheta", font_size=60).move_to([RX, -0.6, 0])
         f3 = MathTex(r"\text{turn rate} = \tau / H", font_size=MS, color=YELLOW).move_to([RX, -2.0, 0])
         txt = ("The torque changes H, a little every second. When the torque is across H, the length of H barely "
-               "changes. H turns instead. In a time delta t, H turns by about the torque times delta t, divided by H.")
+               "changes. H turns instead. Over a short time, H turns by about the torque times that time, divided by H.")
         with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), FadeIn(f1), run_time=1.0)
@@ -1520,8 +1520,8 @@ class Lecture(LectureScene):
                 if isinstance(x, Text) and x.width > cw - 0.2:
                     x.scale_to_fit_width(cw - 0.2)
                     self.mark_small(x)
-        txt = ("This is how spin stabilization holds one axis steady. A momentum bias wheel helps an Earth pointing "
-               "spacecraft in the same way, for roll and for yaw. The price comes from the same equation. To turn that "
+        txt = ("This is how spin stabilization holds one axis steady. A momentum bias wheel does the same for an "
+               "Earth pointing spacecraft, about the roll and yaw axes. The price comes from the same equation. To turn that "
                "axis on purpose, you need a large torque, or a long time.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116") as t:
             T = self.sent_times(t, txt)

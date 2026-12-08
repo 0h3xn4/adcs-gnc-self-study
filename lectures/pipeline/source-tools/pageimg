@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Usage: pageimg mc|vallado <printed_page>  -> writes a PNG of that book page and prints its path
+S=$(dirname "$0"); B=$1; P=$2
+F=$([ "$B" = mc ] && echo Fundamentals_of_attitude_determination_and_control.pdf || echo Fundamentals_of_Astrodynamics_and_Applications.pdf)
+PDF=$(python3 -c "import json;m=json.load(open('$S/$B/map.json'));p=[i+1 for i,n in enumerate(m['printed']) if n==$P];print(p[0] if p else '')")
+[ -z "$PDF" ] && { echo "page $P not found" >&2; exit 1; }
+mkdir -p $S/img
+pdftoppm -f $PDF -l $PDF -r 110 -png /home/user/gnclab-sources/$F $S/img/${B}_p$P >/dev/null 2>&1
+ls $S/img/${B}_p${P}*.png | head -1

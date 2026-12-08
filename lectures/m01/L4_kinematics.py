@@ -549,7 +549,8 @@ class Lecture(LectureScene):
         b3 = box(["quaternion", "q"], Q4, 5.0)
         a12 = arrow2(b1.get_right() + 0.12 * RIGHT, b2.get_left() + 0.12 * LEFT, VEC, 6, 0.24)
         a23 = arrow2(b2.get_right() + 0.12 * RIGHT, b3.get_left() + 0.12 * LEFT, Q4, 6, 0.24)
-        l12 = Text("gyro data", font_size=TS, color=VEC).next_to(a12, UP, buff=0.15)
+        l12 = VGroup(Text("gyro", font_size=TS, color=VEC), Text("data", font_size=TS, color=VEC)
+                      ).arrange(DOWN, buff=0.08).next_to(a12, UP, buff=0.15)
         l23 = Text("100 per s", font_size=TS, color=Q4).next_to(a23, UP, buff=0.15)
         txt = ("Welcome to lesson four, the last lesson of Module one. In a NASA test program at the Draper "
                "Laboratory, a strapdown system sat in an Apollo gimbal fixture. Its attitude algorithm "
@@ -679,7 +680,8 @@ class Lecture(LectureScene):
         mats = [A_ax(E1, s) for s in np.linspace(0, 120 * DEGREES, 7)]
         v = self.axis_view(LBOX, mats, extra=[1.5 * E1], pad=0.5)
         N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, sw=5)
-        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3], sw=6)
+        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3], sw=6,
+                   loffs=[(0, 0, 0), (0, 0, 0), (-0.22, 0, 0)])
         wv = Vec3(v, lambda: 1.5 * E1, VEC, r"\boldsymbol\omega", sw=8, tip=0.28, live=False)
         wv.set_z_index(3)
         gy = VGroup(Text("gyro:", font_size=TX, color=WHITE), MathTex(r"\boldsymbol\omega", font_size=MT, color=VEC)
@@ -726,7 +728,7 @@ class Lecture(LectureScene):
         # small step
         ghost = frame3(v, lambda: A_ax(E1, 80 * DEGREES), [None] * 3, [C1, C2, C3], sw=4, opacity=0.35, live=False)
         ghost.audit_ok = True
-        f1 = MathTex(r"A(t+\Delta t) \approx", r"\big(I - [\boldsymbol\omega\Delta t\times]\big)", r"\,A(t)",
+        f1 = MathTex(r"A(t+\Delta t) \approx\ \ ", r"\big(I - [\boldsymbol\omega\Delta t\times]\big)", r"\ \ A(t)",
                      font_size=MS).move_to([RX, 1.6, 0])
         f2 = MathTex(r"\dot A = -[\boldsymbol\omega\times]\,A", font_size=56, color=VEC).move_to([RX, -0.6, 0])
         arr = arrow2([RX, 0.95, 0], [RX, 0.0, 0], WHITE, 6, 0.24)
@@ -737,7 +739,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="M&C §3.1.1, pp. 68–69, Eqs. (3.1)–(3.4)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ghost)], keep=[h, N, B, wv], rt=1.0)
-            self.play(ph.animate(rate_func=smooth).set_value(120), run_time=1.6)
+            self.play(ph.animate(rate_func=smooth).set_value(105), run_time=1.6)
             self.at(t, T[2][0])
             self.play(FadeIn(f1), run_time=1.5)
             self.at(t, T[3][0])
@@ -745,7 +747,7 @@ class Lecture(LectureScene):
             self.play(Write(f2), run_time=1.5)
 
         lab = Text("newest turn: on the left", font_size=TS, color=VEC).move_to([RX, -2.2, 0])
-        box_ = SurroundingRectangle(f1[1], color=VEC, stroke_width=5, buff=0.16)
+        box_ = SurroundingRectangle(f1[1], color=VEC, stroke_width=5, buff=0.13)
         txt = ("In plain words, the new attitude is the old one, with one small turn stacked on top. It goes on the "
                "left, because it is the newest turn, just as in a chain of matrices.")
         with self.S(txt, cite="M&C §3.1.1, p. 68, Eq. (3.1); §2.4, p. 27, Eq. (2.47)", tone="plain") as t:
@@ -1323,8 +1325,8 @@ class Lecture(LectureScene):
         g = MathTex(r"\dot A = -[\boldsymbol\omega\times]A", font_size=MS, color=VEC).move_to(mid(0))
         out.append(VGroup(g, cap(0, Text("ω in B", font_size=TS))))
         # 2: circle + tangent
-        c = mid(1)
-        r = (ch - 1.2) / 2
+        c = mid(1) + 0.15 * UP
+        r = (ch - 1.2) / 2 - 0.12
         a = -PI / 6
         p = c + r * np.array([np.cos(a), np.sin(a), 0])
         g = VGroup(Circle(r, color=GREY_B, stroke_width=4).move_to(c), Line(c, p, color=WHITE, stroke_width=5),
