@@ -554,7 +554,7 @@ class Lecture(LectureScene):
         l23 = Text("100 per s", font_size=TS, color=Q4).next_to(a23, UP, buff=0.15)
         txt = ("Welcome to lesson four, the last lesson of Module one. In a NASA test program at the Draper "
                "Laboratory, a strapdown system sat in an Apollo gimbal fixture. Its attitude algorithm "
-               "updated a quaternion, and in key tests it ran a hundred times a second.")
+               "updated a quaternion, and in key tests it ran one hundred times a second.")
         with self.S(txt, cite="Blaha & Gilmore 1973, NASA CR-135484, Abstract p. v; §5.2.2.a, p. 5-15") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -729,7 +729,12 @@ class Lecture(LectureScene):
         ghost = frame3(v, lambda: A_ax(E1, 80 * DEGREES), [None] * 3, [C1, C2, C3], sw=4, opacity=0.35, live=False)
         ghost.audit_ok = True
         f1 = MathTex(r"A(t+\Delta t) \approx\ \ ", r"\big(I - [\boldsymbol\omega\Delta t\times]\big)", r"\ \ A(t)",
-                     font_size=MS).move_to([RX, 1.6, 0])
+                     font_size=MS)
+        # Two lines: one line at font 44 is wider than the right box.
+        f1[1].next_to(f1[0], DOWN, buff=0.3).align_to(f1[0], LEFT).shift(0.5 * RIGHT)
+        f1[2].next_to(f1[1], RIGHT, buff=0.12)
+        f1.move_to([RX, 1.95, 0])
+        assert f1.get_right()[0] <= RBOX[1] and f1.get_left()[0] >= RBOX[0] and f1.get_bottom()[1] > 1.15
         f2 = MathTex(r"\dot A = -[\boldsymbol\omega\times]\,A", font_size=56, color=VEC).move_to([RX, -0.6, 0])
         arr = arrow2([RX, 0.95, 0], [RX, 0.0, 0], WHITE, 6, 0.24)
         lim = Tex(r"$\Delta t \to 0$", font_size=MS).next_to(arr, RIGHT, buff=0.25)
