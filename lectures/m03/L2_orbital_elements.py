@@ -936,8 +936,8 @@ class Lecture(LectureScene):
             return g
         sg = always_redraw(sat)
         f_nu = MathTex(r"\cos\nu = \frac{\mathbf e \cdot \mathbf r}{e\,r}", font_size=MT, color=RC).move_to([RX, -1.0, 0])
-        txt = ("Then the satellite itself. The true anomaly, nu, is the angle from e to r. Add the size a and the shape "
-               "e, and you have all six elements.")
+        txt = ("Then the satellite itself. The true anomaly, nu, is the angle from e to r. Add the size and the shape, "
+               "and you have all six elements.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 96, 100, Fig. 2-16, Eq. (2-86)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(sg), run_time=1.2)
@@ -1007,7 +1007,7 @@ class Lecture(LectureScene):
             with self.key_after(t, "Five elements describe the orbit. Only nu tells you where the satellite is.",
                                 cite="Vallado §2.3.1, p. 80") as t2:
                 self.seq(t2, [(Indicate(rows, color=WHITE, scale_factor=1.04), 1.4),
-                              (Indicate(nur, color=YELLOW, scale_factor=1.15), 1.2)])
+                              (Circumscribe(nur, color=YELLOW, stroke_width=5, buff=0.1), 1.2)])
         nut.set_value(EX["nu"])
 
     # ==================================================================
@@ -1071,7 +1071,7 @@ class Lecture(LectureScene):
             fl.scale_to_fit_height(CY1 - CY0 - 0.2)
             self.mark_small(fl)
         fl.move_to([RBOX[0] + 0.3, center_of(CBOX)[1], 0], aligned_edge=LEFT)
-        txt = ("Then each element takes one line. The energy gives a. Each angle is the arc cosine of a dot product, "
+        txt = ("Then each element takes one line. The energy gives the semi-major axis. Each angle is the arc cosine of a dot product, "
                "between two vectors you already have.")
         with self.S(txt, cite="Vallado §2.5, p. 114, Algorithm 9; §2.4.1, pp. 99–100, Eqs. (2-82), (2-84)–(2-86)") as t:
             T = self.sent_times(t, txt)
@@ -1094,8 +1094,8 @@ class Lecture(LectureScene):
             for r_ in res:
                 r_.scale((CX1 - 0.05 - xres) / max(rr.width for rr in res), about_edge=LEFT)
             self.mark_small(res)
-        txt = ("Let's compute it for our example. Out come round numbers. a is fifteen thousand kilometers, e is zero "
-               "point four, and i is fifty degrees.")
+        txt = ("Let's compute it for our example. Out come round numbers. The semi-major axis is fifteen thousand "
+               "kilometers, e is zero point four, and the inclination is fifty degrees.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(VGroup(earth, disc, axes, orb, rv, vv, hv, nv, ev)), fl.animate.shift(
@@ -1520,7 +1520,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(wtr.animate.set_value(NS1["w"]), wtr2.animate.set_value(1.0), run_time=2.2)
             self.at(t, T[2][0])
-            self.play(Indicate(vals[2] if len(vals) > 2 else vals, color=SC_, scale_factor=1.1), run_time=1.2)
+            self.play(Circumscribe(vals[2], color=SC_, stroke_width=5, buff=0.1), run_time=1.2)
             with self.key_after(t, "Near a special case, trust the combined angle. Or use another element set, such as "
                                    "equinoctial elements.", cite="Vallado §2.4.1, p. 98, footnote; §2.4.3, p. 108") as t2:
                 self.seq(t2, [(Circumscribe(VGroup(rvn, rlab), color=SC_, stroke_width=5, buff=0.12), 1.5)])
