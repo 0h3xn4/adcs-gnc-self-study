@@ -736,7 +736,7 @@ class Lecture(LectureScene):
         ans = VGroup(MathTex(r"M = 90^\circ", font_size=MT, color=MC_),
                      MathTex(rf"\nu = {np.degrees(NU_Q):.0f}^\circ", font_size=MT, color=SC_)
                      ).arrange(RIGHT, buff=0.8).move_to([RX, -2.3, 0])
-        nu_arc = smooth_curve(arc_pts(FOC, 0.68, 0, NU_Q), SC_, 5)   # between Earth (0.59) and perigee (0.75)
+        nu_arc = smooth_curve(arc_pts(FOC, 0.4, 0, NU_Q), SC_, 5)    # over the Earth disc (0.59): clear of the orbit
         txt = ("Ninety degrees, just a quarter turn of the clock. But the satellite is already at one hundred fifty "
                "four degrees of true anomaly.")
         with self.S(txt) as t:
