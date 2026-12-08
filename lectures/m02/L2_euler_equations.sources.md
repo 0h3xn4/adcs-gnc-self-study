@@ -73,7 +73,7 @@ lesson's Read section.
 | 22 | Quick check: only the separatrices pass through the intermediate axis; no stable motion about it. | M&C §3.3.3.1, p. 87 | page image |
 | 23 | Key: constant length and constant energy; H moves where the sphere and the ellipsoid meet. | M&C §3.3.3.1, pp. 85–86, Eq. (3.85) | page images |
 | 24 | Spin about the minor and the major axis stays steady; about the intermediate axis it is unstable (the simulated box flips). | M&C §3.3.3.1, pp. 85–87 | page images; numeric simulation (asserted) |
-| 25 | Near the separatrix the torque-free motion is still periodic, with a long period (quarter period K(m) grows without bound as m → 1, m = 1 on the separatrix), so the flips repeat. | M&C §3.3.4, pp. 95–96, Eqs. (3.121), (3.126), Fig. 3.5b | page images; simulation shows three flips in 60 s (asserted) |
+| 25 | Near the separatrix the torque-free motion is still periodic, with a long period (quarter period K(m) grows without bound as m → 1, m = 1 on the separatrix), so the flips repeat. | M&C §3.3.4.2, pp. 95–96, Eqs. (3.121), (3.126), Fig. 3.5b | page images; simulation shows three flips in 60 s (asserted) |
 | 26 | Linearised around the spin, a small rate either oscillates (k > 0) or grows exponentially (k < 0); finding k is derivation D3. | M&C §3.3.3.1, p. 86 (periodic vs exponential growth; Eq. 3.84 not shown); lesson L2 for the form ω̈_j = −k ω_j | page image |
 | 27 | A tennis racket (or a phone) thrown spinning about its intermediate axis makes an extra half turn; Dzhanibekov (1985, zero gravity) saw a spinning wing nut flip suddenly after many rotations. For a nearly flat object the intermediate axis lies in its plane, perpendicular to the longest side. | Mardešić et al. 2020, p. 1 (abstract, intro), p. 2 (y = intermediate axis, instability at the origin of the effect); Suppl. Sec. 1, p. 9 (book, mobile phone) | page images |
 | 28 | Quick check: for a rigid body the minor axis is stable too. | M&C §3.3.3.1, pp. 85–86 | page images |
@@ -149,7 +149,7 @@ formulas agree (J → I, L → τ). Remarks:
 - The lesson writes "M&C Eqs. 3.80–3.81"; on p. 84 these equations come before
   the §3.3.3 heading, so they belong to §3.3.2. The lecture cites §3.3.2, p. 84.
 - The lesson cites the periodic motion near the separatrix as "M&C pp. 95–96":
-  this is §3.3.4 (torque-free triaxial solution), Eqs. (3.121), (3.126) and
+  this is §3.3.4.2 (triaxial symmetry), Eqs. (3.121), (3.126) and
   Fig. 3.5b. Same statement.
 - "Spin stability ... (M&C §3.3.3.1)": the result is on pp. 85–87 (Eq. 3.84
   and text). Same.

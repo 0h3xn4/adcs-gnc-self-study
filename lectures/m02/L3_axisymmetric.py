@@ -762,13 +762,13 @@ class Lecture(LectureScene):
         h_back = band_title("From lesson 2")
         th = self.l2_thumbs()
         txt = ("A quick look back at lesson two. Euler's equations give the rate of change of omega. Without torque, "
-               "the size of H and the energy stay constant, so H moves where a sphere meets an ellipsoid. And with "
-               "energy loss, only the major axis is stable.")
+               "the size of H and the energy stay constant. So H, seen in the body, moves where a sphere meets an "
+               "ellipsoid. And with energy loss, only the major axis is stable.")
         with self.S(txt, cite="M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, pp. 85–88, Eq. (3.85)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
+            for k, si in enumerate((1, 2, 4)):
+                self.at(t, max(0.0, T[si][0] - 0.2))
                 self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
 
         # goals -----------------------------------------------------------------
@@ -875,10 +875,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(pen), GrowArrow(b3r), FadeIn(b3rl), FadeIn(pr), run_time=1.2)
 
         disc_note = VGroup(Text("spin-stabilized spacecraft:", font_size=TX, color=GREY_B),
-                           Text("more like a disc", font_size=TX, color=YELLOW),
+                           Text("often more like a disc", font_size=TX, color=YELLOW),
                            Text("spin axis = major axis", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15)
         disc_note.move_to([3.3, -0.2, 0])
-        txt = ("Spin stabilized spacecraft are designed more like a disc than a pencil. Then the spin axis is the "
+        txt = ("Spin stabilized spacecraft are often designed more like a disc than a pencil. Then the spin axis is the "
                "major axis, the one that stays stable with energy loss.")
         with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
             T = self.sent_times(t, txt)
@@ -1215,8 +1215,8 @@ class Lecture(LectureScene):
                       ).arrange(DOWN, buff=0.3)
         trap[2].shift(0.15 * UP)
         trap.move_to([RX + 0.2, 0.4, 0])
-        txt = ("Careful. Theta is not the angle between omega and b three. That one is the body cone angle, and it is "
-               "different. And when omega three is negative, theta is larger than ninety degrees.")
+        txt = ("Careful. Theta is not the angle between omega and b three. That one is the body cone angle, and in general "
+               "it is different. And when omega three is negative, theta is larger than ninety degrees.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93, Eqs. (3.106), (3.114)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(trap[0])], keep=[h, scene, fixed, trail, arc, thl], rt=1.0)
@@ -1224,18 +1224,19 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(trap[3]), run_time=1.0)
 
-        con = VGroup(Text("pointing axis ≠ principal axis:", font_size=TX),
-                     Text("the pointing axis cones", font_size=TX, color=RED),
-                     Text("fix: careful balancing", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.3)
+        con = VGroup(Text("H not along a principal axis", font_size=TX),
+                     Text("nutation", font_size=44, color=YELLOW),
+                     Text("(the aerospace meaning)", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.35)
         con.move_to([RX + 0.2, 0.4, 0])
-        txt = ("This motion has a practical side. A spinner turns about a principal axis. If the pointing axis is "
-               "not quite that axis, it cones around H. Careful balancing, for example with weights before launch, "
-               "removes it.")
-        with self.S(txt, cite="M&C §3.3.3.1, p. 85") as t:
+        txt = ("This motion has a name. H is not along a principal axis, and aerospace engineers call the result "
+               "nutation. Other fields of mechanics use the word differently.")
+        with self.S(txt, cite="M&C §3.3.3.1, p. 85 and footnote 7") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(con[0])], keep=[h, scene, fixed, trail, arc, thl], rt=1.0)
-            self.roll_to(tt, t, T[2][0], anims=[FadeIn(con[1])])
-            self.roll_to(tt, t, T[3][0])
+            self.swap([], keep=[h, scene, fixed, trail, arc, thl], rt=1.0)
+            self.roll_to(tt, t, T[1][0])
+            self.play(FadeIn(con[0]), FadeIn(con[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.2),
+                      run_time=1.2)
+            self.roll_to(tt, t, T[2][0])
             self.play(FadeIn(con[2]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
             self.roll_to(tt, t, t.duration - OVL - 0.05)
             with self.key_after(t, "In space, H stays fixed, and b three cones around it at the constant nutation "
@@ -1370,7 +1371,7 @@ class Lecture(LectureScene):
         order = Text("order = ?  (your task)", font_size=TX, color=YELLOW).move_to([0, -2.0, 0])
         grader = Text("check: numerical run, 1000 s", font_size=TX, color=GREY_B).move_to([0, -2.7, 0])
         txt = ("Their order is your task in the lesson. The automatic check compares your answer with a numerical "
-               "run, over more than sixteen minutes. A wrong order shows at once.")
+               "run of one thousand seconds. A wrong order shows at once.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(order), Wiggle(tiles, scale_value=1.05), run_time=1.5)
@@ -1520,8 +1521,8 @@ class Lecture(LectureScene):
                 if isinstance(x, Text) and x.width > cw - 0.2:
                     x.scale_to_fit_width(cw - 0.2)
                     self.mark_small(x)
-        txt = ("This is how spin stabilization holds one axis steady. A momentum bias wheel does the same for an "
-               "Earth pointing spacecraft, about the roll and yaw axes. The price comes from the same equation. To turn that "
+        txt = ("This is how spin stabilization holds one axis steady. A large enough momentum bias wheel helps an "
+               "Earth pointing spacecraft stay steady in roll and yaw. The price comes from the same equation. To turn that "
                "axis on purpose, you need a large torque, or a long time.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116") as t:
             T = self.sent_times(t, txt)

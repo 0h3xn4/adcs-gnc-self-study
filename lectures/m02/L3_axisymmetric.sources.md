@@ -44,9 +44,9 @@ drill items.
 |---|---|---|---|
 | 1 | Pioneer 10 and 11 were early spinning spacecraft; as the spacecraft rotated, the spin swept the imaging photopolarimeter's telescope axis 360° about the spin axis, and its data made up the images of Jupiter. | M&C Ch. 1, pp. 6–7, Fig. 1.3 | page images |
 | 2 | Spin stabilization rests on the direction of a rigid spinning body's angular momentum being relatively immune to disturbances; with no external torque H is constant (basis of spin stabilization). | M&C Ch. 1, p. 6; §3.3.3.1, p. 84 | page images |
-| 3 | Recap of L2: Euler's equation gives ω̇; torque-free, ‖H‖ and the energy are constant, so H_B moves on the intersection of the momentum sphere and the energy ellipsoid; with energy dissipation only rotation about the major axis is stable (H²/J_max). | M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, p. 85 (‖H_B‖ = H), p. 86, Eq. (3.85) and Fig. 3.2, p. 88 | page images |
+| 3 | Recap of L2: Euler's equation gives ω̇; torque-free, ‖H‖ and the energy are constant, so H seen in the body (H_B) moves on the intersection of the momentum sphere and the energy ellipsoid; with energy dissipation only rotation about the major axis is stable (H²/J_max). | M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, p. 85 (‖H_B‖ = H), p. 86, Eq. (3.85) and Fig. 3.2, p. 88 | page images |
 | 4 | Axial symmetry: two principal moments equal (transverse), the third about the symmetry axis (axial); oblate = axial larger (disc), prolate = axial smaller (pencil). | M&C §3.3.4.1, p. 90 (and p. 90 first paragraph); Fig. 3.4 caption, p. 94 | page images |
-| 5 | Spin-stabilized spacecraft are designed more nearly disc-shaped than pencil-shaped, so that the spin is about the major axis, the stable outcome with energy dissipation. | M&C §3.3.3.2, p. 88 | page image |
+| 5 | Spin-stabilized spacecraft are often (M&C: "commonly") designed more nearly disc-shaped than pencil-shaped, so that the spin is about the major axis, the stable outcome with energy dissipation. | M&C §3.3.3.2, p. 88 | page image |
 | 6 | For axial symmetry the third Euler equation gives ω̇₃ = 0; the other two are a linear pair in ω₁, ω₂ (screen: course form with λ). | M&C §3.3.4.1, p. 90, Eqs. (3.94a–c) | page image; numeric (asserted) |
 | 7 | Key: with two equal moments ω₃ is constant; only the transverse part moves (sinusoids of constant amplitude ω_t). | M&C §3.3.4.1, pp. 90–91, Eqs. (3.94c), (3.97), (3.100) | page images; numeric |
 | 8 | Seen in the body, the transverse part keeps its length and rotates about the symmetry axis at a constant rate, the body nutation rate. | M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100) and text on p. 91 | page images; numeric |
@@ -57,24 +57,24 @@ drill items.
 | 13 | ω is the sum of two (non-orthogonal) vectors, one along H and one along e₃, with constant rates. | M&C §3.3.4.1, p. 92 (text after Eq. 3.111); Eqs. (3.108), (3.110) constant rates | page image; numeric (decomposition asserted) |
 | 14 | The symmetry axis (and ω) rotate about the fixed H; M&C call this rate the inertial nutation rate ω_ℓ; the course calls it the inertial precession rate; finding it is D6. | M&C §3.3.4.1, pp. 92–93, Eq. (3.109) and text; lesson L3 | page images; numeric (right-handed precession asserted) |
 | 15 | The nutation angle θ between b₃ and H is constant, 0 ≤ θ ≤ π, cos θ = J₃ω₃/H (sin θ = J_t ω_t/H). | M&C §3.3.4.1, p. 92, Eqs. (3.106), (3.107) | page image; numeric (asserted constant) |
-| 16 | θ is not the angle between ω and b₃; that is the body cone angle β (cos β = ω₃/‖ω‖); with ω₃ < 0, cos θ < 0 so θ > 90°. | M&C §3.3.4.1, p. 92, Eq. (3.106); p. 93, Eq. (3.114) | page images |
+| 16 | θ is not the angle between ω and b₃; that is the body cone angle β (cos β = ω₃/‖ω‖), in general different (lesson: "differ in general"); with ω₃ < 0, cos θ < 0 so θ > 90°. | M&C §3.3.4.1, p. 92, Eq. (3.106); p. 93, Eq. (3.114) | page images |
 | 17 | Key: in space, H stays fixed and b₃ cones around it at the constant nutation angle. | M&C §3.3.4.1, pp. 91–93 | page images |
 | 18 | Body cone (about e₃, fixed in the body) and space cone (about H, fixed in inertial space); they are tangent along ω. | M&C §3.3.4.1, p. 93; Fig. 3.4, p. 94 | page images; numeric (ω on both cones, asserted) |
 | 19 | The body cone rolls without slipping on the space cone; the line of tangency is ω, the axis the rotation takes place about. | M&C §3.3.4.1, p. 93 | page image |
 | 20 | Prolate: the space cone rolls on the outside of the body cone; oblate: on the inside. | M&C §3.3.4.1, p. 94 (text after Fig. 3.4), Fig. 3.4 | page image; numeric (β > θ oblate, β < θ prolate, asserted; not spoken) |
 | 21 | Key: the body cone rolls on the space cone, touching along ω. | M&C §3.3.4.1, pp. 93–94 | page images |
 | 22 | Both rotations have constant rates about axes fixed in their own frames (b₃ in B, H in N); with the initial attitude, the attitude is a product of three rotations. The order: lesson task. | M&C §3.3.4.1, pp. 91–92 (3-1-3 Euler angles with ψ, φ linear in time, Eqs. 3.108, 3.110, not shown); lesson L3 "The closed-form attitude" | page images |
-| 23 | The grader compares the closed form with a numerical integration over 1000 s (course instruction, uncited). | lesson L3 | — |
+| 23 | The grader compares the closed form with a numerical integration over 1000 s (spoken "one thousand seconds"; course instruction, uncited). | lesson L3 | — |
 | 24 | Ḣ = τ (inertial); a torque L transverse to H over Δt changes H by ‖ΔH‖ = LΔt ≈ HΔϑ, so H turns, at the rate τ/H; a transverse torque does not change ‖H‖ to first order (lesson). | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82) | page images; numeric |
 | 25 | Larger H → smaller angular motion for the same torque (one tenth the turn for ten times H). | M&C §3.3.3.1, p. 85, Eq. (3.82) and text | page image; numeric (asserted) |
 | 26 | H moves along the torque vector (ΔH = τΔt), not along the force making it. | M&C §3.3.1, p. 79, Eq. (3.58); lesson L3 "Gyroscopic stiffness" | page image |
-| 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization; turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
+| 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps an Earth pointing spacecraft stay steady in roll and yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
 | 28 | Key: a torque across H turns it at τ/H; large H, stiff axis. | M&C §3.3.3.1, p. 85, Eq. (3.82) | page image |
 | 29 | Recap (two key blocks): rows 7, 11, 17, 21, then 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
 | 30 | An ideal reaction wheel is an axisymmetric body; its spin axis is the symmetry axis (chapter 1). | M&C §3.3.5.1, p. 100 | page image |
 | 31 | Quick check: a coin (oblate) with ω₃ < 0 has λ < 0; for an oblate body λ has the sign of ω₃, so ω⊥ turns with the spin (chapter 2). | M&C §3.3.4.1, p. 91 (sign statement, as row 10) | page image; numeric (asserted with ω(0) = (0.6, 0, −0.5)) |
 | 32 | In plain words: the body turns about the fixed H and about its own symmetry axis at the same time (restates row 13). | M&C §3.3.4.1, pp. 92–93 | page images |
-| 33 | A spinner turns about a principal axis; if the pointing axis is not aligned with it, the pointing axis cones about the inertially fixed H at the spin rate; careful balancing, generally with balance weights before launch, eliminates it. | M&C §3.3.3.1, p. 85 | page image |
+| 33 | When H is not aligned with a principal axis, the resulting motion is called nutation; this is the usual aerospace meaning of the term, other parts of classical mechanics use the word differently (chapter 3, over the precessing body). | M&C §3.3.3.1, p. 85 and footnote 7 | page image |
 
 ## Computed on screen (no citation needed)
 
@@ -98,7 +98,7 @@ drill items.
 |---|---|
 | recap: I ω̇ = −ω × Iω + τ; sphere meets ellipsoid; "with loss: major axis" | M&C p. 84, Eq. (3.81); p. 86, Eq. (3.85), Fig. 3.2; p. 88 |
 | I = diag(I_t, I_t, I_a); I_a > I_t oblate (coin), I_a < I_t prolate (pencil) | M&C p. 90; Fig. 3.4 caption, p. 94 |
-| "spin-stabilized spacecraft: more like a disc, spin axis = major axis" | M&C p. 88 |
+| "spin-stabilized spacecraft: often more like a disc, spin axis = major axis" | M&C p. 88 ("commonly") |
 | ω̇₃ = 0; ω̇₁ = −λω₂, ω̇₂ = λω₁ | M&C Eqs. (3.94a–c), p. 90, with ω_p = −λ (Eq. 3.98, sign only) |
 | ω⊥ = (ω₁, ω₂), ‖ω⊥‖ = const, "rate λ: body nutation rate" | M&C pp. 90–91, Eqs. (3.97), (3.100) |
 | "λ > 0: right-handed about +b₃", "M&C: ω_p = −λ" | lesson; M&C Eqs. (3.94), (3.98) (checked numerically) |
@@ -115,7 +115,7 @@ drill items.
 | "momentum-bias wheel, roll and yaw" | M&C p. 8; p. 116 |
 | "ideal reaction wheel" (spin axis = symmetry axis) | M&C p. 100 |
 | "coin ω₃ < 0", "λ < 0", "coin: same sign as the spin" | M&C p. 91 (sign statement) |
-| "pointing axis ≠ principal axis: the pointing axis cones; fix: careful balancing" | M&C p. 85 |
+| "H not along a principal axis", "nutation", "(the aerospace meaning)" | M&C p. 85 and footnote 7 |
 
 ## Lesson text versus book
 
@@ -135,8 +135,10 @@ for the body cone angle; cones (pp. 93–94, Fig. 3.4); ideal wheel axisymmetric
 
 ## Left out (no source read, or a spoiler)
 
-- Movable balance weights in orbit and nutation dampers (pp. 85, 88): read,
-  left out.
+- Coning of a misaligned pointing axis, balance weights and movable balance
+  weights, nutation dampers (pp. 85, 88): read, left out (an earlier draft had
+  a coning block over the nutation picture; the picture shows nutation, not
+  coning, so the block now names nutation instead).
 - The herpolhode and Eq. (3.113): read, not needed.
 - D5, D6, ψ̇ vs λ, the rotation order, the coplanarity proof, the two-angle
   comparison and the thruster direction: lesson exercises, named only.
@@ -147,3 +149,25 @@ for the body cone angle; cones (pp. 93–94, Fig. 3.4); ideal wheel axisymmetric
   (single letters with a lowercase subscript would be read as words).
 - φ̇ and ψ̇ are not spoken; the narration says "one part along H, one along
   b three" and "the precession rate".
+
+## Changes in the continuation session (2026-12-08)
+
+All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
+84, 85, 88, 90, 91, 92, 93, 94, 100, 116.
+
+- Disc sentence: "are designed" became "are often designed" (p. 88: "commonly
+  the desired outcome"); screen "often more like a disc".
+- Body cone angle: "it is different" became "in general it is different"
+  (lesson: "differ in general"; equal only when ω_t = 0).
+- Momentum bias: "does the same ... about the roll and yaw axes" became "a large
+  enough momentum bias wheel helps ... stay steady in roll and yaw" (p. 116:
+  "a large enough ... momentum bias h can provide roll/yaw stabilization").
+- Coning block removed: p. 85 coning is a pointing axis misaligned from the
+  spin principal axis in pure spin; the picture on screen at that moment is
+  nutation (b₃ about H). Replaced by the naming of nutation from p. 85 and
+  footnote 7.
+- L2 recap: "H moves" became "H, seen in the body, moves" (M&C Eq. 3.85 is
+  for H_B); the three thumbnails now appear with sentences 2, 3 and 5.
+- Grader: "over more than sixteen minutes" became "of one thousand seconds",
+  as on screen.
+
