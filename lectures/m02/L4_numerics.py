@@ -869,7 +869,7 @@ class Lecture(LectureScene):
         brl = Text("difference: you know it", font_size=TS).next_to(br, DOWN, buff=0.2)
         unk = Text("true value: unknown", font_size=TS, color=GREY_B).move_to([0, 2.2, 0])
         fac = Text("error of the finer run: derive the factor (lesson)", font_size=TS, color=GREY_B).move_to([0, -2.4, 0])
-        txt = ("So how do you measure the error? Run the same case twice. Use delta t once, and half of it once. This is the "
+        txt = ("So how do you measure the error? Run the same case twice. Use your step once, and half of it once. This is the "
                "standard way to control the step of a Runge Kutta method. You never know the true answer. But with the "
                "error model, the difference of the two runs gives you the error of the finer one.")
         with self.S(txt, cite="Fehlberg 1968, Introduction, pp. 1–2; Fehlberg 1969, p. 16") as t:
@@ -1121,18 +1121,21 @@ class Lecture(LectureScene):
         k2 = MathTex(rf"\approx {sci(K_GG)}\ \mathrm{{s^{{-2}}}}\ \ (500\ \mathrm{{km}})", font_size=MS).move_to([RX, -1.3, 0])
         k3 = MathTex(r"\Delta I = 100:\ \ |\boldsymbol\tau| \sim 10^{-4}\ \mathrm{N\,m}", font_size=MS,
                      color=TQ).move_to([RX, -2.45, 0])
-        txt = ("How strong is this torque? It falls off as one over R cubed. In a circular orbit, three mu over R cubed "
-               "equals three times the mean motion squared. At five hundred kilometers, that is about three point seven "
-               "millionths per second squared. So with inertia differences of one hundred, the torque is at most of "
-               "order one ten thousandth of a newton meter.")
-        with self.S(txt, cite="M&C §3.3.6.1, p. 104; §3.3.8, p. 114, Eqs. (3.180), (3.181); Vallado §1.3.5, p. 31") as t:
+        txt = ("How strong is this torque? It shrinks as one over R cubed. In a circular orbit, three mu over R cubed "
+               "equals three times the mean motion squared.")
+        with self.S(txt, cite="M&C §3.3.6.1, p. 104; §3.3.8, p. 114, Eqs. (3.180), (3.181)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(k1)], keep=[h, earth, elab, db, form, nad, nl, b2s, b2l, b3l], rt=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(k1c), run_time=1.0)
-            self.at(t, T[3][0])
+
+        txt = ("For five hundred kilometers, the value is about three point seven millionths per second squared. Take "
+               "inertia differences of one hundred. Then the torque is at most of order one ten thousandth of a newton "
+               "meter.")
+        with self.S(txt, cite="Vallado §1.3.5, p. 31") as t:
+            T = self.sent_times(t, txt)
             self.play(FadeIn(k2), run_time=1.0)
-            self.at(t, T[4][0])
+            self.at(t, T[1][0])
             self.play(FadeIn(k3), run_time=1.0)
 
         spin = Ellipse(width=1.6, height=0.45, color=OM, stroke_width=6).move_to(cm + 1.95 * UP)

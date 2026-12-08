@@ -55,7 +55,7 @@ lesson's Read section.
 | 4 | About the CM, the angular momentum changes at the rate of the external torque; this holds even if the CM accelerates; it holds only in a non-rotating frame. | M&C §3.3.1, pp. 78–79, Eqs. (3.53), (3.58) and text after (3.58) | page images |
 | 5 | A vector fixed in N, seen from the turning body frame, turns backward at the same rate (Eq. 3.14 with ẋ_F = 0: ẋ_B = −ω × x_B). | M&C §3.1.3, p. 70, Eq. (3.14) | page image; numeric (asserted) |
 | 6 | Transport theorem: rate seen in N = rate seen in B + ω × v. | M&C §3.1.3, p. 70, Eq. (3.14) (component form, converted) | page image; numeric |
-| 7 | Key: a rate depends on the frame; the two differ by ω × v. | M&C §3.1.3, p. 70, Eq. (3.14) | page image |
+| 7 | Key: the rate of a vector depends on the frame; the two rates differ by ω × v. | M&C §3.1.3, p. 70, Eq. (3.14) | page image |
 | 8 | With H = I ω and I constant in B, τ = I ω̇ + ω × (I ω); rearranged: Euler's equations. | M&C §3.3.2, p. 84, Eqs. (3.80), (3.81) | page image |
 | 9 | Plain words: ω changes even without torque whenever H and ω are not parallel (Eq. 3.81 with L = 0; J invertible, Eq. 3.74). | M&C §3.3.2, pp. 83–84, Eqs. (3.74), (3.81) | page images |
 | 10 | With off-diagonal elements, solve the linear system (J⁻¹ in Eq. 3.81); a simulator can use the full 3×3 inertia and needs no principal axes. | M&C §3.3.2, p. 84, Eq. (3.81) and the paragraph after it | page image; numeric (solve vs divide, asserted) |
@@ -82,9 +82,9 @@ lesson's Read section.
 | 31 | Pure spin about axis i: T = H²/(2 I_i) (Eq. 3.85 with one component); with H fixed the largest moment gives the lowest energy; energy loss drives the body toward a major-axis spin. | M&C §3.3.3.1, pp. 86–87, Eqs. (3.85), (3.86); §3.3.3.2, p. 88 | page images; numeric (0.50, 0.25, 0.17 for H = 1) |
 | 32 | With dissipation, nutation about the minor axis grows, a separatrix is crossed, then nutation about +b3 or −b3 decreases; which end depends on where the separatrix is crossed. | M&C §3.3.3.2, p. 88 | page image; the path on screen is a sketch (an added damping term, labelled) |
 | 33 | Explorer 1 was pencil-shaped, intended to spin about its long (minor) axis, ended in a flat spin; this is attributed to energy dissipation in its flexible turnstile (wire) antennas. | M&C §3.3.3.2, p. 88 | page image |
-| 34 | Quick check: a disk-shaped spinner with a damper stays on its symmetry axis (largest moment); spin-stabilized spacecraft are designed more disc-shaped than pencil-shaped. | M&C §3.3.3.2, p. 88 (disc vs pencil, nutation dampers); disk moments computed (point cloud, M&C Eq. 3.64) | page image; numeric (asserted) |
+| 34 | Quick check: a disk-shaped spinner with a damper stays on its symmetry axis (largest moment); spin-stabilized spacecraft are designed more disc-shaped than pencil-shaped. | M&C §3.3.3.2, p. 88 (disc vs pencil, nutation dampers); §3.3.2, p. 82, Eq. (3.73) (mass in one plane: J3 = J1 + J2, so the symmetry axis has the largest moment); disk moments computed (point cloud, M&C Eq. 3.64) | page images; numeric (asserted) |
 | 35 | Key: with energy loss only the major axis is stable. | M&C §3.3.3.2, p. 88 | page image |
-| 36 | Recap (key): the six takeaways above. | M&C §3.1.3, p. 70; §3.3.2, p. 84; Problem 3.8, p. 120; §3.3.3, pp. 85–88 | as rows 7, 12, 17, 23, 29, 35 |
+| 36 | Recap (key): the six takeaways above (sphere and ellipsoid: without torque or wheels). | M&C §3.1.3, p. 70; §3.3.2, p. 84; Problem 3.8, p. 120; §3.3.3, pp. 85–88 | as rows 7, 12, 17, 23, 29, 35 |
 
 ## Computed on screen (no citation needed)
 
@@ -209,3 +209,28 @@ formulas agree (J → I, L → τ). Remarks:
   "Every rate depends…" (new take). Recogniser ambiguities left as they are:
   "its" heard "it's"; "Fuel slosh" heard "sloshes" and an extra "it" in the
   chapter 1 example (both clips transcribe cleanly with beam search).
+
+### Changes after the independent claim check (2026-12-08)
+
+Source: `L2_euler_equations.verification.md` (34 CONFIRMED, 2 UNSUPPORTED, 0 WRONG).
+
+- #12 (key, row 7): "Every rate depends on the frame you watch from" was
+  stronger than Eq. (3.14) (equal rates for a vector along ω; a scalar's rate
+  does not depend on the frame). Now: "The rate of a vector depends on the
+  frame you watch from." The take was re-checked in the clip audit.
+- #51 (recap, row 36): "Without torque, H moves where the sphere and the
+  ellipsoid meet" → "Without torque or wheels, …" (Eq. 3.85 holds for the
+  rigid body without wheels, as chapter 4 says).
+- 110–142 s: the dashed panel divider now ends at y = 1.4, below the
+  transport-theorem formula (it ran through dv/dt|_B).
+- 405–418 s: the "+1" and "−1" axis labels have a larger gap (buff 0.32) to
+  the tick marks.
+- 326–354 s: the first traced H path circles the minor axis and is now drawn
+  in the minor-axis red (it was blue, the major-axis colour of the next block).
+- Optional points applied: "After a few turns" → "After about two turns" (first
+  flip after about 1.7 turns); "Its energy is fixed, so it also stays on an
+  ellipsoid" → "The energy is fixed too, so H also stays on an ellipsoid"; #28
+  "Only the vector H …" → "Of these checks, only the vector H …"; #48 cites
+  also M&C §3.3.2, p. 82, Eq. (3.73) (row 34); the inner box around
+  −ω × (Iω) is tighter and the outer key box wider (#14); the wheel-equation
+  label over −ω × (Iω + h) now reads "includes ω × h" (#21).

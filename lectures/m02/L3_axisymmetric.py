@@ -645,11 +645,27 @@ class Lecture(LectureScene):
                 return lab
 
             def bl():
-                b3 = get()[2]
+                _, _, b3, wN, _ = get()
                 tip = view.p(L["b3"] * b3)
-                d = tip - view.p([0, 0, 0])          # beyond the tip, clear of the trail ring
                 lab = MathTex(r"\mathbf b_3", font_size=MS, color=B3C)
-                place_label(lab, tip, d, 0.12)
+                th = np.arccos(np.clip(b3[2], -1, 1))
+                obst = [view.p(L["b3"] * np.array([np.sin(th) * np.cos(x), np.sin(th) * np.sin(x), np.cos(th)]))
+                        for x in np.linspace(0, TAU, 90)]                                # the precession ring
+                obst += [view.p([0, 0, z]) for z in np.linspace(0, L["H"] + 0.3, 30)]     # H and its label
+                obst += [view.p(k * L["w"] * unit(wN)) for k in np.linspace(0, 1.15, 25)]  # omega and its label
+                obst += [view.p(k * L["b3"] * b3) for k in np.linspace(0, 0.8, 15)]       # the b3 shaft
+                obst = np.array(obst)[:, :2]
+                hw, hh = lab.width / 2, lab.height / 2
+                best = None
+                for ang in np.linspace(0, TAU, 32, endpoint=False):
+                    u = np.array([np.cos(ang), np.sin(ang)])
+                    c = tip[:2] + u * (0.15 + abs(u[0]) * hw + abs(u[1]) * hh)
+                    dx = np.clip(np.abs(obst[:, 0] - c[0]) - hw, 0, None)
+                    dy = np.clip(np.abs(obst[:, 1] - c[1]) - hh, 0, None)
+                    score = min(np.hypot(dx, dy).min(), 0.3) + 0.02 * u[1]
+                    if best is None or score > best[0]:
+                        best = (score, c)
+                lab.move_to([best[1][0], best[1][1], 0])
                 return lab
             g.add(always_redraw(wl), always_redraw(bl))
         return g
@@ -683,8 +699,7 @@ class Lecture(LectureScene):
         sax.audit_ok = True
         spin = spin_arc(v.p([0, 0, 1.25]), 0.45, GREEN, sw=6)
         spin.stretch(0.35, 1)
-        cap = Text("spinner (sketch)", font_size=TS, color=GREY_B)
-        cap.align_to([CX0 + 0.15, 0, 0], LEFT).set_y(-2.7)
+        cap = Text("spinner (sketch)", font_size=TS, color=GREY_B).move_to([1.0, -2.75, 0])
         slab = Text("spin axis", font_size=TS, color=GREY_B).move_to(v.p([0, 0, -1.4]) + np.array([1.2, 0.1, 0]))
         cone_ang = 62 * DEGREES
         ph = ValueTracker(-0.6 * PI)
@@ -1123,7 +1138,7 @@ class Lecture(LectureScene):
         v.fit(pts, (CX0, -0.6, CY0 + 0.1, CY1 - 0.6), pad=0.35, smax=1.45)
         tt = ValueTracker(0.0)
         scene = self.space_scene(v, SOL_OB, I_OB, tt, plane=True, trail=False)
-        fixed = Text("fixed in space", font_size=TS, color=HC).next_to(v.p([0, 0, L["H"]]), RIGHT, buff=0.35).shift(0.35 * DOWN)
+        fixed = Text("fixed in space", font_size=TS, color=HC).next_to(v.p([0, 0, L["H"]]), RIGHT, buff=0.35).shift(0.1 * UP)
         one = VGroup(Text("b3, omega, H:", font_size=TX), Text("always in one plane", font_size=TX, color=YELLOW)
                      ).arrange(DOWN, buff=0.15).move_to([RX + 0.4, 1.4, 0])
         why = Text("why: lesson exercise", font_size=TX, color=GREY_B).move_to([RX + 0.4, 0.2, 0])
@@ -1616,15 +1631,14 @@ class Lecture(LectureScene):
 
         txt = ("For a symmetric body, omega three is constant. Seen from the body, omega perp circles b three, and the "
                "shape sets its direction. Seen from space, b three cones around the fixed H at a constant angle. The "
-               "body cone rolls on the space cone.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–94, Eqs. (3.94), (3.106); Fig. 3.4", tone="key") as t:
+               "body cone rolls on the space cone. And a large H makes a stiff axis.")
+        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–94, Eqs. (3.94), (3.106); Fig. 3.4; §3.3.3.1, p. 85, Eq. (3.82)",
+                    tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=YELLOW, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 4):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        with self.S("And a large H makes a stiff axis.", cite="M&C §3.3.3.1, p. 85, Eq. (3.82)", tone="key") as t:
-            self.seq(t, [(FadeIn(th[4], scale=0.9), 0.9)])
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=YELLOW),

@@ -2,6 +2,6 @@
 # Two writers in flight (+ verifiers). Prompts: mkprompt.py writer|verifier MM L (+ CONTINUE_NOTE.md for lectures with files on disk).
 m01/L4_kinematics: DONE (2026-12-08): 8.8 min, clean render, audio audit clean, frames reviewed. media/M01_L4_Kinematics.mp4. To ship with m02 L2/L3.
 m02/L1_inertia: DONE, merged earlier. Its media/ copy was lost with the old container: re-render before sending videos to the learner.
-m02/L2_euler_equations: writer running (new container)
+m02/L2_euler_equations: DONE (2026-12-08): 9.75 min, verified (0 WRONG; 2 UNSUPPORTED fixed), clean render and audits, frames checked. media/M02_L2_Euler_Equations.mp4. Ships with m01 L4, m02 L3.
 m02/L3_axisymmetric: writer running (new container)
 Next: m02/L4_numerics, m03/L1_two_body (prompts built in the scratchpad).

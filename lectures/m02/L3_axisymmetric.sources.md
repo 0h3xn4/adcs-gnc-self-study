@@ -72,7 +72,7 @@ drill items.
 | 26 | H moves along the torque vector (ΔH = τΔt), not along the force making it. | M&C §3.3.1, p. 79, Eq. (3.58); lesson L3 "Gyroscopic stiffness" | page image |
 | 27 | (two blocks: 27a spin stabilization and momentum bias, cited p. 84, p. 8, p. 116; 27b the price, cited Eq. 3.82) Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps keep an Earth pointing spacecraft steady in roll and in yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
 | 28 | Key: a torque across H turns it at τ/H; large H, stiff axis. | M&C §3.3.3.1, p. 85, Eq. (3.82) | page image |
-| 29 | Recap (two key blocks): rows 7, 11, 17, 21, then 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
+| 29 | Recap (one key block, five sentences): rows 7, 11, 17, 21, 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
 | 30 | An ideal reaction wheel is an axisymmetric body; its spin axis is the symmetry axis (chapter 1). | M&C §3.3.5.1, p. 100 | page image |
 | 31 | Quick check: a coin (oblate) with ω₃ < 0 has λ < 0; for an oblate body λ has the sign of ω₃, so ω⊥ turns with the spin (chapter 2). | M&C §3.3.4.1, p. 91 (sign statement, as row 10) | page image; numeric (asserted with ω(0) = (0.6, 0, −0.5)) |
 | 32 | In plain words: the body turns about the fixed H and about its own symmetry axis at the same time (restates row 13). | M&C §3.3.4.1, pp. 92–93 | page images |
@@ -180,4 +180,8 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
   bare "is oblate" was heard as "a blade" in every take); "This rate is the
   body nutation rate. The lesson calls it lambda" ("nutation" at the clip end
   was heard as "mutation"); "There is a price, and it comes from ...".
-
+- Recap: the two key blocks merged into one (the gap between them was a 1.4 s
+  silence).
+- Layout: intro caption moved off the spin axis; "fixed in space" raised to
+  the height of the H tip (the ω label touched it); the b₃ label now sits
+  outward and up from the tip (it lay on the dashed trail ring).

@@ -847,7 +847,7 @@ class Lecture(LectureScene):
         av = ALPHA_V * DEGREES
         tL = Text("seen from N", font_size=TX, color=GREY_B).move_to([-3.4, 2.2, 0])
         tR = Text("riding with the body", font_size=TX, color=GREY_B).move_to([3.4, 2.2, 0])
-        divider = DashedLine([0, -2.9, 0], [0, 2.5, 0], color=GREY_D, stroke_width=4)
+        divider = DashedLine([0, -2.9, 0], [0, 1.4, 0], color=GREY_D, stroke_width=4)
         bL = always_redraw(lambda: self.plane2(cL, 1.6, [r"\mathbf b_1", r"\mathbf b_2"], th.get_value() * DEGREES))
         vL = VGroup(arrow2(cL, cL + 1.9 * np.array([np.cos(av), np.sin(av), 0]), VV, 8, 0.28),
                     MathTex(r"\mathbf v", font_size=MS, color=VV).move_to(cL + 2.3 * np.array([np.cos(av), np.sin(av), 0])))
@@ -906,7 +906,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(nums[2]), run_time=1.0)
             self.at(t, T[4][0])
             self.play(FadeIn(nums[3]), GrowArrow(rate[0]), run_time=1.4)
-            with self.key_after(t, "Every rate depends on the frame you watch from. The two rates differ by omega cross "
+            with self.key_after(t, "The rate of a vector depends on the frame you watch from. The two rates differ by omega cross "
                                    "the vector.", cite="M&C §3.1.3, p. 70, Eq. (3.14)") as t2:
                 self.seq(t2, [(Circumscribe(tt, color=YELLOW, stroke_width=5, buff=0.15), 2.0)])
 
@@ -922,7 +922,7 @@ class Lecture(LectureScene):
         l3 = MathTex(r"I\dot{\boldsymbol\omega}", "=", r"-\boldsymbol\omega\times(I\boldsymbol\omega)", "+",
                      r"\boldsymbol\tau", font_size=56)
         lines = VGroup(l1, l2, l3).arrange(DOWN, buff=0.55).move_to([0, 0.55, 0])
-        box = SurroundingRectangle(l3, color=YELLOW, stroke_width=5, buff=0.2)
+        box = SurroundingRectangle(l3, color=YELLOW, stroke_width=5, buff=0.28)
         note = Tex(r"$\mathbf H = I\boldsymbol\omega$, $\ I$ constant in B", font_size=MS, color=GREY_B)
         note.next_to(lines, RIGHT, buff=0.4).align_to(l2, DOWN)
         if note.get_right()[0] > CX1 - 0.1:
@@ -938,7 +938,7 @@ class Lecture(LectureScene):
             self.play(TransformFromCopy(l2, l3), run_time=1.5)
             self.play(Create(box), run_time=0.8)
 
-        term = SurroundingRectangle(l3[2], color=OM, stroke_width=5, buff=0.1)
+        term = SurroundingRectangle(l3[2], color=OM, stroke_width=5, buff=0.06)
         tlab = Text("works even when the torque is zero", font_size=TX, color=OM).next_to(box, DOWN, buff=0.35)
         txt = ("In plain words, omega can change even with no torque. That happens whenever H and omega point in "
                "different directions.")
@@ -1081,7 +1081,7 @@ class Lecture(LectureScene):
         assert b2.get_right()[0] + 0.04 < b1.get_left()[0] and b1.get_right()[0] + 0.04 < eq[5].get_left()[0]
         assert eq[1].get_right()[0] + 0.02 < b2.get_left()[0]
         l1 = Text("the wheel pushes the body", font_size=TX, color=WH).next_to(b1, DOWN, buff=0.35)
-        l2 = Text("couples h to the body rate", font_size=TX, color=OM).next_to(b2, UP, buff=0.35)
+        l2 = Tex(r"includes $\boldsymbol\omega\times\mathbf h$", font_size=MS, color=OM).next_to(b2, UP, buff=0.35)
         txt = ("Repeat the same steps, and you get two new terms. The wheel acts on the body through minus h dot. "
                "And omega cross h couples the stored momentum to the body rate.")
         with self.S(txt, cite="M&C Problem 3.8, p. 120; §3.3.5.1, p. 102, Eq. (3.147)") as t:
@@ -1216,7 +1216,7 @@ class Lecture(LectureScene):
                 tab.add(m.move_to([xs[j], ys[i + 1], 0]))
         start = MathTex(r"\mathbf H_N(0) = " + rowv(HN0), font_size=MS, color=GREY_B).move_to([0, -2.6, 0])
         txt = ("Here is a trap for your simulator. In this run, the sign of omega cross I omega is flipped. Both "
-               "numbers still stay constant. Only the vector H in inertial space reveals the error.")
+               "numbers still stay constant. Of these checks, only the vector H in inertial space reveals the error.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(VGroup(*tab[:3]))], keep=[h], rt=1.0)
@@ -1245,7 +1245,7 @@ class Lecture(LectureScene):
         away_m = p_bl + np.array([-lab_m.width / 2 - 0.05, -lab_m.height / 2 - 0.1, 0])
         away_i = np.array([ell.get_right()[0] + 0.12 + lab_i.width / 2, home_i[1], 0])
         assert away_m[0] - lab_m.width / 2 >= CX0 and away_i[0] + lab_i.width / 2 <= 2.0, (away_m, away_i)
-        demo = VGroup(*[sphere_curve(v, p, HC, 7) for p in family_path(LV_DEMO)])
+        demo = VGroup(*[sphere_curve(v, p, C1, 7) for p in family_path(LV_DEMO)])     # circles the minor axis: minor colour
         kk = ValueTracker(0.0)
 
         def dot_():
@@ -1258,8 +1258,8 @@ class Lecture(LectureScene):
                      ).move_to([3.9, 0.3, 0])
         f3 = VGroup(Text("H moves where", font_size=TS, color=HC), Text("the two meet", font_size=TS, color=HC)
                     ).arrange(DOWN, buff=0.1).move_to([3.9, -1.4, 0])
-        txt = ("Watch H in body components. Its length is fixed, so its tip stays on a sphere. Its energy is fixed, so "
-               "it also stays on an ellipsoid. So H moves along the line where the two surfaces meet.")
+        txt = ("Watch H in body components. Its length is fixed, so its tip stays on a sphere. The energy is fixed too, so "
+               "H also stays on an ellipsoid. So H moves along the line where the two surfaces meet.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–86, Eq. (3.85)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(sb)], keep=[h], rt=1.0)
@@ -1371,7 +1371,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         txt = ("Watch them. The boxes on the minor and the major axis keep spinning steadily. The one on the "
-               "intermediate axis does not. After a few turns, the box flips over.")
+               "intermediate axis does not. After about two turns, the box flips over.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–87") as t:
             self.play(st.animate(rate_func=linear).set_value(SHOW_T), run_time=max(4.0, t.remaining - 1.6))
             self.play(Indicate(labs[1], color=C2, scale_factor=1.15), run_time=1.2)
@@ -1381,8 +1381,8 @@ class Lecture(LectureScene):
                   axis_config={"stroke_width": 4, "color": GREY_B}).move_to([-0.3, -0.35, 0])
         curves = VGroup(*[polyline([ax.c2p(x, y) for x, y in zip(_tp, W_PLOT[i])], col, 6)
                           for i, col in enumerate((C1, C2, C3))])
-        ylab = VGroup(MathTex("+1", font_size=MS).next_to(ax.c2p(0, 1), LEFT, buff=0.15),
-                      MathTex("-1", font_size=MS).next_to(ax.c2p(0, -1), LEFT, buff=0.15))
+        ylab = VGroup(MathTex("+1", font_size=MS).next_to(ax.c2p(0, 1), LEFT, buff=0.32),
+                      MathTex("-1", font_size=MS).next_to(ax.c2p(0, -1), LEFT, buff=0.32))
         xlab = MathTex(r"t = 60\ \mathrm{s}", font_size=MS).next_to(ax.c2p(PLOT_T, -1.2), DOWN, buff=0.15)
         xlab.align_to(ax.c2p(PLOT_T, 0), RIGHT)
         leg = VGroup(*[MathTex(fr"\omega_{i + 1}", font_size=MS, color=col) for i, col in enumerate((C1, C2, C3))]
@@ -1619,7 +1619,7 @@ class Lecture(LectureScene):
         ya.move_to([0, -2.35, 0])
         txt = ("Yes. For a flat disc, the symmetry axis has the largest moment. That is why spinners are often shaped "
                "more like discs than like pencils.")
-        with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
+        with self.S(txt, cite="M&C §3.3.3.2, p. 88; §3.3.2, p. 82, Eq. (3.73)") as t:
             self.seq(t, [(FadeIn(ya), 1.2), (Indicate(sax, color=C3, scale_factor=1.1), 1.5)])
             keyf = Text("with energy loss: only the major axis is stable", font_size=TX, color=YELLOW).move_to([0, -2.35, 0])
             with self.key_after(t, "With energy loss, only the major axis is stable.", cite="M&C §3.3.3.2, p. 88") as t2:
@@ -1700,7 +1700,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The rate seen in space is the rate seen in the body, plus omega cross. Euler's equations follow from "
-               "it. A wheel acts through minus h dot, and through omega cross h. Without torque, H moves where the "
+               "it. A wheel acts through minus h dot, and through omega cross h. Without torque or wheels, H moves where the "
                "sphere and the ellipsoid meet. The intermediate axis is unstable. And with energy loss, only the "
                "major axis is stable.")
         with self.S(txt, cite="M&C §3.1.3, p. 70; §3.3.2, p. 84; Problem 3.8, p. 120; §3.3.3, pp. 85–88",

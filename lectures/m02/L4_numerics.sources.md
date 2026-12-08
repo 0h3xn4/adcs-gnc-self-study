@@ -70,7 +70,8 @@ both stated in the lesson's Read section).
 | 20 | First-order expansion of gravity across the body (Eq. 3.150), spherically symmetric field: τ_gg = 3μ/R³ n̂ × (I n̂); R the orbit radius, n̂ the unit nadir vector in body components. | M&C §3.3.6.1, pp. 103–104, Eqs. (3.150), (3.153)–(3.155) | text (p. 103) + page image (p. 104) |
 | 21 | Worked example at 500 km (course constants μ = 3.986004418e14 m³/s², R⊕ = 6378.137 km): I = diag(140, 160, 40) kg m², tilt 20° about b₂ → n̂_B = (−0.34, 0, 0.94), τ = (0, −118, 0) μN m; it turns b₃ back toward the Earth. | Vallado §1.3.5, p. 31 (constants); formula as row 20 | page image; numeric (asserted) |
 | 22 | The torque vanishes if the radius vector is along any principal axis; the gravity-gradient torque tends to align the principal axis of minimum inertia with the nadir vector; gravity-gradient booms with a tip mass are used for passive stabilisation. | M&C §3.3.6.1, p. 104 (text after Eq. 3.155); p. 105 | page images |
-| 23 | Magnitude ∝ 1/R³; for a circular orbit μ/R³ = n² (Eq. 3.180 with e = 0), so 3μ/R³ = 3n² (Eq. 3.181); at 500 km ≈ 3.7e-6 s⁻² (computed); with inertia differences of 100 kg m² the torque is of order 1e-4 N m at most (computed: max 1.8e-4 N m for this I). | M&C §3.3.6.1, p. 104; §3.3.8, p. 114, Eqs. (3.180), (3.181); Vallado §1.3.5, p. 31 | page images; numeric (asserted) |
+| 23 | Magnitude ∝ 1/R³; for a circular orbit μ/R³ = n² (Eq. 3.180 with e = 0), so 3μ/R³ = 3n² (Eq. 3.181). | M&C §3.3.6.1, p. 104; §3.3.8, p. 114, Eqs. (3.180), (3.181) | page images; numeric (asserted) |
+| 23b | At 500 km (course constants) 3μ/R³ ≈ 3.7e-6 s⁻² (computed); with inertia differences of 100 kg m² the torque is at most of order 1e-4 N m (computed: max 1.8e-4 N m for this I). | Vallado §1.3.5, p. 31 (constants) | page image; numeric (asserted) |
 | 24 | Quick-check answer: the torque is perpendicular to the radius vector (so to n̂); it cannot provide stability against rotations about the nadir vector. | M&C §3.3.6.1, p. 104 (perpendicular); p. 105 (no stability about the nadir vector) | page images; numeric (τ·n̂ = 0 asserted) |
 | 25 | Key: gravity gradient turns the minimum-inertia axis toward the Earth; about the nadir itself another control is needed (M&C: "controlled either by active means or by employing a momentum wheel"). | M&C §3.3.6.1, p. 105 | page image |
 | 26 | Recap (key, two blocks): rows 3, 8, 9, 11, 18; then row 22. | M&C §3.3.2, p. 84; Vallado §8.5, p. 529; Doehring et al. 2024, Eq. (2.7); then M&C §3.3.6.1, p. 105 | as the rows named |
@@ -196,7 +197,11 @@ selection):
 - "a wrong frame for I" (heard "eye") → "a wrong frame for the inertia".
 - "Let's compute it. A tumbling body …" (hiccup) → "Take a tumbling body …, and
   run it for two minutes."
-- "How strong is it? …" (hiccup) → "How strong is this torque? …".
+- "How strong is it? …" (hiccups, in two rounds) → split into two blocks: "How strong is this
+  torque? It shrinks as one over R cubed. …" and "For five hundred kilometers, the value is …
+  Take inertia differences of one hundred. Then …" (the second block had hiccups as "At five
+  hundred kilometers, …").
+- "Use delta t once" ("t" not heard) → "Use your step once, and half of it once".
 - Key "Measure, do not guess" (style check: prompt word) → "Measure the error,
   instead of assuming it."
 - "In nineteen sixty two": Whisper writes the year as digits and the audit
