@@ -190,14 +190,18 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
 - "It is the part along the symmetry axis" became "It is omega three, the part
   along the symmetry axis" (the clip audit heard an extra word).
 
-## Render and audits (2026-12-08)
+## Render and audits (2026-12-08, after the independent claim check)
 
-Render `lectures_v4/m02/L3.mp4`: 508 s (8.5 min), 52 say blocks, 1,358 words,
-36 citations, 0 visual findings, 0 style warnings, 0 take warnings; the only
-silences over 1.2 s are the seven planned think pauses. Clip audit: 52 clips,
-0 problems. Full-video audit: two recogniser ambiguities, both in clips that
-pass on their own: "nutation" heard as "mutation" (2:38) and "oblate" heard as
-"ablate" (3:06).
+Render `lectures_v4/m02/L3.mp4`: 514.5 s (8.6 min), 52 say blocks, 1,373 words,
+36 citations, 0 visual findings, 0 style warnings, 0 take warnings. Silences
+over 1.2 s: the seven planned think pauses, plus one 1.2 s block boundary at
+3:27 (chapter-2 key, then the coin quick check). Clip audit: 52 clips, one
+flag, "see" heard as "sea" (5:57, a homophone, so the audio is correct).
+Full-video audit: no clipping, clicks or overlaps; one recogniser ambiguity,
+"oblate" heard as "ablate" (3:07), in a clip that passes on its own. Frame
+review at 1 fps of every changed passage (intro sweep, omega-perp label, b3
+label, trap, chapter-4 start, prolate omega label, tiles, delta-theta label,
+uses texts at 30 pt): no overlaps, nothing outside the content area.
 
 ## Changes after the independent claim check (2026-12-08)
 
