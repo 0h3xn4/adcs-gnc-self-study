@@ -1656,7 +1656,7 @@ class Lecture(LectureScene):
                      Text("sliders: plane, ellipse or satellite?  ·  D3, D4  ·  gnclab check m03.L2", font_size=TX,
                           color=GREY_B)).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        with self.S("Your turn. Open the lesson notebook and move the sliders. Watch which elements move the plane, the "
+        with self.S("Now open the lesson notebook and move the sliders. Watch which elements move the plane, the "
                     "ellipse, or only the satellite. Then derive D three and D four on paper, and run the lesson "
                     "check.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
