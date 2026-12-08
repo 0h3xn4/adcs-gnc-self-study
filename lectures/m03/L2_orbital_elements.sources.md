@@ -43,24 +43,26 @@ describes). The worked numbers are fixed examples, not drill items.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | The U.S. military uses its own element format, the two-line element set (TLE), and these sets are available to the public; an example TLE printed in Vallado: i = 51.6190°, Ω = 13.3340°, e = 0.0005770, ω = 102.5680°, M = 257.5950°, n = 15.59114070 rev/day (screen values rounded). | Vallado §2.4.2, pp. 105–107, Fig. 2-19 and the decoded values on p. 107 | page images (pp. 105, 107); numeric (a from n = 6768.4 km, Vallado 6768.3568 km, asserted) |
-| 2 | TLE elements are similar but not identical to the classical elements (mean anomaly instead of true anomaly; screen notes "mean anomaly: lesson 3", "mean motion"); six quantities define a satellite's state. | Vallado §2.4.2, pp. 105–106; §2.4, p. 95 | page image (p. 105); text (pp. 95, 106) |
+| 1 | The U.S. military uses its own element format, the two-line element set (TLE), and these sets are available to the public; an example TLE printed in Vallado (narration: "our orbit textbook"): i = 51.6190°, Ω = 13.3340°, e = 0.0005770, ω = 102.5680°, M = 257.5950°, n = 15.59114070 rev/day (screen values rounded). | Vallado §2.4.2, pp. 105–107, Fig. 2-19 and the decoded values on p. 107 | page images (pp. 105, 107); numeric (a from n = 6768.4 km, Vallado 6768.3568 km, asserted) |
+| 2 | TLE elements are similar but not identical to the classical elements (mean anomaly instead of true anomaly; screen note "(lesson 3)" beside M); six quantities define a satellite's state. | Vallado §2.4.2, pp. 105–106; §2.4, p. 95 | page image (p. 105); text (pp. 95, 106) |
 | 3 | Under perturbations, five elements (a, e, i, node, argument of perigee) change very little during one revolution ("slow variables"); anomalies and Cartesian coordinates change a lot (Module 4). | Vallado §9.2, p. 615 | text |
-| 4 | Recap of lesson 1: h = r × v constant, the orbit is flat; ε = −μ/(2a); e points to periapsis; r = p/(1 + e cos ν) (ν = 0 at periapsis). | Vallado §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 27, Eq. (1-21); §2.4.1, pp. 97–98; §1.3.4, p. 29, Eq. (1-24) | page images |
+| 4 | Recap of lesson 1: h = r × v constant, the orbit is flat; ε = −μ/(2a); e points to periapsis, the closest point; r = p/(1 + e cos ν) (ν = 0 at periapsis). | Vallado §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 27, Eq. (1-21); §2.4.1, pp. 97–98; §1.3.4, p. 29, Eq. (1-24) | page images |
 | 5 | Geocentric equatorial frame: fundamental plane = equator; x̂ (Vallado I) to the vernal equinox; ẑ (K) through the North Pole; origin at the Earth's centre. | Vallado §3.3.2, p. 151 | text |
 | 6 | Inclination = tilt of the orbit plane, angle from ẑ to h, cos i = h_z/h, range 0°–180°. | Vallado §2.4.1, p. 99, Eq. (2-82); §2.5, p. 114, Algorithm 9 (h_K/h) | page images |
 | 7 | The ascending node is where the satellite crosses the equator from south to north; node vector n = ẑ × h points to it (Vallado: "vector associated with the ascending node"; the lesson: "points to the ascending node"). | Vallado §2.4.1, p. 99, Eq. (2-83); Fig. 2-16, p. 96 | page images; numeric (n̂ = (cos Ω, sin Ω, 0) asserted) |
 | 8 | Ω (RAAN) = angle in the equatorial plane, positive eastward from x̂ to the ascending node; range 0°–360°; cos Ω = n_x/n. | Vallado §2.4.1, p. 99, Eq. (2-84); p. 114, Algorithm 9 | page images |
 | 9 | Plain words: i tilts the plane, Ω swings it around the pole. | Vallado §2.4.1, p. 99 (i = tilt; Ω measured in the equatorial plane), Fig. 2-16, p. 96 | page images |
-| 10 | Quick-check answer: i = 120° flies against the Earth's rotation; 90°–180° retrograde, 0°–90° travel "with the Earth" (prograde). | Vallado §2.4.1, p. 99 | page image; numeric (velocity at the node has a westward component for i = 120°, asserted) |
+| 10 | Quick-check answer: i = 120° flies against the Earth's rotation; 90°–180° retrograde, 0°–90° travel "with the Earth" (prograde); i = 90° is a polar orbit, over the poles. | Vallado §2.4.1, p. 99 | page image; numeric (velocity at the node has a westward component for i = 120°, asserted) |
 | 11 | Key: two angles fix the plane: i tilts it, Ω turns it. | Vallado §2.4.1, p. 99 | page image |
 | 12 | The eccentricity vector points to periapsis; ω = angle from the ascending node to periapsis, measured in the direction of satellite motion; cos ω = n·e/(n e). | Vallado §2.4.1, p. 98 (e points to periapsis); p. 100, Eq. (2-85) | page images |
 | 13 | True anomaly ν = angle from e to r, the satellite's position relative to periapsis; cos ν = e·r/(e r); with size and shape (a, e) these are the six classical elements. | Vallado §2.4.1, p. 100, Eq. (2-86); Fig. 2-16, p. 96 | page images |
 | 14 | Without perturbations only the true anomaly changes between positions; the state vector (Cartesian coordinates) changes all the time. | Vallado §2.3.1, p. 80; §9.2, p. 615 | text; numeric (live r, v on screen computed with Eqs. 2-104, 2-106) |
 | 15 | Key: five elements describe the orbit; only ν says where the satellite is. | Vallado §2.3.1, p. 80 | text |
+| 15a | Plain words: two angles place the plane, ω turns the ellipse inside it, ν moves the satellite along it. | Vallado §2.4.1, pp. 96, 99–100, Fig. 2-16 | page images |
 | 16 | Observations usually reduce to position and velocity vectors (RV2COE problem). | Vallado §2.5, p. 112 | text |
 | 17 | RV2COE starts with h = r × v, n = K̂ × h and the eccentricity vector (Eq. 2-78). | Vallado §2.5, pp. 112–113, Algorithm 9 | page image (p. 114 shows the algorithm's equations); text pp. 112–113 |
 | 18 | a = −μ/(2ε) from the energy; each angle is the arc cosine of a dot product (Eqs. 2-82, 2-84 to 2-86). | Vallado §2.5, p. 114, Algorithm 9; §2.4.1, pp. 99–100 | page images |
+| 18a | Plain words: h fixes the plane, n marks the node, e marks periapsis; each angle uses one or two of these vectors (Eqs. 2-82, 2-84 to 2-86: ẑ–h, x̂–n, n–e, e–r). | Vallado §2.4.1, pp. 99–100; Fig. 2-16, p. 96 | page images |
 | 19 | Arc cosine returns 0°–180°; for i no further check is needed; Ω, ω, ν range over 0°–360°. | Vallado §2.4.1, pp. 99–100 | page images |
 | 20 | Quick-check answer: 280° has the same cosine as 80°; mirror image across the apse line at the same distance; for each of the three angles one sign test (one quadrant check) decides; finding it is the learner's exercise. | Vallado §2.4.1, p. 100 (ν, ω need a quadrant check); §2.5, p. 114, Algorithm 9 (one IF per angle; tests not stated in the lecture) | page images; numeric (cos 80° = cos 280°, same radius, asserted) |
 | 21 | Key: arc cosine is enough for i; Ω, ω and ν each need a quadrant check. | Vallado §2.4.1, pp. 99–100; §2.5, p. 114 | page images |
@@ -113,7 +115,7 @@ describes). The worked numbers are fixed examples, not drill items.
 | `h = r × v`, `n = ẑ × h`, `e (lesson 1)` | Vallado pp. 112–114, Algorithm 9 |
 | `a = −μ/(2ε)`, `e = |e|`, the four cosines | Vallado p. 114, Algorithm 9 (ξ = ε) |
 | `arccos: 0°…180°`, `i: 0°…180° ✓`, `Ω, ω, ν: 0°…360°` | Vallado pp. 99–100 |
-| `p̂ → periapsis`, `ŵ ∥ h`, `q̂ = ŵ × p̂` | Vallado p. 155; lesson |
+| `perifocal frame`, `p̂ → periapsis`, `ŵ ∥ h`, `q̂ = ŵ × p̂` | Vallado p. 155; lesson |
 | `r_P = p/(1+e cos ν)[cos ν; sin ν; 0]`, `v_P = √(μ/p)[−sin ν; e + cos ν; 0]`, `p = a(1 − e²)` | Vallado p. 116, Eq. (2-104); p. 117, Eq. (2-106); p. 114 |
 | turn list `about ẑ by Ω`, `about n by i`, `about ŵ by ω` | Vallado pp. 118–119 with Eq. (3-15), p. 162; lesson |
 | `A_PN: 3-1-3, Ω, i, ω`, `r_N = A_PNᵀ r_P` | lesson; Vallado p. 119 (transpose), numeric |
@@ -163,5 +165,12 @@ Algorithm 9; p. 151; p. 155; Eq. 3-15). Remarks, no disagreement in substance:
   "their sum".
 - "U.S." is spoken "The United States military".
 - Ω is spoken "capital Omega", ω "omega" or "small omega".
+- Book and word choices for the recogniser and voice: the narration says "our
+  orbit textbook" / "the textbook's algorithm" instead of "Vallado's" (read
+  as "vellato's"), "the closest point" instead of "the conic equation"
+  (read as "konig"), and "a frame that lies in the orbit plane, PQW" instead
+  of "the perifocal frame" (read as "parafocal"); "perifocal frame" is shown
+  on screen. "Equinoctial" is kept (one occurrence, key sentence of
+  chapter 5); its pronunciation is reported as a respelling request.
 - "D3", "D4" are spoken "D three", "D four"; "PQW" is written unspaced so the
   framework spells it as letters (spaced capitals would be read as a matrix).

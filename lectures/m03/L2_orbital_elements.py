@@ -608,17 +608,14 @@ class Lecture(LectureScene):
             MathTex(rf"\omega = {TLE['w']:.2f}^\circ", font_size=MS, color=EC),
             MathTex(rf"M = {TLE['M']:.2f}^\circ", font_size=MS),
             MathTex(rf"n = {TLE['n']:.2f}\ \mathrm{{rev/day}}", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.28).move_to([RX - 0.6, 0.35, 0])
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
+        rows.move_to([0, 0.35, 0]).align_to([RBOX[0] + 0.35, 0, 0], LEFT)
         src = Text("element set printed in Vallado, p. 107", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
         self.fitw(src, RBOX[1] - RBOX[0] - 0.1)
-        mnote = Text("mean anomaly: lesson 3", font_size=TS, color=GREY_B).next_to(rows[4], RIGHT, buff=0.35)
-        nnote = Text("mean motion", font_size=TS, color=GREY_B).next_to(rows[5], RIGHT, buff=0.35)
-        if mnote.get_right()[0] > CX1 - 0.05:
-            for m_ in (mnote, nnote):
-                m_.shift((CX1 - 0.05 - mnote.get_right()[0]) * RIGHT)
+        mnote = Text("(lesson 3)", font_size=TS, color=GREY_B).next_to(rows[4], RIGHT, buff=0.4)
 
         txt = ("Welcome to lesson two. The United States military uses a compact format for orbits, the two line "
-               "element set, and makes these sets available to the public. Here is one, printed in Vallado's book. "
+               "element set, and makes these sets available to the public. Here is one, printed in our orbit textbook. "
                "It holds an inclination of fifty one point six degrees, an almost circular shape, and a few more angles.")
         with self.S(txt, cite="Vallado §2.4.2, pp. 105–107") as t:
             T = self.sent_times(t, txt)
@@ -638,7 +635,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="Vallado §2.4, p. 95; §2.4.2, pp. 105–106") as t:
             T = self.sent_times(t, txt)
             self.play(Create(box), run_time=1.2)
-            self.play(FadeIn(mnote), FadeIn(nnote), run_time=1.0)
+            self.play(FadeIn(mnote), run_time=1.0)
 
         # where we are ------------------------------------------------------
         h_map = band_title("Where you are")
@@ -663,8 +660,7 @@ class Lecture(LectureScene):
         h_back = band_title("From lesson 1")
         th = self.l1_thumbs()
         txt = ("A quick look back at lesson one. The angular momentum h is constant, so the orbit is flat. Energy "
-               "fixes the semi-major axis. And the eccentricity vector points to periapsis, where the conic equation "
-               "starts.")
+               "fixes the semi-major axis. And the eccentricity vector points to periapsis, the closest point.")
         with self.S(txt, cite="Vallado §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 27, Eq. (1-21); §2.4.1, p. 98; "
                               "§1.3.4, p. 29, Eq. (1-24)") as t:
             T = self.sent_times(t, txt)
@@ -786,7 +782,7 @@ class Lecture(LectureScene):
         ia = always_redraw(iarc)
         f_i = VGroup(MathTex(r"\cos i = \frac{h_z}{h}", font_size=MT, color=HC),
                      MathTex(r"0^\circ \le i \le 180^\circ", font_size=MS, color=HC)
-                     ).arrange(DOWN, buff=0.35).move_to([RX, -1.4, 0])
+                     ).arrange(DOWN, buff=0.3).move_to([RX, 1.75, 0])
         txt = ("Now add the orbit. It lies in its own plane, tilted against the equator. The inclination, i, is the "
                "angle from z to the angular momentum h. It runs from zero to one hundred eighty degrees.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99, Eq. (2-82)") as t:
@@ -813,8 +809,8 @@ class Lecture(LectureScene):
         vdir = unit(np.cross(H_EX, node_p))
         nd = Dot(v.p(node_p), radius=0.11, color=WHITE)
         nmov = arrow2(v.p(node_p), v.p(node_p + 6000 * vdir), VC, 6, 0.2)
-        nlab = Text("ascending node", font_size=TS).move_to(v.p(node_p) + np.array([0.3, -0.55, 0]))
-        f_n = MathTex(r"\mathbf n = \hat{\mathbf z} \times \mathbf h", font_size=MT, color=NC).move_to([RX, 1.9, 0])
+        nlab = Text("ascending node", font_size=TS).move_to(v.p(node_p) + np.array([1.25, -1.15, 0]))
+        f_n = MathTex(r"\mathbf n = \hat{\mathbf z} \times \mathbf h", font_size=MT, color=NC).move_to([RX, 0.35, 0])
         txt = ("The orbit crosses the equator twice. At the ascending node, the satellite goes north. The node vector n "
                "equals z cross h, and it points to that node.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99, Eq. (2-83)") as t:
@@ -833,7 +829,7 @@ class Lecture(LectureScene):
         Oa = always_redraw(Oarc)
         f_O = VGroup(MathTex(r"\cos\Omega = \frac{n_x}{n}", font_size=MT, color=NC),
                      MathTex(r"\text{eastward},\ 0^\circ \dots 360^\circ", font_size=MS, color=NC)
-                     ).arrange(DOWN, buff=0.3).move_to([RX, 0.15, 0])
+                     ).arrange(DOWN, buff=0.3).move_to([RX, -1.0, 0])
         txt = ("Capital Omega, the right ascension of the ascending node, is the angle from x to n. It is measured "
                "eastward in the equator, from zero to three hundred sixty degrees.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99, Eq. (2-84)") as t:
@@ -874,13 +870,14 @@ class Lecture(LectureScene):
         na = always_redraw(node_arrows)
         tags = VGroup(Text("Earth turns", font_size=TS, color=GREYN), Text("satellite", font_size=TS, color=VC))
         ans = VGroup(MathTex(r"i > 90^\circ:\ \text{retrograde}", font_size=MS, color=VC),
-                     MathTex(r"i < 90^\circ:\ \text{with the Earth}", font_size=MS, color=GREYN)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.95, 0])
+                     MathTex(r"i < 90^\circ:\ \text{with the Earth}", font_size=MS, color=GREYN),
+                     MathTex(r"i = 90^\circ:\ \text{polar}", font_size=MS, color=GREYN)
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([RX, -1.75, 0])
         txt = ("Against the Earth's rotation. Above ninety degrees, an orbit is retrograde. Below ninety degrees, it "
-               "travels with the Earth.")
+               "travels with the Earth. At exactly ninety degrees, it flies over the poles.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeOut(f_O[1]), FadeIn(na), run_time=0.8)
+            self.play(FadeOut(q), FadeOut(f_O[1]), FadeOut(f_n), FadeIn(na), run_time=0.8)
             self.play(it.animate.set_value(120), run_time=2.0)
             tags[0].move_to(na[1].get_end() + np.array([0.2, 0.35, 0]))
             tags[1].move_to(na[2].get_end() + np.array([-0.2, -0.35, 0]))
@@ -889,6 +886,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(ans[0]), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(ans[1]), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(FadeIn(ans[2]), run_time=1.0)
             with self.key_after(t, "Two angles fix the plane. The inclination tilts it, and capital Omega turns it.",
                                 cite="Vallado §2.4.1, p. 99") as t2:
                 self.seq(t2, [([FadeOut(tags), FadeOut(na), FadeOut(ans), it.animate.set_value(EX["i"])], 1.8),
@@ -916,7 +915,7 @@ class Lecture(LectureScene):
         f_w = VGroup(MathTex(r"\cos\omega = \frac{\mathbf n \cdot \mathbf e}{n\,e}", font_size=MT, color=EC),
                      Text("from n to e, with the motion", font_size=TS, color=EC)
                      ).arrange(DOWN, buff=0.3).move_to([RX, 1.2, 0])
-        keep = [P["earth"], P["disc"], P["axes"], P["orb"], P["hv"], P["nv"]]
+        keep = [P["earth"], P["disc"], P["axes"], P["orb"], P["hv"], P["nv"], P["ia"], P["Oa"]]
         txt = ("Inside the plane, two more angles. The eccentricity vector e points to periapsis. The argument of "
                "periapsis, small omega, is the angle from n to e, measured in the direction of motion.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 98, 100, Eq. (2-85)") as t:
@@ -950,6 +949,17 @@ class Lecture(LectureScene):
             self.play(FadeIn(sg), run_time=1.2)
             self.at(t, T[1][0])
             self.play(Write(f_nu), run_time=1.5)
+
+        txt = ("In plain words, two angles place the plane. Small omega turns the ellipse inside it. And nu moves the "
+               "satellite along it.")
+        with self.S(txt, cite="Vallado §2.4.1, pp. 96, 99–100, Fig. 2-16", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(VGroup(P["ia"], P["Oa"]), color=WHITE, scale_factor=1.06), run_time=1.5)
+            self.at(t, T[1][0])
+            self.play(Indicate(VGroup(warc, wl), color=WHITE, scale_factor=1.1), run_time=1.5)
+            self.at(t, T[2][0])
+            self.play(nut.animate.set_value(EX["nu"] + 40), run_time=1.5)
+            self.play(nut.animate.set_value(EX["nu"]), run_time=1.2)
 
         # six versus six
         def el_rows(nu_val=None):
@@ -1088,6 +1098,16 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(LaggedStart(*[FadeIn(f_, shift=0.15 * RIGHT) for f_ in fl[2:]], lag_ratio=0.45), run_time=2.4)
 
+        txt = ("In plain words, h fixes the plane, n marks the node, and e marks periapsis. Each angle uses one or two "
+               "of these arrows.")
+        with self.S(txt, cite="Vallado §2.4.1, pp. 96, 99–100, Fig. 2-16", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(hv, color=WHITE, scale_factor=1.08), run_time=1.0)
+            self.play(Indicate(nv, color=WHITE, scale_factor=1.08), run_time=1.0)
+            self.play(Indicate(ev, color=WHITE, scale_factor=1.08), run_time=1.0)
+            self.at(t, T[1][0])
+            self.play(Circumscribe(fl[2:], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.5)
+
         res_txt = [f"{EL_SHOW['a']:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}", f"{EL_SHOW['e']:.3f}",
                    f"{EL_SHOW['i']:.1f}^\\circ", f"{EL_SHOW['Om']:.1f}^\\circ", f"{EL_SHOW['w']:.1f}^\\circ",
                    f"{EL_SHOW['nu']:.1f}^\\circ"]
@@ -1162,7 +1182,7 @@ class Lecture(LectureScene):
         a2 = Arc(radius=0.75, start_angle=0, angle=nu2, arc_center=F0, color=YELLOW, stroke_width=5)
         a2l = MathTex(r"280^\circ", font_size=MS, color=YELLOW).move_to(F0 + np.array([-1.1, 0.55, 0]))
         same = Text("same cosine, same distance", font_size=TS, color=YELLOW).move_to([RX + 0.2, -1.9, 0])
-        test = Text("one sign test each: your exercise", font_size=TS).move_to([RX + 0.2, -2.6, 0])
+        test = Text("one sign test each: your exercise", font_size=TS).move_to([RX, -2.6, 0])
         self.fitw(test, RBOX[1] - RBOX[0] - 0.1)
         txt = ("Two hundred eighty degrees. It is the mirror image across the line to periapsis, at the same distance. "
                "For each of these three angles, one sign test tells the two apart. Finding those tests is your exercise.")
@@ -1200,19 +1220,22 @@ class Lecture(LectureScene):
         wsym = hsym(F0 + np.array([-0.75, 0.75, 0]))
         wl_ = MathTex(r"\hat{\mathbf w}", font_size=MS, color=HC).next_to(wsym, LEFT, buff=0.12)
         mv = arrow2(pl(200 * D2R), pl(225 * D2R), GREY_B, 5, 0.2)
-        info = VGroup(MathTex(r"\hat{\mathbf p} \to \text{periapsis}", font_size=MS, color=EC),
+        info = VGroup(Text("perifocal frame", font_size=TX),
+                      MathTex(r"\hat{\mathbf p} \to \text{periapsis}", font_size=MS, color=EC),
                       MathTex(r"\hat{\mathbf w} \parallel \mathbf h", font_size=MS, color=HC),
                       MathTex(r"\hat{\mathbf q} = \hat{\mathbf w} \times \hat{\mathbf p}", font_size=MS, color=EC)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX, 0.6, 0])
-        txt = ("Now the way back. Start in the perifocal frame, PQW. p points to periapsis, w points along h, and q lies "
+        txt = ("Now the way back. Start in a frame that lies in the orbit plane, PQW. p points to periapsis, w points along h, and q lies "
                "ninety degrees ahead, in the direction of motion.")
         with self.S(txt, cite="Vallado §3.3.3, p. 155") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(e_d), Create(ell), FadeIn(mv)], rt=1.2)
             self.at(t, T[1][0])
-            self.play(GrowArrow(pax), FadeIn(pl_), FadeIn(info[0]), run_time=1.2)
-            self.play(FadeIn(wsym), FadeIn(wl_), FadeIn(info[1]), run_time=1.2)
-            self.play(GrowArrow(qax), FadeIn(ql_), FadeIn(info[2]), run_time=1.2)
+            self.play(FadeIn(info[0]), run_time=0.6)
+            self.at(t, T[2][0])
+            self.play(GrowArrow(pax), FadeIn(pl_), FadeIn(info[1]), run_time=1.2)
+            self.play(FadeIn(wsym), FadeIn(wl_), FadeIn(info[2]), run_time=1.2)
+            self.play(GrowArrow(qax), FadeIn(ql_), FadeIn(info[3]), run_time=1.2)
 
         nut = ValueTracker(EX["nu"])
         VS = 0.22                                  # scene units per km/s
@@ -1275,8 +1298,8 @@ class Lecture(LectureScene):
                        MathTex(r"2.\ \text{about } \mathbf n\text{ by } i", font_size=MS, color=HC),
                        MathTex(r"3.\ \text{about } \hat{\mathbf w}\text{ by } \omega", font_size=MS, color=EC)
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX, 1.2, 0])
-        txt = ("Next, turn a copy of the frame N until it becomes PQW, with three elementary turns. Turn about z by "
-               "capital Omega, to the node. Tilt about the node line by i. Then turn about w by omega, to periapsis.")
+        txt = ("Next, turn a copy of frame N into PQW, in three elementary turns. First turn about z by capital "
+               "Omega, to the node. Then tilt about the node line by i. Last, turn about w by omega, to periapsis.")
         with self.S(txt, cite="Vallado §2.6, pp. 118–119; §3.3.3, p. 162, Eq. (3-15)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(earth), FadeIn(disc), FadeIn(axes), FadeIn(orb), FadeIn(tri)], keep=[hd], rt=1.2)
@@ -1453,7 +1476,7 @@ class Lecture(LectureScene):
         sub_ = Text("Vallado, Eqs. 2-105 and 2-107: the same substitution", font_size=TS, color=GREY_B).move_to([0, -2.4, 0])
         self.fitw(sub_, CX1 - CX0 - 0.4)
         txt = ("Your code follows one rule. Set the undefined angles to zero, and put the combined angle in the free "
-               "slot. Vallado's algorithm makes the same substitution.")
+               "slot. The textbook's algorithm makes the same substitution.")
         with self.S(txt, cite="lesson m03 L2; Vallado §2.6, pp. 117–118, Eqs. (2-105), (2-107)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(tab[:4])], keep=[hd], rt=1.0)
@@ -1495,9 +1518,9 @@ class Lecture(LectureScene):
             k = wtr2.get_value()
             wv = NS0["w"] + k * (NS1["w"] - NS0["w"])
             nv_ = NS0["nu"] + k * (NS1["nu"] - NS0["nu"])
-            g = VGroup(MathTex(rf"\omega = {wv:5.1f}^\circ", font_size=MS, color=EC),
-                       MathTex(rf"\nu = {nv_:5.1f}^\circ", font_size=MS, color=RC),
-                       MathTex(rf"u = {wv + nv_:5.1f}^\circ", font_size=MS, color=SC_))
+            g = VGroup(MathTex(rf"\omega = {wv:.1f}^\circ", font_size=MT, color=EC),
+                       MathTex(rf"\nu = {nv_:.1f}^\circ", font_size=MT, color=RC),
+                       MathTex(rf"u = {wv + nv_:.1f}^\circ", font_size=MT, color=SC_))
             g.arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX + 0.3, -0.4, 0], aligned_edge=LEFT)
             g.align_to([RBOX[0] + 1.0, 0, 0], LEFT)
             return g
