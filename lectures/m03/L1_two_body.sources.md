@@ -163,11 +163,14 @@ half" → ".5", "thirty nine thousand" → "39,000"), and the spelling "Valado".
 The final audio audit flags two more items that are also recogniser artefacts,
 checked by a separate Whisper pass on the cut: "CUT-END" at 0:00 (the last word
 "thirty nine thousand" was transcribed "39,000"; the sentence is complete) and an
-inserted "minus" at 0:45 (Whisper writes "Runge Kutta four" as "Rund-Kutta-4").
+inserted "minus" at 0:45 (Whisper writes "Runge Kutta four" as "Rund-Kutta-4";
+the narration text has no hyphens, so the hyphen comes from the recogniser).
 
 ## Render
 
-Final render: 8.5 min (512 s), 1338 words, 29 citations, 0 visual findings,
-0 style warnings. The title card says "about 9 minutes". Silences longer than
-1.2 s are the question and key pauses; the 1.4 s at 8.17 min is the key-tone
-padding between the two recap key blocks.
+Final render (after the verifier's v1 findings): 8.6 min (513.4 s), 1339 words,
+29 citations, 0 visual findings, 0 style warnings. The title card says "about 9
+minutes". Silences longer than 1.2 s are the question and key pauses; the 1.4 s
+at 8.20 min is the key-tone padding between the two recap key blocks. Audio
+audit: no clipping, no clicks, no overlaps; 9 speech items, all recogniser
+artefacts (numbers as digits, "Valado", the two items above).

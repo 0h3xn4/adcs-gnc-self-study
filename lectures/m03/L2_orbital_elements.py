@@ -587,7 +587,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 3 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 3 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -779,7 +779,6 @@ class Lecture(LectureScene):
             mid_ = 10500 * unit(rot_about(unit(k), [0, 0, 1], it.get_value() * D2R / 2))
             g.add(lab3(v, "i", mid_, HC, (0.05, 0.3)))
             return g
-        ia = always_redraw(iarc)
         f_i = VGroup(MathTex(r"\cos i = \frac{h_z}{h}", font_size=MT, color=HC),
                      MathTex(r"0^\circ \le i \le 180^\circ", font_size=MS, color=HC)
                      ).arrange(DOWN, buff=0.3).move_to([RX, 1.75, 0])
@@ -792,6 +791,7 @@ class Lecture(LectureScene):
             self.play(it.animate.set_value(EX["i"]), run_time=2.2)
             self.at(t, T[2][0])
             self.play(FadeIn(hv), run_time=1.0)
+            ia = always_redraw(iarc)          # created now: an always_redraw that starts empty keeps placeholder types
             self.add(ia)
             self.play(Write(f_i[0]), run_time=1.5)
             self.at(t, T[3][0])
@@ -846,7 +846,7 @@ class Lecture(LectureScene):
             self.play(it.animate.set_value(70), run_time=1.5)
             self.play(it.animate.set_value(EX["i"]), run_time=1.5)
             self.at(t, T[0][0] + 0.55 * (T[0][1] - T[0][0]))
-            self.play(Ot.animate.set_value(110), run_time=1.8)
+            self.play(Ot.animate.set_value(75), run_time=1.8)
             self.play(Ot.animate.set_value(EX["Om"]), run_time=1.5)
 
         q = MathTex(r"i = 120^\circ:\ \text{which way?}", font_size=MT, color=YELLOW).move_to([RX, -2.6, 0])
@@ -868,19 +868,21 @@ class Lecture(LectureScene):
                        arrow2(v.p(npos), v.p(npos + 7000 * sv), VC, 6, 0.2))
             return g
         na = always_redraw(node_arrows)
-        tags = VGroup(Text("Earth turns", font_size=TS, color=GREYN), Text("satellite", font_size=TS, color=VC))
+        tags = VGroup(VGroup(arrow2(ORIGIN, 0.7 * RIGHT, GREYN, 6, 0.2), Text("Earth turns", font_size=TS, color=GREYN)
+                             ).arrange(RIGHT, buff=0.15),
+                      VGroup(arrow2(ORIGIN, 0.7 * RIGHT, VC, 6, 0.2), Text("satellite", font_size=TS, color=VC)
+                             ).arrange(RIGHT, buff=0.15)).arrange(RIGHT, buff=0.6).move_to([RX, -2.75, 0])
         ans = VGroup(MathTex(r"i > 90^\circ:\ \text{retrograde}", font_size=MS, color=VC),
                      MathTex(r"i < 90^\circ:\ \text{with the Earth}", font_size=MS, color=GREYN),
                      MathTex(r"i = 90^\circ:\ \text{polar}", font_size=MS, color=GREYN)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([RX, -1.75, 0])
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([RX, -1.25, 0])
         txt = ("Against the Earth's rotation. Above ninety degrees, an orbit is retrograde. Below ninety degrees, it "
                "travels with the Earth. At exactly ninety degrees, it flies over the poles.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeOut(f_O[1]), FadeOut(f_n), FadeIn(na), run_time=0.8)
+            self.play(FadeOut(q), FadeOut(f_O[1]), FadeOut(f_n), f_O[0].animate.move_to([RX, 0.35, 0]),
+                      FadeOut(hv), FadeOut(ia), FadeIn(na), run_time=0.8)
             self.play(it.animate.set_value(120), run_time=2.0)
-            tags[0].move_to(na[1].get_end() + np.array([0.2, 0.35, 0]))
-            tags[1].move_to(na[2].get_end() + np.array([-0.2, -0.35, 0]))
             self.play(FadeIn(tags), run_time=0.8)
             self.at(t, T[1][0])
             self.play(FadeIn(ans[0]), run_time=1.0)
@@ -891,6 +893,7 @@ class Lecture(LectureScene):
             with self.key_after(t, "Two angles fix the plane. The inclination tilts it, and capital Omega turns it.",
                                 cite="Vallado §2.4.1, p. 99") as t2:
                 self.seq(t2, [([FadeOut(tags), FadeOut(na), FadeOut(ans), it.animate.set_value(EX["i"])], 1.8),
+                              ([FadeIn(hv), FadeIn(ia)], 0.6),
                               (Circumscribe(VGroup(f_i[0], f_O[0]), color=YELLOW, stroke_width=5, buff=0.15), 1.5)])
         self.plane = dict(orb=orb, hv=hv, ia=ia, nv=nv, Oa=Oa, it=it, Ot=Ot, earth=earth, disc=disc, axes=axes)
 
@@ -958,7 +961,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Indicate(VGroup(warc, wl), color=WHITE, scale_factor=1.1), run_time=1.5)
             self.at(t, T[2][0])
-            self.play(nut.animate.set_value(EX["nu"] + 40), run_time=1.5)
+            self.play(nut.animate.set_value(EX["nu"] - 40), run_time=1.5)
             self.play(nut.animate.set_value(EX["nu"]), run_time=1.2)
 
         # six versus six
@@ -1270,7 +1273,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Write(frm[1]), run_time=1.5)
 
-        qn = MathTex(r"\nu = 0:\ \mathbf v\,?", font_size=MT, color=YELLOW).move_to(pl(0) + np.array([-0.2, -1.4, 0]))
+        qn = MathTex(r"\nu = 0:\ \mathbf v\,?", font_size=MT, color=YELLOW).move_to([RX + 0.1, -2.7, 0])
         with self.S("Before I show it. At periapsis, nu is zero. Which way does v point?", tone="question") as t:
             self.play(FadeIn(qn), run_time=0.8)
         self.wait(PAUSE)
@@ -1504,10 +1507,11 @@ class Lecture(LectureScene):
         def peri_f():
             a_ = wtr.get_value() * D2R
             d = np.array([np.cos(a_), np.sin(a_), 0])
-            g = VGroup(arrow2(F0 + Sn * R_E * d, F0 + 2.0 * d, EC, 7, 0.24),
+            Ro = Sn * NS["a"]
+            g = VGroup(arrow2(F0 + (Ro + 0.05) * d, F0 + (Ro + 0.4) * d, EC, 7, 0.22),
                        Arc(radius=1.25, start_angle=0, angle=a_, arc_center=F0, color=EC, stroke_width=5))
             g.add(MathTex(r"\omega", font_size=MS, color=EC).move_to(F0 + 1.6 * np.array([np.cos(a_ / 2), np.sin(a_ / 2), 0])))
-            g.add(Text("periapsis", font_size=TS, color=EC).move_to(F0 + 2.0 * d + 0.45 * d + np.array([0.3, 0.0, 0])))
+            g.add(Text("periapsis", font_size=TS, color=EC).next_to(F0 + (Ro + 0.4) * d, d, buff=0.08))
             for m in g:
                 m.audit_ok = True
             return g
@@ -1525,7 +1529,7 @@ class Lecture(LectureScene):
             g.align_to([RBOX[0] + 1.0, 0, 0], LEFT)
             return g
         vals = always_redraw(vals_f)
-        e6 = MathTex(r"e = 10^{-6}", font_size=MT, color=EC).move_to([RBOX[0] + 1.0, 1.7, 0], aligned_edge=LEFT)
+        e6 = MathTex(r"e = 10^{-6}", font_size=MT, color=EC).move_to([RBOX[0] + 1.0, 2.0, 0], aligned_edge=LEFT)
         e6.align_to([RBOX[0] + 1.0, 0, 0], LEFT)
         txt = ("Real orbits are never exactly circular or equatorial. Take an inclined orbit with an eccentricity of "
                "one in a million.")
@@ -1537,7 +1541,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(e6), FadeIn(pg), FadeIn(vals), run_time=1.2)
 
         push = arrow2(sp, sp + 0.9 * np.array([-np.sin(uu), np.cos(uu), 0]), VC, 7, 0.24)
-        pl_ = MathTex(r"+1\ \mathrm{cm/s}", font_size=MS, color=VC).move_to(push.get_end() + np.array([-0.2, 0.45, 0]))
+        pl_ = MathTex(r"\text{push: } +1\ \mathrm{cm/s}", font_size=MS, color=VC).move_to([RBOX[0] + 1.0, -2.1, 0])
+        pl_.align_to([RBOX[0] + 1.0, 0, 0], LEFT)
         with self.S("Before I show it. You push the satellite forward by one centimeter per second. What happens to "
                     "omega?", tone="question") as t:
             self.play(GrowArrow(push), FadeIn(pl_), run_time=1.0)

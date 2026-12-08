@@ -101,8 +101,8 @@ and f and g from their cross-product definitions (Eqs. 2-59 to 2-62).
 - f and g on the Molniya orbit, six hours from a start before apogee: f, g (in hours) and
   f ġ − ḟ g = 1.000000 live (asserted at 25 times); the analytic states agree with a
   DOP853 integration to < 1 m (asserted).
-- Round trip with f and g, six hours out and back: |Δr| below 10^k m with k ≤ −3
-  (value asserted in the code; shown as "< 10^k m").
+- Round trip with f and g, six hours out and back: |Δr| ≈ 7 · 10⁻⁹ m, shown as
+  "< 10⁻⁸ m" (the exponent is computed; the code asserts it is ≤ −3).
 
 ## On-screen formulas and where they were checked
 
@@ -162,3 +162,29 @@ agree. Remarks, no disagreement in substance:
   ("the semi-major axis" instead of "a times …"); the area formula and n = √(μ/a³) are on
   screen but not read symbol by symbol.
 - "J2" is written unspaced (spoken "J two" by the framework).
+
+Changes after the first fast check (Whisper or the signal checks found no clean take):
+
+- "Vallado" was heard "valado", "volato", "balato": the narration now says "the book"
+  (the citation on screen names Vallado). Respelling request for the framework.
+- "only one hundredth" (heard "one hundred": a meaning change) → "just zero point zero one".
+- "so a is negative" ("a" heard "it") → "so its semi-major axis is negative".
+- "M of ten gives H of …" (garbled) → "an M of ten gives an H of …".
+- "add the two turns back to E" ("E" heard "ear") → "… back to the eccentric anomaly".
+- "Measure x along the long axis …, and y across it" ("y" heard "yi") → "Measure one
+  coordinate along the long axis …, and one across it" (x and y stay on screen).
+- "At perigee and at apogee, M and nu agree" (garbled) → "M and nu agree at perigee, and
+  again at apogee."
+- "out of three sixty" (Whisper inserted "hundred") → "out of three hundred sixty".
+- "hyperbolas" (heard "hyperbolus") → "the hyperbola"; "millimetre" → "millimeter"
+  (the recogniser's spelling).
+- "guess" (style rule for prompts) → "estimate"; "You derive f yourself" (f dropped) →
+  "The formula for f is yours to derive".
+- Short hiccups (50–70 ms) at the start of three blocks: openings reworded ("Here is a
+  quick look back …", "Newton's first step flies far off.", "Every propagator has …").
+- Full render: two 80 ms hiccups on the isolated words "It" and "at" in "It crosses zero
+  far away, at two hundred fifty five degrees" → "So the next estimate lands at two
+  hundred fifty five degrees."
+
+Recogniser ambiguities (not fixed): "nu" is written "new" by Whisper (homophone);
+"apogee" spelled "apaji".

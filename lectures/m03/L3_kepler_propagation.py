@@ -534,8 +534,8 @@ class Lecture(LectureScene):
                       MathTex(r"\text{apogee: } 38\,567\ \mathrm{km}", font_size=MS)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([RX, 0.2, 0])
         note = Text("altitudes, Vallado Table 9-4", font_size=TS, color=GREY_B).move_to([RX, -1.1, 0])
-        lp = Text("perigee", font_size=TS, color=GREY_B).move_to(sat_pt(0) + np.array([0.0, -0.95, 0]))
-        la = Text("apogee", font_size=TS, color=GREY_B).move_to(sat_pt(np.pi) + np.array([0.75, 0.75, 0]))
+        lp = Text("perigee", font_size=TS, color=GREY_B).next_to(sat_pt(0), RIGHT, buff=0.3)
+        la = Text("apogee", font_size=TS, color=GREY_B).next_to(sat_pt(np.pi), RIGHT, buff=0.3).shift(0.12 * UP)
         txt = ("Welcome to lesson three. The Soviet Union used Molniya orbits for communications over its far "
                "northern lands. The orbit is a long ellipse, with its high point over Russia.")
         with self.S(txt, cite="Vallado §9.9.2, p. 714; §9.9.3, p. 725; Table 9-4, p. 726") as t:
@@ -612,8 +612,8 @@ class Lecture(LectureScene):
             goals.scale_to_fit_width(CX1 - CX0 - 0.3)
             self.mark_small(goals)
         goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, turn a time into a place on the orbit, with Kepler's "
-               "equation. Second, solve it with Newton's method, even for thin ellipses. And third, propagate a "
+        txt = ("By the end, you can do three things. First, use Kepler's equation to turn a time into a place on "
+               "the orbit. Second, solve it with Newton's method, even for thin ellipses. And third, propagate a "
                "state with f and g, and check the result.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1017,16 +1017,17 @@ class Lecture(LectureScene):
         if sl.width > 4.4:
             sl.scale_to_fit_width(4.4)
             self.mark_small(sl)
-        txt = ("The first step flies far off. At perigee the slope is one minus e, only zero point zero one. The "
-               "tangent is almost flat, so it crosses zero far away, at two hundred fifty five degrees. The root is "
-               "at thirty seven.")
+        txt = ("Newton's first step flies far off. At perigee the slope is one minus e, just zero point zero one. "
+               "The tangent is almost flat. So the next estimate lands at two hundred fifty five degrees. But the "
+               "root is at thirty seven.")
         with self.S(txt, cite="Vallado §2.2.5, p. 65") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(sl), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(tgt[2]), Create(tgt[1]), run_time=2.0)
-            self.play(FadeIn(land), run_time=0.8)
             self.at(t, T[3][0])
+            self.play(FadeIn(land), run_time=0.8)
+            self.at(t, T[4][0])
             self.play(FadeIn(root2), FadeIn(rt_), run_time=1.0)
 
         n11 = MathTex(rf"{len(TRAP) - 1}\ \text{{steps}}", font_size=MT, color=FC_).move_to([4.35, -2.6, 0])
@@ -1211,7 +1212,7 @@ class Lecture(LectureScene):
         r0a = arrow2(FOC, opt(r0p), WHITE, 6, 0.22)
         v0a = arrow2(opt(r0p), opt(r0p) + VS * np.array([*v0p, 0]) / 1.0 * 1.0, SC_, 6, 0.22)
         l_r0 = MathTex(r"\mathbf r_0", font_size=MS).next_to(opt(r0p), LEFT, buff=0.15)
-        l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), RIGHT, buff=0.15)
+        l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), DOWN, buff=0.12)
         sat = always_redraw(lambda: Dot(opt(st()[0]), radius=0.13, color=SC_))
         q = VGroup(MathTex(r"\mathbf r_0,\ \mathbf v_0\ \text{now}", font_size=MT),
                    MathTex(r"\mathbf r,\ \mathbf v\ \text{after}\ \Delta t\ ?", font_size=MT, color=SC_)
@@ -1274,7 +1275,7 @@ class Lecture(LectureScene):
             return VGroup(MathTex(rf"f = {sgn(f_, 2)}", font_size=MS),
                           MathTex(rf"g = {sgn(g_ / 3600, 2)}\ \mathrm{{h}}", font_size=MS),
                           MathTex(rf"f\dot g - \dot f g = {f_ * gd_ - fd_ * g_:.6f}", font_size=MS, color=GREEN)
-                          ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.5, 0])
+                          ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.9, 0])
         live = always_redraw(readout)
         for _t in np.linspace(0, DT_FG, 25):                     # the live check shows 1.000000 throughout
             _f, _g, _fd, _gd = fg(S0, state_at(T0_FG + _t + 1e-3))

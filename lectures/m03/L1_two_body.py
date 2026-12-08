@@ -681,11 +681,11 @@ class Lecture(LectureScene):
 
         # weakens with the square of the distance
         sats = VGroup()
-        for d, ang in ((2.2, 70.0), (2.8, 35.0), (3.4, 5.0)):
+        for d, ang in ((2.3, 70.0), (2.8, 35.0), (3.2, 5.0)):
             q = ec + d * np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang)), 0])
             w = (ec - q) / d
-            L = 0.92 * (2.2 / d) ** 2                  # length ~ 1/d^2
-            assert d - 0.15 - L > 1.0 + 0.1 and L > 0.38   # tip stays off the Earth disc; far arrow visible
+            L = 0.9 * (2.3 / d) ** 2                  # length ~ 1/d^2
+            assert d - 0.15 - L > 1.0 + 0.2 and L > 0.45   # tip stays off the Earth disc; far arrow visible
             sats.add(VGroup(Dot(q, radius=0.12, color=WHITE), arrow2(q + 0.15 * w, q + (0.15 + L) * w, GC, 7, 0.2)))
         inv = MathTex(r"|\ddot{\mathbf r}| = \frac{\mu}{r^2}", font_size=MT, color=GC).move_to([RX, -0.2, 0])
         txt = "In plain words, the acceleration always points at the Earth's center. And it weakens with the square of the distance."
@@ -1006,7 +1006,7 @@ class Lecture(LectureScene):
                      color=EC).move_to([RX, 1.9, 0])
         pts = Text("points to periapsis", font_size=TS, color=EC).move_to([RX, 0.55, 0])
         own = Text("constant: show it yourself", font_size=TS, color=GREY_B).move_to([RX, -0.2, 0])
-        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([1.0, 0.36, 0]))
+        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([0.75, -0.32, 0]))
         txt = ("The third constant is a vector. Take v cross h over mu, and subtract the unit vector along r. This "
                "eccentricity vector stays constant. It lies in the orbit plane, and it always points to periapsis. "
                "Show for yourself that it does not change.")
