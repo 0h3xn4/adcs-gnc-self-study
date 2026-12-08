@@ -481,11 +481,14 @@ class Lecture(LectureScene):
         earth = earth_cap([2.6, -9.2, 0], 6.6, -3.05)
         elab = Text("Earth", font_size=TS, color=WHITE).move_to([2.6, -2.85, 0])
         sat = self.satellite([2.6, 0.0, 0], 1.7)
-        cap = Text("TRAAC, 1962 (sketch)", font_size=TS, color=GREY_B).move_to([-1.6, -0.1, 0])
+        # generic drawing: M&C p. 8 says nothing about TRAAC's shape, so the caption does not name it
+        cap = VGroup(Text("gravity-gradient boom", font_size=TS, color=GREY_B),
+                     Text("(generic sketch)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
+        cap.move_to([-1.6, -0.1, 0])
         nad = DashedLine([2.6, -1.95, 0], [2.6, -2.55, 0], color=NC, stroke_width=5, dash_length=0.1)
         nad.audit_ok = True
-        txt = ("Welcome to lesson four. In nineteen sixty two, the Transit Research and Attitude Control satellite was "
-               "the first to show it. Gravity gradient torques can keep one axis of a spacecraft pointed at the Earth.")
+        txt = ("Welcome to lesson four. The Transit Research and Attitude Control satellite, launched in nineteen sixty "
+               "two, was the first to show it. Gravity gradient torques can keep one axis of a spacecraft pointed at the Earth.")
         with self.S(txt, cite="M&C Ch. 1, p. 8") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -719,9 +722,9 @@ class Lecture(LectureScene):
         sp = [ec + 4.3 * np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), 0]) for a in angs]
         sats = VGroup(*[Square(0.3, color=WHITE, stroke_width=5, fill_color=GREY_D, fill_opacity=1).move_to(p)
                         for p in sp])
-        slab = VGroup(MathTex("1", font_size=MS, color=OM).next_to(sp[0], UP, buff=0.2),
-                      MathTex("2,\\,3", font_size=MS, color=OM).next_to(sp[1], UP, buff=0.2),
-                      MathTex("4", font_size=MS, color=OM).next_to(sp[2], UP, buff=0.2))
+        slab = VGroup(MathTex("1", font_size=MS, color=OM).next_to(sp[0], UP, buff=0.45),
+                      MathTex("2,\\,3", font_size=MS, color=OM).next_to(sp[1], UP, buff=0.45),
+                      MathTex("4", font_size=MS, color=OM).next_to(sp[2], UP, buff=0.45))
         big = Text("step drawn large", font_size=TS, color=GREY_B).move_to([RX, -2.0, 0])
         ans = MathTex(r"t = t_\text{stage},\ \ \mathbf x = \mathbf x_\text{stage}", font_size=MS, color=OM)
         ans.move_to(tquest)
@@ -773,8 +776,8 @@ class Lecture(LectureScene):
         bl = VGroup(MathTex(r"\Delta t", font_size=MS).move_to([LX - 1.3, base_y - 0.45, 0]),
                     MathTex(r"\Delta t/2", font_size=MS).move_to([LX + 1.3, base_y - 0.45, 0]))
         d16 = MathTex(r"\div 16", font_size=MT, color=OM).move_to([LX + 1.3, base_y + 1.0, 0])
-        txt = ("How big should the step be? Runge Kutta four has a global error of fourth order. So for a smooth problem, the error "
-               "behaves like a constant, times the step to the fourth power. Halve the step, and the error drops by "
+        txt = ("How big should the step be? Runge Kutta four has a global error of fourth order. So for a smooth problem and a small "
+               "enough step, the error behaves like a constant, times the step to the fourth power. Halve the step, and the error drops by "
                "about sixteen.")
         with self.S(txt, cite="Vallado §8.5, p. 529") as t:
             T = self.sent_times(t, txt)
@@ -873,7 +876,7 @@ class Lecture(LectureScene):
         unk = Text("true value: unknown", font_size=TS, color=GREY_B).move_to([0, 2.2, 0])
         fac = Text("error of the finer run: derive the factor (lesson)", font_size=TS, color=GREY_B).move_to([0, -2.4, 0])
         txt = ("So how do you measure the error? Run the same case twice. Use your step once, and half of it once. This is the "
-               "standard way to control the step of a Runge Kutta method. You never know the true answer. But with the "
+               "classic way to check the step of a Runge Kutta method. You never know the true answer. But with the "
                "error model, the difference of the two runs gives you the error of the finer one.")
         with self.S(txt, cite="Fehlberg 1968, Introduction, pp. 1–2; Fehlberg 1969, p. 16") as t:
             T = self.sent_times(t, txt)
@@ -1010,8 +1013,8 @@ class Lecture(LectureScene):
             self.play(Create(bline), FadeIn(bdots), FadeIn(blab), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeIn(mdl), run_time=1.2)
-            with self.key_after(t, "Drift is a free health check. With Runge Kutta four, it should fall about sixteen fold per "
-                                   "halving.", cite="Vallado §8.5, p. 529") as t2:
+            with self.key_after(t, "Drift is a free health check. With Runge Kutta four, it should fall at least about "
+                                   "sixteen fold per halving, once the step is small.", cite="Vallado §8.5, p. 529") as t2:
                 self.seq(t2, [(Circumscribe(VGroup(pdots, dline), color=HC, stroke_width=5, buff=0.15), 2.0)])
 
     # ==================================================================
@@ -1025,8 +1028,8 @@ class Lecture(LectureScene):
         db = self.dumbbell(cm, TILT)
         u = np.array([np.sin(np.radians(TILT)), -np.cos(np.radians(TILT)), 0])
         pn, pf = cm + 1.45 * u, cm - 1.45 * u
-        gn = arrow2(pn + 0.25 * DOWN, pn + 1.25 * DOWN, NC, 7, 0.24)
-        gf = arrow2(pf + 0.25 * DOWN, pf + 0.95 * DOWN, NC, 7, 0.24)
+        gn = arrow2(pn + 0.25 * DOWN, pn + 1.1 * DOWN, NC, 7, 0.24)
+        gf = arrow2(pf + 0.25 * DOWN, pf + 0.85 * DOWN, NC, 7, 0.24)
         gn.audit_ok = gf.audit_ok = True
         nts = Text("forces not to scale", font_size=TS, color=GREY_B).move_to([LX, 2.5, 0])
         txt = ("Now a real torque. Gravity weakens with distance, as one over r squared. So it pulls a little harder on "
@@ -1085,7 +1088,7 @@ class Lecture(LectureScene):
                       MathTex(r"\mu\mathrm{N\,m}", font_size=MS, color=TQ)).arrange(RIGHT, buff=0.2)
         trow.move_to([2.85, -1.95, 0])
         alt = Text("500 km altitude", font_size=TS, color=GREY_B).move_to([LX, 2.5, 0])
-        turn = curved(cm, 1.15, -PI / 2 + np.radians(TILT) + 0.05, -PI / 2 + 0.08, TQ, 7, 0.26)
+        turn = curved(cm, 1.95, -PI / 2 + np.radians(TILT) + 0.03, -PI / 2 + 0.06, TQ, 7, 0.26)
         txt = ("Let's compute it, at five hundred kilometers. The moments are one hundred forty, one hundred sixty and "
                "forty, and the small one belongs to b three, the long axis. The torque is about minus one hundred "
                "eighteen micro newton meters, about b two. It turns b three back toward the Earth.")
@@ -1098,6 +1101,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(trow), run_time=1.0)
             self.at(t, T[3][0])
+            self.play(FadeOut(arc), FadeOut(al), run_time=0.5)
             self.play(Create(turn), run_time=1.5)
 
         rule = VGroup(Text("minimum axis turns", font_size=TX, color=OM),
@@ -1112,8 +1116,9 @@ class Lecture(LectureScene):
         with self.S(txt, cite="M&C §3.3.6.1, pp. 104–105") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(zero)], keep=[h, earth, elab, db, form, nad, nl, b2s, b2l, b3l], rt=1.0)
-            self.play(Rotate(db, angle=np.radians(TILT), about_point=cm),
-                      b3l.animate.move_to(cm + 1.45 * DOWN + np.array([0.6, 0.1, 0])), run_time=2.0)
+            # clockwise, from 20 degrees to tilt 0 (b3 along the nadir)
+            self.play(Rotate(db, angle=-np.radians(TILT), about_point=cm),
+                      b3l.animate.move_to(cm + 1.45 * DOWN + np.array([0.8, 0.1, 0])), run_time=2.0)
             self.at(t, T[1][0])
             self.play(FadeIn(rule), run_time=1.0)
             self.at(t, T[2][0])
@@ -1172,8 +1177,8 @@ class Lecture(LectureScene):
         cw = (CX1 - CX0) / 3
         ch = (CY1 - CY0) / 2
         cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
+        cells[3] = (-3.3 - cw / 2, cells[3][1])                           # row 2 spread wide: captions apart
+        cells[4] = (3.3 - cw / 2, cells[4][1])
         out = []
 
         def mid(i):
@@ -1195,19 +1200,21 @@ class Lecture(LectureScene):
         for a, b, col in ((pw, pq, OM), (pq, pt, QC), (pt, pw, TQ)):
             d = (b - a) / np.linalg.norm(b - a)
             g.add(arrow2(a + 0.35 * d, b - 0.35 * d, col, 5, 0.18))
-        out.append(VGroup(g, cap(0, Text("one 7-number state", font_size=TS))))
+        out.append(VGroup(g, cap(0, Text("7-number state", font_size=TS))))
         # 2: four stages
         c = mid(1)
         g = VGroup(Line(c + np.array([-1.5, -0.6, 0]), c + np.array([1.5, -0.6, 0]), color=GREY_B, stroke_width=4))
         for x, y in ((-1.2, -0.1), (0.0, 0.45), (0.0, -0.05), (1.2, 0.6)):
             g.add(Dot(c + np.array([x, y, 0]), radius=0.1, color=OM))
         out.append(VGroup(g, cap(1, Text("stage time and state", font_size=TS))))
-        # 3: stability spiral
+        # 3: error bars, step and half step (as in chapter 3)
         c = mid(2)
-        s = 0.75
-        g = VGroup(Circle(s, color=GREY_B, stroke_width=4).move_to(c),
-                   VGroup(*[Dot(c + s * np.array([y[0], y[1], 0]), radius=0.05, color=cc)
-                            for y, cc in zip(OSC_IN, color_gradient([OM, ORANGE], len(OSC_IN)))]))
+        g = VGroup(Line(c + np.array([-1.1, -0.7, 0]), c + np.array([1.1, -0.7, 0]), color=GREY_B, stroke_width=4),
+                   Rectangle(width=0.6, height=1.4, stroke_width=0, fill_color=TQ, fill_opacity=0.85)
+                   .move_to(c + np.array([-0.5, 0.0, 0])),
+                   Rectangle(width=0.6, height=1.4 / 16, stroke_width=0, fill_color=TQ, fill_opacity=0.85)
+                   .move_to(c + np.array([0.5, -0.7 + 1.4 / 32, 0])),
+                   MathTex(r"\div 16", font_size=MS, color=OM).move_to(c + np.array([0.6, 0.0, 0])))
         out.append(VGroup(g, cap(2, MathTex(r"\text{error}\approx C\,\Delta t^4", font_size=MS))))
         # 4: drift line
         c = mid(3)
@@ -1217,7 +1224,7 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(3, MathTex(r"\delta H:\ \div 16\ \text{per halving}", font_size=MS))))
         # 5: gravity gradient
         c = mid(4) + 0.1 * UP
-        nd = DashedLine(c + 0.95 * DOWN, c + 1.35 * DOWN, color=NC, stroke_width=5, dash_length=0.08)
+        nd = DashedLine(c + 0.9 * DOWN, c + 1.2 * DOWN, color=NC, stroke_width=5, dash_length=0.08)
         nd.audit_ok = True
         g = VGroup(self.dumbbell(c + 0.15 * UP, 0.0, L=0.75, r=0.14), nd)
         out.append(VGroup(g, cap(4, Text("minimum axis to nadir", font_size=TS))))
@@ -1230,18 +1237,17 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
+        # one key block (two key blocks in a row leave a 1.4 s gap between them)
         txt = ("q and omega form one state. Every Runge Kutta stage gets its own time and its own state. The error falls about "
-               "sixteen fold per halving, while the step is stable. And drift is a free health check.")
+               "sixteen fold per halving, once the step is small enough. And drift is a free health check. Gravity "
+               "gradient turns the axis of minimum inertia toward the Earth.")
         with self.S(txt, cite="M&C §3.3.2, p. 84, Eqs. (3.79d), (3.81); Vallado §8.5, p. 529, Eq. (8-6); "
-                              "Doehring et al. 2024, Eq. (2.7)", tone="key") as t:
+                              "M&C §3.3.6.1, p. 105", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=OM, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 4):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        with self.S("And gravity gradient turns the axis of minimum inertia toward the Earth.",
-                    cite="M&C §3.3.6.1, p. 105", tone="key") as t:
-            self.seq(t, [(FadeIn(th[4], scale=0.9), 0.9)])
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=OM),

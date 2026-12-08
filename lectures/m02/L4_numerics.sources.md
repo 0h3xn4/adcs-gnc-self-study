@@ -56,16 +56,16 @@ both stated in the lesson's Read section).
 | 6 | So the torque function gets the stage time and the stage state; a gravity-gradient torque depends on the orbit position (R, n̂ at time t), so the start time at every stage gives a wrong torque, and the error shows in the result. | Vallado §8.5, p. 529, Eq. (8-6) (f evaluated at the stage time and stage state); M&C §3.3.6.1, p. 104, Eq. (3.155) (τ depends on r = R n̂) | page images |
 | 7 | Quick-check answer: four calls per step, one per stage. | Vallado §8.5, p. 529, Eq. (8-6) | page image; numeric (calls counted in the scene code) |
 | 8 | Key: every stage gets its own time and state; normalise q after the full step "as in Module one" (course procedure, lesson L4 and M01 L4). | Vallado §8.5, p. 529, Eq. (8-6) | page image |
-| 9 | RK4 has fourth-order global error (fifth-order local); so for a smooth problem the error behaves as C Δt⁴ and halving the step divides it by about 16. | Vallado §8.5, p. 529 (paragraph above Fig. 8-2: a fourth-order method has "fifth-order local error and fourth-order global error") | page image |
+| 9 | RK4 has fourth-order global error (fifth-order local); so for a smooth problem and a small enough step (asymptotic range) the error behaves as C Δt⁴ and halving the step divides it by about 16. | Vallado §8.5, p. 529 (paragraph above Fig. 8-2: a fourth-order method has "fifth-order local error and fourth-order global error") | page image |
 | 10 | The step size depends on the most rapidly varying component of what you integrate and how accurately you want to track it. (The slow-tumble-plus-fast-wobble curve is an illustration of sampling, labelled as such.) | Vallado §8.5.1, p. 536 | text |
 | 11 | For the test ẋ = a x, one RK4 step multiplies the state by a fixed factor (a polynomial in z = aΔt; derivation D8, named only); a method is stable for a mode while |P(Δt λ)| ≤ 1; too large a step makes the factor exceed one and the solution grows. | Doehring et al. 2024, §2.2, p. 4, Eq. (2.7) (definition of absolute stability); the growth is shown as computed RK4 steps | page image; numeric (asserted) |
-| 12 | Step doubling: integrate with Δt and with Δt/2 (recomputing two steps as one step of double size); this is the standard step-size control for Runge-Kutta formulas (Fehlberg 1969: "the standard stepsize control procedure (recomputation of two steps as one step with double stepsize)"; Fehlberg 1968: Richardson's extrapolation to the limit as a step-size control device, which practically doubles the effort). With the error model C Δtᵖ the difference of the two runs gives the error of the finer run (lesson; factor left to the learner). | Fehlberg 1968, Introduction, pp. 1–2; Fehlberg 1969, p. 16 | page images (Fehlberg 1969 p. 16; Fehlberg 1968 p. 1) + text (Fehlberg 1968 p. 2) |
+| 12 | Step doubling: integrate with Δt and with Δt/2 (recomputing two steps as one step of double size); narrated as "the classic way to check the step of a Runge Kutta method" (lesson wording); applied to single steps it was the standard step-size control for Runge-Kutta formulas (Fehlberg 1969: "the standard stepsize control procedure (recomputation of two steps as one step with double stepsize)"; Fehlberg 1968: Richardson's extrapolation to the limit as a step-size control device, which practically doubles the effort). With the error model C Δtᵖ the difference of the two runs gives the error of the finer run (lesson; factor left to the learner). | Fehlberg 1968, Introduction, pp. 1–2; Fehlberg 1969, p. 16 | page images (Fehlberg 1969 p. 16; Fehlberg 1968 p. 1) + text (Fehlberg 1968 p. 2) |
 | 13 | Embedded methods (Runge-Kutta-Fehlberg) perform two integrations of different order at each step, compare them and adjust the step; the course uses a fixed step, chosen by a study (Vallado §8.5.1 discusses choosing a fixed step). | Vallado §8.5, pp. 530–531; §8.5.1, p. 536 | text |
 | 14 | Key: measure, do not guess; halve the step and compare. | Fehlberg 1969, p. 16 | page image |
 | 15 | Torque-free, the exact motion keeps the inertial angular momentum vector (Eq. 3.58: Ḣ_I = L_I, only in a non-rotating frame) and the kinetic energy (Eq. 3.77: Ė = ω·L) constant; H_N = A(q)ᵀ I ω (Eq. 3.79b). | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.77), (3.79b) | page images |
 | 16 | Prediction answer (computed): drift 4.8e-6, 3.0e-7, 1.9e-8 for Δt = 0.4, 0.2, 0.1 s; ratios 15.9 and 16.0 = fourth order "as promised" (Vallado's global order). | Vallado §8.5, p. 529 | page image; numeric (asserted) |
 | 17 | A tiny stray torque (5e-7 N m, a "bug") gives a drift that does not shrink with the step; such a drift does not come from the step size (step error ∝ Δt⁴), so look for a model error (wrong sign, wrong frame for I: lesson list). | M&C §3.3.1, p. 79, Eq. (3.58) (a torque changes H_I); Vallado §8.5, p. 529 | page images; numeric (asserted) |
-| 18 | Key: drift is a free health check; with RK4 it should fall about 16-fold per halving. | Vallado §8.5, p. 529 | page image |
+| 18 | Key: drift is a free health check; with RK4 it should fall at least about 16-fold per halving, once the step is small (O(Δt⁴) global error; shown for δH: 15.9, 16.0). | Vallado §8.5, p. 529 | page image |
 | 19 | Gravity falls off as μ/r² (g = −μ r / r³); so it pulls harder on the near end than on the far end; any nonsymmetrical rigid body in a gravity field is subject to a gravity-gradient torque. | M&C §3.3.6.1, pp. 103–104, Eq. (3.153) | text (p. 103) + page image (p. 104) |
 | 20 | First-order expansion of gravity across the body (Eq. 3.150), spherically symmetric field: τ_gg = 3μ/R³ n̂ × (I n̂); R the orbit radius, n̂ the unit nadir vector in body components. | M&C §3.3.6.1, pp. 103–104, Eqs. (3.150), (3.153)–(3.155) | text (p. 103) + page image (p. 104) |
 | 21 | Worked example at 500 km (course constants μ = 3.986004418e14 m³/s², R⊕ = 6378.137 km): I = diag(140, 160, 40) kg m², tilt 20° about b₂ → n̂_B = (−0.34, 0, 0.94), τ = (0, −118, 0) μN m; it turns b₃ back toward the Earth. | Vallado §1.3.5, p. 31 (constants); formula as row 20 | page image; numeric (asserted) |
@@ -74,7 +74,30 @@ both stated in the lesson's Read section).
 | 23b | At 500 km (course constants) 3μ/R³ ≈ 3.7e-6 s⁻² (computed); with inertia differences of 100 kg m² the torque is at most of order 1e-4 N m (computed: max 1.8e-4 N m for this I). | Vallado §1.3.5, p. 31 (constants) | page image; numeric (asserted) |
 | 24 | Quick-check answer: the torque is perpendicular to the radius vector (so to n̂); it cannot provide stability against rotations about the nadir vector. | M&C §3.3.6.1, p. 104 (perpendicular); p. 105 (no stability about the nadir vector) | page images; numeric (τ·n̂ = 0 asserted) |
 | 25 | Key: gravity gradient turns the minimum-inertia axis toward the Earth; about the nadir itself another control is needed (M&C: "controlled either by active means or by employing a momentum wheel"). | M&C §3.3.6.1, p. 105 | page image |
-| 26 | Recap (key, two blocks): rows 3, 8, 9, 11, 18; then row 22. | M&C §3.3.2, p. 84; Vallado §8.5, p. 529; Doehring et al. 2024, Eq. (2.7); then M&C §3.3.6.1, p. 105 | as the rows named |
+| 26 | Recap (key, one block): rows 3, 8, 9 ("once the step is small enough"), 18, 22. | M&C §3.3.2, p. 84; Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.6.1, p. 105 | as the rows named |
+
+## Changes after the independent claim check
+
+Source: lectures/m02/L4_numerics.verification.md (v1). Every WRONG,
+UNSUPPORTED and layout item was applied.
+
+| item | change |
+|---|---|
+| #1 WRONG (caption), UNSUPPORTED (year) | Narration: "The Transit Research and Attitude Control satellite, launched in nineteen sixty two, was the first to show it." (1962 is the launch year, M&C p. 8.) Caption "TRAAC, 1962 (sketch)" → "gravity-gradient boom (generic sketch)"; the drawing is not named after TRAAC. |
+| #16 UNSUPPORTED | "So for a smooth problem and a small enough step, the error behaves like a constant, times the step to the fourth power." (C Δt⁴ holds only asymptotically: the verifier found a ratio of 8.7 for h = 2 → 1 on the oscillator.) |
+| #21 UNSUPPORTED | "This is the standard way to control the step …" → the lesson wording "This is the classic way to check the step of a Runge Kutta method." |
+| #29 UNSUPPORTED | Key: "With Runge Kutta four, it should fall at least about sixteen fold per halving, once the step is small." (δT falls 20–23 fold in the same case.) |
+| #34 WRONG | Dumbbell now turns clockwise, `Rotate(db, angle=-np.radians(TILT), about_point=cm)`, from 20° to tilt 0, so the picture matches "tilt 0: τ = 0"; b₃ label moved 0.8 to the right of the lower ball. |
+| #41 UNSUPPORTED | Recap: "… falls about sixteen fold per halving, once the step is small enough." ("while the step is stable" removed.) Thumbnail 3 is now the Δt / Δt/2 error bars with "÷16" under the caption "error ≈ C Δt⁴" (the spiral and the Doehring cite are gone from the recap). |
+| layout 2:14–2:46 | Orbit stage labels "1", "2, 3", "4" moved up (buff 0.45) off the satellite squares. |
+| layout 5:34 | Near-end gravity arrow shortened (1.1 instead of 1.25; far end 0.85 instead of 0.95; near still longer), tip clear of the Earth. |
+| layout 6:06–6:24 | Red turn arrow drawn at radius 1.95, outside the rod and ball; the 20° angle arc and its label fade out first. |
+| layout 6:25–7:23 | Dumbbell ends at tilt 0 (#34); b₃ label clear of the ball. |
+| layout 7:28–7:46 | Recap captions: "7-number state"; row 2 thumbnails spread to x = ±3.3 so the two captions are far apart; thumbnail 5 nadir dashes shortened, clear of "axis". |
+| silence 7:40.5 | The two recap key blocks are merged into one key block (two key blocks in a row leave pre + post + gap ≈ 1.4 s). |
+
+Not changed (optional points): "symmetric body" (#4), extra cite for #7,
+"toward the Earth" (#39, #42; M&C p. 8 wording).
 
 ## Computed on screen (no citation needed)
 
@@ -95,7 +118,7 @@ both stated in the lesson's Read section).
   steps per turn, 2π/1 = 6.28): 60 steps, the radius falls monotonically
   (asserted: below 0.75 after 60 steps, above 0.99 after one); h = 3 s: three
   steps, the radius grows above 3 (asserted). No factor value is shown.
-  The 60 inward points are drawn as dots only (yellow to orange, oldest to
+  The 60 inward points (chapter 3) are drawn as dots only (yellow to orange, oldest to
   newest), with a dashed circle at the last radius; a joining line would
   draw a web, because the points lie about 57° apart.
 - Drift study: same body and ω as above, 120 s, Δt = 0.4, 0.2, 0.1 s, RK4 with
@@ -145,7 +168,7 @@ both stated in the lesson's Read section).
 | 3μ/R³ = 3n², "circular orbit, n = mean motion" | M&C p. 114, Eqs. (3.180)–(3.181) with e = 0 |
 | ≈ 3.7 × 10⁻⁶ s⁻² (500 km); ΔI = 100: |τ| ~ 10⁻⁴ N m | computed (asserted) from Vallado p. 31 constants |
 | τ ⊥ n̂ | M&C p. 104 |
-| recap captions: "one 7-number state", "stage time and state", "error ≈ C Δt⁴", "δH: ÷16 per halving", "minimum axis to nadir" | rows 3, 8, 9, 18, 22 |
+| recap captions: "7-number state", "stage time and state", "error ≈ C Δt⁴", "δH: ÷16 per halving", "minimum axis to nadir" | rows 3, 8, 9, 18, 22 |
 
 ## Lesson text versus book
 

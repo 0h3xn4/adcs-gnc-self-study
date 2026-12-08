@@ -189,3 +189,13 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
   from the precession ring, H, ω and the b₃ shaft (it still touched the ring).
 - "It is the part along the symmetry axis" became "It is omega three, the part
   along the symmetry axis" (the clip audit heard an extra word).
+
+## Render and audits (2026-12-08)
+
+Render `lectures_v4/m02/L3.mp4`: 508 s (8.5 min), 52 say blocks, 1,358 words,
+36 citations, 0 visual findings, 0 style warnings, 0 take warnings; the only
+silences over 1.2 s are the seven planned think pauses. Clip audit: 52 clips,
+0 problems. Full-video audit: two recogniser ambiguities, both in clips that
+pass on their own: "nutation" heard as "mutation" (2:38) and "oblate" heard as
+"ablate" (3:06).
+
