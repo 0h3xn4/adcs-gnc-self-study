@@ -768,6 +768,7 @@ class Lecture(LectureScene):
 
         it = ValueTracker(0.0)
         Ot = ValueTracker(EX["Om"])
+        ilo = ValueTracker(1.0)                   # the i label goes in chapter 2: the satellite then sits there
         orb = always_redraw(lambda: self.orbit3(EX["a"], EX["e"], it.get_value(), Ot.get_value(), EX["w"]))
 
         def hvec():
@@ -786,7 +787,8 @@ class Lecture(LectureScene):
                 return VGroup()
             g = arc3(v, unit(k), [0, 0, 1], it.get_value() * D2R, 13000, HC, 6)
             mid_ = 13000 * unit(rot_about(unit(k), [0, 0, 1], it.get_value() * D2R / 2))
-            g.add(lab3(v, "i", mid_, HC, (0.3, -0.2)))          # right of the z axis: the satellite of chapter 2 sits left of it
+            if ilo.get_value() > 0.5:
+                g.add(lab3(v, "i", mid_, HC, (-0.25, 0.25)))
             return g
         f_i = VGroup(MathTex(r"\cos i = \frac{h_z}{h}", font_size=MT, color=HC),
                      MathTex(r"0^\circ \le i \le 180^\circ", font_size=MS, color=HC)
@@ -903,7 +905,7 @@ class Lecture(LectureScene):
                 self.seq(t2, [([FadeOut(tags), FadeOut(na), FadeOut(ans), it.animate.set_value(EX["i"])], 1.8),
                               ([FadeIn(hv), FadeIn(ia)], 0.6),
                               (Circumscribe(VGroup(f_i[0], f_O[0]), color=YELLOW, stroke_width=5, buff=0.15), 1.5)])
-        self.plane = dict(orb=orb, hv=hv, ia=ia, nv=nv, Oa=Oa, it=it, Ot=Ot, earth=earth, disc=disc, axes=axes)
+        self.plane = dict(orb=orb, hv=hv, ia=ia, nv=nv, Oa=Oa, it=it, Ot=Ot, ilo=ilo, iarc=iarc, earth=earth, disc=disc, axes=axes)
 
     # ==================================================================
     # 2 · Inside the plane: omega and nu
@@ -958,7 +960,9 @@ class Lecture(LectureScene):
                "and you have all six elements.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 96, 100, Fig. 2-16, Eq. (2-86)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeIn(sg), run_time=1.2)
+            self.play(FadeIn(sg), P["ia"][-1].animate.set_opacity(0.0), run_time=1.2)   # the i label leaves room for r
+            P["ilo"].set_value(0.0)
+            P["ia"].become(P["iarc"]())
             self.at(t, T[1][0])
             self.play(Write(f_nu), run_time=1.5)
 

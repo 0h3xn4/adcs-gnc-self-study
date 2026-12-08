@@ -7,7 +7,7 @@ m02/L3_axisymmetric: DONE (2026-12-08): 8.6 min, verified (1 WRONG spoiler layou
 m02/L4_numerics: DONE (2026-12-08): 8.1 min, verified (2 WRONG, 4 UNSUPPORTED fixed), clean render and audits (take warning on "1962" is a checker number-format false positive; Whisper hears it right). media/M02_L4_Numerics.mp4.
 m03/L1_two_body: DONE (2026-12-08): 8.6 min, verified (0 WRONG, 5 UNSUPPORTED + 7 layout fixed), clean render and audits (9 recogniser items only), frames checked. media/M03_L1_Two_Body.mp4.
 m03/L2_orbital_elements: verified (0 WRONG, 3 UNSUPPORTED, ~10 layout); writer applying fixes
-m03/L3_kepler_propagation: fixes applied (10.1 min, clean); final take for the apogee clip + nu arc in progress
+m03/L3_kepler_propagation: DONE (2026-12-08): 10.1 min, verified (1 WRONG, 4 UNSUPPORTED, small text, 6 overlaps fixed), clean render and audits ("nu"->"new" is a homophone), frames checked. media/M03_L3_Kepler_Propagation.mp4.
 m03/L4_frames_and_time: verified (1 WRONG, 4 UNSUPPORTED, layout, 8 mispronounced clips); writer applying fixes
 m04/L1_cowell_and_j2: writer running
 Next: m04 L2-L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.

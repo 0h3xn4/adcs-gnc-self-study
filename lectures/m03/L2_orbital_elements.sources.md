@@ -3,7 +3,10 @@
 Lecture source: `lectures/m03/L2_orbital_elements.py` (five ideas, each with a
 prediction pause or a quick check; recap as a picture montage; layout, helpers
 and colours from the approved M01 lectures and M03 L1; 3-D pictures use the
-orthographic `View` of M01 L1 with a depth test against the Earth).
+orthographic `View` of M01 L1 with a depth test against the Earth; chapters 1–4
+and the recap look from azimuth −10°, elevation 30°, chapter 5 from elevation 60°,
+so that angles in the equator, measured from x, stay readable; the opening TLE
+picture from azimuth −30°, elevation 25°, so that its 51.6° tilt shows).
 
 Keys: **Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and
 Applications*, 4th ed., Microcosm Press, 2013 (the only book source of this

@@ -361,6 +361,13 @@ class Lecture(LectureScene):
 
     def fitw(self, mob, w):
         if mob.width > w:
+            k = w / mob.width
+            for x in mob.get_family():
+                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
+                if fs is not None:
+                    lim = 44 if isinstance(x, MathTex) else 30
+                    if fs * k < lim - 0.6:
+                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
             mob.scale_to_fit_width(w)
             self.mark_small(mob)
         return mob
@@ -659,7 +666,7 @@ class Lecture(LectureScene):
                    ok(arrow2(m, m + (R + 0.8) * RIGHT, GREY_B, 6, 0.22)),
                    MathTex(r"\hat{\mathbf x}", font_size=MS, color=GREY_B).move_to(m + (R + 1.05) * RIGHT + 0.35 * UP),
                    angle_arc(m, 0.5, 0, 60, YELLOW))
-        out.append(VGroup(g, cap(0, MathTex(r"\mathbf r_{ECEF} = R_3(\theta_{\mathrm{GMST}})\,\mathbf r_{ECI}",
+        out.append(VGroup(g, cap(0, MathTex(r"\mathbf r_{ECEF} = R_3(\theta)\,\mathbf r_{ECI}",
                                             font_size=MS))))
         # 2: geodetic latitude
         m = mid(1)
@@ -671,7 +678,8 @@ class Lecture(LectureScene):
         g = VGroup(ell, dashed(m + (a_ + 0.2) * LEFT, m + (a_ + 0.2) * RIGHT, GREY_B),
                    ok(Line(hit, P + 0.5 * dirv(50), color=YELLOW, stroke_width=5)), Dot(P, radius=0.09, color=WHITE),
                    angle_arc(hit, 0.4, 0, 50, YELLOW, 5))
-        out.append(VGroup(g, cap(1, Text("geodetic latitude: the normal", font_size=TS))))
+        out.append(VGroup(g, cap(1, VGroup(Text("geodetic latitude:", font_size=TS),
+                                                 Text("the normal", font_size=TS)).arrange(DOWN, buff=0.12))))
         # 3: RIC on an eccentric orbit
         m = mid(2)
         e, aa = 0.5, 1.25
@@ -729,22 +737,24 @@ class Lecture(LectureScene):
             self.play(Write(eq), run_time=1.8)
             self.play(FadeIn(cow), run_time=0.8)
 
-        ys = MathTex(r"\mathbf y = \begin{bmatrix}\mathbf r\\ \mathbf v\end{bmatrix}", font_size=MT).move_to([RX - 2.0, -1.3, 0])
-        yd = MathTex(r"\dot{\mathbf y} = \begin{bmatrix}\mathbf v\\ -\mu\mathbf r/r^3 + \mathbf a_{J_2} + \mathbf a_{\text{drag}} + \dots\end{bmatrix}",
-                     font_size=MS).move_to([RX + 0.9, -1.3, 0])
-        self.fitw(yd, RBOX[1] - (RX - 0.8))
-        yd.move_to([RBOX[1] - yd.width / 2 - 0.05, -1.3, 0])
-        ys.next_to(yd, LEFT, buff=0.35)
-        ine = Text("in an inertial frame", font_size=TS, color=GREY_B).move_to([RX + 0.2, -2.6, 0])
-        assert ys.get_left()[0] > RBOX[0] - 0.05
+        ys = MathTex(r"\frac{d}{dt}\begin{bmatrix}\mathbf r\\ \mathbf v\end{bmatrix} = "
+                     r"\begin{bmatrix}\mathbf v\\ -\mu\mathbf r/r^3 + \mathbf a_{\text{pert}}\end{bmatrix}",
+                     font_size=MS)
+        self.fitw(ys, RW - 0.2)
+        ys.move_to([RX + 0.1, -1.05, 0])
+        yd = MathTex(r"\mathbf a_{\text{pert}} = \mathbf a_{J_2} + \mathbf a_{\text{drag}} + \dots", font_size=MS, color=JC)
+        self.fitw(yd, RW - 0.2)
+        yd.move_to([RX + 0.1, -2.15, 0])
+        ine = Text("in an inertial frame", font_size=TS, color=GREY_B).move_to([RX + 0.1, -2.8, 0])
         txt = ("For the computer, you write six first order equations. The state holds position and velocity, in an "
                "inertial frame. Every new force is one more term in the acceleration.")
         with self.S(txt, cite="Vallado §8.4, pp. 525–526; §8.6.1, p. 549 (footnote)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(ys), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(ine), FadeIn(yd), run_time=1.2)
+            self.play(FadeIn(ine), run_time=1.0)
             self.at(t, T[2][0])
+            self.play(FadeIn(yd), run_time=1.0)
             self.play(Indicate(yd, color=JC, scale_factor=1.05), run_time=1.5)
 
         # the price: steps
@@ -768,10 +778,12 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(st[2]), run_time=1.0)
 
-        enc = VGroup(Text("Encke: integrate only the small difference", font_size=TS, color=GREY_B),
-                     Text("from a Kepler orbit", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
+        enc = VGroup(Text("Encke: integrate only", font_size=TS, color=GREY_B),
+                     Text("the small difference", font_size=TS, color=GREY_B),
+                     Text("from a Kepler orbit", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(enc, RW - 0.2)
-        enc.move_to([RX, -2.55, 0])
+        enc.move_to([RX, -2.3, 0])
+        assert enc.get_top()[1] < st.get_bottom()[1] - 0.2
         txt = ("Encke's method integrates only the small difference from a Kepler orbit. That can save many "
                "computations. Computers are fast today. So you stay with the direct approach. It takes any extra force "
                "you can write down.")
@@ -823,7 +835,7 @@ class Lecture(LectureScene):
         rR = ok(Line(c, c + A_ * RIGHT, color=WHITE, stroke_width=5))
         rB = ok(Line(c, c + B_ * UP, color=WHITE, stroke_width=5))
         lR = MathTex(rf"{R_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([A_ / 2 + 0.1, -0.4, 0]))
-        lB = MathTex(rf"{B_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([-1.3, B_ * 0.55, 0]))
+        lB = MathTex(rf"{B_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([0.95, B_ * 0.6, 0]))
         diff = MathTex(rf"R - b \approx {(R_E - B_E) / 1e3:.0f}\ \mathrm{{km}}", font_size=MT, color=JC).move_to([RX, 1.9, 0])
         exa = Text("flattening hugely exaggerated", font_size=TS, color=GREY_B).move_to([RX, 1.0, 0])
         self.fitw(exa, RW - 0.2)
@@ -906,8 +918,9 @@ class Lecture(LectureScene):
 
         i_eq = [k for k, (la, _) in enumerate(FIELD) if abs(la) < 1e-9][0]
         i_np = 0
-        lab_eq = Text("equator: inward", font_size=TX, color=JC).move_to([RX, 0.9, 0])
-        lab_po = Text("poles: outward, twice as strong", font_size=TX, color=JC).move_to([RX, -0.1, 0])
+        lab_eq = Text("equator: inward", font_size=TX, color=JC).move_to([RX, 1.45, 0])
+        lab_po = VGroup(Text("poles: outward,", font_size=TX, color=JC),
+                        Text("twice as strong", font_size=TX, color=JC)).arrange(DOWN, buff=0.12).move_to([RX, 0.45, 0])
         self.fitw(lab_po, RW - 0.2)
         comp = MathTex(r"\text{computed: } \nabla U_{J_2}", font_size=MS, color=GREY_B).move_to([RX, -1.2, 0])
         txt = ("Let's compute the gradient numerically, all around the Earth. Over the equator, the extra pull points "
@@ -925,7 +938,8 @@ class Lecture(LectureScene):
                      MathTex(rf"\frac{{|\mathbf a_{{J_2}}|}}{{\mu/r^2}} = \tfrac32 J_2\left(\frac{{R}}{{r}}\right)^2 \approx {-RAT_EQ * 1e3:.1f}\times 10^{{-3}}",
                              font_size=MS, color=JC)).arrange(DOWN, buff=0.35)
         self.fitw(num, RW - 0.2)
-        num.move_to([RX, -1.4, 0])
+        num.move_to([RX, -1.25, 0])
+        assert num.get_top()[1] < lab_po.get_bottom()[1] - 0.2
         txt = ("Now put in numbers. Five hundred kilometers above the equator, the J two pull is about one point four "
                "thousandths of point mass gravity. Small, yet leave it out, and long predictions fail.")
         with self.S(txt, cite="Vallado §8.2, p. 519") as t:
@@ -933,7 +947,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(num[0])], keep=[hd, earth, ring, axis_, note, arrows, lab_eq, lab_po], rt=0.8)
             self.at(t, T[1][0])
             self.play(FadeIn(num[1]), run_time=1.2)
-            d1 = Text("D1: derive the z component yourself", font_size=TS, color=GREY_B).move_to([RX, 2.3, 0])
+            d1 = Text("D1: derive its z component", font_size=TS, color=GREY_B).move_to([RX, 2.3, 0])
             self.fitw(d1, RW - 0.2)
             with self.key_after(t, "The J two pull is the gradient of one potential. Derive its z component yourself, in "
                                    "derivation D one.", cite="Vallado §8.2, p. 522; §8.6.1, p. 545, Eq. (8-21)") as t2:
@@ -972,7 +986,7 @@ class Lecture(LectureScene):
                      MathTex(r"\hat{\mathbf x}_{ECI}", font_size=MS, color=GREY_B).move_to(c1 + np.array([Rd + 0.75, 0.45, 0])))
         zs = out_sym(c1 + np.array([-Rd - 0.55, Rd - 0.1, 0]), color=WHITE)
         zl = MathTex(r"z", font_size=MS).next_to(zs, RIGHT, buff=0.12)
-        view = Text("seen from above the north pole", font_size=TS, color=GREY_B).move_to([c1[0], 2.45, 0])
+        view = Text("view from above the pole", font_size=TS, color=GREY_B).move_to([c1[0], 2.45, 0])
         self.fitw(view, 5.8)
         q = Text("does the J2 field turn with it?", font_size=TX, color=VC).move_to([c1[0], -2.75, 0])
         self.fitw(q, 6.0)
@@ -1001,15 +1015,15 @@ class Lecture(LectureScene):
                       MathTex(r"\text{nutation} \lesssim 17''", font_size=MS)).arrange(DOWN, buff=0.3)
         self.fitw(prec, RW - 0.4)
         prec.move_to([c2[0], 0.2, 0])
-        txt = ("We ignore the slow drift of the axis itself. It moves by about fifty arc seconds per year. A small "
-               "periodic nod adds at most about seventeen.")
+        txt = ("We ignore the slow motion of the axis itself. Precession moves it by about fifty arc seconds per year. "
+               "Nutation adds a small periodic nod, at most about seventeen.")
         with self.S(txt, cite="Vallado §3.7, pp. 206–207") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(prec[0]), FadeIn(prec[1]), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(prec[2]), run_time=0.8)
 
-        tie = Text("longitude terms: turn with the Earth", font_size=TS, color=DC).move_to([c2[0], -2.75, 0])
+        tie = Text("it turns with the Earth", font_size=TS, color=DC).move_to([c2[0], -2.75, 0])
         self.fitw(tie, 6.0)
         view2 = Text("a longitude term (sketch)", font_size=TS, color=GREY_B).move_to([c2[0], 2.45, 0])
         txt = ("Terms that depend on longitude behave differently. They are tied to the turning Earth. So in the "
@@ -1033,8 +1047,8 @@ class Lecture(LectureScene):
         ef = MathTex(r"E = \frac{v^2}{2}", r"- \frac{\mu}{r}", r"- U_{J_2}", font_size=MT).move_to([-1.6, 2.15, 0])
         ef[2].set_color(JC)
         d2 = Text("D2: show that E is constant", font_size=TS, color=GREY_B)
-        self.fitw(d2, 4.6)
-        d2.move_to([4.1, 2.15, 0])
+        self.fitw(d2, 5.9)
+        d2.move_to([3.55, 2.15, 0])
         txt = ("Gravity is a conservative force. Here the field also does not change with time. So the total energy, "
                "with the J two potential included, stays constant.")
         with self.S(txt, cite="Vallado §8.2, pp. 521–522") as t:
@@ -1045,17 +1059,17 @@ class Lecture(LectureScene):
             self.play(FadeIn(d2), run_time=0.8)
 
         axes, ticks, orbits, c_eps, c_e, P = self.energy_plot()
-        q = MathTex(r"\frac{v^2}{2} - \frac{\mu}{r}\ :\ ?", font_size=MT, color=VC).move_to([3.9, 2.15, 0])
+        q = MathTex(r"\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}\ :\ ?", font_size=MT, color=VC).move_to([3.55, 2.15, 0])
         with self.S("Before I show it. What happens to the old two body energy, v squared over two, minus mu over r?",
                     tone="question") as t:
             self.swap([FadeIn(axes), FadeIn(ticks), FadeIn(orbits), FadeIn(q)], keep=[hd, ef], rt=1.0)
         self.wait(PAUSE)
 
-        ex = Text("500 km, inclined 55°, integrated", font_size=TS, color=GREY_B)
-        self.fitw(ex, 4.6)
-        ex.move_to([4.1, 2.15, 0])
+        ex = Text("500 km, 55°, integrated", font_size=TS, color=GREY_B)
+        self.fitw(ex, 5.9)
+        ex.move_to([3.55, 2.15, 0])
         le = MathTex(r"E", font_size=MS, color=RC).move_to(P(3 * T500, 0) + np.array([0.4, 0.35, 0]))
-        lt = MathTex(r"\tfrac{v^2}{2} - \tfrac{\mu}{r}", font_size=MS, color=VC)
+        lt = MathTex(r"\varepsilon", font_size=MT, color=VC)
         txt = ("Let's integrate an example orbit. It is five hundred kilometers up, inclined fifty five degrees. The two "
                "body energy wiggles twice per orbit. The full energy E stays flat.")
         with self.S(txt) as t:
@@ -1063,15 +1077,15 @@ class Lecture(LectureScene):
             self.swap([FadeIn(ex)], keep=[hd, ef, axes, ticks, orbits], rt=0.8)
             self.at(t, T[2][0])
             k_ = int(np.argmax(EPS3[50:200])) + 50
-            lt.move_to(P(TS3[k_], EPS3[k_] - EPS3.mean()) + np.array([0.0, 0.55, 0]))
+            lt.move_to(P(TS3[k_], EPS3[k_] - EPS3.mean()) + np.array([0.0, 0.4, 0]))
             self.play(Create(c_eps), run_time=2.0, rate_func=linear)
             self.play(FadeIn(lt), run_time=0.6)
             self.at(t, T[3][0])
             self.play(Create(c_e), FadeIn(le), run_time=1.5)
 
-        trade = MathTex(r"\frac{v^2}{2} - \frac{\mu}{r} = E + U_{J_2}", font_size=MS, color=VC)
-        self.fitw(trade, 5.0)
-        trade.move_to([4.1, 2.15, 0])
+        trade = MathTex(r"\varepsilon = E + U_{J_2}", font_size=MT, color=VC)
+        self.fitw(trade, 5.9)
+        trade.move_to([3.55, 2.15, 0])
         txt = ("In plain words, energy moves back and forth between the two body part and the J two part. Their sum "
                "does not change.")
         with self.S(txt, tone="plain") as t:
@@ -1079,8 +1093,9 @@ class Lecture(LectureScene):
             self.play(Indicate(c_e, color=WHITE, scale_factor=1.03), run_time=1.5)
 
         asw = MathTex(rf"a = -\frac{{\mu}}{{2\varepsilon}}:\ \text{{swings }} {A_SWING:.0f}\ \mathrm{{km}}", font_size=MS,
-                      color=VC).move_to([3.9, 2.15, 0])
-        self.fitw(asw, 5.2)
+                      color=VC)
+        self.fitw(asw, 5.9)
+        asw.move_to([3.55, 2.15, 0])
         txt = ("The semi-major axis computed from the two body energy swings too. Here it swings by about thirteen "
                "kilometers, every orbit.")
         with self.S(txt, cite="Vallado §1.3.3, p. 27, Eq. (1-21)") as t:
@@ -1143,8 +1158,9 @@ class Lecture(LectureScene):
         # quick check: drag
         axes2, ticks2, orbits2, c_eps2, c_e2, P2 = self.energy_plot()
         le2 = MathTex(r"E", font_size=MS, color=RC).move_to(P2(3 * T500, 0) + np.array([0.4, 0.35, 0]))
-        qd = Text("add air drag: is E still constant?", font_size=TX, color=DC).move_to([3.4, 2.15, 0])
-        self.fitw(qd, 6.0)
+        qd = Text("add drag: is E constant?", font_size=TX, color=DC)
+        self.fitw(qd, 5.9)
+        qd.move_to([3.55, 2.15, 0])
         with self.S("Time for a quick check. You add air drag. Is E still constant?", tone="question") as t:
             self.swap([FadeIn(ef), FadeIn(axes2), FadeIn(ticks2), FadeIn(orbits2), FadeIn(c_e2), FadeIn(le2), FadeIn(qd)],
                       keep=[hd], rt=1.0)
@@ -1172,7 +1188,7 @@ class Lecture(LectureScene):
         self.fitw(rule, CX1 - CX0 - 0.4)
         rule.move_to([0, 1.9, 0])
         doc = Text("SciPy solve_ivp: steps adapt to keep this", font_size=TS, color=GREY_B).move_to([0, 0.85, 0])
-        txt = ("Now the integrator itself. The solver you use in the notebook changes its step size as it goes. It keeps each local "
+        txt = ("Now the integrator itself. The solver in your notebook picks its own step size. It keeps each local "
                "error estimate below an absolute tolerance, plus a relative tolerance times the size of that component.")
         with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             T = self.sent_times(t, txt)
@@ -1325,7 +1341,7 @@ class Lecture(LectureScene):
                    ok(Circle(radius=Rd * 0.82, color=JC, stroke_width=0, fill_color=JC, fill_opacity=0.35).move_to(c)),
                    ok(Circle(radius=Rd * 0.82, color=JC, stroke_width=4).move_to(c)), gw_line(c, Rd, 30),
                    ok(Arc(radius=Rd + 0.25, start_angle=10 * D2R, angle=100 * D2R, arc_center=c, color=YELLOW, stroke_width=5)))
-        out.append(VGroup(g, cap(2, Text("fixed axis: no time dependence", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("fixed axis: static field", font_size=TS))))
         # 4: E flat, two-body energy wiggles
         c = mid(3)
         o = c + np.array([-1.5, -0.1, 0])
@@ -1368,10 +1384,11 @@ class Lecture(LectureScene):
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=VC),
-                     Text("five functions  ·  sketch the tolerance study first  ·  D1, D2  ·  gnclab check m04.L1",
-                          font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
+                     Text("five functions  ·  gnclab check m04.L1", font_size=TX, color=GREY_B),
+                     Text("sketch the tolerance study first  ·  D1, D2", font_size=TX, color=GREY_B)
+                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
+        self.fitw(nxt[2], CX1 - CX0 - 0.3)
         with self.S("Next, open the lesson notebook. Write the five functions, and run the lesson check. Before the "
                     "tolerance study, sketch the result you expect. Then derive D one and D two on paper.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
