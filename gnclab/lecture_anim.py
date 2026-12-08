@@ -617,6 +617,7 @@ def phonon_symbols_plain(text: str) -> str:
 PHONON_RESPELL = {
     r"([Cc])osine(s?)": r"\1o-sine\2",   # "cosine" was read "kazeen" in every take
     r"r(?= in [A-Z]\b)": "R",             # "r in N" ran together ("rnn"); "R in N" is clear
+    r"([Cc])oning": r"\1one-ing",          # M01 L4: "coning" needs the long o
 }
 
 

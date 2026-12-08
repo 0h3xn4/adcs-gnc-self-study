@@ -1113,7 +1113,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.4, 0.3, 0])
         assert f"{np.e:.2f}" == "2.72"
         prob = MathTex(r"\dot y = y,\ \ y(0) = 1,\ \ h = 1", font_size=MS).move_to([3.4, 2.1, 0])
-        txt = ("Let's compute it for y dot equals y, starting at one, and take one step of length one. The exact answer is two "
+        txt = ("Let's compute it for the case where the rate of y equals y, starting at one, with one step of length one. The exact answer is two "
                "point seven two. Euler gives two. Runge Kutta gives two point seven one.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1239,7 +1239,7 @@ class Lecture(LectureScene):
                                                                     np.sin(CW * s.get_value()), 0]), VEC, 7, 0.26))
         wtl = MathTex(r"\boldsymbol\omega \text{ in } B", font_size=MS, color=VEC).move_to([1.5, 1.7, 0])
         txt = ("Now let two body axes oscillate, ninety degrees out of phase. The rate vector itself turns in a "
-               "circle. And the third axis traces a cone. This motion is called cone-ing.")
+               "circle. And the third axis traces a cone. This motion is called coning.")
         with self.S(txt, cite="Blaha & Gilmore 1973, §4.3.5.c, p. 4-20; §5.2.2.a, p. 5-15") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(Nf), FadeIn(Bf), FadeIn(wax), FadeIn(wl), FadeIn(wcirc), FadeIn(warr), FadeIn(wtl)],
@@ -1285,7 +1285,7 @@ class Lecture(LectureScene):
                 keyf.scale_to_fit_width(CX1 - CX0 - 0.3)
             keyf.move_to([0, -2.65, 0])
             with self.key_after(t, "When the rate vector turns, the order of the small turns matters. That is "
-                                   "cone-ing, and strapdown algorithms compensate for it.",
+                                   "coning, and strapdown algorithms compensate for it.",
                                 cite="M&C §2.7, p. 38; Blaha & Gilmore 1973, p. 3-11, p. 5-15") as t2:
                 self.swap([FadeIn(keyf)], keep=[h, Nf, Bf, tr, res, comp], rt=1.0)
                 self.seq(t2, [(Circumscribe(keyf, color=VEC, stroke_width=5, buff=0.15), 2.0)])

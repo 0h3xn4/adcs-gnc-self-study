@@ -128,8 +128,8 @@ lesson's Read section.
 | `Iω + h = 0` (body at rest, no external torque) | M&C p. 78, Eq. (3.53); p. 111 |
 | `H_N = A_BNᵀ I ω`, `T = ½ ωᵀ I ω` | M&C p. 83, Eqs. (3.75), (3.79b); p. 79, Eq. (3.58) |
 | `‖H_B‖ = H`, `H1²/I1 + H2²/I2 + H3²/I3 = 2T` | M&C p. 85; p. 86, Eq. (3.85) |
-| "circle the minor / major axis", "separatrices", "path of omega: the polhode" | M&C p. 87, Eqs. (3.89)–(3.90); p. 89 |
-| `I_min ≤ H²/(2T) ≤ I_max` | M&C p. 87, Eq. (3.86) (divided by H²... rearranged) |
+| "circle the minor / major axis", "boundary curves: the separatrices", "path of omega: the polhode" | M&C p. 87, Eqs. (3.89)–(3.90); p. 89 |
+| `I_min ≤ H²/(2T) ≤ I_max` | M&C p. 87, Eq. (3.86), rearranged |
 | `ω̈_j = −k ω_j`, "k > 0: oscillates", "k < 0: grows" | lesson L2; M&C p. 86 (Eq. 3.84 discussion) |
 | "tennis racket, phone: an extra half turn", "Dzhanibekov, 1985: a spinning wing nut flips after many turns" | Mardešić et al. 2020, pp. 1–2; Suppl. p. 9 |
 | `T = H²/(2 I_i)`, "largest moment: lowest energy" | M&C p. 86, Eq. (3.85); p. 87, Eq. (3.86) |
@@ -174,3 +174,14 @@ formulas agree (J → I, L → τ). Remarks:
   inertial space".
 - Years are on screen only (Whisper writes digits).
 - "axes" avoided in narration ("one axis", "principal axis").
+- "separatrix / separatrices" and "polhode" are on screen only. In speech the
+  lecture says "boundary curves" and "the path of omega", because Whisper heard
+  the voice say "separatresses", "separate tricks" and "pull hoed" in every take.
+  Respelling request for PHONON_RESPELL: both words.
+- "disk" is written "disc" (Whisper writes "disc"; same word).
+- "one half omega transpose I omega" lost "one half" in every take; now "half
+  of omega transpose I omega".
+- "If k is positive / negative" became "For positive / negative k"; a few other
+  sentences got a new subject ("The body turns", "the box flips") to remove
+  short signal clicks ("hiccups") at the start of a clip.
+- The notebook demos are called "the first demo" and "the second one".
