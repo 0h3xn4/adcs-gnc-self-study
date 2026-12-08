@@ -516,11 +516,12 @@ class Lecture(LectureScene):
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
         self.mark_small(card[0])
 
-        c0 = np.array([-3.2, -0.45, 0])
-        earth = earth_disc(c0, 1.55)
-        orbit = ok(Circle(radius=2.35, color=GREY_B, stroke_width=4).move_to(c0))
+        c0 = np.array([-3.2, -0.25, 0])
+        RO = 2.2                                    # drawn orbit radius (sketch)
+        earth = earth_disc(c0, 1.45)
+        orbit = ok(Circle(radius=RO, color=GREY_B, stroke_width=4).move_to(c0))
         ang = ValueTracker(150)
-        sat = always_redraw(lambda: Dot(c0 + 2.35 * dirv(ang.get_value()), radius=0.13, color=WHITE))
+        sat = always_redraw(lambda: Dot(c0 + RO * dirv(ang.get_value()), radius=0.13, color=WHITE))
         note = Text("sketch, not to scale", font_size=TS, color=GREY_B).move_to([-3.2, -2.85, 0])
         txt = ("Welcome to lesson four, the last lesson of Module three. Vallado puts it simply. In astrodynamics, "
                "time is critical, because objects move so far, so quickly.")
@@ -532,7 +533,7 @@ class Lecture(LectureScene):
             self.add(sat)
             self.play(ang.animate.set_value(60), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
 
-        seg = always_redraw(lambda: ok(Arc(radius=2.35, start_angle=(ang.get_value() + 12) * D2R, angle=-12 * D2R,
+        seg = always_redraw(lambda: ok(Arc(radius=RO, start_angle=(ang.get_value() + 12) * D2R, angle=-12 * D2R,
                                            arc_center=c0, color=YELLOW, stroke_width=10)))
         v_lab = MathTex(r"v \approx " + f"{V400:.1f}" + r"\ \mathrm{km/s}", font_size=MT, color=WHITE)
         one = MathTex(r"1\ \mathrm{s} \;\longrightarrow\; " + f"{V400:.1f}" + r"\ \mathrm{km}", font_size=MT, color=YELLOW)
@@ -581,7 +582,8 @@ class Lecture(LectureScene):
 
         cost = MathTex(r"15\ \mathrm{s} \times " + f"{V400:.1f}" + r"\ \mathrm{km/s} \approx " + f"{D_GPS:.0f}"
                        + r"\ \mathrm{km}", font_size=MT, color=YELLOW).move_to([0.6, -2.5, 0])
-        txt = "Read the wrong clock, and that satellite is off by more than a hundred kilometres along its orbit."
+        txt = ("Read the wrong clock, and a satellite at four hundred kilometres is off by more than a hundred kilometres "
+               "along its orbit.")
         with self.S(txt) as t:
             self.play(Write(cost), run_time=min(2.0, t.remaining))
 
@@ -706,8 +708,8 @@ class Lecture(LectureScene):
         th = 40.0
         pic = self.top_view(th, eci=True)
         arc = angle_arc(self.EC, 0.75, 0, th, GRW)
-        q = MathTex(r"\theta = \,?", font_size=MT, color=GRW).move_to(self.EC + 1.15 * dirv(20) + 0.1 * UP)
-        q.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.06)
+        q = VGroup(MathTex(r"\theta", font_size=MT, color=GRW).move_to(self.EC + 1.15 * dirv(20)),
+                   MathTex(r"?", font_size=MT, color=GRW).move_to(self.EC + (self.ER + 0.4) * dirv(20)))
         clocks = VGroup(*[Text(s, font_size=TX, color=c) for s, c in
                           (("TAI · atomic", WHITE), ("UTC · civil clocks", WHITE), ("UT1 · the Earth's turn", ECEF_C))]
                         ).arrange(DOWN, aligned_edge=LEFT, buff=0.5).move_to([RX, 0.2, 0])
@@ -852,12 +854,12 @@ class Lecture(LectureScene):
         alg = VGroup(alg1, alg2).arrange(DOWN, aligned_edge=RIGHT, buff=0.35)
         self.fitw(alg, CX1 - CX0 - 0.3)
         alg.move_to([0, 0.9, 0])
-        valid = Text("valid 1 March 1900 to 28 February 2100 · INT drops the fraction", font_size=TS, color=GREY_B)
-        self.fitw(valid, CX1 - CX0 - 0.3)
-        valid.move_to([0, -1.0, 0])
+        valid = VGroup(Text("valid 1 March 1900 to 28 February 2100", font_size=TS, color=GREY_B),
+                       Text("INT drops the fraction", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
+        valid.move_to([0, -1.35, 0])
         frac = SurroundingRectangle(alg2[1], color=YELLOW, buff=0.1, stroke_width=4)
         txt = ("For dates between nineteen hundred and twenty one hundred, Vallado's algorithm fourteen does it in one "
-               "line. The integer parts take care of the months. The time of day is added as a fraction.")
+               "line. INT means you drop the fraction. The time of day is added as a fraction.")
         with self.S(txt, cite="Vallado §3.5.1, pp. 182–183, Algorithm 14") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(alg), FadeIn(valid)], keep=[hd], rt=1.2)
@@ -883,9 +885,9 @@ class Lecture(LectureScene):
             rows.add(VGroup(L[k], V[k]))
         sumline = ok(Line([0.6, -2.12, 0], [3.7, -2.12, 0], color=WHITE, stroke_width=4))
         txt = ("Let's compute one. The twentieth of March, twenty twenty six, at two thirty in the afternoon, UT one. "
-               "Careful here. The hour is fourteen point five, not two point five. Vallado calls this the most common "
-               "error. Add the six terms, and you get about two point four six million days.")
-        with self.S(txt, cite="Vallado §3.5.1, p. 184 (most common error)") as t:
+               "Careful here. The hour is fourteen point five, not two point five. Vallado calls this probably the most "
+               "common error. Add the six terms, and you get about two point four six million days.")
+        with self.S(txt, cite="Vallado §3.5.1, p. 184 (probably the most common error)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(date)], keep=[hd], rt=1.0)
             self.at(t, T[2][0])
@@ -988,8 +990,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(sid[1]), run_time=1.0)
 
         extra = always_redraw(lambda: angle_arc(sun_c + Ro * dirv(a1), 0.8, a0, spin.get_value() - 360, RED, 6))
-        ex_lab = Text("extra turn: about 1° a day (drawn larger)", font_size=TS, color=RED).move_to([2.55, -2.75, 0])
-        self.fitw(ex_lab, 7.6)
+        ex_lab = VGroup(Text("extra turn: about 1° a day", font_size=TS, color=RED),
+                        Text("(drawn larger)", font_size=TS, color=RED)).arrange(DOWN, buff=0.2).move_to([3.2, -2.55, 0])
         txt = ("Why the difference? In one day, the Earth also moves about one degree along its orbit. So it must turn "
                "almost one degree extra, to face away from the Sun again.")
         with self.S(txt, cite="Vallado §3.5, p. 176") as t:
@@ -1003,12 +1005,13 @@ class Lecture(LectureScene):
         # GMST definition
         th = 55.0
         pic = self.top_view(th, eci=True)
-        arc = angle_arc(self.EC, 0.8, 0, th, GRW)
-        thl = MathTex(r"\theta_{\mathrm{GMST}}", font_size=MS, color=GRW).move_to(self.EC + 1.35 * dirv(th / 2) + 0.15 * RIGHT)
-        thl.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.05)
-        gwl = Text("Greenwich", font_size=TS, color=GRW).move_to(self.EC + (self.ER + 0.35) * dirv(th) + 1.0 * RIGHT)
-        eq_l = VGroup(Text("from: ECI x axis,", font_size=TX, color=ECI_C), Text("the mean vernal equinox", font_size=TX, color=ECI_C),
-                      Text("to: the Greenwich meridian", font_size=TX, color=GRW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        arc = angle_arc(self.EC, 1.25, 0, th, GRW)
+        thl = place_label(MathTex(r"\theta_{\mathrm{GMST}}", font_size=MS, color=GRW), self.EC + self.ER * dirv(22),
+                          dirv(22), 0.15)
+        gwl = Text("Greenwich", font_size=TS, color=GRW).move_to(self.EC + (self.ER + 0.35) * dirv(th) + 1.0 * RIGHT
+                                                                + 0.15 * UP)
+        eq_l = VGroup(Text("from: ECI x axis,", font_size=TS, color=ECI_C), Text("the mean vernal equinox", font_size=TS, color=ECI_C),
+                      Text("to: the Greenwich meridian", font_size=TS, color=GRW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(eq_l, RBOX[1] - RBOX[0] - 0.4)
         eq_l.move_to([RX, 0.6, 0])
         top_note = Text("seen from above the north pole", font_size=TS, color=GREY_B).move_to([LX + 0.2, -2.75, 0])
@@ -1096,7 +1099,7 @@ class Lecture(LectureScene):
                           axis(c, self.ER + 0.45, th + 90, ECEF_C, r"\hat{\mathbf y}", gap=0.08))
         live = always_redraw(ecef_now)
         lg = VGroup(Text("ECI: axes do not rotate", font_size=TX, color=ECI_C),
-                    Text("ECEF: x through Greenwich,", font_size=TX, color=ECEF_C),
+                    Text("ECEF: x to Greenwich,", font_size=TX, color=ECEF_C),
                     Text("turns with the Earth", font_size=TX, color=ECEF_C),
                     Text("both: z to the north pole", font_size=TX, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(lg, RBOX[1] - RBOX[0] - 0.4)
@@ -1127,10 +1130,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(mat), run_time=1.2)
 
         # worked example at T = 0
-        s = self.ER / A_WGS
+        s = (self.ER + 0.3) / R_ECI[0]               # sketch scale: 7000 km drawn just outside the rim
         P = c + s * R_ECI[0] * RIGHT
         sat = Dot(P, radius=0.13, color=WHITE)
-        sat_l = MathTex(r"\mathbf r", font_size=MS, color=WHITE).next_to(P, DR, buff=0.12)
+        sat_l = MathTex(r"\mathbf r", font_size=MS, color=WHITE).next_to(P, DOWN, buff=0.25)
         fx = c + s * R_ECEF[0] * dirv(TH0)
         fy = c + s * R_ECEF[1] * dirv(TH0 + 90)
         proj = VGroup(dashed(P, fx, ECEF_C), dashed(P, fy, ECEF_C))
@@ -1163,15 +1166,16 @@ class Lecture(LectureScene):
         leads = VGroup(*[ok(Line(chain[k + 1].get_bottom() + 0.1 * DOWN, names[k].get_top() + 0.1 * UP,
                                  color=YELLOW if k == 2 else GREY_B, stroke_width=4)) for k in range(4)])
         keep_box = SurroundingRectangle(chain[3], color=YELLOW, buff=0.08, stroke_width=4)
+        ours = Text("we keep a simplified [R]: the mean angle GMST", font_size=TS, color=YELLOW).move_to([0, -1.4, 0])
         txt = ("This simple model leaves things out. The full chain has four rotations. Precession, nutation, sidereal "
-               "rotation and polar motion. We keep only the sidereal rotation.")
+               "rotation and polar motion. We keep only a simplified sidereal rotation, by the mean angle GMST.")
         with self.S(txt, cite="Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(chain)], keep=[hd], rt=1.0)
             self.at(t, T[2][0])
             self.play(LaggedStart(*[FadeIn(VGroup(l_, n_)) for l_, n_ in zip(leads, names)], lag_ratio=0.4), run_time=2.0)
             self.at(t, T[3][0])
-            self.play(Create(keep_box), run_time=1.0)
+            self.play(Create(keep_box), FadeIn(ours), run_time=1.0)
 
         # side-view sketch: precession cone, nutation wobble, polar motion
         sc = np.array([-3.6, -1.2, 0])
@@ -1188,7 +1192,7 @@ class Lecture(LectureScene):
         items = VGroup(
             VGroup(Text("precession", font_size=TX, color=YELLOW), MathTex(r"\approx 50''\ \text{per year}", font_size=MS)),
             VGroup(Text("nutation", font_size=TX, color=RED), MathTex(r"\text{up to} \approx 17''", font_size=MS)),
-            VGroup(Text("polar motion", font_size=TX, color=WHITE), MathTex(r"\text{a few tenths of }1''", font_size=MS)),
+            VGroup(Text("polar motion", font_size=TX, color=WHITE), MathTex(r"\text{tenths of }1''", font_size=MS)),
             VGroup(MathTex(r"0.1'' \approx 3\ \mathrm m \text{ on the ground}", font_size=MS, color=GREY_B)))
         for it in items:
             it.arrange(RIGHT, buff=0.35)
@@ -1209,9 +1213,9 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(items[3]), run_time=1.0)
 
-        q = Text("J2000 positions, 25 years later?", font_size=TX, color=YELLOW)
-        self.fitw(q, RBOX[1] - RBOX[0] - 0.4)
-        q.move_to([RX, -2.55, 0])
+        q = VGroup(Text("J2000 positions,", font_size=TX, color=YELLOW),
+                   Text("25 years later?", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+        q.move_to([RX, -2.45, 0])
         txt = "Use this model on J two thousand positions, twenty five years later. How far off is a low orbit?"
         with self.S(txt, tone="question") as t:
             self.play(items.animate.shift(0.5 * UP), FadeIn(q), run_time=min(1.2, t.remaining))
@@ -1235,9 +1239,8 @@ class Lecture(LectureScene):
         pic = VGroup(earth_disc(c, self.ER), gw_line(c, self.ER, 0.0),
                      axis(c, self.ER + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, self.ER + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
         pt = Dot(c + self.ER * RIGHT, radius=0.13, color=WHITE)
-        wz = out_sym(c + np.array([-1.35, 1.2, 0]), color=ECEF_C)
+        wz = out_sym(c + np.array([-1.6, 1.35, 0]), color=ECEF_C)
         wl = MathTex(r"\boldsymbol\omega_\oplus", font_size=MS, color=ECEF_C).next_to(wz, LEFT, buff=0.12)
-        wl.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.04)
         tv = MathTex(r"\mathbf v_{ECI} = \mathbf v_{ECEF} + \boldsymbol\omega_\oplus \times \mathbf r", font_size=MT)
         tv.move_to([RX + 0.1, 1.5, 0])
         self.fitw(tv, RBOX[1] - RBOX[0] - 0.1)
@@ -1248,8 +1251,8 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Write(tv), run_time=1.5)
 
-        qtxt = Text("a point at rest on the equator", font_size=TX, color=WHITE)
-        self.fitw(qtxt, RBOX[1] - RBOX[0] - 0.4)
+        qtxt = VGroup(Text("a point at rest", font_size=TX, color=WHITE),
+                      Text("on the equator", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
         qtxt.move_to([RX, 0.2, 0])
         txt = "Time for a quick check. A point rests on the equator. How fast does it move in ECI?"
         with self.S(txt, tone="question") as t:
@@ -1319,14 +1322,14 @@ class Lecture(LectureScene):
         a_gd = angle_arc(eq_hit, 0.7, 0, phi, YELLOW, 6)
         a_gc = angle_arc(c, 1.25, 0, gc, WHITE, 6)
         l_gd = MathTex(r"\phi", font_size=MS, color=YELLOW).move_to(eq_hit + 1.0 * dirv(phi / 2) + 0.05 * RIGHT)
-        l_gc = MathTex(r"\phi'", font_size=MS, color=WHITE).move_to(c + 0.88 * dirv(gc / 2))
-        defs = VGroup(Text("geocentric φ′: angle of r", font_size=TX, color=WHITE),
-                      Text("geodetic φ: angle of the normal", font_size=TX, color=YELLOW),
-                      Text("most maps: geodetic", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
+        l_gc = MathTex(r"\phi'", font_size=MS, color=WHITE).move_to(c + 1.3 * dirv(gc + 18))
+        defs = VGroup(Text("geocentric φ′: angle of r", font_size=TS, color=WHITE),
+                      Text("geodetic φ: normal's angle", font_size=TS, color=YELLOW),
+                      Text("most maps: geodetic", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         self.fitw(defs, RBOX[1] - RBOX[0] - 0.4)
         defs.move_to([RX, 0.3, 0])
         txt = ("That creates two latitudes. Geocentric latitude is the angle of the position vector. Geodetic latitude is "
-               "the angle of the normal to the ellipsoid, the local vertical. Most maps use geodetic latitude.")
+               "the angle of the normal to the ellipsoid, very close to the local vertical. Most maps use geodetic latitude.")
         with self.S(txt, cite="M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(Pd)], keep=[hd, ell, eqx, zax, cap], rt=1.0)
@@ -1355,8 +1358,7 @@ class Lecture(LectureScene):
                     MathTex(r"45^\circ", font_size=MS).next_to([X(45), Y(0), 0], DOWN, buff=0.15),
                     MathTex(r"90^\circ", font_size=MS).next_to([X(90), Y(0), 0], DOWN, buff=0.15))
         yl = MathTex(r"\phi - \phi'", font_size=MS, color=YELLOW).move_to([X(0) + 0.75, Y(0.205) + 0.1, 0])
-        km20 = Text("mix them up: up to about 20 km", font_size=TX, color=WHITE).move_to([LX + 0.1, 2.35, 0])
-        self.fitw(km20, 5.8)
+        km20 = Text("mix-up: up to about 20 km", font_size=TS, color=WHITE).move_to([LX + 0.1, 2.35, 0])
         km20.add_background_rectangle(color="#0b1a2e", opacity=0.9, buff=0.08)
         txt = ("Let's compute it. The difference is zero at the equator and at both poles. It peaks near forty five "
                "degrees, at zero point one nine degrees. Vallado warns that mixing them up can cost about twenty "
@@ -1395,7 +1397,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(fz), run_time=1.0)
 
         back = VGroup(Text("ECEF → latitude:", font_size=TX, color=WHITE),
-                      Text("Vallado iterates (Algorithm 12)", font_size=TX, color=GREY_B),
+                      Text("Vallado iterates (Alg. 12)", font_size=TX, color=GREY_B),
                       Text("M&C give a closed form", font_size=TX, color=GREY_B),
                       Text("test yours at the poles", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(back, RBOX[1] - RBOX[0] - 0.4)
@@ -1515,9 +1517,9 @@ class Lecture(LectureScene):
         fy = MathTex(r"\hat{\mathbf y} = -\hat{\mathbf C}", font_size=MS, color=LV)
         fx = MathTex(r"\hat{\mathbf x} = \hat{\mathbf y} \times \hat{\mathbf z}", font_size=MS, color=LV)
         mc = Text("LVLH as in M&C", font_size=TX, color=LV)
-        warn = Text("others differ: write yours down", font_size=TX, color=YELLOW)
+        warn = VGroup(Text("others differ:", font_size=TX, color=YELLOW),
+                      Text("write yours down", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         fl = VGroup(mc, fz, fy, fx, warn).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        self.fitw(fl, 5.4)
         fl.move_to([3.7, 0.1, 0])
         txt = ("LVLH is the trap. Markley and Crassidis point z at the Earth's centre, and y against the orbit normal. "
                "x completes the set. Other groups define LVLH differently, so always write down which one you mean.")
@@ -1579,7 +1581,7 @@ class Lecture(LectureScene):
                      ok(Line(m + 0.2 * DOWN, m + 0.2 * UP, color=YELLOW, stroke_width=5)),
                      MathTex(r".0", font_size=MS).move_to(m + 2.2 * LEFT + 0.55 * DOWN),
                      MathTex(r".5", font_size=MS, color=YELLOW).move_to(m + 0.55 * DOWN),
-                     Text("UT1 turns the Earth", font_size=TS, color=ECEF_C).move_to(m + 0.75 * UP))
+                     Text("one Julian day", font_size=TS, color=ECEF_C).move_to(m + 0.75 * UP))
         out.append(VGroup(bar, cap(0, Text("a Julian day starts at noon", font_size=TS))))
         # 2: GMST rotation
         m = mid(1) + 0.15 * DOWN
@@ -1609,9 +1611,9 @@ class Lecture(LectureScene):
         R_, I_, v_ = ric_axes(u)
         g = VGroup(polyline(pts, GREY_B, 4), ok(Circle(radius=0.15, color=ECEF_C, fill_color=EARTH, fill_opacity=1,
                                                          stroke_width=4).move_to(Fc)),
-                   ok(arrow2(Pq, Pq + 0.55 * R_, RC_, 5, 0.16)), ok(arrow2(Pq, Pq + 0.55 * I_, IC_, 5, 0.16)),
-                   ok(arrow2(Pq, Pq + 0.65 * v_, VC, 5, 0.16)), Dot(Pq, radius=0.08, color=WHITE))
-        out.append(VGroup(g, cap(3, Text("RIC rides along · name your LVLH", font_size=TS))))
+                   ok(arrow2(Pq, Pq + 0.7 * R_, RC_, 5, 0.18)), ok(arrow2(Pq, Pq + 0.7 * I_, IC_, 5, 0.18)),
+                   ok(arrow2(Pq, Pq + 0.95 * v_, VC, 5, 0.18)), Dot(Pq, radius=0.08, color=WHITE))
+        out.append(VGroup(g, cap(3, Text("RIC rides along · LVLH varies", font_size=TS))))
         return out
 
     def ch_recap(self):
@@ -1622,19 +1624,15 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The Earth's angle runs on UT one, and a Julian day starts at noon. GMST then turns ECI into ECEF, with one "
-               "rotation about z.")
-        with self.S(txt, cite="Vallado §3.5.1, pp. 179–183; M&C §2.6.3, p. 32, Eq. (2.67)", tone="key") as t:
+               "rotation about z. Geodetic latitude follows the normal of the ellipsoid. RIC rides with the satellite, "
+               "and LVLH needs a stated convention.")
+        with self.S(txt, cite="Vallado §3.5.1, pp. 179–183; M&C §2.6.3, pp. 32–34; §2.6.4, p. 36; Vallado §3.3.3, "
+                    "pp. 156–157", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=WHITE, scale_factor=1.05), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[1], scale=0.9), run_time=0.9)
-        txt = ("Geodetic latitude follows the normal of the ellipsoid. RIC rides with the satellite, and LVLH needs a "
-               "stated convention.")
-        with self.S(txt, cite="M&C §2.6.3, p. 34; §2.6.4, p. 36; Vallado §3.3.3, pp. 156–157", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
+            for k in (1, 2, 3):
+                self.at(t, max(0.0, T[k][0] - 0.3))
+                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=YELLOW),

@@ -52,8 +52,8 @@ Units: km, s. μ = 398 600.4418 km³/s² (lesson M03 L1), ω⊕ = 7.292 115 × 1
 | 6 | 0.9 s × ω⊕ × R⊕ ≈ 0.42 km. | Vallado §3.2, p. 132 (ω⊕); M&C §2.6.3, p. 34 (R⊕) | page images; product computed |
 | 7 | Key: the Earth's angle needs UT1; UTC is close enough for this course, not for precise work. | Vallado §3.5.2, p. 188 (footnote: UT1 is the input; for precise applications compute UT1 first) | page image |
 | 8 | Calendars have steps (months, leap years); the JD counts days continuously from 1 January 4713 BC, 12:00; each Julian day starts at noon. | Vallado §3.5.1, pp. 182–184 | text pp. 182, 184 |
-| 9 | Vallado Algorithm 14 gives the JD for 1900–2100 in one line; integer parts for the months; time of day as a fraction. | Vallado §3.5.1, pp. 182–183, Algorithm 14 | page image p. 183 |
-| 10 | Example 20 March 2026, 14:30 UT1: the hour is 14.5, not 2.5; Vallado calls this the most common error; JD ≈ 2.46 million. | Vallado §3.5.1, p. 184 (Example 3-4 note: "probably the most common error") | page image; JD computed |
+| 9 | Vallado Algorithm 14 gives the JD for 1900–2100 in one line; INT means you drop the fraction (truncation, p. 183); time of day as a fraction. | Vallado §3.5.1, pp. 182–183, Algorithm 14 | page image p. 183 |
+| 10 | Example 20 March 2026, 14:30 UT1: the hour is 14.5, not 2.5; Vallado calls this probably the most common error; JD ≈ 2.46 million. | Vallado §3.5.1, p. 184 (Example 3-4 note: "probably the most common error") | page image; JD computed |
 | 11 | Many formulas count from J2000.0 = JD 2 451 545.0 = 1 Jan 2000, 12:00 TT; unit Julian century of 36 525 days; T ≈ 0.26 for the example. | Vallado §3.5.1, pp. 183–184, Eq. (3-42) | page images |
 | 12 | Key: a Julian day starts at noon, so .5 is midnight. | Vallado §3.5.1, pp. 182–183 (JD starts at noon; MJD starts at midnight instead) | text, page image p. 183 |
 | 13 | Against the stars one turn takes 23 h 56 min 4 s (sidereal day); a solar day is 24 h. | Vallado §3.5, p. 176, Fig. 3-21; §3.5.1, p. 180 | text p. 176; page image p. 180 (23ʰ 56ᵐ 4.090 524ˢ) |
@@ -63,13 +63,13 @@ Units: km, s. μ = 398 600.4418 km³/s² (lesson M03 L1), ω⊕ = 7.292 115 × 1
 | 17 | Key: in one solar day the Earth turns once plus almost one degree. | Vallado §3.5, p. 176 | text; 360.99° computed |
 | 18 | ECI: origin at the Earth's centre, axes do not rotate, z north. ECEF: same origin and z axis, x through Greenwich, turns with the Earth. | Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32 | text; page image M&C p. 32 |
 | 19 | One rotation about z by θ_GMST connects them; it is the passive R3. | M&C §2.6.3, p. 32, Eq. (2.67) | page image |
-| 20 | The full chain has four rotations: precession, nutation, sidereal rotation, polar motion; the simple model keeps only the sidereal rotation. | Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26 | text |
+| 20 | The full chain has four rotations: precession, nutation, sidereal rotation, polar motion; the simple model keeps only a simplified sidereal rotation, by the mean angle GMST (Vallado's [R] uses the apparent sidereal time GAST, Fig. 3-26; the course leaves out the equation of the equinoxes). | Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26 | text; page image p. 208 |
 | 21 | General precession about 50″ per year; nutation up to about 17″ (in longitude); polar motion a few tenths of an arcsecond; 0.1″ ≈ 3 m on the ground. | Vallado §3.7, p. 206; p. 207; p. 209, Table 3-5 | page images |
 | 22 | 50″ × 25 ≈ 0.35°, ≈ 42 km at 7000 km; fine for learning; highly accurate work needs the full chain. | Vallado §3.7, p. 205 ("needed for highly accurate simulations") | text; numbers computed |
 | 23 | Velocity is not only rotated: add ω⊕ × r. | Vallado §3.4.2, p. 167, Eq. (3-25); §3.2, p. 132 | page images |
 | 24 | Key: positions take one rotation by GMST; velocities also need ω × r. | M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25) | page images |
 | 25 | The Earth is close to an ellipsoid; WGS-84 equatorial radius 6378.137 km; polar radius about 21 km shorter. | M&C §2.6.3, p. 34, Eqs. (2.71), (2.72) | page image; a − b = 21.38 km computed |
-| 26 | Geocentric latitude: angle of the position vector. Geodetic latitude: angle of the ellipsoid normal (local vertical). Most maps use geodetic latitude. | M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134 | page image M&C; text Vallado |
+| 26 | Geocentric latitude: angle of the position vector. Geodetic latitude: angle of the ellipsoid normal, very close to the local vertical (the plumb line is normal to the geoid, Vallado p. 134). Most maps use geodetic latitude. | M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134 | page image M&C; text Vallado |
 | 27 | The difference is zero at the equator and the poles, peaks near 45° at 0.19°; Vallado warns that mixing them up can cost about 20 km. | M&C §2.6.3, p. 35 ("12 arcmin at most"); Vallado §3.4.4, p. 170 ("errors up to about 20 km") | page image M&C; text Vallado; curve computed |
 | 28 | First find N, the length of the normal from the surface to the z axis; x and y as on a sphere of radius N + h; z is derivation D8. | M&C §2.6.3, p. 35, Eqs. (2.73), (2.74a), (2.74b) | page image |
 | 29 | The way back has no simple formula; Vallado iterates (Algorithm 12), M&C give a closed form; test at the poles. | Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77) | text; page image M&C |
@@ -79,8 +79,7 @@ Units: km, s. μ = 398 600.4418 km³/s² (lesson M03 L1), ω⊕ = 7.292 115 × 1
 | 33 | I is along v only on circular orbits and at periapsis and apoapsis; elsewhere v leans away from I. | Vallado §3.3.3, p. 156 | text |
 | 34 | M&C's LVLH: z to the Earth's centre, y against the orbit normal, x completes the set; other groups define LVLH differently: state yours. | M&C §2.6.4, p. 36, Eq. (2.78); Vallado §3.3.3, pp. 156–157 | page image M&C; text Vallado |
 | 35 | Key: the matrix with rows R, I, C (in ECI) turns ECI components into RIC components; each row is one axis of the frame, as in Module 1. | M&C §2.6.4, p. 36, Eq. (2.79) (A_IO has the axes as columns, so its transpose has them as rows) | page image |
-| 36 | Recap (key): the Earth's angle runs on UT1; a Julian day starts at noon; GMST turns ECI into ECEF with one rotation about z. | Vallado §3.5.1, pp. 179–183; M&C §2.6.3, p. 32, Eq. (2.67) | as rows 5, 12, 19 |
-| 37 | Recap (key): geodetic latitude follows the normal; RIC rides with the satellite; LVLH needs a stated convention. | M&C §2.6.3, p. 34; §2.6.4, p. 36; Vallado §3.3.3, pp. 156–157 | as rows 30, 32, 34 |
+| 36 | Recap (key): the Earth's angle runs on UT1; a Julian day starts at noon; GMST turns ECI into ECEF with one rotation about z; geodetic latitude follows the normal; RIC rides with the satellite; LVLH needs a stated convention. | Vallado §3.5.1, pp. 179–183; M&C §2.6.3, pp. 32–34; §2.6.4, p. 36; Vallado §3.3.3, pp. 156–157 | as rows 5, 12, 19, 30, 32, 34 |
 
 Uncited blocks: the second intro block ("Let's compute it … seven point seven kilometres",
 computed), the cost of the wrong clock (computed), where you are (course map), goals,
@@ -91,7 +90,7 @@ the recap intro and the pointer to the notebook.
 ## Computed on screen (no citation needed)
 
 - Circular speed at 400 km: √(μ/(R⊕ + 400)) = 7.67 km/s, shown 7.7 km/s; 1 s → 7.7 km.
-- GPS − UTC in 2009: 34 − 19 = 15 s; 15 s × 7.67 km/s = 115 km ("more than a hundred").
+- GPS − UTC in 2009: 34 − 19 = 15 s; 15 s × 7.67 km/s = 115 km ("more than a hundred") for a satellite at 400 km, not for a GPS satellite (≈ 3.9 km/s, ≈ 58 km).
 - 0.9 s × 7.292115e-5 rad/s × 6378.137 km = 0.42 km.
 - JD of 20 March 2026, 14:30 UT1 by Algorithm 14: 743 542 − 3 547 + 91 + 20 + 1 721 013.5 +
   0.6042 = 2 461 120.1042 (asserted against an independent day count from J2000.0 with
@@ -126,7 +125,7 @@ the recap intro and the pointer to the notebook.
 | Eq. (3-47) (three lines), "mod 86 400 s", "divide by 240" | Vallado p. 188 (page image); M&C p. 34 (page image) |
 | `r_ECEF = R₃(θ_GMST) r_ECI`, `R₃(θ) = [[cos, sin, 0], [−sin, cos, 0], [0, 0, 1]]` | M&C p. 32, Eq. (2.67) (page image) |
 | `r_GCRF = [P][N][R][W] r_ITRF` and the four names | Vallado p. 204, Eq. (3-57); p. 208, Fig. 3-26 |
-| "≈ 50″ per year", "up to ≈ 17″", "a few tenths of 1″", "0.1″ ≈ 3 m" | Vallado pp. 206, 207, 209 (page images) |
+| "≈ 50″ per year", "up to ≈ 17″", "tenths of 1″", "0.1″ ≈ 3 m" | Vallado pp. 206, 207, 209 (page images) |
 | `v_ECI = v_ECEF + ω⊕ × r` | Vallado p. 167, Eq. (3-25) (page image) |
 | `a = 6378.137 km`, `b = 6356.752 km`, `f = (a − b)/a ≈ 1/298.257`, `e² = f(2 − f)` | M&C p. 34, Eqs. (2.71), (2.72) (page image) |
 | geocentric φ′ = angle of r, geodetic φ = angle of the normal; "most maps: geodetic" | M&C p. 34, Fig. 2.4 (page image); Vallado p. 134 |
@@ -173,3 +172,9 @@ Remarks, no disagreement in substance:
   days"; the ECEF components are shown, not read).
 - Two blocks were reworded after the take checks flagged hiccups: "at both poles" (latitude
   curve) and "So ECI components go in, and RIC components come out" (RIC matrix).
+- Verification v1 changes: "a satellite at four hundred kilometres" (#4), "INT means you drop the fraction"
+  (#16), "probably the most common error" (#17), "a simplified sidereal rotation, by the mean angle GMST"
+  (#33, with the screen line "we keep a simplified [R]: the mean angle GMST"), "very close to the local
+  vertical" (#42). The two recap key blocks are one block now (no 1.4 s gap between them).
+- Pronunciation of precession/precesses, nutation and sidereal: handled by PHONON_RESPELL in
+  gnclab/lecture_anim.py (not by respelling the narration).

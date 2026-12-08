@@ -291,6 +291,7 @@ def rot_about(k, v, ang):
 
 
 VIEW_AE = (-10, 30)    # azimuth, elevation (deg): node, h, e and r all well clear of the line of sight
+VIEW_SPECIAL = (-10, 60)   # chapter 5: the equator seen from higher up, x no longer points at the viewer
 
 
 class View:
@@ -785,7 +786,7 @@ class Lecture(LectureScene):
                 return VGroup()
             g = arc3(v, unit(k), [0, 0, 1], it.get_value() * D2R, 13000, HC, 6)
             mid_ = 13000 * unit(rot_about(unit(k), [0, 0, 1], it.get_value() * D2R / 2))
-            g.add(lab3(v, "i", mid_, HC, (-0.28, 0.12)))
+            g.add(lab3(v, "i", mid_, HC, (0.3, -0.2)))          # right of the z axis: the satellite of chapter 2 sits left of it
             return g
         f_i = VGroup(MathTex(r"\cos i = \frac{h_z}{h}", font_size=MT, color=HC),
                      MathTex(r"0^\circ \le i \le 180^\circ", font_size=MS, color=HC)
@@ -947,9 +948,9 @@ class Lecture(LectureScene):
             g = VGroup(vec3(v, pos, RC, 6, 0.22), Dot(v.p(pos), radius=0.12, color=WHITE))
             arc = arc3(v, wdir, pdir, nu % (2 * np.pi), NU_R, RC, 7)
             g.add(arc)
-            mid_ = (NU_R + 1900) * unit(rot_about(wdir, pdir, (nu % (2 * np.pi)) / 2))
+            mid_ = (NU_R + 1900) * unit(rot_about(wdir, pdir, 0.35 * (nu % (2 * np.pi))))   # clear of the z label
             g.add(lab3(v, r"\nu", mid_, RC, (0.0, 0.0), size=MT))
-            g.add(lab3(v, r"\mathbf r", pos, RC, (0.1, 0.4)))
+            g.add(lab3(v, r"\mathbf r", pos, RC, (-0.38, 0.12)))
             return g
         sg = always_redraw(sat)
         f_nu = MathTex(r"\cos\nu = \frac{\mathbf e \cdot \mathbf r}{e\,r}", font_size=MT, color=RC).move_to([RX, -1.0, 0])
@@ -1073,7 +1074,7 @@ class Lecture(LectureScene):
         h_tip = 17500 * unit(H_EX)
         n_tip = 15500 * unit(N_EX)
         e_tip = (R_E + 20000 * EX["e"]) * unit(E_EX)
-        hv = VGroup(vec3(v, h_tip, HC, 7, 0.24), lab3(v, r"\mathbf h", h_tip, HC, (-0.3, 0.15)))
+        hv = VGroup(vec3(v, h_tip, HC, 7, 0.24), lab3(v, r"\mathbf h", h_tip, HC, (-0.3, -0.25)))
         nv = VGroup(vec3(v, n_tip, NC, 7, 0.24), lab3(v, r"\mathbf n", n_tip, NC, (0.0, -0.38)))
         ev = VGroup(vec3(v, e_tip, EC, 7, 0.24), lab3(v, r"\mathbf e", e_tip, EC, (0.32, 0.12)))
         fh = VGroup(MathTex(r"\mathbf h = \mathbf r \times \mathbf v", font_size=MT, color=HC),
@@ -1370,7 +1371,11 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_special(self):
         hd = self.heading("5 · When angles vanish")
-        v = self.V
+        v = View(*VIEW_SPECIAL)            # from higher up: angles in the equator, measured from x, stay readable
+        pts = orbit_pts(EX["a"], EX["e"], EX["i"], EX["Om"], EX["w"])
+        disc_ = [22000 * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 13)]
+        v.fit(pts + disc_ + [[0, 0, 15500]], LBOX, pad=0.35)
+        self.V = v
         earth, disc, axes = self.earth(), self.eq_disc(), self.axes_n()
         et = ValueTracker(EX["e"])
         it = ValueTracker(EX["i"])
