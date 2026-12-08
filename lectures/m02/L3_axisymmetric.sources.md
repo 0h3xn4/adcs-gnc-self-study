@@ -71,6 +71,10 @@ drill items.
 | 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization; turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
 | 28 | Key: a torque across H turns it at τ/H; large H, stiff axis. | M&C §3.3.3.1, p. 85, Eq. (3.82) | page image |
 | 29 | Recap (two key blocks): rows 7, 11, 17, 21, then 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
+| 30 | An ideal reaction wheel is an axisymmetric body; its spin axis is the symmetry axis (chapter 1). | M&C §3.3.5.1, p. 100 | page image |
+| 31 | Quick check: a coin (oblate) with ω₃ < 0 has λ < 0; for an oblate body λ has the sign of ω₃, so ω⊥ turns with the spin (chapter 2). | M&C §3.3.4.1, p. 91 (sign statement, as row 10) | page image; numeric (asserted with ω(0) = (0.6, 0, −0.5)) |
+| 32 | In plain words: the body turns about the fixed H and about its own symmetry axis at the same time (restates row 13). | M&C §3.3.4.1, pp. 92–93 | page images |
+| 33 | A spinner turns about a principal axis; if the pointing axis is not aligned with it, the pointing axis cones about the inertially fixed H at the spin rate; careful balancing, generally with balance weights before launch, eliminates it. | M&C §3.3.3.1, p. 85 | page image |
 
 ## Computed on screen (no citation needed)
 
@@ -109,6 +113,9 @@ drill items.
 | Ḣ = τ; ‖ΔH‖ = τΔt ≈ HΔϑ; turn rate = τ/H | M&C p. 79, Eq. (3.58); p. 85, Eq. (3.82) (L → τ) |
 | τΔt = HΔϑ, "large torque or long time" | M&C Eq. (3.82); lesson |
 | "momentum-bias wheel, roll and yaw" | M&C p. 8; p. 116 |
+| "ideal reaction wheel" (spin axis = symmetry axis) | M&C p. 100 |
+| "coin ω₃ < 0", "λ < 0", "coin: same sign as the spin" | M&C p. 91 (sign statement) |
+| "pointing axis ≠ principal axis: the pointing axis cones; fix: careful balancing" | M&C p. 85 |
 
 ## Lesson text versus book
 
@@ -128,8 +135,8 @@ for the body cone angle; cones (pp. 93–94, Fig. 3.4); ideal wheel axisymmetric
 
 ## Left out (no source read, or a spoiler)
 
-- Reaction wheel as an axisymmetric body (p. 100): read, left out for time.
-- Coning, balance weights, nutation dampers (pp. 85, 88): read, left out.
+- Movable balance weights in orbit and nutation dampers (pp. 85, 88): read,
+  left out.
 - The herpolhode and Eq. (3.113): read, not needed.
 - D5, D6, ψ̇ vs λ, the rotation order, the coplanarity proof, the two-angle
   comparison and the thruster direction: lesson exercises, named only.

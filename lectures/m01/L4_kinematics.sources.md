@@ -50,35 +50,36 @@ identity quaternion; the lesson itself says "Watch ω = 0".
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
 | 1 | A NASA-sponsored Draper Laboratory program packaged a strapdown inertial system in an Apollo gimbal fixture; its attitude algorithm is a quaternion algorithm (first- and third-order expansions); in the coning tests the algorithms ran at 100 iterations per second (narration: "in key tests it ran a hundred times a second"). Report dated 1973 (screen). | Blaha & Gilmore 1973, Abstract p. v; Acknowledgment p. ii; §5.2.2.a, p. 5-15; p. 5-21 | page images (pp. v, 5-15, 5-21); text (p. ii) |
-| 2 | Strapdown = gyro solidly attached to the spacecraft; spacecraft gyros are almost exclusively used in strapdown mode; rate gyros read angular rates. | M&C §4.7, p. 140 | page image |
-| 3 | Recap of L3: q = [e sin(φ/2); cos(φ/2)]; q and −q give the same attitude; with M&C's product quaternions chain in the order of the matrices, newest turn on the left. | M&C §2.9.3, pp. 45, 47, Eqs. (2.124), (2.133) | as in L3 sources (page images there) |
-| 4 | Kinematics covers motion without consideration of forces or torques; with forces and torques one is in dynamics (Module 2). | M&C Ch. 3, p. 67 | page image |
-| 5 | ω is the rate of frame B relative to N, with components in B. | M&C §3.1.1, p. 69, Eq. (3.4); §3.2, p. 71 | page images |
-| 6 | Over a short step the body turns by the small rotation vector ωΔt; a small rotation is I − [Δϑ×]; in the limit Ȧ = −[ω×]A. | M&C §3.1.1, pp. 68–69, Eqs. (3.1)–(3.4) | page images; numeric (Eq. 3.18 ↔ 3.3 asserted) |
-| 7 | Plain words: new attitude = small turn applied to the old one, on the left, as the newest turn in a chain. | M&C §3.1.1, p. 68, Eq. (3.1) (A(t+Δt) A(t)ᵀ is the small rotation); §2.4, p. 27, Eq. (2.47) | page image (p. 68); L1 sources (p. 27) |
-| 8 | Key: Ȧ = −[ω×]A; body rates drive the attitude. | M&C §3.1.1, pp. 68–69, Eqs. (3.3), (3.4) | page images |
-| 9 | As a quaternion, the small turn is δq ≈ [ωΔt/2; 1]; it composes on the left, q(t+Δt) = δq ⊗ q(t); the limit gives q̇ = ½[ω; 0] ⊗ q. | M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eqs. (3.16)–(3.18) | page images; numeric |
-| 10 | Eq. (3.18) is linear in q (q̇ = ½Ω(ω)q); it contains no sine, cosine or division. | M&C §3.2.1, p. 71, Eq. (3.18) | page image (description of the equation) |
-| 11 | The Euler angle rates become infinitely large at gimbal lock (sin(θ−θ0) → 0); Eq. (3.18) has no such point. | M&C §3.2.5, p. 75, Eqs. (3.38)–(3.39); §3.2.1, p. 71 | page images |
-| 12 | q̇ is also linear in ω through a 4×3 matrix: q̇ = ½Ξ(q)ω. (Ξ not written out: lesson exercise; D6 named.) | M&C §3.2.1, p. 71, Eq. (3.20) | page image |
-| 13 | Picture: spin about n3 at 0.5 rad/s; on the (q4, q3) circle q sits at half the body angle, and q̇ is tangent to the circle. | M&C §2.9.3, p. 45, Eq. (2.124); §3.2.1, p. 71, Eqs. (3.18), (3.19) | page images; numeric (|q̇| = 0.25, q·q̇ = 0 asserted) |
-| 14 | qᵀq̇ = 0, so the exact solution keeps ‖q‖ = 1; a numerical integrator only approximates it (why forward Euler grows the norm: lesson's Check-yourself Q3). | M&C §3.2.1, p. 71, Eq. (3.19); lesson L4 | page image |
-| 15 | Key: q̇ = ½[ω; 0] ⊗ q with M&C's product; linear; norm-preserving. | M&C §3.2.1, p. 71, Eqs. (3.18), (3.19) | page image |
-| 16 | Constant rate over the step: the body turns about the fixed axis ω/‖ω‖ by ‖ω‖Δt; build that quaternion and compose on the left. | Solà 2017, §4.6.2, p. 51, Eq. (228) (constant axis; Hamilton, other side); M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62); §2.9.3, p. 45, Eq. (2.124) | page images; numeric (equals matrix exponential, asserted) |
-| 17 | M&C use this discrete step (Eqs. 6.60–6.62) to propagate the quaternion in their multiplicative extended Kalman filter, driven by the estimated angular velocity (narration: "multiplicative Kalman filter"). | M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62) | page images |
-| 18 | Plain: product of two unit quaternions has unit norm, so the zeroth-order (constant-rate) integrator gives unit quaternions by construction. | Solà 2017, §4.6.2, p. 52 | page image; numeric (asserted) |
-| 19 | Quick check ω = 0: the axis ω/‖ω‖ divides by zero; no rate means no turn, the identity quaternion. | M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 45, Eq. (2.124) (φ = 0) | as in L3 sources; numeric |
-| 20 | Key: constant rate → exact step, composed on the left, norm-preserving. | M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62); Solà 2017, pp. 51–52 | page images |
-| 21 | With a varying rate (varying axis) the constant-rate step is no longer exact (Solà's correction term); a general integrator is needed; the simplest, Euler, is a first-order Taylor series: slope at the start times the step. | Solà 2017, §4.6.2, pp. 51–52, Eq. (227); Vallado §8.5, p. 528, Eq. (8-5) | page images |
-| 22 | Classical RK4: four slope evaluations (start, two at the midpoint, end), weighted 1, 2, 2, 1 over 6. | Vallado §8.5, pp. 528–529, Eq. (8-6) | page image |
-| 23 | RK4 is a fourth-order method: fourth-order global error. | Vallado §8.5, p. 529 | page image |
-| 24 | Check the norm over time and re-normalise with q ← q/‖q‖; M&C explicitly normalise the quaternion estimates of a simple filter "for numerical precision". | Solà 2017, §4.6.2, p. 52; M&C §5.8, p. 222 | page images |
-| 25 | Key: varying ω → RK4 step on q̇, then normalise. | Vallado §8.5, p. 529, Eq. (8-6); Solà 2017, p. 52 | page images |
-| 26 | Rotations (matrix and quaternion products) do not commute in general. | M&C §2.1, p. 18; §2.7, p. 38 | text (p. 18); page image (p. 38); numeric (90°/90° example asserted) |
-| 27 | Two body axes oscillating 90° out of phase is a coning environment; the third axis traces a cone. | Blaha & Gilmore 1973, §4.3.5.c, p. 4-20; §5.2.2.a, p. 5-15 | page images |
-| 28 | The strapdown attitude algorithm compensates coning (detects the oscillatory inputs and cancels the coning drift); the remaining coning error grows with coning frequency × update interval (normalised response vs fΔt). | Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15, 5-21; Fig. 4.3.8, p. 4-21 | page images |
-| 29 | Key: when the rate vector turns, the order of small turns matters; strapdown algorithms compensate. | M&C §2.7, p. 38; Blaha & Gilmore 1973, pp. 3-11, 5-15 | page images |
-| 30 | Recap (key): the five takeaways above. | M&C §3.1.1, §3.2.1, pp. 68–71; §6.2.1, p. 251; Vallado §8.5, p. 529; Blaha & Gilmore 1973, p. 5-15 | as rows 8, 15, 20, 25, 29 |
+| 2 | Strapdown = gyro solidly attached to the spacecraft; spacecraft gyros are almost exclusively used in strapdown mode; rate gyros read angular rates, rate-integrating gyros measure integrated rates (angular displacements); hence "the computer gets rates, or their integrals" and the arrow label "gyro data" (the Draper system used pulsed integrating gyros, Blaha p. 3-11). | M&C §4.7, p. 140; Blaha & Gilmore 1973, p. 3-11 | page image |
+| 3 | Spacecraft rate gyros measure how fast the body turns (question set-up). | M&C §4.7, p. 140 | page image |
+| 4 | Recap of L3: q = [e sin(φ/2); cos(φ/2)]; q and −q give the same attitude; with M&C's product quaternions chain in the order of the matrices, newest turn on the left. | M&C §2.9.3, pp. 45, 47, Eqs. (2.124), (2.133) | as in L3 sources (page images there) |
+| 5 | Kinematics covers motion without consideration of forces or torques; with forces and torques one is in dynamics (Module 2). | M&C Ch. 3, p. 67 | page image |
+| 6 | ω is the rate of frame B relative to N, with components in B. | M&C §3.1.1, p. 69, Eq. (3.4); §3.2, p. 71 | page images |
+| 7 | Over a short step the body turns by the small rotation vector ωΔt; a small rotation is I − [Δϑ×]; in the limit Ȧ = −[ω×]A. | M&C §3.1.1, pp. 68–69, Eqs. (3.1)–(3.4) | page images; numeric (Eq. 3.18 ↔ 3.3 asserted) |
+| 8 | Plain words: new attitude = small turn applied to the old one, on the left, as the newest turn in a chain. | M&C §3.1.1, p. 68, Eq. (3.1) (A(t+Δt) A(t)ᵀ is the small rotation); §2.4, p. 27, Eq. (2.47) | page image (p. 68); L1 sources (p. 27) |
+| 9 | Key: Ȧ = −[ω×]A; body rates drive the attitude. | M&C §3.1.1, pp. 68–69, Eqs. (3.3), (3.4) | page images |
+| 10 | As a quaternion, the small turn is δq ≈ [ωΔt/2; 1]; it composes on the left, q(t+Δt) = δq ⊗ q(t); the limit gives q̇ = ½[ω; 0] ⊗ q. | M&C §2.10, p. 59, Eq. (2.184); §3.2.1, p. 71, Eqs. (3.16)–(3.18) | page images; numeric |
+| 11 | Eq. (3.18) is linear in q (q̇ = ½Ω(ω)q); it contains no sine, cosine or division. | M&C §3.2.1, p. 71, Eq. (3.18) | page image (description of the equation) |
+| 12 | Two of the Euler angle rates (ψ̇ and φ̇) can become infinitely large at gimbal lock (sin(θ−θ0) → 0, unless ω is orthogonal to a certain axis); Eq. (3.18) has no such point. | M&C §3.2.5, p. 75, Eqs. (3.38)–(3.39); §3.2.1, p. 71 | page images |
+| 13 | q̇ is also linear in ω through a 4×3 matrix: q̇ = ½Ξ(q)ω. (Ξ not written out: lesson exercise; D6 named.) | M&C §3.2.1, p. 71, Eq. (3.20) | page image |
+| 14 | Picture: spin about n3 at 0.5 rad/s; on the (q4, q3) circle q sits at half the body angle, and q̇ is tangent to the circle. | M&C §2.9.3, p. 45, Eq. (2.124); §3.2.1, p. 71, Eqs. (3.18), (3.19) | page images; numeric (|q̇| = 0.25, q·q̇ = 0 asserted) |
+| 15 | qᵀq̇ = 0, so the exact solution keeps ‖q‖ = 1; a numerical integrator only approximates it (why forward Euler grows the norm: lesson's Check-yourself Q3). | M&C §3.2.1, p. 71, Eq. (3.19); lesson L4 | page image |
+| 16 | Key: q̇ = ½[ω; 0] ⊗ q with M&C's product; linear; norm-preserving. | M&C §3.2.1, p. 71, Eqs. (3.18), (3.19) | page image |
+| 17 | Constant rate over the step: the body turns about the fixed axis ω/‖ω‖ by ‖ω‖Δt; build that quaternion and compose on the left. | Solà 2017, §4.6.2, p. 51, Eq. (228) (constant axis; Hamilton, other side); M&C §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62); §2.9.3, p. 45, Eq. (2.124) | page images; numeric (equals matrix exponential, asserted) |
+| 18 | M&C use this discrete step (Eqs. 6.60–6.62) to propagate the quaternion in their multiplicative extended Kalman filter, driven by the estimated angular velocity (narration: "multiplicative Kalman filter"). | M&C §6.2.1, p. 240 (all their attitude filters use a variant of the MEKF); §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62) | page images |
+| 19 | Plain: product of two unit quaternions has unit norm, so the zeroth-order (constant-rate) integrator gives unit quaternions by construction. | Solà 2017, §4.6.2, p. 52 | page image; numeric (asserted) |
+| 20 | Quick check ω = 0: the axis ω/‖ω‖ divides by zero; no rate means no turn, the identity quaternion. | M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 45, Eq. (2.124) (φ = 0) | as in L3 sources; numeric |
+| 21 | Key: constant rate → exact step, composed on the left, norm-preserving. | M&C §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62); Solà 2017, pp. 51–52 | page images |
+| 22 | With a varying rate (varying axis) the constant-rate step is no longer exact (Solà's correction term); a general integrator is needed; the simplest, Euler, is a first-order Taylor series: slope at the start times the step. | Solà 2017, §4.6.2, pp. 51–52, Eq. (227); Vallado §8.5, p. 528, Eq. (8-5) | page images |
+| 23 | Classical RK4: four slope evaluations (start, two at the midpoint, end), weighted 1, 2, 2, 1 over 6. | Vallado §8.5, pp. 528–529, Eq. (8-6) | page image |
+| 24 | RK4 is a fourth-order method: fourth-order global error. | Vallado §8.5, p. 529 | page image |
+| 25 | Check the norm over time and re-normalise with q ← q/‖q‖; M&C explicitly normalise the quaternion estimates of a simple filter "for numerical precision". | Solà 2017, §4.6.2, p. 52; M&C §5.8, p. 222 | page images |
+| 26 | Key: varying ω → RK4 step on q̇, then normalise. | Vallado §8.5, p. 529, Eq. (8-6); Solà 2017, p. 52 | page images |
+| 27 | Rotations (matrix and quaternion products) do not commute in general (narration: "in general", "you usually end up somewhere else"); rotations about one axis commute (M&C Eq. 2.134). | M&C §2.1, p. 18; §2.7, p. 38 | text (p. 18); page image (p. 38); numeric (90°/90° example asserted) |
+| 28 | Two body axes oscillating 90° out of phase is a coning environment; the third axis traces a cone. | Blaha & Gilmore 1973, §4.3.5.c, p. 4-20; §5.2.2.a, p. 5-15 | page images |
+| 29 | In the Draper report, the attitude algorithm compensates coning (detects the oscillatory inputs and cancels the coning drift); the remaining coning error grows with coning frequency × update interval (normalised response vs fΔt). | Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15, 5-21; Fig. 4.3.8, p. 4-21 | page images |
+| 30 | Key: when the rate vector turns, the order of small turns matters; the Draper algorithm compensates (scoped to the one report). | M&C §2.7, p. 38; Blaha & Gilmore 1973, pp. 3-11, 5-15 | page images |
+| 31 | Recap (key): the five takeaways above. | M&C §3.1.1, §3.2.1, pp. 68–71; §6.2.2, p. 251; Vallado §8.5, p. 529; Blaha & Gilmore 1973, p. 5-15 | as rows 9, 16, 21, 26, 30 |
 
 ## Computed on screen (no citation needed)
 
@@ -125,7 +126,7 @@ identity quaternion; the lesson itself says "Watch ω = 0".
 | "90° about 1, then about 2" vs reverse | computed; M&C pp. 18, 38 |
 | ω-circle in B, b3 cone trace | Blaha p. 4-20; computed |
 | `ω̄1 = 0, ω̄2 = 0`, `4 cycles: 44°` | computed (asserted) |
-| "strapdown algorithm: compensates coning", "error grows with f · Δt" | Blaha pp. 3-11, 5-15; Fig. 4.3.8, p. 4-21; p. 5-21 |
+| "Draper algorithm: compensates coning", "error grows with f · Δt" | Blaha pp. 3-11, 5-15; Fig. 4.3.8, p. 4-21; p. 5-21 |
 
 ## Lesson text versus book
 
@@ -154,9 +155,19 @@ Remarks, no disagreement:
 
 - No years in the narration (Whisper writes digits); 1973 stays on screen.
 - "RK4" and "EKF" are never spoken: the voice expands spaced capitals to "matrix R K four". Narration says "Runge Kutta" and "Kalman filter"; the screen keeps "RK4".
-- "coning" is written "cone-ing" in the narration (the voice said "counting", "canning", "conning"); the screen keeps "coning". Respelling request for PHONON_RESPELL.
-- "strapdown" was heard as "strapped down" in some sentences; the narration uses it only in "a strapdown system" / "strapdown algorithm", which test clean.
+- "coning": the voice said "counting", "canning", "conning". PHONON_RESPELL in the framework now respells it; the narration text says "coning".
+- "strapdown" was heard as "strapped down" in some sentences; the narration uses it only in "a strapdown system", which tests clean.
 - "Your gyro gives" was heard as "diro"; now "The gyros give". "normalize after" was heard as "normalized"; now "normalize q after". Two sentences with 80 ms hiccups were reworded to get new takes. "y dot equals y" lost the word "dot"; the narration now says "the rate of y equals y" (the screen shows ẏ = y).
 - Possessives and "transposed" reworded where Whisper misheard them; numbers are spoken as words ("just under one", "two point seven one").
 - "normalize" (American spelling) in the narration; the screen shows q ← q/‖q‖.
 - The 4 × 3 matrix is not named "Xi" aloud.
+
+### Changes after the independent claim check (2026-12-08)
+
+- M&C Eqs. (6.60)–(6.62) are in §6.2.2 (p. 251), not §6.2.1: all cites changed. The MEKF statement now also cites §6.2.1, p. 240. The exact-step cite drops "(Hamilton: other side)" so it fits the frame (the side is stated in the conventions above).
+- Gyros: "So the computer gets rates" became "rates, or their integrals" (M&C p. 140: rate and rate-integrating gyros; Draper used integrating gyros, Blaha p. 3-11). Arrow label "rates" became "gyro data". The opening question says "rate gyros" and cites M&C p. 140.
+- Gimbal lock: "they become infinitely large" became "two of them can become infinitely large"; label "two can become infinite at gimbal lock" (M&C p. 75: ψ̇ and φ̇, unless ω is orthogonal to a certain axis).
+- Commutation: "Rotations do not commute, in general … you usually end up somewhere else" (M&C pp. 18, 38: "in general"; one-axis rotations commute).
+- Coning compensation scoped to the one report: "In the Draper report, the attitude algorithm compensates for this drift"; key: "the Draper algorithm compensates for it"; screen "Draper algorithm:".
+- "The simplest is Euler's" became "The simplest one here is Euler's" (Vallado p. 528).
+- Layout: b3 no longer starts along ω (chapter 1 starts at 30°); the small step ends at 120° so b3 and its ghost separate; ω drawn on top of the N frame; wider box around (I − [ωΔt×]); "≈ 2.9°" appears with the sentence that says it; q̇ arrow appears at the moving point; smaller circle with a longer q3 axis so the q̇ arrow and label clear the q3 label; b3 label in the coning picture pinned beside the cone trace; norm-plot labels moved away from the axis label; RK4 equations moved right of the dimmed "Euler"; thumbnail fractions written as sin(φ/2) and a full-size ½.
