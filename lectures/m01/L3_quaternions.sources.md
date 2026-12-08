@@ -50,7 +50,7 @@ lesson's Read section and are used at that level.
 | 3 | Recap of L2: 3-2-1 turns about the moving axes, A_BN = R1 R2 R3; at 90° pitch yaw and roll share one axis; no three-component set is free of singular points. | M&C §2.9.6, pp. 55, 57–58, Eq. (2.164); §2.9.2, p. 45 | as in L2 sources; p. 45 page image re-read here |
 | 4 | Any attitude is a single rotation by an angle about a fixed axis e (Euler's theorem); axis–angle attitude matrix. | M&C §2.8, p. 40; §2.9.1, p. 42, Eq. (2.108) | page images |
 | 5 | q = [e sin(φ/2); cos(φ/2)]: first three components = axis times sine of half the angle; fourth = cosine of half the angle; scalar part q4, stored last. | M&C §2.9.3, p. 45, Eq. (2.124); §2.7, p. 37, Eq. (2.81) | page images |
-| 6 | Plain words: vector part along the axis; the four numbers have unit norm; four numbers with one constraint, while the attitude has three independent parameters. | M&C §2.9.3, p. 46 (unit quaternions; four components, one norm constraint); §2.9.1, p. 42 (three independent parameters) | page images |
+| 6 | Plain words: vector part along the axis, growing with the angle up to half a turn; the four numbers have unit norm; four numbers with one constraint, while the attitude has three independent parameters. | M&C §2.9.3, p. 46 (unit quaternions; four components, one norm constraint); §2.9.1, p. 42 (three independent parameters) | page images |
 | 7 | Trap: some authors label the scalar q0 and put it at the top; M&C (and the course) put it last as q4; check the convention. | M&C §2.7, p. 38 | page image |
 | 8 | No rotation gives the identity quaternion [0, 0, 0, 1]ᵀ. | M&C §2.7, p. 39, Eq. (2.90); value from Eq. (2.124) at φ = 0 (computed) | page image; numeric |
 | 9 | Key: q is the axis times the sine of half the angle, with the cosine of half the angle last. | M&C §2.9.3, p. 45, Eq. (2.124) | page image |
@@ -72,7 +72,7 @@ lesson's Read section and are used at that level.
 | 25 | Quick check: with Hamilton's product the newest turn goes on the right (order reversed). | M&C §2.7, p. 37, Eq. (2.83); §2.9.3, p. 47 | page images; numeric (scipy composition asserted) |
 | 26 | Key: with the course product quaternions chain like matrices; check which product a source uses. | M&C §2.9.3, p. 47, Eq. (2.133); §2.7, p. 38 | page images |
 | 27 | Error quaternion δq = q ⊗ q_ref⁻¹ (M&C: q ⊗ q_c⁻¹), so A(δq) = A(q) A(q_ref)ᵀ, the rotation from the reference frame to the body frame. | M&C §7.2, p. 289, Eq. (7.2); §2.7, p. 39, Eq. (2.95); §2.9.3, p. 47, Eq. (2.133) | page images; numeric (asserted) |
-| 28 | For small errors, twice the vector part is the small rotation vector; M&C's controllers feed back δq_{1:3}. | M&C §2.10, p. 59, Eq. (2.184); §7.2, p. 290, Eq. (7.7) | page images |
+| 28 | For small errors, twice the vector part is the small rotation vector; M&C's regulation controllers (§7.2) feed back δq_{1:3}. | M&C §2.10, p. 59, Eq. (2.184); §7.2, p. 290, Eq. (7.7) | page images |
 | 29 | A control law that ignores the sign of δq4 does not guarantee the shortest path (issue when δq4 < 0); in M&C's example the error first increases before going to zero; "unwinding"; the fix uses sign(δq4). | M&C §7.2, p. 291, Eqs. (7.7), (7.12); §7.6, p. 313 | page image (p. 291); text (p. 313) |
 | 30 | Error angle with the absolute value: 2 arccos|δq4| gives the same angle for q and −q. | M&C §2.9.3, p. 45, Eq. (2.124) (q4 = cos(φ/2)); p. 47 (q, −q same attitude); lesson L3 "Attitude error" | page images; numeric |
 | 31 | Key: δq = q ⊗ q_ref⁻¹; for the angle use |δq4|. | M&C §7.2, p. 289, Eq. (7.2); §2.9.3, p. 47 | page images |
@@ -178,3 +178,13 @@ Changes after the renders (Whisper or the signal checks found no clean take):
   "Can you chain quaternions the same way?".
 - Goals reworded to "First… Second… Third…"; chapter 2 key now opens "A of q
   is quadratic in q, and it needs no trigonometry".
+
+### Changes after the independent claim check (2026-12-08)
+
+- Intro: "The first paper" became "The first known paper"; the 1970 label says "first known attitude Kalman filter paper" (M&C p. 2: "first known paper").
+- Vector part "grows with the angle" now adds "up to half a turn" (it shrinks again beyond 180°).
+- Full-turn passage: "All four numbers have changed their sign" was wrong for q = [0,0,0,1] (only q4 changes). Now: "The quaternion now has the opposite sign."
+- Hemisphere: "q four is positive" became "not negative", matching the label q4 ≥ 0.
+- Hamilton label: "(M&C write ⊙)" became "↔ M&C's ⊙" (M&C's ⊙ corresponds to Hamilton's product).
+- Error feedback: "The controllers in the book" became "The book's regulation controllers" (source: §7.2 only).
+- Error dial: the "reference" label moved off the dot.

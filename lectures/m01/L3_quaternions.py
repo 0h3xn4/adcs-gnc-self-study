@@ -490,7 +490,7 @@ class Lecture(LectureScene):
         dots = VGroup(*[Dot([x, y0, 0], radius=0.14, color=c) for x, c in zip(xs, (GREY_B, VEC, GREEN))])
         yrs = VGroup(*[Text(s, font_size=TX, color=c).next_to(d, UP, buff=0.25)
                        for s, d, c in zip(("1970", "mid-1970s", "1979"), dots, (GREY_B, VEC, GREEN))])
-        labs = VGroup(VGroup(Text("first attitude", font_size=TS), Text("Kalman filter:", font_size=TS),
+        labs = VGroup(VGroup(Text("first known attitude", font_size=TS), Text("Kalman filter paper:", font_size=TS),
                              Text("Euler angles", font_size=TS, color=GREY_B)),
                       VGroup(Text("quaternion", font_size=TS, color=VEC), Text("filters gain", font_size=TS),
                              Text("prominence", font_size=TS)),
@@ -498,7 +498,7 @@ class Lecture(LectureScene):
                              Text("for Magsat", font_size=TS)))
         for g, d in zip(labs, dots):
             g.arrange(DOWN, buff=0.12).next_to(d, DOWN, buff=0.3)
-        txt = ("Welcome to lesson three. The first paper on an attitude Kalman filter used Euler angles. A few "
+        txt = ("Welcome to lesson three. The first known paper on an attitude Kalman filter used Euler angles. A few "
                "years later, filters that used the quaternion had gained prominence. And the Magsat mission, "
                "launched at the end of that decade, got Quest, a quaternion estimator.")
         with self.S(txt, cite="M&C Ch. 1, pp. 2–3") as t:
@@ -698,7 +698,7 @@ class Lecture(LectureScene):
                                          color=WHITE, stroke_width=4))
         hlab = MathTex(r"\varphi/2", font_size=MS).move_to([RX + 1.95, -0.35, 0])
         unit_ = MathTex(r"\|\mathbf q\| = 1", font_size=MS, color=GREEN).move_to([RX + 2.0, -2.4, 0])
-        txt = ("In plain words, the vector part points along the axis, and grows with the angle. The four numbers "
+        txt = ("In plain words, the vector part points along the axis, and grows with the angle, up to half a turn. The four numbers "
                "always have length one. Four numbers and one rule leave three free numbers, like the attitude itself.")
         with self.S(txt, cite="M&C §2.9.3, p. 46; §2.9.1, p. 42", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
@@ -931,7 +931,7 @@ class Lecture(LectureScene):
         flip = Text("q flipped sign", font_size=TX, color=RED).move_to([4.4, 2.2, 0])
         back = Text("720°: q back", font_size=TX, color=GREEN).move_to([4.4, 2.2, 0])
         txt = ("Watch closely. After one full turn, the frame is back. But the point has moved only half of the "
-               "way around its circle. All four numbers have changed their sign. Only after seven hundred twenty degrees is "
+               "way around its circle. The quaternion now has the opposite sign. Only after seven hundred twenty degrees is "
                "the quaternion back where it began.")
         with self.S(txt, cite="M&C §2.9.3, p. 47") as t:
             T = self.sent_times(t, txt)
@@ -985,7 +985,7 @@ class Lecture(LectureScene):
         kd = always_redraw(kept)
         keep_t = VGroup(Tex(r"keep only $q_4 \ge 0$", font_size=MS, color=GREEN),
                         Text("q jumps", font_size=TX, color=RED)).arrange(DOWN, buff=0.5).move_to([4.4, 0.4, 0])
-        txt = ("You could keep only the half where q four is positive. But then a smooth turn makes q jump across "
+        txt = ("You could keep only the half where q four is not negative. But then a smooth turn makes q jump across "
                "the circle. So the two to one mapping cannot be removed without jumps. The book calls it a minor "
                "annoyance.")
         with self.S(txt, cite="M&C §2.9.3, pp. 47–48") as t:
@@ -1068,7 +1068,7 @@ class Lecture(LectureScene):
         mc = VGroup(Text("course product (M&C)", font_size=TX, color=GREEN),
                     MathTex(r"A(\mathbf q\otimes\mathbf p) = A(\mathbf q)\,A(\mathbf p)", font_size=MT, color=GREEN)
                     ).arrange(DOWN, buff=0.3).move_to([0, 1.7, 0])
-        ham = VGroup(Tex(r"Hamilton's product (M\&C write $\odot$)", font_size=MS, color=RED),
+        ham = VGroup(Tex(r"Hamilton's product $\leftrightarrow$ M\&C's $\odot$", font_size=MS, color=RED),
                      MathTex(r"A(\mathbf q\odot\mathbf p) = A(\mathbf p)\,A(\mathbf q)", font_size=MT, color=RED)
                      ).arrange(DOWN, buff=0.3).move_to([0, -0.5, 0])
         txt = ("Here is the trap. Hamilton introduced quaternions in the nineteenth century. His product matches the "
@@ -1194,7 +1194,7 @@ class Lecture(LectureScene):
         rad = MathTex(rf"2\,\delta q_3 = {2 * DQ[2]:.2f}\ \mathrm{{rad}} \approx 20^\circ", font_size=MS, color=GREEN)
         rad.move_to([RX, -2.0, 0])
         txt = ("For a small error, twice the vector part is the small rotation vector. Here that is zero point "
-               "three five radians, about twenty degrees. The controllers in the book feed back this vector part.")
+               "three five radians, about twenty degrees. The book's regulation controllers feed back this vector part.")
         with self.S(txt, cite="M&C §2.10, p. 59, Eq. (2.184); §7.2, p. 290, Eq. (7.7)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(small), run_time=1.2)
