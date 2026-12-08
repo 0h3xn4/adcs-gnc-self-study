@@ -1046,7 +1046,7 @@ class Lecture(LectureScene):
 
         Qm = MathTex(r"\mathbf q_{CN}", "=", r"\mathbf q_{CB}", r"\;\square\;", r"\mathbf q_{BN}", font_size=MT,
                      color=VEC).move_to([RX, 0.4, 0])
-        with self.S("Can quaternions chain the same way?", tone="question") as t:
+        with self.S("Can you chain quaternions the same way?", tone="question") as t:
             self.seq(t, [(FadeIn(Qm), 1.0)])
         self.wait(PAUSE)
 

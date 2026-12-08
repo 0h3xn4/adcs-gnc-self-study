@@ -174,3 +174,7 @@ Changes after the renders (Whisper or the signal checks found no clean take):
 - "flips sign too" (heard "sine two") → "changes sign as well".
 - Hiccups: the error-angle sentence was split ("… gives twenty degrees. That
   holds for q, and for minus q.").
+- "Can quaternions chain the same way?" (voice said "korternians") →
+  "Can you chain quaternions the same way?".
+- Goals reworded to "First… Second… Third…"; chapter 2 key now opens "A of q
+  is quadratic in q, and it needs no trigonometry".
