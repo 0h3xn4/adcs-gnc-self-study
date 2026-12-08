@@ -95,6 +95,9 @@ both stated in the lesson's Read section).
   steps per turn, 2π/1 = 6.28): 60 steps, the radius falls monotonically
   (asserted: below 0.75 after 60 steps, above 0.99 after one); h = 3 s: three
   steps, the radius grows above 3 (asserted). No factor value is shown.
+  The 60 inward points are drawn as dots only (yellow to orange, oldest to
+  newest), with a dashed circle at the last radius; a joining line would
+  draw a web, because the points lie about 57° apart.
 - Drift study: same body and ω as above, 120 s, Δt = 0.4, 0.2, 0.1 s, RK4 with
   q normalised after each step: δH = 4.8e-6, 3.0e-7, 1.9e-8, ratios 15.9, 16.0
   (asserted); with a stray body torque (0, 0, 5e-7) N m: δH = 6.1e-6, 4.35e-6,
@@ -142,7 +145,7 @@ both stated in the lesson's Read section).
 | 3μ/R³ = 3n², "circular orbit, n = mean motion" | M&C p. 114, Eqs. (3.180)–(3.181) with e = 0 |
 | ≈ 3.7 × 10⁻⁶ s⁻² (500 km); ΔI = 100: |τ| ~ 10⁻⁴ N m | computed (asserted) from Vallado p. 31 constants |
 | τ ⊥ n̂ | M&C p. 104 |
-| recap captions: "one state of 7 numbers", "stage time, stage state", "error ≈ C Δt⁴", "δH: ÷16 per halving", "minimum axis to nadir" | rows 3, 8, 9, 18, 22 |
+| recap captions: "one 7-number state", "stage time and state", "error ≈ C Δt⁴", "δH: ÷16 per halving", "minimum axis to nadir" | rows 3, 8, 9, 18, 22 |
 
 ## Lesson text versus book
 

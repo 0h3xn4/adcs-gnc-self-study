@@ -824,16 +824,19 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         pin = [c1 + s1 * np.array([y[0], y[1], 0]) for y in OSC_IN]
-        spiral = polyline(pin, OM, 4)
+        # dots only (no joining line): 60 points, about 57 degrees apart, would draw a web
+        cols = color_gradient([OM, ORANGE], len(pin))
+        sdots = VGroup(*[Dot(p, radius=0.075, color=cc) for p, cc in zip(pin, cols)])
+        spiral = DashedVMobject(Circle(s1 * R_IN[-1], color=ORANGE, stroke_width=4).move_to(c1), num_dashes=40)
         spiral.audit_ok = True
-        sdots = VGroup(*[Dot(p, radius=0.06, color=OM) for p in pin])
         inl = Text("RK4: slowly inward", font_size=TS, color=OM).move_to([LX, -3.0 + 0.15, 0])
         txt = ("Let's compute it. The exact motion stays on the circle. Runge Kutta spirals slowly inward. It loses energy, a "
                "little in every step.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
-            self.play(Create(spiral, rate_func=linear), FadeIn(sdots, lag_ratio=0.5), FadeOut(q2), run_time=3.5)
+            self.play(LaggedStart(*[FadeIn(d) for d in sdots], lag_ratio=0.6), FadeOut(q2), run_time=3.5)
+            self.play(Create(spiral), run_time=0.8)
             self.play(FadeIn(inl), run_time=0.8)
 
         c2 = np.array([RX, 0.0, 0])
@@ -1192,19 +1195,19 @@ class Lecture(LectureScene):
         for a, b, col in ((pw, pq, OM), (pq, pt, QC), (pt, pw, TQ)):
             d = (b - a) / np.linalg.norm(b - a)
             g.add(arrow2(a + 0.35 * d, b - 0.35 * d, col, 5, 0.18))
-        out.append(VGroup(g, cap(0, Text("one state of 7 numbers", font_size=TS))))
+        out.append(VGroup(g, cap(0, Text("one 7-number state", font_size=TS))))
         # 2: four stages
         c = mid(1)
         g = VGroup(Line(c + np.array([-1.5, -0.6, 0]), c + np.array([1.5, -0.6, 0]), color=GREY_B, stroke_width=4))
         for x, y in ((-1.2, -0.1), (0.0, 0.45), (0.0, -0.05), (1.2, 0.6)):
             g.add(Dot(c + np.array([x, y, 0]), radius=0.1, color=OM))
-        out.append(VGroup(g, cap(1, Text("stage time, stage state", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("stage time and state", font_size=TS))))
         # 3: stability spiral
         c = mid(2)
         s = 0.75
         g = VGroup(Circle(s, color=GREY_B, stroke_width=4).move_to(c),
-                   polyline([c + s * np.array([y[0], y[1], 0]) for y in OSC_IN], OM, 4))
-        g[1].audit_ok = True
+                   VGroup(*[Dot(c + s * np.array([y[0], y[1], 0]), radius=0.05, color=cc)
+                            for y, cc in zip(OSC_IN, color_gradient([OM, ORANGE], len(OSC_IN)))]))
         out.append(VGroup(g, cap(2, MathTex(r"\text{error}\approx C\,\Delta t^4", font_size=MS))))
         # 4: drift line
         c = mid(3)
