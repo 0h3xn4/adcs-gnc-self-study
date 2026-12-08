@@ -185,3 +185,7 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
 - Layout: intro caption moved off the spin axis; "fixed in space" raised to
   the height of the H tip (the ω label touched it); the b₃ label now sits
   outward and up from the tip (it lay on the dashed trail ring).
+- b₃ label in the 3-D space view: placed by a search for the most clearance
+  from the precession ring, H, ω and the b₃ shaft (it still touched the ring).
+- "It is the part along the symmetry axis" became "It is omega three, the part
+  along the symmetry axis" (the clip audit heard an extra word).

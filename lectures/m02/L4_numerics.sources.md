@@ -210,3 +210,8 @@ selection):
 - "In nineteen sixty two": Whisper writes the year as digits and the audit
   compares "one nine six"; recogniser ambiguity (the audio says "nineteen sixty
   two"), kept.
+- Audio audit, final render: clip check "kilometers" -> "km" at 6:05.6 is
+  Whisper writing the unit as an abbreviation; the word was heard correctly,
+  and the full-track check shows no problem there. Kept.
+- Audio audit, final render: peak 0.80, 0 clipping, 0 clicks, 0 overlaps;
+  the only speech item is the year above (sim 0.93).

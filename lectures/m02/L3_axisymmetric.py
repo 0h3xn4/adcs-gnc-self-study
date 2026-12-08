@@ -949,8 +949,8 @@ class Lecture(LectureScene):
         pair = VGroup(MathTex(r"\dot\omega_1 = -\lambda\,\omega_2", font_size=MT, color=WP),
                       MathTex(r"\dot\omega_2 = \phantom{-}\lambda\,\omega_1", font_size=MT, color=WP)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([RX, -1.75, 0])
-        txt = ("It is the part along the symmetry axis. Write Euler's equations for this body. The third equation says "
-               "that omega three never changes. The other two form a simple pair.")
+        txt = ("It is omega three, the part along the symmetry axis. Write Euler's equations for this body. The third "
+               "equation says that omega three never changes. The other two form a simple pair.")
         with self.S(txt, cite="M&C §3.3.4.1, p. 90, Eqs. (3.94a–c)") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(w3l, color=B3C, scale_factor=1.3), run_time=1.2)
