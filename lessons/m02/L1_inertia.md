@@ -105,7 +105,7 @@ Two traps:
   sign (M&C p. 40). `np.linalg.eigh` returns the eigenvectors as
   **columns**, and their frame can be left-handed (try it). You must make P
   a right-handed frame: $\det A_{PB} = +1$ (a proper orthogonal matrix,
-  M&C §2.5, p. 28). Find a fix that keeps all three axes as eigenvectors.
+  M&C §2.4, p. 28). Find a fix that keeps all three axes as eigenvectors.
 * With two equal moments (an axisymmetric body) the axes in that plane are
   not unique. Any orthonormal pair is correct (M&C p. 87). With *almost*
   equal moments the axes are sensitive: the bound on how far an
