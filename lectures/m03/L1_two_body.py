@@ -256,7 +256,7 @@ def polyline(points, color, sw=5, opacity=1.0):
     return m
 
 
-def smooth(points, color, sw=5):
+def smooth_curve(points, color, sw=5):
     m = VMobject(stroke_color=color, stroke_width=sw)
     m.set_points_smoothly([np.asarray(p, float) for p in points])
     m.audit_ok = True
@@ -457,7 +457,7 @@ class Lecture(LectureScene):
         """The example orbit, to scale: Earth at the focus, the ellipse, and a scale note."""
         earth = earth_disc(FOC, R_EARTH_S)
         pts = [orb_pt(state(t)[:2]) for t in np.linspace(0, T_ORB, 241)]
-        orb = smooth(pts, GREY_B, 5)
+        orb = smooth_curve(pts, GREY_B, 5)
         return earth, orb
 
     def sat_group(self, tt, show_r=True, show_v=True, show_e=False):
@@ -497,9 +497,9 @@ class Lecture(LectureScene):
         earth = earth_disc(ec, R_E / 1e3 * s)
         nus = np.linspace(-np.pi, np.pi, 361)
         mol = conic_xy(A_MOL * (1 - E_MOL ** 2), E_MOL, nus)
-        mol_c = smooth([ec + s * np.array([-x, y, 0]) for x, y in mol], YELLOW, 5)    # periapsis to the left
+        mol_c = smooth_curve([ec + s * np.array([-x, y, 0]) for x, y in mol], YELLOW, 5)    # periapsis to the left
         iss = conic_xy(A_ISS * (1 - E_ISS ** 2), E_ISS, nus)
-        iss_c = smooth([ec + s * np.array([x, y, 0]) for x, y in iss], HC, 5)
+        iss_c = smooth_curve([ec + s * np.array([x, y, 0]) for x, y in iss], HC, 5)
         assert mol_c.get_right()[0] < CX1 - 0.2 and mol_c.get_top()[1] < CY1 and mol_c.get_bottom()[1] > CY0
         l_iss = VGroup(Text("ISS", font_size=TS, color=HC),
                        MathTex(r"392\text{--}406\ \mathrm{km},\ e = 0.001", font_size=MS, color=HC)
@@ -1258,7 +1258,7 @@ class Lecture(LectureScene):
         c = mid(1)
         s_ = 0.75 / (A / 1e3)
         f2 = c + np.array([0.75 * E, 0, 0])
-        ell = smooth([f2 + s_ * np.array([x_ / 1e3, y_ / 1e3, 0]) for x_, y_ in
+        ell = smooth_curve([f2 + s_ * np.array([x_ / 1e3, y_ / 1e3, 0]) for x_, y_ in
                       (state(t)[:2] for t in np.linspace(0, T_ORB, 121))], GREY_B, 4)
         w1 = Polygon(*[f2 + s_ * np.array([p[0] / 1e3, p[1] / 1e3, 0]) for p in wedge_pts(0)], stroke_width=0,
                      fill_color=HC, fill_opacity=0.6)
