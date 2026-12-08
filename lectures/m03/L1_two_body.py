@@ -263,8 +263,8 @@ def smooth_curve(points, color, sw=5):
     return m
 
 
-def earth_disc(c, r):
-    d = Circle(radius=r, color=HC, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
+def earth_disc(c, r, edge=HC):
+    d = Circle(radius=r, color=edge, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
     d.audit_ok = True
     return d
 
@@ -485,7 +485,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 3 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 3 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -494,7 +494,7 @@ class Lecture(LectureScene):
         # two real orbits to scale (Vallado Table 9-4)
         s = 4.4 / (2 * A_MOL * np.sqrt(1 - E_MOL ** 2))
         ec = np.array([0.0, -0.75, 0])
-        earth = earth_disc(ec, R_E / 1e3 * s)
+        earth = earth_disc(ec, R_E / 1e3 * s, edge=EARTH)      # no outline: the ISS ring stays visible
         nus = np.linspace(-np.pi, np.pi, 361)
         mol = conic_xy(A_MOL * (1 - E_MOL ** 2), E_MOL, nus)
         mol_c = smooth_curve([ec + s * np.array([-x, y, 0]) for x, y in mol], YELLOW, 5)    # periapsis to the left
@@ -646,8 +646,11 @@ class Lecture(LectureScene):
         rv.audit_ok = True
         rl = MathTex(r"\mathbf r", font_size=MS, color=RC).move_to((ec + sp) / 2 + np.array([-0.45, 0.3, 0]))
         u = (ec - sp) / np.linalg.norm(ec - sp)
-        gv = arrow2(sp + 0.2 * u, sp + 1.2 * u, GC, 7, 0.24)
-        gl = MathTex(r"\ddot{\mathbf r}", font_size=MS, color=GC).move_to(sp + 0.7 * u + np.array([0.5, -0.15, 0]))
+        pr = np.array([-u[1], u[0], 0])                    # perpendicular to r, away from the r label
+        if pr[0] < 0:
+            pr = -pr
+        gv = arrow2(sp + 0.2 * u + 0.28 * pr, sp + 1.2 * u + 0.28 * pr, GC, 7, 0.24)
+        gl = MathTex(r"\ddot{\mathbf r}", font_size=MS, color=GC).move_to(sp + 0.7 * u + 0.8 * pr)
         eq = MathTex(r"\ddot{\mathbf r}", r"= -\frac{\mu}{r^3}\,", r"\mathbf r", font_size=60).move_to([RX, 1.6, 0])
         eq[0].set_color(GC)
         txt = ("Picture two point masses, the Earth and your satellite. Gravity pulls them toward each other. Write r "
@@ -698,9 +701,9 @@ class Lecture(LectureScene):
 
         base = -2.6
         bs = Rectangle(width=0.8, height=G_SURF * 0.33, stroke_width=0, fill_color=GC, fill_opacity=0.85)
-        bs.move_to([RX - 1.9, base + G_SURF * 0.33 / 2, 0])
+        bs.move_to([RX - 2.2, base + G_SURF * 0.33 / 2, 0])
         bo = Rectangle(width=0.8, height=G_400 * 0.33, stroke_width=0, fill_color=GC, fill_opacity=0.85)
-        bo.move_to([RX + 0.6, base + G_400 * 0.33 / 2, 0])
+        bo.move_to([RX + 1.0, base + G_400 * 0.33 / 2, 0])
         ln = Line([RX - 2.6, base, 0], [RX + 2.6, base, 0], color=GREY_B, stroke_width=4)
         vs = MathTex(rf"{G_SURF:.1f}", font_size=MS).next_to(bs, RIGHT, buff=0.2).align_to(bs, UP)
         vo = MathTex(rf"{G_400:.1f}", font_size=MS).next_to(bo, RIGHT, buff=0.2).align_to(bo, UP)
@@ -776,7 +779,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(hv), run_time=1.0)
 
-        hs = hsym(OC + np.array([-1.0, 0.9, 0]))
+        hs = hsym(OC + np.array([-1.0, 1.25, 0]))
         hl = MathTex(r"\mathbf h", font_size=MS, color=HC).next_to(hs, LEFT, buff=0.15)
         hc = MathTex(r"\mathbf h = \text{constant}", font_size=MT, color=HC).move_to(hx)
         plane = Text("r and v stay in one plane", font_size=TS).move_to([RX, -1.9, 0])
@@ -821,7 +824,7 @@ class Lecture(LectureScene):
         la = MathTex(rf"{VA / 1e3:.1f}\ \mathrm{{km/s}}", font_size=MS, color=VC).move_to(pa + np.array([1.25, -0.75, 0]))
         hr = MathTex(r"h = r_p v_p = r_a v_a", font_size=MT, color=HC).move_to([RX, -0.6, 0])
         tags = VGroup(Text("periapsis", font_size=TS).move_to(orb_pt([RP, 0]) + np.array([0.75, -0.75, 0])),
-                      Text("apoapsis", font_size=TS).move_to(pa + np.array([0.95, 0.45, 0])))
+                      Text("apoapsis", font_size=TS).move_to(pa + np.array([1.0, 0.15, 0])))
         txt = ("At periapsis, the closest point. There, h is just r times v. The smallest r needs the largest v. Here it "
                "is nine point four kilometers per second, and only two point seven at the far end.")
         with self.S(txt, cite="Vallado §1.2, p. 19, Fig. 1-9; §1.3.2, p. 24, Eqs. (1-16), (1-17)") as t:
@@ -844,15 +847,15 @@ class Lecture(LectureScene):
         earth, orb = self.orbit_picture()
         tt = ValueTracker(0.0)
         sat = self.sat_group(tt, show_r=False)
-        form = MathTex(r"\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}", font_size=MT).move_to([RX, 2.2, 0])
-        k = 0.03 / 1e6
-        y0 = -0.55
+        form = MathTex(r"\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}", font_size=MT).move_to([RX, 2.25, 0])
+        k = 0.028 / 1e6
+        y0 = -0.8
         xk, xp, xe = RX - 1.7, RX, RX + 1.7
         base = Line([RX - 2.6, y0, 0], [RX + 2.6, y0, 0], color=GREY_B, stroke_width=4)
-        labs = VGroup(MathTex(r"\tfrac{v^2}{2}", font_size=MS, color=VC).move_to([xk, 1.2, 0]),
-                      MathTex(r"-\tfrac{\mu}{r}", font_size=MS, color=GC).move_to([xp, 1.2, 0]),
-                      MathTex(r"\varepsilon", font_size=MS).move_to([xe, 1.2, 0]))
-        assert y0 + k * V0 ** 2 / 2 < 0.8 and y0 - k * MU / R0 > CY0 + 0.3
+        labs = VGroup(MathTex(r"\frac{v^2}{2}", font_size=MS, color=VC).move_to([xk, 1.05, 0]),
+                      MathTex(r"-\frac{\mu}{r}", font_size=MS, color=GC).move_to([xp, 1.05, 0]),
+                      MathTex(r"\varepsilon", font_size=MS).move_to([xe, 1.05, 0]))
+        assert y0 + k * V0 ** 2 / 2 < labs.get_bottom()[1] - 0.1 and labs.get_top()[1] < form.get_bottom()[1] - 0.1 and y0 - k * MU / R0 > CY0 + 0.3
 
         def bars():
             x = state(tt.get_value())
@@ -897,7 +900,7 @@ class Lecture(LectureScene):
         cdot = Dot(OC, radius=0.08, color=VC)
         av = MathTex(rf"a = {A / 1e3:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}", font_size=MS, color=VC
                      ).move_to([RX, 0.6, 0])
-        d1 = Text("combine both: vis-viva, derivation D1", font_size=TS, color=GREY_B).move_to([RX, -1.0, 0])
+        d1 = Text("vis-viva: derivation D1", font_size=TS, color=GREY_B).move_to([RX, -1.0, 0])
         if d1.width > RBOX[1] - RBOX[0] - 0.2:
             d1.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
             self.mark_small(d1)
@@ -999,7 +1002,7 @@ class Lecture(LectureScene):
                      color=EC).move_to([RX, 1.9, 0])
         pts = Text("points to periapsis", font_size=TS, color=EC).move_to([RX, 0.55, 0])
         own = Text("constant: show it yourself", font_size=TS, color=GREY_B).move_to([RX, -0.2, 0])
-        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([0.9, 0.35, 0]))
+        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([0.6, 0.42, 0]))
         txt = ("The third constant is a vector. Take v cross h over mu, and subtract the unit vector along r. This "
                "eccentricity vector stays constant. It lies in the orbit plane, and it always points to periapsis. "
                "Show for yourself that it does not change.")
@@ -1048,7 +1051,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(pf), run_time=1.0)
 
         foc = Text("Earth: at one focus", font_size=TS).move_to([RX, -2.4, 0])
-        n0 = MathTex(r"\nu = 0", font_size=MS, color=EC).move_to(orb_pt([RP, 0]) + np.array([0.0, -0.75, 0]))
+        n0 = MathTex(r"\nu = 0", font_size=MS, color=EC).move_to(orb_pt([RP, 0]) + np.array([0.7, -0.45, 0]))
         n180 = MathTex(r"\nu = 180^\circ", font_size=MS).move_to(orb_pt([-RA, 0]) + np.array([1.25, 0.0, 0]))
         txt = ("In plain words, this is a conic section, with the Earth at one focus. At nu equal to zero, you are at "
                "periapsis. At one hundred eighty degrees, you are at apoapsis.")
@@ -1216,7 +1219,7 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         l2 = polyline([P2(n, late(2 * DELTA, n)[2]) for n in np.linspace(0, 1000, 11)], GC, 7)
-        v2 = MathTex(rf"{LATE2:.0f}\ \mathrm{{s}}", font_size=MS, color=GC).move_to(P2(1000, LATE2) + np.array([-1.0, 0.7, 0]))
+        v2 = MathTex(rf"{LATE2:.0f}\ \mathrm{{s}}", font_size=MS, color=GC).move_to(P2(700, late(2 * DELTA, 700)[2]) + np.array([-0.7, 0.4, 0]))
         rep = VGroup(Text("Report every propagation", font_size=40, color=YELLOW),
                      Text("1 · the integrator", font_size=TX),
                      Text("2 · the tolerances", font_size=TX),
@@ -1294,7 +1297,7 @@ class Lecture(LectureScene):
                 pl.audit_ok = True
                 g.add(pl)
         g.add(arrow2(f4, f4 + 0.5 * RIGHT, EC, 6, 0.16))
-        out.append(VGroup(g, cap(3, Text("e points to periapsis", font_size=TS))))
+        out.append(VGroup(g, cap(3, MathTex(r"\mathbf e \to \text{periapsis}", font_size=MS))))
         # 5: lateness line
         c = mid(4)
         g = VGroup(Line(c + np.array([-1.3, -0.8, 0]), c + np.array([1.3, -0.8, 0]), color=GREY_B, stroke_width=4),
