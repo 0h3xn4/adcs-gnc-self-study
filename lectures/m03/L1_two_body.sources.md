@@ -10,7 +10,7 @@ lecture). **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
 Determination and Control*, Springer 2014 (recap only). Pages are printed page
 numbers. "Page image" means that I read the passage or equation from a rendered
 image of the page, not from the text layer. Page images read in this session:
-Vallado pp. 19, 20, 23, 24, 25, 26, 27, 29, 30, 33, 97, 98, 525, 526, 529, 660,
+Vallado pp. 19, 20, 23, 24, 25, 26, 27, 29, 30, 33, 97, 98, 520, 525, 526, 529, 660,
 724, 726; M&C p. 79. Text layer read: Vallado pp. 13, 17–33, 96–101, 525–526.
 
 **Notation (lesson versus book).** The lecture follows the lesson. Vallado
@@ -35,8 +35,8 @@ are fixed examples, not drill items.
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
 | 1 | Two real orbits from a table in the course textbook on orbits (Vallado's table of typical satellites: ISS perigee/apogee altitude 392/406 km, e = 0.001033 (almost a circle, about 400 km up); Molniya 1-93 1794/38 567 km, e = 0.692298. | Vallado §9.10, p. 726, Table 9-4 (p. 724 introduces the table) | page images; numeric (e recomputed from the altitudes, asserted) |
-| 2 | One equation describes both (two-body equation); it often serves as the starting point for more complex study; perturbations change real orbits; the ISS executes numerous station-keeping maneuvers. | Vallado §1.3, p. 20; §1.3.1, p. 23, Eq. (1-14); §9.10, p. 724 | page images |
-| 3 | Recap of M02 L4: RK4 evaluates the derivative at its own stage time and state; fourth-order global error (error ÷ 16 per halving); a conserved quantity's drift is a health check (torque-free: H constant). | Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.1, p. 79, Eq. (3.58) | page images |
+| 2 | One equation describes both (two-body equation); it is often the starting point for more complex study (p. 20: "often serve as the starting point"; the narration now says "often", verifier #2); perturbations change real orbits; the ISS executes numerous station-keeping maneuvers. | Vallado §1.3, p. 20; §1.3.1, p. 23, Eq. (1-14); §9.10, p. 724 | page images |
+| 3 | Recap of M02 L4: RK4 evaluates the derivative at its own stage time and state; fourth-order global error, so halving a small step divides the error by about 16 (narration "Halve a small step", thumbnail "small step: Δt/2 → error ÷ 16", verifier #4); a conserved quantity's drift is a health check (torque-free: H constant). | Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.1, p. 79, Eq. (3.58) | page images |
 | 4 | Two point masses; gravity pulls them toward each other; r measured from the Earth's center; relative motion r̈ = −μ r / r³. | Vallado §1.3, pp. 21–23, Eqs. (1-12)–(1-14) | page images (p. 23 for Eqs. 1-13, 1-14) |
 | 5 | μ = G(m⊕ + m_sat); the satellite mass is negligible, so μ = G m⊕ (Earth's gravitational parameter); course value 3.986004418 × 10¹⁴ m³/s². | Vallado §1.3, p. 23, Eq. (1-13); §1.3.5, p. 31, Eq. (1-28), Example 1-1 | page images (p. 23); text (p. 31) |
 | 6 | Plain words: the acceleration points at the Earth's center and weakens with the square of the distance. | Vallado §1.3, pp. 21–23, Eq. (1-14) | page image |
@@ -47,7 +47,7 @@ are fixed examples, not drill items.
 | 11 | The force is along r (r × r̈ = 0), so h is constant; h is perpendicular to r and v; the motion stays in one plane, the orbital plane. | Vallado §1.3.2, pp. 23–24, Eq. (1-15) | page image |
 | 12 | dt = (2/h) dA: equal areas in equal times (Kepler's second law), because h is constant. | Vallado §1.3.5, pp. 29–30 | page images; numeric (8 equal-time slices have equal areas, asserted) |
 | 13 | Periapsis = closest point, apoapsis = farthest; h = r v cos φ_fpa, at the apsides h = r_p v_p = r_a v_a; so the smallest r has the largest v. | Vallado §1.2, p. 19, Fig. 1-9; §1.3.2, p. 24, Eqs. (1-16), (1-17) | page images; numeric (9.4 and 2.7 km/s, asserted) |
-| 14 | Key: h constant → flat orbit; fastest where closest. | Vallado §1.3.2, p. 24, Eqs. (1-15), (1-17) | page image |
+| 14 | Key: h constant → flat orbit; faster at periapsis than at the far end (apoapsis), from h = r_p v_p = r_a v_a at the apsides only (verifier #19). | Vallado §1.3.2, p. 24, Eqs. (1-15), (1-17) | page image |
 | 15 | ε = v²/2 − μ/r is constant (energy integral, c = 0); kinetic and potential energy trade along the orbit. | Vallado §1.3.3, p. 26, Eq. (1-20) and text | page image; numeric (bars computed along the integrated orbit, ε constant asserted) |
 | 16 | ε = −μ/(2a) (all orbits except the parabola); the two energy formulas combine to the vis-viva equation (not shown: D1). | Vallado §1.3.3, p. 27, Eqs. (1-21), (1-22) | page image |
 | 17 | v_circle = √(μ/r), v_esc = √(2μ/r). | Vallado §1.3.6, p. 33, Eqs. (1-33), (1-34) | page image; numeric (7.55, 10.67 km/s at 7000 km, asserted) |
@@ -59,15 +59,15 @@ are fixed examples, not drill items.
 | 23 | Dot with r, angle = true anomaly ν: r = p / (1 + e cos ν), p = h²/μ. | Vallado §1.3.4, pp. 28–29, Eqs. (1-19), (1-24) | page images |
 | 24 | Plain words: polar form of a conic section with the Earth at one (the primary) focus; ν = 0 at periapsis, ν = 180° at apoapsis. | Vallado §1.1.3, p. 13; §1.2, p. 19, Fig. 1-9; §2.4.1, p. 97 | text (p. 13); page images (pp. 19, 97) |
 | 25 | At escape speed ε = 0, e = 1, parabola; faster: ε > 0, e > 1, hyperbola with a < 0. | Vallado §1.2, p. 20, Table 1-1; §1.3.3, pp. 26–27, Eq. (1-21); §1.3.6, p. 33, Eq. (1-34) | page images; numeric (family at 7000 km, asserted) |
-| 26 | Key: one constant vector sets the shape and direction; in Module 4, J2 causes apsidal motion (the perigee moves), so e turns. | Vallado §2.4.1, p. 98; §9.6.1, p. 660 | page images |
-| 27 | Every integrator makes errors (RK4: truncation error O(h⁵) per step); h, ε, e must stay constant (they are integrals of Eq. 1-14), so the drift of a numerical solution measures its error. | Vallado §8.5, p. 529; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98 | page images (the error-budget reading is the lesson's; the numbers are computed) |
+| 26 | Key: one constant vector sets the shape and direction; in Module 4, J2 causes apsidal motion (the perigee moves) at most inclinations; p. 660: ω̇ vanishes at the critical inclinations 63.4° and 116.6° (verifier #34; screen "(at most inclinations)"), so e turns. | Vallado §2.4.1, p. 98; §9.6.1, p. 660 | page images |
+| 27 | Every integrator makes errors, from truncation and round-off (p. 520; verifier #35; the unsourced sentence "in a plot of the orbit, they are hard to see" was removed); h, ε, e must stay constant (they are integrals of Eq. 1-14), so the drift of a numerical solution measures its error. | Vallado §8.2, p. 520; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98 | page images (the error-budget reading is the lesson's; the numbers are computed) |
 | 28 | Recap key 1: the equation, h constant → flat, ε fixes a, a fixes T. | Vallado Eqs. (1-14), (1-15), (1-21), (1-26) | as rows 4, 11, 16, 18 |
 | 29 | Recap key 2: e points to periapsis and sets the shape; the drift of the invariants measures the integrator. | Vallado §2.4.1, p. 98; §1.2, p. 20, Table 1-1 | as rows 21, 25, 27 |
 
 ## Computed on screen (no citation needed)
 
 - Gravity μ/r²: 9.80 m/s² at R_E, 8.68 m/s² at R_E + 400 km, ratio 0.885 → "≈ 89 %", "almost ninety percent" (asserted).
-- Example orbit r0 = 7000 km, v0 = 9.4 km/s ⊥ r: h = 65 800 km²/s; v0²/2 = 44.2, μ/r0 = 56.9, ε = −12.8 km²/s²
+- Example orbit r0 = 7000 km, v0 = 9.4 km/s ⊥ r: h = 65 800 km²/s; v0²/2 = 44.18, μ/r0 = 56.94, ε = −12.76 km²/s² (two decimals, so the displayed subtraction is exact; asserted)
   (spoken "about forty four", "fifty seven", "minus thirteen"); a = 15 616 km ("about fifteen thousand six hundred");
   e = 0.55; r0 is periapsis; r_a = 24 231 km, v_a = 2.7 km/s; T = 324 min (all asserted).
 - The orbit is integrated (DOP853, rtol 1e-12) for the animations: h, ε and e stay constant to 1e-9 and the orbit closes
@@ -103,7 +103,7 @@ are fixed examples, not drill items.
 | `r = p / (1 + e cos ν)`, `p = h²/μ` | Vallado p. 29, Eq. (1-24); p. 25, Eq. (1-19) |
 | `ν = 0` at periapsis, `ν = 180°` at apoapsis | Vallado p. 19, Fig. 1-9; p. 97 |
 | `ε = 0, e = 1: escape speed`, shape names | Vallado p. 20, Table 1-1; p. 33 |
-| "Module 4: J2 moves the perigee" (sketch) | Vallado p. 660 (apsidal motion from J2) |
+| "Module 4: J2 moves the perigee (at most inclinations)" (sketch) | Vallado p. 660 (apsidal motion from J2; critical inclination) |
 | lateness plot, δε → δa → δT chain | computed (asserted) |
 
 ## Lesson text versus book

@@ -528,8 +528,8 @@ class Lecture(LectureScene):
 
         one = MathTex(r"\ddot{\mathbf r} = -\frac{\mu}{r^3}\,\mathbf r", font_size=MT).move_to([-4.2, 1.6, 0])
         one.audit_ok = True
-        txt = ("Very different shapes, yet one equation describes both. It is the two body problem, the starting "
-               "point for more complex study. Perturbations change real orbits, and the station needs many maneuvers "
+        txt = ("Very different shapes, yet one equation describes both. It is the two body problem, often the "
+               "starting point for more complex study. Perturbations change real orbits, and the station needs many maneuvers "
                "to keep its orbit. Today, you study the ideal case.")
         with self.S(txt, cite="Vallado §1.3, pp. 20, 23, Eq. (1-14); §9.10, p. 724") as t:
             T = self.sent_times(t, txt)
@@ -558,7 +558,7 @@ class Lecture(LectureScene):
         h_back = band_title("From Module 2, lesson 4")
         th = self.m02l4_thumbs()
         txt = ("A quick look back at the last lesson. Runge Kutta four gives every stage its own time and its own "
-               "state. Halve the step, and the error drops about sixteen fold. And the drift of a quantity that "
+               "state. Halve a small step, and the error drops about sixteen fold. And the drift of a quantity that "
                "should stay constant is a free health check.")
         with self.S(txt, cite="Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.1, p. 79, Eq. (3.58)") as t:
             T = self.sent_times(t, txt)
@@ -623,7 +623,9 @@ class Lecture(LectureScene):
         b2 = Rectangle(width=0.9, height=2.2 / 16, stroke_width=0, fill_color=RED, fill_opacity=0.85)
         b2.move_to([c[0] + 0.8, base + 1.1 / 16, 0])
         g = VGroup(Line([c[0] - 1.6, base, 0], [c[0] + 1.6, base, 0], color=GREY_B, stroke_width=4), b1, b2)
-        out.append(VGroup(g, cap(1, MathTex(r"\Delta t/2:\ \text{error} \div 16", font_size=MS))))
+        out.append(VGroup(g, cap(1, VGroup(Text("small step:", font_size=TS),
+                                            MathTex(r"\Delta t/2 \to \text{error} \div 16", font_size=MS)
+                                            ).arrange(DOWN, buff=0.15))))
         # 3: drift line
         c = mid(2)
         g = VGroup(Line(c + np.array([-1.3, -1.0, 0]), c + np.array([1.3, -1.0, 0]), color=GREY_B, stroke_width=4),
@@ -679,10 +681,11 @@ class Lecture(LectureScene):
 
         # weakens with the square of the distance
         sats = VGroup()
-        for d, ang in ((1.6, 70.0), (2.4, 35.0), (3.4, 5.0)):
+        for d, ang in ((2.2, 70.0), (2.8, 35.0), (3.4, 5.0)):
             q = ec + d * np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang)), 0])
             w = (ec - q) / d
-            L = 1.05 * (1.6 / d) ** 2
+            L = 0.92 * (2.2 / d) ** 2                  # length ~ 1/d^2
+            assert d - 0.15 - L > 1.0 + 0.1 and L > 0.38   # tip stays off the Earth disc; far arrow visible
             sats.add(VGroup(Dot(q, radius=0.12, color=WHITE), arrow2(q + 0.15 * w, q + (0.15 + L) * w, GC, 7, 0.2)))
         inv = MathTex(r"|\ddot{\mathbf r}| = \frac{\mu}{r^2}", font_size=MT, color=GC).move_to([RX, -0.2, 0])
         txt = "In plain words, the acceleration always points at the Earth's center. And it weakens with the square of the distance."
@@ -823,8 +826,8 @@ class Lecture(LectureScene):
         lp = MathTex(rf"{V0 / 1e3:.1f}\ \mathrm{{km/s}}", font_size=MS, color=VC).move_to(orb_pt([RP, 0]) + np.array([1.05, 1.2, 0]))
         la = MathTex(rf"{VA / 1e3:.1f}\ \mathrm{{km/s}}", font_size=MS, color=VC).move_to(pa + np.array([1.25, -0.75, 0]))
         hr = MathTex(r"h = r_p v_p = r_a v_a", font_size=MT, color=HC).move_to([RX, -0.6, 0])
-        tags = VGroup(Text("periapsis", font_size=TS).move_to(orb_pt([RP, 0]) + np.array([0.75, -0.75, 0])),
-                      Text("apoapsis", font_size=TS).move_to(pa + np.array([1.0, 0.15, 0])))
+        tags = VGroup(Text("periapsis", font_size=TS).move_to(orb_pt([RP, 0]) + np.array([1.0, -0.75, 0])),
+                      Text("apoapsis", font_size=TS).move_to(pa + np.array([1.2, 0.4, 0])))
         txt = ("At periapsis, the closest point. There, h is just r times v. The smallest r needs the largest v. Here it "
                "is nine point four kilometers per second, and only two point seven at the far end.")
         with self.S(txt, cite="Vallado §1.2, p. 19, Fig. 1-9; §1.3.2, p. 24, Eqs. (1-16), (1-17)") as t:
@@ -835,7 +838,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(lp), run_time=0.8)
             self.play(FadeIn(tags[1]), GrowArrow(vpa), FadeIn(la), run_time=1.0)
-            with self.key_after(t, "h is constant. So the orbit is flat, and the satellite is fastest where it is closest.",
+            with self.key_after(t, "h is constant. So the orbit is flat, and the satellite is faster at periapsis than at the far end.",
                                 cite="Vallado §1.3.2, p. 24, Eqs. (1-15), (1-17)") as t2:
                 self.seq(t2, [(Circumscribe(hc, color=HC, stroke_width=5, buff=0.15), 1.5)])
 
@@ -878,9 +881,10 @@ class Lecture(LectureScene):
             self.play(tt.animate.set_value(T_ORB), run_time=max(2.0, t.remaining - 0.4), rate_func=linear)
 
         bg.clear_updaters()
-        c1 = MathTex(rf"\frac{{9.4^2}}{{2}} = {V0 ** 2 / 2 / 1e6:.1f}", font_size=MS, color=VC)
-        c2 = MathTex(rf"\frac{{\mu}}{{7000}} = {MU / R0 / 1e6:.1f}", font_size=MS, color=GC)
-        c3 = MathTex(rf"\varepsilon = {EPS / 1e6:.1f}\ \mathrm{{km^2/s^2}}", font_size=MT)
+        c1 = MathTex(rf"\frac{{9.4^2}}{{2}} = {V0 ** 2 / 2 / 1e6:.2f}", font_size=MS, color=VC)
+        c2 = MathTex(rf"\frac{{\mu}}{{7000}} = {MU / R0 / 1e6:.2f}", font_size=MS, color=GC)
+        c3 = MathTex(rf"\varepsilon = {EPS / 1e6:.2f}\ \mathrm{{km^2/s^2}}", font_size=MT)
+        assert np.isclose(round(V0 ** 2 / 2e6, 2) - round(MU / R0 / 1e6, 2), round(EPS / 1e6, 2))   # displayed sum exact
         VGroup(c1, c2, c3).arrange(DOWN, buff=0.45).move_to([RX, -0.6, 0])
         txt = ("Let's compute it for our example. Nine point four squared over two is about forty four. Mu over seven "
                "thousand is about fifty seven. So epsilon is about minus thirteen, in kilometers squared per second "
@@ -896,7 +900,7 @@ class Lecture(LectureScene):
         e2 = MathTex(r"\varepsilon = -\frac{\mu}{2a}", font_size=MT).move_to([RX, 2.0, 0])
         ax = Line(OC, orb_pt([RP, 0]), color=VC, stroke_width=7)
         ax.audit_ok = True
-        al = MathTex(r"a", font_size=MS, color=VC).move_to(OC + np.array([0.3, 0.38, 0]))
+        al = MathTex(r"a", font_size=MS, color=VC).move_to(OC + np.array([-0.05, 0.38, 0]))
         cdot = Dot(OC, radius=0.08, color=VC)
         av = MathTex(rf"a = {A / 1e3:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}", font_size=MS, color=VC
                      ).move_to([RX, 0.6, 0])
@@ -1002,7 +1006,7 @@ class Lecture(LectureScene):
                      color=EC).move_to([RX, 1.9, 0])
         pts = Text("points to periapsis", font_size=TS, color=EC).move_to([RX, 0.55, 0])
         own = Text("constant: show it yourself", font_size=TS, color=GREY_B).move_to([RX, -0.2, 0])
-        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([0.6, 0.42, 0]))
+        el = MathTex(r"\mathbf e", font_size=MS, color=EC).move_to(FOC + np.array([1.0, 0.36, 0]))
         txt = ("The third constant is a vector. Take v cross h over mu, and subtract the unit vector along r. This "
                "eccentricity vector stays constant. It lies in the orbit plane, and it always points to periapsis. "
                "Show for yourself that it does not change.")
@@ -1052,7 +1056,7 @@ class Lecture(LectureScene):
 
         foc = Text("Earth: at one focus", font_size=TS).move_to([RX, -2.4, 0])
         n0 = MathTex(r"\nu = 0", font_size=MS, color=EC).move_to(orb_pt([RP, 0]) + np.array([0.7, -0.45, 0]))
-        n180 = MathTex(r"\nu = 180^\circ", font_size=MS).move_to(orb_pt([-RA, 0]) + np.array([1.25, 0.0, 0]))
+        n180 = MathTex(r"\nu = 180^\circ", font_size=MS).move_to(orb_pt([-RA, 0]) + np.array([1.3, 0.32, 0]))
         txt = ("In plain words, this is a conic section, with the Earth at one focus. At nu equal to zero, you are at "
                "periapsis. At one hundred eighty degrees, you are at apoapsis.")
         with self.S(txt, cite="Vallado §1.1.3, p. 13; §1.2, p. 19, Fig. 1-9; §2.4.1, p. 97", tone="plain") as t:
@@ -1115,8 +1119,8 @@ class Lecture(LectureScene):
                "is negative.")
         with self.S(txt, cite="Vallado §1.2, p. 20, Table 1-1; §1.3.3, pp. 26–27, Eq. (1-21); §1.3.6, p. 33, Eq. (1-34)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(qo), vt.animate.set_value(V_C), run_time=1.5)
-            self.play(vt.animate.set_value(V_ESC), run_time=2.5, rate_func=smooth)
+            self.play(FadeOut(qo), run_time=0.5)
+            self.play(vt.animate.set_value(V_ESC), run_time=3.0, rate_func=smooth)
             self.play(FadeIn(tab), run_time=0.8)
             self.at(t, T[1][0])
             self.play(vt.animate.set_value(V_FAST), run_time=2.0)
@@ -1127,16 +1131,17 @@ class Lecture(LectureScene):
         sk_s = self.sat_group(tt2, show_r=False, show_v=False, show_e=True)
         turn = VGroup(sk_o, sk_s)
         m4 = VGroup(Text("Module 4: J2 moves the perigee", font_size=TS, color=EC),
+                    Text("(at most inclinations)", font_size=TS, color=EC),
                     Text("sketch, angle exaggerated", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
         m4.move_to([RX, 0.0, 0])
         if m4.width > RBOX[1] - RBOX[0] - 0.3:
             m4.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.3)
             self.mark_small(m4)
         with self.key_after(t, "One constant vector sets the shape and its direction. In Module four, J two makes the "
-                               "perigee move. Then e turns with it.",
+                               "perigee move, at most inclinations. Then e turns with it.",
                             cite="Vallado §2.4.1, p. 98; §9.6.1, p. 660") as t2:
             T2 = self.sent_times(t2, "One constant vector sets the shape and its direction. In Module four, J two makes "
-                                     "the perigee move. Then e turns with it.", "key")
+                                     "the perigee move, at most inclinations. Then e turns with it.", "key")
             self.swap([FadeIn(sk_e), FadeIn(sk_o), FadeIn(sk_s)], keep=[h], rt=1.0)
             self.at(t2, T2[1][0])
             self.play(FadeIn(m4), run_time=0.8)
@@ -1158,15 +1163,15 @@ class Lecture(LectureScene):
         if bud.width > RBOX[1] - RBOX[0] - 0.2:
             bud.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
             self.mark_small(bud)
-        txt = ("Now integrate the equation. Every integrator makes small errors. In a plot of the orbit, they are "
-               "hard to see. But h, epsilon and e must stay constant. So their drift is your error budget.")
-        with self.S(txt, cite="Vallado §8.5, p. 529; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98") as t:
+        txt = ("Now integrate the equation. Every integrator makes errors, from truncation and round off. But h, "
+               "epsilon and e must stay constant. So their drift is your error budget.")
+        with self.S(txt, cite="Vallado §8.2, p. 520; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(earth), FadeIn(orb), FadeIn(sat)], rt=1.0)
             self.play(tt.animate.set_value(1.3 * T_ORB), run_time=2.0, rate_func=linear)
-            self.at(t, T[3][0])
+            self.at(t, T[2][0])
             self.play(FadeIn(inv), FadeIn(must), run_time=1.0)
-            self.at(t, T[4][0])
+            self.at(t, T[3][0])
             self.play(FadeIn(bud), run_time=1.0)
 
         ch = VGroup(MathTex(r"\delta\varepsilon/|\varepsilon| = 10^{-6}", font_size=MS),
@@ -1187,7 +1192,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(ch[3]), run_time=0.9)
 
         # lateness after N orbits (computed), on axes in the right half
-        ox, oy, wx, wy = RX - 2.3, -2.3, 4.6, 3.6
+        ox, oy, wx, wy = RX - 2.3, -2.3, 4.6, 3.3
 
         def P2(n, s_):
             return np.array([ox + wx * n / 1000, oy + wy * s_ / 60, 0])
