@@ -58,7 +58,7 @@ asks the learner to predict it. It does not pose the check-yourself questions.
 | 9 | Equatorial and polar radii differ by about 21 km (computed from the constants table: 6378.137 − 6356.752 = 21.4 km); the picture exaggerates the flattening (captioned). | Vallado §3.2.2, p. 135, Fig. 3-2; Constants & Conversions | page images; numeric (asserted) |
 | 10 | Potential function: the acceleration is +∇U (the convention the book follows); point mass U = μ/r. | Vallado §8.2, p. 522 | page image |
 | 11 | U_J2 = −(μ/r) J2 (R/r)² P2(z/r), P2(x) = ½(3x² − 1). | Vallado §8.6.1, p. 545, Eqs. (8-20), (8-21); p. 540, Eq. (8-11) | page images |
-| 12 | Plain words: z/r = sin(latitude) (geocentric); the zonal term depends on latitude, not on longitude; J2 ≈ 1.08 × 10⁻³; almost 1000 times larger than the next coefficient (J3). | Vallado §8.6.1, p. 547; Constants & Conversions | page images |
+| 12 | Plain words: z/r = sin(latitude) (geocentric, Eq. 8-21 argument sin φ_gc); the zonal term depends on latitude, not on longitude (p. 547: for m = 0 the dependence on longitude vanishes); J2 ≈ 1.08 × 10⁻³; more than four hundred times larger than the next coefficient (computed from the table: J2/|J3| = 427; p. 547 says "almost 1000 times", see below). | Vallado §8.6.1, pp. 545, 547; Constants & Conversions | page images; numeric (asserted) |
 | 13 | (Computed) the gradient of U_J2 on a ring at 500 km: inward over the equator, outward over the poles, twice as strong at the poles. | computed (complex-step gradient; asserted) | numeric |
 | 14 | (Computed) at 500 km over the equator |a_J2|/(μ/r²) ≈ 1.4 × 10⁻³ = 3/2 J2 (R/r)² (the lesson's check value); leaving it out spoils long predictions. | computed; Vallado §8.2, p. 519 | numeric (asserted); text (519) |
 | 15 | Key: the J2 pull is the gradient of one potential; D1 asks for its z component. | Vallado §8.2, p. 522; §8.6.1, p. 545, Eq. (8-21) | page images |
@@ -104,7 +104,7 @@ asks the learner to predict it. It does not pose the check-yourself questions.
 | a = +∇U, U0 = μ/r | Vallado p. 522 |
 | U_J2 = −(μ/r) J2 (R/r)² P2(z/r) | Vallado p. 545, Eqs. (8-20), (8-21) (ℓ = 2, m = 0 term) |
 | P2(x) = ½(3x² − 1) | Vallado p. 540 (list after Eq. 8-11) |
-| z/r = sin φ; J2 ≈ 1.08 × 10⁻³ ≈ 1000 |J3| | Vallado p. 547; constants table (J3 = −0.000 002 532 7: ratio 427 by value; the text says "almost 1000 times larger than the next largest coefficient (J3)" — see "Lesson text versus book") |
+| z/r = sin φ; J2 ≈ 1.08 × 10⁻³ ≈ 430 |J3| | Vallado p. 545 (argument sin φ_gc); constants table (J3 = −0.000 002 532 7; J2/|J3| = 427, shown rounded to 430) |
 | |a_J2|/(μ/r²) = 3/2 J2 (R/r)² ≈ 1.4 × 10⁻³ | lesson (check value); computed |
 | "precession ≈ 50″/year", "nutation ≲ 17″" | Vallado pp. 206–207 |
 | E = v²/2 − μ/r − U_J2 | lesson; Vallado p. 521 (energy of conservative systems) |
@@ -124,11 +124,14 @@ p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
   (Eq. 8-23); the table itself prints J2 = 0.001 082 626 7 and p. 547 prints
   0.001 082 626 9. The lesson cites the constants table as p. 1108; in my copy
   it is the inside back cover (PDF page 1135).
-- "J2 is almost 1000 times larger than the next zonal coefficient": Vallado
-  p. 547 says so, but the constants table gives J3 = −2.5327e-6, so the ratio is
-  about 430. The lecture repeats the book's words ("almost a thousand times larger
-  than the next coefficient") and shows "≈ 1000 |J3|" — this should be checked by
-  the verifier; a safer wording would be "hundreds of times".
+- **Discrepancy (lesson and book text versus the book's own table).** The lesson
+  says "J2 is almost 1000 times larger than the next zonal coefficient", citing
+  Vallado p. 547, which says exactly that ("almost 1000 times larger than the next
+  largest coefficient (J3)"). But the same book's constants table gives
+  J3 = −0.000 002 532 7, so J2/|J3| ≈ 427 (the normalized coefficients C̄2,0/C̄3,0 on
+  p. 1039 give about 506). The lecture therefore says "more than four hundred times
+  larger than the next coefficient" (computed from the table) and shows
+  "≈ 430 |J3|". Suggest changing the lesson to "several hundred times".
 - The lesson's statement (r × a)_z = ∂U/∂λ is not printed by Vallado; it follows
   from Eq. (8-27) (r_I a_J − r_J a_I = ∂U/∂λ). The lecture shows only ∂U/∂λ = 0
   (factor m in Eq. 8-25) and the computed zero torque.

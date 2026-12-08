@@ -171,3 +171,5 @@ Remarks, no disagreement in substance:
   framework.
 - Numbers with many digits are not read in full (the JD is "about two point four six million
   days"; the ECEF components are shown, not read).
+- Two blocks were reworded after the take checks flagged hiccups: "at both poles" (latitude
+  curve) and "So ECI components go in, and RIC components come out" (RIC matrix).

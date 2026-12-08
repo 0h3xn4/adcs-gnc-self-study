@@ -1436,10 +1436,10 @@ class Lecture(LectureScene):
             P = pt(u)
             R, I, v = ric_axes(u)
             g = VGroup(ok(arrow2(P, P + 1.0 * R, RC_, 6, 0.22)), ok(arrow2(P, P + 1.0 * I, IC_, 6, 0.22)),
-                       out_sym(P + 0.42 * (-R) + 0.42 * (-I), r=0.17, color=CC_), Dot(P, radius=0.11, color=WHITE))
+                       out_sym(P + 0.3 * R + 0.45 * (-I), r=0.17, color=CC_), Dot(P, radius=0.11, color=WHITE))
             g.add(place_label(MathTex(r"\hat{\mathbf R}", font_size=MS, color=RC_), P + 1.0 * R, R, 0.08),
                   place_label(MathTex(r"\hat{\mathbf I}", font_size=MS, color=IC_), P + 1.0 * I - 0.25 * R, I, 0.08),
-                  MathTex(r"\hat{\mathbf C}", font_size=MS, color=CC_).move_to(P + 0.42 * (-R) + 0.42 * (-I) + 0.5 * (-R)))
+                  MathTex(r"\hat{\mathbf C}", font_size=MS, color=CC_).move_to(P + 0.3 * R + 0.95 * (-I)))
             return g
         tri = always_redraw(triad)
         uses = VGroup(Text("relative motion", font_size=TX), Text("orbit errors", font_size=TX)

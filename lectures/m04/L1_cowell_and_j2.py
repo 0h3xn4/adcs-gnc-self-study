@@ -1194,7 +1194,7 @@ class Lecture(LectureScene):
 
         # variable step on an eccentric orbit (computed step points)
         s_ = 5.4 / (2 * A_EX)
-        F = np.array([LX + 1.2, -0.25, 0])                   # focus; perigee to the right
+        F = np.array([-1.8, -0.25, 0])                       # focus; perigee to the right
         orb_pts = [F + s_ * np.array([x, y, 0]) for x, y in
                    ((A_EX * (1 - E_EX ** 2) / (1 + E_EX * np.cos(nu)) * np.cos(nu),
                      A_EX * (1 - E_EX ** 2) / (1 + E_EX * np.cos(nu)) * np.sin(nu)) for nu in np.linspace(0, 2 * np.pi, 241))]
