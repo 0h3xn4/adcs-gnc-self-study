@@ -9,6 +9,7 @@ m03/L1_two_body: DONE (2026-12-08): 8.6 min, verified (0 WRONG, 5 UNSUPPORTED + 
 m03/L2_orbital_elements: writer running
 m03/L3_kepler_propagation: writer running
 m03/L4_frames_and_time: writer running
-Next: m04 after Module 3 ships (PR + release).
+m04/L1_cowell_and_j2: writer running
+Next: m04 L2-L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
