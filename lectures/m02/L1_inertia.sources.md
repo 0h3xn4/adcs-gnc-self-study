@@ -45,9 +45,10 @@ frame-change example uses a turn about axis 1; the drill uses axis 3.
 | 6 | Diagonal elements: mass times squared distance from that axis, I₁₁ = Σ m (ρ₂² + ρ₃²); off-diagonal: I₁₂ = −Σ m ρ₁ρ₂. | M&C §3.3.2, p. 81, Eq. (3.69a, d) | page image |
 | 7 | Some authors call the off-diagonal elements the products of inertia, others their negatives; notation varies; the inertia is defined about a point in the frame in which the ρ are represented. | M&C §3.3.2, p. 82 and footnote 6; p. 80 (text after Eq. 3.64) | page images |
 | 8 | Key: H = I ω; in general H and ω point in different directions. | M&C Ch. 3, p. 67; §3.3.2, p. 81, Eq. (3.66) | page images; numeric |
+| 8b | Each part's inertia about its own CM is the starting point ("Suppose you know …"); M&C: these subassembly MOIs "can be directly measured or computed". | M&C §3.3.2, p. 81, Eq. (3.68) and text after it | page image |
 | 9 | Parallel-axis theorem: I_O = I_cm + m(‖r‖² I₃ − r rᵀ), r = offset of the part's CM. | M&C §3.3.2, p. 81, Eq. (3.67) | page image |
 | 10 | Each diagonal term of the shift is m(‖r‖² − r_k²) = m × squared distance from that axis ≥ 0, so a shift never reduces a moment. | follows from M&C §3.3.2, p. 81, Eq. (3.67) (diagonal of the shift term); lesson L1 "Parallel-axis theorem" | page image; numeric (asserted) |
-| 11 | Composite: total mass and CM (Eq. 3.54); shift each part to the composite CM and add (Eq. 3.68); M&C: this is the method used to compute MOIs in practice. | M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68) and text after it | page images |
+| 11 | Composite, in three steps (spoken and on screen): total mass and CM (Eq. 3.54); shift each part to the composite CM and add (Eq. 3.68); M&C: this is the method used to compute MOIs in practice. | M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68) and text after it | page images |
 | 12 | Quick check: parts must be in the same frame (axes) before they are added; a part mounted at an angle needs a frame change first. | M&C §3.3.2, p. 81, Eq. (3.68) (all terms in one frame); lesson L1 "Composite bodies" | page image |
 | 13 | Key: shift every part to the overall CM in a common frame, then add; a shift never reduces a moment. | M&C §3.3.2, p. 81, Eqs. (3.67), (3.68) | page image |
 | 14 | H and ω both transform with A_BN; with H = I ω this gives I_B = A_BN I_N A_BNᵀ; the inertia is a second-rank tensor and transforms by Eq. (2.52). | M&C §3.3.2, pp. 80–81, Eq. (3.66) and footnote 5; §2.4, p. 28, Eq. (2.52) | page images; numeric (asserted) |
@@ -152,8 +153,13 @@ used to compute MOIs in practice" (p. 81). Remarks, no disagreement:
 
 Changes after the first render (Whisper or the signal checks):
 
-- "A CAD file gives …" was read as a matrix symbol ("matrix A, C A D"): now "Your
-  design model gives …" (the screen keeps "CAD").
+- "A CAD file gives …" was read as a matrix symbol ("matrix A, C A D"): then "Your
+  design model gives …". After verification (#16, no source for what a design
+  model outputs) it is now "Suppose you know each part's inertia about that part's
+  own center of mass." with a citation of Eq. (3.68); the screen label is "given:
+  each part / about its own CM" (no "CAD").
+- Verification #20: "in two steps" → "in three steps", to match the three numbered
+  steps on screen; step 3 appears with "Then add them all up."
 - "Which axis wins" (heard "winds") → "Which axis it ends up on".
 - "The quaternion rate is one half, times omega, times q" ("one half" dropped) →
   "The quaternion rate is omega times q, divided by two".

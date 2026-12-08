@@ -544,9 +544,9 @@ class Lecture(LectureScene):
             r = RoundedRectangle(width=t.width + 0.5, height=t.height + 0.45, corner_radius=0.12,
                                  stroke_color=col, stroke_width=5)
             return VGroup(r, t).move_to([x, -1.95, 0])
-        b1 = box(["gyros", "on the body"], VEC, -4.6)
+        b1 = box(["gyros", "on the body"], VEC, -5.0)
         b2 = box(["attitude", "algorithm"], WHITE, 0.0)
-        b3 = box(["quaternion", "q"], Q4, 4.6)
+        b3 = box(["quaternion", "q"], Q4, 5.0)
         a12 = arrow2(b1.get_right() + 0.12 * RIGHT, b2.get_left() + 0.12 * LEFT, VEC, 6, 0.24)
         a23 = arrow2(b2.get_right() + 0.12 * RIGHT, b3.get_left() + 0.12 * LEFT, Q4, 6, 0.24)
         l12 = Text("rates", font_size=TS, color=VEC).next_to(a12, UP, buff=0.15)
@@ -938,7 +938,7 @@ class Lecture(LectureScene):
             return VMobject(stroke_color=C2, stroke_width=5, stroke_opacity=0.8, fill_opacity=0).set_points_smoothly(pts)
         tr = always_redraw(trace)
         cst = Text("ω constant over Δt", font_size=TX, color=VEC).move_to([RX, 2.0, 0])
-        txt = ("Your gyro gives you one rate per step. If the rate is constant over the step, do you need an "
+        txt = ("The gyros give you one rate per step. If the rate is constant over the step, do you need an "
                "approximation at all?")
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(h), FadeIn(N), FadeIn(B), FadeIn(ghost)], rt=1.0)
@@ -1076,7 +1076,7 @@ class Lecture(LectureScene):
         segs = VGroup(*[slope_seg(tt, yy, k, VEC) for (tt, yy), k in zip(pts, K_RK)])
         dots = VGroup(*[Dot(P(tt, yy), radius=0.09, color=VEC) for tt, yy in pts])
         klabs = VGroup(*[MathTex(f"k_{i + 1}", font_size=MS, color=VEC) for i in range(4)])
-        klabs[0].next_to(P(0, 1), DR, buff=0.12).shift(0.15 * RIGHT)
+        klabs[0].next_to(P(0, 1), UL, buff=0.15)
         klabs[1].next_to(P(0.5, 1.5), DOWN, buff=0.3).shift(0.25 * RIGHT)
         klabs[2].next_to(P(0.5, 1.75), UL, buff=0.15)
         klabs[3].next_to(P(1.0, 2.75), LEFT, buff=0.45).shift(0.2 * UP)
@@ -1113,7 +1113,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.4, 0.3, 0])
         assert f"{np.e:.2f}" == "2.72"
         prob = MathTex(r"\dot y = y,\ \ y(0) = 1,\ \ h = 1", font_size=MS).move_to([3.4, 2.1, 0])
-        txt = ("Let's compute it for y dot equals y, starting at one, with a step of one. The exact answer is two "
+        txt = ("Let's compute it for y dot equals y, starting at one, and take one step of length one. The exact answer is two "
                "point seven two. Euler gives two. Runge Kutta gives two point seven one.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1146,7 +1146,7 @@ class Lecture(LectureScene):
             return np.array([PX0 + (PX1 - PX0) * t / T4, PY0 + (PY1 - PY0) * y / nmax, 0])
         pax = VGroup(Line(Pp(0, 0), Pp(T4 * 1.03, 0), color=GREY_B, stroke_width=4),
                      Line(Pp(0, 0), Pp(0, nmax), color=GREY_B, stroke_width=4))
-        plab = VGroup(MathTex(r"\|\mathbf q\| - 1", font_size=MS).next_to(Pp(0, nmax), RIGHT, buff=0.2),
+        plab = VGroup(MathTex(r"\|\mathbf q\| - 1", font_size=MS).next_to(Pp(0, nmax), RIGHT, buff=0.5),
                       MathTex("0", font_size=MS).next_to(Pp(0, 0), LEFT, buff=0.15),
                       MathTex(r"60\ \mathrm s", font_size=MS).next_to(Pp(T4, 0), DOWN, buff=0.15),
                       MathTex(r"8\times10^{-4}", font_size=MS).next_to(Pp(0, nmax), LEFT, buff=0.15))
@@ -1154,7 +1154,7 @@ class Lecture(LectureScene):
         drift = VMobject(stroke_color=RED, stroke_width=6).set_points_as_corners([Pp(a, b) for a, b in zip(tg, NORM4)])
         setup = Tex(r"$\boldsymbol\omega(t)$ varies,\ \ $h = 0.5$ s,\ \ plain RK4", font_size=MS).move_to([0, 2.3, 0])
         qq = Text("norm stays 1?", font_size=TX, color=VEC).move_to([-1.5, 0.9, 0])
-        with self.S("Now apply it to q, with q dot as the slope. Does Runge Kutta keep the norm at exactly one?", tone="question") as t:
+        with self.S("Now apply it to the quaternion, with q dot as the slope. Does Runge Kutta keep the norm at exactly one?", tone="question") as t:
             self.swap([FadeIn(pax), FadeIn(plab), FadeIn(setup), FadeIn(qq)], keep=[h], rt=1.2)
         self.wait(PAUSE)
 

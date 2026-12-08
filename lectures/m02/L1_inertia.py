@@ -264,7 +264,8 @@ class Craft:
                         fill_opacity=0.8).move_to(pc)
         if pan_angle:
             pan.rotate(pan_angle, about_point=pc)
-        boom = Line(self.p([0.5, 0.3]), pc + 0.45 * s * LEFT * np.cos(pan_angle), color=GREY_B, stroke_width=5)
+        inner = pc - 0.475 * s * np.array([np.cos(pan_angle), np.sin(pan_angle), 0.0])
+        boom = Line(self.p([0.5, 0.3]), inner, color=GREY_B, stroke_width=5)
         bus.audit_ok = pan.audit_ok = boom.audit_ok = True
         return VGroup(boom, bus, pan)
 
@@ -733,18 +734,18 @@ class Lecture(LectureScene):
         body = cr.body()
         O = cr.p([0, 0])
         Pc = cr.p(R_PAN[1:])
-        ax = VGroup(arrow2(cr.p([-0.95, -1.2]), cr.p([0.0, -1.2]), GREYN, 5, 0.2),
-                    arrow2(cr.p([-0.95, -1.2]), cr.p([-0.95, -0.25]), GREYN, 5, 0.2))
+        ax = VGroup(arrow2(cr.p([-1.05, -1.35]), cr.p([-0.1, -1.35]), GREYN, 5, 0.2),
+                    arrow2(cr.p([-1.05, -1.35]), cr.p([-1.05, -0.4]), GREYN, 5, 0.2))
         ax.add(MathTex(r"\mathbf b_2", font_size=MS, color=GREYN).next_to(ax[0].get_end(), RIGHT, buff=0.12),
                MathTex(r"\mathbf b_3", font_size=MS, color=GREYN).next_to(ax[1].get_end(), RIGHT, buff=0.12))
         cms = VGroup(cm_mark(O, color=WHITE), cm_mark(Pc, color=WHITE))
         labs = VGroup(Text("bus 100 kg", font_size=TS).next_to(cr.p([0, 0.5]), UP, buff=0.2),
-                      Text("panel 20 kg", font_size=TS, color=HC).next_to(cr.p([2.4, 0.65]), UP, buff=0.25))
-        own = VGroup(Text("CAD: each part", font_size=TX, color=GREY_B),
+                      Text("panel 20 kg", font_size=TS, color=HC).next_to(cr.p([2.4, 0.65]), UP, buff=0.45))
+        own = VGroup(Text("given: each part", font_size=TX, color=GREY_B),
                      Text("about its own CM", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([RX, 2.15, 0])
-        txt = ("Your design model gives each part's inertia about that part's own center of mass. But the spacecraft "
+        txt = ("Suppose you know each part's inertia about that part's own center of mass. But the spacecraft "
                "turns about its overall center of mass. How do you move the reference point?")
-        with self.S(txt, tone="question") as t:
+        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.68)", tone="question") as t:
             self.swap([FadeIn(h), FadeIn(body), FadeIn(cms), FadeIn(labs), FadeIn(ax)], rt=1.2)
             self.seq(t, [(FadeIn(own), 1.0)])
         self.wait(PAUSE)
@@ -773,7 +774,7 @@ class Lecture(LectureScene):
 
         dd = MathTex(r"m\left(\|\mathbf r\|^2 - r_k^2\right) \ge 0", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
         _ang = np.arctan2(*(Pc - O)[1::-1])
-        circ = DashedVMobject(Arc(np.linalg.norm(Pc - O), _ang - 0.5, 0.58, arc_center=O, color=OM, stroke_width=5),
+        circ = DashedVMobject(Arc(np.linalg.norm(Pc - O), _ang - 0.55, 0.47, arc_center=O, color=OM, stroke_width=5),
                               num_dashes=8)
         circ.audit_ok = True
         num = MathTex(rf"I_{{11}}:\ {I_PAN[0, 0]:.1f}\ \to\ {I_PAN_O[0, 0]:.1f}", font_size=MT, color=HC)
@@ -799,8 +800,8 @@ class Lecture(LectureScene):
         sh2 = VGroup(arrow2(cmc, O, CMC, 5, 0.18), arrow2(cmc, Pc, CMC, 5, 0.18))
         for x in sh2:
             x.audit_ok = True
-        txt = ("Now the whole spacecraft, in two steps. First, add the masses, and find the overall center of mass. "
-               "Then shift each part to that point, and add them all up. The book says this is how inertias are "
+        txt = ("Now the whole spacecraft, in three steps. First, add the masses, and find the overall center of mass. "
+               "Then shift each part to that point. Then add them all up. The book says this is how inertias are "
                "computed in practice.")
         with self.S(txt, cite="M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68)") as t:
             T = self.sent_times(t, txt)
@@ -809,6 +810,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(cmf), FadeIn(cmk), run_time=1.5)
             self.at(t, T[2][0])
             self.play(FadeIn(steps[1]), Create(sh2), run_time=1.5)
+            self.at(t, T[3][0])
             self.play(FadeIn(steps[2]), run_time=0.8)
 
         cmv = VGroup(MathTex(r"\mathbf r_{cm} =", font_size=MT), colv(R_CM, d=1, font_size=MT)).arrange(RIGHT, buff=0.2)
@@ -818,9 +820,10 @@ class Lecture(LectureScene):
             tot.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
             self.mark_small(tot)
         tot.move_to([RX, -1.3, 0])
-        rowb = SurroundingRectangle(tot[1], color=RED, stroke_width=5, buff=0.05)
-        rowb.stretch_to_fit_height(tot[1].height / 3 * 2 + 0.05).align_to(tot[1], DOWN).shift(0.02 * DOWN)
-        rowb.stretch_to_fit_width(tot[1].width * 2 / 3).align_to(tot[1], RIGHT)
+        gl = tot[1][0]
+        mins = [i for i, g in enumerate(gl) if g.width > 3.5 * g.height and g.height < 0.1]
+        assert len(mins) == 2, mins          # the two -24.0 entries are the only negatives
+        rowb = VGroup(*[SurroundingRectangle(VGroup(*gl[i:i + 5]), color=RED, stroke_width=5, buff=0.08) for i in mins])
         txt = ("Let's compute it. The center of mass moves zero point four meters toward the panel, and zero point "
                "one up. Here is the total inertia. Note the minus twenty four. The offset of the panel put it there.")
         with self.S(txt) as t:
@@ -879,8 +882,8 @@ class Lecture(LectureScene):
         Bax = VGroup(arrow2(o, o + L * b2d, C2, 7, 0.24), arrow2(o, o + L * b3d, C3, 7, 0.24))
         Bax.add(MathTex(r"\mathbf b_2", font_size=MS, color=C2).move_to(o + (L + 0.35) * b2d),
                 MathTex(r"\mathbf b_3", font_size=MS, color=C3).move_to(o + (L + 0.35) * b3d))
-        arc = Arc(0.9, 0, a, arc_center=o, color=OM, stroke_width=5)
-        al = MathTex(r"30^\circ", font_size=MS, color=OM).move_to(o + 1.35 * np.array([np.cos(a / 2), np.sin(a / 2), 0]) + 0.15 * RIGHT)
+        arc = Arc(1.65, 0, a, arc_center=o, color=OM, stroke_width=5)
+        al = MathTex(r"30^\circ", font_size=MS, color=OM).move_to(o + 2.15 * np.array([np.cos(a / 2), np.sin(a / 2), 0]))
         for x in (Nax[0], Nax[1], Bax[0], Bax[1], arc):
             x.audit_ok = True
         q = VGroup(Text("same body, same point,", font_size=TX, color=GREY_B),
@@ -893,8 +896,8 @@ class Lecture(LectureScene):
 
         l1 = VGroup(MathTex(r"\mathbf H_B = A_{BN}\mathbf H_N", font_size=MS),
                     MathTex(r"\boldsymbol\omega_B = A_{BN}\boldsymbol\omega_N", font_size=MS)
-                    ).arrange(DOWN, buff=0.25).move_to([RX, 0.95, 0])
-        l2 = MathTex(r"I_B", "=", r"A_{BN}", r"\,I_N\,", r"A_{BN}^T", font_size=60).move_to([RX, -0.6, 0])
+                    ).arrange(DOWN, buff=0.25).move_to([RX, 0.6, 0])
+        l2 = MathTex(r"I_B", "=", r"A_{BN}", r"\,I_N\,", r"A_{BN}^T", font_size=60).move_to([RX, -0.9, 0])
         l2[2].set_color(OM)
         l2[4].set_color(OM)
         txt = ("H and omega are vectors. In the new frame, both are multiplied by A B N. Put that into H equals I "
@@ -964,8 +967,8 @@ class Lecture(LectureScene):
         base = VGroup(Circle(R, color=GREY_D, stroke_width=4).move_to(c),
                       DashedLine(c + (R + 0.25) * LEFT, c + (R + 0.25) * RIGHT, color=GREYN, stroke_width=4, dash_length=0.12),
                       DashedLine(c + (R + 0.25) * DOWN, c + (R + 0.25) * UP, color=GREYN, stroke_width=4, dash_length=0.12))
-        base.add(MathTex(r"\mathbf b_2", font_size=MS, color=GREYN).next_to(base[1].get_end(), DOWN, buff=0.1),
-                 MathTex(r"\mathbf b_3", font_size=MS, color=GREYN).next_to(base[2].get_end(), RIGHT, buff=0.3))
+        # axis names on a small triad at the lower left, so they never meet the H and omega labels
+        base.add(plane_axes(c + np.array([-R - 0.6, -R + 0.05, 0]), 0.7, 0.7, r"\mathbf b_2", r"\mathbf b_3", sw=4))
         for x in base[:3]:
             x.audit_ok = True
         Ha = always_redraw(lambda: arrow2(c, c + R * hdir(), HC, 10, 0.3))
@@ -1161,7 +1164,7 @@ class Lecture(LectureScene):
         f1 = VGroup(MathTex(r"I_1 + I_2 - I_3", font_size=MT),
                     MathTex(r"= 2\int \rho_3^2\,dm \;\ge\; 0", font_size=MT)).arrange(DOWN, buff=0.2).move_to([RX, 1.75, 0])
         f2 = MathTex(r"I_k \le I_\ell + I_m", font_size=60, color=GREEN).move_to([RX, -0.3, 0])
-        tri = Text("triangle inequality", font_size=TX, color=GREEN).move_to([RX, -1.3, 0])
+        tri = Text("triangle inequality", font_size=TX, color=GREEN).move_to([RX, -1.2, 0])
         f1c = Text("(principal axes)", font_size=TS, color=GREY_B).move_to([RX, 0.55, 0])
         txt = ("Add two principal moments, and subtract the third. What is left is twice the sum of each mass, times "
                "its squared height above the plane of axis one and axis two. That is never negative. So each principal "
@@ -1176,9 +1179,9 @@ class Lecture(LectureScene):
             self.at(t, T[4][0])
             self.play(FadeIn(tri), run_time=1.0)
 
-        flat = Text("equal: all mass in one plane", font_size=TX).move_to([RX, -2.1, 0])
+        flat = Text("equal: all mass in one plane", font_size=TX).move_to([RX, -1.75, 0])
         pos = VGroup(Text("positive, unless all", font_size=TX),
-                     Text("mass is on one line", font_size=TX)).arrange(DOWN, buff=0.15).move_to([RX, -2.25, 0])
+                     Text("mass is on one line", font_size=TX)).arrange(DOWN, buff=0.15).move_to([RX, -2.55, 0])
         txt = ("Equality means all the mass lies in one plane, like a flat plate. And the moments are all positive, "
                "unless all the mass lies on one straight line.")
         with self.S(txt, cite="M&C §3.3.2, p. 82, Eq. (3.73)") as t:
@@ -1186,7 +1189,7 @@ class Lecture(LectureScene):
             self.play(mass.animate.move_to(o + np.array([0.6, 0.0, 0])), FadeOut(hgt), FadeOut(hl),
                       FadeIn(flat), run_time=1.5)
             self.at(t, T[1][0])
-            self.play(FadeOut(flat), FadeIn(pos), run_time=1.0)
+            self.play(FadeIn(pos), run_time=1.0)
 
         # our spacecraft, then the quick check
         sc = 0.022
