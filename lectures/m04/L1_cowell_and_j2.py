@@ -93,6 +93,9 @@ J2 = 1.08262668e-3                # lesson; Vallado constants: J2 0.001 082 626 
 B_E = 6356751.6005629             # m, semi-minor axis (Vallado constants page)
 assert abs(-(-484.1653717e-6) * np.sqrt(5) - J2) < 1e-11        # Eq. (8-23): lesson value = -C20bar sqrt(5)
 assert f"{J2 * 1e3:.2f}" == "1.08"
+J3 = -2.5327e-6                   # Vallado constants table
+J2_J3 = J2 / abs(J3)
+assert 400 < J2_J3 < 450 and round(J2_J3, -1) == 430          # "more than four hundred times"
 assert round((R_E - B_E) / 1e3) == 21 and f"{R_E / 1e3:.0f}" == "6378" and f"{B_E / 1e3:.0f}" == "6357"
 
 
@@ -854,11 +857,12 @@ class Lecture(LectureScene):
         arc = angle_arc(c, 0.75, 0, lat, VC)
         phl = MathTex(r"\phi", font_size=MS, color=VC).move_to(c + 1.1 * dirv(lat / 2))
         zr = MathTex(r"\frac{z}{r} = \sin\phi", font_size=MT, color=VC).move_to([RX, -0.95, 0])
-        thou = MathTex(r"J_2 \approx 1.08\times 10^{-3} \approx 1000\,|J_3|", font_size=MS, color=JC).move_to([RX, -2.25, 0])
+        thou = MathTex(rf"J_2 \approx 1.08\times 10^{{-3}} \approx {round(J2_J3, -1):.0f}\,|J_3|", font_size=MS,
+                       color=JC).move_to([RX, -2.25, 0])
         self.fitw(thou, RW - 0.2)
         txt = ("In plain words, z over r is the sine of the latitude. So this term changes with latitude, but not with "
-               "longitude. J two itself is small, about one thousandth. Yet it is almost a thousand times larger than the "
-               "next coefficient.")
+               "longitude. J two itself is small, about one thousandth. Yet it is more than four hundred times larger than "
+               "the next coefficient.")
         with self.S(txt, cite="Vallado §8.6.1, p. 547; Constants & Conversions (inside back cover)", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.swap([GrowArrow(rv), Create(arc), FadeIn(phl)], keep=[hd, circ, ell, uj, p2], rt=0.8)

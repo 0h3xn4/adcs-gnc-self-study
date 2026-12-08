@@ -1235,7 +1235,7 @@ class Lecture(LectureScene):
         pic = VGroup(earth_disc(c, self.ER), gw_line(c, self.ER, 0.0),
                      axis(c, self.ER + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, self.ER + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
         pt = Dot(c + self.ER * RIGHT, radius=0.13, color=WHITE)
-        wz = out_sym(c + np.array([-0.75, 0.75, 0]), color=ECEF_C)
+        wz = out_sym(c + np.array([-1.35, 1.2, 0]), color=ECEF_C)
         wl = MathTex(r"\boldsymbol\omega_\oplus", font_size=MS, color=ECEF_C).next_to(wz, LEFT, buff=0.12)
         wl.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.04)
         tv = MathTex(r"\mathbf v_{ECI} = \mathbf v_{ECEF} + \boldsymbol\omega_\oplus \times \mathbf r", font_size=MT)
@@ -1319,7 +1319,7 @@ class Lecture(LectureScene):
         a_gd = angle_arc(eq_hit, 0.7, 0, phi, YELLOW, 6)
         a_gc = angle_arc(c, 1.25, 0, gc, WHITE, 6)
         l_gd = MathTex(r"\phi", font_size=MS, color=YELLOW).move_to(eq_hit + 1.0 * dirv(phi / 2) + 0.05 * RIGHT)
-        l_gc = MathTex(r"\phi'", font_size=MS, color=WHITE).move_to(c + 1.6 * dirv(gc / 2) + 0.1 * DOWN)
+        l_gc = MathTex(r"\phi'", font_size=MS, color=WHITE).move_to(c + 0.88 * dirv(gc / 2))
         defs = VGroup(Text("geocentric φ′: angle of r", font_size=TX, color=WHITE),
                       Text("geodetic φ: angle of the normal", font_size=TX, color=YELLOW),
                       Text("most maps: geodetic", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
@@ -1373,7 +1373,7 @@ class Lecture(LectureScene):
 
         # N and x, y; z is derivation D8
         Nl = ok(Line(foot, P, color=RED, stroke_width=7))
-        Nlab = MathTex("N", font_size=MS, color=RED).move_to((foot + P) / 2 + 0.35 * dirv(phi + 90))
+        Nlab = MathTex("N", font_size=MS, color=RED).move_to((foot + P) / 2 + 0.42 * dirv(phi - 90))
         Nlab.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.04)
         fN = MathTex(r"N = \frac{a}{\sqrt{1 - e^2\sin^2\phi}}", font_size=MS, color=RED)
         fx = MathTex(r"x = (N + h)\cos\phi\cos\lambda", font_size=MS)
@@ -1600,17 +1600,17 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(2, Text("geodetic latitude: the normal", font_size=TS))))
         # 4: RIC on an eccentric orbit
         m = mid(3)
-        e, aa = 0.5, 1.25
+        e, aa = 0.5, 0.95
         p = aa * (1 - e * e)
-        Fc = m + np.array([-0.5, 0, 0])
+        Fc = m + np.array([0.45, 0, 0])
         pts = [Fc + p / (1 + e * np.cos(u)) * np.array([np.cos(u), np.sin(u), 0]) for u in np.linspace(0, 2 * np.pi, 121)]
-        u = 2.0
+        u = 2.6
         Pq = Fc + p / (1 + e * np.cos(u)) * np.array([np.cos(u), np.sin(u), 0])
         R_, I_, v_ = ric_axes(u)
         g = VGroup(polyline(pts, GREY_B, 4), ok(Circle(radius=0.15, color=ECEF_C, fill_color=EARTH, fill_opacity=1,
                                                          stroke_width=4).move_to(Fc)),
-                   ok(arrow2(Pq, Pq + 0.7 * R_, RC_, 5, 0.18)), ok(arrow2(Pq, Pq + 0.7 * I_, IC_, 5, 0.18)),
-                   ok(arrow2(Pq, Pq + 0.8 * v_, VC, 5, 0.18)), Dot(Pq, radius=0.08, color=WHITE))
+                   ok(arrow2(Pq, Pq + 0.55 * R_, RC_, 5, 0.16)), ok(arrow2(Pq, Pq + 0.55 * I_, IC_, 5, 0.16)),
+                   ok(arrow2(Pq, Pq + 0.65 * v_, VC, 5, 0.16)), Dot(Pq, radius=0.08, color=WHITE))
         out.append(VGroup(g, cap(3, Text("RIC rides along · name your LVLH", font_size=TS))))
         return out
 
