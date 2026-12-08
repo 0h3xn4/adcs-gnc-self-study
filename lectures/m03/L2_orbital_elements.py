@@ -877,7 +877,7 @@ class Lecture(LectureScene):
                      MathTex(r"i = 90^\circ:\ \text{polar}", font_size=MS, color=GREYN)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([RX, -1.25, 0])
         txt = ("Against the Earth's rotation. Above ninety degrees, an orbit is retrograde. Below ninety degrees, it "
-               "travels with the Earth. At exactly ninety degrees, it flies over the poles.")
+               "travels with the Earth. A polar orbit, at ninety degrees, passes over both poles.")
         with self.S(txt, cite="Vallado §2.4.1, p. 99") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), FadeOut(f_O[1]), FadeOut(f_n), f_O[0].animate.move_to([RX, 0.35, 0]),
@@ -1431,7 +1431,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, buff=0.35).move_to([RX, 0.9, 0])
         self.fitw(f_e, RBOX[1] - RBOX[0] - 0.15)
         txt = ("Now lay an elliptical orbit in the equator. The node vector shrinks to zero, so capital Omega is "
-               "undefined. Use the true longitude of periapsis instead, the angle from x to e.")
+               "undefined. Use the true longitude of periapsis instead, the angle from x to the eccentricity vector.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 99, 101, Eq. (2-87)") as t:
             T = self.sent_times(t, txt)
             self.remove(nv)
@@ -1656,7 +1656,7 @@ class Lecture(LectureScene):
                      Text("sliders: plane, ellipse or satellite?  ·  D3, D4  ·  gnclab check m03.L2", font_size=TX,
                           color=GREY_B)).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        with self.S("Next, open the lesson notebook. Move the sliders, and watch which elements move the plane, the "
+        with self.S("Your turn. Open the lesson notebook and move the sliders. Watch which elements move the plane, the "
                     "ellipse, or only the satellite. Then derive D three and D four on paper, and run the lesson "
                     "check.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)

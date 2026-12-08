@@ -52,7 +52,7 @@ describes). The worked numbers are fixed examples, not drill items.
 | 7 | The ascending node is where the satellite crosses the equator from south to north; node vector n = ẑ × h points to it (Vallado: "vector associated with the ascending node"; the lesson: "points to the ascending node"). | Vallado §2.4.1, p. 99, Eq. (2-83); Fig. 2-16, p. 96 | page images; numeric (n̂ = (cos Ω, sin Ω, 0) asserted) |
 | 8 | Ω (RAAN) = angle in the equatorial plane, positive eastward from x̂ to the ascending node; range 0°–360°; cos Ω = n_x/n. | Vallado §2.4.1, p. 99, Eq. (2-84); p. 114, Algorithm 9 | page images |
 | 9 | Plain words: i tilts the plane, Ω swings it around the pole. | Vallado §2.4.1, p. 99 (i = tilt; Ω measured in the equatorial plane), Fig. 2-16, p. 96 | page images |
-| 10 | Quick-check answer: i = 120° flies against the Earth's rotation; 90°–180° retrograde, 0°–90° travel "with the Earth" (prograde); i = 90° is a polar orbit, over the poles. | Vallado §2.4.1, p. 99 | page image; numeric (velocity at the node has a westward component for i = 120°, asserted) |
+| 10 | Quick-check answer: i = 120° flies against the Earth's rotation; 90°–180° retrograde, 0°–90° travel "with the Earth" (prograde); a polar orbit (i = 90°) passes over both poles. | Vallado §2.4.1, p. 99 | page image; numeric (velocity at the node has a westward component for i = 120°, asserted) |
 | 11 | Key: two angles fix the plane: i tilts it, Ω turns it. | Vallado §2.4.1, p. 99 | page image |
 | 12 | The eccentricity vector points to periapsis; ω = angle from the ascending node to periapsis, measured in the direction of satellite motion; cos ω = n·e/(n e). | Vallado §2.4.1, p. 98 (e points to periapsis); p. 100, Eq. (2-85) | page images |
 | 13 | True anomaly ν = angle from e to r, the satellite's position relative to periapsis; cos ν = e·r/(e r); with size and shape (a, e) these are the six classical elements. | Vallado §2.4.1, p. 100, Eq. (2-86); Fig. 2-16, p. 96 | page images |
@@ -73,7 +73,7 @@ describes). The worked numbers are fixed examples, not drill items.
 | 26 | This is a passive 3-1-3 sequence (Module 1) giving A_PN; r_N = A_PNᵀ r_P; the product order is the learner's exercise. | lesson m03 L2; Vallado §2.6, p. 119 (transpose form); §3.3.3, p. 162, Eq. (3-15) | page images; numeric (A_PNᵀ = Vallado's expanded matrix, asserted) |
 | 27 | Key: in PQW the state is simple; three turns Ω, i, ω carry it into N. | Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106) | page images |
 | 28 | Circular orbit: no periapsis, ω and ν undefined; the argument of latitude u (from the ascending node to r, in the direction of motion) remains; u = ω + ν. | Vallado §2.4.1, p. 100 (undefined for e = 0); p. 102, Eqs. (2-89), (2-90) | page images |
-| 29 | Equatorial orbit: no node (n = 0), Ω undefined; true longitude of periapsis ω̃_true = angle from x̂ to e. | Vallado §2.4.1, p. 99 (equatorial orbits have no nodes); p. 101, Eq. (2-87) | page images |
+| 29 | Equatorial orbit: no node (n = 0), Ω undefined; true longitude of periapsis ω̃_true = angle from x̂ to the eccentricity vector. | Vallado §2.4.1, p. 99 (equatorial orbits have no nodes); p. 101, Eq. (2-87) | page images |
 | 30 | Circular equatorial: true longitude λ_true = angle from x̂ to r. | Vallado §2.4.1, p. 103, Eq. (2-92) | page image |
 | 31 | Course rule: undefined angles = 0, combined angle in the free slot; Vallado's COE2RV substitutions (Eqs. 2-105, 2-107) do the same. | lesson m03 L2 "Course convention"; Vallado §2.6, p. 117, Eq. (2-105); p. 118, Eq. (2-107), Algorithm 10 | page images |
 | 32 | Real orbits are never exactly circular or equatorial (Vallado: "We never see perfectly circular and equatorial orbits"). | Vallado §2.4.1, p. 101 | page image |
@@ -172,5 +172,7 @@ Algorithm 9; p. 151; p. 155; Eq. 3-15). Remarks, no disagreement in substance:
   of "the perifocal frame" (read as "parafocal"); "perifocal frame" is shown
   on screen. "Equinoctial" is kept (one occurrence, key sentence of
   chapter 5); its pronunciation is reported as a respelling request.
+- The symbol e is not spoken alone at the end of a sentence (the recogniser
+  heard "ere"): "the angle from x to the eccentricity vector".
 - "D3", "D4" are spoken "D three", "D four"; "PQW" is written unspaced so the
   framework spells it as letters (spaced capitals would be read as a matrix).
