@@ -533,7 +533,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 4 · about 11 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 4 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -605,7 +605,7 @@ class Lecture(LectureScene):
         # recap of M03 L4 -------------------------------------------------------
         h_back = band_title("From Module 3, lesson 4")
         th = self.m03l4_thumbs()
-        txt = ("A quick look back at the last lesson. One turn about z, by the Greenwich angle, takes the inertial frame "
+        txt = ("First, a short look back at the last lesson. One turn about z, by the Greenwich angle, takes the inertial frame "
                "to the Earth fixed frame. Geodetic latitude follows the normal of the ellipsoid. And a local orbit frame "
                "rides along with the satellite.")
         with self.S(txt, cite="M&C §2.6.3, pp. 32, 34, Eq. (2.67); Vallado §3.3.3, p. 156") as t:
@@ -758,7 +758,7 @@ class Lecture(LectureScene):
                             font_size=MT, color=YELLOW)).arrange(DOWN, buff=0.45).move_to([RX, 0.0, 0])
         self.fitw(st[1], RW - 0.2)
         fix = Text("(fixed step, rule of thumb)", font_size=TS, color=GREY_B).next_to(st, DOWN, buff=0.3)
-        txt = ("Here is the price. A low orbit takes about an hour and a half. With a fixed step, experience suggests "
+        txt = ("Here is the price. A low orbit takes about an hour and a half. With a fixed step, a rule of thumb is "
                "about a hundred steps per revolution. So one day takes about fifteen hundred steps.")
         with self.S(txt, cite="Vallado §8.5, p. 536") as t:
             T = self.sent_times(t, txt)
@@ -773,7 +773,7 @@ class Lecture(LectureScene):
         self.fitw(enc, RW - 0.2)
         enc.move_to([RX, -2.55, 0])
         txt = ("Encke's method integrates only the small difference from a Kepler orbit. That can save many "
-               "computations. Today, computers are fast, and you stay with the direct approach. It takes any extra force "
+               "computations. Computers are fast today. So you stay with the direct approach. It takes any extra force "
                "you can write down.")
         with self.S(txt, cite="Vallado §8.3, pp. 523–524; §8.4, p. 525") as t:
             T = self.sent_times(t, txt)
@@ -1157,7 +1157,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="Vallado §8.6.2, p. 551; §1.3.3, p. 27, Eq. (1-21)") as t:
             T = self.sent_times(t, txt)
             self.play(Create(drop), FadeIn(dl), run_time=1.5)
-            with self.key_after(t, "With J two, the full energy and h z stay constant. So any drift you see comes from "
+            with self.key_after(t, "With J two, the total energy and h z stay constant. So any drift you see comes from "
                                    "your integrator.", cite="Vallado §8.2, pp. 520–521") as t2:
                 self.seq(t2, [(Indicate(c_e2, color=WHITE, scale_factor=1.03), 1.5)])
 
@@ -1172,7 +1172,7 @@ class Lecture(LectureScene):
         self.fitw(rule, CX1 - CX0 - 0.4)
         rule.move_to([0, 1.9, 0])
         doc = Text("SciPy solve_ivp: steps adapt to keep this", font_size=TS, color=GREY_B).move_to([0, 0.85, 0])
-        txt = ("Now the integrator itself. The solver you use in the notebook adapts its step size. It keeps each local "
+        txt = ("Now the integrator itself. The solver you use in the notebook changes its step size as it goes. It keeps each local "
                "error estimate below an absolute tolerance, plus a relative tolerance times the size of that component.")
         with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             T = self.sent_times(t, txt)
@@ -1251,7 +1251,7 @@ class Lecture(LectureScene):
         VGroup(lp, la).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, -1.3, 0])
         self.fitw(VGroup(lp, la), RW - 0.3)
         txt = ("A variable step method also adapts to the orbit. On an eccentric orbit, it takes short steps near "
-               "perigee, where the satellite is fast. Far out, where it is slow, it takes long ones. A fixed step would "
+               "perigee, where the satellite is fast. Far out, where the satellite is slow, it takes long steps. A fixed step would "
                "waste time far out, or be too coarse at perigee.")
         with self.S(txt, cite="Vallado §8.5, pp. 527, 530") as t:
             T = self.sent_times(t, txt)

@@ -8,8 +8,9 @@ m02/L4_numerics: DONE (2026-12-08): 8.1 min, verified (2 WRONG, 4 UNSUPPORTED fi
 m03/L1_two_body: DONE (2026-12-08): 8.6 min, verified (0 WRONG, 5 UNSUPPORTED + 7 layout fixed), clean render and audits (9 recogniser items only), frames checked. media/M03_L1_Two_Body.mp4.
 m03/L2_orbital_elements: verified (0 WRONG, 3 UNSUPPORTED, ~10 layout); writer applying fixes
 m03/L3_kepler_propagation: fixes applied (10.1 min, clean); final take for the apogee clip + nu arc in progress
-m03/L4_frames_and_time: writer done (10.3 min, clean render); verifier running
+m03/L4_frames_and_time: verified (1 WRONG, 4 UNSUPPORTED, layout, 8 mispronounced clips); writer applying fixes
 m04/L1_cowell_and_j2: writer running
 Next: m04 L2-L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
+PHONON_RESPELL (2026-12-08): added precess*, nutation, sidereal. M02 L3 (already shipped) says "procession"/"mutation": re-render it (cached clips without these words stay as they are) and ship the fix with Module 3.

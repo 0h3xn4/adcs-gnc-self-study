@@ -212,3 +212,8 @@ Recogniser ambiguities (not fixed): "nu" is written "new" by Whisper (homophone)
   orbit; "r₀" is clear of the satellite dot; the return arrow starts at p₁.
 - Silences after key blocks (Kepler's equation, recap): the next block now starts in
   the key-tone padding, so these gaps are below 1.2 s.
+- "… and again at apogee." was heard "apaji" (Whisper small.en, no prompt, beam and
+  sampling) in all sixteen seeds tried; with "apogee" last before the pause the take is
+  weak. → "M and nu agree at perigee, and at the apogee point too." (heard "apogee" in
+  the framework's first take, with and without the names prompt).
+- ν arc: radius 0.4, drawn over the Earth disc, so it clears the orbit at perigee.

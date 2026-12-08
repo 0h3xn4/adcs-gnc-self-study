@@ -718,8 +718,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(cl), tt.animate.set_value(1.0), run_time=max(2.0, t.remaining - 0.5), rate_func=linear)
 
         both = MathTex(r"M = \nu = 0^\circ,\ 180^\circ", font_size=MT).move_to([RX, -2.3, 0])
-        txt = ("M and nu agree at perigee, and again at apogee. That is zero degrees, and one hundred eighty. In "
-               "between, they drift apart.")
+        txt = ("M and nu agree at perigee, and at the apogee point too. That is zero degrees, and one hundred "
+               "eighty. In between, they drift apart.")
         with self.S(txt, cite="Vallado §2.2, p. 46") as t:
             T = self.sent_times(t, txt)
             self.play(tt.animate.set_value(1.5), FadeIn(both), run_time=2.5, rate_func=smooth)

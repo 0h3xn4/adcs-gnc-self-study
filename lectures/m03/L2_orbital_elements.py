@@ -772,8 +772,8 @@ class Lecture(LectureScene):
         def hvec():
             hdir = np.array([np.sin(it.get_value() * D2R) * np.sin(Ot.get_value() * D2R),
                              -np.sin(it.get_value() * D2R) * np.cos(Ot.get_value() * D2R), np.cos(it.get_value() * D2R)])
-            tip = 14500 * hdir
-            g = VGroup(vec3(v, tip, HC, 7, 0.24), lab3(v, r"\mathbf h", tip, HC, (0.35, 0.15)))
+            tip = 17500 * hdir
+            g = VGroup(vec3(v, tip, HC, 7, 0.24), lab3(v, r"\mathbf h", tip, HC, (-0.3, 0.15)))
             return g
         hv = always_redraw(hvec)
 
@@ -783,9 +783,9 @@ class Lecture(LectureScene):
             k = np.cross([0, 0, 1], hdir)
             if np.linalg.norm(k) < 1e-6:
                 return VGroup()
-            g = arc3(v, unit(k), [0, 0, 1], it.get_value() * D2R, 10500, HC, 6)
-            mid_ = 10500 * unit(rot_about(unit(k), [0, 0, 1], it.get_value() * D2R / 2))
-            g.add(lab3(v, "i", mid_, HC, (0.05, 0.3)))
+            g = arc3(v, unit(k), [0, 0, 1], it.get_value() * D2R, 13000, HC, 6)
+            mid_ = 13000 * unit(rot_about(unit(k), [0, 0, 1], it.get_value() * D2R / 2))
+            g.add(lab3(v, "i", mid_, HC, (-0.28, 0.12)))
             return g
         f_i = VGroup(MathTex(r"\cos i = \frac{h_z}{h}", font_size=MT, color=HC),
                      MathTex(r"0^\circ \le i \le 180^\circ", font_size=MS, color=HC)
@@ -1070,10 +1070,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(rv), FadeIn(vv), run_time=1.2)
             self.play(FadeIn(nums), run_time=1.2)
 
-        h_tip = 14500 * unit(H_EX)
+        h_tip = 17500 * unit(H_EX)
         n_tip = 15500 * unit(N_EX)
         e_tip = (R_E + 20000 * EX["e"]) * unit(E_EX)
-        hv = VGroup(vec3(v, h_tip, HC, 7, 0.24), lab3(v, r"\mathbf h", h_tip, HC, (0.35, 0.15)))
+        hv = VGroup(vec3(v, h_tip, HC, 7, 0.24), lab3(v, r"\mathbf h", h_tip, HC, (-0.3, 0.15)))
         nv = VGroup(vec3(v, n_tip, NC, 7, 0.24), lab3(v, r"\mathbf n", n_tip, NC, (0.0, -0.38)))
         ev = VGroup(vec3(v, e_tip, EC, 7, 0.24), lab3(v, r"\mathbf e", e_tip, EC, (0.32, 0.12)))
         fh = VGroup(MathTex(r"\mathbf h = \mathbf r \times \mathbf v", font_size=MT, color=HC),
@@ -1303,7 +1303,7 @@ class Lecture(LectureScene):
             M = R3(EX["w"] * D2R * s3.get_value()) @ R1(EX["i"] * D2R * s2.get_value()) @ R3(EX["Om"] * D2R * s1.get_value())
             g = VGroup()
             for k in range(3):
-                g.add(vec3(v, 13500 * M[k] * (0.94 if k == 2 else 1.0), cols3[k], 7, 0.24))
+                g.add(vec3(v, 13500 * M[k] * (1.1 if k == 2 else 1.0), cols3[k], 7, 0.24))
             return g
         tri = always_redraw(triad)
         steps = VGroup(MathTex(r"1.\ \text{about } \hat{\mathbf z}\text{ by } \Omega", font_size=MS, color=NC),
@@ -1324,7 +1324,7 @@ class Lecture(LectureScene):
         tri.clear_updaters()
         tl = VGroup(lab3(v, r"\hat{\mathbf p}", 13500 * A_EX[0], EC, (0.35, 0.1)),
                     lab3(v, r"\hat{\mathbf q}", 13500 * A_EX[1], EC, (0.0, 0.35)),
-                    lab3(v, r"\hat{\mathbf w}", 13500 * 0.94 * A_EX[2], HC, (0.35, 0.1)))
+                    lab3(v, r"\hat{\mathbf w}", 13500 * 1.1 * A_EX[2], HC, (-0.35, 0.1)))
         fr = VGroup(MathTex(r"A_{PN}:\ 3\text{-}1\text{-}3,\ \ \Omega,\ i,\ \omega", font_size=MS),
                     MathTex(r"\mathbf r_N = A_{PN}^T\,\mathbf r_P", font_size=MT, color=RC),
                     Text("the order of the product: your exercise", font_size=TS, color=GREY_B)
@@ -1356,14 +1356,14 @@ class Lecture(LectureScene):
             self.play(FadeOut(steps), FadeOut(fr), run_time=0.6)
             self.play(FadeIn(chk[0]), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(chk[1]), FadeIn(chk[2]), FadeIn(sat3), run_time=1.5)
+            self.play(FadeIn(chk[1]), FadeIn(chk[2]), FadeOut(tl), FadeOut(tri), FadeIn(sat3), run_time=1.5)   # r lies near q
             same.next_to(chk, DOWN, buff=0.3)
             if same.get_bottom()[1] < CY0 + 0.05:
                 same.shift((CY0 + 0.05 - same.get_bottom()[1]) * UP)
             self.play(FadeIn(same), run_time=0.8)
             with self.key_after(t, "In PQW, the state is simple. Three turns of the frame, capital Omega, i, "
                                    "then omega, connect it to N.", cite="Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106)") as t2:
-                self.seq(t2, [(Indicate(tri, color=WHITE, scale_factor=1.03), 1.5)])
+                self.seq(t2, [(Indicate(chk[1], color=WHITE, scale_factor=1.15), 1.5)])
 
     # ==================================================================
     # 5 · When angles vanish
@@ -1434,8 +1434,8 @@ class Lecture(LectureScene):
             return VGroup(vec3(v, tip, NC, 7, 0.24), lab3(v, r"\mathbf n", tip, NC, (0.0, -0.38)))
         nlive = always_redraw(n_f)
         wt = (Om + W_EQ) * D2R                            # equatorial: angle from x to e
-        wtarc = arc3(v, [0, 0, 1], [1, 0, 0], wt, 11000, SC_, 6)
-        wtl = lab3(v, r"\tilde\omega_{\text{true}}", 11000 * np.array([np.cos(wt / 2), np.sin(wt / 2), 0]), SC_, (0.1, -0.45))
+        wtarc = arc3(v, [0, 0, 1], [1, 0, 0], wt, 13500, SC_, 6)
+        wtl = lab3(v, r"\tilde\omega_{\text{true}}", 13500 * np.array([np.cos(wt / 2), np.sin(wt / 2), 0]), SC_, (0.3, -0.45))
         f_e = VGroup(MathTex(r"i = 0:\ \mathbf n = \mathbf 0,\ \Omega\ \text{undefined}", font_size=MS, color=NC),
                      MathTex(r"\tilde\omega_{\text{true}}:\ \hat{\mathbf x} \to \mathbf e", font_size=MT, color=SC_),
                      Text("true longitude of periapsis", font_size=TS, color=SC_)
@@ -1455,12 +1455,12 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Create(wtarc), FadeIn(wtl), FadeIn(f_e[1]), FadeIn(f_e[2]), run_time=1.5)
 
-        lam = 60 * D2R
+        lam = 40 * D2R
         posl = EX["a"] * np.array([np.cos(lam), np.sin(lam), 0])
         rl_ = VGroup(vec3(v, posl, RC, 6, 0.22), Dot(v.p(posl), radius=0.12, color=WHITE),
-                     lab3(v, r"\mathbf r", posl, RC, (-0.3, 0.3)))
-        larc = arc3(v, [0, 0, 1], [1, 0, 0], lam, 9000, SC_, 6)
-        ll = lab3(v, r"\lambda_{\text{true}}", 9000 * np.array([np.cos(lam / 2), np.sin(lam / 2), 0]), SC_, (0.1, -0.45))
+                     lab3(v, r"\mathbf r", posl, RC, (0.3, -0.3)))
+        larc = arc3(v, [0, 0, 1], [1, 0, 0], lam, 11500, SC_, 6)
+        ll = lab3(v, r"\lambda_{\text{true}}", 11500 * np.array([np.cos(lam / 2), np.sin(lam / 2), 0]), SC_, (0.3, -0.45))
         f_ce = VGroup(MathTex(r"\lambda_{\text{true}}:\ \hat{\mathbf x} \to \mathbf r", font_size=MT, color=SC_),
                       Text("true longitude", font_size=TS, color=SC_)).arrange(DOWN, buff=0.35).move_to([RX, -1.6, 0])
         txt = "If the orbit is circular and equatorial, only one angle is left. The true longitude runs from x to r."
@@ -1512,7 +1512,7 @@ class Lecture(LectureScene):
         sp = F0 + Sn * NS["a"] * np.array([np.cos(uu), np.sin(uu), 0])
         rvn = VGroup(arrow2(F0 + Sn * R_E * np.array([np.cos(uu), np.sin(uu), 0]), sp, RC, 6, 0.22),
                      Dot(sp, radius=0.12, color=WHITE))
-        rlab = MathTex(r"\mathbf r", font_size=MS, color=RC).move_to(sp + np.array([0.15, 0.4, 0]))
+        rlab = MathTex(r"\mathbf r", font_size=MS, color=RC).move_to(sp + 0.42 * np.array([np.cos(uu), np.sin(uu), 0]))
         wtr = ValueTracker(NS0["w"])
 
         def peri_f():
@@ -1606,7 +1606,7 @@ class Lecture(LectureScene):
         # 1: the plane (i, Omega)
         v1 = mini(0)
         g = VGroup(self.eq_disc(v1, 21000), self.earth(v1), self.orbit3(*[EX[k] for k in ("a", "e", "i", "Om", "w")], v=v1),
-                   vec3(v1, 14000 * unit(H_EX), HC, 6, 0.2), vec3(v1, 15000 * unit(N_EX), NC, 6, 0.2))
+                   vec3(v1, 17500 * unit(H_EX), HC, 6, 0.2), vec3(v1, 15000 * unit(N_EX), NC, 6, 0.2))
         out.append(VGroup(g, cap(0, MathTex(r"i,\ \Omega:\ \text{the plane}", font_size=MS))))
         # 2: in the plane (omega, nu)
         x0, y0 = cells[1]
@@ -1625,13 +1625,13 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(1, MathTex(r"\omega,\ \nu:\ \text{in the plane}", font_size=MS))))
         # 3: helper vectors
         v3 = mini(2)
-        g = VGroup(self.earth(v3), vec3(v3, 14000 * unit(H_EX), HC, 6, 0.2), vec3(v3, 15000 * unit(N_EX), NC, 6, 0.2),
+        g = VGroup(self.earth(v3), vec3(v3, 17500 * unit(H_EX), HC, 6, 0.2), vec3(v3, 15000 * unit(N_EX), NC, 6, 0.2),
                    vec3(v3, (R_E + 8000) * unit(E_EX), EC, 6, 0.2))
         out.append(VGroup(g, cap(2, MathTex(r"\mathbf h,\ \mathbf n,\ \mathbf e \Rightarrow \arccos", font_size=MS))))
         # 4: PQW and three turns
         v4 = mini(3)
         g = VGroup(self.earth(v4), *[vec3(v4, 13000 * np.eye(3)[k] * (0.94 if k == 2 else 1), GREYN, 5, 0.18) for k in range(3)],
-                   *[vec3(v4, 13000 * A_EX[k] * (0.94 if k == 2 else 1), [EC, EC, HC][k], 6, 0.2) for k in range(3)])
+                   *[vec3(v4, 13000 * A_EX[k] * (1.1 if k == 2 else 1), [EC, EC, HC][k], 6, 0.2) for k in range(3)])
         out.append(VGroup(g, cap(3, MathTex(r"N\ \xrightarrow{\Omega,\,i,\,\omega}\ PQW", font_size=MS))))
         # 5: special cases
         x0, y0 = cells[4]

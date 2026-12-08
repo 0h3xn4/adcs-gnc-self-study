@@ -170,8 +170,10 @@ Algorithm 9; p. 151; p. 155; Eq. 3-15). Remarks, no disagreement in substance:
   as "vellato's"), "the closest point" instead of "the conic equation"
   (read as "konig"), and "a frame that lies in the orbit plane, PQW" instead
   of "the perifocal frame" (read as "parafocal"); "perifocal frame" is shown
-  on screen. "Equinoctial" is kept (one occurrence, key sentence of
-  chapter 5); its pronunciation is reported as a respelling request.
+  on screen. "Equinoctial" is not spoken: the best of the six seeded takes
+  still read it as "equinoxial". The key sentence of chapter 5 says "another
+  element set, built for these cases", and the screen shows "equinoctial
+  elements". A respelling request for the word remains open.
 - The symbol e is not spoken alone at the end of a sentence (the recogniser
   heard "ere"): "the angle from x to the eccentricity vector".
 - "D3", "D4" are spoken "D three", "D four"; "PQW" is written unspaced so the
