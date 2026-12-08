@@ -5,3 +5,4 @@ __pycache__/
 progress/*.tmp
 .pytest_cache/
 media/
+lectures/build/

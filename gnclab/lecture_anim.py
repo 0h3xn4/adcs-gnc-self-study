@@ -910,7 +910,8 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     cls = mod.Lecture
     lid = cls.lecture_id
     m, les = lid.split(".")
-    work = repo_root() / "lectures" / "build" / "media"
+    # One work folder per lecture, so parallel renders of different lectures do not delete each other's files.
+    work = repo_root() / "lectures" / "build" / f"media_{m}_{les}"
     # Minimum output resolution is 1080p (learner requirement). "2160p" is allowed for 4K.
     height = {"1080p": 1080, "1440p": 1440, "2160p": 2160}[quality]
     config.pixel_height = height
