@@ -17,13 +17,18 @@
       "Bash(git push origin *)",
       "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/pulls*)",
       "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/commits/*)",
-      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/actions/*)"
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/actions/*)",
+      "Bash(gh api \"repos/0h3xn4/adcs-gnc-self-study/actions/*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/releases*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/tags*)"
     ],
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(git push * --force*)",
       "Bash(git push * -f *)",
+      "Bash(git push --tags*)",
+      "Bash(git push * --tags*)",
       "Bash(git reset --hard*)",
       "Bash(git clean *)",
       "Bash(* --no-verify*)",
