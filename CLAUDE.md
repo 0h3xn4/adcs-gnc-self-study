@@ -42,3 +42,52 @@ that each must fail. Never commit a reference solution.
 When you explain things to the learner (not lesson text), write 80% toward
 ASD-STE100 Simplified Technical English: short sentences, one idea each,
 active voice. Keep technical terms as they are.
+
+## Autonomous workflow (tool work only)
+
+This section covers tool work that the learner asked for (see "Allowed").
+The hard rules above always win: no tutoring, no spoilers, never write to
+`progress/`, never put the learner's e-mail address in a file or commit.
+
+Repository facts:
+
+- GitHub: `0h3xn4/adcs-gnc-self-study`. Default branch: `main`.
+- Install/build: `pip install -e .` (lectures: `pip install -e ".[lectures]"`).
+- Test: `GNCLAB_PROGRESS_DIR=<scratch>/prog python -m pytest tests -q`.
+  Set `GNCLAB_PROGRESS_DIR` so that tests never touch `progress/`.
+- End-to-end test: `GNCLAB_E2E=1 MPLBACKEND=Agg python -m pytest tests/test_e2e.py -q`.
+- Lint: none is configured. Do not add a linter without a request.
+- CI on pull requests (`.github/workflows/tool-tests.yml`): jobs `unit`
+  and `e2e`.
+
+Rules:
+
+- Work until the task is complete. Never stop to ask about routine work:
+  commits, pulls, rebases, pushes, PRs, CI fixes, merges. Choose the most
+  reasonable option, record it in the PR description, and continue.
+- Git flow: branch from an up-to-date `main`. Make small commits with
+  conventional messages (`feat:`, `fix:`, `docs:`, `chore:`, `test:`).
+  Run `git pull --rebase origin main` and resolve conflicts yourself. Run
+  the tests and fix failures. Push with `git push -u origin <branch>`.
+- `gh pr` and `gh issue` do not work here because the GitHub proxy blocks
+  GraphQL. Use the built-in GitHub tools or REST through `gh api`. Write
+  each call with the path first and the method after it:
+  - open PR: `gh api repos/0h3xn4/adcs-gnc-self-study/pulls -f title=... -f head=<branch> -f base=main -f body=...`
+  - checks: `gh api repos/0h3xn4/adcs-gnc-self-study/commits/<sha>/check-runs`
+  - CI logs: `gh api repos/0h3xn4/adcs-gnc-self-study/actions/runs/<id>/jobs`
+  - merge: `gh api repos/0h3xn4/adcs-gnc-self-study/pulls/<n>/merge -X PUT -f merge_method=squash`
+- When all checks pass, merge the PR yourself with a squash merge. Then
+  check out `main` and pull. Do not delete branches: the proxy blocks
+  that, and GitHub deletes them after the merge.
+- If CI fails, read the logs, fix the cause, and push. Do this up to 3
+  times, then stop and report.
+- If the permission system blocks an action, do not get around the block
+  with another command. Use a different legitimate approach if one
+  exists. If none exists, finish the rest of the work and list the
+  blocked action in your final report.
+- Stop and ask only when the requirements contradict each other, a secret
+  is missing, data could be lost, or the only fix is a force push or a
+  history rewrite.
+- Never force push. Never use `--no-verify`. Never commit secrets.
+- Final report: what changed, the PR link, the merge commit, the
+  decisions you made, and anything that was blocked.
