@@ -1355,7 +1355,7 @@ class Lecture(LectureScene):
         km20 = Text("mix them up: up to about 20 km", font_size=TX, color=WHITE).move_to([LX + 0.1, 2.35, 0])
         self.fitw(km20, 5.8)
         km20.add_background_rectangle(color="#0b1a2e", opacity=0.9, buff=0.08)
-        txt = ("Let's compute it. The difference is zero at the equator and at the poles. It peaks near forty five "
+        txt = ("Let's compute it. The difference is zero at the equator and at both poles. It peaks near forty five "
                "degrees, at zero point one nine degrees. Vallado warns that mixing them up can cost about twenty "
                "kilometres.")
         with self.S(txt, cite="M&C §2.6.3, p. 35 (12 arcmin at most); Vallado §3.4.4, p. 170") as t:
@@ -1543,8 +1543,8 @@ class Lecture(LectureScene):
             self.add(tri2)
         self.wait(QPAUSE)
         ans = MathTex(r"= \mathbf r_{RIC}", font_size=MT, color=YELLOW).next_to(mtx, RIGHT, buff=0.3)
-        note = Text("each row: one axis, in ECI", font_size=TX, color=WHITE).move_to([3.7, -1.0, 0])
-        txt = "It turns ECI components into RIC components. Each row is one axis of the frame, just as in Module one."
+        note = Text("rows: RIC axes in ECI", font_size=TX, color=WHITE).move_to([3.7, -1.0, 0])
+        txt = "So ECI components go in, and RIC components come out. Each row is one axis of the frame, just as in Module one."
         with self.S(txt, cite="M&C §2.6.4, p. 36, Eq. (2.79)", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(FadeOut(qm), FadeIn(ans), run_time=1.2)
