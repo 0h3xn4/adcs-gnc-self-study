@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Usage: srcgrep mc|vallado "regex" [context_lines]   -> printed page, section, matching lines
+S=$(dirname "$0"); B=$1; P=$2; C=${3:-2}
+python3 - "$S" "$B" "$P" "$C" <<'PY'
+import json, re, sys
+from pathlib import Path
+S, B, P, C = Path(sys.argv[1]), sys.argv[2], sys.argv[3], int(sys.argv[4])
+m = json.load(open(S / B / "map.json"))
+rx = re.compile(P, re.I)
+hits = 0
+for f in sorted((S / B / "pages").glob("*.txt")):
+    i = int(f.stem); lines = f.read_text().splitlines()
+    for j, l in enumerate(lines):
+        if rx.search(l):
+            hits += 1
+            print(f"--- {B} p.{m['printed'][i-1]} (pdf {i}) · {m['sections'][i-1]}")
+            print("\n".join(lines[max(0, j-C): j+C+1]))
+            if hits >= 40: sys.exit(0)
+PY
