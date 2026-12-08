@@ -271,6 +271,10 @@ _w2 = SPIN[1].sol(_ts)[10]
 assert _w2.min() < -0.99                                                     # intermediate: the spin reverses
 _ax2 = np.array([SPIN[1].sol(t)[:9].reshape(3, 3)[1] for t in _ts])
 assert _ax2[:, 2].min() < -0.98                                              # b2 points down: flipped
+SHOW_T = 22.0                                                                # the animation stops here: flipped, steady
+assert SPIN[1].sol(SHOW_T)[:9].reshape(3, 3)[1][2] < -0.99
+for _k in (0, 2):
+    assert SPIN[_k].sol(SHOW_T)[:9].reshape(3, 3)[_k][2] > 0.98
 PLOT_T = 60.0
 _tp = np.linspace(0, PLOT_T, 1200)
 W_PLOT = SPIN[1].sol(np.clip(_tp, 0, SPIN_T)) if PLOT_T <= SPIN_T else run_att(
@@ -657,7 +661,8 @@ class Lecture(LectureScene):
         cw = ax.plot(lambda x: -f_body(x), x_range=[0, 10], color=WH, stroke_width=6)
         ct = ax.plot(lambda x: 0.0 * x, x_range=[0, 7.2], color=WHITE, stroke_width=7)
         lb = VGroup(Text("body", font_size=TS, color=HC), Text("wheels", font_size=TS, color=WH),
-                    Text("total", font_size=TS, color=WHITE)).arrange(RIGHT, buff=0.5).next_to(ax, UP, buff=0.15)
+                    Text("total", font_size=TS, color=WHITE), Text("(sketch)", font_size=TS, color=GREY_B)
+                    ).arrange(RIGHT, buff=0.45).next_to(ax, UP, buff=0.15)
         lb.audit_ok = True
         txt = ("Welcome to lesson two. Hubble carries reaction wheels. Its computer adds the momentum of the wheels "
                "to the momentum of the body. The wheels can shift momentum quickly, but the total changes only "
@@ -668,21 +673,22 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(craft), run_time=1.2)
             self.at(t, T[2][0])
-            self.play(Create(ax), FadeIn(lb[:2]), run_time=1.0)
+            self.play(Create(ax), FadeIn(lb[:2]), FadeIn(lb[3]), run_time=1.0)
             self.play(Create(cb), Create(cw), run_time=1.6)
             self.at(t, T[3][0])
             self.play(FadeIn(lb[2]), Create(ct), run_time=1.5)
 
-        jump = ax.plot(lambda x: 0.7 * (x - 7.2) / 0.3 if x < 7.5 else 0.7, x_range=[7.2, 10], color=RED,
-                       stroke_width=7)
-        flag = VGroup(Text("gyro or wheel", font_size=TS, color=RED), Text("sensor failed?", font_size=TS, color=RED)
+        jump = ax.plot(lambda x: 0.7 * (x - 7.2) / 0.3 if x < 7.5 else 0.7, x_range=[7.2, 10], color=YELLOW,
+                       stroke_width=8)
+        flag = VGroup(Text("gyro or wheel", font_size=TS, color=YELLOW), Text("sensor failed?", font_size=TS, color=YELLOW)
                       ).arrange(DOWN, buff=0.1).move_to([4.6, 1.25, 0])
-        safe = Text("safe mode: 3 times (2002–2003)", font_size=TS, color=YELLOW).move_to([1.6, 2.4, 0])
+        safe = Text("safe mode: 3 times (2002–2003)", font_size=TS, color=WHITE).move_to([1.6, 2.4, 0])
         txt = ("The computer removes the known torques from the change of the total. A large remainder points to a "
                "failed gyro or wheel sensor. This check put Hubble into a safe mode three times.")
         with self.S(txt, cite="M&C §3.3.7, p. 112, Eq. (3.173)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeOut(card)], keep=[craft, ax, cb, cw, ct, lb], rt=0.8)
+            self.swap([FadeOut(card), cb.animate.set_stroke(opacity=0.3), cw.animate.set_stroke(opacity=0.3)],
+                      keep=[craft, ax, cb, cw, ct, lb], rt=0.8)
             self.at(t, T[1][0])
             self.play(Create(jump), FadeIn(flag), run_time=1.5)
             self.at(t, T[2][0])
@@ -1066,9 +1072,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(n2), run_time=1.0)
 
         eq = MathTex(r"I\dot{\boldsymbol\omega}", "=", r"-\boldsymbol\omega\times(I\boldsymbol\omega+\mathbf h)", "-",
-                     r"\dot{\mathbf h}", "+", r"\boldsymbol\tau", font_size=MT).move_to([0, 0.6, 0])
-        b1 = SurroundingRectangle(VGroup(eq[3], eq[4]), color=WH, stroke_width=5, buff=0.1)
-        b2 = SurroundingRectangle(eq[2], color=OM, stroke_width=5, buff=0.1)
+                     r"\dot{\mathbf h}", "+", r"\boldsymbol\tau", font_size=56)
+        for k_, dx_ in ((2, 0.12), (3, 0.3), (5, 0.3)):
+            eq[k_:].shift(dx_ * RIGHT)
+        eq.move_to([0, 0.6, 0])
+        b1 = SurroundingRectangle(VGroup(eq[3], eq[4]), color=WH, stroke_width=5, buff=0.12)
+        b2 = SurroundingRectangle(eq[2], color=OM, stroke_width=5, buff=0.12)
+        assert b2.get_right()[0] + 0.04 < b1.get_left()[0] and b1.get_right()[0] + 0.04 < eq[5].get_left()[0]
+        assert eq[1].get_right()[0] + 0.02 < b2.get_left()[0]
         l1 = Text("the wheel pushes the body", font_size=TX, color=WH).next_to(b1, DOWN, buff=0.35)
         l2 = Text("couples h to the body rate", font_size=TX, color=OM).next_to(b2, UP, buff=0.35)
         txt = ("Repeat the same steps, and you get two new terms. The wheel acts on the body through minus h dot. "
@@ -1087,7 +1098,7 @@ class Lecture(LectureScene):
         wang.set_value(0.0)
         bd2 = always_redraw(body_)
         wh2 = always_redraw(wheel_)
-        rest = Text("body at rest, wheel spins up", font_size=TX, color=GREY_B).move_to([3.3, 2.0, 0])
+        rest = Text("body at rest, wheel spins up", font_size=TX, color=GREY_B).move_to([3.4, 1.4, 0])
         with self.S("The body is at rest. Then the motor spins the wheel up. What does the body do?",
                     tone="question") as t:
             self.swap([FadeIn(bd2), FadeIn(wh2), FadeIn(top), FadeIn(rest)], keep=[h], rt=1.2)
@@ -1351,7 +1362,7 @@ class Lecture(LectureScene):
         txt = ("Watch them. The boxes on the minor and the major axis keep spinning steadily. The one on the "
                "intermediate axis does not. After a few turns, the box flips over.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–87") as t:
-            self.play(st.animate(rate_func=linear).set_value(SPIN_T), run_time=max(4.0, t.remaining - 1.6))
+            self.play(st.animate(rate_func=linear).set_value(SHOW_T), run_time=max(4.0, t.remaining - 1.6))
             self.play(Indicate(labs[1], color=C2, scale_factor=1.15), run_time=1.2)
 
         # rates plot
@@ -1430,23 +1441,31 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(facts[2:]), run_time=1.2)
 
-        qa = Text("rigid, no energy loss", font_size=TX, color=GREY_B).move_to([0, 1.7, 0])
-        qm = Text("spin about the minor axis: stable?", font_size=TX, color=YELLOW).move_to([0, 0.6, 0])
+        vq = View(30, 18)
+        vq.s = 1.7
+        vq.o = np.array([-3.4, 0.3, 0])
+        sq = ValueTracker(0.0)
+        mbox = always_redraw(lambda: self.box_wire(vq, SPIN[0].sol(sq.get_value())[:9].reshape(3, 3), BOX, 0))
+        mlab = Text("minor", font_size=TX, color=C1).move_to([-3.4, -2.35, 0])
+        qa = Text("rigid, no energy loss", font_size=TX, color=GREY_B).move_to([3.3, 2.0, 0])
+        qm = VGroup(Text("spin about the minor", font_size=TX, color=YELLOW),
+                    Text("axis: stable?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([3.3, 0.9, 0])
         with self.S("Time for a quick check. A rigid body spins about its minor axis, with no energy loss. Is that "
                     "spin stable?", tone="question") as t:
-            self.swap([FadeIn(qa), FadeIn(qm)], keep=[h], rt=1.0)
+            self.swap([FadeIn(mbox), FadeIn(mlab), FadeIn(qa), FadeIn(qm)], keep=[h], rt=1.0)
         self.wait(QPAUSE)
 
-        yes = Text("yes: minor and major are both stable", font_size=TX, color=GREEN).move_to([0, -0.5, 0])
+        yes = Text("yes: it stays steady", font_size=TX, color=GREEN).move_to([3.3, -0.3, 0])
         txt = "Yes. For a rigid body, the minor axis is stable too."
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–86") as t:
-            self.seq(t, [(FadeIn(yes), 1.2)])
+            self.play(FadeIn(yes), sq.animate(rate_func=linear).set_value(SHOW_T), run_time=max(1.5, t.remaining - 0.6))
             keyf = VGroup(Text("major or minor: stable", font_size=TX, color=YELLOW),
                           Text("intermediate: unstable", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.2)
-            keyf.move_to([0, -1.9, 0])
+            keyf.move_to([3.3, -1.75, 0])
             with self.key_after(t, "Spin about the major or the minor axis is stable. Spin about the intermediate axis "
                                    "is not.", cite="M&C §3.3.3.1, pp. 85–87") as t2:
-                self.swap([FadeIn(keyf)], keep=[h, qa, qm, yes], rt=1.0)
+                mbox.clear_updaters()
+                self.swap([FadeIn(keyf)], keep=[h, mbox, mlab, qa, qm, yes], rt=1.0)
                 self.seq(t2, [(Circumscribe(keyf, color=YELLOW, stroke_width=5, buff=0.2), 2.0)])
 
     # ==================================================================

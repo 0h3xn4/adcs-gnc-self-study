@@ -64,11 +64,11 @@ drill items.
 | 20 | Prolate: the space cone rolls on the outside of the body cone; oblate: on the inside. | M&C §3.3.4.1, p. 94 (text after Fig. 3.4), Fig. 3.4 | page image; numeric (β > θ oblate, β < θ prolate, asserted; not spoken) |
 | 21 | Key: the body cone rolls on the space cone, touching along ω. | M&C §3.3.4.1, pp. 93–94 | page images |
 | 22 | Both rotations have constant rates about axes fixed in their own frames (b₃ in B, H in N); with the initial attitude, the attitude is a product of three rotations. The order: lesson task. | M&C §3.3.4.1, pp. 91–92 (3-1-3 Euler angles with ψ, φ linear in time, Eqs. 3.108, 3.110, not shown); lesson L3 "The closed-form attitude" | page images |
-| 23 | The grader compares the closed form with a numerical integration over 1000 s (spoken "one thousand seconds"; course instruction, uncited). | lesson L3 | — |
+| 23 | The grader compares the closed form with a numerical integration over 1000 s (spoken "about seventeen minutes", screen "1000 s ≈ 17 min"; course instruction, uncited). | lesson L3 | — |
 | 24 | Ḣ = τ (inertial); a torque L transverse to H over Δt changes H by ‖ΔH‖ = LΔt ≈ HΔϑ, so H turns, at the rate τ/H; a transverse torque does not change ‖H‖ to first order (lesson). | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82) | page images; numeric |
 | 25 | Larger H → smaller angular motion for the same torque (one tenth the turn for ten times H). | M&C §3.3.3.1, p. 85, Eq. (3.82) and text | page image; numeric (asserted) |
 | 26 | H moves along the torque vector (ΔH = τΔt), not along the force making it. | M&C §3.3.1, p. 79, Eq. (3.58); lesson L3 "Gyroscopic stiffness" | page image |
-| 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps an Earth pointing spacecraft stay steady in roll and yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
+| 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps keep an Earth pointing spacecraft steady in roll and in yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
 | 28 | Key: a torque across H turns it at τ/H; large H, stiff axis. | M&C §3.3.3.1, p. 85, Eq. (3.82) | page image |
 | 29 | Recap (two key blocks): rows 7, 11, 17, 21, then 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
 | 30 | An ideal reaction wheel is an axisymmetric body; its spin axis is the symmetry axis (chapter 1). | M&C §3.3.5.1, p. 100 | page image |
@@ -160,7 +160,7 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
 - Body cone angle: "it is different" became "in general it is different"
   (lesson: "differ in general"; equal only when ω_t = 0).
 - Momentum bias: "does the same ... about the roll and yaw axes" became "a large
-  enough momentum bias wheel helps ... stay steady in roll and yaw" (p. 116:
+  enough momentum bias wheel helps keep ... steady in roll and in yaw" (p. 116:
   "a large enough ... momentum bias h can provide roll/yaw stabilization").
 - Coning block removed: p. 85 coning is a pointing axis misaligned from the
   spin principal axis in pure spin; the picture on screen at that moment is
@@ -168,6 +168,9 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
   footnote 7.
 - L2 recap: "H moves" became "H, seen in the body, moves" (M&C Eq. 3.85 is
   for H_B); the three thumbnails now appear with sentences 2, 3 and 5.
-- Grader: "over more than sixteen minutes" became "of one thousand seconds",
-  as on screen.
+- Grader: the voice read "one thousand seconds" as "one zero zero zero", so the
+  narration keeps "about seventeen minutes" and the screen now says
+  "1000 s ≈ 17 min" (1000/60 = 16.7).
+- Voice rewordings (no change of meaning): "Now ride along with the body";
+  "If the axial moment is the larger one".
 
