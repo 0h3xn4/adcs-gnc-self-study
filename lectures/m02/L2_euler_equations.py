@@ -271,6 +271,10 @@ _w2 = SPIN[1].sol(_ts)[10]
 assert _w2.min() < -0.99                                                     # intermediate: the spin reverses
 _ax2 = np.array([SPIN[1].sol(t)[:9].reshape(3, 3)[1] for t in _ts])
 assert _ax2[:, 2].min() < -0.98                                              # b2 points down: flipped
+SHOW_T = 22.0                                                                # the animation stops here: flipped, steady
+assert SPIN[1].sol(SHOW_T)[:9].reshape(3, 3)[1][2] < -0.99
+for _k in (0, 2):
+    assert SPIN[_k].sol(SHOW_T)[:9].reshape(3, 3)[_k][2] > 0.98
 PLOT_T = 60.0
 _tp = np.linspace(0, PLOT_T, 1200)
 W_PLOT = SPIN[1].sol(np.clip(_tp, 0, SPIN_T)) if PLOT_T <= SPIN_T else run_att(
@@ -301,7 +305,8 @@ def fnum(x, d=2):
 
 
 def colv(vals, d=2, **kw):
-    body = r" \\ ".join(fnum(v, d) for v in vals)
+    neg = any(r2(v, d) < 0 for v in vals)
+    body = r" \\ ".join(fnum(v, d) if neg else f"{abs(r2(v, d)):.{d}f}" for v in vals)
     return MathTex(r"\left[\,\begin{array}{r}" + body + r"\end{array}\,\right]", **kw)
 
 
@@ -587,9 +592,9 @@ class Lecture(LectureScene):
             if labels:
                 v = np.eye(3)[i]
                 t = Text(names[i], font_size=TS, color=cols[i])
-                p = view.p(v)
-                dd = p - o
-                place_label(t, p, dd, gap=0.18)
+                dd = view.p(v) - o
+                dd = dd / np.linalg.norm(dd[:2])
+                place_label(t, o + view.s * R * dd, dd, gap=0.15)
                 labs.add(t)
         g.add(dots, labs)
         g.audit_ok = True
@@ -656,7 +661,8 @@ class Lecture(LectureScene):
         cw = ax.plot(lambda x: -f_body(x), x_range=[0, 10], color=WH, stroke_width=6)
         ct = ax.plot(lambda x: 0.0 * x, x_range=[0, 7.2], color=WHITE, stroke_width=7)
         lb = VGroup(Text("body", font_size=TS, color=HC), Text("wheels", font_size=TS, color=WH),
-                    Text("total", font_size=TS, color=WHITE)).arrange(RIGHT, buff=0.5).next_to(ax, UP, buff=0.15)
+                    Text("total", font_size=TS, color=WHITE), Text("(sketch)", font_size=TS, color=GREY_B)
+                    ).arrange(RIGHT, buff=0.45).next_to(ax, UP, buff=0.15)
         lb.audit_ok = True
         txt = ("Welcome to lesson two. Hubble carries reaction wheels. Its computer adds the momentum of the wheels "
                "to the momentum of the body. The wheels can shift momentum quickly, but the total changes only "
@@ -667,21 +673,22 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(craft), run_time=1.2)
             self.at(t, T[2][0])
-            self.play(Create(ax), FadeIn(lb[:2]), run_time=1.0)
+            self.play(Create(ax), FadeIn(lb[:2]), FadeIn(lb[3]), run_time=1.0)
             self.play(Create(cb), Create(cw), run_time=1.6)
             self.at(t, T[3][0])
             self.play(FadeIn(lb[2]), Create(ct), run_time=1.5)
 
-        jump = ax.plot(lambda x: 0.7 * (x - 7.2) / 0.3 if x < 7.5 else 0.7, x_range=[7.2, 10], color=RED,
-                       stroke_width=7)
-        flag = VGroup(Text("gyro or wheel", font_size=TS, color=RED), Text("sensor failed?", font_size=TS, color=RED)
-                      ).arrange(DOWN, buff=0.1).move_to([1.6, 0.15, 0])
-        safe = Text("safe mode: 3 times (2002–2003)", font_size=TS, color=YELLOW).move_to([2.6, 1.0, 0])
+        jump = ax.plot(lambda x: 0.7 * (x - 7.2) / 0.3 if x < 7.5 else 0.7, x_range=[7.2, 10], color=YELLOW,
+                       stroke_width=8)
+        flag = VGroup(Text("gyro or wheel", font_size=TS, color=YELLOW), Text("sensor failed?", font_size=TS, color=YELLOW)
+                      ).arrange(DOWN, buff=0.1).move_to([4.6, 1.25, 0])
+        safe = Text("safe mode: 3 times (2002–2003)", font_size=TS, color=WHITE).move_to([1.6, 2.4, 0])
         txt = ("The computer removes the known torques from the change of the total. A large remainder points to a "
                "failed gyro or wheel sensor. This check put Hubble into a safe mode three times.")
         with self.S(txt, cite="M&C §3.3.7, p. 112, Eq. (3.173)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeOut(card)], keep=[craft, ax, cb, cw, ct, lb], rt=0.8)
+            self.swap([FadeOut(card), cb.animate.set_stroke(opacity=0.3), cw.animate.set_stroke(opacity=0.3)],
+                      keep=[craft, ax, cb, cw, ct, lb], rt=0.8)
             self.at(t, T[1][0])
             self.play(Create(jump), FadeIn(flag), run_time=1.5)
             self.at(t, T[2][0])
@@ -712,8 +719,8 @@ class Lecture(LectureScene):
         # recap of lesson 1 -----------------------------------------------------
         h_back = band_title("From lesson 1")
         th = self.l1_thumbs()
-        txt = ("A quick look back at lesson one. H is I times omega, and it need not point along omega. Along a "
-               "principal axis, the two line up. And this course orders the principal moments from small to large. "
+        txt = ("A quick look back at lesson one. H is I times omega, and it need not point along omega. On a "
+               "principal axis, the two are parallel. And this course orders the principal moments from small to large. "
                "Minor, intermediate, major.")
         with self.S(txt, cite="M&C §3.3.2, pp. 81–83, Eqs. (3.66), (3.70)") as t:
             T = self.sent_times(t, txt)
@@ -733,7 +740,7 @@ class Lecture(LectureScene):
             goals.scale_to_fit_width(CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, derive Euler's equations from Newton's law, with wheels. "
-               "Second, use two conserved quantities to draw the motion. Third, predict which spins are stable, "
+               "Second, use two conserved quantities to draw the motion. Third, tell which spins are stable, "
                "with and without energy loss.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -836,11 +843,11 @@ class Lecture(LectureScene):
 
         # two panels: seen from N, riding with B
         cL, cR = np.array([-3.4, -0.9, 0]), np.array([3.4, -0.9, 0])
-        th = ValueTracker(-50.0)
+        th = ValueTracker(-20.0)   # b2 stays clear of v (labels never cross)
         av = ALPHA_V * DEGREES
         tL = Text("seen from N", font_size=TX, color=GREY_B).move_to([-3.4, 2.2, 0])
         tR = Text("riding with the body", font_size=TX, color=GREY_B).move_to([3.4, 2.2, 0])
-        divider = DashedLine([0, -2.9, 0], [0, 2.5, 0], color=GREY_D, stroke_width=4)
+        divider = DashedLine([0, -2.9, 0], [0, 1.4, 0], color=GREY_D, stroke_width=4)
         bL = always_redraw(lambda: self.plane2(cL, 1.6, [r"\mathbf b_1", r"\mathbf b_2"], th.get_value() * DEGREES))
         vL = VGroup(arrow2(cL, cL + 1.9 * np.array([np.cos(av), np.sin(av), 0]), VV, 8, 0.28),
                     MathTex(r"\mathbf v", font_size=MS, color=VV).move_to(cL + 2.3 * np.array([np.cos(av), np.sin(av), 0])))
@@ -861,7 +868,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(tL), FadeIn(vL), FadeIn(divider)], keep=[h], rt=1.0)
             self.at(t, T[1][0])
             self.add(bL)
-            self.play(FadeIn(omL), FadeIn(omLl), th.animate(rate_func=linear).set_value(-25), run_time=2.0)
+            self.play(FadeIn(omL), FadeIn(omLl), th.animate(rate_func=linear).set_value(-10), run_time=2.0)
             self.at(t, T[2][0])
             self.play(FadeIn(tR), FadeIn(bR), FadeIn(vR), run_time=1.0)
             self.at(t, T[3][0])
@@ -887,7 +894,7 @@ class Lecture(LectureScene):
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.32).move_to([-3.3, -0.75, 0])
         tip = cR + 1.9 * V1
         rate = VGroup(arrow2(tip, tip + 1.6 * (-WXV), RED, 7, 0.24))
-        txt = ("Let's compute it. The body turns at zero point five radians per second about b three. Right now, v "
+        txt = ("Here is an example. The body turns at zero point five radians per second about b three. Right now, v "
                "has body components zero point six, zero point eight, and zero. Omega cross v is minus zero point four, "
                "zero point three, zero. So from the body, v moves the opposite way.")
         with self.S(txt) as t:
@@ -899,7 +906,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(nums[2]), run_time=1.0)
             self.at(t, T[4][0])
             self.play(FadeIn(nums[3]), GrowArrow(rate[0]), run_time=1.4)
-            with self.key_after(t, "A rate depends on the frame you watch from. The two rates differ by omega cross "
+            with self.key_after(t, "The rate of a vector depends on the frame you watch from. The two rates differ by omega cross "
                                    "the vector.", cite="M&C §3.1.3, p. 70, Eq. (3.14)") as t2:
                 self.seq(t2, [(Circumscribe(tt, color=YELLOW, stroke_width=5, buff=0.15), 2.0)])
 
@@ -915,7 +922,7 @@ class Lecture(LectureScene):
         l3 = MathTex(r"I\dot{\boldsymbol\omega}", "=", r"-\boldsymbol\omega\times(I\boldsymbol\omega)", "+",
                      r"\boldsymbol\tau", font_size=56)
         lines = VGroup(l1, l2, l3).arrange(DOWN, buff=0.55).move_to([0, 0.55, 0])
-        box = SurroundingRectangle(l3, color=YELLOW, stroke_width=5, buff=0.2)
+        box = SurroundingRectangle(l3, color=YELLOW, stroke_width=5, buff=0.28)
         note = Tex(r"$\mathbf H = I\boldsymbol\omega$, $\ I$ constant in B", font_size=MS, color=GREY_B)
         note.next_to(lines, RIGHT, buff=0.4).align_to(l2, DOWN)
         if note.get_right()[0] > CX1 - 0.1:
@@ -931,7 +938,7 @@ class Lecture(LectureScene):
             self.play(TransformFromCopy(l2, l3), run_time=1.5)
             self.play(Create(box), run_time=0.8)
 
-        term = SurroundingRectangle(l3[2], color=OM, stroke_width=5, buff=0.1)
+        term = SurroundingRectangle(l3[2], color=OM, stroke_width=5, buff=0.06)
         tlab = Text("works even when the torque is zero", font_size=TX, color=OM).next_to(box, DOWN, buff=0.35)
         txt = ("In plain words, omega can change even with no torque. That happens whenever H and omega point in "
                "different directions.")
@@ -945,16 +952,18 @@ class Lecture(LectureScene):
         v = View(35, 20)
         Ws, Hs, Ds = 1.8, 1.0, 6.0
         v.fit([np.zeros(3), 1.3 * np.eye(3)[0], 1.3 * np.eye(3)[1], 1.3 * np.eye(3)[2], Ws * W2, Hs * H2, Ds * WD2],
-              (CX0, -0.6, -2.9, 2.6), pad=0.5)
+              (CX0, -0.6, -2.9, 2.6), pad=0.85)
         fr = body_frame(v, 1.3)
         wa = vec3(v, Ws * W2, OM, r"\boldsymbol\omega", sw=8, tip=0.26)
         ha = vec3(v, Hs * H2, HC, r"\mathbf H", sw=8, tip=0.26)
-        da = vec3(v, Ds * WD2, GREEN, r"\dot{\boldsymbol\omega}", sw=8, tip=0.26)
+        da = vec3(v, Ds * WD2, GREEN, r"\dot{\boldsymbol\omega}", sw=8, tip=0.26, loff=(-0.25, 0.5, 0))
         givens = MathTex(r"I = \mathrm{diag}(1,\ 2,\ 3)", font_size=MS).move_to([3.3, 2.1, 0])
         cols = VGroup()
-        for lab, val, col in ((r"\boldsymbol\omega", W2, OM), (r"\mathbf H", H2, HC), (r"\dot{\boldsymbol\omega}", WD2, GREEN)):
-            cols.add(VGroup(MathTex(lab, font_size=MS, color=col), colv(val, font_size=MT, color=col)).arrange(DOWN, buff=0.25))
-        cols.arrange(RIGHT, buff=0.55).move_to([3.3, -0.4, 0])
+        for lab, val, col, dd in ((r"\boldsymbol\omega", W2, OM, 1), (r"\mathbf H", H2, HC, 1),
+                                  (r"\dot{\boldsymbol\omega}", WD2, GREEN, 2)):
+            cols.add(VGroup(MathTex(lab, font_size=MS, color=col), colv(val, d=dd, font_size=MS, color=col)).arrange(DOWN, buff=0.25))
+        cols.arrange(RIGHT, buff=0.2).move_to([RX, -0.3, 0])
+        assert cols.get_left()[0] >= RBOX[0] and cols.get_right()[0] <= RBOX[1], (cols.get_left()[0], cols.get_right()[0])
         notq = MathTex(r"\boldsymbol\tau = \mathbf 0", font_size=MS, color=GREY_B).move_to([3.3, -2.55, 0])
         txt = ("Let's compute it. I is one, two, three, and omega is zero point three, zero, zero point four. Then H "
                "is zero point three, zero, one point two. It leans toward b three, away from omega. So omega dot is "
@@ -1043,13 +1052,12 @@ class Lecture(LectureScene):
         Ht = MathTex(r"\mathbf H", "=", r"I\boldsymbol\omega", "+", r"\mathbf h", font_size=56).move_to([3.3, 1.7, 0])
         Ht[4].set_color(WH)
         Ht[2].set_color(HC)
-        n1 = Tex(r"$\mathbf h$: wheel momentum, relative to the body", font_size=MS, color=WH)
-        n2 = Tex(r"$I$: whole spacecraft, wheels not spinning", font_size=MS, color=HC)
-        for n in (n1, n2):
-            if n.width > RBOX[1] - RBOX[0] - 0.2:
-                n.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-        VGroup(n1, n2).arrange(DOWN, buff=0.35, aligned_edge=LEFT).move_to([3.3, 0.1, 0])
-        self.mark_small(VGroup(n1, n2))
+        n1 = VGroup(Text("h: wheel momentum,", font_size=TS, color=WH),
+                    Text("relative to the body", font_size=TS, color=WH)).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+        n2 = VGroup(Text("I: whole spacecraft,", font_size=TS, color=HC),
+                    Text("wheels not spinning", font_size=TS, color=HC)).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
+        VGroup(n1, n2).arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to([3.4, 0.0, 0])
+        assert VGroup(n1, n2).get_right()[0] <= RBOX[1] and VGroup(n1, n2).get_left()[0] >= RBOX[0]
         txt = ("Now add a reaction wheel. It stores momentum h, relative to the body. The total is I omega plus h. "
                "Here I is the whole spacecraft, with the wheels included but not spinning.")
         with self.S(txt, cite="M&C Problem 3.8, p. 120; §3.3.5.1, p. 100") as t:
@@ -1064,11 +1072,16 @@ class Lecture(LectureScene):
             self.play(FadeIn(n2), run_time=1.0)
 
         eq = MathTex(r"I\dot{\boldsymbol\omega}", "=", r"-\boldsymbol\omega\times(I\boldsymbol\omega+\mathbf h)", "-",
-                     r"\dot{\mathbf h}", "+", r"\boldsymbol\tau", font_size=MT).move_to([0, 0.6, 0])
-        b1 = SurroundingRectangle(VGroup(eq[3], eq[4]), color=WH, stroke_width=5, buff=0.1)
-        b2 = SurroundingRectangle(eq[2], color=OM, stroke_width=5, buff=0.1)
+                     r"\dot{\mathbf h}", "+", r"\boldsymbol\tau", font_size=56)
+        for k_, dx_ in ((2, 0.12), (3, 0.3), (5, 0.3)):
+            eq[k_:].shift(dx_ * RIGHT)
+        eq.move_to([0, 0.6, 0])
+        b1 = SurroundingRectangle(VGroup(eq[3], eq[4]), color=WH, stroke_width=5, buff=0.12)
+        b2 = SurroundingRectangle(eq[2], color=OM, stroke_width=5, buff=0.12)
+        assert b2.get_right()[0] + 0.04 < b1.get_left()[0] and b1.get_right()[0] + 0.04 < eq[5].get_left()[0]
+        assert eq[1].get_right()[0] + 0.02 < b2.get_left()[0]
         l1 = Text("the wheel pushes the body", font_size=TX, color=WH).next_to(b1, DOWN, buff=0.35)
-        l2 = Text("couples h to the body rate", font_size=TX, color=OM).next_to(b2, UP, buff=0.35)
+        l2 = Tex(r"includes $\boldsymbol\omega\times\mathbf h$", font_size=MS, color=OM).next_to(b2, UP, buff=0.35)
         txt = ("Repeat the same steps, and you get two new terms. The wheel acts on the body through minus h dot. "
                "And omega cross h couples the stored momentum to the body rate.")
         with self.S(txt, cite="M&C Problem 3.8, p. 120; §3.3.5.1, p. 102, Eq. (3.147)") as t:
@@ -1085,7 +1098,7 @@ class Lecture(LectureScene):
         wang.set_value(0.0)
         bd2 = always_redraw(body_)
         wh2 = always_redraw(wheel_)
-        rest = Text("body at rest, wheel spins up", font_size=TX, color=GREY_B).move_to([3.3, 2.0, 0])
+        rest = Text("body at rest, wheel spins up", font_size=TX, color=GREY_B).move_to([3.4, 1.4, 0])
         with self.S("The body is at rest. Then the motor spins the wheel up. What does the body do?",
                     tone="question") as t:
             self.swap([FadeIn(bd2), FadeIn(wh2), FadeIn(top), FadeIn(rest)], keep=[h], rt=1.2)
@@ -1096,25 +1109,36 @@ class Lecture(LectureScene):
                       MathTex(rf"\omega_3 = {W_UP[2]:.1f}\ \mathrm{{rad/s}}", font_size=MT, color=HC)
                       ).arrange(DOWN, buff=0.4).move_to([3.3, -0.4, 0])
         wsp = self.spin_arc(c + np.array([2.1, -1.9, 0]), 0.35, HC, cw=True)
-        txt = ("It turns the other way. Internal torques cannot change the total momentum. With h at zero point six "
+        txt = ("The body turns the other way. Internal torques cannot change the total momentum. With h at zero point six "
                "along b three, and I three equal to three, the body turns at minus zero point two radians per second.")
         with self.S(txt, cite="M&C §3.3.1, p. 78, Eq. (3.53); §3.3.7, p. 111") as t:
             T = self.sent_times(t, txt)
             self.play(wang.animate(rate_func=rate_functions.ease_in_quad).set_value(6 * PI),
                       bang.animate(rate_func=rate_functions.ease_in_quad).set_value(-0.7), run_time=3.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cons[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(cons[1]), run_time=1.0)
-            self.play(FadeIn(cons[2]), run_time=1.0)
+            wb, ww = 2 * 0.7 / 3.0, 2 * 6 * PI / 3.0          # end rates of the spin-up: both keep turning
+
+            def turn(d, *extra):
+                self.play(*extra, bang.animate(rate_func=linear).increment_value(-wb * d),
+                          wang.animate(rate_func=linear).increment_value(ww * d), run_time=d)
+            d = T[1][0] - (self.renderer.time - t.start)
+            if d > 0.3:
+                turn(d)
+            turn(1.0, FadeIn(cons[0]))
+            d = T[2][0] - (self.renderer.time - t.start)
+            if d > 0.3:
+                turn(d)
+            turn(1.0, FadeIn(cons[1]))
+            turn(1.0, FadeIn(cons[2]))
+            if t.remaining > 0.4:
+                turn(t.remaining - 0.1)
 
         v = View(35, 20)
-        Ws, Hs, Ps = 10.0, 2.2, 22.0
+        Ws, Hs, Ps = 7.0, 1.6, 16.0
         v.fit([np.zeros(3)] + [1.3 * np.eye(3)[i] for i in range(3)] + [Ws * W3, Hs * HW, Ps * PUSH],
-              (CX0, -0.6, -2.9, 2.6), pad=0.5)
+              (CX0, -0.6, -2.9, 2.6), pad=0.85)
         fr = body_frame(v, 1.3)
-        wa = vec3(v, Ws * W3, OM, r"\boldsymbol\omega", sw=8, tip=0.26, loff=(0.0, -0.1, 0))
-        hb = vec3(v, Hs * HW, WH, r"\mathbf h", sw=8, tip=0.26, loff=(0.5, 0, 0))
+        wa = vec3(v, Ws * W3, OM, r"\boldsymbol\omega", sw=8, tip=0.26, loff=(0.35, -0.3, 0))
+        hb = vec3(v, Hs * HW, WH, r"\mathbf h", sw=8, tip=0.26, loff=(0.45, -0.35, 0))
         qq = VGroup(Text("wheel at constant speed", font_size=TX, color=WH), Text("body turns about b1", font_size=TX, color=OM),
                     Text("does the wheel push?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.3).move_to([3.3, 1.2, 0])
         for m in (bd2, wh2):
@@ -1124,9 +1148,9 @@ class Lecture(LectureScene):
             self.swap([FadeIn(fr), FadeIn(wa), FadeIn(hb), FadeIn(qq)], keep=[h], rt=1.2)
         self.wait(QPAUSE)
 
-        pa = vec3(v, Ps * PUSH, GREEN, r"-\boldsymbol\omega\times\mathbf h", sw=8, tip=0.26, loff=(0.3, 0.15, 0))
+        pa = vec3(v, Ps * PUSH, GREEN, None, sw=8, tip=0.26)
         pv = MathTex(r"-\boldsymbol\omega\times\mathbf h = (0,\ 0.06,\ 0)", font_size=MS, color=GREEN).move_to([3.3, -1.3, 0])
-        d4 = Text("component form: derivation D4", font_size=TX, color=GREY_B).move_to([3.3, -2.4, 0])
+        d4 = Text("components: derivation D4", font_size=TS, color=GREY_B).move_to([3.55, -2.5, 0])
         txt = ("Yes. Omega cross h is not zero. With omega at zero point one about b one, and h at zero point six "
                "about b three, the push is zero point zero six along b two. Writing it out in components is "
                "derivation D four.")
@@ -1134,7 +1158,7 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(FadeOut(qq[2]), run_time=0.6)
             self.at(t, T[2][0])
-            self.play(GrowArrow(pa[0]), FadeIn(pa[1]), FadeIn(pv), run_time=1.5)
+            self.play(GrowArrow(pa[0]), FadeIn(pv), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeIn(d4), run_time=1.0)
             keyf = MathTex(r"-\dot{\mathbf h}\quad\text{and}\quad-\boldsymbol\omega\times\mathbf h", font_size=MT,
@@ -1149,8 +1173,8 @@ class Lecture(LectureScene):
     # ==================================================================
     def sphere_view(self):
         v = View(38, 22)
-        v.s = 2.25
-        v.o = np.array([-3.3, -0.2, 0])
+        v.s = 1.8
+        v.o = np.array([-3.4, -0.2, 0])
         return v
 
     def ch_invariants(self):
@@ -1162,7 +1186,7 @@ class Lecture(LectureScene):
         VGroup(c1, c2).arrange(DOWN, buff=0.8).move_to([0, 0.3, 0])
         nt = MathTex(r"\boldsymbol\tau = \mathbf 0,\ \ \mathbf h = \mathbf 0", font_size=MS, color=GREY_B).move_to([0, -2.5, 0])
         txt = ("Now remove all torques and wheels. Two things stay constant. First, the angular momentum vector in "
-               "inertial space, and so its length. Second, the kinetic energy, one half omega transpose I omega.")
+               "inertial space, and so its length. Second, the kinetic energy T, equal to half of omega transpose I omega.")
         with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.75)–(3.77)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(nt)], rt=1.0)
@@ -1192,7 +1216,7 @@ class Lecture(LectureScene):
                 tab.add(m.move_to([xs[j], ys[i + 1], 0]))
         start = MathTex(r"\mathbf H_N(0) = " + rowv(HN0), font_size=MS, color=GREY_B).move_to([0, -2.6, 0])
         txt = ("Here is a trap for your simulator. In this run, the sign of omega cross I omega is flipped. Both "
-               "numbers still stay constant. Only the vector H in inertial space reveals the error.")
+               "numbers still stay constant. Of these checks, only the vector H in inertial space reveals the error.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(VGroup(*tab[:3]))], keep=[h], rt=1.0)
@@ -1214,7 +1238,14 @@ class Lecture(LectureScene):
         ell = polyline(ell_pts, YELLOW, 4)
         ell.set_fill(YELLOW, opacity=0.07)
         ell.audit_ok = True
-        demo = VGroup(*[sphere_curve(v, p, HC, 7) for p in family_path(LV_DEMO)])
+        # labels of the sphere move clear of the ellipse while it is shown
+        lab_m, lab_i = sb[2][0], sb[2][1]
+        home_m, home_i = lab_m.get_center().copy(), lab_i.get_center().copy()
+        p_bl = min(ell_pts, key=lambda q: q[0] + q[1])
+        away_m = p_bl + np.array([-lab_m.width / 2 - 0.05, -lab_m.height / 2 - 0.1, 0])
+        away_i = np.array([ell.get_right()[0] + 0.12 + lab_i.width / 2, home_i[1], 0])
+        assert away_m[0] - lab_m.width / 2 >= CX0 and away_i[0] + lab_i.width / 2 <= 2.0, (away_m, away_i)
+        demo = VGroup(*[sphere_curve(v, p, C1, 7) for p in family_path(LV_DEMO)])     # circles the minor axis: minor colour
         kk = ValueTracker(0.0)
 
         def dot_():
@@ -1222,19 +1253,21 @@ class Lecture(LectureScene):
             x = H_DEMO[i]
             return Dot(v.p(x), radius=0.13, color=HC).set_opacity(1.0 if x @ v.dir() >= 0 else 0.4)
         dt = always_redraw(dot_)
-        f1 = MathTex(r"\|\mathbf H_B\| = H", font_size=MT, color=WHITE).move_to([3.6, 1.8, 0])
+        f1 = MathTex(r"\|\mathbf H_B\| = H", font_size=MT, color=WHITE).move_to([3.9, 1.8, 0])
         f2 = MathTex(r"\frac{H_1^2}{I_1} + \frac{H_2^2}{I_2} + \frac{H_3^2}{I_3} = 2T", font_size=MT, color=YELLOW
-                     ).move_to([3.6, 0.3, 0])
-        f3 = Text("H moves where they meet", font_size=TX, color=HC).move_to([3.6, -1.3, 0])
-        txt = ("Watch H in body components. Its length is fixed, so its tip stays on a sphere. Its energy is fixed, so "
-               "it also stays on an ellipsoid. So H moves along the line where the two surfaces meet.")
+                     ).move_to([3.9, 0.3, 0])
+        f3 = VGroup(Text("H moves where", font_size=TS, color=HC), Text("the two meet", font_size=TS, color=HC)
+                    ).arrange(DOWN, buff=0.1).move_to([3.9, -1.4, 0])
+        txt = ("Watch H in body components. Its length is fixed, so its tip stays on a sphere. The energy is fixed too, so "
+               "H also stays on an ellipsoid. So H moves along the line where the two surfaces meet.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–86, Eq. (3.85)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(sb)], keep=[h], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(f1), Indicate(sb[0], color=WHITE, scale_factor=1.03), run_time=1.3)
             self.at(t, T[2][0])
-            self.play(FadeIn(ell), FadeIn(f2), run_time=1.5)
+            self.play(FadeIn(ell), FadeIn(f2), lab_m.animate.move_to(away_m), lab_i.animate.move_to(away_i),
+                      run_time=1.5)
             self.at(t, T[3][0])
             self.play(Create(demo), FadeIn(f3), run_time=1.5)
             self.add(dt)
@@ -1246,18 +1279,21 @@ class Lecture(LectureScene):
         for lv in MAJOR_LEVELS:
             fam.add(*[sphere_curve(v, p, C3, 5) for p in family_path(lv)])
         seps = VGroup(*[sphere_curve(v, separatrix(s), C2, 7) for s in (1, -1)])
-        lab_min = Text("circle the minor axis", font_size=TX, color=C1)
-        lab_maj = Text("circle the major axis", font_size=TX, color=C3)
-        lab_sep = Text("separatrices", font_size=TX, color=C2)
-        lab_pol = Text("path of omega: the polhode", font_size=TX, color=GREY_B)
-        VGroup(lab_min, lab_maj, lab_sep, lab_pol).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([3.7, 0.3, 0])
+        lab_min = Text("circle the minor axis", font_size=TS, color=C1)
+        lab_maj = Text("circle the major axis", font_size=TS, color=C3)
+        lab_sep = VGroup(Text("boundary curves:", font_size=TS, color=C2),
+                         Text("the separatrices", font_size=TS, color=C2)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+        lab_pol = VGroup(Text("path of omega:", font_size=TS, color=GREY_B),
+                         Text("the polhode", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+        VGroup(lab_min, lab_maj, lab_sep, lab_pol).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([3.9, 0.3, 0])
         txt = ("Here are many such paths. Some circle the major axis, others circle the minor axis. Between the two "
-               "families run the separatrices. They cross at the intermediate axis. The matching path of omega has "
-               "its own name. It is the polhode.")
+               "families run two boundary curves. They cross at the intermediate axis. The matching path of omega has "
+               "its own name. You see it on the right.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 86–87, Eqs. (3.89), (3.90), Fig. 3.2; §3.3.3.3, p. 89") as t:
             T = self.sent_times(t, txt)
             dt.clear_updaters()
-            self.swap([FadeIn(fam[6:]), FadeIn(lab_maj)], keep=[h, sb], rt=1.2)
+            self.swap([FadeIn(fam[6:]), FadeIn(lab_maj), lab_m.animate.move_to(home_m), lab_i.animate.move_to(home_i)],
+                      keep=[h, sb], rt=1.2)
             self.play(FadeIn(fam[:6]), FadeIn(lab_min), run_time=1.2)
             self.at(t, T[2][0])
             self.play(Create(seps), FadeIn(lab_sep), run_time=1.6)
@@ -1267,10 +1303,12 @@ class Lecture(LectureScene):
             self.at(t, T[4][0])
             self.play(FadeIn(lab_pol), run_time=1.0)
 
-        rng_ = MathTex(r"I_{min} \le \frac{H^2}{2T} \le I_{max}", font_size=MT).move_to([3.7, 0.9, 0])
-        which = VGroup(Text("compare with which moment?", font_size=TX, color=YELLOW),
-                       Text("your question in the lesson", font_size=TX, color=GREY_B)
-                       ).arrange(DOWN, buff=0.2).move_to([3.7, -1.0, 0])
+        rng_ = MathTex(r"I_{min} \le \frac{H^2}{2T} \le I_{max}", font_size=MT).move_to([3.9, 0.9, 0])
+        which = VGroup(VGroup(Text("compare with", font_size=TS, color=YELLOW),
+                              Text("which moment?", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.12),
+                       VGroup(Text("your question", font_size=TS, color=GREY_B),
+                              Text("in the lesson", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
+                       ).arrange(DOWN, buff=0.4).move_to([3.9, -1.2, 0])
         txt = ("One number tells you the family. H squared over two T always lies between the smallest and the "
                "largest moment. Which moment you compare it with is your question in the lesson.")
         with self.S(txt, cite="M&C §3.3.3.1, p. 87, Eq. (3.86)") as t:
@@ -1279,23 +1317,22 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(which), run_time=1.2)
 
-        qq = Text("a path around the intermediate axis?", font_size=TX, color=YELLOW).move_to([3.4, 0.9, 0])
-        if qq.get_right()[0] > CX1:
-            qq = VGroup(Text("a path around the", font_size=TX, color=YELLOW),
-                        Text("intermediate axis?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([3.7, 0.9, 0])
+        qq = VGroup(Text("a path around the", font_size=TS, color=YELLOW),
+                    Text("intermediate axis?", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.12).move_to([3.9, 1.2, 0])
         with self.S("Time for a quick check. Does any path circle the intermediate axis?", tone="question") as t:
             self.swap([FadeIn(qq)], keep=[h, sb, fam, seps], rt=1.0)
         self.wait(QPAUSE)
 
-        no = VGroup(Text("no stable motion", font_size=TX, color=C2), Text("about the intermediate axis", font_size=TX, color=C2)
-                    ).arrange(DOWN, buff=0.15).move_to([3.7, -0.8, 0])
-        txt = ("No. Only the separatrices pass through the intermediate axis. There is no stable motion about that "
+        no = VGroup(Text("no stable motion", font_size=TS, color=C2), Text("about that axis", font_size=TS, color=C2)
+                    ).arrange(DOWN, buff=0.12).move_to([3.9, -0.4, 0])
+        txt = ("No. Only the two boundary curves pass through the intermediate axis. There is no stable motion about that "
                "axis.")
         with self.S(txt, cite="M&C §3.3.3.1, p. 87") as t:
             self.seq(t, [(Indicate(seps, color=C2, scale_factor=1.0), 1.5), (FadeIn(no), 1.0)])
-            keyf = VGroup(Text("constant length, constant energy:", font_size=TX, color=YELLOW),
-                          Text("sphere meets ellipsoid", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15)
-            keyf.move_to([3.7, -2.3, 0])
+            keyf = VGroup(Text("constant length", font_size=TS, color=YELLOW),
+                          Text("and energy:", font_size=TS, color=YELLOW),
+                          Text("sphere meets ellipsoid", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.12)
+            keyf.move_to([3.9, -2.1, 0])
             with self.key_after(t, "Constant length and constant energy. H moves where the sphere and the ellipsoid "
                                    "meet.", cite="M&C §3.3.3.1, pp. 85–86, Eq. (3.85)") as t2:
                 self.swap([FadeIn(keyf)], keep=[h, sb, fam, seps, qq, no], rt=1.0)
@@ -1334,9 +1371,9 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         txt = ("Watch them. The boxes on the minor and the major axis keep spinning steadily. The one on the "
-               "intermediate axis does not. After a few turns, it flips over.")
+               "intermediate axis does not. After about two turns, the box flips over.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–87") as t:
-            self.play(st.animate(rate_func=linear).set_value(SPIN_T), run_time=max(4.0, t.remaining - 1.6))
+            self.play(st.animate(rate_func=linear).set_value(SHOW_T), run_time=max(4.0, t.remaining - 1.6))
             self.play(Indicate(labs[1], color=C2, scale_factor=1.15), run_time=1.2)
 
         # rates plot
@@ -1344,15 +1381,15 @@ class Lecture(LectureScene):
                   axis_config={"stroke_width": 4, "color": GREY_B}).move_to([-0.3, -0.35, 0])
         curves = VGroup(*[polyline([ax.c2p(x, y) for x, y in zip(_tp, W_PLOT[i])], col, 6)
                           for i, col in enumerate((C1, C2, C3))])
-        ylab = VGroup(MathTex("+1", font_size=MS).next_to(ax.c2p(0, 1), LEFT, buff=0.15),
-                      MathTex("-1", font_size=MS).next_to(ax.c2p(0, -1), LEFT, buff=0.15))
+        ylab = VGroup(MathTex("+1", font_size=MS).next_to(ax.c2p(0, 1), LEFT, buff=0.32),
+                      MathTex("-1", font_size=MS).next_to(ax.c2p(0, -1), LEFT, buff=0.32))
         xlab = MathTex(r"t = 60\ \mathrm{s}", font_size=MS).next_to(ax.c2p(PLOT_T, -1.2), DOWN, buff=0.15)
         xlab.align_to(ax.c2p(PLOT_T, 0), RIGHT)
         leg = VGroup(*[MathTex(fr"\omega_{i + 1}", font_size=MS, color=col) for i, col in enumerate((C1, C2, C3))]
                      ).arrange(DOWN, buff=0.25).next_to(ax, RIGHT, buff=0.3)
         per = Text("periodic, with a long period", font_size=TX, color=GREY_B).move_to([0, 2.35, 0])
         txt = ("Here are the body rates of the flipping box. Omega two swings from plus one to minus one, and back. "
-               "Near a separatrix, the motion is still periodic, with a long period. So the flips repeat.")
+               "Near a boundary curve, the motion is still periodic, with a long period. So the flips repeat.")
         with self.S(txt, cite="M&C §3.3.4.2, pp. 95–96") as t:
             T = self.sent_times(t, txt)
             for b in bx:
@@ -1367,14 +1404,15 @@ class Lecture(LectureScene):
         xx = np.linspace(0, 6, 80)
         cL, cR = np.array([-3.4, -1.0, 0]), np.array([3.4, -1.0, 0])
         osc = polyline([cL + np.array([x * 0.6 - 1.8, 0.7 * np.cos(2.2 * x), 0]) for x in xx], GREEN, 6)
-        grow = polyline([cR + np.array([x * 0.6 - 1.8, min(1.5, 0.03 * np.exp(0.75 * x)), 0]) for x in xx], RED, 6)
+        grow = polyline([cR + np.array([x * 0.6 - 1.8, 0.03 * np.exp(0.75 * x), 0]) for x in xx
+                         if 0.03 * np.exp(0.75 * x) <= 1.5], RED, 6)
         baseL = Line(cL + np.array([-1.9, 0, 0]), cL + np.array([1.9, 0, 0]), color=GREY_B, stroke_width=4)
         baseR = Line(cR + np.array([-1.9, 0, 0]), cR + np.array([1.9, 0, 0]), color=GREY_B, stroke_width=4)
         kp = MathTex(r"k > 0:\ \text{oscillates}", font_size=MS, color=GREEN).move_to(cL + np.array([0, -1.55, 0]))
         kn = MathTex(r"k < 0:\ \text{grows}", font_size=MS, color=RED).move_to(cR + np.array([0, -1.55, 0]))
         d3 = Text("find k: derivation D3", font_size=TX, color=YELLOW).move_to([0, 0.55, 0])
-        txt = ("Why does this happen? Linearize Euler's equations around the spin. If k is positive, the wobble "
-               "oscillates. If k is negative, it grows exponentially. Finding k is derivation D three.")
+        txt = ("Why does this happen? Linearize Euler's equations near the spin. For positive k, the wobble "
+               "oscillates. For negative k, it grows exponentially. Finding k is derivation D three.")
         with self.S(txt, cite="M&C §3.3.3.1, p. 86") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(lin)], keep=[h], rt=1.0)
@@ -1414,23 +1452,31 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(facts[2:]), run_time=1.2)
 
-        qa = Text("rigid, no energy loss", font_size=TX, color=GREY_B).move_to([0, 1.7, 0])
-        qm = Text("spin about the minor axis: stable?", font_size=TX, color=YELLOW).move_to([0, 0.6, 0])
+        vq = View(30, 18)
+        vq.s = 1.7
+        vq.o = np.array([-3.4, 0.3, 0])
+        sq = ValueTracker(0.0)
+        mbox = always_redraw(lambda: self.box_wire(vq, SPIN[0].sol(sq.get_value())[:9].reshape(3, 3), BOX, 0))
+        mlab = Text("minor", font_size=TX, color=C1).move_to([-3.4, -2.35, 0])
+        qa = Text("rigid, no energy loss", font_size=TX, color=GREY_B).move_to([3.3, 2.0, 0])
+        qm = VGroup(Text("spin about the minor", font_size=TX, color=YELLOW),
+                    Text("axis: stable?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([3.3, 0.9, 0])
         with self.S("Time for a quick check. A rigid body spins about its minor axis, with no energy loss. Is that "
                     "spin stable?", tone="question") as t:
-            self.swap([FadeIn(qa), FadeIn(qm)], keep=[h], rt=1.0)
+            self.swap([FadeIn(mbox), FadeIn(mlab), FadeIn(qa), FadeIn(qm)], keep=[h], rt=1.0)
         self.wait(QPAUSE)
 
-        yes = Text("yes: minor and major are both stable", font_size=TX, color=GREEN).move_to([0, -0.5, 0])
+        yes = Text("yes: it stays steady", font_size=TX, color=GREEN).move_to([3.3, -0.3, 0])
         txt = "Yes. For a rigid body, the minor axis is stable too."
         with self.S(txt, cite="M&C §3.3.3.1, pp. 85–86") as t:
-            self.seq(t, [(FadeIn(yes), 1.2)])
+            self.play(FadeIn(yes), sq.animate(rate_func=linear).set_value(SHOW_T), run_time=max(1.5, t.remaining - 0.6))
             keyf = VGroup(Text("major or minor: stable", font_size=TX, color=YELLOW),
                           Text("intermediate: unstable", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.2)
-            keyf.move_to([0, -1.9, 0])
+            keyf.move_to([3.3, -1.75, 0])
             with self.key_after(t, "Spin about the major or the minor axis is stable. Spin about the intermediate axis "
                                    "is not.", cite="M&C §3.3.3.1, pp. 85–87") as t2:
-                self.swap([FadeIn(keyf)], keep=[h, qa, qm, yes], rt=1.0)
+                mbox.clear_updaters()
+                self.swap([FadeIn(keyf)], keep=[h, mbox, mlab, qa, qm, yes], rt=1.0)
                 self.seq(t2, [(Circumscribe(keyf, color=YELLOW, stroke_width=5, buff=0.2), 2.0)])
 
     # ==================================================================
@@ -1472,9 +1518,11 @@ class Lecture(LectureScene):
             levels.add(VGroup(Line([lad_x0, y, 0], [lad_x1, y, 0], color=col, stroke_width=8),
                               Text(n, font_size=TS, color=col).next_to([lad_x1, y, 0], RIGHT, buff=0.2)))
         ball = Dot(levels[0][0].get_center(), radius=0.2, color=WHITE)
-        fT = MathTex(r"T = \frac{H^2}{2\,I_i}", font_size=56).move_to([3.6, 1.6, 0])
-        fH = Text("pure spin about axis i, H fixed", font_size=TS, color=GREY_B).move_to([3.6, 0.2, 0])
-        low = Text("largest moment: lowest energy", font_size=TX, color=C3).move_to([3.6, -1.1, 0])
+        fT = MathTex(r"T = \frac{H^2}{2\,I_i}", font_size=56).move_to([4.0, 1.6, 0])
+        fH = VGroup(Text("pure spin about axis i,", font_size=TS, color=GREY_B),
+                    Text("H fixed", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.1).move_to([4.0, 0.2, 0])
+        low = VGroup(Text("largest moment:", font_size=TS, color=C3),
+                     Text("lowest energy", font_size=TS, color=C3)).arrange(DOWN, buff=0.1).move_to([4.0, -1.2, 0])
         txt = ("For a pure spin about one axis, the energy is H squared over two times that moment. With H fixed, the "
                "largest moment gives the lowest energy. So the energy drains toward a spin about the major axis.")
         with self.S(txt, cite="M&C §3.3.3.1, pp. 86–87, Eqs. (3.85), (3.86); §3.3.3.2, p. 88") as t:
@@ -1504,13 +1552,13 @@ class Lecture(LectureScene):
             return Dot(v.p(x), radius=0.13, color=WHITE).set_opacity(1.0 if x @ v.dir() >= 0 else 0.45)
         pth = always_redraw(path_)
         hd = always_redraw(head_)
-        sk = Text("sketch: energy loss added", font_size=TS, color=GREY_B).move_to([3.6, 2.2, 0])
-        steps = VGroup(Text("1. wobble grows about the minor axis", font_size=TS, color=C1),
+        sk = Text("sketch, damping added", font_size=TS, color=GREY_B).move_to([3.9, 2.2, 0])
+        steps = VGroup(Text("1. wobble grows", font_size=TS, color=C1),
                        Text("2. crosses a separatrix", font_size=TS, color=C2),
-                       Text("3. settles on the major axis", font_size=TS, color=C3)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.5, 0.2, 0])
+                       Text("3. settles on major axis", font_size=TS, color=C3)
+                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.9, 0.2, 0])
         n_cross = int(np.argmax((H_DAMP ** 2) @ iI < iI[1]))
-        txt = ("Watch it on the sphere. A spin near the minor axis wobbles more and more. It crosses a separatrix, "
+        txt = ("Watch it on the sphere. Near the minor axis, the wobble slowly grows. Then the path crosses a boundary curve, "
                "and settles on the major axis. Which end it reaches depends on where it crosses.")
         with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
             T = self.sent_times(t, txt)
@@ -1530,12 +1578,12 @@ class Lecture(LectureScene):
         pen = self.pencil(3.8).move_to(pc)
         axl = DashedLine(pc + 2.6 * LEFT, pc + 2.8 * RIGHT, color=C1, stroke_width=5, dash_length=0.14)
         axl.audit_ok = True
-        lab1 = Text("planned: spin about the long axis", font_size=TS, color=C1).move_to(pc + np.array([0.2, 1.1, 0]))
+        lab1 = Text("planned: spin about the long axis", font_size=TS, color=C1).move_to([-2.4, 1.7, 0])
         fc = np.array([3.3, -0.4, 0])
         pen2 = self.pencil(2.8, 0.42).move_to(fc)
         ring = VGroup(Circle(0.2, color=RED, stroke_width=5).move_to(fc), Dot(fc, radius=0.07, color=RED))
         ring.audit_ok = True
-        lab2 = Text("flat spin", font_size=TX, color=RED).move_to(fc + np.array([0, -2.0, 0]))
+        lab2 = Text("flat spin", font_size=TX, color=RED).move_to([5.4, 1.7, 0])
         expl = Text("Explorer 1 (sketch)", font_size=TX, color=GREY_B).move_to([-3.4, -1.5, 0])
         ant = Text("energy loss in flexible wire antennas", font_size=TS, color=YELLOW).move_to([0, -2.6, 0])
         txt = ("That is what happened to Explorer one, from lesson one. It was meant to spin about its long axis, its "
@@ -1558,20 +1606,20 @@ class Lecture(LectureScene):
         disk = VGroup(Ellipse(width=3.6, height=1.1, color=WHITE, stroke_width=5, fill_color=GREY_D, fill_opacity=1)
                       .move_to(dc))
         sax = arrow2(dc, dc + 2.2 * UP, C3, 7, 0.26)
-        dq = VGroup(Text("disk-shaped spinner", font_size=TX), Text("with a damper", font_size=TX, color=GREY_B),
-                    Text("spins about its symmetry axis.", font_size=TX), Text("will it stay?", font_size=TX, color=YELLOW)
+        dq = VGroup(Text("disc-shaped spinner", font_size=TX), Text("with a damper", font_size=TX, color=GREY_B),
+                    Text("spins about its symmetry axis", font_size=TS), Text("will it stay?", font_size=TX, color=YELLOW)
                     ).arrange(DOWN, buff=0.25).move_to([3.3, 0.6, 0])
-        with self.S("Time for a quick check. A disk-shaped spinner has a damper. It spins about its symmetry axis. Will "
+        with self.S("Time for a quick check. A disc-shaped spinner has a damper. It spins about its symmetry axis. Will "
                     "it stay there?", tone="question") as t:
             self.swap([FadeIn(disk), GrowArrow(sax), FadeIn(dq)], keep=[h], rt=1.2)
         self.wait(QPAUSE)
 
-        ya = VGroup(Text("yes: for a flat disk, the symmetry", font_size=TS, color=GREEN),
+        ya = VGroup(Text("yes: for a flat disc, the symmetry", font_size=TS, color=GREEN),
                     Text("axis has the largest moment", font_size=TS, color=GREEN)).arrange(DOWN, buff=0.12)
         ya.move_to([0, -2.35, 0])
-        txt = ("Yes. For a flat disk, the symmetry axis has the largest moment. That is why spinners are often shaped "
-               "more like disks than like pencils.")
-        with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
+        txt = ("Yes. For a flat disc, the symmetry axis has the largest moment. That is why spinners are often shaped "
+               "more like discs than like pencils.")
+        with self.S(txt, cite="M&C §3.3.3.2, p. 88; §3.3.2, p. 82, Eq. (3.73)") as t:
             self.seq(t, [(FadeIn(ya), 1.2), (Indicate(sax, color=C3, scale_factor=1.1), 1.5)])
             keyf = Text("with energy loss: only the major axis is stable", font_size=TX, color=YELLOW).move_to([0, -2.35, 0])
             with self.key_after(t, "With energy loss, only the major axis is stable.", cite="M&C §3.3.3.2, p. 88") as t2:
@@ -1602,9 +1650,9 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: transport theorem
         c = mid(0)
-        g = VGroup(self.plane2(c + np.array([-0.2, -0.75, 0]), 1.1, [None, None], 0.3, sw=5),
-                   arrow2(c + np.array([-0.2, -0.75, 0]), c + np.array([1.0, 0.6, 0]), VV, 6, 0.22),
-                   self.spin_arc(c + np.array([-0.2, -0.75, 0]), 0.35, OM, sw=5))
+        g = VGroup(self.plane2(c + np.array([-0.2, -0.5, 0]), 1.0, [None, None], 0.3, sw=5),
+                   arrow2(c + np.array([-0.2, -0.5, 0]), c + np.array([0.95, 0.75, 0]), VV, 6, 0.22),
+                   self.spin_arc(c + np.array([-0.2, -0.5, 0]), 0.3, OM, sw=5))
         out.append(VGroup(g, cap(0, MathTex(r"\tfrac{d}{dt}\big|_N = \tfrac{d}{dt}\big|_B + \boldsymbol\omega\times",
                                             font_size=MS))))
         # 2: Euler
@@ -1626,14 +1674,14 @@ class Lecture(LectureScene):
                    *[sphere_curve(v, p, C1, 4) for p in family_path(MINOR_LEVELS[1])],
                    *[sphere_curve(v, p, C3, 4) for p in family_path(MAJOR_LEVELS[1])],
                    *[sphere_curve(v, separatrix(s), C2, 5) for s in (1, -1)])
-        out.append(VGroup(g, cap(3, Text("sphere meets ellipsoid", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("two surfaces meet", font_size=TS))))
         # 5: intermediate unstable
         c = mid(4)
         xx = np.linspace(0, 1, 60)
         g = VGroup(Line(c + np.array([-1.6, 0, 0]), c + np.array([1.6, 0, 0]), color=GREY_B, stroke_width=4),
                    polyline([c + np.array([-1.6 + 3.2 * x, 0.8 * np.tanh(8 * (x - 0.3)) - 0.8 * np.tanh(8 * (x - 0.8)) - 0.8, 0])
                              for x in xx], C2, 6))
-        out.append(VGroup(g, cap(4, Text("intermediate axis flips", font_size=TS, color=C2))))
+        out.append(VGroup(g, cap(4, Text("intermediate flips", font_size=TS, color=C2))))
         # 6: energy ladder
         c = mid(5)
         g = VGroup()
@@ -1641,7 +1689,7 @@ class Lecture(LectureScene):
             y = c[1] + 0.8 - 0.75 * i
             g.add(Line([c[0] - 1.2, y, 0], [c[0] + 1.2, y, 0], color=col, stroke_width=7))
         g.add(Dot([c[0], c[1] + 0.8 - 1.5, 0], radius=0.15, color=WHITE))
-        out.append(VGroup(g, cap(5, Text("with loss: major axis", font_size=TS, color=C3))))
+        out.append(VGroup(g, cap(5, Text("loss: major axis wins", font_size=TS, color=C3))))
         return out
 
     def ch_recap(self):
@@ -1652,7 +1700,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The rate seen in space is the rate seen in the body, plus omega cross. Euler's equations follow from "
-               "it. A wheel acts through minus h dot, and through omega cross h. Without torque, H moves where the "
+               "it. A wheel acts through minus h dot, and through omega cross h. Without torque or wheels, H moves where the "
                "sphere and the ellipsoid meet. The intermediate axis is unstable. And with energy loss, only the "
                "major axis is stable.")
         with self.S(txt, cite="M&C §3.1.3, p. 70; §3.3.2, p. 84; Problem 3.8, p. 120; §3.3.3, pp. 85–88",
@@ -1668,8 +1716,8 @@ class Lecture(LectureScene):
                      Text("polhode_explorer()  ·  intermediate_axis_demo()", font_size=TX, color=GREY_B),
                      Text("D3, D4  ·  gnclab check m02.L2", font_size=TX, color=GREY_B)
                      ).arrange(DOWN, buff=0.4).move_to(center_of(CBOX))
-        with self.S("Next, open the lesson notebook. Move the intermediate moment in the polhode explorer, and watch "
-                    "the flip in the second demo. Then derive D three and D four on paper, and run the lesson check. "
+        with self.S("Next, open the lesson notebook. Move the intermediate moment in the first demo, and watch "
+                    "the flip in the second one. Then derive D three and D four on paper, and run the lesson check. "
                     "See you in lesson three.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
