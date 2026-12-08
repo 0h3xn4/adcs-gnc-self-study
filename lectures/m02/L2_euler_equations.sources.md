@@ -88,7 +88,7 @@ lesson's Read section.
 
 ## Computed on screen (no citation needed)
 
-- Intro momentum plot: a sketch (labelled), not data.
+- Intro momentum plot: a sketch (legend says "(sketch)"), not data.
 - Transport example: ω = (0, 0, 0.5) rad/s, v_B = (0.6, 0.8, 0): ω × v = (−0.4, 0.3, 0),
   dv/dt|_B = (0.4, −0.3, 0) (asserted; Eq. 3.14 also checked by a finite difference).
 - Euler example: I = diag(1, 2, 3), ω = (0.3, 0, 0.4): H = (0.3, 0, 1.2), ω × H = (0, −0.24, 0),
@@ -106,7 +106,9 @@ lesson's Read section.
   ellipsoid silhouette for 2T = 0.775; a traced path from integrating Ḣ_B = −ω × H_B (Eq. 3.80).
 - Three flat boxes (thin plate, sides √2 : 1, so I ∝ 1 : 2 : 3, asserted), spin 1 rad/s plus 0.01 rad/s
   wobble, 34 s: minor and major stay (spin axis stays up), intermediate flips (b2 points down,
-  ω2 reaches −1) (asserted). Rate plot over 60 s: flips at about 11, 30 and 50 s (asserted ≥ 3).
+  ω2 reaches −1) (asserted). The animation stops at t = 22 s, where the intermediate box is flipped
+  (b2 · n3 < −0.99) and the other two are upright (asserted); the minor-axis quick check replays the
+  same minor box to 22 s. Rate plot over 60 s: flips at about 11, 30 and 50 s (asserted ≥ 3).
 - k > 0 / k < 0 sketches: cos and exp curves, no values.
 - Energy of a pure spin for H = 1: 0.50, 0.25, 0.17 (asserted).
 - Energy-loss path: Ḣ_B = −ω × H_B − ε (ω − (ω·Ĥ)Ĥ) with ε = 0.1 (keeps ‖H‖, lowers T; a sketch, not a
@@ -185,3 +187,17 @@ formulas agree (J → I, L → τ). Remarks:
   sentences got a new subject ("The body turns", "the box flips") to remove
   short signal clicks ("hiccups") at the start of a clip.
 - The notebook demos are called "the first demo" and "the second one".
+
+### Changes in the continuation session (2026-12-08)
+
+- All cited pages re-read as page images in this session (M&C pp. 70, 78, 79,
+  81–89, 95, 96, 99, 100, 102, 111, 112, 120; Mardešić et al. 2020 pp. 1, 2, 9,
+  re-downloaded from arXiv:2003.13539v2). No claim changed.
+- Goals: "Third, predict which spins are stable" → "Third, tell which spins are
+  stable" (the style check reads "predict … ." as a prompt without a question).
+- Row 25: section corrected to §3.3.4.2 (Triaxial Symmetry starts on p. 94).
+- Visuals: intro failure jump drawn in yellow (it was red over the red wheel
+  curve) with body and wheel curves dimmed; the wheel equation is larger and its
+  two boxes no longer touch; the spinning boxes stop at 22 s, when the
+  intermediate box is flipped (at 34 s it had flipped back); the minor-axis quick
+  check now shows the minor box spinning steadily instead of a text card.

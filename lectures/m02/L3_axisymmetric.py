@@ -863,16 +863,17 @@ class Lecture(LectureScene):
         pr = VGroup(Text("prolate (pencil)", font_size=TX, color=WHITE), MathTex(r"I_a < I_t", font_size=MS)
                     ).arrange(DOWN, buff=0.15).move_to([3.3, -2.45, 0])
         txt = ("Take a body with a symmetry axis, b three. Two of its principal moments are equal. That is the "
-               "transverse moment. The third one, about b three, is the axial moment. If the axial moment is the larger "
-               "one, the body is oblate, like a coin. If it is smaller, the body is prolate, like a pencil.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 90; Fig. 3.4, p. 94") as t:
+               "transverse moment. The third one, about b three, is the axial moment.")
+        with self.S(txt, cite="M&C §3.3.4.1, p. 90") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(disk), GrowArrow(b3l), FadeIn(b3ll)], rt=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(inert), run_time=1.2)
-            self.at(t, T[4][0])
+        txt = "If the axial moment is the larger one, the body is oblate, like a coin. If it is smaller, it is prolate, like a pencil."
+        with self.S(txt, cite="M&C Fig. 3.4, p. 94") as t:
+            T = self.sent_times(t, txt)
             self.play(FadeIn(ob), run_time=1.0)
-            self.at(t, T[5][0])
+            self.at(t, T[1][0])
             self.play(FadeIn(pen), GrowArrow(b3r), FadeIn(b3rl), FadeIn(pr), run_time=1.2)
 
         disc_note = VGroup(Text("spin-stabilized spacecraft:", font_size=TX, color=GREY_B),
@@ -1017,15 +1018,19 @@ class Lecture(LectureScene):
                       MathTex(r"\text{rate } \lambda:\ \text{body nutation rate}", font_size=MS, color=YELLOW)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.3, 1.0, 0])
         spd = Text("motion 3x faster", font_size=TS, color=GREY_B).move_to([RX + 0.3, -2.6, 0])
-        txt = ("Now ride along with the body. Look down the symmetry axis. Omega perp, the transverse part, does not change its length. "
-               "It turns around b three at a steady rate. The lesson calls this rate lambda, the body nutation rate.")
+        txt = ("Now ride along with the body. Look down the symmetry axis. Omega perp, the transverse part, does not "
+               "change its length.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(base), FadeIn(wp), FadeIn(b3n), FadeIn(wpl), FadeIn(spd)], rt=1.2)
             self.roll_to(tt, t, T[2][0])
             self.play(FadeIn(info[0]), FadeIn(info[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0),
                       run_time=1.0)
-            self.roll_to(tt, t, T[4][0])
+            self.roll_to(tt, t, t.duration - 0.05)
+        txt = "It turns around b three at a steady rate. The lesson calls this rate lambda, the body nutation rate."
+        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91") as t:
+            T = self.sent_times(t, txt)
+            self.roll_to(tt, t, T[1][0])
             self.play(FadeIn(info[2]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
             self.roll_to(tt, t, t.duration - 0.4)
 
@@ -1523,16 +1528,17 @@ class Lecture(LectureScene):
                     x.scale_to_fit_width(cw - 0.2)
                     self.mark_small(x)
         txt = ("This is how spin stabilization holds one axis steady. A large enough momentum bias wheel helps keep an "
-               "Earth pointing spacecraft steady in roll and in yaw. The price comes from the same equation. To turn that "
-               "axis on purpose, you need a large torque, or a long time.")
-        with self.S(txt, cite="M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116") as t:
+               "Earth pointing spacecraft steady in roll and in yaw.")
+        with self.S(txt, cite="M&C §3.3.3.1, p. 84; Ch. 1, p. 8; §3.3.8, p. 116") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(u1)], keep=[h], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(u2), run_time=1.2)
-            self.at(t, T[2][0])
+        txt = "The price comes from the same equation. To turn that axis on purpose, you need a large torque, or a long time."
+        with self.S(txt, cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t:
+            T = self.sent_times(t, txt)
             self.play(FadeIn(u3[0]), FadeIn(u3[3]), run_time=1.0)
-            self.at(t, T[3][0])
+            self.at(t, T[1][0])
             self.play(FadeIn(u3[1:3]), run_time=1.0)
             with self.key_after(t, "A torque across H turns it at the torque divided by H. A large H makes a stiff "
                                    "axis.", cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t2:

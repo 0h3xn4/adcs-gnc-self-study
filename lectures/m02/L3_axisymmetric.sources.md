@@ -45,11 +45,13 @@ drill items.
 | 1 | Pioneer 10 and 11 were early spinning spacecraft; as the spacecraft rotated, the spin swept the imaging photopolarimeter's telescope axis 360° about the spin axis, and its data made up the images of Jupiter. | M&C Ch. 1, pp. 6–7, Fig. 1.3 | page images |
 | 2 | Spin stabilization rests on the direction of a rigid spinning body's angular momentum being relatively immune to disturbances; with no external torque H is constant (basis of spin stabilization). | M&C Ch. 1, p. 6; §3.3.3.1, p. 84 | page images |
 | 3 | Recap of L2: Euler's equation gives ω̇; torque-free, ‖H‖ and the energy are constant, so H seen in the body (H_B) moves on the intersection of the momentum sphere and the energy ellipsoid; with energy dissipation only rotation about the major axis is stable (H²/J_max). | M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, p. 85 (‖H_B‖ = H), p. 86, Eq. (3.85) and Fig. 3.2, p. 88 | page images |
-| 4 | Axial symmetry: two principal moments equal (transverse), the third about the symmetry axis (axial); oblate = axial larger (disc), prolate = axial smaller (pencil). | M&C §3.3.4.1, p. 90 (and p. 90 first paragraph); Fig. 3.4 caption, p. 94 | page images |
+| 4a | Axial symmetry: two principal moments equal (transverse), the third about the symmetry axis (axial). | M&C §3.3.4.1, p. 90 | page image |
+| 4b | Oblate = axial larger (disc/coin), prolate = axial smaller (pencil). | M&C Fig. 3.4 and caption, p. 94 | page image |
 | 5 | Spin-stabilized spacecraft are often (M&C: "commonly") designed more nearly disc-shaped than pencil-shaped, so that the spin is about the major axis, the stable outcome with energy dissipation. | M&C §3.3.3.2, p. 88 | page image |
 | 6 | For axial symmetry the third Euler equation gives ω̇₃ = 0; the other two are a linear pair in ω₁, ω₂ (screen: course form with λ). | M&C §3.3.4.1, p. 90, Eqs. (3.94a–c) | page image; numeric (asserted) |
 | 7 | Key: with two equal moments ω₃ is constant; only the transverse part moves (sinusoids of constant amplitude ω_t). | M&C §3.3.4.1, pp. 90–91, Eqs. (3.94c), (3.97), (3.100) | page images; numeric |
-| 8 | Seen in the body, the transverse part keeps its length and rotates about the symmetry axis at a constant rate, the body nutation rate. | M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100) and text on p. 91 | page images; numeric |
+| 8a | Seen in the body, the transverse part keeps its length (constant amplitude ω_t). | M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100) | page images; numeric |
+| 8b | It rotates about the symmetry axis at a constant rate, the body nutation rate. | M&C §3.3.4.1, p. 91 (text after Eq. 3.100) | page image; numeric |
 | 9 | Course sign: λ > 0 = right-handed about +b₃; M&C's body nutation rate has the opposite sign (ω_p = −λ); finding λ is D5. | lesson L3 "Sign convention"; M&C §3.3.4.1, pp. 90–91, Eqs. (3.94a,b), (3.98) | page images; numeric (pair checked with the integrated rates) |
 | 10 | ω_p has the sign of ω₃ if J_t > J₃ (prolate) and the opposite sign if J_t < J₃ (oblate); so λ = −ω_p has the sign of ω₃ for an oblate body and the opposite sign for a prolate one. | M&C §3.3.4.1, p. 91 (also p. 94 text) | page images; numeric (asserted: λ = +0.4 and −0.3 rad/s for the two bodies, not shown) |
 | 11 | Key: seen from the body, ω⊥ circles b₃ at a constant rate; its direction depends on the shape. | M&C §3.3.4.1, pp. 90–91 | page images |
@@ -68,7 +70,7 @@ drill items.
 | 24 | Ḣ = τ (inertial); a torque L transverse to H over Δt changes H by ‖ΔH‖ = LΔt ≈ HΔϑ, so H turns, at the rate τ/H; a transverse torque does not change ‖H‖ to first order (lesson). | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82) | page images; numeric |
 | 25 | Larger H → smaller angular motion for the same torque (one tenth the turn for ten times H). | M&C §3.3.3.1, p. 85, Eq. (3.82) and text | page image; numeric (asserted) |
 | 26 | H moves along the torque vector (ΔH = τΔt), not along the force making it. | M&C §3.3.1, p. 79, Eq. (3.58); lesson L3 "Gyroscopic stiffness" | page image |
-| 27 | Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps keep an Earth pointing spacecraft steady in roll and in yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
+| 27 | (two blocks: 27a spin stabilization and momentum bias, cited p. 84, p. 8, p. 116; 27b the price, cited Eq. 3.82) Spin stabilization stabilizes the pointing of one axis by spinning about it; a momentum-bias wheel (along pitch) is used by Earth-pointing spacecraft, and a large enough bias provides roll/yaw stabilization (spoken: "a large enough momentum bias wheel helps keep an Earth pointing spacecraft steady in roll and in yaw"); turning the axis on purpose needs τΔt = HΔϑ: large torque or long time. | M&C §3.3.3.1, pp. 84–85, Eq. (3.82); Ch. 1, p. 8; §3.3.8, p. 116 | page images |
 | 28 | Key: a torque across H turns it at τ/H; large H, stiff axis. | M&C §3.3.3.1, p. 85, Eq. (3.82) | page image |
 | 29 | Recap (two key blocks): rows 7, 11, 17, 21, then 28. | M&C §3.3.4.1, pp. 90–94; §3.3.3.1, p. 85 | as above |
 | 30 | An ideal reaction wheel is an axisymmetric body; its spin axis is the symmetry axis (chapter 1). | M&C §3.3.5.1, p. 100 | page image |
@@ -171,6 +173,8 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
 - Grader: the voice read "one thousand seconds" as "one zero zero zero", so the
   narration keeps "about seventeen minutes" and the screen now says
   "1000 s ≈ 17 min" (1000/60 = 16.7).
+- Three long blocks split in two for the voice (shape, body view, uses/price);
+  rows 4, 8 and 27 now cover two blocks each.
 - Voice rewordings (no change of meaning): "Now ride along with the body";
   "If the axial moment is the larger one".
 
