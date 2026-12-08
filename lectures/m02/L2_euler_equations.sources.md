@@ -200,4 +200,12 @@ formulas agree (J → I, L → τ). Remarks:
   curve) with body and wheel curves dimmed; the wheel equation is larger and its
   two boxes no longer touch; the spinning boxes stop at 22 s, when the
   intermediate box is flipped (at 34 s it had flipped back); the minor-axis quick
-  check now shows the minor box spinning steadily instead of a text card.
+  check now shows the minor box spinning steadily instead of a text card; in the
+  transport picture the body frame turns from −20° (was −50°), so b2 never
+  crosses v and their labels never touch; after the wheel spin-up the body and
+  the wheel keep turning (they stopped before, which contradicted "turns at
+  minus zero point two radians per second").
+- Audio audit: chapter 1 key line had a 60 ms hiccup; "A rate depends…" became
+  "Every rate depends…" (new take). Recogniser ambiguities left as they are:
+  "its" heard "it's"; "Fuel slosh" heard "sloshes" and an extra "it" in the
+  chapter 1 example (both clips transcribe cleanly with beam search).

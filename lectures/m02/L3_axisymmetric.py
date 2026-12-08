@@ -869,12 +869,11 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h), FadeIn(disk), GrowArrow(b3l), FadeIn(b3ll)], rt=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(inert), run_time=1.2)
-        txt = "If the axial moment is the larger one, the body is oblate, like a coin. If it is smaller, it is prolate, like a pencil."
-        with self.S(txt, cite="M&C Fig. 3.4, p. 94") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(ob), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(pen), GrowArrow(b3r), FadeIn(b3rl), FadeIn(pr), run_time=1.2)
+        with self.S("When the axial moment is the larger one, the body has an oblate shape, like a coin.",
+                    cite="M&C Fig. 3.4, p. 94") as t:
+            self.seq(t, [(FadeIn(ob), 1.0)])
+        with self.S("When it is the smaller one, the body has a prolate shape, like a pencil.", cite="M&C Fig. 3.4, p. 94") as t:
+            self.seq(t, [([FadeIn(pen), GrowArrow(b3r), FadeIn(b3rl), FadeIn(pr)], 1.2)])
 
         disc_note = VGroup(Text("spin-stabilized spacecraft:", font_size=TX, color=GREY_B),
                            Text("often more like a disc", font_size=TX, color=YELLOW),
@@ -1027,7 +1026,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(info[0]), FadeIn(info[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0),
                       run_time=1.0)
             self.roll_to(tt, t, t.duration - 0.05)
-        txt = "It turns around b three at a steady rate. The lesson calls this rate lambda, the body nutation rate."
+        txt = "Omega perp turns around b three at a steady rate. This rate is the body nutation rate. The lesson calls it lambda."
         with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91") as t:
             T = self.sent_times(t, txt)
             self.roll_to(tt, t, T[1][0])
@@ -1534,7 +1533,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(u1)], keep=[h], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(u2), run_time=1.2)
-        txt = "The price comes from the same equation. To turn that axis on purpose, you need a large torque, or a long time."
+        txt = "There is a price, and it comes from the same equation. To turn that axis on purpose, you need a large torque, or a long time."
         with self.S(txt, cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(u3[0]), FadeIn(u3[3]), run_time=1.0)

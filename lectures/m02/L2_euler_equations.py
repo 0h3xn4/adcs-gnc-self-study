@@ -843,7 +843,7 @@ class Lecture(LectureScene):
 
         # two panels: seen from N, riding with B
         cL, cR = np.array([-3.4, -0.9, 0]), np.array([3.4, -0.9, 0])
-        th = ValueTracker(-50.0)
+        th = ValueTracker(-20.0)   # b2 stays clear of v (labels never cross)
         av = ALPHA_V * DEGREES
         tL = Text("seen from N", font_size=TX, color=GREY_B).move_to([-3.4, 2.2, 0])
         tR = Text("riding with the body", font_size=TX, color=GREY_B).move_to([3.4, 2.2, 0])
@@ -868,7 +868,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(tL), FadeIn(vL), FadeIn(divider)], keep=[h], rt=1.0)
             self.at(t, T[1][0])
             self.add(bL)
-            self.play(FadeIn(omL), FadeIn(omLl), th.animate(rate_func=linear).set_value(-25), run_time=2.0)
+            self.play(FadeIn(omL), FadeIn(omLl), th.animate(rate_func=linear).set_value(-10), run_time=2.0)
             self.at(t, T[2][0])
             self.play(FadeIn(tR), FadeIn(bR), FadeIn(vR), run_time=1.0)
             self.at(t, T[3][0])
@@ -906,7 +906,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(nums[2]), run_time=1.0)
             self.at(t, T[4][0])
             self.play(FadeIn(nums[3]), GrowArrow(rate[0]), run_time=1.4)
-            with self.key_after(t, "A rate depends on the frame you watch from. The two rates differ by omega cross "
+            with self.key_after(t, "Every rate depends on the frame you watch from. The two rates differ by omega cross "
                                    "the vector.", cite="M&C §3.1.3, p. 70, Eq. (3.14)") as t2:
                 self.seq(t2, [(Circumscribe(tt, color=YELLOW, stroke_width=5, buff=0.15), 2.0)])
 
@@ -1115,11 +1115,22 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(wang.animate(rate_func=rate_functions.ease_in_quad).set_value(6 * PI),
                       bang.animate(rate_func=rate_functions.ease_in_quad).set_value(-0.7), run_time=3.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cons[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(cons[1]), run_time=1.0)
-            self.play(FadeIn(cons[2]), run_time=1.0)
+            wb, ww = 2 * 0.7 / 3.0, 2 * 6 * PI / 3.0          # end rates of the spin-up: both keep turning
+
+            def turn(d, *extra):
+                self.play(*extra, bang.animate(rate_func=linear).increment_value(-wb * d),
+                          wang.animate(rate_func=linear).increment_value(ww * d), run_time=d)
+            d = T[1][0] - (self.renderer.time - t.start)
+            if d > 0.3:
+                turn(d)
+            turn(1.0, FadeIn(cons[0]))
+            d = T[2][0] - (self.renderer.time - t.start)
+            if d > 0.3:
+                turn(d)
+            turn(1.0, FadeIn(cons[1]))
+            turn(1.0, FadeIn(cons[2]))
+            if t.remaining > 0.4:
+                turn(t.remaining - 0.1)
 
         v = View(35, 20)
         Ws, Hs, Ps = 7.0, 1.6, 16.0

@@ -539,7 +539,7 @@ class Lecture(LectureScene):
             goals.scale_to_fit_width(CX1 - CX0 - 0.3)
             self.mark_small(goals)
         goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, propagate q and omega together with RK4. Second, choose "
+        txt = ("By the end, you can do three things. First, propagate q and omega together with Runge Kutta four. Second, choose "
                "the step, and check it with conservation drift. Third, compute the gravity gradient torque, and judge "
                "its size.")
         with self.S(txt, tone="key") as t:
@@ -689,7 +689,7 @@ class Lecture(LectureScene):
             x = o[0] + 4.4 * tt
             ticks.add(Line([x, -2.2, 0], [x, -2.0, 0], color=GREY_B, stroke_width=5))
             tl.add(MathTex(tex, font_size=MS, color=GREY_B).move_to([x, -2.65, 0]))
-        txt = ("Now step the whole state with RK4. It evaluates the derivative four times. Once at the start, twice at "
+        txt = ("Now step the whole state with Runge Kutta four. It evaluates the derivative four times. Once at the start, twice at "
                "the midpoint, and once at the end. Each time, it uses its own trial state.")
         with self.S(txt, cite="Vallado §8.5, p. 529, Eq. (8-6)") as t:
             T = self.sent_times(t, txt)
@@ -773,7 +773,7 @@ class Lecture(LectureScene):
         bl = VGroup(MathTex(r"\Delta t", font_size=MS).move_to([LX - 1.3, base_y - 0.45, 0]),
                     MathTex(r"\Delta t/2", font_size=MS).move_to([LX + 1.3, base_y - 0.45, 0]))
         d16 = MathTex(r"\div 16", font_size=MT, color=OM).move_to([LX + 1.3, base_y + 1.0, 0])
-        txt = ("How big should the step be? RK4 has a global error of fourth order. So for a smooth problem, the error "
+        txt = ("How big should the step be? Runge Kutta four has a global error of fourth order. So for a smooth problem, the error "
                "behaves like a constant, times the step to the fourth power. Halve the step, and the error drops by "
                "about sixteen.")
         with self.S(txt, cite="Vallado §8.5, p. 529") as t:
@@ -818,7 +818,7 @@ class Lecture(LectureScene):
         circ.audit_ok = True
         ctxt = Text("exact: stays on the circle", font_size=TS, color=GREY_B).move_to([LX, 2.55, 0])
         q2 = Text("about 6 steps per turn", font_size=TS, color=OM).move_to([LX, -3.0 + 0.15, 0])
-        with self.S("Before I show it. A pure oscillation, with a fairly large step. What does RK4 do to its energy?",
+        with self.S("Before I show it. A pure oscillation, with a fairly large step. What does Runge Kutta do to its energy?",
                     tone="question") as t:
             self.swap([FadeIn(cax), Create(circ), FadeIn(ctxt), FadeIn(q2)], keep=[h], rt=1.2)
         self.wait(PAUSE)
@@ -828,7 +828,7 @@ class Lecture(LectureScene):
         spiral.audit_ok = True
         sdots = VGroup(*[Dot(p, radius=0.06, color=OM) for p in pin])
         inl = Text("RK4: slowly inward", font_size=TS, color=OM).move_to([LX, -3.0 + 0.15, 0])
-        txt = ("Let's compute it. The exact motion stays on the circle. RK4 spirals slowly inward. It loses energy, a "
+        txt = ("Let's compute it. The exact motion stays on the circle. Runge Kutta spirals slowly inward. It loses energy, a "
                "little in every step.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -869,27 +869,27 @@ class Lecture(LectureScene):
         brl = Text("difference: you know it", font_size=TS).next_to(br, DOWN, buff=0.2)
         unk = Text("true value: unknown", font_size=TS, color=GREY_B).move_to([0, 2.2, 0])
         fac = Text("error of the finer run: derive the factor (lesson)", font_size=TS, color=GREY_B).move_to([0, -2.4, 0])
-        txt = ("So how do you measure the error? Run twice, with delta t, and with half of it. This recomputation is the "
+        txt = ("So how do you measure the error? Run the same case twice. Use delta t once, and half of it once. This is the "
                "standard way to control the step of a Runge Kutta method. You never know the true answer. But with the "
                "error model, the difference of the two runs gives you the error of the finer one.")
         with self.S(txt, cite="Fehlberg 1968, Introduction, pp. 1–2; Fehlberg 1969, p. 16") as t:
             T = self.sent_times(t, txt)
             self.swap([Create(line)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
+            self.at(t, T[2][0])
             self.play(FadeIn(ma), run_time=0.9)
             self.play(FadeIn(mb), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(FadeIn(unk), run_time=1.0)
             self.at(t, T[4][0])
+            self.play(FadeIn(unk), run_time=1.0)
+            self.at(t, T[5][0])
             self.play(GrowFromCenter(br), FadeIn(brl), run_time=1.2)
             self.play(FadeIn(fac), run_time=1.0)
 
-        emb = VGroup(Text("embedded methods (Fehlberg):", font_size=TX),
+        emb = VGroup(Text("embedded Runge-Kutta methods:", font_size=TX),
                      Text("two orders in every step,", font_size=TX),
                      Text("step adapts to their difference", font_size=TX)).arrange(DOWN, buff=0.25)
         emb.move_to([0, 1.2, 0])
         fixed = Text("this course: a fixed step, chosen by a study", font_size=TX, color=OM).move_to([0, -1.3, 0])
-        txt = ("Embedded methods, such as Runge Kutta Fehlberg, do a similar check inside every step. They compute two "
+        txt = ("Embedded Runge Kutta methods do a similar check inside every step. They compute two "
                "results of different order, and adjust the step from their difference. This course uses a fixed step, "
                "so you choose it with a study like this one.")
         with self.S(txt, cite="Vallado §8.5, pp. 530–531; §8.5.1, p. 536") as t:
@@ -1006,7 +1006,7 @@ class Lecture(LectureScene):
             self.play(Create(bline), FadeIn(bdots), FadeIn(blab), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeIn(mdl), run_time=1.2)
-            with self.key_after(t, "Drift is a free health check. With RK4, it should fall about sixteen fold per "
+            with self.key_after(t, "Drift is a free health check. With Runge Kutta four, it should fall about sixteen fold per "
                                    "halving.", cite="Vallado §8.5, p. 529") as t2:
                 self.seq(t2, [(Circumscribe(VGroup(pdots, dline), color=HC, stroke_width=5, buff=0.15), 2.0)])
 
@@ -1220,7 +1220,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("q and omega form one state. Every RK4 stage gets its own time and its own state. The error falls about "
+        txt = ("q and omega form one state. Every Runge Kutta stage gets its own time and its own state. The error falls about "
                "sixteen fold per halving, while the step is stable. And drift is a free health check.")
         with self.S(txt, cite="M&C §3.3.2, p. 84, Eqs. (3.79d), (3.81); Vallado §8.5, p. 529, Eq. (8-6); "
                               "Doehring et al. 2024, Eq. (2.7)", tone="key") as t:
