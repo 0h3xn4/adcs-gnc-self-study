@@ -589,7 +589,7 @@ class Lecture(LectureScene):
         # recap of L2 -----------------------------------------------------------
         h_back = band_title("From lesson 2")
         th = self.l2_thumbs()
-        txt = ("A quick look back at lesson two. Six numbers fix the state, either as position and velocity, or "
+        txt = ("Here is a quick look back at lesson two. Six numbers fix the state, either as position and velocity, or "
                "as six orbital elements. In the two body problem, five of them stay fixed. Only the true anomaly, "
                "nu, changes.")
         with self.S(txt, cite="Vallado §2.4, p. 95; §2.3.1, p. 80") as t:
@@ -613,8 +613,8 @@ class Lecture(LectureScene):
             self.mark_small(goals)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, turn a time into a place on the orbit, with Kepler's "
-               "equation. Second, solve that equation with Newton's method, even for thin ellipses. Third, "
-               "propagate a state with f and g, and check the result.")
+               "equation. Second, solve it with Newton's method, even for thin ellipses. And third, propagate a "
+               "state with f and g, and check the result.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -681,7 +681,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         seg = smooth_curve([sat_pt(x) for x in np.linspace(DOTS_E[0], DOTS_E[1], 40)], RED, 8)
-        crowd = Text("crowded", font_size=TS, color=SC_).move_to(sat_pt(np.pi) + np.array([-0.15, 0.6, 0]))
+        crowd = Text("crowded", font_size=TS, color=SC_).move_to(sat_pt(np.pi) + np.array([1.25, 0.0, 0]))
         wide = Text("one step", font_size=TS, color=RED).move_to(sat_pt(DOTS_E[1] / 2) + np.array([0.75, 0.55, 0]))
         txt = ("Near apogee. Out there the satellite is slow, so the points bunch up. Near perigee, one step covers "
                "a huge arc. So nu does not grow evenly with time.")
@@ -721,8 +721,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(cl), tt.animate.set_value(1.0), run_time=max(2.0, t.remaining - 0.5), rate_func=linear)
 
         both = MathTex(r"M = \nu = 0^\circ,\ 180^\circ", font_size=MT).move_to([RX, -2.3, 0])
-        txt = ("At perigee and at apogee, M and nu agree, at zero and at one hundred eighty degrees. In between, "
-               "they drift apart.")
+        txt = ("M and nu agree at perigee, and again at apogee. That is zero degrees, and one hundred eighty. In "
+               "between, they drift apart.")
         with self.S(txt, cite="Vallado §2.2, p. 46") as t:
             T = self.sent_times(t, txt)
             self.play(tt.animate.set_value(1.5), FadeIn(both), run_time=2.5, rate_func=smooth)
@@ -789,9 +789,9 @@ class Lecture(LectureScene):
         axes = VGroup(arrow2(FOC, FOC + 1.2 * RIGHT, WHITE, 5, 0.18), arrow2(FOC, FOC + 1.2 * UP, WHITE, 5, 0.18))
         ax_l = VGroup(MathTex("x", font_size=MS).next_to(axes[0].get_end(), DOWN, buff=0.12),
                       MathTex("y", font_size=MS).next_to(axes[1].get_end(), RIGHT, buff=0.12))
-        txt = ("In terms of E, the position is simple. Measure x along the long axis from Earth, and y across it. "
-               "Both come straight from cosine E and sine E. And the distance r is the semi-major axis, times one "
-               "minus e cosine E.")
+        txt = ("In terms of E, the position is simple. Measure one coordinate along the long axis from Earth, and one "
+               "across it. Both come straight from cosine E and sine E. And the distance r is the semi-major axis, "
+               "times one minus e cosine E.")
         with self.S(txt, cite="Vallado §2.2, pp. 47–48, Eqs. (2-8), (2-11)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(axes), FadeIn(ax_l)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab],
@@ -853,7 +853,7 @@ class Lecture(LectureScene):
         far.audit_ok = True
         txt = ("Let's check the Molniya number from the start. The far half begins where E is ninety degrees. There, "
                "M is ninety degrees minus e, in radians, so about fifty degrees. By symmetry it ends near three "
-               "hundred ten. That is about two hundred sixty degrees out of three sixty. Seventy two percent.")
+               "hundred ten. That is about two hundred sixty degrees out of three hundred sixty. Seventy two percent.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(far)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab], rt=1.0)
@@ -937,7 +937,7 @@ class Lecture(LectureScene):
             self.mark_small(fdef)
         goal = MathTex(r"F(E) = 0\ ?", font_size=MT, color=FC_).move_to([4.35, 1.2, 0])
         root = Dot(ax.c2p(np.pi / 2, 0), radius=0.12, color=EC_)
-        txt = ("To get E from M, Vallado recommends Newton's method, because it converges fast. Define F of E as E "
+        txt = ("To get E from M, the book recommends Newton's method, because it converges fast. Define F of E as E "
                "minus e sine E, minus M. You want the E where F is zero.")
         with self.S(txt, cite="Vallado §2.2.5, pp. 63–65") as t:
             T = self.sent_times(t, txt)
@@ -954,8 +954,8 @@ class Lecture(LectureScene):
         tg0, _ = self.tangent(ax, F, dF, NEWT[0])
         e0 = MathTex(r"E_0", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[0], 0), UP, buff=0.15)
         e1 = MathTex(r"E_1", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[1], 0), UP, buff=0.15)
-        txt = ("Newton uses the slope. The slope of F is one minus e cosine E. From your guess, follow the tangent "
-               "line down to zero. That crossing is your next guess.")
+        txt = ("Newton uses the slope. The slope of F is one minus e cosine E. From your current estimate, follow "
+               "the tangent line down to zero. That crossing is your next estimate.")
         with self.S(txt, cite="Vallado §2.2.5, pp. 64–65, Eq. (2-51)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(slope)], keep=[h, ax, labs, curve, fdef, root], rt=1.0)
@@ -1017,8 +1017,9 @@ class Lecture(LectureScene):
         if sl.width > 4.4:
             sl.scale_to_fit_width(4.4)
             self.mark_small(sl)
-        txt = ("It flies off. At perigee the slope is one minus e, only one hundredth. The tangent is almost flat, "
-               "so it crosses zero far away, at two hundred fifty five degrees. The root is at thirty seven.")
+        txt = ("The first step flies far off. At perigee the slope is one minus e, only zero point zero one. The "
+               "tangent is almost flat, so it crosses zero far away, at two hundred fifty five degrees. The root is "
+               "at thirty seven.")
         with self.S(txt, cite="Vallado §2.2.5, p. 65") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(sl), run_time=1.0)
@@ -1033,8 +1034,8 @@ class Lecture(LectureScene):
         if hard.width > 4.4:
             hard.scale_to_fit_width(4.4)
             self.mark_small(hard)
-        txt = ("Newton assumes that F is almost straight between the guess and the root. Here it is not. From this "
-               "start, it needs ten steps. Vallado's iteration map shows the same hard region, small M with e "
+        txt = ("Newton assumes that F is almost straight between the estimate and the root. Here it is not. From "
+               "this start, it needs ten steps. The book's iteration map shows the same hard region, small M with e "
                "near one.")
         with self.S(txt, cite="Vallado §2.2.5, p. 65; p. 74, Fig. 2-10") as t:
             T = self.sent_times(t, txt)
@@ -1045,6 +1046,9 @@ class Lecture(LectureScene):
         task = VGroup(Text("your design task:", font_size=TS, color=YELLOW),
                       Text("a start value that is safe", font_size=TS, color=YELLOW),
                       Text("for every M and e", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.15)
+        if task.width > 4.4:
+            task.scale_to_fit_width(4.4)
+            self.mark_small(task)
         task.move_to([4.35, 0.6, 0])
         txt = ("So the start value matters. Look at where F curves up, and where it curves down. Then choose a start "
                "that is safe for every M and e. That is your design task in the lesson.")
@@ -1089,7 +1093,7 @@ class Lecture(LectureScene):
         if back.width > RBOX[1] - RBOX[0] - 0.2:
             back.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
             self.mark_small(back)
-        txt = "Thirty degrees. Take off two full turns, solve, and then add the two turns back to E."
+        txt = "Thirty degrees. Take off two full turns, solve, and then add the two turns back to the eccentric anomaly."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hand), FadeIn(a30)], keep=[h, dial, q], rt=0.8)
@@ -1121,9 +1125,9 @@ class Lecture(LectureScene):
                     MathTex(r"M = e\sinh H - H", font_size=MT, color=MC_),
                     MathTex(r"r = a\,(1 - e\cosh H)", font_size=MT, color=SC_)
                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX, 0.9, 0])
-        txt = ("A hyperbola has positive energy, so a is negative. The helper angle becomes the hyperbolic anomaly, "
-               "H. Kepler's equation turns into M equals e times the hyperbolic sine of H, minus H. And the distance "
-               "uses the hyperbolic cosine.")
+        txt = ("A hyperbola has positive energy, so its semi-major axis is negative. The helper angle becomes the "
+               "hyperbolic anomaly, H. Kepler's equation turns into M equals e times the hyperbolic sine of H, minus "
+               "H. And the distance uses the hyperbolic cosine.")
         with self.S(txt, cite="Vallado §2.2.3, pp. 53, 55, 57, Eqs. (2-33), (2-38)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), FadeIn(ear), Create(hyp)], rt=1.2)
@@ -1171,24 +1175,24 @@ class Lecture(LectureScene):
         vals = VGroup(MathTex(rf"M = 10:\ H = {H10:.1f}", font_size=MT),
                       MathTex(rf"M = 20:\ H = {H20:.1f}", font_size=MT)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         vals.move_to([RX, -0.6, 0])
-        txt = ("No. With e equal to two, M of ten gives H of two point five. M of twenty gives only three point one. "
-               "The hyperbolic sine grows exponentially, so H grows slowly.")
+        txt = ("No. For e equal to two, an M of ten gives an H of two point five. An M of twenty gives only three "
+               "point one. The hyperbolic sine grows exponentially, so H grows slowly.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(pts2[0:3]), FadeIn(vals[0])], keep=[h, ax, xl, tag, cur], rt=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(pts2[3:6]), FadeIn(vals[1]), run_time=1.2)
 
-        alg = Text("start values: Vallado §2.2.5", font_size=TS, color=GREY_B).move_to([RX, -2.3, 0])
+        alg = Text("start values: §2.2.5", font_size=TS, color=GREY_B).move_to([RX + 0.6, -2.3, 0])
         if alg.width > RBOX[1] - RBOX[0] - 0.2:
             alg.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
             self.mark_small(alg)
-        txt = ("Newton works here too, with its own start values. Vallado discusses them for both cases. Check that "
-               "the first step does not overshoot.")
+        txt = ("Newton works here too, with its own start values. The book discusses them for both cases. Check "
+               "that the first step does not overshoot.")
         with self.S(txt, cite="Vallado §2.2.5, p. 71, Algorithm 4; pp. 74–77") as t:
             self.seq(t, [(FadeIn(alg), 1.0)])
-            with self.key_after(t, "Same recipe for hyperbolas, with hyperbolic functions. And H measures an area, not "
-                                   "an angle.", cite="Vallado §2.2.3, pp. 54, 57, Eq. (2-38)") as t2:
+            with self.key_after(t, "Same recipe for the hyperbola, with hyperbolic functions. And H measures an area, "
+                                   "not an angle.", cite="Vallado §2.2.3, pp. 54, 57, Eq. (2-38)") as t2:
                 self.seq(t2, [(Indicate(cur, color=MC_, scale_factor=1.0), 1.2)])
 
     # ==================================================================
@@ -1213,7 +1217,7 @@ class Lecture(LectureScene):
                    MathTex(r"\mathbf r,\ \mathbf v\ \text{after}\ \Delta t\ ?", font_size=MT, color=SC_)
                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, 1.5, 0])
         txt = ("Now the real job, called Kepler's problem. You know position and velocity now. Where is the satellite "
-               "after a time delta t? Vallado calls the answer the basis of virtually all planning and operational "
+               "after a time delta t? The book calls the answer the basis of virtually all planning and operational "
                "simulations.")
         with self.S(txt, cite="Vallado §2.3, p. 79") as t:
             T = self.sent_times(t, txt)
@@ -1287,8 +1291,8 @@ class Lecture(LectureScene):
                        Text("3 · solve Kepler's equation", font_size=TX),
                        Text("4 · f, g → new state", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.4)
         steps.move_to(center_of(CBOX))
-        txt = ("A propagator has four steps. From the state, get a, e, and the anomaly. Advance M by n times delta t. "
-               "Solve Kepler's equation. Then build f and g, and the new state.")
+        txt = ("Every propagator has four steps. From the state, get a, e, and the anomaly. Advance M by n times "
+               "delta t. Solve Kepler's equation. Then build f and g, and the new state.")
         with self.S(txt, cite="Vallado §2.3.1, pp. 80–81, Algorithm 7") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(steps[0])], keep=[h], rt=1.0)
@@ -1298,7 +1302,7 @@ class Lecture(LectureScene):
 
         d7 = Text("f in terms of E: derivation D7", font_size=TX, color=GREY_B).next_to(steps, DOWN, buff=0.5)
         txt = ("You need only a, e and the anomaly, not the full element set. In terms of E, f and g need no p and no "
-               "nu. You derive f yourself, in derivation D seven.")
+               "nu. The formula for f is yours to derive, in derivation D seven.")
         with self.S(txt, cite="Vallado §2.3.1, p. 85, Eq. (2-65)") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(steps[0], color=YELLOW, scale_factor=1.05), run_time=1.2)
@@ -1325,7 +1329,7 @@ class Lecture(LectureScene):
                      MathTex(rf"|\Delta \mathbf r| < 10^{{{ROUND_EXP}}}\ \mathrm{{m}}", font_size=MT, color=GREEN)
                      ).arrange(DOWN, buff=0.3).move_to([RX, -1.2, 0])
         txt = ("Exactly at the start. Let's run it with f and g. Six hours out, and six hours back. The difference is "
-               "far below a millimetre.")
+               "far below a millimeter.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(p0), FadeIn(res[0]), run_time=0.8)
