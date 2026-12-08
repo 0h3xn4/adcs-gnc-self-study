@@ -46,7 +46,7 @@ drill items.
 | 2 | Spin stabilization rests on the direction of a rigid spinning body's angular momentum being relatively immune to disturbances; with no external torque H is constant (basis of spin stabilization). | M&C Ch. 1, p. 6; §3.3.3.1, p. 84 | page images |
 | 3 | Recap of L2: Euler's equation gives ω̇; torque-free, ‖H‖ and the energy are constant, so H seen in the body (H_B) moves on the intersection of the momentum sphere and the energy ellipsoid; with energy dissipation only rotation about the major axis is stable (H²/J_max). | M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, p. 85 (‖H_B‖ = H), p. 86, Eq. (3.85) and Fig. 3.2, p. 88 | page images |
 | 4a | Axial symmetry: two principal moments equal (transverse), the third about the symmetry axis (axial). | M&C §3.3.4.1, p. 90 | page image |
-| 4b | Oblate = axial larger (disc/coin), prolate = axial smaller (pencil). | M&C Fig. 3.4 and caption, p. 94 | page image |
+| 4b | Oblate = axial larger (disc/coin), prolate = axial smaller (pencil); two short blocks, one per shape. | M&C Fig. 3.4 and caption, p. 94 | page image |
 | 5 | Spin-stabilized spacecraft are often (M&C: "commonly") designed more nearly disc-shaped than pencil-shaped, so that the spin is about the major axis, the stable outcome with energy dissipation. | M&C §3.3.3.2, p. 88 | page image |
 | 6 | For axial symmetry the third Euler equation gives ω̇₃ = 0; the other two are a linear pair in ω₁, ω₂ (screen: course form with λ). | M&C §3.3.4.1, p. 90, Eqs. (3.94a–c) | page image; numeric (asserted) |
 | 7 | Key: with two equal moments ω₃ is constant; only the transverse part moves (sinusoids of constant amplitude ω_t). | M&C §3.3.4.1, pp. 90–91, Eqs. (3.94c), (3.97), (3.100) | page images; numeric |
@@ -176,5 +176,8 @@ All cited pages re-read as page images in this session: M&C pp. 6, 7, 8, 79,
 - Three long blocks split in two for the voice (shape, body view, uses/price);
   rows 4, 8 and 27 now cover two blocks each.
 - Voice rewordings (no change of meaning): "Now ride along with the body";
-  "If the axial moment is the larger one".
+  "When the axial moment is the larger one, the body has an oblate shape" (the
+  bare "is oblate" was heard as "a blade" in every take); "This rate is the
+  body nutation rate. The lesson calls it lambda" ("nutation" at the clip end
+  was heard as "mutation"); "There is a price, and it comes from ...".
 

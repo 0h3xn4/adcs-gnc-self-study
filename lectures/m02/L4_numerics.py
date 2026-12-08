@@ -472,7 +472,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 2 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 2 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -899,7 +899,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(emb[1:]), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(fixed), run_time=1.0)
-            with self.key_after(t, "Measure, do not guess. Halve the step, and compare.",
+            with self.key_after(t, "Measure the error, instead of assuming it. Halve the step, and compare.",
                                 cite="Fehlberg 1969, p. 16") as t2:
                 self.seq(t2, [(Circumscribe(fixed, color=OM, stroke_width=5, buff=0.15), 1.8)])
 
@@ -937,7 +937,7 @@ class Lecture(LectureScene):
                       Hl.animate.shift(0.12 * LEFT), run_time=1.5)
 
         dH = MathTex(r"\delta H = \max_k \frac{\|\mathbf H_N(t_k) - \mathbf H_N(t_0)\|}{\|\mathbf H_N(t_0)\|}",
-                     font_size=MT).move_to([RX, -1.6, 0])
+                     font_size=MS).move_to([RX, -1.6, 0])
         txt = ("So measure how far they wander. The drift of H is the largest change of H in N, divided by its starting "
                "size. It needs no reference solution at all.")
         with self.S(txt) as t:
@@ -963,8 +963,8 @@ class Lecture(LectureScene):
                    MathTex(f"{d:g}", font_size=MS, color=GREY_B).move_to([x, yb - 0.45, 0]))
         axl = VGroup(MathTex(r"\Delta t\ (\mathrm{s})", font_size=MS, color=GREY_B).move_to([x1 + 1.0, yb - 0.45, 0]),
                      MathTex(r"\delta H", font_size=MS, color=HC).move_to([x0 + 0.55, yt + 0.05, 0]))
-        ex = Text("tumbling body, 120 s", font_size=TS, color=GREY_B).move_to([RX + 1.0, 2.45, 0])
-        with self.S("Before I show it. You halve the step. How much smaller should the drift get?",
+        ex = Text("tumbling body, 120 s", font_size=TS, color=GREY_B).move_to([3.6, 2.45, 0])
+        with self.S("Before I show it. You cut the step in half. How much smaller does the drift get?",
                     tone="question") as t:
             self.swap([FadeIn(ax), FadeIn(tk), FadeIn(axl), FadeIn(ex)], keep=[h], rt=1.2)
         self.wait(PAUSE)
@@ -978,7 +978,8 @@ class Lecture(LectureScene):
         rats = VGroup(*[MathTex(rf"\div {r:.1f}", font_size=MS, color=OM) for r in RATIO])
         for k, r in enumerate(rats):
             r.move_to([vals.get_left()[0] - 0.9, (vals[k].get_y() + vals[k + 1].get_y()) / 2, 0])
-        txt = ("Let's compute it. A tumbling body with moments ten, fifteen and twenty, for two minutes. At a step of "
+        txt = ("Let's compute it. Take a tumbling body with moments ten, fifteen and twenty, and run it for two "
+               "minutes. At a step of "
                "zero point four seconds, the drift is about five in a million. Each halving divides it by about "
                "sixteen. That is fourth order, as promised.")
         with self.S(txt, cite="Vallado §8.5, p. 529") as t:
@@ -996,10 +997,10 @@ class Lecture(LectureScene):
         blab = Text("with a stray torque", font_size=TS, color=TQ).move_to(bpts[1] + 0.55 * UP)
         mdl = VGroup(Text("flat drift: a model error", font_size=TS, color=TQ),
                      Text("sign? frame of I? torque?", font_size=TS, color=TQ)).arrange(DOWN, buff=0.15)
-        mdl.move_to([3.9, -2.2, 0])
+        mdl.move_to([3.9, -1.6, 0])
         txt = ("Here is the trap. Add a tiny torque that should not be there, say from a bug. Now the drift no longer "
                "shrinks with the step. Such a drift does not come from the step size. Look for an error in the model, "
-               "such as a wrong sign, or a wrong frame for I.")
+               "such as a wrong sign, or a wrong frame for the inertia.")
         with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); Vallado §8.5, p. 529") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -1058,11 +1059,11 @@ class Lecture(LectureScene):
             self.play(FadeIn(leg), Create(nad), FadeIn(nl), run_time=1.2)
             self.play(FadeIn(d7), run_time=0.8)
 
-        arc = Arc(radius=1.0, start_angle=-PI / 2, angle=np.radians(TILT), arc_center=cm, color=OM, stroke_width=5)
+        arc = Arc(radius=1.9, start_angle=-PI / 2, angle=np.radians(TILT), arc_center=cm, color=OM, stroke_width=5)
         arc.audit_ok = True
-        al = MathTex(r"20^\circ", font_size=MS, color=OM).move_to(cm + 1.45 * np.array([np.sin(np.radians(10)),
-                                                                                       -np.cos(np.radians(10)), 0])
-                                                                + np.array([0.45, 0.05, 0]))
+        al = MathTex(r"20^\circ", font_size=MS, color=OM).move_to(cm + 2.3 * np.array([np.sin(np.radians(10)),
+                                                                                      -np.cos(np.radians(10)), 0])
+                                                                + np.array([0.15, 0.0, 0]))
         b3l = MathTex(r"\mathbf b_3", font_size=MS).move_to(pn + np.array([0.55, 0.1, 0]))
         b2s = VGroup(Circle(0.16, color=WHITE, stroke_width=4).move_to(cm + np.array([-1.05, 0.55, 0])),
                      Dot(cm + np.array([-1.05, 0.55, 0]), radius=0.05, color=WHITE))
@@ -1073,15 +1074,15 @@ class Lecture(LectureScene):
             self.seq(t, [([Create(arc), FadeIn(al), FadeIn(b3l), FadeIn(b2s), FadeIn(b2l)], 1.2), (FadeIn(wq), 0.8)])
         self.wait(PAUSE)
 
-        ivals = MathTex(r"I = \mathrm{diag}(140,\,160,\,40)", font_size=MS).move_to([2.85, 0.3, 0])
-        nrow = VGroup(MathTex(r"\hat{\mathbf n}_B =", font_size=MS, color=NC), colv(N_B, d=2, font_size=MS, color=NC))
-        nrow.arrange(RIGHT, buff=0.2)
+        ivals = MathTex(r"I = \mathrm{diag}(140,\,160,\,40)", font_size=MS).move_to([2.85, 0.6, 0])
+        nrow = MathTex(r"\hat{\mathbf n}_B = (" + ",\\ ".join(f"{r1(v, 2):.2f}" for v in N_B) + ")", font_size=MS,
+                       color=NC).move_to([2.85, -0.35, 0])
         trow = VGroup(MathTex(r"\boldsymbol\tau =", font_size=MS, color=TQ),
                       colv(TAU_G * 1e6, d=0, font_size=MS, color=TQ),
                       MathTex(r"\mu\mathrm{N\,m}", font_size=MS, color=TQ)).arrange(RIGHT, buff=0.2)
-        VGroup(nrow, trow).arrange(RIGHT, buff=0.5).move_to([2.85, -1.45, 0])
-        alt = Text("500 km altitude", font_size=TS, color=GREY_B).next_to(ivals, UP, buff=0.25)
-        turn = curved(cm, 1.85, -PI / 2 + np.radians(TILT) + 0.05, -PI / 2 + 0.08, TQ, 7, 0.26)
+        trow.move_to([2.85, -1.95, 0])
+        alt = Text("500 km altitude", font_size=TS, color=GREY_B).move_to([LX, 2.5, 0])
+        turn = curved(cm, 1.15, -PI / 2 + np.radians(TILT) + 0.05, -PI / 2 + 0.08, TQ, 7, 0.26)
         txt = ("Let's compute it, at five hundred kilometers. The moments are one hundred forty, one hundred sixty and "
                "forty, and the small one belongs to b three, the long axis. The torque is about minus one hundred "
                "eighteen micro newton meters, about b two. It turns b three back toward the Earth.")
@@ -1098,7 +1099,9 @@ class Lecture(LectureScene):
 
         rule = VGroup(Text("minimum axis turns", font_size=TX, color=OM),
                       Text("toward the nadir", font_size=TX, color=OM)).arrange(DOWN, buff=0.15).move_to([RX, -0.5, 0])
-        boom = Text("gravity-gradient boom: passive", font_size=TS, color=GREY_B).move_to([RX, -2.1, 0])
+        boom = VGroup(Text("gravity-gradient booms", font_size=TS, color=GREY_B),
+                      Text("use this, passively", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
+        boom.move_to([RX, -2.2, 0])
         zero = MathTex(r"\text{tilt } 0:\ \ \boldsymbol\tau = \mathbf 0", font_size=MS, color=NC).move_to([RX, 0.7, 0])
         txt = ("At zero tilt, the nadir lies along a principal axis, and the torque is zero. In general, the torque "
                "tends to align the axis of minimum inertia with the nadir. Gravity gradient booms with a tip mass use "
@@ -1106,21 +1109,22 @@ class Lecture(LectureScene):
         with self.S(txt, cite="M&C §3.3.6.1, pp. 104–105") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(zero)], keep=[h, earth, elab, db, form, nad, nl, b2s, b2l, b3l], rt=1.0)
-            self.play(Rotate(VGroup(db, b3l), angle=np.radians(TILT), about_point=cm), run_time=2.0)
+            self.play(Rotate(db, angle=np.radians(TILT), about_point=cm),
+                      b3l.animate.move_to(cm + 1.45 * DOWN + np.array([0.6, 0.1, 0])), run_time=2.0)
             self.at(t, T[1][0])
             self.play(FadeIn(rule), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(boom), run_time=1.0)
 
         k1 = MathTex(r"\frac{3\mu}{R^3} = 3n^2", font_size=MT).move_to([RX, 0.4, 0])
-        k1c = Text("circular orbit, n = mean motion", font_size=TS, color=GREY_B).next_to(k1, DOWN, buff=0.25)
+        k1c = Text("n: mean motion (circular)", font_size=TS, color=GREY_B).next_to(k1, DOWN, buff=0.25)
         k2 = MathTex(rf"\approx {sci(K_GG)}\ \mathrm{{s^{{-2}}}}\ \ (500\ \mathrm{{km}})", font_size=MS).move_to([RX, -1.3, 0])
         k3 = MathTex(r"\Delta I = 100:\ \ |\boldsymbol\tau| \sim 10^{-4}\ \mathrm{N\,m}", font_size=MS,
                      color=TQ).move_to([RX, -2.45, 0])
-        txt = ("How strong is it? It falls off as one over R cubed. For a circular orbit, three mu over R cubed is three "
-               "times the mean motion squared. At five hundred kilometers, that is about three point seven millionths "
-               "per second squared. So with inertia differences of one hundred, the torque is of order one ten "
-               "thousandth of a newton meter, at most.")
+        txt = ("How strong is this torque? It falls off as one over R cubed. In a circular orbit, three mu over R cubed "
+               "equals three times the mean motion squared. At five hundred kilometers, that is about three point seven "
+               "millionths per second squared. So with inertia differences of one hundred, the torque is at most of "
+               "order one ten thousandth of a newton meter.")
         with self.S(txt, cite="M&C §3.3.6.1, p. 104; §3.3.8, p. 114, Eqs. (3.180), (3.181); Vallado §1.3.5, p. 31") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(k1)], keep=[h, earth, elab, db, form, nad, nl, b2s, b2l, b3l], rt=1.0)

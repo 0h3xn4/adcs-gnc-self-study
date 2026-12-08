@@ -177,3 +177,28 @@ Remarks, no disagreement:
 - The RK4 stability factor and limit (D8), the step-doubling factor, the
   step-for-tolerance rule, the D7 components, the sin θ cos θ tilt form: spoilers,
   named only.
+
+## Narration changes for the voice (Phonon, Preston)
+
+Changes after the first fast check (Whisper and signal checks in the take
+selection):
+
+- "RK4" in narration: the audit expands the spelled letters "R K" as an
+  attitude-matrix symbol ("matrix R, K four") and then reports "matrix" as
+  missing in every take. The narration now says "Runge Kutta four" (or "Runge
+  Kutta" where the order is not needed); the screen keeps "RK4".
+- "Runge Kutta Fehlberg" was heard "feelberg" in every take: the name is now
+  only on screen (citation); the narration says "Embedded Runge Kutta methods".
+  Respelling request: "Fehlberg" (German: FAIL-bairk).
+- "Run twice, with delta t, and with half of it" (hiccup) → "Run the same case
+  twice. Use delta t once, and half of it once."
+- "You halve the step" (heard "have", hiccup) → "You cut the step in half".
+- "a wrong frame for I" (heard "eye") → "a wrong frame for the inertia".
+- "Let's compute it. A tumbling body …" (hiccup) → "Take a tumbling body …, and
+  run it for two minutes."
+- "How strong is it? …" (hiccup) → "How strong is this torque? …".
+- Key "Measure, do not guess" (style check: prompt word) → "Measure the error,
+  instead of assuming it."
+- "In nineteen sixty two": Whisper writes the year as digits and the audit
+  compares "one nine six"; recogniser ambiguity (the audio says "nineteen sixty
+  two"), kept.
