@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install -e .)",
+      "Bash(pip install -e \".[lectures]\")",
+      "Bash(python -m pytest tests -q)",
+      "Bash(GNCLAB_PROGRESS_DIR=* python -m pytest tests -q)",
+      "Bash(GNCLAB_E2E=1 MPLBACKEND=Agg python -m pytest tests/test_e2e.py -q)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git rebase *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git push -u origin *)",
+      "Bash(git push origin *)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/pulls*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/commits/*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/actions/*)",
+      "Bash(gh api \"repos/0h3xn4/adcs-gnc-self-study/actions/*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/releases*)",
+      "Bash(gh api repos/0h3xn4/adcs-gnc-self-study/tags*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(git push --tags*)",
+      "Bash(git push * --tags*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(* --no-verify*)",
+      "Bash(gh api * -X DELETE*)",
+      "Bash(gh api * --method DELETE*)"
+    ]
+  }
+}
