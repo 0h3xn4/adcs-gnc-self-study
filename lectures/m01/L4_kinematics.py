@@ -549,11 +549,12 @@ class Lecture(LectureScene):
         b3 = box(["quaternion", "q"], Q4, 5.0)
         a12 = arrow2(b1.get_right() + 0.12 * RIGHT, b2.get_left() + 0.12 * LEFT, VEC, 6, 0.24)
         a23 = arrow2(b2.get_right() + 0.12 * RIGHT, b3.get_left() + 0.12 * LEFT, Q4, 6, 0.24)
-        l12 = Text("rates", font_size=TS, color=VEC).next_to(a12, UP, buff=0.15)
+        l12 = VGroup(Text("gyro", font_size=TS, color=VEC), Text("data", font_size=TS, color=VEC)
+                      ).arrange(DOWN, buff=0.08).next_to(a12, UP, buff=0.15)
         l23 = Text("100 per s", font_size=TS, color=Q4).next_to(a23, UP, buff=0.15)
         txt = ("Welcome to lesson four, the last lesson of Module one. In a NASA test program at the Draper "
                "Laboratory, a strapdown system sat in an Apollo gimbal fixture. Its attitude algorithm "
-               "updated a quaternion, and in key tests it ran a hundred times a second.")
+               "updated a quaternion, and in key tests it ran one hundred times a second.")
         with self.S(txt, cite="Blaha & Gilmore 1973, NASA CR-135484, Abstract p. v; §5.2.2.a, p. 5-15") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -564,7 +565,7 @@ class Lecture(LectureScene):
             self.play(GrowArrow(a23), FadeIn(l23), FadeIn(b3), run_time=1.3)
 
         txt = ("In a strapdown system, the gyros are attached to the body. On spacecraft, gyros are almost always used this "
-               "way. So the computer gets rates, and it has to work out the attitude. That is this lesson.")
+               "way. So the computer gets rates, or their integrals, and it has to work out the attitude. That is this lesson.")
         with self.S(txt, cite="M&C §4.7, p. 140") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(b1, color=VEC, scale_factor=1.08), run_time=1.5)
@@ -658,8 +659,8 @@ class Lecture(LectureScene):
                 g.add(Line(c, p, color=col, stroke_width=5), Dot(p, radius=0.11, color=col))
             return g
         out.append(VGroup(circ_pic(0, [(PI / 3, WHITE)]),
-                          cap(0, MathTex(r"\mathbf q = \begin{bmatrix}\mathbf e\sin\tfrac{\varphi}{2}\\ "
-                                         r"\cos\tfrac{\varphi}{2}\end{bmatrix}", font_size=MS))))
+                          cap(0, MathTex(r"\mathbf q = \begin{bmatrix}\mathbf e\sin(\varphi/2)\\ "
+                                         r"\cos(\varphi/2)\end{bmatrix}", font_size=MS))))
         out[0][1].move_to([CX0 + cw / 2, -2.1, 0])
         out.append(VGroup(circ_pic(1, [(PI / 3, WHITE), (PI / 3 + PI, RED)]),
                           cap(1, MathTex(r"A(-\mathbf q) = A(\mathbf q)", font_size=MS))))
@@ -674,24 +675,26 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_rates(self):
         h = self.heading("1 · Rates in, attitude out")
-        ph = ValueTracker(0.0)
+        ph = ValueTracker(30.0)
         getR = lambda: A_ax(E1, ph.get_value() * DEGREES)
-        mats = [A_ax(E1, s) for s in np.linspace(0, 80 * DEGREES, 5)]
+        mats = [A_ax(E1, s) for s in np.linspace(0, 120 * DEGREES, 7)]
         v = self.axis_view(LBOX, mats, extra=[1.5 * E1], pad=0.5)
         N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, sw=5)
-        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3], sw=6)
+        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3], sw=6,
+                   loffs=[(0, 0, 0), (0, 0, 0), (-0.22, 0, 0)])
         wv = Vec3(v, lambda: 1.5 * E1, VEC, r"\boldsymbol\omega", sw=8, tip=0.28, live=False)
+        wv.set_z_index(3)
         gy = VGroup(Text("gyro:", font_size=TX, color=WHITE), MathTex(r"\boldsymbol\omega", font_size=MT, color=VEC)
                     ).arrange(RIGHT, buff=0.25).move_to([RX, 1.4, 0])
         att = VGroup(Text("attitude:", font_size=TX, color=WHITE), MathTex(r"?", font_size=MT, color=VEC)
                      ).arrange(RIGHT, buff=0.25).move_to([RX, -0.2, 0])
-        txt = ("Your spacecraft's gyros measure how fast the body turns. They do not tell you where it points. "
+        txt = ("Your spacecraft's rate gyros measure how fast the body turns. They do not tell you where it points. "
                "So how do you get from rate to attitude?")
-        with self.S(txt, tone="question") as t:
+        with self.S(txt, cite="M&C §4.7, p. 140", tone="question") as t:
             T = self.sent_times(t, txt, "question")
             self.swap([FadeIn(h), FadeIn(N), FadeIn(B)], rt=1.0)
             self.play(GrowArrow(wv.arrow), FadeIn(wv.lab), FadeIn(gy), run_time=1.2)
-            self.play(ph.animate(rate_func=linear).set_value(40), run_time=max(1.5, T[1][1] - (self.renderer.time - t.start)))
+            self.play(ph.animate(rate_func=linear).set_value(55), run_time=max(1.5, T[1][1] - (self.renderer.time - t.start)))
             self.at(t, T[2][0])
             self.play(FadeIn(att), run_time=1.0)
         self.wait(PAUSE)
@@ -725,8 +728,13 @@ class Lecture(LectureScene):
         # small step
         ghost = frame3(v, lambda: A_ax(E1, 80 * DEGREES), [None] * 3, [C1, C2, C3], sw=4, opacity=0.35, live=False)
         ghost.audit_ok = True
-        f1 = MathTex(r"A(t+\Delta t) \approx", r"\big(I - [\boldsymbol\omega\Delta t\times]\big)", r"\,A(t)",
-                     font_size=MS).move_to([RX, 1.6, 0])
+        f1 = MathTex(r"A(t+\Delta t) \approx\ \ ", r"\big(I - [\boldsymbol\omega\Delta t\times]\big)", r"\ \ A(t)",
+                     font_size=MS)
+        # Two lines: one line at font 44 is wider than the right box.
+        f1[1].next_to(f1[0], DOWN, buff=0.3).align_to(f1[0], LEFT).shift(0.5 * RIGHT)
+        f1[2].next_to(f1[1], RIGHT, buff=0.12)
+        f1.move_to([RX, 1.95, 0])
+        assert f1.get_right()[0] <= RBOX[1] and f1.get_left()[0] >= RBOX[0] and f1.get_bottom()[1] > 1.15
         f2 = MathTex(r"\dot A = -[\boldsymbol\omega\times]\,A", font_size=56, color=VEC).move_to([RX, -0.6, 0])
         arr = arrow2([RX, 0.95, 0], [RX, 0.0, 0], WHITE, 6, 0.24)
         lim = Tex(r"$\Delta t \to 0$", font_size=MS).next_to(arr, RIGHT, buff=0.25)
@@ -744,7 +752,7 @@ class Lecture(LectureScene):
             self.play(Write(f2), run_time=1.5)
 
         lab = Text("newest turn: on the left", font_size=TS, color=VEC).move_to([RX, -2.2, 0])
-        box_ = SurroundingRectangle(f1[1], color=VEC, stroke_width=5, buff=0.08)
+        box_ = SurroundingRectangle(f1[1], color=VEC, stroke_width=5, buff=0.13)
         txt = ("In plain words, the new attitude is the old one, with one small turn stacked on top. It goes on the "
                "left, because it is the newest turn, just as in a chain of matrices.")
         with self.S(txt, cite="M&C §3.1.1, p. 68, Eq. (3.1); §2.4, p. 27, Eq. (2.47)", tone="plain") as t:
@@ -765,7 +773,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(nums[0])], keep=[h, N, B, wv, ghost], rt=1.0)
             self.at(t, T[1][0] + 1.6)
             self.play(FadeIn(nums[1]), run_time=1.0)
-            self.at(t, T[1][0])
+            self.at(t, T[2][0])
             self.play(FadeIn(nums[2]), run_time=1.2)
 
         keyf = MathTex(r"\dot A = -[\boldsymbol\omega\times]\,A", font_size=56, color=VEC).move_to([RX, -2.2, 0])
@@ -816,9 +824,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(none_), run_time=1.2)
 
         eul = VGroup(Text("Euler angle rates (lesson 2):", font_size=TX, color=RED),
-                     Text("infinite at gimbal lock", font_size=TX, color=RED)).arrange(DOWN, buff=0.15)
+                     Text("two can become infinite at gimbal lock", font_size=TX, color=RED)).arrange(DOWN, buff=0.15)
         eul.move_to([0, -0.6, 0])
-        txt = ("Compare that with the Euler angle rates of lesson two. At gimbal lock, they become infinitely large. "
+        txt = ("Compare that with the Euler angle rates of lesson two. At gimbal lock, two of them can become infinitely large. "
                "This equation has no such point.")
         with self.S(txt, cite="M&C §3.2.5, p. 75, Eqs. (3.38)–(3.39); §3.2.1, p. 71, Eq. (3.18)") as t:
             T = self.sent_times(t, txt)
@@ -849,11 +857,11 @@ class Lecture(LectureScene):
         N = frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, sw=5)
         B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", None], [C1, C2, C3], sw=6)
         wv = Vec3(v, lambda: np.array([0, 0, 1.35]), VEC, r"\boldsymbol\omega", sw=7, tip=0.26, live=False)
-        cc = np.array([2.6, -0.35, 0])
-        Rc = 1.75
+        cc = np.array([2.6, -0.6, 0])
+        Rc = 1.5
         L = Rc + 0.35
         axes_ = VGroup(Line(cc + L * LEFT, cc + L * RIGHT, color=GREY_B, stroke_width=4),
-                       Line(cc + L * DOWN, cc + L * UP, color=GREY_B, stroke_width=4))
+                       Line(cc + L * DOWN, cc + (Rc + 0.95) * UP, color=GREY_B, stroke_width=4))
         circ = Circle(Rc, color=GREY_B, stroke_width=4).move_to(cc)
         xl = MathTex("q_4", font_size=MS, color=Q4).next_to(axes_[0].get_end(), DOWN, buff=0.12)
         yl = MathTex("q_3", font_size=MS, color=QV).next_to(axes_[1].get_end(), RIGHT, buff=0.15)
@@ -866,14 +874,18 @@ class Lecture(LectureScene):
         def tangent():
             hh = ph.get_value() * DEGREES / 2
             qd = qdot(quat([0, 0, 1], 2 * hh), W2)
-            d = np.array([qd[3], qd[2], 0]) * 4.0          # q4 -> x, q3 -> y, scaled for display
+            d = np.array([qd[3], qd[2], 0]) * 3.0          # q4 -> x, q3 -> y, scaled for display
             return arrow2(P(), P() + d, VEC, 7, 0.24)
         rad = always_redraw(lambda: self.seg(cc, P(), WHITE, 5))
         dot = always_redraw(lambda: Dot(P(), radius=0.13, color=WHITE))
         tan = always_redraw(tangent)
         tl = MathTex(r"\dot{\mathbf q}", font_size=MS, color=VEC)
-        tl.add_updater(lambda m: m.move_to(P() + 1.0 * np.array([np.cos(ph.get_value() * DEGREES / 2 + 1.0),
-                                                                  np.sin(ph.get_value() * DEGREES / 2 + 1.0), 0])))
+        def tl_pos():
+            hh = ph.get_value() * DEGREES / 2
+            rad_ = np.array([np.cos(hh), np.sin(hh), 0])
+            tng = np.array([-np.sin(hh), np.cos(hh), 0])
+            return P() + 0.375 * tng + 0.45 * rad_        # outside the circle, beside the arrow middle
+        tl.add_updater(lambda m: m.move_to(tl_pos()))
         rd1 = always_redraw(lambda: MathTex(rf"\varphi = {int(round(ph.get_value())):d}^\circ", font_size=MS)
                             .move_to([-4.9, -2.0, 0]))
         rd2 = always_redraw(lambda: MathTex(rf"\varphi/2 = {int(round(ph.get_value() / 2)):d}^\circ", font_size=MS,
@@ -885,6 +897,8 @@ class Lecture(LectureScene):
             self.swap([FadeIn(N), FadeIn(B), FadeIn(wv), FadeIn(static), FadeIn(rad), FadeIn(dot), FadeIn(rd1),
                        FadeIn(rd2)], keep=[h], rt=1.2)
             self.play(ph.animate(rate_func=linear).set_value(90), run_time=max(1.5, T[2][0] - (self.renderer.time - t.start)))
+            tan.update()
+            tl.update()
             self.play(FadeIn(tan), FadeIn(tl), run_time=0.8)
             self.play(ph.animate(rate_func=linear).set_value(240), run_time=max(2.0, t.remaining - 0.3))
 
@@ -952,8 +966,8 @@ class Lecture(LectureScene):
         txt = ("No. With a constant rate, the body turns about one fixed axis, the direction of omega. The angle is "
                "the length of omega, times delta t. So build that turn as a quaternion, as in lesson three, and put "
                "it on the left.")
-        with self.S(txt, cite="Solà 2017, §4.6.2, p. 51, Eq. (228) (Hamilton: other side); "
-                              "M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62); Eq. (2.124)") as t:
+        with self.S(txt, cite="Solà 2017, §4.6.2, p. 51, Eq. (228); "
+                              "M&C §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62); Eq. (2.124)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ax[0])], keep=[h, N, B, ghost, wv], rt=1.0)
             self.add(tr)
@@ -969,7 +983,7 @@ class Lecture(LectureScene):
         mekf.move_to([RX, 2.3, 0])
         txt = ("Markley and Crassidis propagate the quaternion with this step, in their multiplicative Kalman "
                "filter, driven by the estimated rate.")
-        with self.S(txt, cite="M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62)") as t:
+        with self.S(txt, cite="M&C §6.2.1, p. 240; §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62)") as t:
             self.swap([FadeIn(mekf)], keep=[h, N, B, ghost, wv, tr, ex], rt=1.0)
             self.seq(t, [(Indicate(ex[1], color=VEC, scale_factor=1.08), 1.5)])
 
@@ -1026,7 +1040,7 @@ class Lecture(LectureScene):
             keyf.arrange(RIGHT, buff=0.8).move_to([0, 1.0, 0])
             with self.key_after(t, "For a constant rate, turn by the length of omega times delta t, about the "
                                    "direction of omega, and compose on the left. It is exact, and it keeps the norm.",
-                                cite="M&C §6.2.1, pp. 251–252, Eqs. (6.60)–(6.62); Solà 2017, pp. 51–52") as t2:
+                                cite="M&C §6.2.2, pp. 251–252, Eqs. (6.60)–(6.62); Solà 2017, pp. 51–52") as t2:
                 self.swap([FadeIn(keyf)], keep=[h, div, idq], rt=1.0)
                 self.seq(t2, [(Circumscribe(keyf, color=VEC, stroke_width=5, buff=0.2), 2.0)])
 
@@ -1058,7 +1072,7 @@ class Lecture(LectureScene):
         eul = Text("Euler", font_size=TS, color=RED).next_to(eud, RIGHT, buff=0.15)
         exd = Dot(P(1, np.e), radius=0.12, color=WHITE)
         txt = ("When the rate changes inside the step, the exact step is no longer exact. Then you need a general "
-               "integrator. The simplest is Euler's. Take the slope at the start, and walk along it for one step.")
+               "integrator. The simplest one here is Euler's. Take the slope at the start, and walk along it for one step.")
         with self.S(txt, cite="Solà 2017, §4.6.2, pp. 51–52, Eq. (227); Vallado §8.5, p. 528, Eq. (8-5)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h), Create(axes_), FadeIn(tl), FadeIn(tick), FadeIn(ex_lab)], rt=1.0)
@@ -1089,9 +1103,9 @@ class Lecture(LectureScene):
             MathTex(r"k_4 = f(t+h,\ \mathbf x+h\,k_3)", font_size=MS),
             MathTex(r"\mathbf x_{+} = \mathbf x + \tfrac h6\,(k_1+2k_2+2k_3+k_4)", font_size=MS, color=GREEN),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
-        if eqs.width > CX1 - (-0.35) - 0.1:
-            eqs.scale_to_fit_width(CX1 - (-0.35) - 0.1)
-        eqs.move_to([0, 0.0, 0]).align_to([-0.35, 0, 0], LEFT)
+        if eqs.width > CX1 - (-0.2) - 0.1:
+            eqs.scale_to_fit_width(CX1 - (-0.2) - 0.1)
+        eqs.move_to([0, 0.0, 0]).align_to([-0.2, 0, 0], LEFT)
         txt = ("The classic fourth order Runge Kutta method does better. It samples the slope four times. Once at the "
                "start, twice in the middle, and once at the end. Then it walks along a weighted average, with "
                "weights one, two, two and one, over six.")
@@ -1113,7 +1127,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.4, 0.3, 0])
         assert f"{np.e:.2f}" == "2.72"
         prob = MathTex(r"\dot y = y,\ \ y(0) = 1,\ \ h = 1", font_size=MS).move_to([3.4, 2.1, 0])
-        txt = ("Let's compute it for y dot equals y, starting at one, and take one step of length one. The exact answer is two "
+        txt = ("Let's compute it for the case where the rate of y equals y, starting at one, with one step of length one. The exact answer is two "
                "point seven two. Euler gives two. Runge Kutta gives two point seven one.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1153,12 +1167,12 @@ class Lecture(LectureScene):
         tg = np.arange(len(NORM4)) * DT4
         drift = VMobject(stroke_color=RED, stroke_width=6).set_points_as_corners([Pp(a, b) for a, b in zip(tg, NORM4)])
         setup = Tex(r"$\boldsymbol\omega(t)$ varies,\ \ $h = 0.5$ s,\ \ plain RK4", font_size=MS).move_to([0, 2.3, 0])
-        qq = Text("norm stays 1?", font_size=TX, color=VEC).move_to([-1.5, 0.9, 0])
+        qq = Text("norm stays 1?", font_size=TX, color=VEC).move_to([0.6, 1.0, 0])
         with self.S("Now apply it to the quaternion, with q dot as the slope. Does Runge Kutta keep the norm at exactly one?", tone="question") as t:
             self.swap([FadeIn(pax), FadeIn(plab), FadeIn(setup), FadeIn(qq)], keep=[h], rt=1.2)
         self.wait(PAUSE)
 
-        endv = MathTex(rf"\|\mathbf q\| = {1 + NORM4[-1]:.4f}", font_size=MT, color=RED).move_to([-1.5, 0.9, 0])
+        endv = MathTex(rf"\|\mathbf q\| = {1 + NORM4[-1]:.4f}", font_size=MT, color=RED).move_to([0.6, 1.0, 0])
         txt = ("Let's check. Here the rate varies, and the run lasts sixty seconds, with steps of half a second. "
                "The norm ends at one point zero zero zero seven. Close, but not one.")
         with self.S(txt) as t:
@@ -1204,7 +1218,7 @@ class Lecture(LectureScene):
         for c in (c1, c2):
             if c.width > 6.0:
                 c.scale_to_fit_width(6.0)
-        txt = ("One last trap. Rotations do not commute. Turn about one axis and then another, and you end up "
+        txt = ("One last trap. Rotations do not commute, in general. Turn about one axis and then another, and you usually end up "
                "somewhere else than in the reverse order.")
         with self.S(txt, cite="M&C §2.1, p. 18; §2.7, p. 38") as t:
             T = self.sent_times(t, txt)
@@ -1217,8 +1231,10 @@ class Lecture(LectureScene):
         s = ValueTracker(0.0)                                     # simulated time
         v = self.axis_view((CX0, -0.6, -2.9, CY1), [cone_A(tt) for tt in np.linspace(0, CT, 20)], pad=0.35)
         Nf = frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, sw=5)
-        Bf = frame3(v, lambda: cone_A(s.get_value()), [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"],
+        Bf = frame3(v, lambda: cone_A(s.get_value()), [r"\mathbf b_1", r"\mathbf b_2", None],
                     [C1, C2, C3], sw=6)
+        # b3 label pinned left of the cone trace (trace spans x -5.03..-3.73, y 1.26..1.97)
+        Bf.add(MathTex(r"\mathbf b_3", font_size=MS, color=C3).move_to([-5.5, 1.62, 0]))
 
         def b3trace():
             tt = s.get_value()
@@ -1239,7 +1255,7 @@ class Lecture(LectureScene):
                                                                     np.sin(CW * s.get_value()), 0]), VEC, 7, 0.26))
         wtl = MathTex(r"\boldsymbol\omega \text{ in } B", font_size=MS, color=VEC).move_to([1.5, 1.7, 0])
         txt = ("Now let two body axes oscillate, ninety degrees out of phase. The rate vector itself turns in a "
-               "circle. And the third axis traces a cone. This motion is called cone-ing.")
+               "circle. And the third axis traces a cone. This motion is called coning.")
         with self.S(txt, cite="Blaha & Gilmore 1973, §4.3.5.c, p. 4-20; §5.2.2.a, p. 5-15") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(Nf), FadeIn(Bf), FadeIn(wax), FadeIn(wl), FadeIn(wcirc), FadeIn(warr), FadeIn(wtl)],
@@ -1269,11 +1285,11 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Indicate(avg[0], color=VEC, scale_factor=1.08), run_time=1.3)
 
-        comp = VGroup(Text("strapdown algorithm:", font_size=TS, color=WHITE),
+        comp = VGroup(Text("Draper algorithm:", font_size=TS, color=WHITE),
                       Text("compensates coning", font_size=TS, color=GREEN),
                       Text("error grows with f · Δt", font_size=TS, color=RED)).arrange(DOWN, buff=0.15)
         comp.move_to([3.6, -0.2, 0])
-        txt = ("A strapdown attitude algorithm compensates for this drift. In the Draper report, the error that "
+        txt = ("In the Draper report, the attitude algorithm compensates for this drift. The error that "
                "remains grows with the frequency of the motion, times the step size.")
         with self.S(txt, cite="Blaha & Gilmore 1973, §3.2.3, p. 3-11; §5.2.2.a, pp. 5-15, 5-21; Fig. 4.3.8, p. 4-21") as t:
             T = self.sent_times(t, txt)
@@ -1285,7 +1301,7 @@ class Lecture(LectureScene):
                 keyf.scale_to_fit_width(CX1 - CX0 - 0.3)
             keyf.move_to([0, -2.65, 0])
             with self.key_after(t, "When the rate vector turns, the order of the small turns matters. That is "
-                                   "cone-ing, and strapdown algorithms compensate for it.",
+                                   "coning, and the Draper algorithm compensates for it.",
                                 cite="M&C §2.7, p. 38; Blaha & Gilmore 1973, p. 3-11, p. 5-15") as t2:
                 self.swap([FadeIn(keyf)], keep=[h, Nf, Bf, tr, res, comp], rt=1.0)
                 self.seq(t2, [(Circumscribe(keyf, color=VEC, stroke_width=5, buff=0.15), 2.0)])
@@ -1314,14 +1330,14 @@ class Lecture(LectureScene):
         g = MathTex(r"\dot A = -[\boldsymbol\omega\times]A", font_size=MS, color=VEC).move_to(mid(0))
         out.append(VGroup(g, cap(0, Text("ω in B", font_size=TS))))
         # 2: circle + tangent
-        c = mid(1)
-        r = (ch - 1.2) / 2
+        c = mid(1) + 0.15 * UP
+        r = (ch - 1.2) / 2 - 0.12
         a = -PI / 6
         p = c + r * np.array([np.cos(a), np.sin(a), 0])
         g = VGroup(Circle(r, color=GREY_B, stroke_width=4).move_to(c), Line(c, p, color=WHITE, stroke_width=5),
                    Dot(p, radius=0.1, color=WHITE),
                    arrow2(p, p + 0.8 * np.array([-np.sin(a), np.cos(a), 0]), VEC, 6, 0.2))
-        out.append(VGroup(g, cap(1, MathTex(r"\dot{\mathbf q} = \tfrac12[\boldsymbol\omega;0]\otimes\mathbf q",
+        out.append(VGroup(g, cap(1, MathTex(r"\dot{\mathbf q} = \frac{1}{2}[\boldsymbol\omega;0]\otimes\mathbf q",
                                             font_size=MS))))
         # 3: exact step
         g = MathTex(r"\mathbf q_+ = \delta\mathbf q\otimes\mathbf q", font_size=MS, color=VEC).move_to(mid(2))
@@ -1347,7 +1363,7 @@ class Lecture(LectureScene):
         txt = ("Body rates drive the attitude. q dot is one half of omega times q, and it keeps the norm. For a "
                "constant rate, one exact step does the job. For a varying rate, use Runge Kutta, then normalize. And when "
                "the rate vector turns, the order of small turns matters.")
-        with self.S(txt, cite="M&C §3.1.1, §3.2.1, pp. 68–71; §6.2.1, p. 251; Vallado §8.5, p. 529; "
+        with self.S(txt, cite="M&C §3.1.1, §3.2.1, pp. 68–71; §6.2.2, p. 251; Vallado §8.5, p. 529; "
                               "Blaha & Gilmore 1973, p. 5-15", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=VEC, scale_factor=1.1), run_time=0.9)

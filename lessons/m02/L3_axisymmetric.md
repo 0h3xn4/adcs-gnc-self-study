@@ -88,9 +88,10 @@ $\boldsymbol\omega$ (M&C pp. 93–94, Fig. 3.4).
 
 Both rotations have constant rates about axes that are fixed in their own
 frames: $\hat{\mathbf h}$ is fixed in N, $\mathbf b_3$ is fixed in B. So
-the attitude at time $t$ is a product of **three** rotations: one about
-$\mathbf b_3$ by $\dot\psi t$, the initial attitude, and one about
-$\hat{\mathbf h}_N$ by $\dot\phi t$. You must find the **order**. Use
+the attitude at time $t$ is a product of **three** rotations: the initial
+attitude, one about $\hat{\mathbf h}_N$ by $\dot\phi t$, and one about
+$\mathbf b_3$ by $\dot\psi t$ (listed in no particular order). You must
+find the **order**. Use
 Module 1: $\dot A = -[\boldsymbol\omega\times]A$, and check that your
 product gives $\boldsymbol\omega = \dot\phi\,\hat{\mathbf h}_B + \dot\psi\,\mathbf b_3$.
 A good tool: the derivative of $R(\mathbf e, \alpha(t))$ for a fixed axis
