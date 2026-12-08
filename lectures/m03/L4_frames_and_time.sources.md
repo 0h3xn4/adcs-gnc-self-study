@@ -70,7 +70,7 @@ Units: km, s. μ = 398 600.4418 km³/s² (lesson M03 L1), ω⊕ = 7.292 115 × 1
 | 24 | Key: positions take one rotation by GMST; velocities also need ω × r. | M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25) | page images |
 | 25 | The Earth is close to an ellipsoid; WGS-84 equatorial radius 6378.137 km; polar radius about 21 km shorter. | M&C §2.6.3, p. 34, Eqs. (2.71), (2.72) | page image; a − b = 21.38 km computed |
 | 26 | Geocentric latitude: angle of the position vector. Geodetic latitude: angle of the ellipsoid normal (local vertical). Most maps use geodetic latitude. | M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134 | page image M&C; text Vallado |
-| 27 | The difference is zero at the equator and the poles, peaks near 45° at 0.19°; mixing them up can cost about 20 km. | M&C §2.6.3, p. 35 ("12 arcmin at most"); Vallado §3.4.4, p. 170 ("errors up to about 20 km") | page image M&C; text Vallado; curve computed |
+| 27 | The difference is zero at the equator and the poles, peaks near 45° at 0.19°; Vallado warns that mixing them up can cost about 20 km. | M&C §2.6.3, p. 35 ("12 arcmin at most"); Vallado §3.4.4, p. 170 ("errors up to about 20 km") | page image M&C; text Vallado; curve computed |
 | 28 | First find N, the length of the normal from the surface to the z axis; x and y as on a sphere of radius N + h; z is derivation D8. | M&C §2.6.3, p. 35, Eqs. (2.73), (2.74a), (2.74b) | page image |
 | 29 | The way back has no simple formula; Vallado iterates (Algorithm 12), M&C give a closed form; test at the poles. | Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77) | text; page image M&C |
 | 30 | Key: geodetic latitude is the angle of the normal, not of r. | M&C §2.6.3, p. 34 | page image |
@@ -78,7 +78,7 @@ Units: km, s. μ = 398 600.4418 km³/s² (lesson M03 L1), ω⊕ = 7.292 115 × 1
 | 32 | RIC: R along the position vector; C along the angular momentum, normal to the orbit; I = C × R completes the set; Vallado calls it RSW. | Vallado §3.3.3, pp. 155–157, Fig. 3-15 | text |
 | 33 | I is along v only on circular orbits and at periapsis and apoapsis; elsewhere v leans away from I. | Vallado §3.3.3, p. 156 | text |
 | 34 | M&C's LVLH: z to the Earth's centre, y against the orbit normal, x completes the set; other groups define LVLH differently: state yours. | M&C §2.6.4, p. 36, Eq. (2.78); Vallado §3.3.3, pp. 156–157 | page image M&C; text Vallado |
-| 35 | Key: the matrix with rows R, I, C (in ECI) turns ECI components into RIC components; rows are the frame's axes as in Module 1. | M&C §2.6.4, p. 36, Eq. (2.79) (A_IO has the axes as columns, so its transpose has them as rows) | page image |
+| 35 | Key: the matrix with rows R, I, C (in ECI) turns ECI components into RIC components; each row is one axis of the frame, as in Module 1. | M&C §2.6.4, p. 36, Eq. (2.79) (A_IO has the axes as columns, so its transpose has them as rows) | page image |
 | 36 | Recap (key): the Earth's angle runs on UT1; a Julian day starts at noon; GMST turns ECI into ECEF with one rotation about z. | Vallado §3.5.1, pp. 179–183; M&C §2.6.3, p. 32, Eq. (2.67) | as rows 5, 12, 19 |
 | 37 | Recap (key): geodetic latitude follows the normal; RIC rides with the satellite; LVLH needs a stated convention. | M&C §2.6.3, p. 34; §2.6.4, p. 36; Vallado §3.3.3, pp. 156–157 | as rows 30, 32, 34 |
 

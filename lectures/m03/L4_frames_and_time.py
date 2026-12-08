@@ -510,7 +510,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 3 · about 11 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 3 · about 10 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -863,7 +863,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Create(frac), run_time=1.0)
 
-        date = Text("20 March 2026, 2:30 p.m. UT1", font_size=TX, color=WHITE).move_to([-3.2, 2.35, 0])
+        date = Text("20 March 2026, 2:30 p.m. UT1", font_size=TX, color=WHITE).move_to([-2.9, 2.35, 0])
         hrs = MathTex(r"h = 14.5", font_size=MS, color=YELLOW).move_to([2.0, 2.35, 0])
         notb = MathTex(r"\text{not } 2.5", font_size=MS, color=RED).next_to(hrs, RIGHT, buff=0.5)
         names = [r"367\,Y", r"-\mathrm{INT}\{\dots\}", r"\mathrm{INT}(275M/9)", r"D", r"\text{constant}",
@@ -1006,7 +1006,8 @@ class Lecture(LectureScene):
         gwl = Text("Greenwich", font_size=TS, color=GRW).move_to(self.EC + (self.ER + 0.35) * dirv(th) + 1.0 * RIGHT)
         eq_l = VGroup(Text("from: ECI x axis,", font_size=TX, color=ECI_C), Text("the mean vernal equinox", font_size=TX, color=ECI_C),
                       Text("to: the Greenwich meridian", font_size=TX, color=GRW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        eq_l.move_to([RX + 0.2, 0.6, 0])
+        self.fitw(eq_l, RBOX[1] - RBOX[0] - 0.4)
+        eq_l.move_to([RX, 0.6, 0])
         top_note = Text("seen from above the north pole", font_size=TS, color=GREY_B).move_to([LX + 0.2, -2.75, 0])
         txt = ("This angle has a name. Greenwich mean sidereal time is the angle from the ECI x axis, the mean vernal "
                "equinox, to the Greenwich meridian.")
@@ -1095,7 +1096,8 @@ class Lecture(LectureScene):
                     Text("ECEF: x through Greenwich,", font_size=TX, color=ECEF_C),
                     Text("turns with the Earth", font_size=TX, color=ECEF_C),
                     Text("both: z to the north pole", font_size=TX, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        lg.move_to([RX + 0.2, 0.9, 0])
+        self.fitw(lg, RBOX[1] - RBOX[0] - 0.4)
+        lg.move_to([RX, 0.9, 0])
         txt = ("ECI has its origin at the Earth's centre, and axes that do not rotate. Its z axis points north. ECEF shares "
                "the origin and the z axis. But its x axis passes through Greenwich, and it turns with the Earth.")
         with self.S(txt, cite="Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32") as t:
@@ -1187,8 +1189,9 @@ class Lecture(LectureScene):
             VGroup(MathTex(r"0.1'' \approx 3\ \mathrm m \text{ on the ground}", font_size=MS, color=GREY_B)))
         for it in items:
             it.arrange(RIGHT, buff=0.35)
-        items.arrange(DOWN, aligned_edge=LEFT, buff=0.42).move_to([RX + 0.1, 0.4, 0])
-        self.fitw(items, RBOX[1] - RBOX[0] - 0.1)
+        items.arrange(DOWN, aligned_edge=LEFT, buff=0.42)
+        self.fitw(items, RBOX[1] - RBOX[0] - 0.4)
+        items.move_to([RX, 0.4, 0])
         txt = ("The Earth's axis precesses, about fifty arcseconds a year. Nutation adds wobbles of up to about seventeen "
                "arcseconds. And the pole wanders on the crust by a few tenths of an arcsecond. A tenth is about three "
                "metres on the ground.")
@@ -1203,8 +1206,9 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(items[3]), run_time=1.0)
 
-        q = Text("J2000 positions, 25 years later?", font_size=TX, color=YELLOW).move_to([RX + 0.1, -2.55, 0])
-        self.fitw(q, RBOX[1] - RBOX[0] - 0.1)
+        q = Text("J2000 positions, 25 years later?", font_size=TX, color=YELLOW)
+        self.fitw(q, RBOX[1] - RBOX[0] - 0.4)
+        q.move_to([RX, -2.55, 0])
         txt = "Use this model on J two thousand positions, twenty five years later. How far off is a low orbit?"
         with self.S(txt, tone="question") as t:
             self.play(items.animate.shift(0.5 * UP), FadeIn(q), run_time=min(1.2, t.remaining))
@@ -1241,7 +1245,9 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Write(tv), run_time=1.5)
 
-        qtxt = Text("a point at rest on the equator", font_size=TX, color=WHITE).move_to([RX + 0.1, 0.2, 0])
+        qtxt = Text("a point at rest on the equator", font_size=TX, color=WHITE)
+        self.fitw(qtxt, RBOX[1] - RBOX[0] - 0.4)
+        qtxt.move_to([RX, 0.2, 0])
         txt = "Time for a quick check. A point rests on the equator. How fast does it move in ECI?"
         with self.S(txt, tone="question") as t:
             self.play(FadeIn(pt), FadeIn(qtxt), run_time=min(1.2, t.remaining))
@@ -1314,7 +1320,8 @@ class Lecture(LectureScene):
         defs = VGroup(Text("geocentric φ′: angle of r", font_size=TX, color=WHITE),
                       Text("geodetic φ: angle of the normal", font_size=TX, color=YELLOW),
                       Text("most maps: geodetic", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        defs.move_to([RX + 0.3, 0.3, 0])
+        self.fitw(defs, RBOX[1] - RBOX[0] - 0.4)
+        defs.move_to([RX, 0.3, 0])
         txt = ("That creates two latitudes. Geocentric latitude is the angle of the position vector. Geodetic latitude is "
                "the angle of the normal to the ellipsoid, the local vertical. Most maps use geodetic latitude.")
         with self.S(txt, cite="M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134") as t:
@@ -1346,9 +1353,10 @@ class Lecture(LectureScene):
                     MathTex(r"90^\circ", font_size=MS).next_to([X(90), Y(0), 0], DOWN, buff=0.15))
         yl = MathTex(r"\phi - \phi'", font_size=MS, color=YELLOW).move_to([X(0) + 0.75, Y(0.205) + 0.1, 0])
         km20 = Text("mix them up: up to about 20 km", font_size=TX, color=WHITE).move_to([LX + 0.1, 2.35, 0])
+        self.fitw(km20, 5.8)
         km20.add_background_rectangle(color="#0b1a2e", opacity=0.9, buff=0.08)
         txt = ("Let's compute it. The difference is zero at the equator and at the poles. It peaks near forty five "
-               "degrees, at zero point one nine degrees. Vallado notes that mixing them up can cost about twenty "
+               "degrees, at zero point one nine degrees. Vallado warns that mixing them up can cost about twenty "
                "kilometres.")
         with self.S(txt, cite="M&C §2.6.3, p. 35 (12 arcmin at most); Vallado §3.4.4, p. 170") as t:
             T = self.sent_times(t, txt)
@@ -1387,7 +1395,8 @@ class Lecture(LectureScene):
                       Text("Vallado iterates (Algorithm 12)", font_size=TX, color=GREY_B),
                       Text("M&C give a closed form", font_size=TX, color=GREY_B),
                       Text("test yours at the poles", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        back.move_to([RX + 0.3, 0.1, 0])
+        self.fitw(back, RBOX[1] - RBOX[0] - 0.4)
+        back.move_to([RX, 0.1, 0])
         txt = ("The way back, from ECEF to latitude, has no simple formula. Vallado iterates, and Markley and Crassidis "
                "give a closed form. Test yours at the poles.")
         with self.S(txt, cite="Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77)") as t:
@@ -1431,7 +1440,7 @@ class Lecture(LectureScene):
             return g
         tri = always_redraw(triad)
         uses = VGroup(Text("relative motion", font_size=TX), Text("orbit errors", font_size=TX)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX + 1.2, 1.4, 0])
+                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.7, 1.4, 0])
         txt = ("Last idea. For relative motion, and to describe orbit errors, you want axes that ride with the satellite.")
         with self.S(txt, cite="Vallado §3.3.3, pp. 155–156") as t:
             T = self.sent_times(t, txt)
@@ -1443,7 +1452,9 @@ class Lecture(LectureScene):
         fC = MathTex(r"\hat{\mathbf C} = \mathbf h / h", font_size=MS, color=CC_)
         fI = MathTex(r"\hat{\mathbf I} = \hat{\mathbf C} \times \hat{\mathbf R}", font_size=MS, color=IC_)
         rsw = Text("Vallado calls it RSW", font_size=TS, color=GREY_B)
-        fr = VGroup(fR, fC, fI, rsw).arrange(DOWN, aligned_edge=LEFT, buff=0.38).move_to([RX + 1.0, 0.2, 0])
+        fr = VGroup(fR, fC, fI, rsw).arrange(DOWN, aligned_edge=LEFT, buff=0.32)
+        self.fitw(fr, 5.4)
+        fr.move_to([3.7, 1.0, 0])
         txt = ("The RIC frame does this. R points along the position vector. C points along the angular momentum, "
                "normal to the orbit. And I completes the set, C cross R. Vallado calls this frame RSW.")
         with self.S(txt, cite="Vallado §3.3.3, pp. 155–157, Fig. 3-15") as t:
@@ -1474,7 +1485,8 @@ class Lecture(LectureScene):
         rule = VGroup(Text("I along v only:", font_size=TX, color=WHITE),
                       Text("circular orbits,", font_size=TX, color=GREY_B),
                       Text("periapsis and apoapsis", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        rule.move_to([RX + 1.2, -2.1, 0])
+        self.fitw(rule, 5.4)
+        rule.move_to([3.7, -2.0, 0])
         txt = ("No. Only on a circular orbit, and at periapsis and apoapsis. Elsewhere, the velocity leans away from I.")
         with self.S(txt, cite="Vallado §3.3.3, p. 156") as t:
             T = self.sent_times(t, txt)
@@ -1501,8 +1513,9 @@ class Lecture(LectureScene):
         fx = MathTex(r"\hat{\mathbf x} = \hat{\mathbf y} \times \hat{\mathbf z}", font_size=MS, color=LV)
         mc = Text("LVLH as in M&C", font_size=TX, color=LV)
         warn = Text("others differ: write yours down", font_size=TX, color=YELLOW)
-        fl = VGroup(mc, fz, fy, fx, warn).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.9, 0.1, 0])
-        self.fitw(fl, RBOX[1] - RBOX[0] + 0.6)
+        fl = VGroup(mc, fz, fy, fx, warn).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
+        self.fitw(fl, 5.4)
+        fl.move_to([3.7, 0.1, 0])
         txt = ("LVLH is the trap. Markley and Crassidis point z at the Earth's centre, and y against the orbit normal. "
                "x completes the set. Other groups define LVLH differently, so always write down which one you mean.")
         with self.S(txt, cite="M&C §2.6.4, p. 36, Eq. (2.78); Vallado §3.3.3, pp. 156–157") as t:
@@ -1520,18 +1533,18 @@ class Lecture(LectureScene):
         # quick check: the rows of the matrix
         mtx = MathTex(r"\left[\begin{array}{c} \hat{\mathbf R}^T \\ \hat{\mathbf I}^T \\ \hat{\mathbf C}^T \end{array}\right]"
                       r"\mathbf r_{ECI}", font_size=MT)
-        mtx.move_to([RX + 0.6, 0.6, 0])
+        mtx.move_to([2.9, 0.6, 0])
         qm = MathTex(r"= \ ?", font_size=MT, color=YELLOW).next_to(mtx, RIGHT, buff=0.3)
         txt = ("Time for a quick check. Write R, I and C in ECI, as the rows of a matrix. What does that matrix do?")
         with self.S(txt, tone="question") as t:
-            nu.set_value(110 * D2R)
+            nu.set_value(140 * D2R)
             tri2 = always_redraw(triad)
             self.swap([FadeIn(tri2), FadeIn(mtx), FadeIn(qm)], keep=[hd, orbit, earth], rt=1.0)
             self.add(tri2)
         self.wait(QPAUSE)
         ans = MathTex(r"= \mathbf r_{RIC}", font_size=MT, color=YELLOW).next_to(mtx, RIGHT, buff=0.3)
-        note = Text("rows = the frame's axes in ECI", font_size=TX, color=WHITE).move_to([RX + 0.6, -1.0, 0])
-        txt = "It turns ECI components into RIC components. The rows are the frame's axes, just as in Module one."
+        note = Text("each row: one axis, in ECI", font_size=TX, color=WHITE).move_to([3.7, -1.0, 0])
+        txt = "It turns ECI components into RIC components. Each row is one axis of the frame, just as in Module one."
         with self.S(txt, cite="M&C §2.6.4, p. 36, Eq. (2.79)", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(FadeOut(qm), FadeIn(ans), run_time=1.2)
