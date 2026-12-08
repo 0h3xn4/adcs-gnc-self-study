@@ -20,7 +20,7 @@ in the torques (M&C Ch. 3 introduction, p. 67). Rate gyros measure the
 angular rate, and rate-integrating gyros its integral (M&C §4.7, p. 140).
 So kinematics alone already gives you attitude propagation: M&C's
 multiplicative EKF propagates the quaternion with the estimated rate
-(§6.2.1, p. 251).
+(§6.2.2, p. 251).
 
 $\boldsymbol\omega$ is the rate of B relative to N, in **B** components
 (M&C Eq. 3.4 and p. 71).
@@ -64,7 +64,7 @@ quaternion (Lesson 3) and compose it on the correct side. This step is
 exact for constant rate, and it keeps unit norm because it is a product of
 unit quaternions (Solà 2017, §4.6.2, pp. 51–52; Solà composes on the other
 side because he uses the Hamilton convention). M&C use this discrete step to
-propagate the quaternion in the MEKF (§6.2.1, p. 251). Watch
+propagate the quaternion in the MEKF (§6.2.2, p. 251). Watch
 $\boldsymbol\omega = 0$.
 
 ### Runge–Kutta 4 for varying rate
