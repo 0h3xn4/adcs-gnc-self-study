@@ -1,8 +1,7 @@
-# Batch status (lectures). Pipeline per lecture: writer -> verifier -> writer applies fixes (SendMessage) -> I check render summary + audit -> commit + ff main -> copy to media/.
-# Two writers in flight (+ verifiers). Prompts: WRITER_PROMPT.md, VERIFIER_PROMPT.md (fill {MOD} {MM} {LES} {STEM} {TITLE} {PREV}).
-m01/L4_kinematics: verified; writer a7e937808b1dd103e applying fixes (lesson cite fixed 93151ae)
-m02/L1_inertia: DONE, merged (main 582eb62), media/M02_L1_Inertia.mp4
-m02/L2_euler_equations: writer a53bc1098a16d041b running
-Fixed: per-lecture render work folder (55b2feb).
-Notes: video copies go to media/MNN_LN_<Title>.mp4 (git-ignored). Send all videos to the user at the end (user reviews them then).
-m02/L3_axisymmetric: writer a3c28e769fa560af3 running
+# Batch status (lectures). Pipeline per lecture: writer -> verifier -> writer applies fixes -> I check render summary + audits + frames -> copy video to media/ -> ship in batches (branch from main, PR via gh api, squash merge, release; see CLAUDE.md).
+# Two writers in flight (+ verifiers). Prompts: mkprompt.py writer|verifier MM L (+ CONTINUE_NOTE.md for lectures with files on disk).
+m01/L4_kinematics: DONE (2026-12-08): 8.8 min, clean render, audio audit clean, frames reviewed. media/M01_L4_Kinematics.mp4. To ship with m02 L2/L3.
+m02/L1_inertia: DONE, merged earlier. Its media/ copy was lost with the old container: re-render before sending videos to the learner.
+m02/L2_euler_equations: writer running (new container)
+m02/L3_axisymmetric: writer running (new container)
+Next: m02/L4_numerics, m03/L1_two_body (prompts built in the scratchpad).
