@@ -1346,8 +1346,10 @@ class Lecture(LectureScene):
                "sits the space cone, fixed in space. They touch along omega.")
         with self.S(txt, cite="M&C §3.3.4.1, p. 93; Fig. 3.4, p. 94") as t:
             T = self.sent_times(t, txt)
-            self.swap([], rt=0.5)
-            self.play(FadeIn(h), FadeIn(obl), FadeIn(Hax), FadeIn(Hl), run_time=0.8)
+            old_h = self._headings[-2]                     # chapter 3 heading: fade it out before the new one comes in
+            self.swap([FadeIn(obl), FadeIn(Hax), FadeIn(Hl)], keep=[old_h], rt=0.8)
+            self.play(FadeOut(old_h), run_time=0.4)
+            self.play(FadeIn(h), run_time=0.5)
             self.at(t, T[1][0])
             self.play(FadeIn(body), FadeIn(b3ax), FadeIn(lab_b), run_time=1.2)
             self.at(t, T[2][0])
@@ -1383,11 +1385,11 @@ class Lecture(LectureScene):
         sc2 = self.cones_scene(v2, SOL_PR, I_PR, tt2, BETA_PR, ALPHA_PR, Lc)
         prl = Text("prolate", font_size=TX, color=GREY_B).move_to([RX, 2.4, 0])
         out = Text("space cone outside", font_size=TX, color=HC).move_to([RX, 1.2, 0])
-        was = VGroup(Text("oblate case:", font_size=TX, color=GREY_B),
+        was = VGroup(Text("coin (oblate):", font_size=TX, color=GREY_B),
                      Text("Check yourself, question 2", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15)
         was.move_to([RX, 0.1, 0])
         spd = Text("motion 2.5x faster", font_size=TS, color=GREY_B).move_to([RX, -2.6, 0])
-        txt = ("Outside. For a prolate body, the space cone rolls on the outside of the body cone. The oblate case is "
+        txt = ("Outside. For a prolate body, the space cone rolls on the outside of the body cone. For a coin, see "
                "check yourself, question two, in the lesson.")
         with self.S(txt, cite="M&C §3.3.4.1, p. 94, Fig. 3.4") as t:
             T = self.sent_times(t, txt)

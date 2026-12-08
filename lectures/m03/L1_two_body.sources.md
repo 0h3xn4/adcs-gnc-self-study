@@ -138,3 +138,25 @@ no disagreement in substance:
 - "ISS" is written on screen; the narration says "the International Space Station"
   and "the station".
 - "D1", "D2" are spoken "D one", "D two".
+
+Changes after the fast check (Whisper or the signal checks found no clean take):
+
+- "a table in Vallado's book" (heard "Velato's") → "a table in the course
+  textbook on orbits"; the screen still names Vallado.
+- "Real orbits also feel perturbations" (heard "fuel", and a hiccup) →
+  "Perturbations change real orbits, and the station needs many maneuvers to keep
+  its orbit" (Vallado p. 724: numerous station-keeping maneuvers to maintain its orbit).
+- "in SI units" (two capitals were read as a matrix symbol) → "in meters cubed per
+  second squared".
+- Goal 3 "use the conic equation…" (heard "konig") → "find the shape, the size, and
+  the period of an orbit"; the screen goal names conic, energy, Kepler III.
+- "the far end, the apoapsis" (heard "apopesis") → "the far end"; the screen tag
+  still says apoapsis.
+- Hiccups: "…and the square root of eight is two point eight" and
+  "…with p equal to h squared over mu" were split into two sentences.
+- "drift of h, epsilon and e" (final "e" unclear) → "drift of h, e and epsilon";
+  recap "the invariants" (heard "invariance") → "the three constants".
+
+Recogniser ambiguities left in the take report (the audio is right): numbers
+written as digits by Whisper ("seven thousand kilometers" → "7,000 km", "and a
+half" → ".5", "thirty nine thousand" → "39,000"), and the spelling "Valado".

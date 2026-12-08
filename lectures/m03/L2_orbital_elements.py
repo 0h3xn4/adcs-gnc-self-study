@@ -381,7 +381,14 @@ class Lecture(LectureScene):
 
     # -- checks (as in M01-M03) ----------------------------------------------------------
     def play(self, *args, **kwargs):
+        # live (always_redraw) groups are frozen while they fade in or out: their family may change size
+        live = [a.mobject for a in args if isinstance(a, (FadeIn, FadeOut)) and a.mobject.get_updaters()]
+        for m in live:
+            m.update()
+            m.suspend_updating()
         super().play(*args, **kwargs)
+        for m in live:
+            m.resume_updating()
         self._layout_check()
 
     def wait(self, *args, **kwargs):

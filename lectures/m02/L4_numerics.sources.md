@@ -233,8 +233,13 @@ selection):
 - "In nineteen sixty two": Whisper writes the year as digits and the audit
   compares "one nine six"; recogniser ambiguity (the audio says "nineteen sixty
   two"), kept.
-- Audio audit, final render: clip check "kilometers" -> "km" at 6:05.6 is
-  Whisper writing the unit as an abbreviation; the word was heard correctly,
-  and the full-track check shows no problem there. Kept.
-- Audio audit, final render: peak 0.80, 0 clipping, 0 clicks, 0 overlaps;
-  the only speech item is the year above (sim 0.93).
+- Audio audit, final render (after the claim check; 42 clips, 8.1 min):
+  peak 0.79, 0 clipping, 0 clicks, 0 overlaps; full-track speech check: only
+  the year above (sim 0.93). Per-clip items, both normaliser artefacts, kept:
+  "kilometers" -> "km" (6:09; Whisper writes the unit as an abbreviation) and
+  insert "minus" (2:47.8; Whisper writes "Runge-Kutta-4", and the hyphen
+  before 4 is read as a minus sign; the word "four" is heard correctly, and
+  three re-transcriptions of the rendered slot give clean text).
+- Silences in the final render: six intended pauses only (think pauses
+  2.7–2.8 s, quick checks 3.7 s); the 1.4 s gap between two recap key blocks
+  is gone (blocks merged).

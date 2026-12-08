@@ -110,7 +110,7 @@ drill items.
 | cos θ = I_a ω₃ / ‖H‖ | M&C p. 92, Eq. (3.106) (J₃ → I_a) |
 | "θ = ∠(b₃, H)", "∠(b₃, ω): body cone angle, not θ", "ω₃ < 0 ⇒ θ > 90°" | M&C p. 92, Eq. (3.106); p. 93, Eq. (3.114) |
 | "body cone: fixed in B", "space cone: fixed in N", "touch along ω", "rolls without slipping" | M&C p. 93; Fig. 3.4 |
-| "space cone outside" (prolate); "oblate case: Check yourself, question 2" (pointer) | M&C p. 94; lesson L3 |
+| "space cone outside" (prolate); "coin (oblate): Check yourself, question 2" (pointer) | M&C p. 94; lesson L3 |
 | A(0) "initial attitude" alone on top; R(b₃, ψ̇t) and R(ĥ_N, φ̇t) side by side below; "three factors, order = ?" | lesson L3 (order deliberately not shown) |
 | Ḣ = τ; ‖ΔH‖ = τΔt ≈ HΔϑ; turn rate = τ/H | M&C p. 79, Eq. (3.58); p. 85, Eq. (3.82) (L → τ) |
 | τΔt = HΔϑ, "large torque or long time" | M&C Eq. (3.82); lesson |
@@ -220,7 +220,7 @@ From `L3_axisymmetric.verification.md` (v1):
 - #36–#37: the lesson's Read section does not state where the space cone lies
   for an oblate body, so "oblate: space cone inside" and "the space cone sat
   inside" were removed. The prolate answer (p. 94) stays; the oblate case is a
-  pointer: "Check yourself, question 2".
+  pointer: "For a coin, see check yourself, question two" (screen "coin (oblate): Check yourself, question 2").
 - #7 (optional): cite now pp. 87, 90 (p. 87: "t" = transverse, read as image).
 - Layout: the ω⊥ label follows its turning arrow (placed by a clearance search
   around the tip); Jupiter moved off the sweep ellipse; the b₃ label in the

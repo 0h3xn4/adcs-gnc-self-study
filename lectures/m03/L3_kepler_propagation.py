@@ -680,9 +680,9 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(twelve), 1.0)])
         self.wait(PAUSE)
 
-        seg = smooth_curve([sat_pt(x) for x in np.linspace(DOTS_E[11] - 2 * np.pi, DOTS_E[1], 40)], RED, 8)
+        seg = smooth_curve([sat_pt(x) for x in np.linspace(DOTS_E[0], DOTS_E[1], 40)], RED, 8)
         crowd = Text("crowded", font_size=TS, color=SC_).move_to(sat_pt(np.pi) + np.array([-0.15, 0.6, 0]))
-        wide = Text("one step", font_size=TS, color=RED).move_to(sat_pt(0) + np.array([0.3, 2.35, 0]))
+        wide = Text("one step", font_size=TS, color=RED).move_to(sat_pt(DOTS_E[1] / 2) + np.array([0.75, 0.55, 0]))
         txt = ("Near apogee. Out there the satellite is slow, so the points bunch up. Near perigee, one step covers "
                "a huge arc. So nu does not grow evenly with time.")
         with self.S(txt) as t:
@@ -909,9 +909,9 @@ class Lecture(LectureScene):
     # 3 · Newton's method and its trap
     # ==================================================================
     def f_axes(self, ymin, ymax, ystep):
-        ax = Axes(x_range=[0, 2 * np.pi, np.pi / 2], y_range=[ymin, ymax, ystep], x_length=7.4, y_length=4.6,
+        ax = Axes(x_range=[0, 2 * np.pi, np.pi / 2], y_range=[ymin, ymax, ystep], x_length=7.4, y_length=4.2,
                   axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": True, "tick_size": 0.08},
-                  tips=False).move_to([-2.25, -0.45, 0])
+                  tips=False).move_to([-2.25, -0.2, 0])
         xl = VGroup(*[MathTex(s, font_size=MS, color=GREY_B).next_to(ax.c2p(v, ymin), DOWN, buff=0.15)
                       for s, v in ((r"0^\circ", 0), (r"180^\circ", np.pi), (r"360^\circ", 2 * np.pi))])
         el = MathTex("E", font_size=MS, color=EC_).next_to(ax.c2p(2 * np.pi, 0), UR, buff=0.12)
@@ -993,8 +993,9 @@ class Lecture(LectureScene):
 
         # the trap
         F2, dF2 = F_of(E_TRAP, M_TRAP)
-        ax2, labs2 = self.f_axes(-1.5, 6.0, 1.5)
-        curve2 = ax2.plot(F2, x_range=[0, 2 * np.pi], color=FC_, stroke_width=5)
+        ax2, labs2 = self.f_axes(-0.5, 2.0, 0.5)
+        x_top = brentq(lambda x: F2(x) - 2.0, 0.5, 4.0)
+        curve2 = ax2.plot(F2, x_range=[0, x_top], color=FC_, stroke_width=5)
         curve2.audit_ok = True
         par = VGroup(MathTex(r"e = 0.99", font_size=MT, color=FC_),
                      MathTex(r"M = 0.05\ \mathrm{rad}", font_size=MT)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
@@ -1106,7 +1107,7 @@ class Lecture(LectureScene):
         h = self.heading("4 · Hyperbolas")
         s = 0.55
         fc = np.array([-2.2, -0.3, 0])
-        pp = 1.6
+        pp = 4.0
         ninf = np.radians(NU_MAX_H)
         nus = np.linspace(-ninf + 0.02, ninf - 0.02, 400)
         pts = [fc + s * np.array([pp / (1 + E_H * np.cos(v)) * np.cos(v), pp / (1 + E_H * np.cos(v)) * np.sin(v), 0])
@@ -1148,7 +1149,7 @@ class Lecture(LectureScene):
 
         ax = Axes(x_range=[0, 4, 1], y_range=[0, 50, 10], x_length=6.6, y_length=4.4,
                   axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": True, "tick_size": 0.08},
-                  tips=False).move_to([-2.6, -0.45, 0])
+                  tips=False).move_to([-2.6, -0.25, 0])
         cur = ax.plot(lambda x: E_H * np.sinh(x) - x, x_range=[0, 3.95], color=MC_, stroke_width=5)
         cur.audit_ok = True
         xl = VGroup(MathTex("H", font_size=MS, color=SC_).next_to(ax.c2p(4, 0), UR, buff=0.1),
@@ -1201,12 +1202,12 @@ class Lecture(LectureScene):
         def st():
             return state_at(T0_FG + tt.get_value())
         r0p, v0p = S0[0], S0[1]
-        VS = 2.2 / np.linalg.norm(v0p)                       # scene length of v0 (independent of the km scale)
+        VS = 1.2 / np.linalg.norm(v0p)                       # scene length of v0 (independent of the km scale)
 
         r0a = arrow2(FOC, opt(r0p), WHITE, 6, 0.22)
         v0a = arrow2(opt(r0p), opt(r0p) + VS * np.array([*v0p, 0]) / 1.0 * 1.0, SC_, 6, 0.22)
         l_r0 = MathTex(r"\mathbf r_0", font_size=MS).next_to(opt(r0p), LEFT, buff=0.15)
-        l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), LEFT, buff=0.15)
+        l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), RIGHT, buff=0.15)
         sat = always_redraw(lambda: Dot(opt(st()[0]), radius=0.13, color=SC_))
         q = VGroup(MathTex(r"\mathbf r_0,\ \mathbf v_0\ \text{now}", font_size=MT),
                    MathTex(r"\mathbf r,\ \mathbf v\ \text{after}\ \Delta t\ ?", font_size=MT, color=SC_)
@@ -1384,10 +1385,13 @@ class Lecture(LectureScene):
         c = mid(2)
         x0, x1 = c[0] - 1.5, c[0] + 1.5
         base = c[1] - 0.6
-        crv = smooth_curve([[x0 + 3 * u, base - 0.2 + 1.6 * (u - 0.95 * np.sin(np.pi * u) / np.pi) ** 1.0 * 1.0, 0]
-                            for u in np.linspace(0, 1, 40)], FC_, 4)
+        Ft, dFt = F_of(E_TRAP, M_TRAP)
+        ky = 1.5 / Ft(2 * np.pi)
+        crv = smooth_curve([[x0 + 3 * u, base + ky * Ft(2 * np.pi * u), 0] for u in np.linspace(0, 1, 60)], FC_, 4)
+        xe1 = x0 + 3 * TRAP[1] / (2 * np.pi)
         g = VGroup(Line([x0, base, 0], [x1, base, 0], color=GREY_B, stroke_width=4), crv,
-                   Line([x0, base - 0.2, 0], [x1, base - 0.1, 0], color=FC_, stroke_width=4).set_opacity(0.8))
+                   Line([x0 + 3 * M_TRAP / (2 * np.pi), base + ky * Ft(M_TRAP), 0], [xe1, base, 0], color=YELLOW,
+                        stroke_width=5))
         g[2].audit_ok = True
         out.append(VGroup(g, cap(2, MathTex(r"F'(0) = 1 - e", font_size=MS, color=FC_))))
         # 4: hyperbola

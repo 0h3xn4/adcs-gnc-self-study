@@ -512,7 +512,7 @@ class Lecture(LectureScene):
             self.mark_small(l_mol)
         pin = arrow2(l_iss.get_right() + 0.1 * RIGHT, ec + (R_E / 1e3 * s + 0.08) * np.array([-0.8, -0.6, 0]),
                      HC, 5, 0.18)
-        src = Text("data: Vallado, Table 9-4", font_size=TS, color=GREY_B).move_to([-4.2, -2.55, 0])
+        src = Text("data: Vallado, Table 9-4", font_size=TS, color=GREY_B).move_to([-3.8, -2.55, 0])
         txt = ("Welcome to Module three. Here are two real orbits from a table in the course textbook on orbits. The International "
                "Space Station flies on an almost perfect circle, about four hundred kilometers up. A Molniya "
                "satellite swings from below two thousand kilometers to almost thirty nine thousand.")
@@ -529,8 +529,8 @@ class Lecture(LectureScene):
         one = MathTex(r"\ddot{\mathbf r} = -\frac{\mu}{r^3}\,\mathbf r", font_size=MT).move_to([-4.2, 1.6, 0])
         one.audit_ok = True
         txt = ("Very different shapes, yet one equation describes both. It is the two body problem, the starting "
-               "point for more complex study. Perturbations change real orbits, and the station flies many station "
-               "keeping maneuvers. But first, the ideal case.")
+               "point for more complex study. Perturbations change real orbits, and the station needs many maneuvers "
+               "to keep its orbit. Today, you study the ideal case.")
         with self.S(txt, cite="Vallado §1.3, pp. 20, 23, Eq. (1-14); §9.10, p. 724") as t:
             T = self.sent_times(t, txt)
             self.play(Write(one), run_time=1.5)
