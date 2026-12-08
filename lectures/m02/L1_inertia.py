@@ -565,11 +565,12 @@ class Lecture(LectureScene):
         f = lambda x: 0.35 * np.sin(1.3 * x) + 0.12 * x
         curve = VMobject(stroke_color=WHITE, stroke_width=5).set_points_smoothly([c + np.array([x, f(x), 0]) for x in xs])
         g = VGroup(curve)
-        for x in (-1.2, 0.0, 0.0, 1.2):
-            d = 0.39 * 1.3 * np.cos(1.3 * x) + 0.12
+        # four distinct slope segments (two different ones at the midpoint, as in Vallado Fig. 8-2), lifted off the curve
+        for x, dd in ((-1.2, 0.0), (0.0, 0.45), (0.0, -0.45), (1.2, 0.0)):
+            d = 0.35 * 1.3 * np.cos(1.3 * x) + 0.12 + dd
             u = np.array([1, d, 0]) / np.hypot(1, d)
-            p = c + np.array([x, f(x), 0])
-            g.add(Line(p - 0.45 * u, p + 0.45 * u, color=OM, stroke_width=6))
+            p = c + np.array([x, f(x) + 0.22, 0])
+            g.add(Line(p - 0.42 * u, p + 0.42 * u, color=OM, stroke_width=6))
         g.add(*[Dot(c + np.array([x, f(x), 0]), radius=0.08, color=OM) for x in (-1.2, 0.0, 1.2)])
         out.append(VGroup(g, cap(2, Text("RK4: 4 slopes", font_size=TS, color=GREY_B))))
         return out
