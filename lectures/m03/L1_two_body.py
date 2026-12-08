@@ -512,8 +512,8 @@ class Lecture(LectureScene):
             self.mark_small(l_mol)
         pin = arrow2(l_iss.get_right() + 0.1 * RIGHT, ec + (R_E / 1e3 * s + 0.08) * np.array([-0.8, -0.6, 0]),
                      HC, 5, 0.18)
-        src = Text("altitudes from Vallado, Table 9-4", font_size=TS, color=GREY_B).move_to([-4.2, -2.55, 0])
-        txt = ("Welcome to Module three. Here are two real orbits from a table in Vallado's book. The International "
+        src = Text("data: Vallado, Table 9-4", font_size=TS, color=GREY_B).move_to([-4.2, -2.55, 0])
+        txt = ("Welcome to Module three. Here are two real orbits from a table in the course textbook on orbits. The International "
                "Space Station flies on an almost perfect circle, about four hundred kilometers up. A Molniya "
                "satellite swings from below two thousand kilometers to almost thirty nine thousand.")
         with self.S(txt, cite="Vallado §9.10, pp. 724, 726, Table 9-4") as t:
@@ -528,9 +528,9 @@ class Lecture(LectureScene):
 
         one = MathTex(r"\ddot{\mathbf r} = -\frac{\mu}{r^3}\,\mathbf r", font_size=MT).move_to([-4.2, 1.6, 0])
         one.audit_ok = True
-        txt = ("Very different shapes, yet one equation describes both, the two body problem. It is the starting "
-               "point for more complex study. Real orbits also feel perturbations, and the station flies many "
-               "station keeping maneuvers. But first, the ideal case.")
+        txt = ("Very different shapes, yet one equation describes both. It is the two body problem, the starting "
+               "point for more complex study. Perturbations change real orbits, and the station flies many station "
+               "keeping maneuvers. But first, the ideal case.")
         with self.S(txt, cite="Vallado §1.3, pp. 20, 23, Eq. (1-14); §9.10, p. 724") as t:
             T = self.sent_times(t, txt)
             self.play(Write(one), run_time=1.5)
@@ -572,15 +572,15 @@ class Lecture(LectureScene):
         goals = VGroup(
             Tex(r"1 $\,\cdot\,$ write the two-body equation and integrate it", font_size=MS),
             Tex(r"2 $\,\cdot\,$ compute its three constants: $\mathbf h$, $\varepsilon$, $\mathbf e$", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ use the conic equation, the energy and Kepler's third law", font_size=MS),
+            Tex(r"3 $\,\cdot\,$ find shape, size and period: conic, energy, Kepler III", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
         if goals.width > CX1 - CX0 - 0.3:
             goals.scale_to_fit_width(CX1 - CX0 - 0.3)
             self.mark_small(goals)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, write the two body equation and integrate it. Second, "
-               "compute its three constants of motion. Third, use the conic equation, the energy, and Kepler's "
-               "third law.")
+               "compute its three constants of motion. Third, find the shape, the size, and the period of an "
+               "orbit.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -667,7 +667,7 @@ class Lecture(LectureScene):
         mu2 = MathTex(r"\mu = 3.986004418\times 10^{14}\ \mathrm{m^3/s^2}", font_size=MS).move_to([RX, -1.3, 0])
         txt = ("Mu is G times the sum of the two masses. The satellite is tiny, so mu is simply the Earth's "
                "gravitational parameter. In this course, it is about three point nine eight six times ten to the "
-               "fourteen, in SI units.")
+               "fourteen, in meters cubed per second squared.")
         with self.S(txt, cite="Vallado §1.3, p. 23, Eq. (1-13); §1.3.5, p. 31, Eq. (1-28), Example 1-1") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(mu1), run_time=1.2)
@@ -698,9 +698,9 @@ class Lecture(LectureScene):
 
         base = -2.6
         bs = Rectangle(width=0.8, height=G_SURF * 0.33, stroke_width=0, fill_color=GC, fill_opacity=0.85)
-        bs.move_to([RX - 1.5, base + G_SURF * 0.33 / 2, 0])
+        bs.move_to([RX - 1.9, base + G_SURF * 0.33 / 2, 0])
         bo = Rectangle(width=0.8, height=G_400 * 0.33, stroke_width=0, fill_color=GC, fill_opacity=0.85)
-        bo.move_to([RX + 1.3, base + G_400 * 0.33 / 2, 0])
+        bo.move_to([RX + 0.6, base + G_400 * 0.33 / 2, 0])
         ln = Line([RX - 2.6, base, 0], [RX + 2.6, base, 0], color=GREY_B, stroke_width=4)
         vs = MathTex(rf"{G_SURF:.1f}", font_size=MS).next_to(bs, RIGHT, buff=0.2).align_to(bs, UP)
         vo = MathTex(rf"{G_400:.1f}", font_size=MS).next_to(bo, RIGHT, buff=0.2).align_to(bo, UP)
@@ -823,7 +823,7 @@ class Lecture(LectureScene):
         tags = VGroup(Text("periapsis", font_size=TS).move_to(orb_pt([RP, 0]) + np.array([0.75, -0.75, 0])),
                       Text("apoapsis", font_size=TS).move_to(pa + np.array([0.95, 0.45, 0])))
         txt = ("At periapsis, the closest point. There, h is just r times v. The smallest r needs the largest v. Here it "
-               "is nine point four kilometers per second, and only two point seven at the far end, the apoapsis.")
+               "is nine point four kilometers per second, and only two point seven at the far end.")
         with self.S(txt, cite="Vallado §1.2, p. 19, Fig. 1-9; §1.3.2, p. 24, Eqs. (1-16), (1-17)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(tags[0])], keep=[h, earth, orb, scale, hs, hl, hc, sat], rt=1.0)
@@ -844,15 +844,15 @@ class Lecture(LectureScene):
         earth, orb = self.orbit_picture()
         tt = ValueTracker(0.0)
         sat = self.sat_group(tt, show_r=False)
-        form = MathTex(r"\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}", font_size=MT).move_to([RX, 2.3, 0])
-        k = 0.035 / 1e6
+        form = MathTex(r"\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}", font_size=MT).move_to([RX, 2.2, 0])
+        k = 0.03 / 1e6
         y0 = -0.55
         xk, xp, xe = RX - 1.7, RX, RX + 1.7
         base = Line([RX - 2.6, y0, 0], [RX + 2.6, y0, 0], color=GREY_B, stroke_width=4)
-        labs = VGroup(MathTex(r"\tfrac{v^2}{2}", font_size=MS, color=VC).move_to([xk, 1.45, 0]),
-                      MathTex(r"-\tfrac{\mu}{r}", font_size=MS, color=GC).move_to([xp, 1.45, 0]),
-                      MathTex(r"\varepsilon", font_size=MS).move_to([xe, 1.45, 0]))
-        assert y0 + k * V0 ** 2 / 2 < 1.05 and y0 - k * MU / R0 > CY0 + 0.3
+        labs = VGroup(MathTex(r"\tfrac{v^2}{2}", font_size=MS, color=VC).move_to([xk, 1.2, 0]),
+                      MathTex(r"-\tfrac{\mu}{r}", font_size=MS, color=GC).move_to([xp, 1.2, 0]),
+                      MathTex(r"\varepsilon", font_size=MS).move_to([xe, 1.2, 0]))
+        assert y0 + k * V0 ** 2 / 2 < 0.8 and y0 - k * MU / R0 > CY0 + 0.3
 
         def bars():
             x = state(tt.get_value())
@@ -977,7 +977,7 @@ class Lecture(LectureScene):
 
         qa = MathTex(rf"a \to 2a:\quad T \to {K_DOUBLE:.2f}\,T", font_size=MT, color=VC).move_to(qd)
         why = MathTex(r"\sqrt{2^3} = \sqrt{8}", font_size=MS).move_to([RX, -1.9, 0])
-        txt = "About two point eight times. The cube grows eight fold, and the square root of eight is two point eight."
+        txt = "About two point eight times. The cube grows eight fold. And the square root of eight is about two point eight."
         with self.S(txt, cite="Vallado §1.3.5, p. 30, Eq. (1-26)") as t:
             T = self.sent_times(t, txt)
             self.play(ReplacementTransform(qd, qa), run_time=1.0)
@@ -1038,7 +1038,7 @@ class Lecture(LectureScene):
         cf = MathTex(r"r = \frac{p}{1 + e\cos\nu}", font_size=MT).move_to([RX, 0.6, 0])
         pf = MathTex(r"p = \frac{h^2}{\mu}", font_size=MT).move_to([RX, -1.1, 0])
         txt = ("Now dot e with r, and call the angle between them the true anomaly, nu. A line of algebra gives the "
-               "shape. r equals p over one plus e cosine nu, with p equal to h squared over mu.")
+               "shape. r equals p over one plus e cosine nu. Here p is h squared over mu.")
         with self.S(txt, cite="Vallado §1.3.4, pp. 28–29, Eqs. (1-19), (1-24)") as t:
             T = self.sent_times(t, txt)
             self.swap([GrowArrow(rr)], keep=[h, earth, orb, sat, el, ef], rt=1.0)
@@ -1096,6 +1096,7 @@ class Lecture(LectureScene):
                        MathTex(rf"\varepsilon = {sgn(eps / 1e6, 1)}\ \mathrm{{km^2/s^2}}", font_size=MS),
                        MathTex(rf"e = {e:.2f}", font_size=MS, color=EC),
                        Text(shape_name(e), font_size=TX, color=YELLOW))
+            g[3].small_ok = True          # font 32; the size getter misreads it inside always_redraw
             g.arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([-4.3, 1.0, 0]).align_to([-6.3, 0, 0], LEFT)
             return g
         ro = always_redraw(readout)
@@ -1125,6 +1126,9 @@ class Lecture(LectureScene):
         m4 = VGroup(Text("Module 4: J2 moves the perigee", font_size=TS, color=EC),
                     Text("sketch, angle exaggerated", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
         m4.move_to([RX, 0.0, 0])
+        if m4.width > RBOX[1] - RBOX[0] - 0.3:
+            m4.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.3)
+            self.mark_small(m4)
         with self.key_after(t, "One constant vector sets the shape and its direction. In Module four, J two makes the "
                                "perigee move. Then e turns with it.",
                             cite="Vallado §2.4.1, p. 98; §9.6.1, p. 660") as t2:
@@ -1134,7 +1138,7 @@ class Lecture(LectureScene):
             self.at(t2, T2[1][0])
             self.play(FadeIn(m4), run_time=0.8)
             sk_s.clear_updaters()
-            self.play(Rotate(turn, angle=np.radians(25), about_point=FOC), run_time=max(1.5, t2.remaining - 0.3))
+            self.play(Rotate(turn, angle=np.radians(-20), about_point=FOC), run_time=max(1.5, t2.remaining - 0.3))
 
     # ==================================================================
     # 5 · Check your propagator
@@ -1194,7 +1198,7 @@ class Lecture(LectureScene):
         x_ref, x_late = state(0.42 * T_ORB), state(0.39 * T_ORB)
         d_ref = Dot(orb_pt(x_ref[:2]), radius=0.13, color=WHITE)
         d_late = Dot(orb_pt(x_late[:2]), radius=0.13, color=YELLOW)
-        gap = Text("gap drawn large", font_size=TS, color=GREY_B).move_to([LX - 1.6, 2.4, 0])
+        gap = Text("gap drawn large", font_size=TS, color=GREY_B).move_to([LX - 1.1, 2.45, 0])
         txt = ("The error adds up, orbit after orbit. After a thousand orbits, the satellite is about half a minute "
                "late along its track. A constant energy error gives an along track error that grows linearly in time.")
         with self.S(txt) as t:
@@ -1223,7 +1227,7 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(Create(l2), FadeIn(v2), run_time=1.5)
             with self.key_after(t, "So when you report a propagation, state the integrator, the tolerances, and the "
-                                   "drift of h, epsilon and e.", cite=None) as t2:
+                                   "drift of h, e and epsilon.", cite=None) as t2:
                 self.swap([FadeIn(rep)], keep=[h], rt=1.2)
 
     # ==================================================================
@@ -1315,7 +1319,7 @@ class Lecture(LectureScene):
             for k in range(1, 3):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = "The eccentricity vector points to periapsis and sets the shape. And the drift of the invariants measures your integrator."
+        txt = "The eccentricity vector points to periapsis and sets the shape. And the drift of the three constants measures your integrator."
         with self.S(txt, cite="Vallado §2.4.1, p. 98; §1.2, p. 20, Table 1-1", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
@@ -1329,7 +1333,7 @@ class Lecture(LectureScene):
         if nxt[1].width > CX1 - CX0 - 0.3:
             nxt[1].scale_to_fit_width(CX1 - CX0 - 0.3)
             self.mark_small(nxt[1])
-        with self.S("Next, open the lesson notebook. Integrate a low orbit for one day, and predict the energy error "
-                    "before you run it. Then derive D one and D two on paper, and run the lesson check.") as t:
+        with self.S("Next, open the lesson notebook. Integrate a low orbit for one day. Before you run it, sketch the "
+                    "energy error you expect. Then derive D one and D two on paper, and run the lesson check.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)

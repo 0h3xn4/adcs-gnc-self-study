@@ -34,7 +34,7 @@ are fixed examples, not drill items.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Two real orbits from Vallado's table of typical satellites: ISS perigee/apogee altitude 392/406 km, e = 0.001033 (almost a circle, about 400 km up); Molniya 1-93 1794/38 567 km, e = 0.692298. | Vallado §9.10, p. 726, Table 9-4 (p. 724 introduces the table) | page images; numeric (e recomputed from the altitudes, asserted) |
+| 1 | Two real orbits from a table in the course textbook on orbits (Vallado's table of typical satellites: ISS perigee/apogee altitude 392/406 km, e = 0.001033 (almost a circle, about 400 km up); Molniya 1-93 1794/38 567 km, e = 0.692298. | Vallado §9.10, p. 726, Table 9-4 (p. 724 introduces the table) | page images; numeric (e recomputed from the altitudes, asserted) |
 | 2 | One equation describes both (two-body equation); it often serves as the starting point for more complex study; perturbations change real orbits; the ISS executes numerous station-keeping maneuvers. | Vallado §1.3, p. 20; §1.3.1, p. 23, Eq. (1-14); §9.10, p. 724 | page images |
 | 3 | Recap of M02 L4: RK4 evaluates the derivative at its own stage time and state; fourth-order global error (error ÷ 16 per halving); a conserved quantity's drift is a health check (torque-free: H constant). | Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.1, p. 79, Eq. (3.58) | page images |
 | 4 | Two point masses; gravity pulls them toward each other; r measured from the Earth's center; relative motion r̈ = −μ r / r³. | Vallado §1.3, pp. 21–23, Eqs. (1-12)–(1-14) | page images (p. 23 for Eqs. 1-13, 1-14) |
@@ -60,7 +60,7 @@ are fixed examples, not drill items.
 | 24 | Plain words: polar form of a conic section with the Earth at one (the primary) focus; ν = 0 at periapsis, ν = 180° at apoapsis. | Vallado §1.1.3, p. 13; §1.2, p. 19, Fig. 1-9; §2.4.1, p. 97 | text (p. 13); page images (pp. 19, 97) |
 | 25 | At escape speed ε = 0, e = 1, parabola; faster: ε > 0, e > 1, hyperbola with a < 0. | Vallado §1.2, p. 20, Table 1-1; §1.3.3, pp. 26–27, Eq. (1-21); §1.3.6, p. 33, Eq. (1-34) | page images; numeric (family at 7000 km, asserted) |
 | 26 | Key: one constant vector sets the shape and direction; in Module 4, J2 causes apsidal motion (the perigee moves), so e turns. | Vallado §2.4.1, p. 98; §9.6.1, p. 660 | page images |
-| 27 | h, ε, e must stay constant (they are integrals of Eq. 1-14), so the drift of a numerical solution measures its error. | Vallado §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98 | page images (the error-budget reading is the lesson's; the numbers are computed) |
+| 27 | Every integrator makes errors (RK4: truncation error O(h⁵) per step); h, ε, e must stay constant (they are integrals of Eq. 1-14), so the drift of a numerical solution measures its error. | Vallado §8.5, p. 529; §1.3.2, p. 24, Eq. (1-15); §1.3.3, p. 26, Eq. (1-20); §2.4.1, p. 98 | page images (the error-budget reading is the lesson's; the numbers are computed) |
 | 28 | Recap key 1: the equation, h constant → flat, ε fixes a, a fixes T. | Vallado Eqs. (1-14), (1-15), (1-21), (1-26) | as rows 4, 11, 16, 18 |
 | 29 | Recap key 2: e points to periapsis and sets the shape; the drift of the invariants measures the integrator. | Vallado §2.4.1, p. 98; §1.2, p. 20, Table 1-1 | as rows 21, 25, 27 |
 
