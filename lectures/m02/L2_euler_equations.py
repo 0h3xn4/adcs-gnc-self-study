@@ -734,7 +734,7 @@ class Lecture(LectureScene):
             goals.scale_to_fit_width(CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, derive Euler's equations from Newton's law, with wheels. "
-               "Second, use two conserved quantities to draw the motion. Third, predict which spins are stable, "
+               "Second, use two conserved quantities to draw the motion. Third, tell which spins are stable, "
                "with and without energy loss.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
