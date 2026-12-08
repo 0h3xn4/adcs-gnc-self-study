@@ -1170,7 +1170,7 @@ class Lecture(LectureScene):
         flat = VMobject(stroke_color=GREEN, stroke_width=7).set_points_as_corners(
             [Pp(a, b) for a, b in zip(tg, NORM4N)])
         nz = MathTex(r"\mathbf q \leftarrow \mathbf q/\|\mathbf q\|", font_size=MT, color=GREEN).move_to([-1.5, -0.4, 0])
-        txt = ("So check the norm over time, and normalize after each step. Divide q by its length. Markley and "
+        txt = ("So check the norm over time, and normalize q after each step. Divide q by its length. Markley and "
                "Crassidis also normalize the estimates of one of their filters, for numerical precision.")
         with self.S(txt, cite="Solà 2017, §4.6.2, p. 52; M&C §5.8, p. 222") as t:
             T = self.sent_times(t, txt)
