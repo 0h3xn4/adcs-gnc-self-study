@@ -763,7 +763,7 @@ class Lecture(LectureScene):
         ro = rd * R500 / R_E
         e5, d5 = self.ring_steps(c, rd, ro, 100, YELLOW)
         st = VGroup(MathTex(rf"500\ \mathrm{{km}}:\ T = {T500 / 60:.1f}\ \mathrm{{min}}", font_size=MS),
-                    Text("about 100 steps per revolution", font_size=TS, color=YELLOW),
+                    Text("about 100 steps per orbit", font_size=TS, color=YELLOW),
                     MathTex(rf"1\ \mathrm{{day}} \approx {STEPS_DAY:,.0f}".replace(",", r"\,") + r"\ \text{steps}",
                             font_size=MT, color=YELLOW)).arrange(DOWN, buff=0.45).move_to([RX, 0.0, 0])
         self.fitw(st[1], RW - 0.2)
@@ -793,24 +793,24 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(Indicate(st[2], color=YELLOW, scale_factor=1.08), run_time=1.5)
 
-        q = Text("largest extra force near Earth?", font_size=TX, color=VC).move_to([RX, 2.3, 0])
+        q = Text("largest extra force?", font_size=TX, color=VC).move_to([RX, 2.3, 0])
         self.fitw(q, RW - 0.2)
         with self.S("Before I show it. Near the Earth, which extra force is the biggest?", tone="question") as t:
             self.swap([FadeIn(q)], keep=[hd, e5, d5], rt=0.8)
         self.wait(PAUSE)
 
-        rank = VGroup(Text("near Earth", font_size=TX, color=GREY_B),
-                      Text("1 · the bulge (J2)", font_size=TX, color=JC),
-                      Text("2 · air drag", font_size=TX, color=DC),
-                      Text("farther out", font_size=TX, color=GREY_B),
-                      Text("Sun, Moon, sunlight pressure", font_size=TX, color=SC_)
+        rank = VGroup(Text("near Earth", font_size=TS, color=GREY_B),
+                      Text("1 · the bulge (J2)", font_size=TS, color=JC),
+                      Text("2 · air drag", font_size=TS, color=DC),
+                      Text("farther out", font_size=TS, color=GREY_B),
+                      Text("Sun, Moon, solar pressure", font_size=TS, color=SC_)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(rank, RW - 0.3)
         rank.move_to([RX, 0.1, 0])
         rank[3].shift(0.2 * DOWN)
         rank[4].shift(0.2 * DOWN)
         txt = ("The bulge of the Earth. Next comes air drag, and in a satellite's last few orbits, drag can even win. "
-               "Farther out, the Sun, the Moon and sunlight pressure take over.")
+               "Farther out, the Sun, the Moon and solar pressure take over.")
         with self.S(txt, cite="Vallado §8.6.1, p. 547; §8.6.2, p. 551") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(rank[0]), FadeIn(rank[1])], keep=[hd, e5, d5], rt=0.8)
@@ -837,7 +837,7 @@ class Lecture(LectureScene):
         lR = MathTex(rf"{R_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([A_ / 2 + 0.1, -0.4, 0]))
         lB = MathTex(rf"{B_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([0.95, B_ * 0.6, 0]))
         diff = MathTex(rf"R - b \approx {(R_E - B_E) / 1e3:.0f}\ \mathrm{{km}}", font_size=MT, color=JC).move_to([RX, 1.9, 0])
-        exa = Text("flattening hugely exaggerated", font_size=TS, color=GREY_B).move_to([RX, 1.0, 0])
+        exa = Text("flattening exaggerated", font_size=TS, color=GREY_B).move_to([RX, 1.0, 0])
         self.fitw(exa, RW - 0.2)
         txt = ("The Earth is not a perfect sphere. At the equator, its radius is about twenty one kilometers larger than "
                "at the poles. This picture exaggerates the flattening a lot.")
@@ -910,7 +910,7 @@ class Lecture(LectureScene):
         earth, ring, axis_, arrows = self.field_picture(cf, 1.2, 1.85)
         note = Text("ring at 500 km, not to scale", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
         self.fitw(note, RW - 0.2)
-        q = Text("over the equator: harder or less?", font_size=TX, color=VC).move_to([RX, 2.3, 0])
+        q = Text("equator: more pull or less?", font_size=TX, color=VC).move_to([RX, 2.3, 0])
         self.fitw(q, RW - 0.2)
         with self.S("Before I show it. Over the equator, does the bulge pull you harder, or less?", tone="question") as t:
             self.swap([FadeIn(earth), FadeIn(ring), FadeIn(axis_), FadeIn(note), FadeIn(q)], keep=[hd], rt=1.0)
@@ -935,7 +935,7 @@ class Lecture(LectureScene):
             self.play(Indicate(arrows[i_np], color=WHITE, scale_factor=1.3), FadeIn(lab_po), run_time=1.2)
 
         num = VGroup(Text("500 km, over the equator:", font_size=TX),
-                     MathTex(rf"\frac{{|\mathbf a_{{J_2}}|}}{{\mu/r^2}} = \tfrac32 J_2\left(\frac{{R}}{{r}}\right)^2 \approx {-RAT_EQ * 1e3:.1f}\times 10^{{-3}}",
+                     MathTex(rf"\frac{{|\mathbf a_{{J_2}}|}}{{\mu/r^2}} \approx {-RAT_EQ * 1e3:.1f}\times 10^{{-3}}",
                              font_size=MS, color=JC)).arrange(DOWN, buff=0.35)
         self.fitw(num, RW - 0.2)
         num.move_to([RX, -1.25, 0])
@@ -988,7 +988,7 @@ class Lecture(LectureScene):
         zl = MathTex(r"z", font_size=MS).next_to(zs, RIGHT, buff=0.12)
         view = Text("view from above the pole", font_size=TS, color=GREY_B).move_to([c1[0], 2.45, 0])
         self.fitw(view, 5.8)
-        q = Text("does the J2 field turn with it?", font_size=TX, color=VC).move_to([c1[0], -2.75, 0])
+        q = Text("does the J2 field turn too?", font_size=TX, color=VC).move_to([c1[0], -2.75, 0])
         self.fitw(q, 6.0)
         txt = "Here is a subtle point. The Earth turns under your satellite. Does the J two field turn with it?"
         with self.S(txt, tone="question") as t:
