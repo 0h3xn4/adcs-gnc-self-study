@@ -156,6 +156,7 @@ Remarks, no disagreement:
 - "RK4" and "EKF" are never spoken: the voice expands spaced capitals to "matrix R K four". Narration says "Runge Kutta" and "Kalman filter"; the screen keeps "RK4".
 - "coning" is written "cone-ing" in the narration (the voice said "counting", "canning", "conning"); the screen keeps "coning". Respelling request for PHONON_RESPELL.
 - "strapdown" was heard as "strapped down" in some sentences; the narration uses it only in "a strapdown system" / "strapdown algorithm", which test clean.
+- "Your gyro gives" was heard as "diro"; now "The gyros give". "normalize after" was heard as "normalized"; now "normalize q after". Two sentences with 80 ms hiccups were reworded to get new takes.
 - Possessives and "transposed" reworded where Whisper misheard them; numbers are spoken as words ("just under one", "two point seven one").
 - "normalize" (American spelling) in the narration; the screen shows q ← q/‖q‖.
 - The 4 × 3 matrix is not named "Xi" aloud.
