@@ -1211,7 +1211,7 @@ class Lecture(LectureScene):
         circ = Circle(Ra, color=GREY_B, stroke_width=4).move_to(cc)
         refm = VGroup(Line(cc, u(a_ref), color=WHITE, stroke_width=5), Dot(u(a_ref), radius=0.13, color=WHITE))
         actm = VGroup(Line(cc, u(a_act), color=C1, stroke_width=6), Dot(u(a_act), radius=0.13, color=C1))
-        reft = Text("reference", font_size=TS, color=WHITE).next_to(u(a_ref), UP, buff=0.12).shift(0.75 * LEFT)
+        reft = Text("reference", font_size=TS, color=WHITE).next_to(u(a_ref), UP, buff=0.12).shift(0.95 * LEFT + 0.12 * UP)
         actt = Text("actual", font_size=TS, color=C1).move_to(u(a_act) + np.array([1.2, 0.2, 0]))
         pic = VGroup(circ, refm, actm, reft, actt)
         mq = VGroup(MathTex(r"-\delta\mathbf q =", font_size=MT, color=RED), colv(-DQ, font_size=MT, color=RED)
