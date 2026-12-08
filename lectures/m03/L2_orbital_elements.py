@@ -212,6 +212,7 @@ NS1 = principal_elements(_rn, _vn2)
 assert round_trip_ok(NS0, _rn, _vn, 1e-6, 1e-9) and round_trip_ok(NS1, _rn, _vn2, 1e-6, 1e-9)
 assert f"{NS0['w']:.1f}" == "30.0" and f"{NS0['nu']:.1f}" == "110.0"
 assert f"{NS1['w']:.1f}" == "117.8" and f"{NS1['nu']:.1f}" == "22.2"
+assert NS1["e"] > 2 * NS0["e"]                     # e changes too: the "e = 1e-6" label is removed after the push
 D_W = NS1["w"] - NS0["w"]
 assert 85 < D_W < 90 and abs((NS1["nu"] - NS0["nu"]) + D_W) < 1e-6                 # "almost ninety", nu by the same
 assert abs((NS1["w"] + NS1["nu"]) - (NS0["w"] + NS0["nu"])) < 1e-6                 # the sum does not move
@@ -287,6 +288,9 @@ def rot_about(k, v, ang):
     """Turn vector v about unit axis k by ang (rad), right hand (Rodrigues, active; drawing only)."""
     k, v = unit(k), np.asarray(v, float)
     return v * np.cos(ang) + np.cross(k, v) * np.sin(ang) + k * (k @ v) * (1 - np.cos(ang))
+
+
+VIEW_AE = (-10, 30)    # azimuth, elevation (deg): node, h, e and r all well clear of the line of sight
 
 
 class View:
@@ -538,7 +542,7 @@ class Lecture(LectureScene):
     # shared 3-D picture of the example orbit
     # ==================================================================
     def setup_view(self):
-        v = View(35, 22)
+        v = View(*VIEW_AE)
         pts = orbit_pts(EX["a"], EX["e"], EX["i"], EX["Om"], EX["w"])
         disc = [22000 * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 13)]
         v.fit(pts + disc + [[0, 0, 15500]], LBOX, pad=0.35)
@@ -594,11 +598,15 @@ class Lecture(LectureScene):
         self.mark_small(card[0])
 
         # a real element set (Vallado §2.4.2, p. 107), drawn to scale
-        v = View(35, 22)
+        v = View(-30, 25)                    # this view shows the 51.6 deg tilt and the near-circular ring
         pts = orbit_pts(A_TLE, TLE["e"], TLE["i"], TLE["Om"], TLE["w"])
-        v.fit(pts + [[0, 0, 9000]], (CX0, -0.3, CY0, CY1 - 0.4), pad=0.5)
-        earth = self.earth(v)
-        orb = curve3(v, pts, YELLOW, 6, dim_below=False, hide=0.0)
+        tdisc = [9500 * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 13)]
+        v.fit(pts + tdisc + [[0, 0, 10500]], (CX0, -0.3, CY0, CY1 - 0.4), pad=0.45)
+        eqline = curve3(v, [R_E * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 181)],
+                        GREYN, 4, dim_below=False, hide=0.3)
+        earth = VGroup(self.eq_disc(v, 9500), self.earth(v), eqline, vec3(v, [0, 0, 10000], GREYN, 6, 0.22),
+                       lab3(v, r"\hat{\mathbf z}", [0, 0, 10000], GREYN, (0.0, 0.32)))
+        orb = curve3(v, pts, YELLOW, 6, dim_below=False, hide=0.35)
         sat_p = orbit_pts(A_TLE, TLE["e"], TLE["i"], TLE["Om"], TLE["w"], nus=np.array([TLE["M"] * D2R]))[0]
         sat = Dot(v.p(sat_p), radius=0.12, color=WHITE)
         rows = VGroup(
@@ -843,11 +851,10 @@ class Lecture(LectureScene):
         txt = "In plain words, i tilts the plane, and capital Omega swings it around the pole."
         with self.S(txt, cite="Vallado §2.4.1, pp. 96, 99, Fig. 2-16", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
-            self.play(it.animate.set_value(70), run_time=1.5)
-            self.play(it.animate.set_value(EX["i"]), run_time=1.5)
-            self.at(t, T[0][0] + 0.55 * (T[0][1] - T[0][0]))
-            self.play(Ot.animate.set_value(75), run_time=1.8)
-            self.play(Ot.animate.set_value(EX["Om"]), run_time=1.5)
+            self.play(it.animate.set_value(70), run_time=1.0)
+            self.play(it.animate.set_value(EX["i"]), run_time=1.0)
+            self.play(Ot.animate.set_value(75), run_time=1.2)
+            self.play(Ot.animate.set_value(EX["Om"]), run_time=1.0)
 
         q = MathTex(r"i = 120^\circ:\ \text{which way?}", font_size=MT, color=YELLOW).move_to([RX, -2.6, 0])
         with self.S("Time for a quick check. An orbit has an inclination of one hundred twenty degrees. Which way "
@@ -913,8 +920,8 @@ class Lecture(LectureScene):
         peri = EX["a"] * (1 - EX["e"]) * pdir
         ev = VGroup(vec3(v, e_tip, EC, 7, 0.24), lab3(v, r"\mathbf e", e_tip, EC, (0.32, 0.12)))
         pdot = Dot(v.p(peri), radius=0.1, color=EC)
-        warc = arc3(v, wdir, ndir, EX["w"] * D2R, 9800, EC, 6)
-        wl = lab3(v, r"\omega", 9800 * unit(rot_about(wdir, ndir, EX["w"] * D2R / 2)), EC, (0.3, 0.05))
+        warc = arc3(v, wdir, ndir, EX["w"] * D2R, 12500, EC, 7)
+        wl = lab3(v, r"\omega", 14300 * unit(rot_about(wdir, ndir, EX["w"] * D2R / 2)), EC, (0.0, 0.0), size=MT)
         f_w = VGroup(MathTex(r"\cos\omega = \frac{\mathbf n \cdot \mathbf e}{n\,e}", font_size=MT, color=EC),
                      Text("from n to e, with the motion", font_size=TS, color=EC)
                      ).arrange(DOWN, buff=0.3).move_to([RX, 1.2, 0])
@@ -931,16 +938,17 @@ class Lecture(LectureScene):
             self.play(Write(f_w), run_time=1.5)
 
         nut = ValueTracker(EX["nu"])
+        NU_R = 13500                               # nu arc outside the orbit: readable, clear of the Earth disc
 
         def sat():
             nu = nut.get_value() * D2R
             rr = EX["a"] * (1 - EX["e"] ** 2) / (1 + EX["e"] * np.cos(nu))
             pos = rr * (np.cos(nu) * pdir + np.sin(nu) * qdir)
             g = VGroup(vec3(v, pos, RC, 6, 0.22), Dot(v.p(pos), radius=0.12, color=WHITE))
-            arc = arc3(v, wdir, pdir, nu % (2 * np.pi), 7600, RC, 5)
+            arc = arc3(v, wdir, pdir, nu % (2 * np.pi), NU_R, RC, 7)
             g.add(arc)
-            mid_ = 7600 * unit(rot_about(wdir, pdir, (nu % (2 * np.pi)) / 2))
-            g.add(lab3(v, r"\nu", mid_, RC, (0.3, 0.2)))
+            mid_ = (NU_R + 1900) * unit(rot_about(wdir, pdir, (nu % (2 * np.pi)) / 2))
+            g.add(lab3(v, r"\nu", mid_, RC, (0.0, 0.0), size=MT))
             g.add(lab3(v, r"\mathbf r", pos, RC, (0.1, 0.4)))
             return g
         sg = always_redraw(sat)
@@ -1012,15 +1020,15 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=0.6)
         self.wait(PAUSE)
 
-        txt = ("Only nu. Without perturbations, the other five stay fixed. The state vector is different. All six of "
-               "its numbers change all the time.")
+        txt = ("Only nu. Without perturbations, the other five stay fixed. The state vector is different. Its numbers "
+               "change a lot during every orbit.")
         with self.S(txt, cite="Vallado §2.3.1, p. 80; §9.2, p. 615") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), run_time=0.4)
             self.play(nut.animate.set_value(EX["nu"] + 120), run_time=max(1.5, T[1][1] - (self.renderer.time - t.start)),
                       rate_func=linear)
             self.at(t, T[2][0])
-            units.next_to(VGroup(rows, nur), DOWN, buff=0.35).align_to([x_st - 0.2, 0, 0], LEFT)
+            units.next_to(VGroup(rows, nur, st), DOWN, buff=0.45).align_to([x_st - 0.2, 0, 0], LEFT)
             self.fitw(units, RBOX[1] - x_st + 0.15)
             self.play(FadeIn(hdr_s), FadeIn(st), FadeIn(units), run_time=1.0)
             self.play(nut.animate.set_value(EX["nu"] + 360), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
@@ -1154,8 +1162,9 @@ class Lecture(LectureScene):
         nu1 = EX["nu"] * D2R
         sat1 = VGroup(arrow2(F0 + S_ * R_E * np.array([np.cos(nu1), np.sin(nu1), 0]), pl(nu1), RC, 6, 0.22),
                       Dot(pl(nu1), radius=0.12, color=WHITE))
-        a1 = Arc(radius=0.95, start_angle=0, angle=nu1, arc_center=F0, color=RC, stroke_width=5)
-        a1l = MathTex(r"80^\circ", font_size=MS, color=RC).move_to(F0 + 1.35 * np.array([np.cos(nu1 / 2), np.sin(nu1 / 2), 0]) + 0.2 * RIGHT)
+        RA1, RA2 = S_ * (R_E + 0.68 * (EX["a"] * (1 - EX["e"]) - R_E)), S_ * (R_E + 0.3 * (EX["a"] * (1 - EX["e"]) - R_E))
+        a1 = Arc(radius=RA1, start_angle=0, angle=nu1, arc_center=F0, color=RC, stroke_width=6)
+        a1l = MathTex(r"80^\circ", font_size=MS, color=RC).move_to(F0 + 2.15 * np.array([np.cos(nu1 / 2), np.sin(nu1 / 2), 0]))
         rng = VGroup(MathTex(r"\arccos:\ 0^\circ \dots 180^\circ", font_size=MS),
                      MathTex(r"i:\ 0^\circ \dots 180^\circ\ \checkmark", font_size=MS, color=HC),
                      MathTex(r"\Omega,\ \omega,\ \nu:\ 0^\circ \dots 360^\circ", font_size=MS, color=YELLOW)
@@ -1182,8 +1191,8 @@ class Lecture(LectureScene):
         ghost = VGroup(dashed(F0 + S_ * R_E * np.array([np.cos(nu2), np.sin(nu2), 0]), pl(nu2), RC, 5),
                        Circle(radius=0.12, color=WHITE, stroke_width=5).move_to(pl(nu2)))
         ghost[1].audit_ok = True
-        a2 = Arc(radius=0.75, start_angle=0, angle=nu2, arc_center=F0, color=YELLOW, stroke_width=5)
-        a2l = MathTex(r"280^\circ", font_size=MS, color=YELLOW).move_to(F0 + np.array([-1.1, 0.55, 0]))
+        a2 = Arc(radius=RA2, start_angle=0, angle=nu2, arc_center=F0, color=YELLOW, stroke_width=6)
+        a2l = MathTex(r"280^\circ", font_size=MS, color=YELLOW).move_to(F0 + 1.95 * np.array([np.cos(2.44), np.sin(2.44), 0]))
         same = Text("same cosine, same distance", font_size=TS, color=YELLOW).move_to([RX + 0.2, -1.9, 0])
         test = Text("one sign test each: your exercise", font_size=TS).move_to([RX, -2.6, 0])
         self.fitw(test, RBOX[1] - RBOX[0] - 0.1)
@@ -1217,10 +1226,10 @@ class Lecture(LectureScene):
         e_d.audit_ok = True
         L = 2.75
         pax = arrow2(F0 + S_ * R_E * RIGHT, F0 + L * RIGHT, EC, 6, 0.22)
-        qax = arrow2(F0 + S_ * R_E * UP, F0 + 2.3 * UP, EC, 6, 0.22)
+        qax = arrow2(F0 + S_ * R_E * UP, F0 + 1.75 * UP, EC, 6, 0.22)
         pl_ = MathTex(r"\hat{\mathbf p}", font_size=MS, color=EC).next_to(pax.get_end(), DOWN, buff=0.15)
-        ql_ = MathTex(r"\hat{\mathbf q}", font_size=MS, color=EC).next_to(qax.get_end(), RIGHT, buff=0.15)
-        wsym = hsym(F0 + np.array([-0.75, 0.75, 0]))
+        ql_ = MathTex(r"\hat{\mathbf q}", font_size=MS, color=EC).next_to(qax.get_end(), LEFT, buff=0.15)
+        wsym = hsym(F0 + np.array([-1.05, 1.0, 0]))
         wl_ = MathTex(r"\hat{\mathbf w}", font_size=MS, color=HC).next_to(wsym, LEFT, buff=0.12)
         mv = arrow2(pl(200 * D2R), pl(225 * D2R), GREY_B, 5, 0.2)
         info = VGroup(Text("perifocal frame", font_size=TX),
@@ -1352,8 +1361,8 @@ class Lecture(LectureScene):
             if same.get_bottom()[1] < CY0 + 0.05:
                 same.shift((CY0 + 0.05 - same.get_bottom()[1]) * UP)
             self.play(FadeIn(same), run_time=0.8)
-            with self.key_after(t, "In PQW, the state is simple. Three turns, capital Omega, i, then omega, carry it "
-                                   "into N.", cite="Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106)") as t2:
+            with self.key_after(t, "In PQW, the state is simple. Three turns of the frame, capital Omega, i, "
+                                   "then omega, connect it to N.", cite="Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106)") as t2:
                 self.seq(t2, [(Indicate(tri, color=WHITE, scale_factor=1.03), 1.5)])
 
     # ==================================================================
@@ -1365,13 +1374,15 @@ class Lecture(LectureScene):
         earth, disc, axes = self.earth(), self.eq_disc(), self.axes_n()
         et = ValueTracker(EX["e"])
         it = ValueTracker(EX["i"])
-        Om, w = EX["Om"], EX["w"]
+        wq = ValueTracker(EX["w"])
+        Om = EX["Om"]
+        W_EQ = -10.0                     # equatorial picture: e at 30 deg, between the x and y axes, on the near side
 
         def frame_now():
-            return a_pn(Om * D2R, it.get_value() * D2R, w * D2R)
+            return a_pn(Om * D2R, it.get_value() * D2R, wq.get_value() * D2R)
 
         def orb_f():
-            return self.orbit3(EX["a"], et.get_value(), it.get_value(), Om, w)
+            return self.orbit3(EX["a"], et.get_value(), it.get_value(), Om, wq.get_value())
         orb = always_redraw(orb_f)
 
         def e_f():
@@ -1422,7 +1433,7 @@ class Lecture(LectureScene):
                 return VGroup()
             return VGroup(vec3(v, tip, NC, 7, 0.24), lab3(v, r"\mathbf n", tip, NC, (0.0, -0.38)))
         nlive = always_redraw(n_f)
-        wt = (Om + w) * D2R                               # equatorial: angle from x to e
+        wt = (Om + W_EQ) * D2R                            # equatorial: angle from x to e
         wtarc = arc3(v, [0, 0, 1], [1, 0, 0], wt, 11000, SC_, 6)
         wtl = lab3(v, r"\tilde\omega_{\text{true}}", 11000 * np.array([np.cos(wt / 2), np.sin(wt / 2), 0]), SC_, (0.1, -0.45))
         f_e = VGroup(MathTex(r"i = 0:\ \mathbf n = \mathbf 0,\ \Omega\ \text{undefined}", font_size=MS, color=NC),
@@ -1438,13 +1449,13 @@ class Lecture(LectureScene):
             self.add(nlive)
             self.play(FadeOut(rvec), FadeOut(uarc), FadeOut(ul), FadeOut(f_c), et.animate.set_value(EX["e"]),
                       run_time=1.2)
-            self.play(it.animate.set_value(0.0), run_time=2.0)
+            self.play(it.animate.set_value(0.0), wq.animate.set_value(W_EQ), run_time=2.0)
             self.at(t, T[1][0])
             self.play(FadeIn(f_e[0]), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Create(wtarc), FadeIn(wtl), FadeIn(f_e[1]), FadeIn(f_e[2]), run_time=1.5)
 
-        lam = 130 * D2R
+        lam = 60 * D2R
         posl = EX["a"] * np.array([np.cos(lam), np.sin(lam), 0])
         rl_ = VGroup(vec3(v, posl, RC, 6, 0.22), Dot(v.p(posl), radius=0.12, color=WHITE),
                      lab3(v, r"\mathbf r", posl, RC, (-0.3, 0.3)))
@@ -1548,17 +1559,23 @@ class Lecture(LectureScene):
             self.play(GrowArrow(push), FadeIn(pl_), run_time=1.0)
         self.wait(PAUSE)
 
-        txt = ("Let's compute it. Omega jumps by almost ninety degrees, and nu drops by the same amount. Their sum does "
+        txt = ("Let's compute it. Small omega jumps by almost ninety degrees, and nu drops by the same amount. Their sum does "
                "not move at all.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
-            self.play(wtr.animate.set_value(NS1["w"]), wtr2.animate.set_value(1.0), run_time=2.2)
+            self.play(wtr.animate.set_value(NS1["w"]), wtr2.animate.set_value(1.0), FadeOut(e6), run_time=2.2)
             self.at(t, T[2][0])
             self.play(Circumscribe(vals[2], color=SC_, stroke_width=5, buff=0.1), run_time=1.2)
-            with self.key_after(t, "Near a special case, trust the combined angle. Or use another element set, such as "
-                                   "equinoctial elements.", cite="Vallado §2.4.1, p. 98, footnote; §2.4.3, p. 108") as t2:
-                self.seq(t2, [(Circumscribe(VGroup(rvn, rlab), color=SC_, stroke_width=5, buff=0.12), 1.5)])
+            eqn = Text("or another set: equinoctial elements", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
+            self.fitw(eqn, RBOX[1] - RBOX[0] - 0.1)
+            with self.key_after(t, "Near a circular orbit, trust their sum. Or use another element set, built for "
+                                   "these cases.", cite="Vallado §2.4.1, pp. 98 (footnote), 101; §2.4.3, p. 108") as t2:
+                T2 = self.sent_times(t2, "Near a circular orbit, trust their sum. Or use another element set, built for "
+                                         "these cases.", "key")
+                self.play(Circumscribe(VGroup(rvn, rlab), color=SC_, stroke_width=5, buff=0.12), run_time=1.5)
+                self.at(t2, T2[1][0])
+                self.play(FadeIn(eqn), run_time=0.8)
 
     # ==================================================================
     # Recap
@@ -1581,7 +1598,7 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.38, 0])
 
         def mini(i, el=(EX["a"], EX["e"], EX["i"], EX["Om"], EX["w"])):
-            vv = View(35, 22)
+            vv = View(*VIEW_AE)
             pts = orbit_pts(*el)
             disc_ = [21000 * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 13)]
             vv.fit(pts + disc_ + [[0, 0, 14000]], box(i), pad=0.05)
@@ -1599,7 +1616,10 @@ class Lecture(LectureScene):
         pts2 = [c + s_ * p_ / (1 + EX["e"] * np.cos(t)) * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 121)]
         nu = EX["nu"] * D2R
         sp2 = c + s_ * p_ / (1 + EX["e"] * np.cos(nu)) * np.array([np.cos(nu), np.sin(nu), 0])
+        wq = EX["w"] * D2R
         g = VGroup(polyline(pts2, GREY_B, 5), Dot(c, radius=0.13, color=HC), arrow2(c, c + 1.0 * RIGHT, EC, 6, 0.2),
+                   arrow2(c, c + 0.95 * np.array([np.cos(-wq), np.sin(-wq), 0]), NC, 6, 0.2),
+                   Arc(radius=0.62, start_angle=-wq, angle=wq, arc_center=c, color=EC, stroke_width=5),
                    arrow2(c, sp2, RC, 5, 0.18), Dot(sp2, radius=0.1, color=WHITE),
                    Arc(radius=0.45, start_angle=0, angle=nu, arc_center=c, color=RC, stroke_width=5))
         out.append(VGroup(g, cap(1, MathTex(r"\omega,\ \nu:\ \text{in the plane}", font_size=MS))))
@@ -1612,7 +1632,7 @@ class Lecture(LectureScene):
         v4 = mini(3)
         g = VGroup(self.earth(v4), *[vec3(v4, 13000 * np.eye(3)[k] * (0.94 if k == 2 else 1), GREYN, 5, 0.18) for k in range(3)],
                    *[vec3(v4, 13000 * A_EX[k] * (0.94 if k == 2 else 1), [EC, EC, HC][k], 6, 0.2) for k in range(3)])
-        out.append(VGroup(g, cap(3, MathTex(r"PQW\ \xrightarrow{\Omega,\,i,\,\omega}\ N", font_size=MS))))
+        out.append(VGroup(g, cap(3, MathTex(r"N\ \xrightarrow{\Omega,\,i,\,\omega}\ PQW", font_size=MS))))
         # 5: special cases
         x0, y0 = cells[4]
         c = np.array([x0 + cw / 2, y0 + 0.75 + (ch - 0.85) / 2, 0])
@@ -1633,7 +1653,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The inclination and capital Omega place the plane. Small omega and nu place periapsis and the satellite. "
-               "Three helper vectors give every element through a dot product.")
+               "Three helper vectors give every angle through a dot product.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 99–100, Eqs. (2-82)–(2-86); §2.5, p. 114, Algorithm 9",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")

@@ -7,7 +7,7 @@ orthographic `View` of M01 L1 with a depth test against the Earth).
 
 Keys: **Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and
 Applications*, 4th ed., Microcosm Press, 2013 (the only book source of this
-lecture). Pages are printed page numbers. "Page image" means that I read the
+lecture). Pages are printed page numbers. An independent verification (L2_orbital_elements.verification.md) re-checked every claim; its findings #19, #46 and #48 are applied in rows 14, 33 and 34. "Page image" means that I read the
 passage or equation from a rendered image of the page, not from the text layer.
 Page images read in this session: Vallado pp. 24, 27, 29, 96, 99, 100, 101,
 102, 103, 105, 107, 114, 116, 117, 118, 119, 162. Text layer read: Vallado
@@ -56,7 +56,7 @@ describes). The worked numbers are fixed examples, not drill items.
 | 11 | Key: two angles fix the plane: i tilts it, Ω turns it. | Vallado §2.4.1, p. 99 | page image |
 | 12 | The eccentricity vector points to periapsis; ω = angle from the ascending node to periapsis, measured in the direction of satellite motion; cos ω = n·e/(n e). | Vallado §2.4.1, p. 98 (e points to periapsis); p. 100, Eq. (2-85) | page images |
 | 13 | True anomaly ν = angle from e to r, the satellite's position relative to periapsis; cos ν = e·r/(e r); with size and shape (a, e) these are the six classical elements. | Vallado §2.4.1, p. 100, Eq. (2-86); Fig. 2-16, p. 96 | page images |
-| 14 | Without perturbations only the true anomaly changes between positions; the state vector (Cartesian coordinates) changes all the time. | Vallado §2.3.1, p. 80; §9.2, p. 615 | text; numeric (live r, v on screen computed with Eqs. 2-104, 2-106) |
+| 14 | Without perturbations only the true anomaly changes between positions; the numbers of the state vector (Cartesian coordinates) change a lot during every orbit. | Vallado §2.3.1, p. 80; §9.2, p. 615 ("change dramatically" during one revolution) | page images (pp. 80, 615); numeric (live r, v on screen computed with Eqs. 2-104, 2-106) |
 | 15 | Key: five elements describe the orbit; only ν says where the satellite is. | Vallado §2.3.1, p. 80 | text |
 | 15a | Plain words: two angles place the plane, ω turns the ellipse inside it, ν moves the satellite along it. | Vallado §2.4.1, pp. 96, 99–100, Fig. 2-16 | page images |
 | 16 | Observations usually reduce to position and velocity vectors (RV2COE problem). | Vallado §2.5, p. 112 | text |
@@ -71,14 +71,14 @@ describes). The worked numbers are fixed examples, not drill items.
 | 24 | At periapsis (ν = 0) v points along q̂: the first component −√(μ/p) sin ν is zero. | Vallado §2.6, p. 117, Eq. (2-106) | page image; numeric (asserted) |
 | 25 | From N to PQW: three elementary turns with Ω, i, ω (about ẑ to the node, about the node line by i, about ŵ to periapsis). | Vallado §2.6, pp. 118–119 (rotation with Ω, i, ω); §3.3.3, p. 162, Eq. (3-15); lesson m03 L2 "From elements to state" | page images (pp. 118, 119, 162); numeric (each turn's axis asserted) |
 | 26 | This is a passive 3-1-3 sequence (Module 1) giving A_PN; r_N = A_PNᵀ r_P; the product order is the learner's exercise. | lesson m03 L2; Vallado §2.6, p. 119 (transpose form); §3.3.3, p. 162, Eq. (3-15) | page images; numeric (A_PNᵀ = Vallado's expanded matrix, asserted) |
-| 27 | Key: in PQW the state is simple; three turns Ω, i, ω carry it into N. | Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106) | page images |
+| 27 | Key: in PQW the state is simple; three turns of the frame, Ω, i, then ω, connect it to N (turns of the frame about its moving axes, as on p. 119). | Vallado §2.6, pp. 116–119, Eqs. (2-104), (2-106) | page images |
 | 28 | Circular orbit: no periapsis, ω and ν undefined; the argument of latitude u (from the ascending node to r, in the direction of motion) remains; u = ω + ν. | Vallado §2.4.1, p. 100 (undefined for e = 0); p. 102, Eqs. (2-89), (2-90) | page images |
 | 29 | Equatorial orbit: no node (n = 0), Ω undefined; true longitude of periapsis ω̃_true = angle from x̂ to the eccentricity vector. | Vallado §2.4.1, p. 99 (equatorial orbits have no nodes); p. 101, Eq. (2-87) | page images |
 | 30 | Circular equatorial: true longitude λ_true = angle from x̂ to r. | Vallado §2.4.1, p. 103, Eq. (2-92) | page image |
 | 31 | Course rule: undefined angles = 0, combined angle in the free slot; Vallado's COE2RV substitutions (Eqs. 2-105, 2-107) do the same. | lesson m03 L2 "Course convention"; Vallado §2.6, p. 117, Eq. (2-105); p. 118, Eq. (2-107), Algorithm 10 | page images |
 | 32 | Real orbits are never exactly circular or equatorial (Vallado: "We never see perfectly circular and equatorial orbits"). | Vallado §2.4.1, p. 101 | page image |
-| 33 | Key: near a special case trust the combined angle, or use another element set such as equinoctial elements (orbits close to the circular boundary have angles that change rapidly). | Vallado §2.4.1, p. 98, footnote; §2.4.3, p. 108 | page image (p. 98 text layer) / text |
-| 34 | Recap (key): rows 11, 15, 18, 21. | as rows 11, 15, 18, 21 | as above |
+| 33 | Key: near a circular orbit, trust the sum u = ω + ν (shown for the near-circular example; astronomers use the combined angles for real orbits close to circular or equatorial, p. 101), or use another element set built for these cases; the screen names equinoctial elements (near the circular boundary some angles change rapidly; equinoctial elements overcome the special-geometry difficulties). | Vallado §2.4.1, p. 98, footnote, and p. 101; §2.4.3, p. 108 | page images |
+| 34 | Recap (key): rows 11, 15, 18, 21; three helper vectors give every angle through a dot product (a comes from the energy and e is a magnitude, p. 113). | as rows 11, 15, 18, 21; Vallado §2.5, p. 113 | as above |
 | 35 | Recap (key): rows 21, 27, 28–33. | as rows 21, 27, 28–33 | as above |
 
 ## Computed on screen (no citation needed)
