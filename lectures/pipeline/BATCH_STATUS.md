@@ -11,3 +11,4 @@ m03/L3_kepler_propagation: writer running
 m03/L4_frames_and_time: writer running
 Next: m04 after Module 3 ships (PR + release).
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
+Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
