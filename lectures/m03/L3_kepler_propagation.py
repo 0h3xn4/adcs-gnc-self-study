@@ -257,8 +257,8 @@ _fb, _gb, _fdb, _gdb = fg((R1, V1, 0), (S0[0], S0[1], 0))
 R_BACK = _fb * R1 + _gb * V1
 ROUND_ERR_M = np.linalg.norm(R_BACK - S0[0]) * 1e3
 assert ROUND_ERR_M < 1e-3                                         # "far below a millimetre"
-ROUND_EXP = int(np.floor(np.log10(max(ROUND_ERR_M, 1e-15)))) + 1   # shown as "< 10^k m"
-assert 10.0 ** ROUND_EXP > ROUND_ERR_M and ROUND_EXP <= -3
+ROUND_EXP = -6                                                    # shown as "< 10^-6 m": a bound any correct
+assert ROUND_ERR_M < 10.0 ** ROUND_EXP                            # code meets (10^-8 is float-noise level)
 
 
 # ----------------------------------------------------------------------------
@@ -524,7 +524,6 @@ class Lecture(LectureScene):
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
 
         earth, orb = self.orbit(YELLOW)
         tag = VGroup(Text("Molniya 1-93", font_size=TS, color=YELLOW),
@@ -608,9 +607,7 @@ class Lecture(LectureScene):
             Tex(r"2 $\,\cdot\,$ solve it with Newton, even for thin ellipses", font_size=MS),
             Tex(r"3 $\,\cdot\,$ propagate a state with $f$ and $g$, and check it", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        if goals.width > CX1 - CX0 - 0.3:
-            goals.scale_to_fit_width(CX1 - CX0 - 0.3)
-            self.mark_small(goals)
+        assert goals.width <= CX1 - CX0 - 0.3
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, use Kepler's equation to turn a time into a place on "
                "the orbit. Second, solve it with Newton's method, even for thin ellipses. And third, propagate a "
@@ -739,7 +736,7 @@ class Lecture(LectureScene):
         ans = VGroup(MathTex(r"M = 90^\circ", font_size=MT, color=MC_),
                      MathTex(rf"\nu = {np.degrees(NU_Q):.0f}^\circ", font_size=MT, color=SC_)
                      ).arrange(RIGHT, buff=0.8).move_to([RX, -2.3, 0])
-        nu_arc = smooth_curve(arc_pts(FOC, 0.85, 0, NU_Q), SC_, 5)
+        nu_arc = smooth_curve(arc_pts(FOC, 0.68, 0, NU_Q), SC_, 5)   # between Earth (0.59) and perigee (0.75)
         txt = ("Ninety degrees, just a quarter turn of the clock. But the satellite is already at one hundred fifty "
                "four degrees of true anomaly.")
         with self.S(txt) as t:
@@ -786,9 +783,9 @@ class Lecture(LectureScene):
                     MathTex(r"y = a\sqrt{1-e^2}\,\sin E", font_size=MT),
                     MathTex(r"r = a\,(1 - e\cos E)", font_size=MT, color=SC_)
                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, 0.6, 0])
-        axes = VGroup(arrow2(FOC, FOC + 1.2 * RIGHT, WHITE, 5, 0.18), arrow2(FOC, FOC + 1.2 * UP, WHITE, 5, 0.18))
+        axes = VGroup(arrow2(FOC, FOC + 1.2 * RIGHT, WHITE, 5, 0.18), arrow2(FOC, FOC + 0.95 * UP, WHITE, 5, 0.18))
         ax_l = VGroup(MathTex("x", font_size=MS).next_to(axes[0].get_end(), DOWN, buff=0.12),
-                      MathTex("y", font_size=MS).next_to(axes[1].get_end(), RIGHT, buff=0.12))
+                      MathTex("y", font_size=MS).next_to(axes[1].get_end(), LEFT, buff=0.12))
         txt = ("In terms of E, the position is simple. Measure one coordinate along the long axis from Earth, and one "
                "across it. Both come straight from cosine E and sine E. And the distance r is the semi-major axis, "
                "times one minus e cosine E.")
@@ -827,27 +824,26 @@ class Lecture(LectureScene):
 
         txt = "M equals E minus e sine E. That is Kepler's equation."
         gap = MathTex(r"E - M = e\sin E", font_size=MT, color=GREY_B).move_to([RX, -1.6, 0])
-        with self.S(txt, cite="Vallado §2.2, pp. 45–46, Eqs. (2-4), (2-6)", tone="key") as t:
-            self.seq(t, [(Indicate(kep, color=MC_, scale_factor=1.08), 1.5)])
-
-        txt = ("In plain words, M trails E by e sine E. That gap is zero at perigee and at apogee, and largest in "
-               "between.")
-        with self.S(txt, tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(FadeIn(gap), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Et.animate.set_value(np.pi), run_time=max(1.0, t.remaining - 0.4))
+        with self.S(txt, cite="Vallado §2.2, pp. 45–46, Eqs. (2-4), (2-6)", tone="key") as t0:
+            self.seq(t0, [(Indicate(kep, color=MC_, scale_factor=1.08), 1.5)])
+            self.at(t0, t0.duration - OVL)                  # start the next block in the key-tone padding
+            txt = ("In plain words, E and M differ by e sine E. That gap is zero at perigee and at apogee, and "
+                   "largest in between.")
+            with self.S(txt, tone="plain") as t:
+                T = self.sent_times(t, txt, "plain")
+                self.play(FadeIn(gap), run_time=1.0)
+                self.at(t, T[1][0])
+                self.play(Et.animate.set_value(np.pi), run_time=max(1.0, t.remaining - 0.4))
 
         # worked example: the far half
-        m90 = MathTex(rf"E = 90^\circ:\ M = 90^\circ - {np.degrees(E):.1f}^\circ = {np.degrees(M90):.1f}^\circ",
-                      font_size=MS).move_to([RX, 1.6, 0])
-        m270 = MathTex(rf"E = 270^\circ:\ M = {np.degrees(M270):.1f}^\circ", font_size=MS).move_to([RX, 0.6, 0])
+        m90 = VGroup(MathTex(r"E = 90^\circ:", font_size=MS),
+                     MathTex(rf"M = 90^\circ - {np.degrees(E):.1f}^\circ = {np.degrees(M90):.1f}^\circ", font_size=MS)
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([RX, 1.75, 0])
+        m270 = MathTex(rf"E = 270^\circ:\ M = {np.degrees(M270):.1f}^\circ", font_size=MS).move_to([RX, 0.45, 0])
         frac = MathTex(rf"\frac{{{np.degrees(M270):.1f} - {np.degrees(M90):.1f}}}{{360}} = {FAR:.2f}",
                        font_size=MT, color=YELLOW).move_to([RX, -0.8, 0])
         for m in (m90, m270):
-            if m.width > RBOX[1] - RBOX[0] - 0.2:
-                m.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-                self.mark_small(m)
+            assert m.width <= RBOX[1] - RBOX[0] - 0.2
         far = Polygon(*[sat_pt(x) for x in np.linspace(np.pi / 2, 1.5 * np.pi, 80)], stroke_width=0,
                       fill_color=YELLOW, fill_opacity=0.25)
         far.audit_ok = True
@@ -879,7 +875,7 @@ class Lecture(LectureScene):
         d5 = Text("ν from E: derivation D5", font_size=TS, color=GREY_B).move_to([RX, -2.0, 0])
         txt = ("Once you have E, nu follows from a half angle formula. You derive it yourself, in derivation D five. "
                "Nu, E and M always lie in the same half of the orbit.")
-        with self.S(txt, cite="Vallado §2.2, p. 47") as t:
+        with self.S(txt, cite="Vallado §2.2, pp. 47–48") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(d5), run_time=1.0)
             self.at(t, T[2][0])
@@ -909,9 +905,9 @@ class Lecture(LectureScene):
     # 3 · Newton's method and its trap
     # ==================================================================
     def f_axes(self, ymin, ymax, ystep):
-        ax = Axes(x_range=[0, 2 * np.pi, np.pi / 2], y_range=[ymin, ymax, ystep], x_length=7.4, y_length=4.2,
+        ax = Axes(x_range=[0, 2 * np.pi, np.pi / 2], y_range=[ymin, ymax, ystep], x_length=6.9, y_length=4.2,
                   axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": True, "tick_size": 0.08},
-                  tips=False).move_to([-2.25, -0.2, 0])
+                  tips=False).move_to([-2.6, -0.2, 0])
         xl = VGroup(*[MathTex(s, font_size=MS, color=GREY_B).next_to(ax.c2p(v, ymin), DOWN, buff=0.15)
                       for s, v in ((r"0^\circ", 0), (r"180^\circ", np.pi), (r"360^\circ", 2 * np.pi))])
         el = MathTex("E", font_size=MS, color=EC_).next_to(ax.c2p(2 * np.pi, 0), UR, buff=0.12)
@@ -927,15 +923,14 @@ class Lecture(LectureScene):
 
     def ch_newton(self):
         h = self.heading("3 · Newton's method and its trap")
+        NX, NW = 4.05, 5.0                      # right column (x 1.55 .. 6.55), right of the axes and the E label
         F, dF = F_of(E, M90)
         ax, labs = self.f_axes(-1.5, 6.0, 1.5)
         curve = ax.plot(F, x_range=[0, 2 * np.pi], color=FC_, stroke_width=5)
         curve.audit_ok = True
-        fdef = MathTex(r"F(E) = E - e\sin E - M", font_size=MS).move_to([4.35, 2.2, 0])
-        if fdef.width > 4.3:
-            fdef.scale_to_fit_width(4.3)
-            self.mark_small(fdef)
-        goal = MathTex(r"F(E) = 0\ ?", font_size=MT, color=FC_).move_to([4.35, 1.2, 0])
+        fdef = MathTex(r"F(E) = E - e\sin E - M", font_size=MS).move_to([NX, 2.2, 0])
+        assert fdef.width <= NW
+        goal = MathTex(r"F(E) = 0\ ?", font_size=MT, color=FC_).move_to([NX, 1.2, 0])
         root = Dot(ax.c2p(np.pi / 2, 0), radius=0.12, color=EC_)
         txt = ("To get E from M, the book recommends Newton's method, because it converges fast. Define F of E as E "
                "minus e sine E, minus M. You want the E where F is zero.")
@@ -947,13 +942,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(goal), FadeIn(root), run_time=1.0)
 
-        slope = MathTex(r"F'(E) = 1 - e\cos E", font_size=MS, color=FC_).move_to([4.35, 1.2, 0])
-        if slope.width > 4.3:
-            slope.scale_to_fit_width(4.3)
-            self.mark_small(slope)
+        slope = MathTex(r"F'(E) = 1 - e\cos E", font_size=MS, color=FC_).move_to([NX, 1.2, 0])
         tg0, _ = self.tangent(ax, F, dF, NEWT[0])
         e0 = MathTex(r"E_0", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[0], 0), UP, buff=0.15)
-        e1 = MathTex(r"E_1", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[1], 0), UP, buff=0.15)
+        e1 = MathTex(r"E_1", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[1], 0), DR, buff=0.1)   # below: clear of F
         txt = ("Newton uses the slope. The slope of F is one minus e cosine E. From your current estimate, follow "
                "the tangent line down to zero. That crossing is your next estimate.")
         with self.S(txt, cite="Vallado §2.2.5, pp. 64–65, Eq. (2-51)") as t:
@@ -967,17 +959,12 @@ class Lecture(LectureScene):
 
         rows = [MathTex(rf"E_{k} = {NEWT_DEG[k]:.{1 if k < 2 else (1 if k == 2 else 4)}f}^\circ", font_size=MS)
                 for k in range(5)]
-        tab = VGroup(*rows).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([4.35, -0.35, 0])
-        stop = MathTex(r"5\ \text{steps:}\ |\Delta E| < 10^{-8}", font_size=MS, color=EC_).move_to([4.35, -2.6, 0])
-        for m in (stop,):
-            if m.width > 4.4:
-                m.scale_to_fit_width(4.4)
-                self.mark_small(m)
+        tab = VGroup(*rows).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([NX, -0.35, 0])
+        stop = MathTex(r"5\ \text{steps:}\ |\Delta E| < 10^{-8}", font_size=MS, color=EC_).move_to([NX, -2.6, 0])
+        assert stop.width <= NW
         tgs = [self.tangent(ax, F, dF, NEWT[k])[0] for k in range(1, 3)]
-        d6 = Text("the exact step: derivation D6", font_size=TS, color=GREY_B).move_to([4.35, 2.2, 0])
-        if d6.width > 4.4:
-            d6.scale_to_fit_width(4.4)
-            self.mark_small(d6)
+        d6 = VGroup(Text("the exact step:", font_size=TS, color=GREY_B),
+                    Text("derivation D6", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([NX, 2.2, 0])
         txt = ("Let's run it from E equal to M. Fifty degrees, then one hundred five, then ninety one. After five "
                "steps, the change is below ten to the minus eight. The exact update is yours to write, in "
                "derivation D six.")
@@ -999,7 +986,7 @@ class Lecture(LectureScene):
         curve2.audit_ok = True
         par = VGroup(MathTex(r"e = 0.99", font_size=MT, color=FC_),
                      MathTex(r"M = 0.05\ \mathrm{rad}", font_size=MT)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        par.move_to([4.35, 1.6, 0])
+        par.move_to([NX, 1.6, 0])
         txt = "Now make the ellipse very thin. e is zero point nine nine, and M is just zero point zero five radians."
         with self.S(txt) as t:
             self.swap([FadeIn(ax2), FadeIn(labs2), FadeIn(par)], keep=[h], rt=1.0)
@@ -1011,12 +998,10 @@ class Lecture(LectureScene):
         tgt, x1 = self.tangent(ax2, F2, dF2, TRAP[0])
         assert abs(x1 - TRAP[1]) < 1e-12
         root2 = Dot(ax2.c2p(ROOT_TRAP, 0), radius=0.12, color=EC_)
-        land = MathTex(rf"E_1 = {np.degrees(TRAP[1]):.0f}^\circ", font_size=MS, color=FC_).move_to([4.35, 0.2, 0])
-        rt_ = MathTex(rf"\text{{root}} = {np.degrees(ROOT_TRAP):.0f}^\circ", font_size=MS, color=EC_).move_to([4.35, -0.8, 0])
-        sl = MathTex(r"F'(0) = 1 - e = 0.01", font_size=MS, color=FC_).move_to([4.35, -1.8, 0])
-        if sl.width > 4.4:
-            sl.scale_to_fit_width(4.4)
-            self.mark_small(sl)
+        land = MathTex(rf"E_1 = {np.degrees(TRAP[1]):.0f}^\circ", font_size=MS, color=FC_).move_to([NX, 0.2, 0])
+        rt_ = MathTex(rf"\text{{root}} = {np.degrees(ROOT_TRAP):.0f}^\circ", font_size=MS, color=EC_).move_to([NX, -0.8, 0])
+        sl = MathTex(r"F'(0) = 1 - e = 0.01", font_size=MS, color=FC_).move_to([NX, -1.8, 0])
+        assert sl.width <= NW
         txt = ("Newton's first step flies far off. At perigee the slope is one minus e, just zero point zero one. "
                "The tangent is almost flat. So the next estimate lands at two hundred fifty five degrees. But the "
                "root is at thirty seven.")
@@ -1030,11 +1015,9 @@ class Lecture(LectureScene):
             self.at(t, T[4][0])
             self.play(FadeIn(root2), FadeIn(rt_), run_time=1.0)
 
-        n11 = MathTex(rf"{len(TRAP) - 1}\ \text{{steps}}", font_size=MT, color=FC_).move_to([4.35, -2.6, 0])
-        hard = Text("hard: small M, e near 1", font_size=TS, color=FC_).move_to([4.35, 2.2, 0])
-        if hard.width > 4.4:
-            hard.scale_to_fit_width(4.4)
-            self.mark_small(hard)
+        n11 = MathTex(rf"{len(TRAP) - 1}\ \text{{steps}}", font_size=MT, color=FC_).move_to([NX, -2.6, 0])
+        hard = VGroup(Text("hard region:", font_size=TS, color=FC_),
+                      Text("small M, e near 1", font_size=TS, color=FC_)).arrange(DOWN, buff=0.15).move_to([NX, 2.2, 0])
         txt = ("Newton assumes that F is almost straight between the estimate and the root. Here it is not. From "
                "this start, it needs ten steps. The book's iteration map shows the same hard region, small M with e "
                "near one.")
@@ -1045,27 +1028,23 @@ class Lecture(LectureScene):
             self.play(FadeIn(hard), run_time=1.0)
 
         task = VGroup(Text("your design task:", font_size=TS, color=YELLOW),
-                      Text("a start value that is safe", font_size=TS, color=YELLOW),
+                      Text("a safe start value", font_size=TS, color=YELLOW),
                       Text("for every M and e", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.15)
-        if task.width > 4.4:
-            task.scale_to_fit_width(4.4)
-            self.mark_small(task)
-        task.move_to([4.35, 0.6, 0])
+        assert task.width <= NW
+        task.move_to([NX, 0.6, 0])
         txt = ("So the start value matters. Look at where F curves up, and where it curves down. Then choose a start "
                "that is safe for every M and e. That is your design task in the lesson.")
         with self.S(txt) as t:
             self.swap([FadeIn(task)], keep=[h, ax2, labs2, curve2, root2], rt=1.0)
 
-        guards = VGroup(Text("1 · reduce M to one turn", font_size=TS),
-                        Text("2 · stop: step < tolerance", font_size=TS),
-                        Text("3 · cap the number of steps", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        guards.move_to([4.35, -1.5, 0])
-        if guards.width > 4.5:
-            guards.scale_to_fit_width(4.5)
-            self.mark_small(guards)
+        guards = VGroup(Text("1 · M into one turn", font_size=TS),
+                        Text("2 · stop: small step", font_size=TS),
+                        Text("3 · cap the steps", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        guards.move_to([NX, -1.5, 0])
+        assert guards.width <= NW
         txt = ("Two more guards. Reduce M to one revolution before you start, and add the turns back at the end. "
                "And stop when the step falls below a tolerance. The lesson also asks you to cap the number of steps.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 65") as t:
+        with self.S(txt, cite="Vallado §2.2.5, p. 65; §2.2, p. 46, Eq. (2-7)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(guards[0]), run_time=1.0)
             self.at(t, T[2][0])
@@ -1087,13 +1066,9 @@ class Lecture(LectureScene):
         hand = always_redraw(lambda: Line(cc, cc + 2.2 * np.array([np.cos(ang.get_value()), np.sin(ang.get_value()), 0]),
                                           color=MC_, stroke_width=7))
         a30 = MathTex(r"750^\circ = 2 \cdot 360^\circ + 30^\circ", font_size=MT, color=MC_).move_to([RX, -0.2, 0])
-        if a30.width > RBOX[1] - RBOX[0] - 0.2:
-            a30.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(a30)
-        back = Text("solve at 30°, then add two turns to E", font_size=TS).move_to([RX, -1.5, 0])
-        if back.width > RBOX[1] - RBOX[0] - 0.2:
-            back.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(back)
+        back = VGroup(Text("solve at 30°,", font_size=TS),
+                      Text("then add two turns to E", font_size=TS)).arrange(DOWN, buff=0.15).move_to([RX, -1.6, 0])
+        assert a30.width <= RBOX[1] - RBOX[0] - 0.2 and back.width <= RBOX[1] - RBOX[0] - 0.2
         txt = "Thirty degrees. Take off two full turns, solve, and then add the two turns back to the eccentric anomaly."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1126,7 +1101,7 @@ class Lecture(LectureScene):
                     MathTex(r"M = e\sinh H - H", font_size=MT, color=MC_),
                     MathTex(r"r = a\,(1 - e\cosh H)", font_size=MT, color=SC_)
                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX, 0.9, 0])
-        txt = ("A hyperbola has positive energy, so its semi-major axis is negative. The helper angle becomes the "
+        txt = ("A hyperbola has positive energy, so its semi-major axis is negative. In place of E, you use the "
                "hyperbolic anomaly, H. Kepler's equation turns into M equals e times the hyperbolic sine of H, minus "
                "H. And the distance uses the hyperbolic cosine.")
         with self.S(txt, cite="Vallado §2.2.3, pp. 53, 55, 57, Eqs. (2-33), (2-38)") as t:
@@ -1138,15 +1113,13 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(Write(f1[2]), run_time=1.2)
 
-        notes = VGroup(Text("H measures an area, not an angle", font_size=TS),
+        notes = VGroup(Text("H: an area, not an angle", font_size=TS),
                        Text("M: any real number", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         notes.move_to([RX, -1.8, 0])
-        if notes.width > RBOX[1] - RBOX[0] - 0.2:
-            notes.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(notes)
+        assert notes.width <= RBOX[1] - RBOX[0] - 0.2
         txt = ("H is not an angle. It measures an area. And the satellite never comes back, so M never wraps "
                "around. It can be any real number.")
-        with self.S(txt, cite="Vallado §2.2.3, p. 54; p. 53, Fig. 2-4") as t:
+        with self.S(txt, cite="Vallado §2.2.3, p. 54; p. 53, Fig. 2-4; p. 57, Eq. (2-39)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(notes[0]), run_time=1.0)
             self.at(t, T[2][0])
@@ -1185,9 +1158,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(pts2[3:6]), FadeIn(vals[1]), run_time=1.2)
 
         alg = Text("start values: §2.2.5", font_size=TS, color=GREY_B).move_to([RX + 0.6, -2.3, 0])
-        if alg.width > RBOX[1] - RBOX[0] - 0.2:
-            alg.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(alg)
+        assert alg.width <= RBOX[1] - RBOX[0] - 0.2
         txt = ("Newton works here too, with its own start values. The book discusses them for both cases. Check "
                "that the first step does not overshoot.")
         with self.S(txt, cite="Vallado §2.2.5, p. 71, Algorithm 4; pp. 74–77") as t:
@@ -1211,7 +1182,7 @@ class Lecture(LectureScene):
 
         r0a = arrow2(FOC, opt(r0p), WHITE, 6, 0.22)
         v0a = arrow2(opt(r0p), opt(r0p) + VS * np.array([*v0p, 0]) / 1.0 * 1.0, SC_, 6, 0.22)
-        l_r0 = MathTex(r"\mathbf r_0", font_size=MS).next_to(opt(r0p), LEFT, buff=0.15)
+        l_r0 = MathTex(r"\mathbf r_0", font_size=MS).next_to(opt(r0p), UL, buff=0.14)
         l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), DOWN, buff=0.12)
         sat = always_redraw(lambda: Dot(opt(st()[0]), radius=0.13, color=SC_))
         q = VGroup(MathTex(r"\mathbf r_0,\ \mathbf v_0\ \text{now}", font_size=MT),
@@ -1255,9 +1226,7 @@ class Lecture(LectureScene):
                        MathTex(r"g = \frac{r\,r_0 \sin\Delta\nu}{\sqrt{\mu p}}", font_size=MS),
                        MathTex(r"\dot g = 1 - \frac{r_0}{p}\,(1 - \cos\Delta\nu)", font_size=MS)
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.2, 0])
-        if forms.width > RBOX[1] - RBOX[0] - 0.2:
-            forms.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(forms)
+        assert forms.width <= RBOX[1] - RBOX[0] - 0.2
         txt = ("With the change in true anomaly, delta nu, they have closed forms. Here are f, g and g dot.")
         with self.S(txt, cite="Vallado §2.3.1, p. 84, Eq. (2-64)") as t:
             self.seq(t, [(Write(forms), 2.0)])
@@ -1292,9 +1261,9 @@ class Lecture(LectureScene):
                        Text("3 · solve Kepler's equation", font_size=TX),
                        Text("4 · f, g → new state", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.4)
         steps.move_to(center_of(CBOX))
-        txt = ("Every propagator has four steps. From the state, get a, e, and the anomaly. Advance M by n times "
+        txt = ("Your propagator has four steps. From the state, get a, e, and the anomaly. Advance M by n times "
                "delta t. Solve Kepler's equation. Then build f and g, and the new state.")
-        with self.S(txt, cite="Vallado §2.3.1, pp. 80–81, Algorithm 7") as t:
+        with self.S(txt, cite="Vallado §2.3.1: compare Algorithm 7, p. 81; Eq. (2-65), p. 85") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(steps[0])], keep=[h], rt=1.0)
             for k in range(1, 4):
@@ -1320,10 +1289,10 @@ class Lecture(LectureScene):
 
         p0 = Dot(opt(S0[0]), radius=0.16, color=WHITE)
         p1 = Dot(opt(R1), radius=0.13, color=SC_)
-        go = CurvedArrow(opt(S0[0]) + np.array([0.25, 0.1, 0]), opt(R1) + np.array([0.1, 0.25, 0]), color=SC_,
+        go = CurvedArrow(opt(S0[0]) + np.array([0.25, 0.1, 0]), opt(R1) + np.array([0.12, 0.32, 0]), color=SC_,
                          stroke_width=5, angle=-TAU / 6)
-        back = CurvedArrow(opt(R1) + np.array([-0.1, -0.25, 0]), opt(S0[0]) + np.array([0.1, -0.3, 0]), color=GREEN,
-                           stroke_width=5, angle=-TAU / 6)
+        back = CurvedArrow(opt(R1) + np.array([-0.17, 0.04, 0]), opt(S0[0]) + np.array([0.05, -0.3, 0]), color=GREEN,
+                           stroke_width=5, angle=-TAU / 6)                 # starts at p1, ends just below p0
         for m in (go, back):
             m.audit_ok = True
         res = VGroup(MathTex(r"\text{start again}", font_size=MT, color=GREEN),
@@ -1360,9 +1329,7 @@ class Lecture(LectureScene):
 
         def cap(i, mob):
             x0, y0 = cells[i]
-            if mob.width > cw - 0.15:
-                mob.scale_to_fit_width(cw - 0.15)
-                self.mark_small(mob)
+            assert mob.width <= cw - 0.15
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
 
         s = 0.95 / A
@@ -1432,15 +1399,18 @@ class Lecture(LectureScene):
             self.play(Indicate(th[0][1], color=MC_, scale_factor=1.1), run_time=0.9)
             self.at(t, max(0.0, T[1][0] - 0.3))
             self.play(FadeIn(th[1], scale=0.9), run_time=0.9)
-        txt = ("Newton finds E fast, from a safe start. Hyperbolas follow the same recipe, with hyperbolic functions.")
-        with self.S(txt, cite="Vallado §2.2.5, pp. 63–65, 74; §2.2.3, p. 57, Eq. (2-38)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-        txt = "And f and g carry r zero and v zero forward, with a built in check."
-        with self.S(txt, cite="Vallado §2.3.1, pp. 83–84, Eqs. (2-58), (2-63)", tone="key") as t:
-            self.seq(t, [(FadeIn(th[4], scale=0.9), 0.9)])
+            self.at(t, t.duration - OVL)                    # next key block starts in the padding
+            txt = ("Newton finds E fast, from a safe start. Hyperbolas follow the same recipe, with hyperbolic "
+                   "functions.")
+            with self.S(txt, cite="Vallado §2.2.5, pp. 63–65, 74; §2.2.3, p. 57, Eq. (2-38)", tone="key") as t2:
+                T = self.sent_times(t2, txt, "key")
+                self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
+                self.at(t2, max(0.0, T[1][0] - 0.3))
+                self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
+                self.at(t2, t2.duration - OVL)
+                txt = "And f and g carry r zero and v zero forward, with a built in check."
+                with self.S(txt, cite="Vallado §2.3.1, pp. 83–84, Eqs. (2-58), (2-63)", tone="key") as t3:
+                    self.seq(t3, [(FadeIn(th[4], scale=0.9), 0.9)])
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=SC_),

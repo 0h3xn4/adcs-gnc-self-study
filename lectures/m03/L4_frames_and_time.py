@@ -727,6 +727,8 @@ class Lecture(LectureScene):
             bars.add(Text(name, font_size=TX, color=col).move_to([-5.5, y, 0]))
             for k in range(6):
                 xk = -4.2 + 1.9 * k + (0.0 if name == "TAI" else 0.9)
+                if xk > 5.5:
+                    continue
                 bars.add(Line([xk, y - 0.13, 0], [xk, y + 0.13, 0], color=col, stroke_width=4))
         for m in bars:
             if isinstance(m, Line):
@@ -843,9 +845,10 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(day), FadeIn(dl), run_time=1.2)
 
-        alg1 = MathTex(r"\mathrm{JD} = 367\,Y - \mathrm{INT}\Big\{\tfrac{7\,[\,Y + \mathrm{INT}((M+9)/12)\,]}{4}\Big\}"
-                       r" + \mathrm{INT}\Big(\tfrac{275\,M}{9}\Big)", font_size=MS)
-        alg2 = MathTex(r"+\; D + 1\,721\,013.5 +", r"\frac{h + m/60 + s/3600}{24}", font_size=MS)
+        alg1 = MathTex(r"\mathrm{JD} = 367\,Y - \mathrm{INT}\left\{\frac{7\,[\,Y + \mathrm{INT}((M+9)/12)\,]}{4}\right\}",
+                       font_size=MS)
+        alg2 = MathTex(r"+\; \mathrm{INT}\left(\frac{275\,M}{9}\right) + D + 1\,721\,013.5 +",
+                       r"\frac{h + m/60 + s/3600}{24}", font_size=MS)
         alg = VGroup(alg1, alg2).arrange(DOWN, aligned_edge=RIGHT, buff=0.35)
         self.fitw(alg, CX1 - CX0 - 0.3)
         alg.move_to([0, 0.9, 0])
@@ -945,7 +948,7 @@ class Lecture(LectureScene):
         sun[0].audit_ok = True
         Ro = 4.4
         a0, a1 = 18.0, 44.0                          # exaggerated: about 1 degree per day in reality
-        orb = ok(Arc(radius=Ro, start_angle=5 * D2R, angle=55 * D2R, arc_center=sun_c, color=GREY_B, stroke_width=4))
+        orb = ok(Arc(radius=Ro, start_angle=10 * D2R, angle=50 * D2R, arc_center=sun_c, color=GREY_B, stroke_width=4))
         star_dir = a0                                 # the star lies far away along the first marker direction
         E0 = sun_c + Ro * dirv(a0)
         star = Star(n=5, outer_radius=0.3, inner_radius=0.13, color=WHITE, fill_opacity=1, stroke_width=4).move_to(
@@ -972,7 +975,7 @@ class Lecture(LectureScene):
         ray1 = dashed(E1, E1 + 3.0 * dirv(star_dir), GREY_B)
         sid = VGroup(Text("sidereal day: 23 h 56 min 4 s", font_size=TX, color=WHITE),
                      Text("solar day: 24 h", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        sid.align_to([CX1 - 0.1, 0, 0], RIGHT).move_to([sid.get_center()[0], -1.0, 0])
+        sid.align_to([CX1 - 0.1, 0, 0], RIGHT).move_to([sid.get_center()[0], -1.5, 0])
         txt = ("Against the stars, one turn takes twenty three hours, fifty six minutes and four seconds. That is a "
                "sidereal day. A solar day is twenty four hours.")
         with self.S(txt, cite="Vallado §3.5, p. 176, Fig. 3-21; §3.5.1, p. 180") as t:
@@ -1175,13 +1178,13 @@ class Lecture(LectureScene):
         earth_s = ok(Circle(radius=1.1, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=4).move_to(sc))
         tilt = 23.5
         top = sc + 2.3 * dirv(90 - tilt)
-        axis_l = ok(Line(sc - 1.5 * dirv(90 - tilt), top, color=WHITE, stroke_width=5))
+        axis_l = ok(Line(sc - 1.3 * dirv(90 - tilt), top, color=WHITE, stroke_width=5))
         cone_c = sc + 2.3 * np.cos(tilt * D2R) * UP
         rr = 2.3 * np.sin(tilt * D2R)
         cone = ok(Ellipse(width=2 * rr, height=0.45, color=YELLOW, stroke_width=5).move_to(cone_c))
         wob = polyline([cone_c + np.array([rr * np.cos(u), 0.225 * np.sin(u), 0]) +
                         0.09 * np.array([np.cos(u * 18), np.sin(u * 18), 0]) for u in np.linspace(0.3, 1.7, 120)], RED, 4)
-        cap = Text("sketch, angles drawn larger", font_size=TS, color=GREY_B).move_to([-3.6, -2.75, 0])
+        cap = Text("sketch, angles drawn larger", font_size=TS, color=GREY_B).move_to([-3.6, -2.85, 0])
         items = VGroup(
             VGroup(Text("precession", font_size=TX, color=YELLOW), MathTex(r"\approx 50''\ \text{per year}", font_size=MS)),
             VGroup(Text("nutation", font_size=TX, color=RED), MathTex(r"\text{up to} \approx 17''", font_size=MS)),

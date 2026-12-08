@@ -1,0 +1,159 @@
+# m04.L1 — Cowell's method and the J2 acceleration: claims table
+
+Lecture source: `lectures/m04/L1_cowell_and_j2.py` (five ideas, each with a
+prediction pause or a quick check; recap as a picture montage; layout, helpers
+and colours from the approved M01 lectures and M03 L1–L4).
+
+Keys: **Vallado** = D. A. Vallado, *Fundamentals of Astrodynamics and
+Applications*, 4th ed., Microcosm Press, 2013 (main source for this orbit
+lecture). **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
+Determination and Control*, Springer 2014 (recap only). **SciPy docs** = the
+docstring of `scipy.integrate.solve_ivp` in the installed SciPy 1.18.1 (the
+version the lesson cites), parameters `method`, `rtol, atol`. Pages are printed
+page numbers. "Page image" means that I read the passage or equation from a
+rendered image of the page, not from the text layer. Page images read in this
+session: Vallado pp. 27, 135, 156, 521, 522, 525, 526, 530, 536, 540, 545, 547,
+550, 551, and the "Constants & Conversions" table (inside back cover, PDF page
+1135; the lesson cites it as p. 1108); M&C pp. 32, 34. Text layer read:
+Vallado pp. 206–207, 518–522, 525–527, 530, 536, 544–551, 600–601.
+
+**Notation (lesson versus book).** The lecture follows the lesson. Vallado
+writes R⊕ for R, φ_gc,sat for the geocentric latitude, and ξ for the specific
+energy (lecture: ε for the two-body energy, E for the energy with the J2
+potential, as in the lesson). Sign convention: a = +∇U with the potential
+function U = μ/r for the point mass (Vallado p. 522, the "second method").
+U_J2 = −(μ/r) J2 (R/r)² P2(z/r) is the ℓ = 2 zonal term of Vallado Eq. (8-21)
+with J_ℓ = −C_ℓ,0 (Eq. 8-20) and sin φ_gc = z/r; P2(x) = ½(3x² − 1) is from the
+list after Eq. (8-11) (p. 540). Units: SI, μ = 3.986004418 × 10¹⁴ m³/s²,
+R = 6378.137 km, J2 = 1.08262668 × 10⁻³ (lesson). The constants table prints
+J2 = 0.001 082 626 7 and C̄2,0 = −484.165 371 7 × 10⁻⁶; −√5 C̄2,0 (Eq. 8-23) =
+1.08262668 × 10⁻³, the lesson's value (asserted in the scene code). The screen
+shows J2 ≈ 1.08 × 10⁻³, which both forms give.
+
+**Examiner rule.** The lecture does not show or say the components of
+a_J2 (derivation D1: it says "derive its z component yourself, in derivation
+D one"), and the scene code does not contain them either: a_J2 is the
+complex-step gradient of U_J2 (checked against a central difference). It shows
+E = v²/2 − μ/r − U_J2 as in the lesson but never expands the J2 term (D2). It
+gives no J2 acceleration in mm/s² and no radial component as a function of
+latitude (drills m04.j2-accel): only the equator/pole directions, the factor 2,
+and the lesson's own check value at 500 km (≈ 1.4 × 10⁻³ of point-mass gravity,
+with the lesson's formula 3/2 J2 (R/r)²). It gives no J2 energy term in kJ/kg
+(drill m04.j2-energy; the energy plot has no numbers on its vertical axis). It
+gives no node rate (Lesson 2; the turning h is shown over "six days" without an
+angle). It recommends no rtol/atol values and shows no error-versus-rtol curve
+(the notebook's tolerance study is a prediction exercise); the closing pointer
+asks the learner to predict it. It does not pose the check-yourself questions.
+
+| # | claim (paraphrase) | source + location | how checked |
+|---|---|---|---|
+| 1 | Real case from the textbook: Landsat 4 and Landsat 6, basically circular orbits at about 800 km; a one-minute fixed step gave about 47 m error, a three-minute step about 936 m (average). Screen: "data: Vallado §8.5 (McClain, 1990) · error, average". | Vallado §8.5, p. 536 | page image |
+| 2 | For one revolution that is unacceptable (p. 536); ignoring the central body's flattening (oblateness) keeps us from predicting a satellite's position accurately over a long time (p. 519). | Vallado §8.5, p. 536; §8.2, p. 519 | page image (536); text (519) |
+| 3 | Recap of M03 L4: r_ECEF = R3(θ_GMST) r_ECI (one turn about z by the Greenwich angle); geodetic latitude = angle of the ellipsoid normal; the RIC (Vallado RSW) frame moves with the satellite (R axis along the radius vector "as it moves through the orbit"). | M&C §2.6.3, p. 32, Eq. (2.67); p. 34; Vallado §3.3.3, p. 156 | page images |
+| 4 | Module 3 gravity: only the central term; real orbits feel more: nonspherical Earth, drag, third bodies (Sun, Moon); Cowell's formulation adds the perturbing accelerations to the two-body equation (Eq. 8-3), each effect added linearly. | Vallado §8.2, p. 519; §8.4, p. 525, Eq. (8-3) | page image (525); text (519) |
+| 5 | Six first-order equations, state [r; v] (the "variation of Cowell's formulation"); integrated in an inertial frame (footnote: accelerations are evaluated in the Earth-fixed frame but integrated in an inertial frame); each force is one more term. | Vallado §8.4, pp. 525–526; §8.6.1, p. 549 (footnote) | page images (525, 526); text (549) |
+| 6 | For fixed-step integrators, experience shows about 100 steps per revolution are satisfactory for standard applications; a low orbit takes about an hour and a half (computed: 94.6 min at 500 km); one day ≈ 1500 steps (computed). | Vallado §8.5, p. 536 | page image; numeric (asserted) |
+| 7 | Near the Earth, the flattening (oblateness) is the largest perturbation, next drag; in a satellite's last few revolutions drag can dominate; farther out, third bodies and solar radiation pressure dominate. J2 is by far the strongest shape term. | Vallado §8.6.2, p. 551; §8.6.1, p. 547 | page images |
+| 8 | Key: Cowell's formulation adds every force to one equation and integrates the full state. | Vallado §8.4, pp. 525–526, Eq. (8-3) | page images |
+| 9 | Equatorial and polar radii differ by about 21 km (computed from the constants table: 6378.137 − 6356.752 = 21.4 km); the picture exaggerates the flattening (captioned). | Vallado §3.2.2, p. 135, Fig. 3-2; Constants & Conversions | page images; numeric (asserted) |
+| 10 | Potential function: the acceleration is +∇U (the convention the book follows); point mass U = μ/r. | Vallado §8.2, p. 522 | page image |
+| 11 | U_J2 = −(μ/r) J2 (R/r)² P2(z/r), P2(x) = ½(3x² − 1). | Vallado §8.6.1, p. 545, Eqs. (8-20), (8-21); p. 540, Eq. (8-11) | page images |
+| 12 | Plain words: z/r = sin(latitude) (geocentric); the zonal term depends on latitude, not on longitude; J2 ≈ 1.08 × 10⁻³; almost 1000 times larger than the next coefficient (J3). | Vallado §8.6.1, p. 547; Constants & Conversions | page images |
+| 13 | (Computed) the gradient of U_J2 on a ring at 500 km: inward over the equator, outward over the poles, twice as strong at the poles. | computed (complex-step gradient; asserted) | numeric |
+| 14 | (Computed) at 500 km over the equator |a_J2|/(μ/r²) ≈ 1.4 × 10⁻³ = 3/2 J2 (R/r)² (the lesson's check value); leaving it out spoils long predictions. | computed; Vallado §8.2, p. 519 | numeric (asserted); text (519) |
+| 15 | Key: the J2 pull is the gradient of one potential; D1 asks for its z component. | Vallado §8.2, p. 522; §8.6.1, p. 545, Eq. (8-21) | page images |
+| 16 | The ECI z axis is the spin axis, fixed (the lesson's assumption); the zonal field is symmetric about the polar axis (the dependence on longitude vanishes for m = 0), so a turn of the Earth about z leaves it unchanged; in ECI the J2 potential does not depend on time. | Vallado §8.6.1, p. 547 | page image |
+| 17 | Neglected motion of the axis: general precession about 50″ per year in longitude; nutation with maximum amplitude about 17″ in longitude. | Vallado §3.7, pp. 206–207 | text |
+| 18 | Terms that depend on longitude (sectoral: bands of longitude; tesseral: tiles) are tied to the rotating Earth (evaluated in the Earth-fixed frame, p. 549 footnote), so in ECI their potential changes with time. | Vallado §8.6.1, pp. 548–549 | text; the time dependence in ECI is the lesson's conclusion from these pages |
+| 19 | Key: fix the spin axis and keep only J2; then the field does not change with time in ECI. | Vallado §8.6.1, p. 547 | page image |
+| 20 | Gravity (central body) is a conservative force; the total energy of a conservative system is constant; the energy includes the J2 potential (E = v²/2 − U0 − U_J2, lesson); D2 asks to show Ė = 0. | Vallado §8.2, pp. 521–522 | page images |
+| 21 | (Computed, after the prediction) example orbit 500 km, 55°: the two-body energy wiggles twice per orbit, E stays flat. | computed (DOP853, rtol 1e-11; asserted) | numeric |
+| 22 | a computed from the two-body energy with ε = −μ/(2a) swings too: about 13 km (computed). | Vallado §1.3.3, p. 27, Eq. (1-21); computed | page image; numeric (asserted) |
+| 23 | The J2 field does not depend on longitude, so ∂U/∂λ = 0 (Eq. 8-25 carries the factor m, zero for zonal terms) and it exerts no torque about the spin axis (computed: (r × a_J2)_z = 0); h_z stays constant; h_x, h_y change: the orbit plane turns (computed over six days). | Vallado §8.6.1, pp. 547, 550, Eq. (8-25) | page images; numeric (asserted) |
+| 24 | (Quick-check answer) drag is non-conservative: total energy is not conserved (loss of energy); with ε = −μ/(2a), lower energy means a smaller a; lesson three. | Vallado §8.6.2, p. 551; §1.3.3, p. 27, Eq. (1-21) | page images |
+| 25 | Key: under J2 the full energy and h_z stay constant; any drift comes from the integrator (numerical solutions suffer from truncation and round-off errors that build up). | Vallado §8.2, pp. 520–521 | text (520); page image (521) |
+| 26 | solve_ivp keeps the local error estimates below atol + rtol·|y|. | SciPy docs (rtol, atol) | text (docstring) |
+| 27 | The state mixes positions (≈ 7 × 10⁶ m) and velocities (≈ 7 × 10³ m/s; computed); the documentation suggests separate atol values per component when the components have different scales. | SciPy docs (rtol, atol) | text (docstring); numeric |
+| 28 | Defaults rtol = 1e-3, atol = 1e-6 (method RK45 by default); 1e-3 × 6878 km ≈ 6.9 km per step (computed); the lesson check asks for a position error below 5 m after one day (lesson). | SciPy docs (rtol, atol; method) | text (docstring); numeric |
+| 29 | Variable step-size methods are better for eccentric orbits: more evaluations where the satellite moves fastest (periapsis/perigee), fewer where it is slowest; Runge-Kutta-Fehlberg adjusts h to keep local truncation errors within tolerances; especially nice on highly eccentric orbits. Picture: computed DOP853 steps on an e = 0.7 example orbit. | Vallado §8.5, pp. 527, 530 | page image (530); text (527); numeric (asserted: short steps near perigee) |
+| 30 | Recap key 1: Cowell adds every force; a_J2 = ∇U_J2, inward at the equator, outward at the poles; with a fixed spin axis the field is time-independent. | Vallado §8.4, p. 525, Eq. (8-3); §8.6.1, pp. 545, 547 | as rows 4, 11, 13, 16 |
+| 31 | Recap key 2: full energy and h_z constant; a variable step follows the tolerances. | Vallado §8.2, p. 521; §8.5, p. 530 | as rows 20, 23, 29 |
+
+## Computed on screen (no citation needed)
+
+- Landsat picture: a circular orbit at 800 km has T = 100.9 min, so 101 one-minute steps and 34 three-minute steps per revolution (asserted).
+- 500 km circular orbit: T = 94.6 min ("about an hour and a half"); 100 steps per revolution → 1522 steps per day ("about fifteen hundred"; asserted).
+- R − b = 21.4 km from the constants table (asserted "21 km"; labels 6378 km and 6357 km).
+- J2 pull: complex-step gradient of U_J2 (checked against a central difference). At 500 km over the equator: radial, inward, |a|/(μ/r²) = 1.396 × 10⁻³ ("one point four thousandths"), equal to 3/2 J2 (R/r)²; over the pole: radial, outward, exactly twice that (asserted). The ring of 16 arrows is drawn from the same gradient; the largest arrow is at the poles (asserted).
+- (r × a_J2)_z / (|r| |a_J2|) < 1e-14 at 20 random points (asserted).
+- Example orbit 500 km, circular speed, i = 55°, start at the ascending node, two-body + J2, DOP853 rtol 1e-11 for six days: over three orbits the full energy E varies by < 1e-9 relative, the two-body energy by > 10⁴ times more; 6 maxima and 6 minima in three orbits ("twice per orbit"); a = −μ/(2ε) swings by 12.9 km ("about thirteen kilometers"); h_z constant to 1e-9, h_x changes by > 5 % of |h|, and the azimuth of h decreases steadily (all asserted). No rate or angle is shown.
+- Default rtol 1e-3 × 6878 km = 6.9 km ("about seven kilometers"); |r| ≈ 6.9 × 10⁶ m, |v| ≈ 7.6 × 10³ m/s ("seven million", "seven thousand"; asserted).
+- Eccentric example orbit e = 0.7, perigee altitude 1000 km (T = 10.7 h): DOP853 (rtol 1e-10) takes 49 steps per orbit; the mean step near perigee (r < 2 r_p) is more than 8 times shorter than far out (r > a), and more than 35 % of the steps lie within r < 2 r_p (asserted).
+
+## On-screen formulas and where they were checked
+
+| on screen | checked against |
+|---|---|
+| intro: "Landsat 4 and 6 · nearly circular · about 800 km", "1-minute step ≈ 47 m", "3-minute step ≈ 936 m", "error, average", "for one revolution: unacceptable" | Vallado p. 536 (page image) |
+| recap: r_ECEF = R3(θ_GMST) r_ECI; "geodetic latitude: the normal"; "RIC rides along" | M&C p. 32, Eq. (2.67); p. 34; Vallado p. 156 |
+| r̈ = −μ r/r³ + a_pert, "Cowell's formulation" | Vallado p. 525, Eq. (8-3); p. 526 |
+| y = [r; v], ẏ = [v; −μ r/r³ + a_J2 + a_drag + …], "in an inertial frame" | Vallado p. 526 (first-order system); p. 549 footnote |
+| "about 100 steps per revolution", "(fixed step, rule of thumb)" | Vallado p. 536 |
+| ranking "near Earth: 1 · the bulge (J2), 2 · air drag; farther out: Sun, Moon, sunlight pressure" | Vallado p. 551; p. 547 |
+| R − b ≈ 21 km; 6378 km, 6357 km | Vallado p. 135, Fig. 3-2; constants table |
+| a = +∇U, U0 = μ/r | Vallado p. 522 |
+| U_J2 = −(μ/r) J2 (R/r)² P2(z/r) | Vallado p. 545, Eqs. (8-20), (8-21) (ℓ = 2, m = 0 term) |
+| P2(x) = ½(3x² − 1) | Vallado p. 540 (list after Eq. 8-11) |
+| z/r = sin φ; J2 ≈ 1.08 × 10⁻³ ≈ 1000 |J3| | Vallado p. 547; constants table (J3 = −0.000 002 532 7: ratio 427 by value; the text says "almost 1000 times larger than the next largest coefficient (J3)" — see "Lesson text versus book") |
+| |a_J2|/(μ/r²) = 3/2 J2 (R/r)² ≈ 1.4 × 10⁻³ | lesson (check value); computed |
+| "precession ≈ 50″/year", "nutation ≲ 17″" | Vallado pp. 206–207 |
+| E = v²/2 − μ/r − U_J2 | lesson; Vallado p. 521 (energy of conservative systems) |
+| a = −μ/(2ε): swings 13 km | Vallado p. 27, Eq. (1-21); computed |
+| ∂U_J2/∂λ = 0; computed (r × a_J2)_z = 0; h_z = const | Vallado p. 550, Eq. (8-25) (factor m); computed |
+| local error_k < atol + rtol·|y_k|; default rtol = 10⁻³ | SciPy docs |
+| 10⁻³ × 6878 km ≈ 6.9 km per step; "lesson check: below 5 m after one day" | computed; lesson |
+| "variable step (DOP853)", step dots | Vallado pp. 527, 530; computed |
+
+## Lesson text versus book
+
+Checked `lessons/m04/L1_cowell_and_j2.md` against the pages above. Symbols and
+equations agree (Eqs. 8-3, 8-11, 8-20, 8-21, 8-25; the first-order system on
+p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
+
+- J2: the lesson's 1.08262668e-3 is −√5 C̄2,0 from the constants table
+  (Eq. 8-23); the table itself prints J2 = 0.001 082 626 7 and p. 547 prints
+  0.001 082 626 9. The lesson cites the constants table as p. 1108; in my copy
+  it is the inside back cover (PDF page 1135).
+- "J2 is almost 1000 times larger than the next zonal coefficient": Vallado
+  p. 547 says so, but the constants table gives J3 = −2.5327e-6, so the ratio is
+  about 430. The lecture repeats the book's words ("almost a thousand times larger
+  than the next coefficient") and shows "≈ 1000 |J3|" — this should be checked by
+  the verifier; a safer wording would be "hundreds of times".
+- The lesson's statement (r × a)_z = ∂U/∂λ is not printed by Vallado; it follows
+  from Eq. (8-27) (r_I a_J − r_J a_I = ∂U/∂λ). The lecture shows only ∂U/∂λ = 0
+  (factor m in Eq. 8-25) and the computed zero torque.
+- "Vallado §10.4.2, p. 772" (largest error along track) is about the error
+  ellipse of a least-squares fit, not about propagation; the lecture does not use it.
+
+## Left out (no source read, or a spoiler)
+
+- The components of a_J2 (D1), the expanded J2 energy term (D2), J2 values in
+  mm/s² or kJ/kg (drills), node and perigee rates (Lesson 2).
+- Encke's method and variation of parameters (one-line mentions in the lesson):
+  dropped to keep five ideas.
+- Recommended rtol/atol values and the tolerance study (notebook prediction).
+- "Largest error usually along track" (the cited page is about estimation).
+
+## Narration choices for the voice (Phonon, Preston)
+
+- Words the voice is known to get wrong are avoided: "apoapsis" (the lecture
+  says "far out"), "conic", "Vallado's" (the narration says "the course textbook
+  on orbits"), "oblate"/"oblateness" (the narration says "the Earth's bulge" and
+  "the Earth's flattening"), "separatrix".
+- "J2" is written "J two" in the narration; "h z" for h_z; "D one", "D two".
+- "atol" and "rtol" are spoken "absolute tolerance" and "relative tolerance".
+- The semi-major axis is never called "a" alone.
+
+## Render
+
+(filled in after the render)
