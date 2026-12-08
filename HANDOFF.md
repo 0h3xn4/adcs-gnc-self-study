@@ -142,3 +142,26 @@ agents with the prompts and tell them to continue from the files on disk.
    need extra network hosts.
 5. Phone app on GitHub Pages (`gnclab-lectures`).
 6. Send all videos to the learner for review.
+
+## 8. Setting up a fresh container (done 2026-12-08, about 15 min)
+
+1. `apt-get install -y texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm libcairo2-dev libpango1.0-dev pkg-config poppler-utils`
+2. `python3 -m venv /home/user/.venv-gnclab`, then `pip install -e ".[lectures]"` and
+   `pip install --only-binary=:all: "av>=15,<19"` (PyAV 19 breaks faster-whisper 1.2.1).
+3. Phonon: `python3 -m venv lectures/build/venv-phonon`, `pip install ptts`, then curl the
+   files of gradium/phonon-31m-en and `voices.jsonl` + `voices/*` of gradium/phonon-voices
+   (see lectures/README.md).
+4. Books: `pdftotext -layout` both PDFs from `gnclab-sources` into `<SC>/src/{mc,vallado}/full.txt`,
+   copy `lectures/pipeline/source-tools/*` to `<SC>/src/`, run `index.py`, then `fixprinted.py`
+   (index.py alone mistakes chapter numbers in running heads for page numbers).
+5. Pipeline texts: copy `lectures/pipeline/*.md` to the scratchpad and replace the old scratchpad
+   path. `mkprompt.py writer|verifier MM L` fills a prompt; append `CONTINUE_NOTE.md` for a lecture
+   with files on disk. `vcollect.py` (fast visual check) goes to `<SC>/audio_audit/`.
+6. Not reachable from the container: celestrak.org, ecss.nl.
+
+## 9. Shipping (from 2026-12-08, see CLAUDE.md "Autonomous workflow" and "Releases")
+
+`main` is no longer fast-forwarded from this branch. Finished lectures ship in batches: a branch
+from `main` (worktree), PR through `gh api`, squash merge when CI passes, then a release
+(`vX.Y.Z`, feat = minor while 0.x). Branches are auto-deleted after a merge, so never open a PR
+from the long-lived work branch.
