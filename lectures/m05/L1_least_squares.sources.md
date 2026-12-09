@@ -187,15 +187,18 @@ The verifier's report (`L1_least_squares.verification.md`) found 2 WRONG,
   p. 462 says "may be ill-conditioned"; cond(H) ≈ 11 is far from Ipsen's
   10⁷).
 - #39: "in a JPL report"; "scaling your variables and using double
-  precision only lessen the danger. The cure is a stable algorithm."
-  Screen: "Bierman and Thornton (JPL report, 1976):", "only lessen the
-  danger:", "the cure: a stable algorithm". Key sentence: "Scaling helps,
+  precision only reduce the danger. The cure is a stable algorithm."
+  ("lessen" was heard as "lessened", so the narration paraphrases the
+  source's "lessen the danger" as "reduce".) Screen: "Bierman and Thornton
+  (JPL report, 1976):", "scale the variables · double precision", "only
+  reduce the danger", "the cure: a stable algorithm". Key sentence: "Scaling helps,
   but it is not the cure. Solve with QR, not with the normal equations."
 - Layout: "east" label below the axis with a backing box; the angle named
   in the right column ("b₁: 30° from east") instead of on the cloud; ρ and
   P dimmed while the cloud shows ρ = 0.95 and ρ = 0; b₁ label below the
   arrow tip with a backing box; the target cloud held 1.2 s before the
-  ρ = 1 question; the dashed ρ = 0.6 target ellipse removed in the ρ = 1
+  ρ = 1 question; the WLS ellipse and estimate dot drawn above the third
+  strip (it had made the ellipse look pale); the dashed ρ = 0.6 target ellipse removed in the ρ = 1
   part; each σ label on its own band; the 10⁷ line drawn during a new
   sentence "The dashed line marks ten to the seventh."; ellipse colour
   restored after each Indicate.

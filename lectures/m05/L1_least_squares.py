@@ -1259,7 +1259,7 @@ class Lecture(LectureScene):
                        Text("waiting for numerical trouble", font_size=TS, color=GREY_B),
                        Text("is like a smoker who will quit later", font_size=TS, color=GREY_B),
                        Text("scale the variables · double precision", font_size=TX, color=WHITE),
-                       Text("only lessen the danger", font_size=TS, color=GREY_B),
+                       Text("only reduce the danger", font_size=TS, color=GREY_B),
                        Text("the cure: a stable algorithm", font_size=TX, color=EC)
                        ).arrange(DOWN, buff=0.28)
         smoke[3].shift(0.2 * DOWN)
@@ -1270,7 +1270,7 @@ class Lecture(LectureScene):
         src = Text("quoted in NFBP §7.1", font_size=TS, color=GREY_B).move_to([0, -2.8, 0])
         txt = ("Back to Apollo, and its square root filters. Bierman and Thornton, in a JPL report, once compared engineers "
                "who wait for numerical trouble to smokers who promise to quit later. In their analogy, scaling your "
-               "variables and using double precision only lessen the danger. The cure is a stable algorithm.")
+               "variables and using double precision only reduce the danger. The cure is a stable algorithm.")
         with self.S(txt, cite="NFBP §7.1, pp. 63–64") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(smoke[0]), FadeIn(src)], keep=[hd], rt=1.0)

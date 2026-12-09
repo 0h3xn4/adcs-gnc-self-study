@@ -968,8 +968,8 @@ class Lecture(LectureScene):
         # the white noise itself (fine steps), shown as a sketch only
         sk_vals = W_FINE[::3][:300] / np.sqrt(QC3 / DTF)
         kxs = (x1 - x0) / len(sk_vals)
-        assert np.max(np.abs(sk_vals)) * 0.32 < 1.15
-        noise = polyline([[x0 + kxs * i, 0.6 + 0.32 * v, 0] for i, v in enumerate(sk_vals)], BC, 4)
+        ka = 1.1 / np.max(np.abs(sk_vals))                # the largest spike reaches +-1.1 (a sketch)
+        noise = polyline([[x0 + kxs * i, 0.6 + ka * v, 0] for i, v in enumerate(sk_vals)], BC, 4)
         nl = Text("white noise w(t) (sketch)", font_size=TS, color=BC).move_to([-3.4, 2.4, 0])
         eqs = VGroup(MathTex(r"E[\mathbf w(t)] = \mathbf 0", font_size=MT),
                      MathTex(r"E[\mathbf w(t)\,\mathbf w(s)^T] = Q_c\,\delta(t - s)", font_size=MT),

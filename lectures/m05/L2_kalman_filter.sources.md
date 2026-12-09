@@ -93,14 +93,16 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
 - Chapter 2: F = [[1, 1], [0, 1]] (Δt = 1 s), x̂⁺ = (0, 2), P⁺ = diag(4, 1), Q = diag(0.25, 0.25):
   F P⁺ Fᵀ = [[5, 1], [1, 1]] with the same determinant as P⁺ (det F = 1: "the area stays the same"),
   P⁻ = [[5.25, 1.00], [1.00, 1.25]] (determinant larger: "it grows"), x̂⁻ = (2, 2) (all asserted). The cloud:
-  220 samples from fixed normals (seeds 5, 6), moved by F and then by Q.
+  220 samples from fixed normals (seeds 5, 6), moved by F and then by Q. For display only, samples that
+  would leave the plot area (velocity below 0.15 m/s or position above 6.9 m at any stage) are skipped.
+  In chapter 3 the very wide prior (4 P⁻) and its posterior are clipped to the plot area.
 - Chapter 3: H = [1, 0], R = 1 m², z = 4 m: ν = 2 m, S = 6.25 m², |ν| < √S (asserted). The update (computed
   with the information form) moves the position part of the way to z and the velocity from 2.00 to
   2.32 m/s; with a diagonal P⁻ the velocity would not change (asserted). With 4 P⁻ the estimate lands
   within 0.1 m of z (asserted). The code also asserts that x̂⁻ + Kν with K from M&C Eq. (12.126) gives the
   same update and that this K minimises the trace (internal; K is not shown).
 - Chapter 4: a gain K = (0.5, 0.5) (off): 10 000 simulated errors e⁺; their sample covariance matches the
-  Joseph covariance within 0.1 (asserted); the short form (I − KH)P⁻ = [[2.62, 0.50], [−1.62, 0.75]] is not
+  Joseph covariance within 0.1 (asserted; the plot shows 300 of them, inside the plot area); the short form (I − KH)P⁻ = [[2.62, 0.50], [−1.62, 0.75]] is not
   symmetric (asserted). Single precision (float32): P⁻ = [[10⁴, 90], [90, 1]] (σ 100 m, 1 m/s, ρ 0.9),
   R = 10⁻⁴ m² (σ 1 cm): the short form returns a position variance of exactly 0; the Joseph form returns
   1.0 × 10⁻⁴ m², within 0.1 % of the double-precision information-form value 1.0 × 10⁻⁴ m², and stays
@@ -185,6 +187,14 @@ citations point to the right places. Remarks, no disagreement in substance:
 - Left as is, explained: "nu" is heard "new" by Whisper (a homophone, the
   take sounds right); "ten thousand" is transcribed as digits, and the take
   checker's number format reports it (checker false positive).
+- Video pass of the audit: at 1:22 it reports "minus" missing in "with
+  covariance P minus". The same cue, cut from the mp4 and transcribed on
+  its own (small.en, beam 1 and 5), reads "with covariance p minus": a
+  long-form alignment artefact, not a dropped word.
+- Listen-check (cue cut from the mp4, faster-whisper small.en): Kalman,
+  Joseph, innovation, covariance, positive definite, transpose, matrix
+  inversion lemma, trace, symmetric, single precision, sigma, drone: all
+  heard as written. "nu" is heard "new" in one cue and "nu" in another.
 - Products of single-letter matrices are spoken with "times" ("H, times P
   minus, times H transpose", "I minus K times H, all times P minus"): two
   spaced capitals would be read as an attitude-matrix symbol.

@@ -137,14 +137,14 @@ Loan block formula appears in the code. It names D5, D6, the notebook and
 | `var(average) = Q_c/Δt`, "window 0.02 s / 0.18 s" | M&C p. 146, Eq. (4.50); computed |
 | "Q_c: a density, not a covariance", "units: (units of w)² · s" | NFBP pp. 2, 18; M&C p. 146 |
 | "gyro: rate noise, density σ_v²", "white part of its variance: σ_v²/Δt" | M&C pp. 144, 146, Eqs. (4.32a), (4.35), (4.50); p. 263 |
-| `Q_d = ∫₀^Δt e^{As} G Q_c Gᵀ e^{Aᵀs} ds`, "s: time left in the step" | NFBP p. 6, Eq. (1.42); p. 17, Eq. (2.44) (with s = tᵢ − τ and Φ(tᵢ, τ) = e^{A(tᵢ − τ)} for constant A) |
+| `Q_d = ∫₀^Δt e^{As} G Q_c Gᵀ e^{Aᵀs} ds`, "s: time left" (time left in the step) | NFBP p. 6, Eq. (1.42); p. 17, Eq. (2.44) (with s = tᵢ − τ and Φ(tᵢ, τ) = e^{A(tᵢ − τ)} for constant A) |
 | `Q_d ≈ G Q_c Gᵀ Δt` | M&C p. 251, Eq. (6.59b) |
 | `G = [0; 1]`, cloud, "exact Q_d (2σ)", "shortcut: no spread in position" | computed |
 | `M = [[−A, G Q_c Gᵀ], [0, Aᵀ]] Δt`, `e^M = [[E₁₁, E₁₂], [0, E₂₂]]`, "one block: Φᵀ", "another: Φ⁻¹Q_d", "which is which?" | M&C p. 251, Eqs. (6.56)–(6.57) |
 | "assumes A, G, Q_c constant over the step" | M&C p. 251 |
 | "white acceleration noise: state noise compensation, useful in orbit determination, on the ground and on board" | NFBP pp. 17–18 |
 | `ḃ = w`, density K², `var(b(t) − b(0)) = K² t`, `b_{k+1} = b_k + w_k`, `var(w_k) = K²Δt` | M&C p. 145, Eqs. (4.39)–(4.40); NFBP p. 43, Eqs. (5.12)–(5.15) |
-| `ẋ = −x/τ + w`, "correlation fades to 1/e over the time constant τ" | NFBP p. 45, Eq. (5.25) |
+| `ẋ = −x/τ + w`, "correlation fades to 1/e over τ" (τ: the time constant) | NFBP p. 45, Eq. (5.25) |
 | "random walk: grows without limit", "Gauss–Markov: levels off" | NFBP pp. 44–45; computed |
 | "NFBP best practice for biases in sequential filters: Gauss–Markov", "random walk: fine when frequent data (such as GPS) keep the bias observable" | NFBP pp. 44–45 |
 | "D6: the exact discrete Gauss–Markov must hold also for Δt > τ" | lesson |
