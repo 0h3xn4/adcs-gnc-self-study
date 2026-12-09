@@ -934,14 +934,14 @@ class Lecture(LectureScene):
             DOWN, aligned_edge=LEFT, buff=0.35)
         self.fitw(f, RW - 0.2)
         f.move_to([RX + 0.4, 0.3, 0])
-        t1lab = self.vec_label(r"= \mathbf t_1", P3(V1, o, s), SUNC, np.array([1.15, 0.0, 0]))
+        t1lab = self.vec_label(r"\mathbf v_1 = \mathbf t_1", P3(V1, o, s), SUNC, np.array([0.75, 0.3, 0]))
         txt = ("It builds three axes from the two vectors. The first axis is the first vector. The second is "
                "perpendicular to both, from their cross product. The third completes a right handed set.")
         with self.S(txt, cite="M&C §5.1, p. 185, Eq. (5.5)") as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=[hd, base], rt=0.6)
             self.at(t, T[1][0])
-            self.play(Write(f[0]), FadeIn(t1lab), run_time=1.2)
+            self.play(Write(f[0]), ReplacementTransform(base[2], t1lab), run_time=1.2)
             self.at(t, T[2][0])
             self.play(Write(f[1]), GrowArrow(full[4]), FadeIn(full[6]), run_time=1.5)
             self.at(t, T[3][0])
@@ -949,8 +949,10 @@ class Lecture(LectureScene):
 
         # once in N, once in B
         oL, oR, s2 = np.array([-3.9, -0.6, 0.0]), np.array([2.9, -0.6, 0.0]), 1.75
-        refp = self.triad_pic(oL, R1, R2, s2, names=(r"\mathbf r_1", r"\mathbf r_2"), col=REF, tnames=False)
-        bodp = self.triad_pic(oR, B1T, B2T, s2, names=(r"\mathbf b_1", r"\mathbf b_2"), col=BODY, tnames=False)
+        A_draw = A_axis([0.2, 0.3, 1.0], 75 * D2R)      # a drawing attitude chosen so both triads read well
+        refp = self.triad_pic(oL, V1, V2, s2, names=(r"\mathbf r_1", r"\mathbf r_2"), col=REF, tnames=False)
+        bodp = self.triad_pic(oR, A_draw @ V1, A_draw @ V2, s2, names=(r"\mathbf b_1", r"\mathbf b_2"), col=BODY,
+                              tnames=False)
         capL = Text("reference triad, in N", font_size=TS, color=REF).move_to([oL[0], -2.75, 0])
         capR = Text("body triad, in B", font_size=TS, color=BODY).move_to([oR[0], -2.75, 0])
         bend = ok(CurvedArrow(np.array([-1.6, 1.9, 0]), np.array([0.8, 1.9, 0]), angle=-0.6, color=WHITE,
