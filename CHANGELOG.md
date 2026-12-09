@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-09
+
+### Changed
+
+- Hardware track: the drone is now a 1S whoop kit (Flywoo GOKU F405 HD
+  AIO flight controller, Meteor75 Pro frame) at about 375 EUR instead of
+  1,000-1,300 EUR. `hardware/drone.md` and `hardware/sourcing-germany.md`
+  list parts, German shops, prices and the checks to do before ordering.
+- Labs M03, M06, M07 and M09 follow the new kit: DFU flashing, a
+  QMC5883L magnetometer on the I2C pads, a multimeter check at first
+  power-up, and the Matek 3901-L0X range sensor over UART.
+- Lesson M10 L1 states that the simulator's default vehicle is a 5-inch
+  quadrotor and that the labs use the values of your own whoop.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
