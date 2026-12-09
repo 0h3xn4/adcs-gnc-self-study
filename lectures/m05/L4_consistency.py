@@ -631,8 +631,8 @@ class Lecture(LectureScene):
         ts = np.linspace(0.0, 1.0, 60)
         real = polyline([O + np.array([0.15 + 5.1 * t, 3.2 * (0.35 + 0.65 * np.exp(-2.0 * t)), 0]) for t in ts], WHITE, 6)
         sig = polyline([O + np.array([0.15 + 5.1 * t, 3.2 * np.exp(-5.0 * t) + 0.08, 0]) for t in ts], EC, 6)
-        l_real = Text("real error", font_size=TS, color=WHITE).move_to(O + np.array([4.0, 1.75, 0]))
-        l_sig = Text("filter's σ", font_size=TS, color=EC).move_to(O + np.array([3.6, 0.5, 0]))
+        l_real = Text("real error", font_size=TS, color=WHITE).move_to(O + np.array([4.0, 2.25, 0]))
+        l_sig = Text("filter's σ", font_size=TS, color=EC).move_to(O + np.array([3.6, 0.8, 0]))
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to(O + np.array([1.2, 3.75, 0]))
         facts = VGroup(Text("Space Shuttle navigation", font_size=TX, color=WHITE),
                        Text("extended Kalman filter:", font_size=TX, color=WHITE),
@@ -953,7 +953,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(rt[1]), run_time=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(rt[2]), Create(singles, lag_ratio=0.1), run_time=2.0)
-            self.play(FadeIn(rt[3]), Create(avg), singles.animate.set_opacity(0.15), run_time=1.6)
+            self.play(FadeIn(rt[3]), Create(avg), singles.animate.set_stroke(opacity=0.15), run_time=1.6)
 
         band = ok(Rectangle(width=kx * N_MC, height=ky * (HI - LO), stroke_width=0, fill_color=OKC, fill_opacity=0.35))
         band.move_to([x0 + kx * N_MC / 2, y0 + ky * (LO + HI) / 2, 0])
@@ -970,7 +970,7 @@ class Lecture(LectureScene):
                "one point six three to two point four one.")
         with self.S(txt, cite="Chen et al. 2018, §II.B, p. 3, Eq. (20); Chen et al. 2023, §III.B, p. 7, Eq. (14)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(rt2[0]), singles.animate.set_opacity(0)], keep=[hd, axes, avg, singles], rt=1.0)
+            self.swap([FadeIn(rt2[0]), singles.animate.set_stroke(opacity=0)], keep=[hd, axes, avg, singles], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(band), run_time=1.2)
             self.at(t, T[2][0])
@@ -1506,10 +1506,10 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: ellipse and error, the whitened circle
         c = mid(0)
-        k = 0.42
-        g = VGroup(ellipse(c + 0.9 * LEFT, np.zeros(2), P_E, k, sw=5),
-                   ok(arrow2(c + 0.9 * LEFT, c + 0.9 * LEFT + k * to3(E_1), WHITE, 5, 0.16)),
-                   ellipse(c + 1.0 * RIGHT, np.zeros(2), I2, k * 1.05, sw=5))
+        k = 0.36
+        g = VGroup(ellipse(c + 1.0 * LEFT, np.zeros(2), P_E, k, sw=5),
+                   ok(arrow2(c + 1.0 * LEFT, c + 1.0 * LEFT + k * to3(E_1), WHITE, 5, 0.16)),
+                   ellipse(c + 1.15 * RIGHT, np.zeros(2), I2, k * 1.05, sw=5))
         out.append(VGroup(g, cap(0, MathTex(r"\epsilon = \mathbf e^T P^{-1}\mathbf e", font_size=MS))))
         # 2: the band with three averages
         c = mid(1)
@@ -1534,7 +1534,7 @@ class Lecture(LectureScene):
         # 4: divergence and the unobservable direction
         c = mid(3)
         g = VGroup(cube_mob(c + 0.9 * LEFT + 0.35 * DOWN, 0.4, k=0.55),
-                   ok(arrow2(c + 0.9 * LEFT, c + 0.9 * LEFT + 1.25 * UP, BC, 5, 0.18)))
+                   ok(arrow2(c + 0.9 * LEFT, c + 0.9 * LEFT + 0.95 * UP, BC, 5, 0.18)))
         kx4, ky4 = 1.8 / 150, 0.75 / YMAX4
         g.add(polyline([[c[0] + 0.0 + kx4 * i, c[1] + ky4 * v, 0] for i, v in enumerate(E4_BAD)], BAD, 4))
         out.append(VGroup(g, cap(3, Text("divergence", font_size=TS))))
