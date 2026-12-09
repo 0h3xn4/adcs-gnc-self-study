@@ -1424,7 +1424,7 @@ class Lecture(LectureScene):
                      Text("argument of latitude: node to r", font_size=TS, color=SC_)
                      ).arrange(DOWN, buff=0.35).move_to([RX, 0.9, 0])
         self.fitw(f_c, RBOX[1] - RBOX[0] - 0.15)
-        txt = ("There is none. With e equal to zero, omega and nu are undefined. Their sum still makes sense. The "
+        txt = ("There is none. With e equal to zero, omega and nu are undefined. But the two added together still make sense. The "
                "argument of latitude runs from the node to r.")
         with self.S(txt, cite="Vallado §2.4.1, pp. 100, 102, Eqs. (2-89), (2-90)") as t:
             T = self.sent_times(t, txt)
