@@ -897,15 +897,15 @@ class Lecture(LectureScene):
         rk = MathTex(r"\mathrm{rank}\,W_c = n \;\Leftrightarrow\; \text{controllable}", font_size=MS, color=GOOD)
         grp = VGroup(wc, rk).arrange(DOWN, buff=0.35).move_to(P3(0, 1.4))
         reach = Text("(FBS: reachability)", font_size=TS, color=GREY_B).next_to(rk, DOWN, buff=0.25)
-        txt = ("To test it, build the controllability matrix. Put B first, then A times B, then A squared times B, "
+        txt = ("Here is the test. Build the controllability matrix. Put B first, then A times B, then A squared times B, "
                "and so on. With one input, that is one column per state. When this matrix has full rank, the pair is controllable. Feedback Systems calls this "
                "reachability.")
         with self.S(txt, cite="FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(wc)], keep=[hd], rt=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(rk), run_time=1.0)
             self.at(t, T[4][0])
+            self.play(FadeIn(rk), run_time=1.0)
+            self.at(t, T[5][0])
             self.play(FadeIn(reach), run_time=0.8)
 
         ex = MathTex(r"\dot x_1 = x_1 + u,\quad \dot x_2 = x_2 + u", font_size=MS).move_to(P3(0, -1.05))

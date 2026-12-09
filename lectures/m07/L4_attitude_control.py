@@ -533,7 +533,7 @@ class Lecture(LectureScene):
         sA = star_mark(tc + 4.3 * np.array([np.cos(aA * D2R), np.sin(aA * D2R), 0]), GREY_B, 0.22)
         sB = star_mark(tc + 4.3 * np.array([np.cos(aB * D2R), np.sin(aB * D2R), 0]), TGT, 0.26)
         bg = VGroup(*[ok(Dot(P3(x, y), radius=0.04, color=GREY_B)) for x, y in
-                      [(-5.8, 1.9), (-4.4, 2.5), (-0.4, 2.4), (0.4, -2.5), (-6.1, 0.3), (-1.6, -0.4)]])
+                      [(-5.8, 1.9), (-4.4, 2.5), (-0.4, 2.4), (0.4, -2.5), (-6.1, 0.3), (1.0, -1.0)]])
         th = ValueTracker(aA * D2R)
         tel = always_redraw(lambda: telescope(tc, th.get_value()))
         slew = ok(Arc(radius=2.3, start_angle=(aA + 6) * D2R, angle=(aB - aA - 12) * D2R, arc_center=tc,
@@ -680,7 +680,7 @@ class Lecture(LectureScene):
         earc = always_redraw(lambda: arc_path(c, R + 0.32, 0.0, phi.get_value(), ERR, 7))
         phl = always_redraw(lambda: MathTex(r"\varphi", font_size=MT, color=ERR).move_to(
             c + (R + 0.75) * np.array([np.cos(max(phi.get_value(), 16) / 2 * D2R), np.sin(max(phi.get_value(), 16) / 2 * D2R), 0])))
-        tl = Text("target", font_size=TS, color=TGT).move_to(c + np.array([R + 0.45, -0.6, 0]))
+        tl = Text("target", font_size=TS, color=TGT).move_to(c + np.array([R + 0.65, -0.6, 0]))
         ax_l = VGroup(MathTex(r"\mathbf e\ \odot", font_size=MS, color=ERR), Text("axis out of page", font_size=TS, color=GREY_B)
                       ).arrange(RIGHT, buff=0.25).move_to(P3(-3.5, -2.75))
         f1 = MathTex(r"\delta q = q \otimes q_{ref}^{-1}", font_size=MT, color=WHITE).move_to(P3(3.2, 2.0))
@@ -969,16 +969,15 @@ class Lecture(LectureScene):
         sad = VGroup(Text("law without the sign:", font_size=TS, color=WHITE),
                      Text("+1 stable, −1 a saddle", font_size=TS, color=CRIT)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         sad.move_to(P3(3.3, 2.15))
-        txt = ("Here is the reason, on the half-angle circle. At three hundred degrees, the last part is negative. The law without the sign "
-               "treats minus one as a separate balance point. That point is unstable, so the body runs away from it, the "
+        txt = ("At three hundred degrees, the last part of the error is negative. On the half-angle circle, the law "
+               "without the sign treats minus one as a separate balance point. That point is unstable, so the body runs away from it, the "
                "long way round.")
         with self.S(txt, cite="Su & Zhang, arXiv:2206.15077, §III-A, p. 8; M&C §7.2, p. 291") as t:
             T = self.sent_times(t, txt)
-            self.play(Indicate(hcap, color=WHITE, scale_factor=1.1), run_time=1.0)
-            self.at(t, T[1][0])
             self.play(Indicate(shl, color=CRIT, scale_factor=1.15), run_time=1.2)
-            self.at(t, T[2][0])
+            self.at(t, T[1][0])
             self.play(FadeOut(hcap), FadeIn(sad), run_time=0.9)
+            self.at(t, T[2][0])
             self.play(Indicate(hsd, color=CRIT, scale_factor=1.4), run_time=1.2)
 
         # signed law: reset to 300 deg, take the short way
@@ -1187,7 +1186,7 @@ class Lecture(LectureScene):
         ticks = VGroup()
         for v in (0, 5, 10, 15):
             ticks.add(MathTex(str(v), font_size=MS, color=GREY_B).move_to(P3(pg.X(v), pg.box[2] - 0.42)))
-        xl = Text("rate, deg/s", font_size=TS, color=GREY_B).move_to(P3(-3.15, -2.92))
+        xl = Text("rate, deg/s", font_size=TS, color=GREY_B).move_to(P3(-3.15, -2.84))
         yl = MathTex(r"|\boldsymbol\omega\times J\boldsymbol\omega|", font_size=MS, color=ERR).move_to(P3(-3.6, 2.35))
         ll = MathTex(r"0.05\ \mathrm{N\,m}", font_size=MS, color=CRIT).move_to(P3(-4.35, pg.Y(TMAX5) + 0.4))
         cap = VGroup(Text("J = diag(10, 12, 8)", font_size=TS, color=GREY_B), Text("rate about (1, 1, 1)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12).move_to(P3(2.6, -2.45))

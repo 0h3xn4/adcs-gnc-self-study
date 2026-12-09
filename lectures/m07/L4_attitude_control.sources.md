@@ -139,8 +139,13 @@ M&C (q_c ↔ q_ref, L ↔ τ, δq_{1:3} ↔ δq_v). Remarks, none changes the le
 - "assumes the law as written" (heard "is") → "assumes the exact law, without any limits".
 - "slews" (heard "sloughs") → "turns" in narration; the screen says "large turns".
 - Clips with short detached sounds ("hiccups") were reworded at their start
-  ("Your plant is…", "You fix it with…", "This fix has a small price…", "Why does it
-  happen?").
+  ("Your plant is…", "You fix it with…", "This fix has a small price…"); the "why"
+  block now starts "At three hundred degrees, the last part of the error is negative", and
+  the recap says "Hysteresis keeps noise near one hundred eighty degrees from flipping it".
+- Listen check (faster-whisper small.en on clips cut from the render): Hubble, quaternion,
+  hysteresis, chattering, unwinding, gyroscopic, Euler, damper, delta q four, k p, k d,
+  D six, LQR, PD all heard correctly. "Crassidis" is transcribed "Crassity's" /
+  "Crassides" (recogniser spelling of the name; same as in earlier lectures).
 
 ## Left out (no source read, or a spoiler)
 
