@@ -155,10 +155,11 @@ p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
 
 ## Narration choices for the voice (Phonon, Preston)
 
-- Words the voice is known to get wrong are avoided: "apoapsis" (the lecture
-  says "far out"), "conic", "Vallado's" (the narration says "the course textbook
-  on orbits"), "oblate"/"oblateness" (the narration says "the Earth's bulge" and
-  "the Earth's flattening"), "separatrix".
+- Words the voice got wrong when this lecture was written are avoided: "apoapsis"
+  (the lecture says "far out"), "conic", "Vallado's" (the narration says "the
+  course textbook on orbits"), "oblate"/"oblateness" (the narration says "the
+  Earth's bulge" and "the Earth's flattening"), "separatrix". (Respellings for
+  apoapsis and oblate arrived after the final render; the plain words stay.)
 - "J2" is written "J two" in the narration; "h z" for h_z; "D one", "D two".
 - "precession" and "nutation" are spoken in their normal spelling: the
   coordinator added respellings for them to PHONON_RESPELL during this work
@@ -172,4 +173,13 @@ p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
 
 ## Render
 
-(filled in after the render)
+Final render (scratchpad `lectures_v4/m04/L1.mp4`): 8.3 min (495 s), 48
+narration blocks, 1327 words, 32 citations, 0 visual findings, 0 take warnings,
+0 style warnings. Long silences: the four prediction pauses (2.7–2.8 s), the two
+quick-check pauses (3.7 s), and 1.4 s between the two recap key sentences (key
+tone pre/post pause plus GAP). Frame review: a frame at the end of every block
+and 1 frame/s over the moving parts (gradient arrows, energy curves, turning h).
+Every `fitw` shrink was checked against the size minimums (Text 30, MathTex 44)
+with a reporting line in `fitw`; none is left below them. Audio audit: 48 clips,
+0 problems; full track: one transcription artifact ("fifteen hundred" written as
+1500 by the recognizer, similarity 0.92); no clipping, clicks or overlaps.

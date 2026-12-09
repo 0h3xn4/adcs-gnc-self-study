@@ -9,7 +9,7 @@ m03/L1_two_body: DONE (2026-12-08): 8.6 min, verified (0 WRONG, 5 UNSUPPORTED + 
 m03/L2_orbital_elements: fixes applied (8.2 min, clean, frames checked); final take for "sum" clip at 383 s in progress
 m03/L3_kepler_propagation: DONE (2026-12-08): 10.1 min, verified (1 WRONG, 4 UNSUPPORTED, small text, 6 overlaps fixed), clean render and audits ("nu"->"new" is a homophone), frames checked. media/M03_L3_Kepler_Propagation.mp4.
 m03/L4_frames_and_time: fixes applied (10.35 min, clean, 8 pronunciation clips fixed); re-render for "apoapsis" respelling queued
-m04/L1_cowell_and_j2: writer running
+m04/L1_cowell_and_j2: writer done (8.3 min, clean render); verifier running (also checks lesson J2/J3 ratio and p.772 cite)
 m04/L2_secular_j2: writer running
 Next: m04 L3-L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
