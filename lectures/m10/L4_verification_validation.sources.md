@@ -65,18 +65,18 @@ functions.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | For NASA's Ares I launch vehicle, Monte Carlo trajectory simulations were run; the Monte Carlo process varies each uncertainty at random (propulsion, aerodynamics, winds), runs the end-to-end simulation, loops many times and compiles the statistics. | Hanson & Beard 2010, §1.2, p. 4, Fig. 1; §2.4.1–2.4.2, p. 16 (Ares I aero, J-2X engines); §4.5, p. 29 ("trajectory simulations for Ares I") | page images |
+| 1 | For NASA's Ares I launch vehicle, Monte Carlo trajectory simulations were run; the Monte Carlo process varies each uncertainty at random (propulsion, aerodynamics, winds), runs the end-to-end simulation, loops many times and compiles the statistics. | Hanson & Beard 2010, §1.1, p. 4, Fig. 1; §2.4.1–2.4.2, pp. 15–16 (Ares I aero, J-2X engines); §4.5, p. 29 ("trajectory simulations for Ares I") | page images |
 | 2 | Recap of L3: Python design model and C flight code must agree within a tolerance; no dynamic memory, no recursion, a status from every function; never output NaN/Inf, a bad value corrupts every later step. | lesson m10 L3 (course rules) | text |
 | 3 | Verification: "was the product done right", objective evidence that every "shall" statement in the requirements document or specification is met; validation: "was the right product done", the system functions as expected in its intended environment. | NASA SE Handbook, §5.4, p. 116 | page image |
 | 4 | For a simulation model, validation determines how well the model reflects reality; the simulation should eventually be validated with flight data. | Gundy-Burlet 2013, §III, p. 3; Hanson & Beard 2010, §3, p. 19 | page images |
 | 5 | Monte Carlo results depend heavily on correct input uncertainties and on correct modelling of the system. | Hanson & Beard 2010, §1.2, p. 5 | page image |
 | 6 | Quick-check answer and key: the runs verify the design inside the model; only comparison with reality validates the model; verification checks against requirements, validation against the real world. | from rows 3–5 | as rows 3–5 |
 | 7 | NASA's requirement checklist asks whether requirements are free of unverifiable terms, listing "quickly", "easily" and "other 'ly' words" ("precisely" is an -ly word). | NASA SE Handbook, App. C.4, p. 239 | page image |
-| 8 | A good requirement is complete with tolerances for performance values; R-01 as the example (value, tolerance, conditions, time). | NASA SE Handbook, App. C.2, p. 236; lesson m10 L4 (R-01) | text (p. 236); lesson text |
+| 8 | A good requirement gives a measurable value and its tolerance (complete with tolerances; a means to measure accomplishment); the course's R-01 also states the conditions (lesson form). | NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01) | text (p. 236); page image (p. 239); lesson text |
 | 9 | NASA's four verification methods: analysis, demonstration, inspection, test; analysis includes modelling and simulation; a Monte Carlo simulation is named as analysis. | NASA SE Handbook, §5.3 box "Methods of Verification", p. 108; Verification Plan, p. 142 | page images |
 | 10 | The hover requirement is verified by analysis in SIL; real tests add the test method in HIL and flight (Handbook example: Monte Carlo simulation as analysis plus actual tests on a few key cases; test = use of the end product to obtain detailed data). | NASA SE Handbook, p. 142; p. 108 | page images |
 | 11 | Traceability links requirements and tests in both directions (bidirectional traceability between requirements and test plans and procedures); a verification matrix shows how each "shall" is verified. Gap / orphan are the lesson's terms. | NASA SE Handbook, §6.2.1.2.2, p. 152; App. D, p. 240; lesson m10 L4 | page image (p. 152); text (p. 240) |
-| 12 | LADEE used naming conventions so regression suites could generate a manifest of all expected test artifacts, with bidirectional traceability between requirements, models and test suites. | Gundy-Burlet 2013, §VI, p. 5 | page image |
+| 12 | LADEE kept its traceability in order with naming conventions: regression suites could generate a manifest of all expected test artifacts, with bidirectional traceability between low-level requirements, models, test suites and metrics. | Gundy-Burlet 2013, §VI, p. 5 | page image |
 | 13 | One nominal run proves little: Monte Carlo is used when inputs or processes are not completely deterministic (which they never are). | Hanson & Beard 2010, §1.2, p. 5 | page image |
 | 14 | Distributions should come from the subsystem experts; if unknown, a uniform distribution is typically a conservative choice: values near the edge are as likely as in the centre. | Hanson & Beard 2010, §2.4, p. 14; §2.3.3, p. 14 | page image |
 | 15 | Plant gets the dispersed values, the controller keeps the nominal ones (two worlds of L2). | course rule, lessons m10 L2 and L4 | lesson text |
@@ -95,7 +95,7 @@ functions.
 | 28 | PIL was useful for testing software integration, timing, communications and the impact of communication delay on control; HIL gave definitive answers on integrated performance and resource utilization. | Gundy-Burlet 2013, §V, p. 5 | page image |
 | 29 | LADEE tested interfaces early ("Travelling Road Show"); where this was not done, critical defects were found in spacecraft integration. | Gundy-Burlet 2013, §V, p. 5 | page image |
 | 30 | The lab's HIL: real flight computer, real flight code; PC simulates the plant and sends sensor data over a serial link; sensors and air still simulated; real aerodynamics only in flight. | course lab setup, lesson m10 L4 | lesson text |
-| 31 | Same scenarios and pass criteria at every level (course rule); NASA: "Test as you fly, and fly as you test." | lesson m10 L4; NASA SE Handbook, §5.3 box, p. 108 | lesson text; page image |
+| 31 | Same scenarios and pass criteria at every level (course rule); the NASA handbook quotes the related saying "Test as you fly, and fly as you test" (in its definition of Test; the handbook does not tie it to the course rule). | lesson m10 L4; NASA SE Handbook, §5.3 box, p. 108 | lesson text; page image |
 | 32 | Recap (key, one block): rows 6, 11, 18, 23, 25 and 31. | NASA SE Handbook pp. 116, 152; Hanson & Beard pp. 5, 8, 60; Thulin pp. 3–6; Gundy-Burlet pp. 4–5 | as above |
 
 Notes: the mission is written "Ladee" in the narration so that the voice says it
@@ -173,3 +173,32 @@ starts and the clip transcripts begin with the full first word). Two blocks
 keep a 60–70 ms "hiccup" flag in every take (zero-failure rule at 6.94 s inside
 "confidence"; recap at 9.6 s, in the pause before "A campaign"); their
 transcripts are word-perfect, and two rewordings did not remove the flag.
+
+## Changes after the independent claim check
+
+From `L4_verification_validation.verification.md` (v1: 0 WRONG, 3 UNSUPPORTED):
+
+- #13 (UNSUPPORTED "and the conditions"): now "A good requirement gives a
+  measurable value and its tolerance. Our hover requirement also states the
+  conditions." Cite adds NASA SE Handbook App. C.4, p. 239.
+- #19 (UNSUPPORTED "its matrix"): now "Ladee kept its traceability in order
+  with naming conventions."; screen "→ manifest of all expected test
+  artifacts" (Gundy-Burlet §VI, p. 5).
+- #45 (UNSUPPORTED "As NASA's handbook puts it"): now "NASA's handbook quotes
+  a related saying. Test as you fly, and fly as you test."
+- #1 citation: Fig. 1 is in Hanson & Beard §1.1 (not §1.2); pp. 15–16 for
+  §2.4.1–2.4.2.
+- Optional points taken: #22 "usually a conservative choice" (source:
+  "typically"); #29 "ninety five of a hundred campaigns land between about
+  eighty eight and one hundred percent" (central 95 % range, not the full
+  range).
+- Layout: the red X now stands beside "NaN, Inf"; goal continuation lines
+  indented; the arrow to "reality" ends 0.2 earlier; the nominal hover run is
+  drawn on top of the fan and all fan curves are clipped to the axes; the
+  replay arrow starts at the right edge of the grid (row of run 37) and no
+  longer crosses it; the fail counts moved right, away from the last dot; the
+  PIL/HIL texts moved up-left and fade out before the interface text; the
+  recap "requirements" chip is wider.
+- Pronunciation: the framework now respells "Ares" (PHONON_RESPELL, added by
+  the verifier); "Clopper" stays plain (no respelling tested better). The two
+  hiccup flags with word-perfect transcripts are accepted.
