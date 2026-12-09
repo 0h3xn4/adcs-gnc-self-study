@@ -751,7 +751,7 @@ class Lecture(LectureScene):
         self.fitw(res, RW - 0.2)
         res.move_to([RX, -1.55, 0])
         hl_e = dashed(P(0, EKF1), P(2.0, EKF1), BC, 5)
-        with self.S("The tangent predicts a mean of one. Where will the weighted mean land?", tone="question") as t:
+        with self.S("With the tangent, the mean is one. Where will the weighted mean land?", tone="question") as t:
             self.seq(t, [([FadeIn(res), Create(hl_e)], 1.2)])
         self.wait(PAUSE)
 
@@ -766,7 +766,7 @@ class Lecture(LectureScene):
                "too. The three points saw the bend. The tangent did not.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.play(Transform(ut_l, ut_v), Create(hl_u), FadeIn(mdot), run_time=1.2)
+            self.play(ReplacementTransform(ut_l, ut_v), Create(hl_u), FadeIn(mdot), run_time=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(mc_v), run_time=1.0)
             self.at(t, T[3][0])
@@ -970,7 +970,7 @@ class Lecture(LectureScene):
         farl = Text("EKF ≈ 120", font_size=TS, color=BAD).next_to(Pn(3.9), UP, buff=0.35)
         farl.align_to([CX1 - 0.05, 0, 0], RIGHT)
         assert Pn(4.75)[0] < CX1
-        txt = ("Back to the hard case of lesson one. Range and bearing, with fifteen degrees of bearing noise. In x and y, "
+        txt = ("Back to the hard case of lesson one. We measure range and bearing, and the bearing noise is fifteen degrees. In x and y, "
                "the possible positions bend into a banana. The straight ellipse of the EKF scored an average NEES of about "
                "one hundred twenty.")
         with self.S(txt) as t:
@@ -1350,7 +1350,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(GrowArrow(qm), FadeIn(qml), run_time=1.2)
 
-        txt = ("The fix is the idea of the MEKF. Crassidis and Markley used a three-component attitude error, and a reset, "
+        txt = ("Again, the fix is the idea of the MEKF. Crassidis and Markley used a three-component attitude error, and a reset, "
                "inside an unscented filter.")
         with self.S(txt, cite="Markley et al. 2005, §VI, p. 18, Eqs. (94)–(95)") as t:
             self.seq(t, [(FadeIn(fix), 1.2)])
