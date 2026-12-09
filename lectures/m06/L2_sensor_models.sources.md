@@ -75,11 +75,11 @@ points), not with the lesson's cluster-mean recipe.
 | 10 | One spread scales with 1/√Δt, the other with √Δt; a wrong scaling makes the simulated sensor change with the sample rate; answer before writing the simulator. | lesson; M&C §4.7.1, pp. 144–147 (the answers are there; the lecture does not give them) | text |
 | 11 | M&C §4.7.1 derives the full discrete model, a little richer than the notebook's simple form (mean of two bias values, extra RRW term in the white-noise variance: lesson and workspace docstring). | M&C §4.7.1, pp. 146–147, Eqs. (4.53)–(4.54) | text |
 | 12 | To measure the noises, record the gyro output over an extended period (hours or days) without rotation and compute the Allan variance. | Wheeler et al. 2022, §II, p. 3 | page image |
-| 13 | Clusters of m samples, τ = m Δt; mean of each cluster; Allan variance = ½ ⟨(ȳ_i − ȳ_(i+1))²⟩ of neighbouring means (screen in the lesson's form ½ E[(ȳ_(k+m) − ȳ_k)²]). | Malkin 2016, §2, p. 5, Eq. (6); lesson | page image |
+| 13 | Clusters of m samples, τ = m Δt; mean of each cluster; Allan variance = ½ ⟨(ȳ_i − ȳ_(i+1))²⟩ of neighboring means (screen in the lesson's form ½ E[(ȳ_(k+m) − ȳ_k)²]). | Malkin 2016, §2, p. 5, Eq. (6); lesson | page image |
 | 14 | Plain words: how much the average changes from one block to the next; plotted as a function of τ; the Allan deviation is its root ("in the units of the rate": lesson). | Wheeler et al. 2022, §II, p. 3 | page image |
 | 15 | The overlapping estimator uses every start index (Wheeler et al. integrate over every start time t0, Eq. 4). | Wheeler et al. 2022, §II, p. 3, Eq. (4) | page image |
 | 16 | (Computed) 6 h at 1 Hz, clusters of 1 h: back to back N/m − 1 = 5 differences; every start N − 2m + 1 = 14 401 (formulas from the lesson; counts asserted against the array length). | computed | numeric |
-| 17 | Key: the Allan variance compares neighbouring cluster means; the overlapping estimator uses every start index. | Malkin 2016, Eq. (6); Wheeler et al. 2022, Eq. (4) | page images |
+| 17 | Key: the Allan variance compares neighboring cluster means; the overlapping estimator uses every start index. | Malkin 2016, Eq. (6); Wheeler et al. 2022, Eq. (4) | page images |
 | 18 | White noise gives the line σ_N(τ) = N τ^(−1/2) (slope −1/2) at the left; the ordinate at τ = 1 s gives the ARW N (= σ_v, lesson). Malkin: white noise µ = −1 in log σ² = µ log τ. Computed: σ(1 s) = 1.01 µrad/s for σ_v = 1.00 µrad/s^(1/2). | Wheeler et al. 2022, §II, p. 4; Malkin 2016, §2, p. 5, Eq. (7) | page images; numeric (asserted) |
 | 19 | The drift appears at longer τ and makes the curve reach a minimum, then rise with slope +1/2; it is the rate random walk (the wandering bias); its coefficient K = σ_u (lesson); where to read it: D4. | Wheeler et al. 2022, §II, p. 4; lesson table | page image |
 | 20 | Malkin classifies a third type, flicker noise, with µ = 0 (flat Allan curve); the lesson's gyro model does not contain it (lesson). Screen: sketch with the three slopes, captioned "sketch". | Malkin 2016, §2, p. 5, Eq. (7), Fig. 4 (p. 6) | page image |
@@ -120,7 +120,7 @@ points), not with the lesson's cluster-mean recipe.
 | ± σ_v √t; "4× longer: spread × 2.0" | Wheeler et al. p. 4, Eq. (7); computed |
 | E[η_v(t) η_v(s)] = σ_v² δ(t − s); "σ_v²: a density, not a variance"; "one sample = the average over Δt" | M&C p. 144, Eqs. (4.32a), (4.35); NFBP p. 2, Eq. (1.5) |
 | std(average) = ?, std(bias step) = ?; "one ∝ 1/√Δt, one ∝ √Δt, which is which?" | lesson (questions only) |
-| "then read: Markley and Crassidis §4.7.1 (a richer discrete model)" | M&C pp. 144–147 |
+| "then read §4.7.1 in Markley and Crassidis" (spoken: "the gyro section") | M&C pp. 144–147 |
 | τ = m Δt; σ²(τ) = ½ E[(ȳ_(k+m) − ȳ_k)²] | Malkin p. 5, Eq. (6); lesson |
 | "start at every sample k" | Wheeler et al. p. 3, Eq. (4) |
 | back to back: N/m − 1 = 5; every start: N − 2m + 1 = 14 401 | lesson (formulas); computed |
@@ -187,7 +187,9 @@ al. Eqs. 4, 7; Solà Eq. 231). Remarks:
 - Symbols are spoken as words: "sigma v", "sigma u", "eta v", "eta u", "beta",
   "tau", "delta t", "D four". "A B N" is not spoken in this lecture.
 - "FAA" and "RMS" are written as acronyms (spelled by the framework).
-- "Markley and Crassidis" is spoken by name; "Malkin's review" once.
+- "Markley and Crassidis" is spoken by name; "Malkin's review" once. The section
+  number 4.7.1 is shown on screen only ("four point seven point one" lost a
+  "point" in the recogniser check).
 - Numbers are spoken as words; "fourteen thousand four hundred and one" may be
   transcribed as digits by the recogniser.
 

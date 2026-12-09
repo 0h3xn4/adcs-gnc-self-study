@@ -826,7 +826,7 @@ class Lecture(LectureScene):
         self.fitw(hint, RW - 0.2)
         hint.move_to([RX, 0.55, 0])
         txt = ("One spread scales with one over root delta t. The other scales with root delta t. Get them wrong, and "
-               "your simulated gyro changes with the sample rate. Answer both, before you write your simulator.")
+               "your simulated gyro changes with the sample rate. Answer both before you write your simulator.")
         with self.S(txt, cite="M&C §4.7.1, pp. 144–147") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hint[0])], keep=[hd, fine, seps, bars, br, dtl, walk, lb, dots, step, qs], rt=1.0)
@@ -839,8 +839,8 @@ class Lecture(LectureScene):
                     Text("Markley and Crassidis", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
         self.fitw(mc, RW - 0.2)
         mc.move_to([RX, 2.2, 0])
-        txt = ("Then read section four point seven point one of Markley and Crassidis. It derives the full discrete "
-               "model, a little richer than the notebook's simple form.")
+        txt = ("Then read the gyro section of Markley and Crassidis. It derives the full discrete model, a little "
+               "richer than the notebook's simple form.")
         with self.S(txt, cite="M&C §4.7.1, pp. 144–147, Eqs. (4.53)–(4.54)") as t:
             self.swap([FadeIn(mc)], keep=[hd, fine, seps, bars, br, dtl, walk, lb, dots, step, qs, hint], rt=1.0)
 
@@ -886,7 +886,7 @@ class Lecture(LectureScene):
         self.fitw(av, 8.2)
         assert av.get_left()[0] > taul.get_right()[0] + 0.2
         txt = ("Cut the record into clusters of m samples. Each cluster lasts tau, which is m times delta t. Take the "
-               "mean of each cluster. The Allan variance is one half the mean square difference between neighbouring "
+               "mean of each cluster. The Allan variance is one half the mean square difference between neighboring "
                "means.")
         with self.S(txt, cite="Malkin 2016, §2, p. 5, Eq. (6)") as t:
             T = self.sent_times(t, txt)
@@ -904,7 +904,7 @@ class Lecture(LectureScene):
                     Text("from one block of time to the next", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.12)
         self.fitw(pl, CX1 - CX0 - 1.0)
         pl.move_to([0, -2.45, 0])
-        txt = ("In plain words, it asks how much the average changes from one block of time to the next. Repeat it for "
+        txt = ("In plain words, it asks how much the average changes from one block of time to the next. Repeat this for "
                "many cluster lengths, and you get a curve. Its square root is the Allan deviation, in the units of the "
                "rate.")
         with self.S(txt, cite="Wheeler et al. 2022, §II, p. 3", tone="plain") as t:
@@ -955,7 +955,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(c2), run_time=1.0)
 
-        with self.S("The Allan variance compares neighbouring cluster means. The overlapping estimator uses every "
+        with self.S("The Allan variance compares neighboring cluster means. The overlapping estimator uses every "
                     "start index.", cite="Malkin 2016, §2, p. 5, Eq. (6); Wheeler et al. 2022, §II, p. 3, Eq. (4)",
                     tone="key") as t:
             self.play(Indicate(c2, color=BU, scale_factor=1.06), run_time=1.5)
@@ -1112,10 +1112,12 @@ class Lecture(LectureScene):
                                                                                             aligned_edge=LEFT)
         frames.move_to([RX, 2.15, 0])
         gN = VGroup(MathTex(r"\mathbf g_N =", font_size=MS, color=DIFF), col_vector([0, 0, G0], 2, font_size=MS))
-        gN.arrange(RIGHT, buff=0.2).move_to([RX - 1.45, -0.35, 0])
+        gN.arrange(RIGHT, buff=0.2).move_to([RX, 0.5, 0])
         fB = VGroup(MathTex(r"\mathbf f_B =", font_size=MS, color=FC), col_vector(F_LEVEL, 2, font_size=MS))
-        fB.arrange(RIGHT, buff=0.2).move_to([RX + 1.55, -0.35, 0])
-        push = Text("the floor pushes up", font_size=TS, color=FC).move_to([RX, -2.3, 0])
+        fB.arrange(RIGHT, buff=0.2).move_to([RX, -1.3, 0])
+        fB.align_to(gN, LEFT)
+        push = Text("the floor pushes up", font_size=TS, color=FC).move_to([RX, -2.65, 0])
+        assert gN.get_bottom()[1] > fB.get_top()[1] + 0.1 and fB.get_bottom()[1] > push.get_top()[1] + 0.1
         txt = ("Take a drone. N points north, east and down. B points front, right and down. Gravity in N is plus g, "
                "along down. At rest and level, the sensor reads minus g on its third axis. It feels the floor push up.")
         with self.S(txt, cite="Solà 2017, §5.3.1, p. 55, Eq. (231)") as t:
@@ -1143,7 +1145,7 @@ class Lecture(LectureScene):
         fB9 = VGroup(Text("yaw 90°", font_size=TS, color=NC), col_vector(F_YAW, 2, font_size=MS, color=FC)
                      ).arrange(DOWN, buff=0.2).move_to([RX + 1.4, 0.1, 0])
         fBl = MathTex(r"\mathbf f_B", font_size=MT, color=FC).move_to([RX, 1.6, 0])
-        q = Text("quarter turn: what changes?", font_size=TX, color=BU).move_to([RX, -2.3, 0])
+        q = Text("yaw 90°: what changes?", font_size=TX, color=BU).move_to([RX, -2.3, 0])
         self.fitw(q, RW - 0.2)
         with self.S("Before I show it. Yaw the drone by a quarter turn. What changes in the reading?",
                     tone="question") as t:
@@ -1244,7 +1246,8 @@ class Lecture(LectureScene):
         for s_ in stars:
             s_.audit_ok = True
         cat = Text("matches stars with a catalog", font_size=TS, color=NC).move_to([2.9, 1.3, 0])
-        full = Text("output: the full attitude, a quaternion", font_size=TS, color=WHITE).move_to([2.9, 0.5, 0])
+        full = VGroup(Text("output: the full attitude,", font_size=TS, color=WHITE),
+                      Text("a quaternion", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.1).move_to([2.9, 0.4, 0])
         self.fitw(full, RW - 0.4)
         txt = ("A star tracker is a digital camera. It matches the stars it sees with a catalog, and gives the full "
                "attitude, as a quaternion.")
@@ -1368,7 +1371,7 @@ class Lecture(LectureScene):
         g = VGroup(trace(FINE, x0, x1, c[1], 0.22, NV, 4, 0.9),
                    *[ok(Line([xs[i] + 0.05, c[1] + 0.22 * AVG2[i], 0], [xs[i + 1] - 0.05, c[1] + 0.22 * AVG2[i], 0],
                              color=BU, stroke_width=8)) for i in range(3)])
-        out.append(VGroup(g, cap(2, Text("a sample is an average", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("a sample averages", font_size=TS))))
         # 4: the Allan curve
         c = mid(3)
         kd = 0.95
@@ -1386,7 +1389,7 @@ class Lecture(LectureScene):
                    *[ok(Star(n=5, outer_radius=0.08, color=WHITE, fill_opacity=1, stroke_width=4)
                         .move_to(c + h * 0.9 * np.array([p[0], p[1], 0]))) for p in STARS],
                    ok(Arc(radius=0.55, start_angle=0, angle=1.5 * PI, arc_center=c, color=DIFF, stroke_width=6)))
-        out.append(VGroup(g, cap(5, Text("worst about the boresight", font_size=TS))))
+        out.append(VGroup(g, cap(5, Text("roll is the weak axis", font_size=TS))))
         return out
 
     def ch_recap(self):
