@@ -59,4 +59,4 @@ Hardware cost PR 55 (claude/hardware-cost) [MERGED 1af2cca; release 0.6.0 merged
 m01/L1_frames_and_dcms: re-render 1 (current voice) checked: "On n one" merges to "On one" (heard so even with a prompt); reworded to "Along n one/two" (4 places); re-render 2 queued after M01 L2/L3.
 Module 6 SHIPPED: PR 58 -> a604776; release PR 59 (0.7.0) open, L1-L5 + lesson fixes L1, L2, L3, L5.
 m01/L3_quaternions: re-rendered with the current voice (2026-12-09): 9.6 min, 0/0/0, frames and 3 listen-checks clean. media/M01_L3_Quaternions.mp4.
-m01/L2_euler_angles: re-render 1 checked: "At eighty, three point five" heard as "83.5"; reworded to "At eighty degrees, it is three point five"; re-render 2 running.
+m01/L2_euler_angles: re-rendered with the current voice (2026-12-09): 8.7 min, 0/0/0; "At eighty, three point five" (heard 83.5) reworded to "At eighty degrees, it is three point five", listen-checked. media/M01_L2_Euler_Angles.mp4.
