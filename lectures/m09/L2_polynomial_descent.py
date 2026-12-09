@@ -528,9 +528,9 @@ class Lecture(LectureScene):
                                fill_opacity=0.25).move_to([(x0 + x1) / 2, (y + below) / 2, 0])))
         return g
 
-    def target_mark(self, p):
-        g = VGroup(ok(Circle(radius=0.16, color=GREEN, stroke_width=5).move_to(p)),
-                   Dot(p, radius=0.07, color=GREEN))
+    def target_mark(self, p, r=0.16):
+        g = VGroup(ok(Circle(radius=r, color=GREEN, stroke_width=5).move_to(p)),
+                   Dot(p, radius=0.06, color=GREEN))
         for m in g:
             m.audit_ok = True
         return g
@@ -625,8 +625,8 @@ class Lecture(LectureScene):
         h_back = band_title("From lesson 1")
         th = self.l1_thumbs()
         txt = ("Let's look back at lesson one. In a gravity turn, the thrust points along the velocity, and gravity bends "
-               "the path. In vacuum, over a flat planet, the best steering angle has a tangent that changes linearly "
-               "with time. And the "
+               "the path. In vacuum, over a flat planet, with the downrange distance free, the best steering angle has a "
+               "tangent that changes linearly with time. And the "
                "Shuttle's guidance solved its problem again, about every two seconds.")
         with self.S(txt, cite="Han et al. 2024, §II.A, p. 4, Eq. (1b); Mahajan & Condon 2025, p. 6, Eq. (22); p. 2") as t:
             T = self.sent_times(t, txt)
@@ -742,7 +742,7 @@ class Lecture(LectureScene):
         s = 5.3 / 4100.0
         W = World([-4.3, 2.25 - s * 1500, 0], s)
         gnd = self.ground(W, CX0 + 0.1, LBOX[1], below=W([0, -2525])[1] - 0.12)
-        tgt = self.target_mark(W(RF))
+        tgt = self.target_mark(W(RF), 0.11)
         ldr = lander(W(R0) + 0.06 * UP, 0, 0.8)
         lab_t = Text("target", font_size=TS, color=GREEN).move_to(W(RF) + np.array([-0.95, 0.4, 0]))
         q = Text("engine off now: where?", font_size=TX, color=AC)
@@ -760,9 +760,9 @@ class Lecture(LectureScene):
             (W(R_COAST) + W(RF)) / 2 + np.array([-0.8, 0.1, 0]))
         pl = VGroup(Text("coast:", font_size=TS, color=GREY_B), Text("prediction only", font_size=TS, color=GREY_B)
                     ).arrange(DOWN, buff=0.1).move_to([-2.6, -2.2, 0])
-        f1 = MathTex(r"\mathbf{ZEM}", r"= \mathbf r_f - \big(\mathbf r + \mathbf v\,t_{go}", r"+ \tfrac12\mathbf g\,t_{go}^2",
-                     r"\big)", font_size=MS)
-        f2 = MathTex(r"\mathbf{ZEV}", r"= \mathbf v_f - \big(\mathbf v", r"+ \mathbf g\,t_{go}", r"\big)", font_size=MS)
+        f1 = MathTex(r"\mathbf{ZEM}", r"= \mathbf r_f - \big(\mathbf r + \mathbf v\,t_{go}\;", r"+ \tfrac12\mathbf g\,t_{go}^2",
+                     r"\;\big)", font_size=MS)
+        f2 = MathTex(r"\mathbf{ZEV}", r"= \mathbf v_f - \big(\mathbf v\;", r"+ \mathbf g\,t_{go}", r"\;\big)", font_size=MS)
         f1[0].set_color(ZMC)
         f2[0].set_color(ZVC)
         fs = VGroup(f1, f2).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
@@ -891,10 +891,15 @@ class Lecture(LectureScene):
         ldr = lander(W(R0) + 0.05 * UP, 0, 0.8)
         c1 = MathTex(r"\mathbf r,\ \mathbf v", font_size=MS, color=WHITE).move_to(W(R0) + np.array([0.75, -0.55, 0]))
         c2 = MathTex(r"\mathbf r_f,\ \mathbf v_f", font_size=MS, color=GREEN).move_to(W(RF) + np.array([0.1, 1.05, 0]))
-        cub = VGroup(Text("position: a cubic in t", font_size=TS, color=WHITE),
-                     Text("4 coefficients ← 4 conditions", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.15)
-        self.fitw(cub, LBOX[1] - LBOX[0] - 0.2)
-        cub.move_to([LX, 2.2, 0])
+        Ph = Plot(-6.2, -4.0, 0.3, 1.75, 0, TF, 0, 1500)
+        hcurve = polyline([Ph(t_, h_) for t_, h_ in zip(np.linspace(0, TF, 201), PLAN_PTS[:, 1])], LC, 6)
+        hax = Ph.axes(zero=False)
+        hlab = Text("h(t)", font_size=TS, color=WHITE).move_to([-4.7, 1.35, 0])
+        cub = VGroup(VGroup(Text("altitude: a cubic in t", font_size=TS, color=WHITE), hax, hcurve, hlab),
+                     Text("4 coefficients ← 4 conditions", font_size=TS, color=WHITE))
+        cub[0][0].move_to([-4.6, 2.45, 0])
+        cub[1].move_to([-3.2, -2.75, 0])
+        assert hcurve.get_right()[0] < W(PLAN_PTS[np.argmin(np.abs(PLAN_PTS[:, 1] - 700))])[0] - 0.3
         txt = ("Integrate a straight line twice, and the position is a cubic in time. A cubic has four coefficients. Four "
                "conditions fix them. Position and velocity now, and position and velocity at the end.")
         with self.S(txt, cite="Malyuta Survey §3.1, p. 32 (affine acceleration)", tone="plain") as t:
@@ -1016,9 +1021,13 @@ class Lecture(LectureScene):
         kick = Dot(W(FB_PATH[k20]), radius=0.11, color=WHITE)
         kl = Text("t = 20 s: velocity error 5 m/s", font_size=TS, color=WHITE).next_to(W(FB_PATH[k20]), RIGHT, buff=0.35)
         land_ol = Dot(W(OL_R), radius=0.1, color=GC)
-        ml = Text(f"old plan: misses by {MISS:.0f} m", font_size=TS, color=GC).move_to([3.6, -1.9, 0])
-        fl = Text("feedback: lands on target", font_size=TS, color=AC).move_to([3.6, 1.0, 0])
-        assert ml.get_right()[0] < CX1 and fl.get_right()[0] < CX1
+        ml = Text(f"old plan: misses by {MISS:.0f} m", font_size=TS, color=GC)
+        ml.move_to([W(OL_R)[0] - 0.1 + ml.width / 2, W(OL_R)[1] - 0.4, 0])
+        fl = VGroup(Text("feedback:", font_size=TS, color=AC), Text("lands on target", font_size=TS, color=AC)
+                    ).arrange(DOWN, buff=0.1)
+        fl.move_to([CX0 + 0.1 + fl.width / 2, -1.15, 0])
+        fll = dashed(fl.get_bottom() + 0.08 * DOWN, W(RF) + 0.2 * UP, AC, 4)
+        assert ml.get_bottom()[1] > CY0 and fl.get_right()[0] < W(KB_PATH[k20 + 150])[0] - 0.3
         txt = ("Now the real world. At twenty seconds, a velocity error of five meters per second appears. The old plan, "
                "flown blindly, misses by one hundred fifty meters. The feedback law plans again, and lands on the target.")
         with self.S(txt) as t:
@@ -1031,7 +1040,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(land_ol), FadeIn(ml), run_time=0.6)
             self.at(t, T[3][0])
             self.play(Create(post_fb), run_time=1.5)
-            self.play(FadeIn(fl), run_time=0.6)
+            self.play(FadeIn(fl), Create(fll), run_time=0.6)
 
         # the price: gains like 1/t_go^2; Apollo's end game
         Pg = Plot(-5.6, 0.4, -2.4, 1.8, 50, 0, 0, 1.0)
@@ -1048,7 +1057,7 @@ class Lecture(LectureScene):
         m10 = dashed(Pg(10, 0), Pg(10, y10), GREY_B)
         r25 = MathTex(rf"\times {GAIN_RATIO:.0f}", font_size=MT, color=AC).move_to(Pg(10, y10) + np.array([-1.1, 0.3, 0]))
         ap = VGroup(Text("Apollo, automatic guidance:", font_size=TS, color=WHITE),
-                    Text("t_go = 10 s: vertical descent", font_size=TS, color=WHITE),
+                    Text("vertical descent at 10 s to go", font_size=TS, color=WHITE),
                     Text("normally 3 ft/s down", font_size=TS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
         self.fitw(ap, RW - 0.2)
         ap.move_to([RX, 0.2, 0])
@@ -1093,17 +1102,18 @@ class Lecture(LectureScene):
         la = lander(base + np.array([1.4, 0.75, 0]), TILT_A, 1.6, APC)
         ae = ok(arrow2(le.get_center() + 0.2 * dirv(90 - TILT_E), le.get_center() + 1.5 * dirv(90 - TILT_E), LC, 6, 0.22))
         aa = ok(arrow2(la.get_center() + 0.2 * UP, la.get_center() + 1.5 * UP, APC, 6, 0.22))
-        cle = VGroup(Text("straight-line law", font_size=TS, color=LC),
+        cle = VGroup(Text("straight line", font_size=TS, color=LC),
                      Text(f"end tilt {TILT_E:.0f}°, free", font_size=TS, color=LC)).arrange(DOWN, buff=0.12)
-        cla = VGroup(Text("Apollo law", font_size=TS, color=APC),
-                     MathTex(r"\mathbf a_f = -1.2\,\mathbf g", font_size=MS, color=APC)).arrange(DOWN, buff=0.12)
-        self.fitw(cle, 3.4)
-        self.fitw(cla, 2.6)
+        cla = VGroup(Text("Apollo-type law", font_size=TS, color=APC),
+                     Text("example (thrust):", font_size=TS, color=APC),
+                     MathTex(r"\mathbf a_f = -1.2\,\mathbf g", font_size=MS, color=APC)).arrange(DOWN, buff=0.1)
+        self.fitw(cle, 3.25)
+        self.fitw(cla, 3.1)
         cle.move_to([CX0 + 0.05 + cle.width / 2, base[1] + 3.9, 0])
-        cla.move_to([LBOX[1] - 0.05 - cla.width / 2, base[1] + 3.9, 0])
+        cla.move_to([0.25 - cla.width / 2, base[1] + 3.75, 0])
         assert cle.get_right()[0] < cla.get_left()[0] - 0.15
         sk = Text("end of the example flight", font_size=TS, color=GREY_B).move_to([LX, -2.7, 0])
-        txt = ("The straight line law has one weakness. You cannot choose the final acceleration. So the final thrust "
+        txt = ("The straight line law has a weakness that mattered to Apollo. You cannot choose the final acceleration. So the final thrust "
                "direction, and with it the lander's attitude, is left free. Apollo's engineers saw that as a setback. "
                "Their crews had to see out.")
         with self.S(txt, cite="Everett & Iyer 2020, p. 3") as t:
@@ -1129,7 +1139,8 @@ class Lecture(LectureScene):
         quart.move_to([RX, -2.25, 0])
         txt = ("Apollo added one more target, the acceleration at the end. Allow one more coefficient, and the "
                "acceleration becomes a quadratic in time. The position becomes a quartic. The command of this law is "
-               "derivation D four.")
+               "derivation D four. In our example, the final target is a thrust acceleration, pointing straight up. "
+               "Gravity stays separate.")
         with self.S(txt, cite="Malyuta Survey §3.1, p. 32, Eq. (62); Everett & Iyer 2020, p. 3, Eqs. (8)–(9)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(axes), FadeIn(tfl), FadeIn(lbl), Create(e_line), run_time=1.2)
@@ -1140,6 +1151,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(quart[0]), FadeIn(quart[1]), run_time=0.8)
             self.at(t, T[3][0])
             self.play(FadeIn(quart[2]), run_time=0.8)
+            self.at(t, T[4][0])
+            self.play(Indicate(cla[1:], color=APC, scale_factor=1.1), Indicate(aa, color=APC, scale_factor=1.1), run_time=1.5)
 
         conds = VGroup(MathTex(r"\mathbf r,\ \mathbf v\ \text{now}", font_size=MS),
                        MathTex(r"\mathbf r_f,\ \mathbf v_f,\ \mathbf a_f\ \text{at}\ t_f", font_size=MS, color=APC)
@@ -1180,7 +1193,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(fact[0])], keep=[hd, gnd, le, la, ae, aa, cle, cla, sk], rt=0.8)
             self.at(t, T[1][0])
             self.play(FadeIn(fact[1]), run_time=0.8)
-            with self.key_after(t, "Target the final acceleration, and you choose the final attitude.",
+            with self.key_after(t, "If you target the final acceleration, you choose the final attitude.",
                                 cite="Everett & Iyer 2020, p. 3") as t2:
                 self.seq(t2, [(Indicate(la, color=APC, scale_factor=1.1), 1.5)])
 
@@ -1190,7 +1203,7 @@ class Lecture(LectureScene):
     def ch_tgo(self):
         hd = self.heading("5 · Choosing the time-to-go")
         opts = VGroup(Text("two of many ways:", font_size=TX, color=GREY_B),
-                      Text("1 · solve a quartic in t_go once, count down", font_size=TX),
+                      Text("1 · solve a quartic once, then count down", font_size=TX),
                       Text("2 · load a value from pre-flight", font_size=TX),
                       Text("     simulations", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(opts, CX1 - CX0 - 0.6)
@@ -1246,7 +1259,8 @@ class Lecture(LectureScene):
         curve = polyline([P(a_, b_) for a_, b_ in zip(TS_DV[sel][::5], DV[sel][::5])], AC, 7)
         dmin = Dot(P(T_MIN, DV_MIN), radius=0.12, color=WHITE)
         lmin = MathTex(rf"{T_MIN:.0f}\ \mathrm{{s}}:\ {DV_MIN:.0f}\ \mathrm{{m/s}}", font_size=MS).move_to(
-            [P(T_MIN, 0)[0] + 0.3, 0.2, 0])
+            [P(T_MIN, 0)[0] + 0.3, 0.88, 0])
+        lml = dashed(P(T_MIN, DV_MIN) + 0.15 * UP, lmin.get_bottom() + 0.08 * DOWN, GREY_B, 4)
         _tl = [t_ for t_ in TS_DV if lmin.get_left()[0] - 0.1 <= P(t_, 0)[0] <= lmin.get_right()[0] + 0.1]
         assert max(P(t_, np.interp(t_, TS_DV, DV))[1] for t_ in _tl) < lmin.get_bottom()[1] - 0.15
         tri0, tri1 = 105.0, 125.0
@@ -1262,12 +1276,13 @@ class Lecture(LectureScene):
             self.swap([FadeIn(axes), FadeIn(ticks), FadeIn(xl), FadeIn(yl)], keep=[hd], rt=1.0)
             self.play(Create(curve), run_time=2.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(dmin), FadeIn(lmin), run_time=0.8)
+            self.play(FadeIn(dmin), Create(lml), FadeIn(lmin), run_time=0.8)
             self.at(t, T[2][0])
             self.play(Create(tri), FadeIn(sl), run_time=1.2)
 
-        bad = ok(Rectangle(width=P(T_OK, 100)[0] - P(25, 100)[0], height=P(25, 300)[1] - P(25, 100)[1], stroke_width=0,
-                           fill_color=GC, fill_opacity=0.22).move_to((P(25, 100) + P(T_OK, 300)) / 2))
+        bad = ok(Rectangle(width=P(T_OK, 100)[0] - P(25, 100)[0], height=P(25, 225)[1] - P(25, 100)[1], stroke_width=0,
+                           fill_color=GC, fill_opacity=0.22).move_to((P(25, 100) + P(T_OK, 225)) / 2))
+        assert bad.get_top()[1] < lmin.get_bottom()[1] - 0.1 and bad.get_top()[1] < yl.get_bottom()[1] - 0.1
         lim = VGroup(Text("limit 5 m/s² along the whole profile", font_size=TS, color=GC),
                      Text(f"the cheapest plan needs {PEAK_MIN:.1f}", font_size=TS, color=GC)).arrange(DOWN, buff=0.12)
         self.fitw(lim, 7.6)
@@ -1285,7 +1300,7 @@ class Lecture(LectureScene):
                "three meters per second more.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(lim[0])], keep=[hd, axes, ticks, xl, yl, curve, dmin, lmin, tri, sl], rt=0.8)
+            self.swap([FadeIn(lim[0])], keep=[hd, axes, ticks, xl, yl, curve, dmin, lmin, lml, tri, sl], rt=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(bad), FadeIn(lim[1]), run_time=1.0)
             self.at(t, T[3][0])
@@ -1315,19 +1330,19 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: coast arc and ZEM
         c = mid(0)
-        s = 2.0 / 4025
+        s = 2.2 / 4025
         W = World(c + np.array([0.0, -0.04, 0]) - s * np.array([500.0, -512.5, 0]), s)
         g = VGroup(dashed_path([W(p) for p in COAST_PTS], GREY_B, 4, 24), ok(arrow2(W(R_COAST), W(RF), ZMC, 6, 0.18)),
                    Dot(W(R0), radius=0.08, color=WHITE), Dot(W(RF), radius=0.08, color=GREEN))
         out.append(VGroup(g, cap(0, MathTex(r"\mathbf{ZEM},\ \mathbf{ZEV}", font_size=MS))))
         # 2: straight-line command
         c = mid(1)
-        P = Plot(c[0] - 1.4, c[0] + 1.4, c[1] - 0.8, c[1] + 0.8, 0, TF, -0.6, 4.0)
+        P = Plot(c[0] - 1.7, c[0] + 1.7, c[1] - 0.95, c[1] + 0.95, 0, TF, -0.6, 4.0)
         g = VGroup(*self.accel_plot(P, CL, TF, sw=6))
         out.append(VGroup(g, cap(1, Text("a straight line", font_size=TS))))
         # 3: feedback dots on the line
         c = mid(2)
-        P = Plot(c[0] - 1.4, c[0] + 1.4, c[1] - 0.8, c[1] + 0.8, 0, TF, -0.6, 4.0)
+        P = Plot(c[0] - 1.7, c[0] + 1.7, c[1] - 0.95, c[1] + 0.95, 0, TF, -0.6, 4.0)
         g = VGroup(*self.accel_plot(P, CL, TF, sw=4))
         for k in range(0, NSTEP, 50):
             for j in range(2):
@@ -1340,10 +1355,10 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(3, MathTex(r"\text{target } \mathbf a_f", font_size=MS))))
         # 5: delta-v versus final time
         c = mid(4)
-        P = Plot(c[0] - 1.5, c[0] + 1.5, c[1] - 0.8, c[1] + 0.8, 25, 130, 100, 300)
+        P = Plot(c[0] - 1.7, c[0] + 1.7, c[1] - 0.95, c[1] + 0.95, 25, 130, 100, 300)
         g = VGroup(polyline([P(a_, b_) for a_, b_ in zip(TS_DV[::10], DV[::10])], AC, 6),
                    Dot(P(T_OK, DV_OK), radius=0.09, color=AC))
-        out.append(VGroup(g, cap(4, Text("search t_f", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("search the final time", font_size=TS))))
         return out
 
     def ch_recap(self):
