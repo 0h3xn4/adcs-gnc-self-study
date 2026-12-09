@@ -624,7 +624,8 @@ class Lecture(LectureScene):
     def gibbs_pic(self, c, s):
         """Orbit, Earth and r1, r2, r3 of the Gibbs example (scene centre c, scale s)."""
         orb = polyline(to_scene(G_ELL, c, s), GREY_B, 5)
-        earth = earth_disc(c, R_E * s)
+        earth = VGroup(earth_disc(c, 0.25),
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]))
         pts = [c + s * np.array([r[0], r[1], 0]) for r in G_R]
         arrs = [ok(arrow2(c, p, RC, 7, 0.24)) for p in pts]
         labs = []
@@ -792,8 +793,8 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(1, MathTex(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", font_size=MS))))
         # 3: Lambert transfers between the same two points
         m = mid(2)
-        c = m + np.array([0.2, -1.0, 0])
-        s = 1.05e-7
+        c = m + np.array([0.0, -1.2, 0])
+        s = 1.5e-7
         g = VGroup(earth_disc(c, 0.1))
         for arc in L2_ARCS:
             g.add(polyline(to_scene(arc, c, s), GC, 5))
@@ -809,9 +810,8 @@ class Lecture(LectureScene):
         x0, x1, y0, y1 = -6.0, -0.6, -1.9, 1.9
         curve, P = self.cost_pic(x0, x1, y0, y1)
         ax = VGroup(ok(arrow2([x0, y0 - 0.3, 0], [x1 + 0.3, y0 - 0.3, 0], GREY_B, 5, 0.2)))
-        xl = Text("orbit", font_size=TS, color=GREY_B).next_to([x1 + 0.3, y0 - 0.3, 0], UP, buff=0.12)
-        xl.align_to([x1 + 0.3, 0, 0], RIGHT)
-        yl = Text("misfit", font_size=TS, color=GREY_B).move_to([x0 + 0.6, y1 + 0.5, 0])
+        xl = VGroup()
+        yl = Text("misfit vs. orbit", font_size=TS, color=GREY_B).move_to([x0 + 1.5, y1 + 0.5, 0])
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([x1 - 0.6, y1 + 0.5, 0])
         best = Dot(P(COST_NEAR[-1]), radius=0.13, color=GC)
         lb = Text("right answer", font_size=TS, color=GC).next_to([P(COST_NEAR[-1])[0], y0 - 0.3, 0], DOWN, buff=0.15)
@@ -898,7 +898,7 @@ class Lecture(LectureScene):
                       Text("in time order", font_size=TS, color=WHITE),
                       Text("wanted: the middle velocity", font_size=TS, color=VC)).arrange(DOWN, buff=0.3)
         self.fitw(info, RW - 0.4)
-        info.move_to([RX + 0.3, -1.0, 0])
+        info.move_to([RX, -1.0, 0])
         txt = ("Say a radar gives you three positions of a satellite, r one, r two and r three, in time order. To "
                "know the orbit, you also need a velocity. The Gibbs method finds the middle one, v two.")
         with self.S(txt, cite="Vallado §7.5, p. 454; §7.5.1, p. 454") as t:
@@ -1055,9 +1055,11 @@ class Lecture(LectureScene):
         s = 2.75e-7
         arc_all = path(G_R0, G_V0, 50 * 60.0, 120)
         orb = polyline(to_scene(arc_all, c, s), GREY_B, 5)
-        earth = earth_disc(c, R_E * s)
+        earth = VGroup(earth_disc(c, 0.25),
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]))
         pass_pts = path(G_R0, G_V0, 4 * 60.0, 40)
-        dots = VGroup(*[Dot(p, radius=0.045, color=HC) for p in to_scene(pass_pts, c, s)])
+        dots = VGroup(polyline(to_scene(pass_pts, c, s), HC, 9),
+                      *[Dot(p, radius=0.07, color=WHITE) for p in to_scene(pass_pts, c, s)[::4]])
         ok(dots)
         info = VGroup(Text("one radar pass:", font_size=TX, color=WHITE),
                       Text("hundreds of observations,", font_size=TS, color=HC),
@@ -1084,7 +1086,7 @@ class Lecture(LectureScene):
                      Text("uses the times t1, t2, t3", font_size=TS, color=HC)).arrange(DOWN, buff=0.45)
         self.fitw(tay, CX1 - CX0 - 0.6)
         tay.move_to(center_of(CBOX))
-        txt = ("Herrick Gibbs uses the times too. It expands the position in a Taylor series about the middle time. "
+        txt = ("The Herrick Gibbs method also uses the times. It expands the position in a Taylor series about the middle time. "
                "Then it replaces the acceleration with the two body law, minus mu r over r cubed.")
         with self.S(txt, cite="Vallado §7.5.2, pp. 462–465, Eq. (7-28); lesson m08 L3") as t:
             T = self.sent_times(t, txt)
@@ -1203,26 +1205,26 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_angles(self):
         hd = self.heading("4 · Angles only")
-        o = np.array([-3.3, -1.0, 0])
-        s = 2.2
+        o = np.array([-3.5, -1.2, 0])
+        s = 3.0
         al, de = 50 * D2R, 32 * D2R
         Lv = np.array([np.cos(de) * np.cos(al), np.cos(de) * np.sin(al), np.sin(de)])
         foot = np.array([Lv[0], Lv[1], 0.0])
-        axes = VGroup(ok(arrow2(o, obl(o, s, [1.1, 0, 0]), GREY_B, 5, 0.2)),
-                      ok(arrow2(o, obl(o, s, [0, 1.2, 0]), GREY_B, 5, 0.2)),
-                      ok(arrow2(o, obl(o, s, [0, 0, 1.2]), GREY_B, 5, 0.2)))
+        axes = VGroup(ok(arrow2(o, obl(o, s, [1.0, 0, 0]), GREY_B, 5, 0.2)),
+                      ok(arrow2(o, obl(o, s, [0, 0.95, 0]), GREY_B, 5, 0.2)),
+                      ok(arrow2(o, obl(o, s, [0, 0, 1.15]), GREY_B, 5, 0.2)))
         aL = ok(arrow2(o, obl(o, s, Lv), LC, 8, 0.26))
         drop = dashed(obl(o, s, Lv), obl(o, s, foot), GREY_B)
         base = dashed(o, obl(o, s, foot), GREY_B)
         # alpha arc in the equator plane, delta arc in the vertical plane (sampled, then projected)
-        aa = polyline([obl(o, s * 0.45, [np.cos(x), np.sin(x), 0]) for x in np.linspace(0, al, 30)], MC, 5)
-        dd = polyline([obl(o, s * 0.62, [np.cos(x) * np.cos(al), np.cos(x) * np.sin(al), np.sin(x)])
+        aa = polyline([obl(o, s * 0.3, [np.cos(x), np.sin(x), 0]) for x in np.linspace(0, al, 30)], MC, 5)
+        dd = polyline([obl(o, s * 0.75, [np.cos(x) * np.cos(al), np.cos(x) * np.sin(al), np.sin(x)])
                        for x in np.linspace(0, de, 30)], MC, 5)
-        la = MathTex(r"\alpha", font_size=MS, color=MC).move_to(obl(o, s * 0.62, [np.cos(al / 2), np.sin(al / 2), 0])
-                                                                + np.array([0, -0.25, 0]))
-        ld = MathTex(r"\delta", font_size=MS, color=MC).move_to(obl(o, s * 0.8, [np.cos(de / 2) * np.cos(al),
+        la = MathTex(r"\alpha", font_size=MS, color=MC).move_to(obl(o, s * 0.5, [np.cos(al / 2), np.sin(al / 2), 0])
+                                                                + np.array([0, -0.22, 0]))
+        ld = MathTex(r"\delta", font_size=MS, color=MC).move_to(obl(o, s * 0.52, [np.cos(de / 2) * np.cos(al),
                                                                                np.cos(de / 2) * np.sin(al),
-                                                                               np.sin(de / 2)]) + np.array([0.3, 0, 0]))
+                                                                               np.sin(de / 2)]) + np.array([0.05, 0.02, 0]))
         lL = MathTex(r"\hat{\mathbf L}", font_size=MS, color=LC).next_to(obl(o, s, Lv), UR, buff=0.08)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.7, 2.4, 0])
         grp = VGroup(axes, aL, drop, base, aa, dd, la, ld, lL)
@@ -1272,12 +1274,12 @@ class Lecture(LectureScene):
         self.req(allr.get_left()[0] > CX0 and allr.get_right()[0] < -0.3 and allr.get_top()[1] < CY1, 12)
         eqr = VGroup(MathTex(r"\mathbf r_i = \mathbf R_i + \rho_i\,\hat{\mathbf L}_i", font_size=MT, color=WHITE),
                      Text("ρ: unknown slant range", font_size=TS, color=MC),
-                     Text("R: the site, inertial frame,", font_size=TS, color=GREY_B),
+                     Text("R: the station, inertial frame,", font_size=TS, color=GREY_B),
                      Text("turns with the Earth", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
         self.fitw(eqr, RW - 0.4)
         eqr.move_to([RX, 0.3, 0])
-        txt = ("The satellite sits somewhere along that line. Its position is the site vector, plus an unknown slant "
-               "range, rho, times L hat. And the site turns with the Earth, so it is in a different place at each "
+        txt = ("The satellite sits somewhere along that line. Its position is the station vector, plus an unknown slant "
+               "range, rho, times L hat. And the station turns with the Earth, so it is in a different place at each "
                "time, in one common inertial frame.")
         with self.S(txt, cite="Vallado §7.3, p. 434, Eq. (7-5); §7.3.2, p. 442; lesson m08 L3") as t:
             T = self.sent_times(t, txt)
@@ -1323,16 +1325,18 @@ class Lecture(LectureScene):
         a1s = ok(arrow2(c, p1, MC, 6, 0.2))
         a3s = ok(arrow2(p1, p1 + (p3 - c), MC, 6, 0.2))
         self.req(np.linalg.norm(p1 + (p3 - c) - pts[1]) < 1e-6, 13)
-        l1s = MathTex(r"c_1\mathbf r_1", font_size=MS, color=MC).next_to((c + p1) / 2, DOWN, buff=0.2)
-        l3s = MathTex(r"c_3\mathbf r_3", font_size=MS, color=MC).next_to((p1 + pts[1]) / 2, RIGHT, buff=0.15)
+        u1 = (p1 - c) / np.linalg.norm(p1 - c)
+        u3 = (pts[1] - p1) / np.linalg.norm(pts[1] - p1)
+        l1s = MathTex(r"c_1\mathbf r_1", font_size=MS, color=MC).move_to((c + p1) / 2 + 0.55 * np.array([u1[1], -u1[0], 0]))
+        l3s = MathTex(r"c_3\mathbf r_3", font_size=MS, color=MC).move_to((p1 + pts[1]) / 2 + 0.6 * np.array([u3[1], -u3[0], 0]))
         eq = VGroup(MathTex(r"\mathbf r_2 = c_1\mathbf r_1 + c_3\mathbf r_3", font_size=MT, color=MC),
                     MathTex(r"c_1 = \frac{g_3}{f_1g_3 - f_3g_1}", font_size=MS),
                     MathTex(r"c_3 = \frac{-g_1}{f_1g_3 - f_3g_1}", font_size=MS),
                     Text("f, g: they need the orbit", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
         self.fitw(eq, RW - 0.4)
         eq.move_to([RX, 0.3, 0])
-        txt = ("Gauss starts from the plane. Three positions on one orbit lie in one plane. So r two is a mix of r "
-               "one and r three, with two numbers, called c one and c three.")
+        txt = ("Gauss starts from the plane. Three positions on one orbit share one plane. So r two is a weighted "
+               "sum of r one and r three.")
         with self.S(txt, cite="Vallado §7.3.2, p. 439, Eq. (7-14)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(earth), FadeIn(orb)] + [FadeIn(a) for a in arrs] +
@@ -1410,8 +1414,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(ser[1]), run_time=0.8)
             self.at(t, T[3][0])
             self.play(FadeIn(ser[2]), run_time=1.0)
-        txt = ("Close the loop with the geometry of the site. That gives a polynomial of degree eight in r two, "
-               "with only the powers eight, six, three and zero.")
+        txt = ("Close the loop with the geometry of the station. That gives a polynomial in r two, of degree "
+               "eight. Only the powers eight, six, three and zero appear.")
         with self.S(txt, cite="Vallado §7.3, p. 435, Eq. (7-6); §7.3.2, p. 441, Eq. (7-16); lesson m08 L3") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(ser[3]), run_time=1.0)
@@ -1426,24 +1430,28 @@ class Lecture(LectureScene):
                              Text("range (km)", font_size=TS, color=GREY_B),
                              xticks=[(P(7000e3, 0)[0], "7000"), (P(8000e3, 0)[0], "8000")],
                              yticks=[(P(0, 1000e3)[1], "1000"), (P(0, 2000e3)[1], "2000")])
-        ls_ = Text("from the series", font_size=TS, color=MC).move_to(P(6650e3, 1650e3))
-        lg_ = Text("from the geometry", font_size=TS, color=LC).move_to(P(7750e3, 2150e3))
+        ls_ = VGroup(ok(Line(ORIGIN, 0.6 * RIGHT, color=MC, stroke_width=7)),
+                     Text("from the series", font_size=TS, color=MC)).arrange(RIGHT, buff=0.2)
+        lg_ = VGroup(ok(Line(ORIGIN, 0.6 * RIGHT, color=LC, stroke_width=7)),
+                     Text("from the geometry", font_size=TS, color=LC)).arrange(RIGHT, buff=0.2)
+        ls_.move_to([1.2, 2.35, 0], aligned_edge=LEFT)
+        lg_.move_to([1.2, 1.8, 0], aligned_edge=LEFT)
         root = Dot(P(GA["r2"], rho_geom(GA["r2"])), radius=0.13, color=GC)
         rlab = VGroup(Text("the root:", font_size=TS, color=GC),
                       MathTex(rf"r_2 \approx {GA['r2'] / 1e3:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}",
-                              font_size=MS, color=GC)).arrange(DOWN, buff=0.2)
-        ex = VGroup(Text("one site, three sightings", font_size=TS, color=WHITE),
+                              font_size=MS, color=GC)).arrange(RIGHT, buff=0.25)
+        rlab.move_to([1.2, 1.1, 0], aligned_edge=LEFT)
+        drop = dashed(P(GA["r2"], rho_geom(GA["r2"])), P(GA["r2"], 0), GC)
+        ex = VGroup(Text("one station, three sightings", font_size=TS, color=WHITE),
                     Text("2 min apart", font_size=TS, color=WHITE),
                     Text("one positive root here", font_size=TS, color=GC),
                     Text("several: hard to choose", font_size=TS, color=GREY_B),
-                    Text("(the lesson check avoids it)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.28)
-        self.fitw(ex, 5.6)
-        ex.move_to([3.75, 0.3, 0])
-        rlab.next_to(root, DR, buff=0.15)
-        self.req(rlab.get_right()[0] < ex.get_left()[0] - 0.1 and rlab.get_bottom()[1] > y0 + 0.1, 15)
-        self.req(ls_.get_bottom()[1] > P(6650e3, rho_series(6650e3))[1] + 0.1, 16)
-        self.req(lg_.get_right()[0] < ex.get_left()[0] - 0.05 and lg_.get_top()[1] < CY1, 17)
-        txt = ("Let's compute it, for one site that sees a satellite three times, two minutes apart. Picture two "
+                    Text("the lesson check avoids it", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.28)
+        self.fitw(ex, 5.4)
+        ex.move_to([3.75, -1.0, 0])
+        self.req(lg_.get_right()[0] < CX1 and ls_.get_right()[0] < CX1 and rlab.get_right()[0] < CX1, 15)
+        self.req(ex.get_top()[1] < rlab.get_bottom()[1] - 0.1 and ex.get_left()[0] > x1 + 0.5, 16)
+        txt = ("Let's compute it, for one station that sees a satellite three times, two minutes apart. Picture two "
                "curves. One is the range from the series, the other is the range from the geometry. Where they "
                "cross, the root, is your radius.")
         with self.S(txt) as t:
@@ -1453,7 +1461,7 @@ class Lecture(LectureScene):
             self.play(Create(cs), FadeIn(ls_), run_time=1.2)
             self.play(Create(cg), FadeIn(lg_), run_time=1.2)
             self.at(t, T[3][0])
-            self.play(FadeIn(root, scale=1.5), FadeIn(rlab), run_time=1.0)
+            self.play(FadeIn(root, scale=1.5), Create(drop), FadeIn(rlab), run_time=1.0)
         txt = ("Here there is one positive root. With several, choosing one is a known difficulty. The lesson check "
                "avoids that case.")
         with self.S(txt, cite="Vallado §7.3.2, p. 441; §7.3.1, p. 438; lesson m08 L3") as t:
@@ -1462,10 +1470,10 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(ex[3]), FadeIn(ex[4]), run_time=0.8)
 
-        plot = [hd, fr, cs, cg, ls_, lg_, root, rlab]
+        plot = [hd, fr, cs, cg, ls_, lg_, root, rlab, drop]
         qq = VGroup(Text("first estimate:", font_size=TX, color=MC),
                     Text("how far off?", font_size=TX, color=MC)).arrange(DOWN, buff=0.35)
-        qq.move_to([3.75, 0.3, 0])
+        qq.move_to([3.75, -1.0, 0])
         with self.S("Before I show it. How far off is this first estimate?", tone="question") as t:
             self.swap([FadeIn(qq)], keep=plot, rt=0.8)
         self.wait(PAUSE)
@@ -1475,8 +1483,8 @@ class Lecture(LectureScene):
                     MathTex(rf"\text{{off by }} {GA_FIRST_ERR / 1e3:.1f}\ \mathrm{{km}}", font_size=MS,
                             color=BAD),
                     Text("series: approximate", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
-        self.fitw(an, 5.6)
-        an.move_to([3.75, 0.3, 0])
+        self.fitw(an, 5.4)
+        an.move_to([3.75, -1.0, 0])
         with self.S("About four kilometers, because the series are only approximate.") as t:
             self.swap([FadeIn(an)], keep=plot, rt=0.8)
 
@@ -1568,7 +1576,7 @@ class Lecture(LectureScene):
         m = mid(1)
         c = m + np.array([-0.3, -0.05, 0])
         s = 0.95e-7
-        g = VGroup(polyline(to_scene(G_ELL, c, s), GREY_B, 4), earth_disc(c, R_E * s))
+        g = VGroup(polyline(to_scene(G_ELL, c, s), GREY_B, 4), earth_disc(c, 0.1))
         pts = [c + s * np.array([r[0], r[1], 0]) for r in G_R]
         for p in pts:
             g.add(ok(arrow2(c, p, RC, 5, 0.15)))
