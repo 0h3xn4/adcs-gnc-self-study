@@ -12,7 +12,7 @@ m03/L4_frames_and_time: DONE (2026-12-09): 10.3 min, verified (1 WRONG, 4 UNSUPP
 m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORTED, layout fixed), clean render and audits, key words listen-checked, frames checked. media/M04_L1_Cowell_and_J2.mp4. Lesson fixed (J2/J3 ~427; along-track cite).
 m04/L2_secular_j2: DONE (8.3 min; v1 fixes applied, frames + osculating listen-check OK; media/M04_L2_Secular_J2.mp4)
 m04/L3_drag: verified (1 WRONG, 2 UNSUPPORTED, layout); writer applying fixes
-m04/L4_tle_sgp4: writer done (8.7 min, 0 visual, audit clean); verifier running
+m04/L4_tle_sgp4: verified (1 WRONG, 3 UNSUPPORTED, layout); writer applying fixes. Lesson cite fixed (§3.4.4, p. 170).
 m05/L1_least_squares: writer running (resumed after stalled fast check)
 m05/L2_kalman_filter: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0). Next: finish M04 L2-L4, ship Module 4 rest; then m05.
