@@ -244,7 +244,10 @@ def mekf_run(seed, e0=None):
     return dict(e=np.array(E), s=np.array(S), b=np.array(B), bt=np.array(BT), nees=np.array(NEES), dx=DX[0])
 
 
-RUN = mekf_run(3, e0=np.concatenate([np.array([5.0, -3.0, 4.0]) * D2R, BETA0]))   # bias estimate starts at 0
+E0_DEG = np.array([5.0, -3.0, 4.0])                     # start attitude error (deg, rotation vector)
+START_DEG = np.linalg.norm(E0_DEG)                      # a 7.07 deg rotation
+assert 6.5 < START_DEG < 7.5                            # "start 7° off", "about seven degrees off"
+RUN = mekf_run(3, e0=np.concatenate([E0_DEG * D2R, BETA0]))   # bias estimate starts at 0
 TT = np.arange(NSTEP) * DT
 E1, S1 = RUN["e"][:, 0] / D2R, RUN["s"][:, 0] / D2R
 assert np.all(np.abs(RUN["e"]) < 3 * RUN["s"])                    # every error inside its 3-sigma bound
@@ -560,8 +563,13 @@ class Lecture(LectureScene):
         ax_b, lab_b = self.plot_axes(x0, x1, y_b - 1.25, y_b + 1.2, y_b,
                                      MathTex(r"200\ \mathrm{s}", font_size=MS, color=NC),
                                      MathTex(r"\hat\beta\ (\mathrm{deg/s})", font_size=MS, color=EST))
-        truth = VGroup(*[polyline([[x0 + kx * t_, y_b + ky_b * v, 0] for t_, v in zip(TT[::st], BTR[::st, i])],
-                                  TRUE_C, 4, 0.7) for i in range(3)])
+        truth = VGroup(*[DashedVMobject(polyline([[x0 + kx * t_, y_b + ky_b * v, 0]
+                                                  for t_, v in zip(TT[::st], BTR[::st, i])], TRUE_C, 4),
+                                        num_dashes=60) for i in range(3)])
+        for d in truth:
+            d.audit_ok = True
+            for sm in d.submobjects:
+                sm.audit_ok = True
         est = VGroup(*[polyline([[x0 + kx * t_, y_b + ky_b * v, 0] for t_, v in zip(TT[::st], BH[::st, i])],
                                 EST, 6) for i in range(3)])
         tl = MathTex(r"\text{truth}", font_size=MS, color=TRUE_C).move_to([x1 + 0.6, y_b + ky_b * BTR[-1, 0] + 0.05, 0])
@@ -607,7 +615,7 @@ class Lecture(LectureScene):
         txt = ("The idea was first applied more than half a century ago, in an attitude reference system called Spars. "
                "It was later developed for NASA's Multimission Modular Spacecraft, and applied to a great number of "
                "space missions. A later survey calls it the method of choice for the great majority of applications.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 6; §XII, p. 27") as t:
+        with self.S(txt, cite="M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 7; §XII, p. 27") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(line[0])], keep=[sat, cap], rt=1.0)
             self.at(t, T[1][0])
@@ -1058,8 +1066,8 @@ class Lecture(LectureScene):
         cl = Text("unit vectors in B", font_size=TS, color=NC).move_to([LX, -2.85, 0])
         a_b, d_draw = 55, 9
         bm = ok(arrow2(c, self.pt(c, R, a_b + d_draw), MEAS, 8, 0.28))
-        bm_l = MathTex(r"\mathbf b", font_size=MT, color=MEAS).move_to(self.pt(c, R, a_b + d_draw, 1.0) +
-                                                                     np.array([-0.35, 0.3, 0]))
+        bm_l = MathTex(r"\mathbf b", font_size=MT, color=MEAS).move_to(self.pt(c, R, a_b + d_draw, 0.68) +
+                                                                     0.42 * dirv(a_b + d_draw + 90))
         e1 = MathTex(r"\mathbf b = A(q_{\mathrm{true}})\,\mathbf r + \mathbf v", font_size=MT).move_to([RX, 2.0, 0])
         sens = Text("sun sensor, magnetometer", font_size=TS, color=NC).move_to([RX, 1.15, 0])
         txt = ("Now a measurement arrives. A sun sensor or a magnetometer gives a unit vector b, in the body frame. Its "
@@ -1211,7 +1219,10 @@ class Lecture(LectureScene):
         al = MathTex(r"\hat q", font_size=MT, color=EST).move_to(oc + np.array([-1.3, 1.55, 0]))
         bxl, bxr, by = RX - 2.4, RX + 2.6, -2.2
         bline = ok(Line([bxl, by, 0], [bxr, by, 0], color=NC, stroke_width=4))
-        bpos = ValueTracker(RX - 1.0)
+        sgn = np.sign(DX0[3:].sum())                       # the marker moves the way the bias correction points
+        assert np.all(np.sign(DX0[3:]) == sgn)
+        b_start = RX + 0.9 if sgn < 0 else RX - 1.0
+        bpos = ValueTracker(b_start)
         bmark = always_redraw(lambda: ok(Triangle(color=EST, fill_color=EST, fill_opacity=1, stroke_width=4)
                                          .scale(0.2).rotate(PI).move_to([bpos.get_value(), by + 0.25, 0])))
         bml = MathTex(r"\hat{\boldsymbol\beta}", font_size=MT, color=EST).move_to([bxr - 0.1, by + 0.65, 0])
@@ -1222,7 +1233,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd), FadeIn(base), FadeIn(bars), FadeIn(bl), FadeIn(ring), FadeIn(att), FadeIn(al),
                        FadeIn(bline), FadeIn(bmark), FadeIn(bml)], rt=1.2)
             self.at(t, T[1][0])
-            self.play(k.animate.set_value(0.0), ang.animate.set_value(50.0), bpos.animate.set_value(RX + 0.9),
+            self.play(k.animate.set_value(0.0), ang.animate.set_value(50.0), bpos.animate.set_value(b_start + sgn * 1.9),
                       run_time=2.6)
 
         r1 = MathTex(r"\hat q^+ = \delta q(\delta\hat{\boldsymbol\theta}^+) \otimes \hat q^-", font_size=MT)
@@ -1264,7 +1275,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(side[1]), run_time=1.2)
 
         # quick check: does the reset change P?
-        oc2 = np.array([LX, 0.0, 0])
+        oc2 = np.array([LX, 0.35, 0])
         ang2 = ValueTracker(30.0)
         att2 = always_redraw(lambda: ok(arrow2(oc2, oc2 + 1.6 * dirv(ang2.get_value()), EST, 8, 0.28)))
         ring2 = ok(Circle(radius=1.85, color=NC, stroke_width=4).move_to(oc2))
@@ -1322,11 +1333,11 @@ class Lecture(LectureScene):
         hd = self.heading("5 · Is it working?")
         p = self.sim_plots()
         setup = VGroup(Text("simulated · 2 vectors at 1 Hz", font_size=TS, color=NC),
-                       Text("biased gyro at 10 Hz · start 5° off", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
+                       Text(f"biased gyro at 10 Hz · start {START_DEG:.0f}° off", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
         self.fitw(setup, CX1 - CX0 - 0.3)
         setup.move_to([0, -1.6, 0])
         txt = ("Does it work? Let's simulate one run. Two vector sensors once per second, a biased gyro ten times per "
-               "second, and a start about five degrees off.")
+               "second, and a start about seven degrees off.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(setup)], rt=1.0)
@@ -1349,16 +1360,17 @@ class Lecture(LectureScene):
             self.swap([FadeIn(qq)], keep=[hd, p["ax_t"], p["lab_t"], p["env"], p["err"], p["lab_s"]], rt=1.0)
         self.wait(PAUSE)
 
-        txt = ("The filter finds it. The three bias estimates start at zero, and settle on the true values in less "
-               "than twenty seconds.")
+        txt = ("The filter finds it. The three bias estimates start at zero, and come close to the true values in "
+               "less than twenty seconds.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(p["ax_b"]), FadeIn(p["lab_b"]), FadeIn(p["truth"]), FadeIn(p["tl"])],
                       keep=[hd, p["ax_t"], p["lab_t"], p["env"], p["err"], p["lab_s"]], rt=1.0)
             self.play(Create(p["est"]), run_time=2.4)
+            self.bring_to_front(p["truth"], p["tl"])          # dashed truth stays visible on top
             self.at(t, T[1][0])
             xs = p["x0"] + p["kx"] * T_SET
-            mark = dashed([xs, -2.9, 0], [xs, -0.4, 0], MEAS, 5)
+            mark = dashed([xs, -2.9, 0], [xs, -0.85, 0], MEAS, 5)
             self.play(Create(mark), run_time=1.0)
 
         kb = MathTex(r"K_\beta = P^-_{\beta\theta}\,H_\theta^T\,(HP^-H^T + R)^{-1}", font_size=MT, color=EST)

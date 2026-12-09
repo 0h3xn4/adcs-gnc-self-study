@@ -17,7 +17,7 @@ equation from a rendered image of the page, not from the text layer.
 Page images read in this session: M&C pp. 143, 144, 184, 188, 206, 207, 237,
 238, 239, 240, 241, 242, 243, 245, 249, 251, 256, 257, 258, 260, 466; Chen et
 al. 2023 p. 6. Text layer read: M&C pp. 2, 237–263 (§6.1–6.2.5, Example 6.1–6.2),
-277–279 (TRACE section; not used); Markley et al. 2005 pp. 1, 6, 27 and
+277–279 (TRACE section; not used); Markley et al. 2005 pp. 1, 6, 7, 27 and
 reference list; Chen et al. 2023 pp. 6–7.
 
 **Conventions (stated in the lecture and checked on the pages).** The course
@@ -52,7 +52,7 @@ Markley et al. 2005 p. 6: the choices differ only at third order).
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
 | 1 | The filter that combines gyro and vector sensors is called the multiplicative EKF (MEKF). | M&C §6.1.3, p. 239 | text + page image |
-| 2 | The idea was first applied in 1969 to SPARS (Space Precision Attitude Reference System), later developed for NASA's Multimission Modular Spacecraft, and widely applied to a great number of space missions. A survey calls the MEKF the method of choice for the great majority of applications. | M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 6; §XII, p. 27 | page image (M&C); text (Markley) |
+| 2 | The idea was first applied in 1969 to SPARS (Space Precision Attitude Reference System), later developed for NASA's Multimission Modular Spacecraft, and widely applied to a great number of space missions. A survey calls the MEKF the method of choice for the great majority of applications. | M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 7; §XII, p. 27 | page image (M&C); text (Markley; the SPARS/MMS sentence is on p. 7 of 32, p. 6 ends with Eq. 20) |
 | 3 | Recap of L3: two non-parallel vectors fix the attitude; Davenport's q-method takes the eigenvector for the largest eigenvalue; each vector gives information only across itself (no information about rotation about itself). | M&C §5.1, p. 184; §5.3.1, p. 188, Eq. (5.23); §5.5.2, pp. 206–207, Eq. (5.114) | page images |
 | 4 | The obvious state includes the quaternion as four of its components (with the bias: seven numbers). | M&C §6.1.2, p. 237 (Eq. 6.1 and text) | page image |
 | 5 | An additive update q̂⁺ = q̂⁻ + K[…] cannot keep the unit norm in general. | M&C §6.1.2, p. 237, Eq. (6.1) | page image; numeric example computed |
@@ -104,10 +104,14 @@ Markley et al. 2005 p. 6: the choices differ only at third order).
 - One simulated MEKF run: 200 s, gyro at 10 Hz (σ_v = 1e-3 rad/s^½,
   σ_u = 3e-5 rad/s^{3/2}, true bias (0.3, −0.25, 0.1) deg/s), two unit-vector
   sensors (r₁ = (1, 0, 0), r₂ = (0, 0.6, 0.8), σ = 0.01) at 1 Hz, start error
-  (5, −3, 4)°, bias estimate starting at 0. All six errors stay inside ±3σ
+  (5, −3, 4)° as a rotation vector, a rotation of 7.07° (asserted 6.5–7.5;
+  shown as "start 7° off", spoken "about seven degrees off"), bias estimate
+  starting at 0. All six errors stay inside ±3σ
   (asserted); the 3σ bound of δθ₁ shrinks by more than 2× (asserted); all
   three bias estimates are within 0.05 deg/s of the truth from T_SET on
-  (asserted 10 s < T_SET < 20 s, "in less than twenty seconds").
+  (asserted 10 s < T_SET < 20 s; T_SET = 16 s, dashed marker). Spoken as
+  "come close to the true values in less than twenty seconds": the error
+  keeps shrinking after that (0.016 deg/s at 50 s, 0.0035 deg/s at 200 s).
 - Fifteen Monte Carlo runs (initial error drawn from P₀): average NEES over
   the runs at each step, mean between 5 and 7, inside the two-sided 95 % band
   [χ²₀.₀₂₅(90)/15, χ²₀.₉₇₅(90)/15] = [4.4, 7.9] in more than 85 % of the steps
@@ -156,7 +160,7 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
   δθ̇ = −[ω̂×]δθ − Δβ − η_v.
 - The lesson cites Eq. (12.131) as P⁻ = ΦP⁺Φᵀ + Q_d; M&C write Υ Q Υᵀ for the
   last term (Υ = I here).
-- Markley et al. 2005 (p. 6) say the MEKF was first used in SPARS in 1969 and
+- Markley et al. 2005 (p. 7) say the MEKF was first used in SPARS in 1969 and
   "discussed in detail in Refs. 6 and 7" (ref. 6 = Lefferts, Markley & Shuster
   1982), consistent with the lesson.
 
@@ -200,3 +204,18 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
   written "Schuster", "SPARS"/"Multimission" as "SPARS"/"multi-mission",
   "attitude reference system" as "attitude-referenced system", "six by six"
   as "6x6", "Q d" as "QD".
+
+## Changes after verification v1
+
+- #2: on-screen cite Markley et al. 2005 §II.C p. 6 → p. 7 (also row 2 and
+  "Lesson text versus book").
+- #40: the start error (5, −3, 4)° is a 7.07° rotation: narration "a start
+  about seven degrees off", screen "start 7° off" (from START_DEG, asserted).
+  No other number depends on it.
+- #43: "settle on the true values" → "come close to the true values".
+- Layout: "b" label moved inside the circle, left of the arrow (clear of the
+  ring and the noise ellipse); reset check ring raised so the answer caption
+  clears it; T_SET marker ends below the "β̂ (deg/s)" label; true biases drawn
+  as white dashed lines on top of the estimates; the bias marker in the reset
+  picture now moves in the direction of the sign of Δβ̂⁺ (all three negative,
+  asserted).
