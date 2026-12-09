@@ -133,7 +133,7 @@ solves.
 ### What the answer looks like
 
 The minimum-fuel thrust magnitude has a **max–min–max** shape (Malyuta
-Survey, p. 33 and Fig. 11): the thrust is bang-bang, on its bounds
+Survey, p. 33, and Fig. 11, p. 34): the thrust is bang-bang, on its bounds
 (Malyuta Tutorial, p. 47). Compare this with Lesson 2: the
 minimum-energy law is not fuel-optimal and cannot handle constraints such
 as thrust bounds and glide slope (Malyuta Survey, §3.1). How much

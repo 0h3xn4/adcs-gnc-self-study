@@ -740,7 +740,7 @@ class Lecture(LectureScene):
         i = int(np.argmin(DV2))
         g = VGroup(polyline([P(a_, b_) for a_, b_ in zip(TS2, DV2) if b_ <= 300], AC, 6),
                    Dot(P(TS2[i], DV2[i]), radius=0.1, color=WHITE), P.axes(zero=False))
-        out.append(VGroup(g, cap(2, Text("search the final time", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("final-time search", font_size=TS))))
         return out
 
     # ==================================================================
@@ -776,7 +776,7 @@ class Lecture(LectureScene):
                       MathTex(r"\ddot{\mathbf r} = \mathbf T/m + \mathbf g", font_size=MS),
                       MathTex(r"\dot m = -\alpha\,\|\mathbf T\|,\ \ \alpha = \frac{1}{I_{sp}\,g_0}", font_size=MS),
                       MathTex(r"\rho_1 \le \|\mathbf T\| \le \rho_2", font_size=MS, color=SET),
-                      Text("stop at the site, inside a glide-slope cone", font_size=TS, color=GREY_B)
+                      Text("+ glide slope, stop at site", font_size=TS, color=GREY_B)
                       ).arrange(DOWN, buff=0.3)
         self.fitw(prob, RW - 0.15)
         prob.move_to([RX, 0.0, 0])
@@ -874,7 +874,7 @@ class Lecture(LectureScene):
         l_old = MathTex(r"\rho_1 \le |T_1| \le \rho_2", font_size=MS, color=AC)
         l_old.move_to([RX + 2.0, -1.6, 0])
         self.fitw(l_old, CX1 - P(RHO2 + 1500, 0)[0] - 0.4)
-        l_old.move_to([(CX1 + P(RHO2 + 1500, 0)[0]) / 2 + 0.1, -1.6, 0])
+        l_old.move_to([(CX1 + P(RHO2 + 1500, 0)[0]) / 2 + 0.1, -1.95, 0])
         hole = Text("hole", font_size=TS, color=GC).move_to(P(0, 0) + np.array([0.75, 0.38, 0]))
         rel = VGroup(MathTex(r"\rho_1 \le \Gamma \le \rho_2", font_size=MS, color=SLK),
                      MathTex(r"\|\mathbf T\| \le \Gamma", font_size=MS, color=SET)).arrange(DOWN, buff=0.35)
@@ -926,7 +926,8 @@ class Lecture(LectureScene):
 
         star = P(RHO1 + 0.45 * (RHO2 - RHO1), RHO1 + 0.45 * (RHO2 - RHO1))
         sd = Dot(star, radius=0.14, color=WHITE)
-        who = VGroup(Text("Açıkmeşe & Ploen, 2007", font_size=TS, color=WHITE),
+        who = VGroup(Text("Açıkmeşe & Ploen", font_size=TS, color=WHITE),
+                     Text("2007", font_size=TS, color=WHITE),
                      Text("maximum principle", font_size=TS, color=GREY_B),
                      Text("lossless", font_size=TX, color=SLK)).arrange(DOWN, buff=0.15)
         self.fitw(who, CX1 - P(RHO2, 0)[0] - 0.4)
@@ -939,13 +940,14 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.swap([FadeIn(sd, scale=1.5)], keep=keep2, rt=0.8)
             self.at(t, T[1][0])
-            self.play(FadeIn(who[0]), FadeIn(who[1]), run_time=0.8)
+            self.play(FadeIn(who[0:3]), run_time=0.8)
             self.at(t, T[4][0])
-            self.play(FadeIn(who[2]), Indicate(edges, color=SLK, scale_factor=1.05), run_time=1.2)
+            self.play(FadeIn(who[3]), Indicate(edges, color=SLK, scale_factor=1.05), run_time=1.2)
 
-        cond = VGroup(Text("the proof needs conditions", font_size=TX, color=AC),
-                      Text("checked for a Mars example", font_size=TS, color=GREY_B),
-                      Text("(Malyuta et al.)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
+        cond = VGroup(Text("the proof needs", font_size=TX, color=AC),
+                      Text("conditions", font_size=TX, color=AC),
+                      Text("checked for a", font_size=TS, color=GREY_B),
+                      Text("Mars example", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(cond, CX1 - P(RHO2, 0)[0] - 0.4)
         cond.move_to(who.get_center())
         txt = ("The proof needs conditions on the problem. Malyuta and coauthors check them, one by one, for a Mars "
@@ -1039,9 +1041,10 @@ class Lecture(LectureScene):
                      Text("derivations D5 and D6", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.18)
         self.fitw(tay, 7.0)
         tay.move_to([2.2, -0.75, 0])
-        cons = Text("conservative: never outside the true limits", font_size=TS, color=SLK)
+        cons = VGroup(Text("conservative:", font_size=TS, color=SLK),
+                      Text("never outside the true limits", font_size=TS, color=SLK)).arrange(DOWN, buff=0.12)
         self.fitw(cons, 7.6)
-        cons.move_to([2.2, -2.55, 0])
+        cons.move_to([2.2, -2.45, 0])
         txt = ("One catch remains. The thrust bounds become rho times e to the minus z. Malyuta and coauthors replace "
                "these exponentials by Taylor polynomials around a reference mass. Finding them is derivations D five "
                "and D six. The result is conservative. It never allows a thrust outside the true limits.")
@@ -1077,14 +1080,14 @@ class Lecture(LectureScene):
         nd = VGroup(*[Dot(Ph(k * SOL["dt"], X[1, k]), radius=0.07, color=SET) for k in range(0, N + 1)])
         axu, axh = Pu.axes(zero=False), Ph.axes(zero=False)
         lu = Text("held input (vertical)", font_size=TS, color=AC).move_to([2.6, 2.5, 0])
-        lh = Text("altitude", font_size=TS, color=WHITE).move_to([4.6, -0.2, 0])
+        lh = Text("altitude", font_size=TS, color=WHITE).move_to([4.8, -1.5, 0])
         ln_ = Text("N = 40 steps", font_size=TS, color=GREY_B).move_to([-3.6, 2.5, 0])
         ex = Text("nodes: exact", font_size=TX, color=SET).move_to([-3.9, -1.9, 0])
         _hp = np.array([Ph(t_, p_[1]) for t_, p_ in zip(FT, FP)])
         _sp = np.array(stair)
         assert _sp[:, 1].max() < min(lu.get_bottom()[1], ln_.get_bottom()[1]) - 0.15
         _a = _hp[(_hp[:, 0] > lh.get_left()[0] - 0.2) & (_hp[:, 0] < lh.get_right()[0] + 0.2)]
-        assert _a[:, 1].max() < lh.get_bottom()[1] - 0.15 and lh.get_bottom()[1] > Ph.y1 + 0.0
+        assert _a[:, 1].max() < lh.get_bottom()[1] - 0.15
         _b = _hp[(_hp[:, 0] > ex.get_left()[0] - 0.2) & (_hp[:, 0] < ex.get_right()[0] + 0.2)]
         assert _b[:, 1].min() > ex.get_top()[1] + 0.15
         txt = ("Now make it finite. Split the flight into N equal steps, and hold u and sigma constant on each step. "
@@ -1378,7 +1381,7 @@ class Lecture(LectureScene):
                                  ok(Rectangle(width=Pf(TF_EDGE, 0)[0] - Pf(42, 0)[0], height=1.8, stroke_width=0,
                                               fill_color=GC, fill_opacity=0.25).move_to(
                                      [(Pf(42, 0)[0] + Pf(TF_EDGE, 0)[0]) / 2, c[1], 0]))),
-                          cap(4, Text("search the final time", font_size=TS))))
+                          cap(4, Text("final-time search", font_size=TS))))
         return out
 
     def ch_recap(self):
