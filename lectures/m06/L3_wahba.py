@@ -1068,7 +1068,7 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_wahba(self):
         hd = self.heading("3 · Wahba's problem")
-        c, R = np.array([-3.4, -0.35, 0.0]), 2.25
+        c, R = np.array([-3.4, -0.2, 0.0]), 2.1
         phi = ValueTracker(0.0)
         circ = ok(Circle(radius=R, color=GREY_D, stroke_width=4).move_to(c))
         meas = VGroup(*[arrow2(c, c + R * dirv(a), BODY) for a in MEAS_ANG])

@@ -1255,7 +1255,7 @@ class Lecture(LectureScene):
         bs = ok(arrow2(c + np.array([1.3, 0, 0]), c + np.array([3.6, 0, 0]), BU, 7, 0.26))
         bsl = Text("boresight", font_size=TS, color=BU).next_to(bs, UP, buff=0.15).shift(0.3 * RIGHT)
         stars = VGroup(*[Star(n=5, outer_radius=0.13, color=WHITE, fill_opacity=1, stroke_width=4).move_to(p)
-                         for p in ([-1.5, 1.95, 0], [-0.9, 1.5, 0], [-1.1, -1.4, 0], [-0.4, 2.3, 0])])
+                         for p in ([-1.4, 2.05, 0], [-1.65, 1.3, 0], [-1.1, -1.4, 0], [-0.6, 2.35, 0])])
         for s_ in stars:
             s_.audit_ok = True
         cat = Text("many: match stars with a catalog", font_size=TS, color=NC).move_to([2.9, 1.3, 0])
@@ -1415,8 +1415,8 @@ class Lecture(LectureScene):
         txt = ("A gyro adds a wandering bias and white noise. Integrated, the noise spreads like the square root of time. "
                "And each sample is roughly an average over delta t. The Allan plot sorts the noises by slope. Gravity "
                "fixes roll and pitch, but not yaw. And a star tracker is worst about its boresight.")
-        with self.S(txt, cite="M&C §4.7.1, pp. 143–144, Eqs. (4.31), (4.35); Wheeler et al. 2022, Eq. (7), §II, p. 4; "
-                    "M&C §5.1, p. 184; §4.2.3, p. 128", tone="key") as t:
+        with self.S(txt, cite="M&C pp. 143–144, 184, 128; Wheeler et al. 2022, Eq. (7), §II, p. 4",
+                    tone="key") as t:
             T = self.sent_times(t, txt, "key")
             assert len(T) == 6
             self.play(Indicate(th[0][0], color=BU, scale_factor=1.05), run_time=0.9)

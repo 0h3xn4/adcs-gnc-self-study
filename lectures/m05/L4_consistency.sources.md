@@ -213,8 +213,8 @@ disagreement in substance. Remarks:
   Strivil"); only "RTS".
 - "chi square": Phonon reads "chi" as "chee" (heard "G-square", "qi").
   Respelling request: chi → "kai" (2 of 2 seeds heard as "chi"/"CHI").
-  In the full sentences of the render, Whisper heard "chi-square" in all
-  blocks, so the request is a safety measure, not a blocker.
+  In the full sentences of the render, Whisper heard "chi" right in all
+  blocks (also in the independent listen check), so no respelling is needed.
 - "grows without bound" was heard as "grows with outbound". The block now
   says "grows without limit" (same claim, NFBP §5.2.1: the variance becomes
   infinite). "what the filter's sigma does" became "the sigma of the filter".

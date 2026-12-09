@@ -688,9 +688,9 @@ class Lecture(LectureScene):
         bell_l = Text("input: a bell", font_size=TS, color=NC).next_to(P(2.45, 0), DOWN, buff=0.35)
         bell_l.align_to([SPLIT - 0.35, 0, 0], RIGHT)
         prem = VGroup(Text("premise:", font_size=TX, color=GREY_B),
-                      Text("approximating a Gaussian", font_size=TX, color=EC),
-                      Text("is easier than approximating", font_size=TX, color=WHITE),
-                      Text("an arbitrary nonlinear function", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.22)
+                      Text("a Gaussian is easier", font_size=TX, color=EC),
+                      Text("to approximate than", font_size=TX, color=WHITE),
+                      Text("a nonlinear function", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.22)
         self.fitw(prem, RW - 0.2)
         prem.move_to([RX, 1.2, 0])
         txt = ("In lesson one, the EKF replaced the curve by its tangent line. The unscented filter turns this around. It "
@@ -928,8 +928,8 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(notes[2:]), run_time=1.0)
 
-        key = VGroup(Text("small alpha: points close,", font_size=TX, color=EC),
-                     Text("centre weight large and negative", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
+        key = VGroup(Text("small α: points close,", font_size=TX, color=EC),
+                     Text("centre weight ≪ 0", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
         self.fitw(key, RW - 0.2)
         key.move_to([RX, -2.35, 0])
         txt = "Small alpha keeps the points close, and makes the centre weight large and negative."
@@ -962,11 +962,12 @@ class Lecture(LectureScene):
         nband = ok(Rectangle(width=kn * (HI5 - LO5), height=0.6, stroke_width=0, fill_color=OKC, fill_opacity=0.45)
                    .move_to(Pn((LO5 + HI5) / 2)))
         nt = VGroup(*[MathTex(str(v), font_size=MS, color=NC).next_to(Pn(v), DOWN, buff=0.35) for v in (0, 2, 4)])
-        ntitle = Text("average NEES (green: 99 % band)", font_size=TS, color=WHITE)
+        ntitle = VGroup(Text("average NEES", font_size=TS, color=WHITE),
+                        Text("green: 99 % band", font_size=TS, color=OKC)).arrange(DOWN, buff=0.12)
         self.fitw(ntitle, RW - 0.2)
-        ntitle.move_to([RX, -1.15, 0])
+        ntitle.move_to([RX, -0.85, 0])
         far = ok(arrow2(Pn(3.0), Pn(4.75), BAD, 8, 0.3))
-        farl = Text("EKF ≈ 120", font_size=TX, color=BAD).next_to(Pn(3.9), UP, buff=0.35)
+        farl = Text("EKF ≈ 120", font_size=TS, color=BAD).next_to(Pn(3.9), UP, buff=0.35)
         farl.align_to([CX1 - 0.05, 0, 0], RIGHT)
         assert Pn(4.75)[0] < CX1
         txt = ("Back to the hard case of lesson one. Range and bearing, with fifteen degrees of bearing noise. In x and y, "
@@ -1005,7 +1006,7 @@ class Lecture(LectureScene):
         cm.audit_ok = True
         ue = ellipse(S0, UM5, UP5, k5, color=EC, sw=7)
         good = Dot(Pn(NEES_UT5), radius=0.14, color=EC)
-        goodl = Text("unscented ≈ 1.8", font_size=TX, color=EC).next_to(Pn(1.0), UP, buff=0.35)
+        goodl = Text("unscented ≈ 1.8", font_size=TS, color=EC).next_to(Pn(1.0), UP, buff=0.35)
         goodl.align_to([RBOX[0] + 0.1, 0, 0], LEFT)
         assert goodl.get_right()[0] < farl.get_left()[0] - 0.1
         txt = ("Inside the arc, close to the mean of the cloud. The weighted spread gives a new ellipse, much wider along the "

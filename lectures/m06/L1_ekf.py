@@ -544,7 +544,7 @@ class Lecture(LectureScene):
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
         self.mark_small(card[0])
 
-        rows = [("Gemini and Apollo", "dozens of missions"), ("Space Shuttle", "well over 100 missions"),
+        rows = [("Gemini and Apollo era", "dozens of missions"), ("Space Shuttle", "well over 100 missions"),
                 ("robotic missions", "numerous")]
         boxes = VGroup(*[ok(RoundedRectangle(width=11.6, height=0.95, corner_radius=0.15, stroke_color=BC, stroke_width=5,
                                              fill_color="#13253d", fill_opacity=1)) for _ in rows])
@@ -559,8 +559,8 @@ class Lecture(LectureScene):
         nofail.move_to([0, -1.45, 0])
         src = Text("source: NFBP (NASA, 2018), Editor's Preface", font_size=TS, color=GREY_B).move_to([0, -2.55, 0])
         txt = ("Welcome to Module six. NASA's navigation best practice report opens with a remarkable record. NASA "
-               "navigators ran extended Kalman filters for dozens of Gemini and Apollo missions, and for well over one "
-               "hundred Shuttle missions. No failure was ever attributed to an EKF.")
+               "navigators ran extended Kalman filters for dozens of missions in the Gemini and Apollo era, and for well "
+               "over one hundred Shuttle missions. No failure was ever attributed to an EKF.")
         with self.S(txt, cite="NFBP, Editor's Preface, p. v") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -633,7 +633,7 @@ class Lecture(LectureScene):
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, you derive measurement Jacobians, and test them with finite "
                "differences. Second, you build an EKF for range and bearing, with correct angle innovations. Third, you "
-               "explain linearization error, and test it with NEES.")
+               "explain linearization error, and test consistency with NEES.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -771,7 +771,7 @@ class Lecture(LectureScene):
         def cell(*lines, col):
             return VGroup(*[MathTex(s, font_size=MS, color=col) for s in lines]).arrange(DOWN, buff=0.25)
         hm = Text("mean: f and h", font_size=TX, color=EC)
-        hc = Text("covariance: F and H", font_size=TX, color=BC)
+        hc = VGroup(Text("covariance and gain:", font_size=TX, color=BC), Text("F and H", font_size=TX, color=BC)).arrange(DOWN, buff=0.1)
         r1 = Text("predict", font_size=TX, color=WHITE)
         r2 = Text("update", font_size=TX, color=WHITE)
         c11 = cell(r"\hat{\mathbf x}^- = f(\hat{\mathbf x}^+)", col=EC)
@@ -787,8 +787,8 @@ class Lecture(LectureScene):
         grid = VGroup(ok(Line([-6.4, 1.65, 0], [6.4, 1.65, 0], color=NC, stroke_width=4)),
                       ok(Line([-6.4, 0.1, 0], [6.4, 0.1, 0], color=NC, stroke_width=4)),
                       ok(Line([1.1, 2.7, 0], [1.1, -2.6, 0], color=NC, stroke_width=4)))
-        txt = ("Here is the whole rule. The mean goes through the real functions, f and h. Only the covariance uses the "
-               "Jacobians.")
+        txt = ("Here is the whole rule. The mean goes through the real functions, f and h. The covariance and the gain use "
+               "the Jacobians.")
         with self.S(txt, cite="M&C §12.3.7.2, p. 467, Table 12.3; §12.3.7.1, p. 466, Eq. (12.131)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(grid), FadeIn(r1), FadeIn(r2)], keep=[hd], rt=1.0)
@@ -892,7 +892,7 @@ class Lecture(LectureScene):
         arc = ok(Arc(radius=0.7, start_angle=0, angle=Z_NB[1], arc_center=S2, color=EC, stroke_width=5))
         thl = MathTex(r"\theta", font_size=MS, color=EC).move_to(S2 + 1.05 * np.array([np.cos(Z_NB[1] / 2),
                                                                                          np.sin(Z_NB[1] / 2), 0]))
-        txt = ("Here is the example of this lesson. A sensor sits at s, and a target moves in the plane. The sensor "
+        txt = ("Here is the example of this lesson. A sensor sits at a fixed point, and a target moves in the plane. The sensor "
                "measures the range r, and the bearing theta, counterclockwise from the x axis.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -966,12 +966,14 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(cvt[2]), run_time=1.0)
 
-        vseg = dashed(Oq + kq * 2.0 * DOWN, Oq + kq * 2.0 * UP, BAD, 6)
+        vseg = dashed(Oq + kq * 2.0 * DOWN + 0.15 * RIGHT, Oq + kq * 2.0 * UP + 0.15 * RIGHT, BAD, 6)
+        vlab = VGroup(Text("noise enters", font_size=TS, color=BAD), Text("the velocity", font_size=TS, color=BAD)
+                      ).arrange(DOWN, buff=0.1, aligned_edge=LEFT).next_to(Oq + kq * 1.6 * DOWN + 0.15 * RIGHT, RIGHT, buff=0.25)
         qq = VGroup(Text("after one step:", font_size=TX, color=EC),
                     Text("noise in the position?", font_size=TX, color=EC)).arrange(DOWN, buff=0.2)
         qq.move_to([XR, -1.0, 0])
         with self.S("Before I show it. Does the position get any noise during one step?", tone="question") as t:
-            self.seq(t, [([Create(vseg), FadeIn(qq)], 1.2)])
+            self.seq(t, [([Create(vseg), FadeIn(vlab), FadeIn(qq)], 1.2)])
         self.wait(PAUSE)
 
         pts = cloud(Oq, CLOUD2, kq, r=0.035, opacity=0.7)
@@ -988,7 +990,7 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(FadeOut(qq), FadeIn(pts), run_time=1.5)
             self.at(t, T[2][0])
-            self.play(FadeOut(vseg), Create(ell), FadeIn(integ[0]), run_time=1.5)
+            self.play(FadeOut(vseg), FadeOut(vlab), Create(ell), FadeIn(integ[0]), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeIn(integ[1]), run_time=1.0)
 
@@ -1003,7 +1005,7 @@ class Lecture(LectureScene):
         g = lambda x: 1.6 * np.sin(x)
         xs = np.linspace(0.15, 2.95, 100)
         curve = polyline([P(x, g(x)) for x in xs], WHITE, 6)
-        x0, e = 1.0, 0.55
+        x0, e = 1.0, 0.85
         d0 = Dot(P(x0, g(x0)), radius=0.11, color=EC)
         dm = Dot(P(x0 - e, g(x0 - e)), radius=0.1, color=WHITE)
         dp = Dot(P(x0 + e, g(x0 + e)), radius=0.1, color=WHITE)
@@ -1016,7 +1018,7 @@ class Lecture(LectureScene):
         lp = MathTex(r"x + \varepsilon", font_size=MS, color=WHITE).next_to(P(x0 + e, 0), DOWN, buff=0.15)
         ticks = VGroup(dashed(P(x0 - e, 0), P(x0 - e, g(x0 - e)), GREY_B, 4), dashed(P(x0 + e, 0), P(x0 + e, g(x0 + e)),
                                                                                   GREY_B, 4))
-        sk = Text("sketch, large step", font_size=TS, color=GREY_B).move_to(P(0.6, 2.2))
+        sk = Text("sketch, large step", font_size=TS, color=GREY_B).move_to(P(0.6, 2.2) + 0.3 * (UP + LEFT))
         fdq = MathTex(r"\frac{\partial h}{\partial x_j} \approx \frac{h(\mathbf x + \varepsilon\,\mathbf e_j) - "
                       r"h(\mathbf x - \varepsilon\,\mathbf e_j)}{2\varepsilon}", font_size=MT, color=EC)
         self.fitw(fdq, CX1 - CX0 - 0.4)
@@ -1062,7 +1064,7 @@ class Lecture(LectureScene):
         xt = VGroup(*[MathTex(r"10^{%d}" % v, font_size=MS, color=NC).next_to(Pp(v, -12), DOWN, buff=0.12)
                       for v in (-12, -8, -4, 0)])
         yt = VGroup(*[MathTex(r"10^{%d}" % v, font_size=MS, color=NC).next_to(Pp(-12, v), LEFT, buff=0.12)
-                      for v in (-8, -4, 0)])
+                      for v in (-8, -4)])
         xlab = Text("step ε (m)", font_size=TS, color=NC).next_to(Pp(2.4, -12), UP, buff=0.15).align_to(Pp(2.4, -12), RIGHT)
         ylab = Text("Jacobian error", font_size=TS, color=NC).next_to(Pp(-12, 0.6), RIGHT, buff=0.35).shift(0.08 * UP)
         le = np.log10(EPS3)
@@ -1225,7 +1227,7 @@ class Lecture(LectureScene):
         sen = Dot(S6, radius=0.13, color=WHITE)
         sl = MathTex(r"\mathbf s", font_size=MS, color=WHITE).next_to(sen, DOWN, buff=0.15)
         los = dashed(S6, S6 + (R5 * k6 + 0.5) * RIGHT, NC, 4)
-        rl = Text("range 1000 m ± 5 m", font_size=TS, color=WHITE).move_to(S6 + np.array([2.4, 0.35, 0]))
+        rl = Text("range 1000 m ± 5 m", font_size=TS, color=WHITE).move_to(S6 + np.array([2.2, -0.4, 0]))
         cen = S6 + R5 * k6 * RIGHT
         assert cen[0] + 0.5 < SPLIT - 0.3
 
@@ -1252,17 +1254,27 @@ class Lecture(LectureScene):
             self.play(Create(los), FadeIn(rl), run_time=1.2)
 
         s1 = Text("bearing error 1°", font_size=TX, color=EC).move_to([RX, 0.6, 0])
+        # inset: the 1° cloud and its ellipse, magnified 6 times
+        k_in = 6 * k6
+        ic = np.array([RX, -1.55, 0])
+        ibox = ok(Rectangle(width=3.0, height=3.0, stroke_color=GREY_B, stroke_width=4).move_to(ic))
+        assert np.abs(PTS_S[:, 1]).max() * k_in < 1.45 and np.abs(PTS_S[:, 0] - R5).max() * k_in < 1.45
+        ipts = cloud(ic - k_in * R5 * RIGHT, PTS_S, k_in, r=0.035, color=WHITE, opacity=0.75)
+        iell = ellipse(ic - k_in * R5 * RIGHT, np.array([R5, 0.0]), PL_S, k_in, color=BC, sw=5)
+        ilab = Text("×6", font_size=TS, color=GREY_B).next_to(ibox.get_corner(UR), DL, buff=0.12)
+        mark = ok(Rectangle(width=0.45, height=0.6, stroke_color=GREY_B, stroke_width=4).move_to(cen))
+        ins = VGroup(ibox, ipts, iell, ilab, mark)
         txt = ("With one degree of bearing error, the possible positions form a thin line. The straight ellipse of the EKF "
                "fits them well.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(cs), FadeIn(s1), FadeIn(lab[0]), run_time=1.2)
             self.at(t, T[1][0])
-            self.play(Create(es), FadeIn(lab[1]), run_time=1.2)
+            self.play(Create(es), FadeIn(lab[1]), FadeIn(ins), run_time=1.2)
 
         s15 = Text("bearing error 15°", font_size=TX, color=EC).move_to([RX, 0.6, 0])
         with self.S("Now make the bearing error fifteen degrees. What happens to the cloud?", tone="question") as t:
-            self.seq(t, [([FadeOut(s1, shift=0.2 * UP), FadeIn(s15, shift=0.2 * UP)], 1.0)])
+            self.seq(t, [([FadeOut(s1), FadeOut(ins)], 0.4), (FadeIn(s15), 0.6)])
         self.wait(PAUSE)
 
         txt = "The cloud bends into an arc, a banana. The ellipse stays straight. It cannot follow the curve."
@@ -1288,13 +1300,14 @@ class Lecture(LectureScene):
         cline = dashed(Ph(R5, 0), Ph(R5, 2.5), BC, 5)
         cll = Text("ellipse centre", font_size=TS, color=BC).next_to(Ph(R5, 2.5), UP, buff=0.12)
         cll.align_to([CX1 - 0.05, 0, 0], RIGHT)
-        ml = Text("cloud mean", font_size=TS, color=EC).next_to(Ph(MEAN_L[0], 2.5), UP, buff=0.6)
-        ml.align_to(Ph(MEAN_L[0], 0) + 0.25 * RIGHT, RIGHT)
+        ml = Text("cloud mean", font_size=TS, color=EC).move_to(Ph(MEAN_L[0], 2.05))
+        ml.align_to(Ph(MEAN_L[0], 0) + 0.15 * LEFT, RIGHT)
+        assert cll.get_bottom()[1] - ml.get_top()[1] > 0.3
         assert Ph(HE5[-1], 0)[0] < CX1
         mdot = Dot(S6 + k6 * to3(MEAN_L), radius=0.09, color=EC)
         txt = ("Now look at the middle. The mean of the cloud sits inside the arc, closer to the sensor than the center of "
                "the ellipse. Converting range and bearing to x and y is biased. A first order expansion cannot see that bias. "
-               "It only appears at second order.")
+               "It first appears at second order.")
         with self.S(txt, cite="Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(s15), FadeOut(lab), FadeIn(hbase), FadeIn(hx), FadeIn(htitle),
@@ -1354,18 +1367,19 @@ class Lecture(LectureScene):
 
         key = VGroup(Text("a straight ellipse cannot", font_size=TX, color=EC),
                      Text("follow a curved cloud", font_size=TX, color=EC),
-                     Text("mean off, P too small", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
+                     Text("mean off, P too small", font_size=TX, color=BAD),
+                     Text("along the line of sight", font_size=TX, color=BAD)).arrange(DOWN, buff=0.12)
         self.fitw(key, RW - 0.2)
-        key.move_to([RX, -2.25, 0])
-        txt = ("A straight ellipse cannot follow a curved cloud. Its mean is off, and its P is too small. So always ask "
+        key.move_to([RX, -2.1, 0])
+        txt = ("A straight ellipse cannot follow a curved cloud. Its mean is off, and along the line of sight its P is too small. So always ask "
                "how accurate the linearization is.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(FadeIn(key[0:2]), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(key[2]), run_time=1.0)
+            self.play(FadeIn(key[2:]), run_time=1.0)
 
-        txt = ("Markley and Crassidis give an attitude example. A straight linearization of the quaternion kinematics "
+        txt = ("Markley and Crassidis give an attitude example. A direct linearization of the quaternion kinematics "
                "loses the normalization. Later in this module, you meet that problem again.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:
             self.seq(t, [(Indicate(key[0:2], color=EC, scale_factor=1.05), 1.3)])
@@ -1443,21 +1457,16 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("The mean rides the curve, and the covariance rides the tangent line. Range and bearing measurements are nonlinear. "
-               "Test every Jacobian with central differences.")
-        with self.S(txt, cite="M&C §12.3.7.2, p. 467, Table 12.3; Vallado §10.4.1, p. 764, Eq. (10-17)", tone="key") as t:
+        txt = ("The mean rides the curve, and the covariance rides the tangent line. Range and bearing measurements are "
+               "nonlinear. Test every Jacobian with central differences. Wrap every angle innovation. And when the cloud "
+               "bends, the EKF becomes biased and overconfident. NEES shows it.")
+        with self.S(txt, cite="M&C p. 467, Table 12.3; Vallado Eq. (10-17); Wang & Bao 2020, p. 2; Chen et al. 2023, p. 7",
+                    tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("Wrap every angle innovation. And when the cloud bends, the EKF becomes biased and overconfident. NEES "
-               "shows it.")
-        with self.S(txt, cite="Wang & Bao 2020, §III.A, p. 2; Chen et al. 2023, §III.B, p. 7", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),

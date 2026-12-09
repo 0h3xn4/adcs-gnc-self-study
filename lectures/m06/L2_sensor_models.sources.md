@@ -202,21 +202,31 @@ al. Eqs. 4, 7; Solà Eq. 231). Remarks:
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m06/L2.mp4`): 8.2 min (491 s), 47
-narration blocks, 1300 words, 33 citations, 0 visual findings, 0 style
-warnings. Long silences: the six prediction pauses (2.7–2.8 s), the one
-quick-check pause (4.2 s), and 1.4 s between the two recap key sentences (key
-tone pause plus GAP). Frame review: a frame at the end of every block, and
-1 frame/s over the plane, the fan, the sliding clusters, the yaw turn, the star
-tilt and roll and the recap. Every `fitw` shrink was checked against the size
-minimums (Text 30, MathTex 44). None is below them now.
+Final render after the verifier v1 findings (scratchpad `lectures_v4/m06/L2.mp4`):
+8.3 min (500 s), 46 narration blocks (recap key blocks merged), 1321 words, 32
+citations, 8 chapters, 0 visual findings, 0 style warnings, 9 take warnings (all
+recognizer spellings, see below). Long silences: the six prediction pauses
+(2.7–2.8 s) and the one quick-check pause (4.2 s); the 1.4 s recap gap is gone.
+Frame review: a frame at the end of every block, and 1 frame/s over the fan, the
+clusters and difference arrows, the sliding pair, the yaw turn (now clockwise
+seen from above), the star tracker and the star tilt and roll. Every `fitw`
+shrink was checked against the size minimums (Text 30, MathTex 44).
 
-Audio: peak 0.80. No clipping, clicks or overlaps. Nine speech findings, all
-from the recognizer's spelling, none audible: "Allan" is written as the
-homophone "Allen" (seven blocks), and "two thousand" and "fourteen thousand
-four hundred and one" are written as digits (2,000 and 14,401). The listen check
-(faster-whisper small.en, clip by clip from the mp4) heard every new term:
-FAA, nautical miles, sigma v, eta v, eta u, beta, tau, Dirac delta, Markley and
-Crassidis (written "Crassides"), Malkin, overlapping estimator, log log, D four,
-flicker, specific force, accelerometer, magnetometer, boresight (written "bore
-sight"), quaternion, delta theta, RMS, diagonal covariance.
+Verifier v1 changes: #7 "a gyro that does not turn at all, not even with the
+Earth" (caption "6 h, no rotation"); #34 yaw turn clockwise; #28 "these numbers
+go into your filter … filters are then tuned" and chip "filter noise"; #38
+"basically a digital camera", "many modern trackers", screen "many: …",
+"often: …"; #5 "angle random walk and a wandering bias"; #37 De Silva & Mann PDF
+p. 10 in the cite; #45 "roughly an average"; #14 "one standard deviation", hint
+order no longer matches the question order; layout L1 (fan labels), L2 (excerpt
+K0 = 4907, visible difference arrows), L4/L5 (tracker label and stars), L6
+(recap merged), L7 (goal indents). Lesson alignment: standard deviations scale;
+Malkin's review "from astrometry and the measurement of the Earth"; "two
+independent pieces of attitude information".
+
+Audio: peak 0.81. No clipping, clicks or overlaps. Speech findings are
+recognizer spellings, none audible: "Allan" written "Allen" (7 blocks), numbers
+written as digits ("two thousand", "fourteen thousand four hundred and one"),
+and once "Markley" as "Markle" in the full-track pass (the clip check hears
+"Markley"). Listen check of every changed block (faster-whisper small.en, clips
+cut from the mp4): all words heard as written.

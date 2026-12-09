@@ -120,12 +120,12 @@ assert C10_S == "90" and C1_S == r"9\,000"
 
 # chapter 2: a one-axis error cloud (dtheta, dbeta) in display units, held for a while (no rate, no noise)
 _rc = np.random.default_rng(11)
-CLOUD = _rc.normal(size=(140, 2)) * [0.55, 0.55]
-T_HOLD = 1.6                                          # display shear: dtheta -> dtheta - T dbeta
+CLOUD = _rc.normal(size=(140, 2)) * [0.45, 0.45]
+T_HOLD = 1.5                                          # display shear: dtheta -> dtheta - T dbeta
 CLOUD_AFTER = CLOUD.copy()
 CLOUD_AFTER[:, 0] -= T_HOLD * CLOUD[:, 1]
 C_BEFORE, C_AFTER = np.cov(CLOUD.T), np.cov(CLOUD_AFTER.T)
-assert abs(C_BEFORE[0, 1]) < 0.06 and C_AFTER[0, 1] < -0.3      # positive dbeta -> negative dtheta
+assert abs(C_BEFORE[0, 1]) < 0.02 and C_AFTER[0, 1] < -0.2      # positive dbeta -> negative dtheta
 
 
 # the attitude conventions of the simulation (asserted): A_BN = R^T, A(dth) = I - [dth x] to first order
@@ -540,7 +540,7 @@ class Lecture(LectureScene):
         x0, x1 = CX0 + 0.6, CX1 - 1.6
         kx = (x1 - x0) / TT[-1]
         # top panel
-        y_t, ky_t = 1.35, 0.55                 # centre and scale (units per degree)
+        y_t, ky_t = 1.35, 0.45                 # centre and scale (units per degree)
         assert ky_t * 3 * S1.max() < 0.95 and ky_t * np.abs(E1).max() < 0.95
         ax_t, lab_t = self.plot_axes(x0, x1, y_t - 1.2, y_t + 1.0, y_t,
                                      MathTex(r"t", font_size=MS, color=NC),
@@ -551,8 +551,8 @@ class Lecture(LectureScene):
         err = polyline([[x0 + kx * t_, y_t + ky_t * v, 0] for t_, v in zip(TT[::st], E1[::st])], TRUE_C, 4)
         lab_s = MathTex(r"\pm 3\sigma", font_size=MS, color=ERR).move_to([x1 + 0.75, y_t + ky_t * 3 * S1[-1] + 0.3, 0])
         # bottom panel
-        y_b, ky_b = -1.65, 3.0                 # units per deg/s
-        assert ky_b * np.abs(BTR).max() < 1.15 and ky_b * np.abs(BH).max() < 1.25
+        y_b, ky_b = -1.65, 2.2                 # units per deg/s
+        assert ky_b * np.abs(BTR).max() < 1.15 and ky_b * np.abs(BH).max() < 1.2
         ax_b, lab_b = self.plot_axes(x0, x1, y_b - 1.25, y_b + 1.2, y_b,
                                      MathTex(r"200\ \mathrm{s}", font_size=MS, color=NC),
                                      MathTex(r"\hat\beta\ (\mathrm{deg/s})", font_size=MS, color=EST))
@@ -743,7 +743,8 @@ class Lecture(LectureScene):
         dot_add = Dot(p_add, radius=0.1, color=BAD)
         nrm = MathTex(r"\|\hat q^- + K\nu\| = " + f"{NORM_ADD:.2f}", font_size=MT, color=BAD).move_to([RX, -0.9, 0])
         self.fitw(nrm, RW - 0.2)
-        brk = Text("an additive update breaks the norm", font_size=TX, color=BAD).move_to([RX, -2.0, 0])
+        brk = VGroup(Text("an additive update", font_size=TX, color=BAD),
+                     Text("breaks the norm", font_size=TX, color=BAD)).arrange(DOWN, buff=0.12).move_to([RX, -2.0, 0])
         self.fitw(brk, RW - 0.2)
         txt = ("Let's compute one. The sum has a norm of one point zero five. In general, an additive update breaks "
                "the unit norm.")
@@ -764,7 +765,7 @@ class Lecture(LectureScene):
         cl = dots_at(pts, EST, 0.06)
         ell = cov_ellipse(np.cov(pts.T), pts.mean(axis=0).tolist() + [0], 2.0, ERR, 6)
         assert ell.height < 0.25 * ell.width
-        zlab = Text("estimates on the sphere (sketch)", font_size=TS, color=NC).move_to([LX, -1.85, 0])
+        zlab = Text("unit-norm estimates (sketch)", font_size=TS, color=NC).move_to([LX, -1.85, 0])
         self.fitw(zlab, LW - 0.2)
         cond = VGroup(MathTex(r"\text{error } 10^\circ:\ \ \lambda_{\max}/\lambda_{\min} \approx " + C10_S,
                               font_size=MS, color=WHITE),
@@ -888,9 +889,9 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_prop(self):
         hd = self.heading("2 · Propagate with the gyro")
-        flow = VGroup(mchip(r"\tilde{\boldsymbol\omega}", WHITE, 1.6, 1.0), MathTex("-", font_size=60),
-                      mchip(r"\hat{\boldsymbol\beta}", EST, 1.6, 1.0), MathTex("=", font_size=60),
-                      mchip(r"\hat{\boldsymbol\omega}", EST, 1.6, 1.0)).arrange(RIGHT, buff=0.3)
+        flow = VGroup(mchip(r"\tilde{\boldsymbol\omega}", WHITE, 1.3, 1.0), MathTex("-", font_size=60),
+                      mchip(r"\hat{\boldsymbol\beta}", EST, 1.3, 1.0), MathTex("=", font_size=60),
+                      mchip(r"\hat{\boldsymbol\omega}", EST, 1.3, 1.0)).arrange(RIGHT, buff=0.2)
         self.fitw(flow, LW - 0.2)
         flow.move_to([LX, 1.7, 0])
         gl = Text("gyro", font_size=TS, color=NC).next_to(flow[0], DOWN, buff=0.15)
