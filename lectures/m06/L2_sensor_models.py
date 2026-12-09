@@ -196,7 +196,7 @@ _st = np.random.default_rng(8).uniform(-BMAX, BMAX, (200000, 2))
 assert abs(np.sqrt(np.mean(np.sum(_st ** 2, axis=1))) / B_RMS - 1) < 0.01
 ROLL_X = 1 / B_RMS
 assert f"{B_RMS / D2R:.1f}" == "4.1" and round(ROLL_X) == 14
-STARS = np.array([[-0.72, 0.55], [0.35, 0.78], [0.8, -0.2], [-0.3, -0.65], [0.15, 0.1], [-0.85, -0.35],
+STARS = np.array([[-0.72, 0.55], [0.35, 0.78], [0.8, -0.2], [-0.3, -0.65], [0.25, 0.2], [-0.85, -0.35],
                   [0.6, -0.8]])
 
 
@@ -827,14 +827,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(dots), GrowArrow(step), FadeIn(qs[1]), run_time=1.0)
         self.wait(PAUSE)
 
-        hint = VGroup(MathTex(r"\text{one} \propto 1/\sqrt{\Delta t}", font_size=MS, color=WHITE),
-                      MathTex(r"\text{one} \propto \sqrt{\Delta t}", font_size=MS, color=WHITE),
+        hint = VGroup(MathTex(r"\text{one std} \propto \sqrt{\Delta t}", font_size=MS, color=WHITE),
+                      MathTex(r"\text{the other} \propto 1/\sqrt{\Delta t}", font_size=MS, color=WHITE),
                       Text("which is which?", font_size=TX, color=BU)).arrange(DOWN, buff=0.3)
         self.fitw(hint, RW - 0.2)
         hint.move_to([RX, 0.55, 0])
-        txt = ("One spread scales like one over the square root of delta t. The other scales like the square root of "
-               "delta t. Get them wrong, and "
-               "your simulated gyro changes with the sample rate. Answer both before you write your simulator.")
+        txt = ("One standard deviation scales like the square root of delta t. The other scales like one over the "
+               "square root of delta t. Get them wrong, and your simulated gyro changes with the sample rate. Answer "
+               "both before you write your simulator.")
         with self.S(txt, cite="M&C §4.7.1, pp. 144–147") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hint[0])], keep=[hd, fine, seps, bars, br, dtl, walk, lb, dots, step, qs], rt=1.0)
@@ -860,7 +860,8 @@ class Lecture(LectureScene):
         x0, x1, yc = CX0 + 0.3, CX1 - 0.3, 0.6
         out, bias, zero = self.gyro_trace(x0, x1, yc, k=0.3, step=20)
         cap = Text("6 h, no rotation · one sample per second", font_size=TS, color=NC).move_to([0, -2.4, 0])
-        txt = ("How do you measure sigma v and sigma u? Keep the gyro free of any rotation, and record it for hours. Here are six "
+        txt = ("How do you measure sigma v and sigma u? Keep the gyro free of any rotation, and record it for hours. "
+               "Here are six "
                "simulated hours, one sample per second.")
         with self.S(txt, cite="Wheeler et al. 2022, §II, p. 3") as t:
             T = self.sent_times(t, txt)
@@ -1043,7 +1044,7 @@ class Lecture(LectureScene):
         sk = Text("sketch · log-log", font_size=TS, color=NC).move_to([0, 2.3, 0])
         notin = Text("flicker: not in this lesson's gyro model", font_size=TX, color=DIFF).move_to([0, -2.4, 0])
         self.fitw(notin, CX1 - CX0 - 0.6)
-        txt = ("Malkin's review adds a third type, flicker noise. Its Allan curve is flat, with a slope of zero. The "
+        txt = ("Malkin's review, from astrometry and geodesy, adds a third type, flicker noise. Its Allan curve is flat, with a slope of zero. The "
                "gyro model of this lesson does not contain it.")
         with self.S(txt, cite="Malkin 2016, §2, p. 5, Eq. (7), Fig. 4") as t:
             T = self.sent_times(t, txt)
@@ -1053,14 +1054,14 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(notin), run_time=1.0)
 
-        flow = VGroup(chip("Allan plot", NV, w=3.3), chip("starting values", WHITE, w=3.8),
+        flow = VGroup(chip("Allan plot", NV, w=3.3), chip("filter noise", WHITE, w=3.5),
                       chip("tune with data", BU, w=3.9)).arrange(RIGHT, buff=0.75)
         self.fitw(flow, CX1 - CX0 - 0.4)
         flow.move_to([0, 0.4, 0])
         arr = VGroup(ok(arrow2(flow[0].get_right() + 0.08 * RIGHT, flow[1].get_left() - 0.08 * RIGHT, NC, 6, 0.2)),
                      ok(arrow2(flow[1].get_right() + 0.08 * RIGHT, flow[2].get_left() - 0.08 * RIGHT, NC, 6, 0.2)))
-        txt = ("These numbers are only a starting point for your filter. In practice, you then tune the process noise "
-               "with real measured data.")
+        txt = ("These numbers go into your filter. In practice, filters are then tuned, most often with real measured "
+               "data.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(flow[0]), FadeIn(flow[1]), GrowArrow(arr[0])], keep=[hd], rt=1.0)
@@ -1164,11 +1165,11 @@ class Lecture(LectureScene):
 
         same = Text("the same: rotation about g", font_size=TX, color=FC).move_to([RX, -2.3, 0])
         self.fitw(same, RW - 0.2)
-        txt = ("Nothing. Let's compute it. The reading stays exactly the same. A unit vector holds only two pieces of "
-               "attitude information, and a turn about the vector leaves it unchanged.")
+        txt = ("Nothing. Let's compute it. The reading stays exactly the same. A unit vector holds only two independent "
+               "pieces of attitude information, and a turn about the vector leaves it unchanged.")
         with self.S(txt, cite="M&C §5.1, p. 184") as t:
             T = self.sent_times(t, txt)
-            self.play(Rotate(top, angle=PI / 2, about_point=ct), FadeOut(q), run_time=2.0)
+            self.play(Rotate(top, angle=-PI / 2, about_point=ct), FadeOut(q), run_time=2.0)   # +yaw about down: clockwise from above
             self.at(t, T[2][0])
             self.play(FadeIn(fB9), run_time=1.0)
             self.at(t, T[3][0])
@@ -1229,7 +1230,7 @@ class Lecture(LectureScene):
         txt = ("For yaw, add a magnetometer. It measures the ambient field plus the vehicle's own fields, from magnetic "
                "parts and current loops such as motors. Compensate that offset first. Indoors, filters trust the "
                "magnetometer less.")
-        with self.S(txt, cite="M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3") as t:
+        with self.S(txt, cite="M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3; PDF p. 10") as t:
             T = self.sent_times(t, txt)
             self.swap([Write(meq)], keep=[hd], rt=1.2)
             self.play(FadeIn(l1), run_time=0.8)
@@ -1252,17 +1253,17 @@ class Lecture(LectureScene):
         lens = ok(Polygon(c + np.array([0.8, 0.35, 0]), c + np.array([1.3, 0.55, 0]), c + np.array([1.3, -0.55, 0]),
                           c + np.array([0.8, -0.35, 0]), color=WHITE, stroke_width=5))
         bs = ok(arrow2(c + np.array([1.3, 0, 0]), c + np.array([3.6, 0, 0]), BU, 7, 0.26))
-        bsl = Text("boresight", font_size=TS, color=BU).next_to(bs, UP, buff=0.15)
+        bsl = Text("boresight", font_size=TS, color=BU).next_to(bs, UP, buff=0.15).shift(0.3 * RIGHT)
         stars = VGroup(*[Star(n=5, outer_radius=0.13, color=WHITE, fill_opacity=1, stroke_width=4).move_to(p)
-                         for p in ([-1.3, 1.9, 0], [-1.1, 1.2, 0], [-1.1, -1.4, 0], [-0.4, 2.3, 0])])
+                         for p in ([-1.5, 1.95, 0], [-0.9, 1.5, 0], [-1.1, -1.4, 0], [-0.4, 2.3, 0])])
         for s_ in stars:
             s_.audit_ok = True
-        cat = Text("matches stars with a catalog", font_size=TS, color=NC).move_to([2.9, 1.3, 0])
-        full = VGroup(Text("output: the full attitude,", font_size=TS, color=WHITE),
-                      Text("a quaternion", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.1).move_to([2.9, 0.4, 0])
+        cat = Text("many: match stars with a catalog", font_size=TS, color=NC).move_to([2.9, 1.3, 0])
+        full = VGroup(Text("often: the full attitude,", font_size=TS, color=WHITE),
+                      Text("as a quaternion", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.1).move_to([2.9, 0.4, 0])
         self.fitw(full, RW - 0.4)
-        txt = ("A star tracker is a digital camera. It matches the stars it sees with a catalog, and gives the full "
-               "attitude, as a quaternion.")
+        txt = ("A star tracker is basically a digital camera. Many modern trackers match the stars they see with a "
+               "catalog, and give the full attitude, as a quaternion.")
         with self.S(txt, cite="M&C §4.2.1, p. 125; §6.2.1, p. 242") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(body), FadeIn(lens), GrowArrow(bs), FadeIn(bsl)], rt=1.0)
@@ -1412,21 +1413,16 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("A gyro adds a wandering bias and white noise. Integrated, the noise spreads like the square root of time. "
-               "And each sample is an average over delta t.")
-        with self.S(txt, cite="M&C §4.7.1, pp. 143–144, Eqs. (4.31), (4.35); Wheeler et al. 2022, Eq. (7)",
-                    tone="key") as t:
+               "And each sample is roughly an average over delta t. The Allan plot sorts the noises by slope. Gravity "
+               "fixes roll and pitch, but not yaw. And a star tracker is worst about its boresight.")
+        with self.S(txt, cite="M&C §4.7.1, pp. 143–144, Eqs. (4.31), (4.35); Wheeler et al. 2022, Eq. (7), §II, p. 4; "
+                    "M&C §5.1, p. 184; §4.2.3, p. 128", tone="key") as t:
             T = self.sent_times(t, txt, "key")
+            assert len(T) == 6
             self.play(Indicate(th[0][0], color=BU, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 6):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("The Allan plot sorts the noises by slope. Gravity fixes roll and pitch, but not yaw. And a star tracker "
-               "is worst about its boresight.")
-        with self.S(txt, cite="Wheeler et al. 2022, §II, p. 4; M&C §5.1, p. 184; §4.2.3, p. 128", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            for k in range(3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=BU),

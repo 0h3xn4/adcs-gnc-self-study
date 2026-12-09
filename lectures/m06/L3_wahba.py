@@ -792,8 +792,6 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=1.0)
         self.wait(PAUSE)
 
-        ring_sp = ok(DashedVMobject(Circle(radius=0.55, color=ERR, stroke_width=5), num_dashes=24))
-        ring_sp.apply_function(lambda p: p)   # placeholder (kept flat)
         spin_lab = VGroup(Text("spin about the Sun line:", font_size=TX, color=ERR),
                           Text("the sensor sees no change", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
         self.fitw(spin_lab, RW - 0.4)
@@ -1315,7 +1313,7 @@ class Lecture(LectureScene):
                     tone="question") as t:
             self.swap([FadeIn(qq)], keep=[hd], rt=1.0)
         self.wait(QPAUSE)
-        tie = Text("a tie: the data do not fix the attitude", font_size=TX, color=ERR).move_to([0, -2.95 + 0.0, 0])
+        tie = Text("a tie: the data do not fix the attitude", font_size=TX, color=ERR)
         self.fitw(tie, CX1 - CX0 - 0.6)
         tie.move_to([0, 1.2, 0])
         txt = "They tie. Then the answer is not unique, because the data cannot fix the attitude."
@@ -1444,8 +1442,9 @@ class Lecture(LectureScene):
             self.swap([FadeIn(vv), FadeIn(lbl), FadeIn(cap)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ee), run_time=1.2)
+        qc = Text("closer together: which error grows?", font_size=TX, color=SUNC).move_to([0, -2.6, 0])
         with self.S("Before I show it. The two directions move closer. Which error grows?", tone="question") as t:
-            pass
+            self.play(FadeIn(qc), run_time=1.0)
         self.wait(PAUSE)
         rat = Text(f"20° apart: {RATIO20:.1f} × longer along the common direction", font_size=TX, color=ERR)
         self.fitw(rat, CX1 - CX0 - 0.6)
@@ -1454,12 +1453,11 @@ class Lecture(LectureScene):
                "larger than across.")
         with self.S(txt, cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)") as t:
             T = self.sent_times(t, txt)
-            self.play(th.animate.set_value(TH_CLOSE), run_time=3.0, rate_func=smooth)
+            self.play(FadeOut(qc), th.animate.set_value(TH_CLOSE), run_time=3.0, rate_func=smooth)
             self.at(t, T[1][0])
             self.play(FadeIn(rat), run_time=1.0)
 
         # check by simulation
-        kS = 0.42 / SIG5 / np.sqrt(_P20[1, 1]) * np.sqrt(_P20[1, 1])   # scene units per radian / 1
         cs = np.array([0.0, -0.3, 0.0])
         sx = 1.55 / np.sqrt(_P20[0, 0])                     # 1 sigma along x -> 1.55 units
         pts = MC5[:700, :2] * sx
@@ -1514,3 +1512,87 @@ class Lecture(LectureScene):
         with self.S("And directions close together give a large error about their common direction.",
                     cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)", tone="key") as t:
             self.play(FadeIn(rule), run_time=1.2)
+
+    # ==================================================================
+    # Recap
+    # ==================================================================
+    def thumbs(self):
+        cw = (CX1 - CX0) / 3
+        ch = (CY1 - CY0) / 2
+        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(6)]
+        out = []
+
+        def mid(i):
+            x0, y0 = cells[i]
+            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
+
+        def cap(i, mob):
+            x0, y0 = cells[i]
+            self.fitw(mob, cw - 0.15)
+            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
+        # 1: one arrow leaves a spin free; the second fixes it
+        c = mid(0) + np.array([-0.4, -0.7, 0])
+        g = VGroup(spacecraft(c, self.C0, 0.6), arrow3(c, 1.5 * self.SUN_W, SUNC, sw=6),
+                   arrow3(c, 1.5 * self.MAG_W, MAGC, sw=6), ring3(c, self.SUN_W, 1.5 * self.MAG_W, color=BODY))
+        out.append(VGroup(g, cap(0, Text("two directions fix A", font_size=TS))))
+        # 2: TRIAD, best sensor first
+        c = mid(1) + np.array([-0.2, -0.3, 0])
+        Tm = triad_frame(self.SUN_W, self.MAG_W)
+        g = VGroup(arrow3(c, self.SUN_W, SUNC, 1.3, sw=6), arrow3(c, self.MAG_W, MAGC, 1.3, sw=6),
+                   arrow3(c, Tm[:, 1], WHITE, 1.3, sw=5), arrow3(c, Tm[:, 2], WHITE, 1.3, sw=5))
+        out.append(VGroup(g, cap(1, Text("TRIAD: best sensor first", font_size=TS))))
+        # 3: Wahba's loss curve
+        c = mid(2)
+        kx, ky = 3.6 / 80.0, 1.6 / LOSS.max()
+        pts = [c + np.array([-1.8 + kx * x, -0.8 + ky * y, 0]) for x, y in zip(PHIS, LOSS)]
+        g = VGroup(polyline(pts, WHITE, 5), ok(Dot(c + np.array([-1.8 + kx * PHI_BEST, -0.8 + ky * LOSS.min(), 0]),
+                                                   radius=0.09, color=SUNC)))
+        out.append(VGroup(g, cap(2, MathTex(r"w_i = 1/\sigma_i^2", font_size=MS))))
+        # 4: eigenvalue bars
+        c = mid(3)
+        g = self.eig_bars(LAM4, c[0] - 1.5, c[1] - 0.05, w=0.5, gap=0.3, k=0.75)
+        out.append(VGroup(g, cap(3, MathTex(r"\hat q:\ \text{top eigenvector of } K", font_size=MS))))
+        # 5: the stretched error ellipse
+        c = mid(4) + np.array([0, -0.1, 0])
+        a, b = ellipse_axes(TH_CLOSE)
+        g = VGroup(arrow2(c, c + 1.8 * dirv(10), SUNC, 5), arrow2(c, c + 1.8 * dirv(-10), MAGC, 5),
+                   ellipse2(c, 0.42 * a, 0.42 * b, ERR, 5))
+        out.append(VGroup(g, cap(4, Text("close: weak about the middle", font_size=TS))))
+        return out
+
+    def ch_recap(self):
+        hd = self.heading("Recap")
+        th = self.thumbs()
+        with self.S("Here are the five ideas again, one picture each.") as t:
+            self.swap([FadeIn(hd)], rt=1.0)
+            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+
+        txt = ("Two directions that are not parallel fix the attitude. Triad trusts its first vector, so put your best "
+               "sensor first. Wahba weights every vector by one over its noise variance.")
+        with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.5.2, p. 206, Eq. (5.112)", tone="key") as t:
+            T = self.sent_times(t, txt, "key")
+            self.play(Indicate(th[0][0], color=SUNC, scale_factor=1.05), run_time=0.9)
+            for k in range(1, 3):
+                self.at(t, max(0.0, T[k][0] - 0.3))
+                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+        txt = ("The q method takes the eigenvector of K with the largest eigenvalue. And directions close together give "
+               "a large error about their common direction.")
+        with self.S(txt, cite="M&C §5.3.1, p. 188, Eq. (5.23); §5.5.3, pp. 207–208, Eq. (5.120)", tone="key") as t:
+            T = self.sent_times(t, txt, "key")
+            for k in range(2):
+                self.at(t, max(0.0, T[k][0] - 0.3))
+                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
+
+        self.clear_cite()
+        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=SUNC),
+                     Text("four functions  ·  gnclab check m06.L3", font_size=TX, color=GREY_B),
+                     Text("find A from the triads, and the signs of z", font_size=TX, color=GREY_B),
+                     Text("derive D5 on paper", font_size=TX, color=GREY_B)
+                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
+        for k in (1, 2, 3):
+            self.fitw(nxt[k], CX1 - CX0 - 0.3)
+        txt = ("Next, open the lesson notebook. Write the four functions, and run the lesson check. Find A from the two "
+               "triads, and the signs of z, yourself. Then derive D five on paper.")
+        with self.S(txt) as t:
+            self.swap([FadeIn(nxt)], rt=1.2)
+        self.play(FadeOut(nxt), run_time=0.5)
