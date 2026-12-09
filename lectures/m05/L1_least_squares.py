@@ -347,8 +347,8 @@ def axes_ne(O, k=K, el=5.8, nl=5.4, color=NC, labels=True):
     g = VGroup(e, n)
     lab = VGroup()
     if labels:
-        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), UP, buff=0.12).shift(0.35 * LEFT)
-                .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05))
+        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), DOWN, buff=0.15).shift(0.35 * LEFT)
+                .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05).set_z_index(3))
         lab.add(Text("north", font_size=TS, color=color).next_to(n.get_end(), RIGHT, buff=0.15).shift(0.2 * DOWN))
     return g, lab
 
@@ -638,8 +638,8 @@ class Lecture(LectureScene):
         h_back = band_title("From Module 4, lesson 4")
         th = self.m04l4_thumbs()
         txt = ("First, a look back. Each TLE holds mean elements. They belong with SGP four. One turn about z, by "
-               "the Greenwich sidereal angle, takes TEME to the pseudo Earth fixed frame. Elevation is measured from "
-               "the local up direction.")
+               "the Greenwich sidereal angle, takes TEME to the pseudo Earth fixed frame. Elevation is the angle above "
+               "the local horizon.")
         with self.S(txt, cite="Vallado §9.9.1, p. 708; §3.7.4, p. 233, Eq. (3-90); §4.4.3, p. 263") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -699,12 +699,12 @@ class Lecture(LectureScene):
         g = VGroup(earth_disc(c, R), gw_line(c, R, 50), ok(arrow2(c, c + (R + 0.8) * RIGHT, GREY_B, 6, 0.22)),
                    angle_arc(c, 0.5, 0, 50, YELLOW))
         out.append(VGroup(g, cap(1, MathTex(r"R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MS))))
-        # 3: elevation from the local up
+        # 3: elevation above the local horizon
         c = mid(2)
         s0 = c + np.array([-1.3, -0.65, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.2 * UP, GREEN, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.4 * dirv(35), YELLOW, 6, 0.18)), angle_arc(s0, 0.65, 0, 35, YELLOW, 5))
-        out.append(VGroup(g, cap(2, Text("el: from local up", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("el: above the local horizon", font_size=TS))))
         return out
 
     # ==================================================================
@@ -767,17 +767,23 @@ class Lecture(LectureScene):
                               color=EC, stroke_width=8)),
                       MathTex(r"\pm\sigma_2", font_size=MS, color=EC))
         sh_n[1].next_to(sh_n[0], UP, buff=0.15).align_to([CX0 + 0.1, 0, 0], LEFT)
+        elab = Text("ellipse: 2σ contour", font_size=TS, color=EC)
+        self.fitw(elab, RW - 0.2)
+        elab.move_to([RX, -2.5, 0])
         txt = ("Let's put in numbers. East has a sigma of two meters, so its variance is four. North has a sigma of one "
-               "meter. With rho at zero point six, the corner terms are one point two. Look at the shadows on the axes. "
-               "Each one spans plus or minus its sigma.")
+               "meter. With rho at zero point six, the corner terms are one point two. Look at the bars beside the axes. "
+               "Each bar spans plus or minus one sigma. The ellipse is drawn at two sigma.")
         with self.S(txt, tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.swap([FadeIn(num[0])], keep=[hd, ax, axl, dots, mean_dot, ell], rt=0.8)
             self.at(t, T[1][0])
             self.play(FadeIn(num[1]), run_time=1.0)
-            self.at(t, T[3][0])
+            self.at(t, T[4][0])
             self.play(Create(sh_e[0]), FadeIn(sh_e[1]), run_time=1.0)
             self.play(Create(sh_n[0]), FadeIn(sh_n[1]), run_time=1.0)
+            self.at(t, T[6][0])
+            self.play(FadeIn(elab), Indicate(ell, color=EC, scale_factor=1.04), run_time=1.2)
+            ell.set_stroke(EC)
 
         q = Text("rho close to one?", font_size=TX, color=EC).move_to([RX, -1.6, 0])
         with self.S("Before I show it. What happens to the cloud when rho gets close to one?", tone="question") as t:
@@ -794,7 +800,8 @@ class Lecture(LectureScene):
                "with east and north.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeIn(l95), Transform(dots, d95), Transform(ell, e95), run_time=2.0)
+            self.play(FadeOut(q), FadeIn(l95), Transform(dots, d95), Transform(ell, e95),
+                      num[0][1].animate.set_opacity(0.2), num[1].animate.set_opacity(0.2), run_time=2.0)
             self.at(t, T[2][0])
             self.play(FadeOut(l95), FadeIn(l00), Transform(dots, d00), Transform(ell, e00), run_time=2.0)
 
@@ -802,7 +809,8 @@ class Lecture(LectureScene):
         e06 = ellipse(O, np.zeros(2), P0)
         with self.S("The covariance is the shape of the cloud. Variances on the diagonal, correlations off it.",
                     cite="NFBP App. A, p. 105; §2.1.1, p. 11, Eq. (2.5)", tone="key") as t:
-            self.play(FadeOut(l00), Transform(dots, d06), Transform(ell, e06), run_time=1.6)
+            self.play(FadeOut(l00), Transform(dots, d06), Transform(ell, e06),
+                      num[0][1].animate.set_opacity(1.0), num[1].animate.set_opacity(1.0), run_time=1.6)
             self.play(Indicate(num[1], color=EC, scale_factor=1.06), run_time=1.2)
 
     # ==================================================================
@@ -819,8 +827,9 @@ class Lecture(LectureScene):
         bl = VGroup(MathTex(r"\mathbf b_1", font_size=MS, color=BC).move_to(O + 2.95 * dirv(TH) + 0.35 * UP),
                     MathTex(r"\mathbf b_2", font_size=MS, color=BC).move_to(O + 2.2 * dirv(TH + 90) + 0.45 * LEFT))
         arc = angle_arc(O, 1.0, 0, TH, BC, 5)
-        thl = MathTex(r"30^\circ", font_size=MS, color=BC).move_to(O + 1.45 * dirv(TH / 2) + 0.05 * DOWN)
-        thl.add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.06)
+        # the angle is named in the free right column, not on the dense cloud
+        thl = MathTex(r"\mathbf b_1:\ 30^\circ\ \text{from east}", font_size=MT, color=BC).move_to([RX, -1.6, 0])
+        self.fitw(thl, RW - 0.2)
         txt = ("Here is a typical task. You know this error in the frame N, east and north. You need it in a body frame B, "
                "turned by thirty degrees.")
         with self.S(txt, cite="Vallado §10.2.1, p. 747") as t:
@@ -854,7 +863,8 @@ class Lecture(LectureScene):
         self.fitw(pb, RW - 0.2)
         pb.move_to([RX, -1.6, 0])
         assert pb.get_top()[1] < box.get_bottom()[1] - 0.1
-        bl2 = VGroup(MathTex(r"\mathbf b_1", font_size=MS, color=BC).move_to(O + 2.95 * RIGHT + 0.4 * UP),
+        bl2 = VGroup(MathTex(r"\mathbf b_1", font_size=MS, color=BC).move_to(O + 2.85 * RIGHT + 0.42 * DOWN)
+                     .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05).set_z_index(3),
                      MathTex(r"\mathbf b_2", font_size=MS, color=BC).move_to(O + 2.2 * UP + 0.45 * LEFT))
         txt = ("Let's compute it, with A B N for the thirty degree turn. In B, the variances are four point two nine and "
                "zero point seven one. And the correlation has changed its sign.")
@@ -869,6 +879,7 @@ class Lecture(LectureScene):
         with self.S("The cloud itself did not move. Only your point of view did. The rule turns the numbers for you.",
                     tone="plain") as t:
             self.play(Indicate(ell, color=WHITE, scale_factor=1.04), run_time=1.5)
+            ell.set_stroke(EC, opacity=1.0)
 
         q = Text("add b: does P change?", font_size=TX, color=EC)
         self.fitw(q, RW - 0.2)
@@ -946,8 +957,8 @@ class Lecture(LectureScene):
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), FadeIn(task), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Transform(zd, morph), FadeOut(zc), run_time=2.2)
+            self.at(t, max(0.0, T[2][0] - 0.4))
+            self.play(Transform(zd, morph), FadeOut(zc), run_time=2.0)
 
         # rho = 1: semi-definite
         semi = cloud(O, CLOUD["semi"], color=DOT_C)
@@ -957,7 +968,8 @@ class Lecture(LectureScene):
                     ).arrange(DOWN, buff=0.35).move_to([RX, 1.2, 0])
         q2 = Text("Cholesky now?", font_size=TX, color=EC).move_to([RX, -1.2, 0])
         with self.S("Before I show it. What if rho is exactly one?", tone="question") as t:
-            self.swap([FadeIn(p1), FadeIn(q2), Transform(zd, semi), FadeIn(eseg)], keep=[hd, ax, axl, tdot, tgt, zd],
+            self.wait(1.2)     # hold the finished target cloud
+            self.swap([FadeIn(p1), FadeIn(q2), Transform(zd, semi), FadeIn(eseg)], keep=[hd, ax, axl, tdot, zd],
                       rt=1.5)
         self.wait(PAUSE)
 
@@ -1011,9 +1023,11 @@ class Lecture(LectureScene):
                    .move_to([(pbox[0] + pbox[1]) / 2, (pbox[2] + pbox[3]) / 2, 0]))
         st = [strip(O, k4, H3[i], Y3[i], SIGS[i], pbox) for i in range(3)]
         slab = [MathTex(rf"\sigma = {SIGS[i]:g}\ \mathrm m", font_size=MS, color=BC) for i in range(3)]
-        slab[0].move_to(O + k4 * to3(H3[0] * Y3[0]) + np.array([1.25, 2.55, 0]))
+        # each label sits on its own band: 0.5 m left of the vertical strip, 2 m in the top-right corner of the
+        # third band (its centre line leaves the box through the right edge), 1 m at the bottom right
+        slab[0].move_to(O + np.array([-1.3, 2.55, 0]))
         slab[1].move_to(O + np.array([1.55, -2.55, 0]))
-        slab[2].move_to(O + np.array([-1.55, 2.55, 0]))
+        slab[2].move_to(O + np.array([2.1, 2.55, 0]))
         txt = ("Let's make it concrete. You want a position in the plane. Each measurement sees the position along one "
                "direction, and that pins it to a strip. The thinner the strip, the more accurate the measurement.")
         with self.S(txt) as t:
@@ -1073,6 +1087,7 @@ class Lecture(LectureScene):
             self.play(Indicate(pf, color=EC, scale_factor=1.08), run_time=1.5)
             self.at(t, T[2][0])
             self.play(Indicate(e2, color=WHITE, scale_factor=1.06), run_time=1.5)
+            e2.set_stroke(EC, opacity=1.0)
 
         q = Text("poor third: shrink or grow?", font_size=TS, color=EC)
         self.fitw(q, RW - 0.2)
@@ -1132,10 +1147,10 @@ class Lecture(LectureScene):
         self.fitw(cn, RW - 0.2)
         cn.move_to([RX, 0.3, 0])
         ill = VGroup(Text("low observability", font_size=TS, color=GREY_B),
-                     Text("ill-conditioned", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
+                     Text("worse conditioning", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(ill, RW - 0.2)
         ill.move_to([RX, -1.6, 0])
-        txt = ("Long and thin. One direction is barely observed, and the matrix to invert becomes ill conditioned. The "
+        txt = ("Long and thin. One direction is barely observed, and the matrix to invert gets worse conditioned. The "
                "condition number of H is about eleven here. With only one degree between them, it is over a hundred.")
         with self.S(txt, cite="M&C §12.3.6, p. 462; Ipsen 2025, §1.3, p. 4") as t:
             T = self.sent_times(t, txt)
@@ -1195,7 +1210,8 @@ class Lecture(LectureScene):
         l7 = MathTex(r"10^{7}", font_size=MS, color=GREY_B).move_to(Pp(7, 0) + 0.4 * UP)
         self.fitw(ex, CX1 - x1 - 0.55)
         txt = ("Let's compute it. Here are test problems with exact data, solved two ways. With the normal equations, the "
-               "error grows like the square of the condition number. With QR, it grows far more slowly.")
+               "error grows like the square of the condition number. With QR, it grows far more slowly. The dashed line "
+               "marks ten to the seventh.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(axes), FadeIn(ticks), FadeIn(xl), FadeIn(yl), FadeIn(ex)], keep=[hd], rt=1.0)
@@ -1203,6 +1219,7 @@ class Lecture(LectureScene):
             self.play(Create(cne), FadeIn(dne), FadeIn(lne), run_time=2.0)
             self.at(t, T[3][0])
             self.play(Create(cqr), FadeIn(dqr), FadeIn(lqr), run_time=2.0)
+            self.at(t, max(0.0, T[4][0] - 0.2))
             self.play(Create(v7), FadeIn(l7), run_time=0.8)
 
         bh = ok(Rectangle(width=0.9, height=2.6, color=WHITE, stroke_width=5))
@@ -1238,30 +1255,34 @@ class Lecture(LectureScene):
             self.at(t, T[4][0])
             self.play(FadeIn(qtxt[3]), run_time=1.0)
 
-        smoke = VGroup(Text("Bierman and Thornton (JPL):", font_size=TX, color=WHITE),
+        smoke = VGroup(Text("Bierman and Thornton (JPL report, 1976):", font_size=TX, color=WHITE),
                        Text("waiting for numerical trouble", font_size=TS, color=GREY_B),
                        Text("is like a smoker who will quit later", font_size=TS, color=GREY_B),
-                       Text("precautions:", font_size=TX, color=WHITE),
-                       Text("scale the variables · double precision", font_size=TS, color=EC)
+                       Text("only lessen the danger:", font_size=TX, color=WHITE),
+                       Text("scale the variables · double precision", font_size=TS, color=GREY_B),
+                       Text("the cure: a stable algorithm", font_size=TX, color=EC)
                        ).arrange(DOWN, buff=0.28)
         smoke[3].shift(0.2 * DOWN)
         smoke[4].shift(0.2 * DOWN)
+        smoke[5].shift(0.4 * DOWN)
         self.fitw(smoke, CX1 - CX0 - 0.6)
         smoke.move_to(center_of(CBOX))
         src = Text("quoted in NFBP §7.1", font_size=TS, color=GREY_B).move_to([0, -2.8, 0])
-        txt = ("Back to Apollo, and its square root filters. Bierman and Thornton, at JPL, once compared engineers who wait "
-               "for numerical trouble to smokers who promise to quit later. Their precautions are to scale your variables, "
-               "and to use double precision.")
+        txt = ("Back to Apollo, and its square root filters. Bierman and Thornton, in a JPL report, once compared engineers "
+               "who wait for numerical trouble to smokers who promise to quit later. In their analogy, scaling your "
+               "variables and using double precision only lessen the danger. The cure is a stable algorithm.")
         with self.S(txt, cite="NFBP §7.1, pp. 63–64") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(smoke[0]), FadeIn(src)], keep=[hd], rt=1.0)
             self.play(FadeIn(smoke[1]), FadeIn(smoke[2]), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(smoke[3]), FadeIn(smoke[4]), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(FadeIn(smoke[5]), run_time=1.0)
 
-        with self.S("Scale the states first. Then solve with QR, not with the normal equations.",
+        with self.S("Scaling helps, but it is not the cure. Solve with QR, not with the normal equations.",
                     cite="NFBP §7.1, p. 64; Ipsen 2025, §1, p. 1", tone="key") as t:
-            self.play(Indicate(smoke[4], color=EC, scale_factor=1.06), run_time=1.5)
+            self.play(Indicate(smoke[5], color=EC, scale_factor=1.06), run_time=1.5)
 
     # ==================================================================
     # Recap

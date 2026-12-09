@@ -1551,7 +1551,7 @@ class Lecture(LectureScene):
         s0 = c + np.array([-1.3, -0.55, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.1 * UP, GR, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.3 * dirv(35), HL, 6, 0.18)), angle_arc(s0, 0.6, 0, 35, HL, 5))
-        out.append(VGroup(g, cap(4, Text("el: geodetic up", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("el: above the geodetic horizon", font_size=TS))))
         return out
 
     def ch_recap(self):
@@ -1563,7 +1563,7 @@ class Lecture(LectureScene):
 
         txt = ("A TLE is a fitted product. Decode it field by field, and check the sum. Its mean elements belong to SGP "
                "four, with kilometers of error. SGP four speaks TEME, and GMST turns it to the Earth. The ISS track "
-               "moves west each orbit. And elevation is measured from the geodetic up direction.")
+               "moves west each orbit. And elevation is the angle above the geodetic horizon.")
         with self.S(txt, cite="Acciarini et al. 2024, §1, p. 2; sgp4/io.py; Vallado §9.7.2, p. 692; §3.7.4, p. 233; "
                               "§2.7, p. 122; §4.4.3, p. 263", tone="key") as t:
             T = self.sent_times(t, txt, "key")
