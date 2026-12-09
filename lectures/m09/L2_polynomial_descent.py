@@ -895,7 +895,7 @@ class Lecture(LectureScene):
         hcurve = polyline([Ph(t_, h_) for t_, h_ in zip(np.linspace(0, TF, 201), PLAN_PTS[:, 1])], LC, 6)
         hax = Ph.axes(zero=False)
         hlab = Text("h(t)", font_size=TS, color=WHITE).move_to([-4.7, 1.35, 0])
-        cub = VGroup(VGroup(Text("altitude: a cubic in t", font_size=TS, color=WHITE), hax, hcurve, hlab),
+        cub = VGroup(VGroup(Text("altitude: a cubic", font_size=TS, color=WHITE), hax, hcurve, hlab),
                      Text("4 coefficients ← 4 conditions", font_size=TS, color=WHITE))
         cub[0][0].move_to([-4.6, 2.45, 0])
         cub[1].move_to([-3.2, -2.75, 0])
@@ -1107,14 +1107,14 @@ class Lecture(LectureScene):
         ae = ok(arrow2(le.get_center() + 0.2 * dirv(90 - TILT_E), le.get_center() + 1.5 * dirv(90 - TILT_E), LC, 6, 0.22))
         aa = ok(arrow2(la.get_center() + 0.2 * UP, la.get_center() + 1.5 * UP, APC, 6, 0.22))
         cle = VGroup(Text("straight line", font_size=TS, color=LC),
-                     Text(f"end tilt {TILT_E:.0f}°, free", font_size=TS, color=LC)).arrange(DOWN, buff=0.12)
+                     Text(f"tilt {TILT_E:.0f}°, free", font_size=TS, color=LC)).arrange(DOWN, buff=0.12)
         cla = VGroup(Text("Apollo-type law", font_size=TS, color=APC),
                      Text("example (thrust):", font_size=TS, color=APC),
                      MathTex(r"\mathbf a_f = -1.2\,\mathbf g", font_size=MS, color=APC)).arrange(DOWN, buff=0.1)
-        self.fitw(cle, 3.25)
-        self.fitw(cla, 3.1)
+        self.fitw(cle, 3.0)
+        self.fitw(cla, 3.65)
         cle.move_to([CX0 + 0.05 + cle.width / 2, base[1] + 3.9, 0])
-        cla.move_to([0.25 - cla.width / 2, base[1] + 3.75, 0])
+        cla.move_to([0.55 - cla.width / 2, base[1] + 3.75, 0])
         assert cle.get_right()[0] < cla.get_left()[0] - 0.15
         sk = Text("end of the example flight", font_size=TS, color=GREY_B).move_to([LX, -2.7, 0])
         txt = ("The straight line law has a weakness that mattered to Apollo. You cannot choose the final acceleration. So the final thrust "
