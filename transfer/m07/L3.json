@@ -1,0 +1,575 @@
+{
+ "id": "m07.L3",
+ "title": "State feedback",
+ "duration": 521.8,
+ "chapters": [
+  {
+   "title": "State feedback",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Feed back the whole state",
+   "start": 67.3
+  },
+  {
+   "title": "2 · Can the input reach it?",
+   "start": 132.4
+  },
+  {
+   "title": "3 · Where to put the poles",
+   "start": 197.0
+  },
+  {
+   "title": "4 · LQR: pay for error and effort",
+   "start": 249.5
+  },
+  {
+   "title": "5 · Integral action",
+   "start": 344.3
+  },
+  {
+   "title": "6 · Observers and separation",
+   "start": 396.9
+  },
+  {
+   "title": "Recap",
+   "start": 481.1
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 111.1,
+   "length": 2.7
+  },
+  {
+   "start": 174.9,
+   "length": 4.2
+  },
+  {
+   "start": 224.2,
+   "length": 2.8
+  },
+  {
+   "start": 289.2,
+   "length": 3.2
+  },
+  {
+   "start": 383.1,
+   "length": 4.2
+  },
+  {
+   "start": 448.8,
+   "length": 3.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6; §5.2, Example 5.4, p. 5-6, Fig. 5.4",
+   "text": "Welcome to Module seven, lesson three. Picture a rocket on its engine. The thrust pushes from below, and a swiveling nozzle keeps the body balanced upright. Feedback Systems calls these balance systems, and models them as an inverted pendulum."
+  },
+  {
+   "time": 16.1,
+   "cite": "FBS §5.2, Example 5.4, p. 5-6",
+   "text": "Its state is the angle and how fast the angle changes. Today the controller sees both, and feeds all of them back."
+  },
+  {
+   "time": 32.2,
+   "cite": "FBS §12.3, p. 12-14; §10.3, pp. 10-15–10-16; §11.5, p. 11-19",
+   "text": "First, a short look back. Make the loop gain large at low frequency and small at high frequency. The stability margin is the shortest distance from the curve to minus one. And a real PID filters its derivative, so high frequency sensor noise is amplified much less."
+  },
+  {
+   "time": 67.3,
+   "cite": "FBS §5.2, Example 5.4, p. 5-6, Eq. (5.5), linearized with c = 0",
+   "text": "Here is the balance model. The state x holds the angle and its rate. The input u accelerates the pivot. Near upright, the model is linear, with two matrices, A and B."
+  },
+  {
+   "time": 87.6,
+   "cite": "FBS §7.2, p. 7-10, Eqs. (7.10)–(7.11); p. 7-11",
+   "text": "Now feed back the whole state. u equals minus K times x. The closed loop is x dot equals A minus B times K, times x. Its eigenvalues are the new poles."
+  },
+  {
+   "time": 99.6,
+   "cite": "FBS §7.2, p. 7-10; Kashyap & Lessard, arXiv:2304.07576, §2, p. 2, Prop. 1",
+   "text": "Watch the sign. Feedback Systems writes minus K x. Some papers write plus."
+  },
+  {
+   "time": 123.9,
+   "cite": "FBS §7.2, pp. 7-10–7-11",
+   "text": "So state feedback moves the eigenvalues. You choose K, and the matrix A minus B times K decides the motion."
+  },
+  {
+   "time": 132.4,
+   "cite": "FBS §7.1, p. 7-6, Fig. 7.3",
+   "text": "Can K move every eigenvalue? Picture two identical systems, driven by one input. The input pushes both the same way. You can never make them do different things."
+  },
+  {
+   "time": 142.8,
+   "cite": "FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1",
+   "text": "Here is the test. Build the controllability matrix. Put B first, then A times B, then A squared times B, and so on. With one input, that is one column per state. When this matrix has full rank, the pair is controllable. Feedback Systems calls this reachability."
+  },
+  {
+   "time": 178.6,
+   "cite": "FBS §14.1, pp. 14-2–14-3, Eq. (14.1); §7.2, p. 7-15, Theorem 7.3",
+   "text": "No. Try any K you like. One pole moves, but the other stays at plus one. If an unreachable mode is unstable, no state feedback can fix it. With full rank, though, the poles of A minus B times K can go anywhere you like. Complex ones come in pairs."
+  },
+  {
+   "time": 197.0,
+   "cite": "FBS §7.2, p. 7-15, Theorem 7.3, Eq. (7.21); Müllhaupt, arXiv:2311.05750, §3, p. 15, Theorem 2",
+   "text": "With one input, the gain for your chosen poles is unique. Ackermann's formula computes it. Write the polynomial you want, evaluate it with the matrix A, and use the last row of the inverse controllability matrix."
+  },
+  {
+   "time": 210.3,
+   "cite": "FBS §7.2, p. 7-15",
+   "text": "It is fine for small systems and for learning. For high order, Feedback Systems prefers a method with better numerical conditioning, such as place."
+  },
+  {
+   "time": 226.9,
+   "cite": "FBS §7.3, p. 7-22",
+   "text": "The angle settles four times sooner. But the peak command grows more than eight times. Large eigenvalues need large control signals."
+  },
+  {
+   "time": 235.2,
+   "cite": "FBS §7.3, Example 7.7, pp. 7-23–7-24, Fig. 7.11",
+   "text": "The book shows the same on a balance cart. The fast design needed a peak force almost three times gravity. Slower poles made it reasonable."
+  },
+  {
+   "time": 243.6,
+   "cite": "FBS §7.3, pp. 7-22–7-24",
+   "text": "Pole placement tells you where the poles go. It does not tell you what that costs."
+  },
+  {
+   "time": 249.5,
+   "cite": "FBS §7.5, p. 7-28, Eq. (7.29)",
+   "text": "So ask a different question. What does a good motion cost? LQR adds up two penalties over time. x transpose Q x punishes state errors. u transpose R u punishes control effort."
+  },
+  {
+   "time": 262.7,
+   "cite": "FBS §7.5, pp. 7-28–7-29, Eqs. (7.30), (7.33)",
+   "text": "The best law is again u equals minus K x. The gain is R inverse, times B transpose, times P. And P solves the algebraic Riccati equation. For a reachable system with Q positive definite, there is one positive definite solution that makes the loop stable."
+  },
+  {
+   "time": 301.0,
+   "cite": "FBS Exercise 7.16, p. 7-36",
+   "text": "How do you pick Q and R? Start with Bryson's rule. Use one over the largest acceptable value, squared. Then adjust the weights for speed, damping and effort."
+  },
+  {
+   "time": 311.3,
+   "cite": "Kashyap & Lessard, arXiv:2304.07576, §2, p. 2, Eq. (2); FBS §13.4, p. 13-23",
+   "text": "And here is a bonus. With one input and the full state, the LQR loop never enters the circle of radius one around minus one. So the gain margin runs from one half to infinity, and the phase margin is at least sixty degrees."
+  },
+  {
+   "time": 325.4,
+   "cite": "FBS §14.5, pp. 14-20–14-21; margins computed",
+   "text": "Pole placement gives no such promise. Let's check our slow design from chapter three. Its curve cuts into the circle, and its phase margin is only about forty two degrees."
+  },
+  {
+   "time": 336.4,
+   "cite": "FBS §7.5, p. 7-28; Kashyap & Lessard, §2, p. 2",
+   "text": "So with LQR you choose the trade off between error and effort. With one input, these margins come with it."
+  },
+  {
+   "time": 344.3,
+   "cite": "FBS §7.4, p. 7-24; p. 7-26, Fig. 7.12",
+   "text": "State feedback hits the target only through an exact model. Now push the double integrator with a constant force. The output settles away from zero."
+  },
+  {
+   "time": 353.6,
+   "cite": "FBS §7.4, p. 7-25, Eqs. (7.26)–(7.27)",
+   "text": "Here is the fix. Add an integrator state z. Its rate is the tracking error, the output minus the reference. Design the LQR on x and z together. The control then feeds back z as well."
+  },
+  {
+   "time": 366.7,
+   "cite": "FBS §7.4, p. 7-25",
+   "text": "Why does it work? In any stable steady state, z stops changing. So its rate, the output minus the reference, is zero. The output sits exactly on the reference."
+  },
+  {
+   "time": 386.8,
+   "cite": "FBS §7.4, p. 7-26",
+   "text": "Without the integrator, it doubles, from zero point five to one. With it, the error still goes to zero. That holds for any constant disturbance."
+  },
+  {
+   "time": 396.9,
+   "cite": "FBS §8.2, p. 8-7, Eq. (8.8)",
+   "text": "Usually you measure only y equals C x. On our double integrator, say you measure the position only. An observer runs a copy of the model, and corrects it with the output error, through a gain L."
+  },
+  {
+   "time": 409.2,
+   "cite": "FBS §8.2, pp. 8-7–8-8, Eq. (8.9), Theorem 8.2",
+   "text": "The error e obeys e dot equals A minus L times C, times e. Choosing L is pole placement again, on A transpose and C transpose. That is duality. It needs the pair A, C to be observable."
+  },
+  {
+   "time": 429.5,
+   "cite": "FBS §8.3, pp. 8-12–8-13, Eq. (8.18), Theorem 8.3",
+   "text": "Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the controller poles together with the observer poles. You design K and L separately. This is the separation principle."
+  },
+  {
+   "time": 452.5,
+   "cite": "Kashyap & Lessard, arXiv:2304.07576, §2, p. 3 (citing Doyle 1978); FBS §8.3, p. 8-13",
+   "text": "No. Let's compute it. With the observer, the phase margin drops from about sixty six to about forty one degrees, and the curve enters the circle. Separation gives nominal stability, not robustness."
+  },
+  {
+   "time": 466.0,
+   "cite": "FBS §13.4, p. 13-23; Kashyap & Lessard, §2, p. 3 (Doyle 1978)",
+   "text": "The Kalman filter of Module five has this same structure, with its gain from an optimization. LQR plus a Kalman filter is called LQG. It has no guaranteed margins, so check them at the plant input."
+  },
+  {
+   "time": 484.4,
+   "cite": "FBS §7.1–7.5, §8.2–8.3, §13.4; §14.1; Kashyap & Lessard §2",
+   "text": "Feeding back the whole state moves the poles of A minus B times K. It moves only the modes the input reaches. Fast poles cost large commands. LQR trades error against effort, and with one input it keeps a phase margin of at least sixty degrees. An integrator removes constant errors. And an observer adds its own poles, so check the margins again."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 15.52,
+   "text": "Welcome to Module seven, lesson three. Picture a rocket on its engine. The thrust pushes from below, and a swiveling nozzle keeps the body balanced upright. Feedback Systems calls these balance systems, and models them as an inverted pendulum.",
+   "tone": "normal",
+   "wav": "98785815abc860c3.wav"
+  },
+  {
+   "start": 16.067,
+   "end": 22.607,
+   "text": "Its state is the angle and how fast the angle changes. Today the controller sees both, and feeds all of them back.",
+   "tone": "normal",
+   "wav": "ed92165392d8c453.wav"
+  },
+  {
+   "start": 23.133,
+   "end": 31.663,
+   "text": "This is lesson three of the control module. Lesson two closed a loop around one measured output. Lesson four uses the full state for attitude control.",
+   "tone": "normal",
+   "wav": "b566ccb6d2a6c438.wav"
+  },
+  {
+   "start": 32.2,
+   "end": 48.7,
+   "text": "First, a short look back. Make the loop gain large at low frequency and small at high frequency. The stability margin is the shortest distance from the curve to minus one. And a real PID filters its derivative, so high frequency sensor noise is amplified much less.",
+   "tone": "normal",
+   "wav": "cedf5f768ba60fd5.wav"
+  },
+  {
+   "start": 49.683,
+   "end": 62.563,
+   "text": "By the end, you can do three things. Test whether the input reaches every state, and place the poles. Design an LQR, and add integral action. And build an observer, then use the separation principle.",
+   "tone": "key",
+   "wav": "8aab0d8aeb720725.wav"
+  },
+  {
+   "start": 63.433,
+   "end": 66.783,
+   "text": "Here is the plan. Six ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "6bd6b6ceea24d68d.wav"
+  },
+  {
+   "start": 67.333,
+   "end": 78.523,
+   "text": "Here is the balance model. The state x holds the angle and its rate. The input u accelerates the pivot. Near upright, the model is linear, with two matrices, A and B.",
+   "tone": "normal",
+   "wav": "bf8dc81e04c7ef6e.wav"
+  },
+  {
+   "start": 79.067,
+   "end": 87.057,
+   "text": "Let's compute the eigenvalues of A. They are plus one and minus one. The pole at plus one is unstable. The rod falls.",
+   "tone": "normal",
+   "wav": "d04de41caa93b392.wav"
+  },
+  {
+   "start": 87.6,
+   "end": 99.03,
+   "text": "Now feed back the whole state. u equals minus K times x. The closed loop is x dot equals A minus B times K, times x. Its eigenvalues are the new poles.",
+   "tone": "normal",
+   "wav": "bbfc04c124ade8ad.wav"
+  },
+  {
+   "start": 99.567,
+   "end": 104.937,
+   "text": "Watch the sign. Feedback Systems writes minus K x. Some papers write plus.",
+   "tone": "normal",
+   "wav": "987614da3345954f.wav"
+  },
+  {
+   "start": 105.667,
+   "end": 111.137,
+   "text": "Before I show it. You slowly turn up the feedback. Where does the eigenvalue at plus one go?",
+   "tone": "question",
+   "wav": "b54f07c28a4ba5a3.wav"
+  },
+  {
+   "start": 113.767,
+   "end": 123.337,
+   "text": "It slides left, crosses zero, and meets its partner. Then the two leave the axis as a pair. Once both sit in the left half plane, the rod stays up.",
+   "tone": "normal",
+   "wav": "dc5cbe99cbb259b5.wav"
+  },
+  {
+   "start": 124.317,
+   "end": 131.537,
+   "text": "So state feedback moves the eigenvalues. You choose K, and the matrix A minus B times K decides the motion.",
+   "tone": "key",
+   "wav": "9f8b422677c3cf59.wav"
+  },
+  {
+   "start": 132.433,
+   "end": 142.303,
+   "text": "Can K move every eigenvalue? Picture two identical systems, driven by one input. The input pushes both the same way. You can never make them do different things.",
+   "tone": "normal",
+   "wav": "300bba7c79b73f20.wav"
+  },
+  {
+   "start": 142.833,
+   "end": 160.223,
+   "text": "Here is the test. Build the controllability matrix. Put B first, then A times B, then A squared times B, and so on. With one input, that is one column per state. When this matrix has full rank, the pair is controllable. Feedback Systems calls this reachability.",
+   "tone": "normal",
+   "wav": "a029eaa9360e4b74.wav"
+  },
+  {
+   "start": 160.767,
+   "end": 169.347,
+   "text": "Let's test the simplest version. Two copies of x dot equals x plus u. The two columns come out equal. The rank is one, not two.",
+   "tone": "normal",
+   "wav": "558a9ce94e10f584.wav"
+  },
+  {
+   "start": 170.067,
+   "end": 174.987,
+   "text": "Time for a quick check. Both copies are unstable. Can any K make both stable?",
+   "tone": "question",
+   "wav": "4da145be1572de90.wav"
+  },
+  {
+   "start": 179.083,
+   "end": 196.103,
+   "text": "No. Try any K you like. One pole moves, but the other stays at plus one. If an unreachable mode is unstable, no state feedback can fix it. With full rank, though, the poles of A minus B times K can go anywhere you like. Complex ones come in pairs.",
+   "tone": "key",
+   "wav": "3ce9ba5cf6bbff2e.wav"
+  },
+  {
+   "start": 197.0,
+   "end": 209.77,
+   "text": "With one input, the gain for your chosen poles is unique. Ackermann's formula computes it. Write the polynomial you want, evaluate it with the matrix A, and use the last row of the inverse controllability matrix.",
+   "tone": "normal",
+   "wav": "45c2919778118e40.wav"
+  },
+  {
+   "start": 210.3,
+   "end": 218.69,
+   "text": "It is fine for small systems and for learning. For high order, Feedback Systems prefers a method with better numerical conditioning, such as place.",
+   "tone": "normal",
+   "wav": "a10e7c332df6b7b7.wav"
+  },
+  {
+   "start": 219.433,
+   "end": 224.233,
+   "text": "Before I show it. You make the poles four times faster. What happens to the command?",
+   "tone": "question",
+   "wav": "f7acc8ba8d3820ff.wav"
+  },
+  {
+   "start": 226.867,
+   "end": 234.697,
+   "text": "The angle settles four times sooner. But the peak command grows more than eight times. Large eigenvalues need large control signals.",
+   "tone": "normal",
+   "wav": "1d49a59f717279b7.wav"
+  },
+  {
+   "start": 235.233,
+   "end": 243.053,
+   "text": "The book shows the same on a balance cart. The fast design needed a peak force almost three times gravity. Slower poles made it reasonable.",
+   "tone": "normal",
+   "wav": "911c3d9ec2a0e87c.wav"
+  },
+  {
+   "start": 244.05,
+   "end": 248.57,
+   "text": "Pole placement tells you where the poles go. It does not tell you what that costs.",
+   "tone": "key",
+   "wav": "f2b8998b1f6bdace.wav"
+  },
+  {
+   "start": 249.467,
+   "end": 262.137,
+   "text": "So ask a different question. What does a good motion cost? LQR adds up two penalties over time. x transpose Q x punishes state errors. u transpose R u punishes control effort.",
+   "tone": "normal",
+   "wav": "b12c178b7904f298.wav"
+  },
+  {
+   "start": 262.667,
+   "end": 278.587,
+   "text": "The best law is again u equals minus K x. The gain is R inverse, times B transpose, times P. And P solves the algebraic Riccati equation. For a reachable system with Q positive definite, there is one positive definite solution that makes the loop stable.",
+   "tone": "normal",
+   "wav": "81ae662fccb216b9.wav"
+  },
+  {
+   "start": 279.133,
+   "end": 284.363,
+   "text": "Let's see the trade off on a double integrator, x double dot equals u. Here R equals one.",
+   "tone": "normal",
+   "wav": "eee082e4c62bd4cb.wav"
+  },
+  {
+   "start": 285.1,
+   "end": 289.3,
+   "text": "Before I show it. You make R ten times smaller. Faster or slower?",
+   "tone": "question",
+   "wav": "0ab24f845eb5cde7.wav"
+  },
+  {
+   "start": 292.383,
+   "end": 300.113,
+   "text": "Faster. Now effort is cheaper, so the controller uses more of it. Each smaller R gives a faster motion and a bigger command.",
+   "tone": "key",
+   "wav": "1ee86609fce9d637.wav"
+  },
+  {
+   "start": 301.0,
+   "end": 310.76,
+   "text": "How do you pick Q and R? Start with Bryson's rule. Use one over the largest acceptable value, squared. Then adjust the weights for speed, damping and effort.",
+   "tone": "normal",
+   "wav": "199dd3d7c8aed839.wav"
+  },
+  {
+   "start": 311.3,
+   "end": 324.9,
+   "text": "And here is a bonus. With one input and the full state, the LQR loop never enters the circle of radius one around minus one. So the gain margin runs from one half to infinity, and the phase margin is at least sixty degrees.",
+   "tone": "normal",
+   "wav": "990d4c555ff334d8.wav"
+  },
+  {
+   "start": 325.433,
+   "end": 335.843,
+   "text": "Pole placement gives no such promise. Let's check our slow design from chapter three. Its curve cuts into the circle, and its phase margin is only about forty two degrees.",
+   "tone": "normal",
+   "wav": "864ee251fc2dc096.wav"
+  },
+  {
+   "start": 336.817,
+   "end": 343.427,
+   "text": "So with LQR you choose the trade off between error and effort. With one input, these margins come with it.",
+   "tone": "key",
+   "wav": "3c42fd74e65991ba.wav"
+  },
+  {
+   "start": 344.3,
+   "end": 353.04,
+   "text": "State feedback hits the target only through an exact model. Now push the double integrator with a constant force. The output settles away from zero.",
+   "tone": "normal",
+   "wav": "b62d7980c8aa8e63.wav"
+  },
+  {
+   "start": 353.567,
+   "end": 366.147,
+   "text": "Here is the fix. Add an integrator state z. Its rate is the tracking error, the output minus the reference. Design the LQR on x and z together. The control then feeds back z as well.",
+   "tone": "normal",
+   "wav": "24200e7cb1947dd6.wav"
+  },
+  {
+   "start": 366.917,
+   "end": 377.997,
+   "text": "Why does it work? In any stable steady state, z stops changing. So its rate, the output minus the reference, is zero. The output sits exactly on the reference.",
+   "tone": "plain",
+   "wav": "c20c055ccd615952.wav"
+  },
+  {
+   "start": 378.933,
+   "end": 383.163,
+   "text": "Time for a quick check. The push doubles. What happens to the final error?",
+   "tone": "question",
+   "wav": "0f7aaf1e370819e7.wav"
+  },
+  {
+   "start": 387.25,
+   "end": 396.02,
+   "text": "Without the integrator, it doubles, from zero point five to one. With it, the error still goes to zero. That holds for any constant disturbance.",
+   "tone": "key",
+   "wav": "35b3bf5d344fa154.wav"
+  },
+  {
+   "start": 396.9,
+   "end": 408.68,
+   "text": "Usually you measure only y equals C x. On our double integrator, say you measure the position only. An observer runs a copy of the model, and corrects it with the output error, through a gain L.",
+   "tone": "normal",
+   "wav": "da3b802d1d4a736c.wav"
+  },
+  {
+   "start": 409.2,
+   "end": 422.95,
+   "text": "The error e obeys e dot equals A minus L times C, times e. Choosing L is pole placement again, on A transpose and C transpose. That is duality. It needs the pair A, C to be observable.",
+   "tone": "normal",
+   "wav": "40eb5de9abd30737.wav"
+  },
+  {
+   "start": 423.467,
+   "end": 428.997,
+   "text": "Let's watch it. The estimate starts with the wrong velocity, and locks on within a few seconds.",
+   "tone": "normal",
+   "wav": "bcf91440aaa27383.wav"
+  },
+  {
+   "start": 429.533,
+   "end": 443.063,
+   "text": "Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the controller poles together with the observer poles. You design K and L separately. This is the separation principle.",
+   "tone": "normal",
+   "wav": "5b56e159e6591c31.wav"
+  },
+  {
+   "start": 443.8,
+   "end": 448.91,
+   "text": "Time for a quick check. Separation holds. Are the LQR margins safe, too?",
+   "tone": "question",
+   "wav": "e7b201c75f836e29.wav"
+  },
+  {
+   "start": 452.533,
+   "end": 465.483,
+   "text": "No. Let's compute it. With the observer, the phase margin drops from about sixty six to about forty one degrees, and the curve enters the circle. Separation gives nominal stability, not robustness.",
+   "tone": "normal",
+   "wav": "b22339b84f2e00b9.wav"
+  },
+  {
+   "start": 466.45,
+   "end": 480.18,
+   "text": "The Kalman filter of Module five has this same structure, with its gain from an optimization. LQR plus a Kalman filter is called LQG. It has no guaranteed margins, so check them at the plant input.",
+   "tone": "key",
+   "wav": "d3f756cd692c3937.wav"
+  },
+  {
+   "start": 481.067,
+   "end": 483.867,
+   "text": "Here are the six ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "7f67cebc6de6874d.wav"
+  },
+  {
+   "start": 484.85,
+   "end": 507.43,
+   "text": "Feeding back the whole state moves the poles of A minus B times K. It moves only the modes the input reaches. Fast poles cost large commands. LQR trades error against effort, and with one input it keeps a phase margin of at least sixty degrees. An integrator removes constant errors. And an observer adds its own poles, so check the margins again.",
+   "tone": "key",
+   "wav": "d4a04b0277ee760b.wav"
+  },
+  {
+   "start": 508.3,
+   "end": 520.76,
+   "text": "Next, open the lesson notebook. Build the controllability test, the placement of the poles, the LQR, integral action and the observer, and run the lesson check. Then derive D five on paper.",
+   "tone": "normal",
+   "wav": "b99d0701c322a7e6.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 197.0,
+   "sentence": "With one input, the gain for your chosen poles is unique. Ackermann's formula computes it. Write the polynomial you want, evaluate it with the matrix A, and use the last row of the inverse controllability matrix.",
+   "problems": [
+    "replace: 'ackermann's' -> 'ackerman's'"
+   ]
+  }
+ ],
+ "video": "m07/L3.mp4",
+ "subtitles": "m07/L3.vtt",
+ "poster": "m07/L3.jpg",
+ "size_bytes": 12297663
+}
