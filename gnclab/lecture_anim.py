@@ -618,6 +618,14 @@ PHONON_RESPELL = {
     r"([Cc])osine(s?)": r"\1o-sine\2",   # "cosine" was read "kazeen" in every take
     r"r(?= in [A-Z]\b)": "R",             # "r in N" ran together ("rnn"); "R in N" is clear
     r"([Cc])oning": r"\1one-ing",          # M01 L4: "coning" needs the long o
+    # M03 L4 (3 of 3 seeds each): "procession", "mutation", "side real" without these
+    r"([Pp])recess(\w*)": r"\1re-sess\2",  # precess, precesses, precession, precessing
+    r"([Nn])utation(s?)": r"\1oo-tation\2",   # "new-tation" was still "mutation" in 2 M02 L3 clips
+    r"([Ss])idereal": r"\1igh-deerial",
+    # M03 L1/L4, M04 (3 of 3 seeds each): "apopesis", "ablate", "parafocal" without these
+    r"([Aa])poaps(is|es)": r"\1po-aps\2",
+    r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
+    r"([Pp])erifocal": r"\1erry-focal",
 }
 
 
