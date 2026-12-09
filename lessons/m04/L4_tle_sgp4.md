@@ -134,7 +134,7 @@ The inverse usually needs an iteration on $\varphi$ (Vallado §3.4.4).
 Take care near the poles, where $\cos\varphi \to 0$ (Vallado uses a
 separate height formula there). Geodetic and geocentric latitude differ
 by up to about 0.19° (from Vallado Eq. 3-11); Vallado notes errors of up
-to about 20 km if you mix them (§3.4.3, p. 170).
+to about 20 km if you mix them (§3.4.4, p. 170).
 
 ### Elevation from a ground station
 

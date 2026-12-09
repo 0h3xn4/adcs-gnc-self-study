@@ -316,8 +316,7 @@ class Voice:
         probs = list(clip_signal_checks(np.concatenate([pad, audio, pad]), SR))
         asr = self._whisper()
         if asr is not None:
-            ref = re.sub(r"ltr([A-Z])", r"\1", sent)
-            ref = re.sub(r"⟦([A-Z]+)⟧", lambda m: " ".join(m.group(1)), ref)
+            ref = take_reference(sent)
             x16 = np.interp(np.arange(0, len(audio), SR / 16000), np.arange(len(audio)), audio).astype(np.float32)
             heard = "".join(w for _, _, w in _transcribe(asr, np.concatenate([np.zeros(4800, np.float32), x16,
                                                                                 np.zeros(4800, np.float32)])))
@@ -578,6 +577,16 @@ class QwenVoice:
             return path, r.getnframes() / r.getframerate()
 
 
+def take_reference(sent: str) -> str:
+    """The written form the take check compares a speakable sentence with.
+    Spelled acronyms ("T L E", from "TLE") are joined again, so that the audit
+    does not read them as matrix symbols; symbols (⟦ABN⟧) become "A B N", which
+    the audit expands to the spoken symbol form."""
+    ref = re.sub(r"ltr([A-Z])", r"\1", sent)
+    ref = re.sub(r"\b[A-Z](?: [A-Z]\b)+", lambda m: m.group(0).replace(" ", ""), ref)
+    return re.sub(r"⟦([A-Z]+)⟧", lambda m: " ".join(m.group(1)), ref)
+
+
 def phonon_text(spoken: str, respell: bool = True) -> str:
     """Plain text for Phonon: letters as capitals, a symbol as spaced letters
     ("A B N"; the blind-test passage was heard correctly this way)."""
@@ -626,6 +635,7 @@ PHONON_RESPELL = {
     r"([Aa])poaps(is|es)": r"\1po-aps\2",
     r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
     r"([Pp])erifocal": r"\1erry-focal",
+    r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
 }
 
 
