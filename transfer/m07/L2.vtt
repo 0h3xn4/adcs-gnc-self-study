@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:21.520
+Welcome to Module seven, lesson two. Here is a real case. An old NASA study took a simple model of the pitch autopilot of a four engine jet, and ran it on a digital computer. With one sample every tenth of a second, the overshoot grew from about twenty seven to forty one percent. The phase margin fell from about twenty seven to twenty one degrees.
+
+00:00:22.067 --> 00:00:31.967
+Why did it get worse? The study's answer is the hold between samples. It adds phase lag, and that lag eats phase margin. This lecture gives you the tools to see it.
+
+00:00:32.500 --> 00:00:43.820
+This is Module seven, lesson two. Lesson one gave you linear models and transfer functions. Now you close a loop around them. Lesson three then designs the controller from the full state.
+
+00:00:44.367 --> 00:01:01.717
+First, a short look back. Near an equilibrium, the Jacobians give you a linear model. Its transfer function has poles, and they are the eigenvalues of the matrix A. A continuous system is stable when they lie in the left half plane, and a discrete one when they lie inside the unit circle.
+
+00:01:02.717 --> 00:01:20.817
+By the end, you can do three things. First, read the two classic margins of a loop, and its sensitivity peak. Second, build a PID that survives noise, setpoint steps and a saturated actuator. Third, turn it into code at a fixed sample time, and know what each method keeps.
+
+00:01:21.700 --> 00:01:25.150
+Here is the plan. Five ideas, then a short recap.
+
+00:01:25.700 --> 00:01:38.420
+Picture the loop. The controller C drives the plant G. The output y is fed back and compared with the reference r. Going once around the loop gives the loop transfer function. L equals C times G.
+
+00:01:38.967 --> 00:01:54.117
+Two closed loop functions follow from L. S is one over one plus L. It takes the reference to the error, and noise at the output to the measured output. T is L over one plus L. It takes the reference to the output. And S plus T is always one.
+
+00:01:54.917 --> 00:02:10.717
+Now look at the gain curves, for an example loop. A PI controller drives a third order plant. Where L is large, S is small. So errors and slow disturbances shrink. Where L is small, T is small. So sensor noise does not reach the output.
+
+00:02:11.467 --> 00:02:25.537
+This is called loop shaping. You choose C so that L is large at low frequency, and small at high frequency. Where it crosses one, it needs enough phase margin. And that crossing frequency sets how fast the closed loop responds.
+
+00:02:26.267 --> 00:02:30.177
+Time for a quick check. Where L is one hundred, how big is S?
+
+00:02:34.250 --> 00:02:42.480
+Roughly one percent. Where L is one hundred, disturbances shrink about one hundred times, and the tracking error stays below one percent.
+
+00:02:43.367 --> 00:02:54.057
+Now the danger. The closed loop is in trouble when L comes close to minus one. Draw L of j omega for all positive frequencies. That is the Nyquist curve of our example loop.
+
+00:02:54.600 --> 00:03:14.400
+Two classic numbers measure the distance. Where the phase reaches minus one hundred eighty degrees, the gain margin is one over the gain. It is the factor the gain can grow before the loop goes unstable. Where the gain crosses one, the phase margin is one hundred eighty degrees plus the phase. It is the extra lag the loop can take.
+
+00:03:14.933 --> 00:03:22.323
+Let's compute them for the example. The gain margin is about four point three. The phase margin is about fifty four degrees.
+
+00:03:22.867 --> 00:03:35.267
+One number covers both. The sensitivity peak, M s, is the largest value of S. Its inverse is the shortest distance from the curve to minus one. So the peak draws a circle that the curve must avoid.
+
+00:03:35.800 --> 00:03:49.450
+With a sensitivity peak of two, the gain margin is at least two, and the phase margin at least twenty nine degrees. Reasonable designs keep the phase margin between thirty and sixty degrees, and the gain margin between two and five.
+
+00:03:50.000 --> 00:04:01.570
+Here is the trap. Both classic margins can look fine, while the curve still passes close to minus one. Then the step response can ring badly. So always check the sensitivity peak as well.
+
+00:04:02.300 --> 00:04:06.550
+Before I show it. You double the controller gain. What happens to the curve?
+
+00:04:09.167 --> 00:04:19.377
+Every point moves twice as far from the origin. The curve swells toward minus one. The gain margin halves, and the phase margin drops to about twenty five degrees.
+
+00:04:20.350 --> 00:04:25.980
+Every margin measures how far the curve stays from minus one. So check all three of them, every time.
+
+00:04:26.867 --> 00:04:37.177
+The textbook PID has three terms. A gain on the error now. A gain on its integral, which is the past. And a gain on its derivative, which anticipates the future.
+
+00:04:37.700 --> 00:04:51.260
+Real hardware needs three changes. The first is the derivative. Its gain keeps growing with frequency, so it amplifies sensor noise. So you filter it. With a filter, the derivative levels off at k d over tau d.
+
+00:04:51.800 --> 00:04:59.790
+For tau d, take the derivative time, k d over k p, and divide it by N. Feedback Systems puts N between five and twenty.
+
+00:05:00.333 --> 00:05:11.423
+The second change. If the derivative acts on the error, a step in the reference makes a huge spike in the command. That is the derivative kick. Let the derivative act on minus y instead.
+
+00:05:11.967 --> 00:05:18.397
+The responses to disturbances and to noise stay exactly the same. Only the response to the reference changes.
+
+00:05:19.383 --> 00:05:22.933
+Filter the derivative, and let it act on the measurement, not on the error.
+
+00:05:23.800 --> 00:05:33.520
+The third change is about limits. Real actuators have limits. While the command sits at its limit, the loop is broken. But the integrator keeps adding up the error.
+
+00:05:34.067 --> 00:05:49.627
+Watch it. The reference asks for one and a half, but the output can only reach about one point one. The integral charges up. Then the reference drops to zero point eight. The command stays stuck at the limit for about eleven more seconds, until the integral unwinds.
+
+00:05:50.167 --> 00:06:05.637
+Here is the fix. It is called back calculation. Compare the command before and after the limit. Feed that difference back into the integrator, with a gain k a w. Then the integral stops charging, and the command leaves the limit as soon as the error changes sign.
+
+00:06:06.367 --> 00:06:11.137
+Time for a quick check. With back calculation, how long does the command stay at the limit?
+
+00:06:14.767 --> 00:06:20.737
+Not at all. It leaves the limit at once, and settles about six seconds after the drop, instead of eighteen.
+
+00:06:21.717 --> 00:06:35.757
+A good choice for k a w is a multiple of k i. Another fix pauses the integrator under a condition. The notebook uses one of those, called clamping. Either way, the integrator must not wind up while the actuator is saturated.
+
+00:06:36.633 --> 00:06:49.253
+Flight software runs at a fixed sample time T. It reads the sensor, computes, and holds the output constant until the next sample. That hold adds phase lag. The lag gets smaller as you sample faster.
+
+00:06:49.800 --> 00:06:57.760
+To turn a controller into code, you rewrite it in terms of z. Forward Euler, backward Euler and Tustin are three cases of one formula.
+
+00:06:58.300 --> 00:07:11.670
+Let's see where each one puts the stable half plane. Forward Euler gives a half plane, and much of it lies outside the unit circle. Backward Euler gives a small disc inside. And the Tustin method gives exactly the unit disc.
+
+00:07:12.400 --> 00:07:20.440
+Before I show it. Take a fast pole at minus thirty, a sample time of zero point one seconds, and forward Euler. Is it still stable?
+
+00:07:23.517 --> 00:07:35.267
+No. Forward Euler puts z at one, minus thirty times zero point one. That is minus two. That is outside the unit circle. A stable pole has turned into an unstable one.
+
+00:07:36.133 --> 00:07:44.443
+The zero order hold method is exact when the input is constant over each step. Every pole lands exactly at e to the power of the pole times T.
+
+00:07:44.967 --> 00:07:55.497
+The Tustin method keeps stability, but it bends the frequency axis, most strongly near the Nyquist frequency. If one frequency matters, like a resonance, pre warp it.
+
+00:07:56.483 --> 00:08:08.933
+Back to the jet. As the sample period grew to zero point one seconds, the phase margin fell from about twenty seven to twenty one degrees. So always check the margin of the discrete loop, with the hold and the delay included.
+
+00:08:09.800 --> 00:08:12.640
+Here are the five ideas again, one picture each.
+
+00:08:13.617 --> 00:08:35.427
+Make L large where you want tracking, and small where the sensor noise is. Every margin measures how far the curve stays from minus one, so check both margins and the sensitivity peak. Filter the derivative, and let it act on the measurement. Stop the integrator from winding up at the limit. And choose the discrete method with care, then check the margin of the sampled loop.
+
+00:08:36.300 --> 00:08:47.160
+Next, open the lesson notebook. Build the PID class, the margins and the discretize function, and run the lesson check. Then derive D three and D four on paper.
