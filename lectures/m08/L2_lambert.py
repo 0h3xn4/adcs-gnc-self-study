@@ -1423,7 +1423,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(res[0]), run_time=0.8)
             fin = Dot(P(Z_EX, 45), radius=0.13, color=EC)
-            self.play(FadeOut(cur_pr), FadeIn(fin), FadeIn(res[1]), run_time=0.8)
+            self.play(FadeOut(cur_pr), FadeOut(cur_br), FadeIn(fin), FadeIn(res[1]), run_time=0.8)
             self.at(t, T[3][0])
             self.play(FadeIn(res[2]), run_time=0.8)
 
@@ -1486,7 +1486,7 @@ class Lecture(LectureScene):
             self.play(Create(tr), FadeIn(chk[0]), FadeIn(chk[1]), run_time=2.0)
             self.at(t, T[2][0])
             self.play(FadeIn(chk[2]), Flash(p2, color=EC, line_length=0.3), run_time=1.0)
-        with self.S("The bisection on z gives you the orbit. Propagation proves it.", tone="key",
+        with self.S("The bisection on z gives you the orbit. Propagation checks it.", tone="key",
                     cite="Vallado §7.6.4, p. 491; lesson m08 L2") as t:
             self.play(Indicate(tr, color=TC, scale_factor=1.03), run_time=1.5)
 
@@ -1559,8 +1559,8 @@ class Lecture(LectureScene):
         self.fitw(c3, CX1 - CX0 - 0.6)
         c3.move_to([0, 0.2, 0])
         txt = ("For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the "
-               "orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So the departure v "
-               "infinity was about two point eight kilometers per second.")
+               "orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v infinity at "
+               "departure was about two point eight kilometers per second.")
         with self.S(txt, cite="Vallado §1.3.3, p. 27; §12.2, p. 950; §12.3, p. 956; lesson m08 L2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(c3[0]), FadeIn(c3[1])], keep=[hd], rt=1.0)
