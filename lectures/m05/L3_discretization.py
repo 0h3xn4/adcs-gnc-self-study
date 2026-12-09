@@ -1316,7 +1316,7 @@ class Lecture(LectureScene):
         self.fitw(rec, CX1 - CX0 - 0.6)
         rec.move_to([0, 0.3, 0])
         txt = ("NASA's report recommends this model for biases in sequential navigation filters. The random walk is "
-               "often used when frequent measurements, such as GPS, keep the bias observable.")
+               "often used when the bias stays observable through frequent measurements, such as GPS data.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45; §5.2.1, p. 44", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(rec[0]), FadeIn(rec[1])], keep=[hd], rt=1.0)

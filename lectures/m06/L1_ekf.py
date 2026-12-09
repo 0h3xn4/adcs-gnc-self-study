@@ -820,9 +820,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(jos[4]), run_time=1.0)
 
-        sq = Text("square root filters: positive definite always, 50–150 % more time", font_size=TS, color=GREY_B)
+        sq = VGroup(Text("square root filters: always positive definite", font_size=TS, color=GREY_B),
+                    Text("but typically 50–150 % more computing time", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(sq, CX1 - CX0 - 0.6)
-        sq.move_to([0, -2.6, 0])
+        sq.move_to([0, -2.55, 0])
         txt = ("Square root filters go one step further. They guarantee a positive definite covariance, but they typically need "
                "fifty to one hundred fifty percent more computing time.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:

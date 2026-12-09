@@ -88,7 +88,7 @@ Loan block formula appears in the code. It names D5, D6, the notebook and
 | 26 | Random walk ḃ = w with density q (K²): variance grows as q t; recursively add a noise of variance q Δt. | M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40); NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15) | page images |
 | 27 | First-order Gauss–Markov (compared with the random walk, it adds a pull back toward zero) ḃ = −b/τ + w; τ is the correlation time over which the correlation fades to 1/e. | NFBP §5.2.4, p. 45, Eq. (5.25) and the text after it | page image |
 | 28 | Random-walk variance becomes infinite with time and, if the noise density q is large, can overflow in a long gap between measurements; the FOGM variance approaches a finite steady-state value. | NFBP §5.2.1, p. 44; §5.2.4, p. 45 | page images |
-| 29 | The FOGM is recommended as a best practice for bias modelling in sequential navigation filters; the random walk finds frequent application when continuous measurements keep the bias observable, such as GPS data (narration: "is often used when ..."; screen: "random walk: often used when frequent data"). | NFBP §5.2.4, p. 45; §5.2.1, p. 44 | page images |
+| 29 | The FOGM is recommended as a best practice for bias modelling in sequential navigation filters; the random walk finds frequent application when continuous measurements keep the bias observable, such as GPS data (narration: "is often used when the bias stays observable through frequent measurements, such as GPS data"; screen: "random walk: often used when frequent data"). | NFBP §5.2.4, p. 45; §5.2.1, p. 44 | page images |
 | 30 | Random walk and Gauss–Markov are linear systems ẋ = Ax + Gw, so Van Loan's method applies (constant matrices). | NFBP Eqs. (5.12), (5.18), (5.25), pp. 43–45; M&C §6.2.2, p. 251 | page images |
 | 31 | Recap (key): one step = one matrix exponential; hold the input, and Φ and Γ give the next state exactly; Q_c is a density. | M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2 | as above |
 | 32 | Recap (key): Q_d is the noise integrated through the dynamics; biases as random walks or Gauss–Markov processes. | NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45 | as above |
@@ -203,6 +203,9 @@ disagreement in substance. Remarks:
 - "u" was heard as "you": "treats the input as a state".
 - "NASA's report recommends this model ..." (the name Gauss–Markov is in the
   sentence before and on screen; see the respelling request below).
+- "keep the bias observable" was heard "absorbable": now "when the bias stays
+  observable through frequent measurements, such as GPS data".
+- The last recap block and the "Next" block are one block (no 1.4 s gap).
 - "every delta t seconds" became "once per time step, delta t"; "NASA's
   report calls Q c the power spectral density of the noise" (not "of w").
 
@@ -211,7 +214,8 @@ disagreement in substance. Remarks:
 Clips cut from the mp4 and transcribed with faster-whisper small.en:
 - "Phi" is spoken "fee" and then heard as "V" ("V times x", "fee carries").
   Respelling requested: "fie".
-- "Gauss" is heard "Goss" in some takes. Respelling requested: "Gowss".
+- "Gauss" was heard "Goss" in some takes; the coordinator added "Gauss" →
+  "Gowss" to PHONON_RESPELL (block 43 synthesized again and listen-checked).
 - "Van Loan" is heard "Van Lohn" / "Van Loen" (same sound as "loan"; a
   recogniser spelling of a name). No respelling needed.
 - "two thousand" is written "2000" by the recogniser (number format).

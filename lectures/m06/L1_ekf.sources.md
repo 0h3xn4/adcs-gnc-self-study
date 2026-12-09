@@ -65,6 +65,7 @@ mpmath's numerical derivative; Q comes from numerical quadrature.
 | 7 | The mean goes through f and h (full nonlinear model for propagation, residual y − h(x̂⁻)); the covariance uses F and H with the same propagation/update equations as the linear filter. Table: x̂⁻ = f(x̂⁺), P⁻ = FP⁺Fᵀ + Q, ν = z − h(x̂⁻), x̂⁺ = x̂⁻ + Kν, S = HP⁻Hᵀ + R, K = P⁻HᵀS⁻¹. | M&C §12.3.7.2, p. 467, Table 12.3 and text; §12.3.7.1, p. 466, Eq. (12.131); p. 464, Eq. (12.126) | page images |
 | 8 | Plain words: the estimate rides the curve, its uncertainty the tangent line. | restates row 7 | — |
 | 9 | Joseph form P⁺ = (I − KH)P⁻(I − KH)ᵀ + KRKᵀ is valid for any gain; with the optimal gain it reduces to (I − KH)P⁻; it can be used when numerical instabilities are a concern; numerical instabilities can make the covariance non-positive definite and the Joseph form helps. | M&C §12.3.7.1, p. 464, Eq. (12.124); p. 465, Eq. (12.127) and text; §12.3.7.4, p. 468 | page images |
+| 9a | Square root methods guarantee positive definiteness, but typically require 50–150 % more computational time than the standard Kalman filter. | M&C §12.3.7.4, p. 469 | page image |
 | 10 | Quick check answer: with linear f and h the EKF is the linear Kalman filter; each Jacobian is the model matrix. | M&C §12.3.7.1, p. 465, Table 12.1 versus §12.3.7.2, p. 467, Table 12.3 and "same covariance propagation and update equations" | page images; numeric (central-difference Jacobian of Φx equals Φ, asserted) |
 | 11 | Key: the EKF is the linear filter run on tangent lines; the nominal values are replaced by the current estimates. | M&C §12.3.7.2, p. 467 | page image |
 | 12 | The range/bearing example, state, h(x) and the notebook target's z = (670.8 m, 153.4°). | course example (lesson m06 L1); numbers computed | numeric (asserted) |
@@ -72,7 +73,7 @@ mpmath's numerical derivative; Q comes from numerical quadrature.
 | 14 | The CV model is linear, so F is exact. | computed (Jacobian of Φx = Φ, asserted) | numeric |
 | 15 | Velocity noise reaches the position during one step; the one-step cloud matches the Q integral; Q is not zero in the position rows; derive the entry (D2). | M&C §6.2.4, p. 258, Eq. (6.84) (conversion of a spectral density to a discrete covariance); simulation computed | page image; numeric (sample covariance vs quadrature asserted) |
 | 16 | Central differencing: perturb each state by +δ and −δ, divide the difference by 2δ. | Vallado §10.4.1, p. 764, Eq. (10-17) | page image |
-| 17 | Orbit determination finds partial derivatives (and H) by finite differencing; central differencing is more accurate but needs more computation (more trajectories/function calls) than the one-sided form. | Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782 | page images |
+| 17 | Orbit determination finds partial derivatives (and H) by finite differencing; central differencing is more accurate but needs more computation (more trajectories/function calls) than the one-sided form; for a six-parameter state the book needs twelve trajectories. | Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782 | page images |
 | 18 | Computed: error of central differences falls with smaller steps down to about 2 mm, then grows again; the one-sided difference never gets as close. | computed at the notebook state, reference Jacobian from mpmath (40 digits) | numeric (asserted) |
 | 19 | Key: trust a hand-derived Jacobian only when central differences agree, over several step sizes. | Vallado §10.4.1, p. 764, Eq. (10-17); "several step sizes" = lesson instruction | page image |
 | 20 | atan2 returns angles in [−π, π]. | NumPy 2.5.5 `arctan2` docstring, "Returns" | text (docstring) |
@@ -85,6 +86,7 @@ mpmath's numerical derivative; Q comes from numerical quadrature.
 | 27 | Computed: along the line of sight the ellipse is 20 m thick (2σ), the cloud spreads far toward the sensor; P is too small there, so the filter is overconfident. | computed; "overconfident" = covariance too small relative to the true error (Chen 2023 §III.B, p. 7) | numeric (asserted) |
 | 28 | NEES of the 300 samples against the ellipse: about 1.8 (inside the 99 % band) at 1°, about 120 at 15°. | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14); values computed | page images; numeric (asserted) |
 | 29 | Key: ask how accurate the linearized model is. | M&C §12.3.7.4, p. 469 | page image |
+| 29a | Attitude example: the quaternion kinematic model loses normalization in a straightforward linearization ("later in this module you meet it again" = lesson m06 L4 (MEKF)). | M&C §12.3.7.4, p. 469 | page image |
 | 30 | Recap keys: rows 7, 17, 23, 26–28. | as those rows | — |
 
 ## Computed on screen (no citation needed)

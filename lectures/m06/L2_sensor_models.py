@@ -1061,16 +1061,18 @@ class Lecture(LectureScene):
         # quick check on the plot
         axes2, dots2, curve2, P2 = self.allan_axes()
         qq = Text("rising, slope +1/2: which noise?", font_size=TX, color=BU)
-        self.fitw(qq, 6.4)
-        qq.move_to([2.4, 2.35, 0])
+        self.fitw(qq, 8.4)
+        qq.move_to([0.9, 2.4, 0])
         with self.S("Time for a quick check. A curve rises with a slope of plus one half. Which noise is that?",
                     tone="question") as t:
             self.swap([FadeIn(axes2), FadeIn(dots2), FadeIn(qq)], keep=[hd], rt=1.0)
         self.wait(QPAUSE)
         right = [d_ for d_, tt in zip(dots2, TAU6) if tt >= TAU6[I_MIN]]
-        ans = Text("the wandering bias (rate random walk)", font_size=TX, color=BU)
+        ans = VGroup(Text("the wandering bias", font_size=TX, color=BU),
+                     Text("(rate random walk)", font_size=TX, color=BU)).arrange(DOWN, buff=0.12)
         self.fitw(ans, 6.4)
-        ans.move_to([2.4, 1.6, 0])
+        ans.move_to([2.4, 1.5, 0])
+        assert ans.get_top()[1] < qq.get_bottom()[1] - 0.1
         with self.S("The wandering bias, the rate random walk. White noise falls, with a slope of minus one half.",
                     cite="Wheeler et al. 2022, §II, p. 4", tone="key") as t:
             T = self.sent_times(t, "The wandering bias, the rate random walk. White noise falls, with a slope of "
@@ -1141,7 +1143,7 @@ class Lecture(LectureScene):
         fB9 = VGroup(Text("yaw 90°", font_size=TS, color=NC), col_vector(F_YAW, 2, font_size=MS, color=FC)
                      ).arrange(DOWN, buff=0.2).move_to([RX + 1.4, 0.1, 0])
         fBl = MathTex(r"\mathbf f_B", font_size=MT, color=FC).move_to([RX, 1.6, 0])
-        q = Text("a quarter turn: what changes?", font_size=TX, color=BU).move_to([RX, -2.3, 0])
+        q = Text("quarter turn: what changes?", font_size=TX, color=BU).move_to([RX, -2.3, 0])
         self.fitw(q, RW - 0.2)
         with self.S("Before I show it. Yaw the drone by a quarter turn. What changes in the reading?",
                     tone="question") as t:
