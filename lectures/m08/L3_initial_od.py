@@ -662,7 +662,7 @@ class Lecture(LectureScene):
         sun = ok(Circle(radius=0.25, color=YELLOW, stroke_width=4, fill_color=YELLOW, fill_opacity=1).move_to(c))
         orb = ok(Circle(radius=rr, color=GREY_B, stroke_width=4).move_to(c))
         seen = ok(Arc(radius=rr, start_angle=-20 * D2R, angle=9 * D2R, arc_center=c, color=MC, stroke_width=14))
-        gap = ok(DashedVMobject(Arc(radius=rr, start_angle=-11 * D2R, angle=70 * D2R, arc_center=c,
+        gap = ok(DashedVMobject(Arc(radius=rr + 0.28, start_angle=-11 * D2R, angle=70 * D2R, arc_center=c,
                                     color=GREY_B, stroke_width=5), num_dashes=14))
         found = Star(n=5, outer_radius=0.24, color=GC, fill_opacity=1).move_to(c + rr * dirv(59))
         ok(found)
@@ -676,8 +676,8 @@ class Lecture(LectureScene):
         self.fitw(cap, RW - 0.4)
         cap.move_to([RX, 0.2, 0])
         txt = ("Welcome to Module eight, lesson three. On the first of January, eighteen oh one, an astronomer in "
-               "Palermo found a new object, Ceres. He followed it for only about nine degrees of its orbit. Then the "
-               "Sun obscured it. Gauss predicted where it would reappear, and in December it was found again, very near "
+               "Palermo found a new object, Ceres. He followed it for only about nine degrees of its orbit, until "
+               "the Sun obscured it. Then Gauss predicted where it would reappear, and in December it was found again, very near "
                "his prediction.")
         with self.S(txt, cite="Vallado §7.1, p. 425") as t:
             T = self.sent_times(t, txt)
@@ -686,9 +686,8 @@ class Lecture(LectureScene):
             self.play(FadeOut(card), FadeIn(sun), FadeIn(orb), FadeIn(sk), FadeIn(cap[0]), run_time=1.2)
             self.at(t, T[2][0])
             self.play(Create(seen), FadeIn(cap[1]), run_time=1.2)
-            self.at(t, T[3][0])
             self.play(Create(gap), FadeIn(cap[2]), run_time=1.2)
-            self.at(t, T[4][0])
+            self.at(t, T[3][0])
             self.play(FadeIn(found, scale=1.5), FadeIn(cap[3]), FadeIn(cap[4]), run_time=1.2)
 
         q = VGroup(Text("three sightings:", font_size=TX, color=WHITE),
@@ -697,7 +696,7 @@ class Lecture(LectureScene):
                    Text("an orbit", font_size=TX, color=GC)).arrange(DOWN, buff=0.3)
         self.fitw(q, RW - 0.4)
         q.move_to([RX, 0.2, 0])
-        txt = ("To find the orbit, Gauss used just two angles at three times, right ascension and declination. That "
+        txt = ("To find the orbit, the mathematician Gauss used just two angles at three times, right ascension and declination. That "
                "was enough. Today you learn his method, and two simpler ones.")
         with self.S(txt, cite="Vallado §7.1, p. 425") as t:
             T = self.sent_times(t, txt)
@@ -749,7 +748,7 @@ class Lecture(LectureScene):
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, get a velocity from three positions. Second, choose "
                "between two methods by how far apart the positions are. Third, find an orbit from three angle "
-               "sightings, with Gauss's method.")
+               "sightings, with the method of Gauss.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -876,7 +875,7 @@ class Lecture(LectureScene):
         self.fitw(key, RW - 0.2)
         key.move_to([RX, 0.3, 0])
         txt = ("Initial orbit determination makes that first orbit, from a few observations, when you know little "
-               "about the orbit. Every method today uses two body motion.")
+               "about the orbit. Every method in this lesson uses two body motion.")
         with self.S(txt, cite="Vallado §10.4, p. 766; §7.5.2, p. 465; lesson m08 L3", tone="key") as t:
             self.swap([FadeIn(key)], keep=pic + [far, wrong, near], rt=0.8)
             self.play(Circumscribe(key[0], color=MC, stroke_width=5, buff=0.12), run_time=1.5)
@@ -938,7 +937,7 @@ class Lecture(LectureScene):
                              r" + \mathbf S\right)", font_size=MT, color=VC)).arrange(DOWN, buff=0.4)
         self.fitw(eqs, CX1 - CX0 - 0.4)
         eqs.move_to(center_of(CBOX))
-        txt = ("From cross products of the three vectors, you build three helper vectors, N, D and S. Then v two "
+        txt = ("From cross products and lengths of the three vectors, you build three helper vectors, N, D and S. Then v two "
                "follows in one line.")
         with self.S(txt, cite="Vallado §7.5.1, pp. 456–460, Eq. (7-24), Algorithm 54; lesson m08 L3") as t:
             T = self.sent_times(t, txt)
@@ -976,18 +975,18 @@ class Lecture(LectureScene):
             self.play(FadeIn(res[2]), run_time=0.8)
 
         # coplanarity: a tilted sketch
-        o = np.array([1.8, -2.1, 0])
-        pl = ok(Polygon([0.8, -2.4, 0], [5.0, -2.4, 0], [6.2, -0.9, 0], [2.0, -0.9, 0],
+        o = np.array([1.4, -2.2, 0])
+        pl = ok(Polygon([0.6, -2.6, 0], [5.4, -2.6, 0], [6.5, -0.6, 0], [1.7, -0.6, 0],
                         stroke_color=GC, stroke_width=4, fill_color=GC, fill_opacity=0.15))
-        a2 = ok(arrow2(o, [5.4, -1.5, 0], RC, 6, 0.2))
-        a3 = ok(arrow2(o, [2.6, -1.05, 0], RC, 6, 0.2))
-        tip1 = np.array([4.8, -0.4, 0])
+        a2 = ok(arrow2(o, [4.4, -1.85, 0], RC, 6, 0.2))
+        a3 = ok(arrow2(o, [2.4, -1.0, 0], RC, 6, 0.2))
+        tip1 = np.array([4.6, -0.2, 0])
         a1 = ok(arrow2(o, tip1, MC, 6, 0.2))
-        shadow = VGroup(dashed(tip1, [4.8, -1.55, 0], GREY_B), dashed(o, [4.8, -1.55, 0], GREY_B))
-        l2 = MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to([5.4, -1.5, 0], RIGHT, buff=0.1)
-        l3 = MathTex(r"\mathbf r_3", font_size=MS, color=RC).next_to([2.6, -1.05, 0], UL, buff=0.08)
+        shadow = VGroup(dashed(tip1, [4.6, -1.3, 0], GREY_B), dashed(o, [4.6, -1.3, 0], GREY_B))
+        l2 = MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to([4.4, -1.85, 0], RIGHT, buff=0.12)
+        l3 = MathTex(r"\mathbf r_3", font_size=MS, color=RC).next_to([2.4, -1.0, 0], LEFT, buff=0.1)
         l1 = MathTex(r"\mathbf r_1", font_size=MS, color=MC).next_to(tip1, RIGHT, buff=0.12)
-        sk = Text("sketch, angle enlarged", font_size=TS, color=GREY_B).move_to([3.5, CY0 + 0.3, 0])
+        sk = Text("sketch, angle enlarged", font_size=TS, color=GREY_B).move_to([3.5, CY0 + 0.2, 0])
         cop = VGroup(Text("noisy data: r1 leaves", font_size=TS, color=WHITE),
                      Text("the plane of r2, r3", font_size=TS, color=WHITE),
                      Text("real sensors: up to 2–3°", font_size=TS, color=MC),
@@ -1083,8 +1082,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(info[3]), FadeIn(info[4]), run_time=0.8)
 
-        tay = VGroup(MathTex(r"\mathbf r(t) = \mathbf r_2 + \dot{\mathbf r}_2 (t-t_2) + "
-                             r"\ddot{\mathbf r}_2\frac{(t-t_2)^2}{2} + \dots", font_size=MS),
+        tay = VGroup(MathTex(r"\mathbf r(t) = \mathbf r_2 + \dot{\mathbf r}_2 (t-t_2) + \dots", font_size=MS),
                      MathTex(r"\ddot{\mathbf r} = -\frac{\mu\,\mathbf r}{r^3}", font_size=MT, color=MC),
                      Text("uses the times t1, t2, t3", font_size=TS, color=HC)).arrange(DOWN, buff=0.45)
         self.fitw(tay, CX1 - CX0 - 0.6)
@@ -1170,14 +1168,14 @@ class Lecture(LectureScene):
         sp = VGroup(ok(arrow2([-5.6, ya, 0], [5.85, ya, 0], GREY_B, 5, 0.2)))
         for d_, s_ in ((1, "1°"), (5, "5°"), (70, "70°")):
             sp.add(ok(Line([A(d_), ya - 0.12, 0], [A(d_), ya + 0.12, 0], color=GREY_B, stroke_width=4)),
-                   Text(s_, font_size=TS, color=GREY_B).move_to([A(d_), ya - 0.45, 0]))
+                   Text(s_, font_size=TS, color=GREY_B).move_to([A(d_), ya - 0.62, 0]))
         band = ok(Rectangle(width=A(5) - A(1), height=0.6, stroke_width=0, fill_color=MC, fill_opacity=0.35)
                   .move_to([(A(1) + A(5)) / 2, ya, 0]))
         lband = Text("crossover", font_size=TS, color=MC).move_to([(A(1) + A(5)) / 2, ya + 0.65, 0])
         lhg = Text("Herrick-Gibbs better", font_size=TS, color=HC).move_to([A(0.3), ya + 1.4, 0])
         lg = Text("Gibbs better", font_size=TS, color=GC).move_to([A(20), ya + 1.4, 0])
         m3 = VGroup(Dot([A(3), ya, 0], radius=0.11, color=HC),
-                    Text("3°: acceptable", font_size=TS, color=HC).move_to([A(3) - 0.2, ya - 1.25, 0]))
+                    Text("3°: may be acceptable", font_size=TS, color=HC).move_to([A(3) - 0.2, ya - 1.25, 0]))
         m70 = VGroup(Dot([A(70), ya, 0], radius=0.11, color=BAD),
                      Text("70°: erroneous", font_size=TS, color=BAD).move_to([A(70) - 0.6, ya - 1.25, 0]))
         hgl = Text("for Herrick-Gibbs:", font_size=TS, color=GREY_B).move_to([-4.0, ya - 1.25, 0])
@@ -1186,7 +1184,7 @@ class Lecture(LectureScene):
         self.req(lhg.get_left()[0] > CX0 and lg.get_right()[0] < CX1 and m70[1].get_right()[0] < CX1, 8)
         self.req(hgl.get_right()[0] < m3[1].get_left()[0] - 0.1 and m3[1].get_right()[0] < m70[1].get_left()[0] - 0.1, 9)
         txt = ("So when do you use which? The book puts the crossover between one and five degrees. For Herrick "
-               "Gibbs, it calls three degrees acceptable, and seventy degrees erroneous. And the closer the vectors, "
+               "Gibbs, it says three degrees may be acceptable, and seventy degrees erroneous. And the closer the vectors, "
                "the more the observation errors hurt.")
         with self.S(txt, cite="Vallado §7.5.2, p. 467; p. 462") as t:
             T = self.sent_times(t, txt)
@@ -1227,7 +1225,7 @@ class Lecture(LectureScene):
                                                                 + np.array([0, -0.22, 0]))
         ld = MathTex(r"\delta", font_size=MS, color=MC).move_to(obl(o, s * 0.52, [np.cos(de / 2) * np.cos(al),
                                                                                np.cos(de / 2) * np.sin(al),
-                                                                               np.sin(de / 2)]) + np.array([0.05, 0.02, 0]))
+                                                                               np.sin(de / 2)]) + np.array([0.1, 0.28, 0]))
         lL = MathTex(r"\hat{\mathbf L}", font_size=MS, color=LC).next_to(obl(o, s, Lv), UR, buff=0.08)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.7, 2.4, 0])
         grp = VGroup(axes, aL, drop, base, aa, dd, la, ld, lL)
@@ -1270,7 +1268,7 @@ class Lecture(LectureScene):
         ok(cands)
         lR = MathTex(r"\mathbf R_2", font_size=MS, color=WHITE).move_to(cE + 0.75 * dirv(64))
         lrho = MathTex(r"\rho_2\,?", font_size=MS, color=MC).next_to(cands[1], RIGHT, buff=0.15)
-        turn = ok(CurvedArrow(cE + (rE + 0.35) * dirv(40), cE + (rE + 0.35) * dirv(95), radius=rE + 0.35,
+        turn = ok(CurvedArrow(cE + (rE + 0.3) * dirv(110), cE + (rE + 0.3) * dirv(165), radius=rE + 0.3,
                               color=GREY_B, stroke_width=5, tip_length=0.2))
         sk2 = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.7, 2.4, 0])
         allr = VGroup(*rays, earth, turn)
@@ -1429,7 +1427,7 @@ class Lecture(LectureScene):
         # the computed example: two curves cross at the root
         x0, x1, y0, y1 = -5.1, 0.4, -2.3, 1.9
         cs, cg, P = self.two_curves(x0, x1, y0, y1)
-        fr = self.plot_frame(x0, x1, y0, y1, MathTex(r"r_2", font_size=MS, color=GREY_B),
+        fr = self.plot_frame(x0, x1, y0, y1, MathTex(r"r_2\ (\mathrm{km})", font_size=MS, color=GREY_B),
                              Text("range (km)", font_size=TS, color=GREY_B),
                              xticks=[(P(7000e3, 0)[0], "7000"), (P(8000e3, 0)[0], "8000")],
                              yticks=[(P(0, 1000e3)[1], "1000"), (P(0, 2000e3)[1], "2000")])
@@ -1481,14 +1479,14 @@ class Lecture(LectureScene):
             self.swap([FadeIn(qq)], keep=plot, rt=0.8)
         self.wait(PAUSE)
 
-        an = VGroup(MathTex(rf"\text{{true: }} {GA_R2N / 1e3:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}",
+        an = VGroup(MathTex(rf"\text{{true radius: }} {GA_R2N / 1e3:,.0f}".replace(",", r"\,") + r"\ \mathrm{km}",
                             font_size=MS, color=WHITE),
-                    MathTex(rf"\text{{off by }} {GA_FIRST_ERR / 1e3:.1f}\ \mathrm{{km}}", font_size=MS,
+                    MathTex(rf"\text{{position off by }} {GA_FIRST_ERR / 1e3:.1f}\ \mathrm{{km}}", font_size=MS,
                             color=BAD),
                     Text("series: approximate", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
         self.fitw(an, 5.4)
         an.move_to([3.75, -1.0, 0])
-        with self.S("About four kilometers, because the series are only approximate.") as t:
+        with self.S("The position is off by about four kilometers, because the series are only approximate.") as t:
             self.swap([FadeIn(an)], keep=plot, rt=0.8)
 
         # refinement: the middle range per pass
@@ -1505,7 +1503,7 @@ class Lecture(LectureScene):
                               xticks=[(Q(0, ymin)[0], "0"), (Q(5, ymin)[0], "5"), (Q(10, ymin)[0], "10")],
                               yticks=[(Q(0, 875)[1], "875"), (Q(0, 880)[1], "880")])
         truth = dashed(Q(0, GA_RHO[1] / 1e3), Q(n_show, GA_RHO[1] / 1e3), GC)
-        ltr = Text("truth", font_size=TS, color=GC).next_to(Q(n_show, GA_RHO[1] / 1e3), RIGHT, buff=0.15)
+        ltr = Text("truth", font_size=TS, color=GC).next_to(Q(n_show, GA_RHO[1] / 1e3), RIGHT, buff=0.3)
         line = polyline([Q(k, GA_RHO2[k]) for k in ks], MC, 5)
         dots = VGroup(*[Dot(Q(k, GA_RHO2[k]), radius=0.09, color=MC) for k in ks])
         ok(dots)
@@ -1539,7 +1537,7 @@ class Lecture(LectureScene):
                      Text("(lesson 4)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.45)
         self.fitw(lim, CX1 - CX0 - 0.6)
         lim.move_to(center_of(CBOX))
-        txt = ("According to the book, Gauss works best below about sixty degrees between sightings, and "
+        txt = ("According to the book, the method of Gauss works best below about sixty degrees between sightings, and "
                "remarkably well at ten or less. It seldom gives an exact answer. It is the start for differential "
                "correction, in lesson four.")
         with self.S(txt, cite="Vallado §7.3.2, p. 439 (after Long et al. 1989); p. 442", tone="key") as t:
@@ -1596,9 +1594,9 @@ class Lecture(LectureScene):
         out.append(VGroup(bar, cap(2, Text("close: Herrick-Gibbs", font_size=TS))))
         # 4: a line of sight from the site
         m = mid(3)
-        cE = m + np.array([-0.9, -0.8, 0])
-        g = VGroup(earth_disc(cE, 0.6))
-        st = cE + 0.6 * dirv(60)
+        cE = m + np.array([-0.9, -0.35, 0])
+        g = VGroup(earth_disc(cE, 0.5))
+        st = cE + 0.5 * dirv(60)
         g.add(dashed(st, st + 1.9 * dirv(40), LC, 5), Dot(st, radius=0.07, color=WHITE),
               Dot(st + 1.3 * dirv(40), radius=0.08, color=MC))
         out.append(VGroup(g, cap(3, MathTex(r"\mathbf R + \rho\,\hat{\mathbf L}", font_size=MS))))

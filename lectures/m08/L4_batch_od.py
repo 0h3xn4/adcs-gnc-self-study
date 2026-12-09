@@ -927,8 +927,8 @@ class Lecture(LectureScene):
         gl.next_to(grid, RIGHT, buff=0.35)
         self.req(gl.get_right()[0] < CX1 and grid.get_top()[1] < eqs.get_bottom()[1] - 0.2
                  and grid.get_bottom()[1] > CY0, 26)
-        txt = ("In plain words, Phi is a table of sensitivities. Each entry says how much one part of the state at "
-               "time t moves, when one part of the epoch state changes.")
+        txt = ("In plain words, Phi is a table of sensitivities. Each entry says how much one part of the later state "
+               "moves, when one part of the epoch state changes.")
         with self.S(txt, cite="Vallado §10.6, p. 779", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(FadeIn(grid), FadeIn(gl), run_time=1.2)
@@ -973,7 +973,7 @@ class Lecture(LectureScene):
         VGroup(side[0], side[1]).arrange(DOWN, buff=0.15)
         side.arrange(DOWN, buff=0.3)
         self.fitw(side, RW - 0.3)
-        side.move_to([RX + 0.3, 0.3, 0])
+        side.move_to([RX, 0.3, 0])
         self.req(side.get_right()[0] < CX1 - 0.05, 27)
         txt = ("For two body motion, A has a simple block shape. The top right block is the identity, because the "
                "position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements "
@@ -1022,8 +1022,9 @@ class Lecture(LectureScene):
         line = polyline([G(a, b / 1e3) for a, b in zip(tmn, GAP_LIN)], DC, 7)
         dts = VGroup(*[dot(G(tmn[k], GAP_NL[k] / 1e3), WHITE, 0.09) for k in range(0, len(TN), 8)])
         self.req(in_box(line.points, CBOX), 9)
-        q = VGroup(Text("nudge: 100 m outward", font_size=TS, color=DC),
-                   Text("after one orbit: gap?", font_size=TS, color=DC)).arrange(DOWN, buff=0.25)
+        q = VGroup(Text("nudge 100 m out", font_size=TS, color=DC),
+                   Text("gap after", font_size=TS, color=DC),
+                   Text("one orbit?", font_size=TS, color=DC)).arrange(DOWN, buff=0.2)
         self.fitw(q, 4.4)
         q.move_to([4.3, 1.2, 0])
         with self.S("Let's test it. Nudge the start one hundred meters outward. After one orbit, how far off is the "
@@ -1057,10 +1058,10 @@ class Lecture(LectureScene):
 
         aa = VGroup(MathTex(r"\Phi^T J\,\Phi = J", font_size=MS),
                     MathTex(r"\det\Phi = " + f"{DET:.10f}", font_size=MS, color=OKC)).arrange(RIGHT, buff=0.6)
-        self.fitw(aa, x1 - x0 + 0.6)
+        self.fitw(aa, 7.4)
         aa.move_to([(x0 + x1) / 2, 2.45, 0])
         self.req(aa.get_bottom()[1] > y1 + 0.35 and aa.get_right()[0] < q.get_left()[0] - 0.1, 11)
-        txt = ("It is one, to ten decimals. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its "
+        txt = ("The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its "
                "determinant stays one. That gives you a free test for your code.")
         with self.S(txt, cite="Cunningham, Margolis & Woffinden, AAS 26-795 (NTRS 20260005716), p. 4, Eqs. (9)–(11); "
                               "lesson m08 L4", tone="key") as t:
@@ -1171,19 +1172,20 @@ class Lecture(LectureScene):
         vals = VGroup(MathTex(f"{SIGPOS_K[1]:.0f}", font_size=MS, color=OKC).next_to(bars[1], UP, buff=0.12),
                       MathTex(f"{SIGPOS_K[-1]:.0f}", font_size=MS, color=OKC).next_to(bars[-1], UP, buff=0.12))
         ans = VGroup(Text("No.", font_size=TX, color=OKC),
-                     Text("only partials and weights", font_size=TS, color=WHITE),
-                     Text("→ known before any data", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.3)
-        self.fitw(ans, 4.0)
-        ans.move_to([4.4, 0.6, 0])
+                     Text("only partials", font_size=TS, color=WHITE),
+                     Text("and weights", font_size=TS, color=WHITE),
+                     Text("→ known before data", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.25)
+        self.fitw(ans, 4.3)
+        ans.move_to([4.3, 0.6, 0])
         self.req(ans.get_left()[0] > x1 + 0.6, 15)
         cmp_ = Text("computed", font_size=TS, color=GREY_B).move_to([4.4, -2.2, 0])
         txt = ("No. It holds only partials and weights. So you can compute it before any data arrive, and see how "
                "much each pass helps.")
         with self.S(txt, cite="Vallado §10.3, p. 757") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(ans[0]), FadeIn(ans[1])], keep=[hd], rt=1.0)
+            self.swap([FadeIn(ans[0]), FadeIn(ans[1]), FadeIn(ans[2])], keep=[hd], rt=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(fr), FadeIn(ans[2]), FadeIn(cmp_), run_time=1.0)
+            self.play(FadeIn(fr), FadeIn(ans[3]), FadeIn(cmp_), run_time=1.0)
             self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.3), run_time=2.2)
         txt = ("With one pass, the position is not determined at all. Two passes give about one hundred ten meters. "
                "All six give about ten.")
@@ -1280,8 +1282,8 @@ class Lecture(LectureScene):
         lab = VGroup(MathTex(RMS_S[0].replace(",", r"{,}"), font_size=MS, color=DC).next_to(bars[0], UP, buff=0.12),
                      MathTex(RMS_S[5], font_size=MS, color=OKC).next_to(bars[5], UP, buff=0.12))
         self.req(lab[0].get_top()[1] < CY1, 18)
-        note = VGroup(Text("5 corrections → ≈ 1", font_size=TS, color=OKC),
-                      Text("next: no change → stop", font_size=TS, color=OKC)).arrange(DOWN, buff=0.25)
+        note = VGroup(Text("≈ 1 after 5 steps", font_size=TS, color=OKC),
+                      Text("then no change: stop", font_size=TS, color=OKC)).arrange(DOWN, buff=0.25)
         self.fitw(note, 4.6)
         note.move_to([4.0, -1.5, 0])
         txt = ("Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The "
@@ -1325,7 +1327,7 @@ class Lecture(LectureScene):
         warn = Text("accurate only if the models match reality", font_size=TX, color=BAD)
         self.fitw(warn, CX1 - CX0 - 0.6)
         warn.move_to([0, -2.4, 0])
-        txt = ("The fit gives you more than a state. The inverse of Lambda is the covariance, P zero. Here it says "
+        txt = ("Your fit gives you more than a state. The inverse of Lambda is the covariance, P zero. Here it says "
                "the position is known to about ten meters.")
         with self.S(txt, cite="Vallado §10.3, p. 757, Eq. (10-14); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
@@ -1369,9 +1371,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(r1), run_time=0.8)
 
-        q = VGroup(Text("true noise = 3 × assumed", font_size=TS, color=BAD),
-                   Text("rms = ?", font_size=TX, color=BAD)).arrange(DOWN, buff=0.25)
-        self.fitw(q, 3.3)
+        q = VGroup(Text("true noise", font_size=TS, color=BAD),
+                   Text("= 3 × assumed:", font_size=TS, color=BAD),
+                   Text("rms = ?", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
+        self.fitw(q, 3.4)
         q.move_to([4.9, 2.1, 0])
         self.req(q.get_bottom()[1] > r1.get_top()[1] + 0.1, 21)
         with self.S("Now make the true noise three times bigger than you assumed. What happens to the RMS?",
@@ -1396,8 +1399,8 @@ class Lecture(LectureScene):
         self.fitw(nees, CX1 - CX0 - 0.6)
         nees.move_to([0, 0.6, 0])
         txt = ("Second check, in simulation. Repeat the fit with new noise, and compute the NEES, e transposed, P "
-               "inverse, e. If the estimator is consistent, it follows a chi square law, with a mean of six, one per "
-               "state element.")
+               "inverse, e. If the estimator is consistent, it follows a chi square law. Its mean is six, one "
+               "for each state element.")
         with self.S(txt, cite="Chen et al., arXiv:1807.08855, §II, p. 2, Eq. (18); Chen et al., arXiv:2306.07225, "
                               "§III.A, p. 6, Eqs. (10)–(11); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
@@ -1425,21 +1428,21 @@ class Lecture(LectureScene):
         fr2 = self.plot_frame(hx0, hx1, hy0, hy1, MathTex(r"\epsilon", font_size=MS, color=GREY_B),
                               Text("runs", font_size=TS, color=GREY_B),
                               xticks=[(H(0, 0)[0], "0"), (H(6, 0)[0], "6"), (H(12, 0)[0], "12")])
-        res = VGroup(Text("1000 runs, new noise", font_size=TS, color=WHITE),
+        res = VGroup(Text("1000 runs,", font_size=TS, color=WHITE), Text("new noise", font_size=TS, color=WHITE),
                      Text("(linearised fits)", font_size=TS, color=GREY_B),
                      MathTex(r"\text{mean} = %.2f" % NEES_MEAN, font_size=MT, color=OKC),
                      MathTex(r"\chi^2_6\ \text{curve}", font_size=MS, color=DC)).arrange(DOWN, buff=0.3)
-        self.fitw(res, 4.0)
-        res.move_to([4.3, 0.0, 0])
+        self.fitw(res, 4.4)
+        res.move_to([4.3, -0.2, 0])
         self.req(res.get_left()[0] > hx1 + 0.4, 22)
         txt = ("Let's run a thousand fits. The average NEES comes out at six point zero two. Here, the covariance "
                "matches the real errors.")
         with self.S(txt, cite="Chen et al., arXiv:2306.07225, §III.A, p. 6, Eq. (11)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(fr2), FadeIn(res[0]), FadeIn(res[1])], keep=[hd], rt=1.0)
+            self.swap([FadeIn(fr2), FadeIn(res[0]), FadeIn(res[1]), FadeIn(res[2])], keep=[hd], rt=1.0)
             self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.1), run_time=2.0)
             self.at(t, T[1][0])
-            self.play(Create(mline), FadeIn(res[2]), Create(curve), FadeIn(res[3]), run_time=1.5)
+            self.play(Create(mline), FadeIn(res[3]), Create(curve), FadeIn(res[4]), run_time=1.5)
 
         lim = VGroup(Text("P knows only your models", font_size=TX, color=BAD),
                      Text("station off by 500 m → orbit off by ≥ 500 m", font_size=TS, color=WHITE),
@@ -1506,7 +1509,7 @@ class Lecture(LectureScene):
             h = 1.7 * max(np.log10(v) + 0.5, 0.05) / 5.5
             g.add(ok(Rectangle(width=0.3, height=h, stroke_width=0, fill_color=OKC if i >= 5 else DC,
                                fill_opacity=0.85).move_to(m + np.array([-1.3 + 0.42 * i, -0.9 + h / 2, 0]))))
-        out.append(VGroup(g, cap(3, Text("iterate until RMS settles", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("iterate: RMS settles", font_size=TS))))
         # 5: NEES histogram
         m = mid(4)
         g = VGroup()

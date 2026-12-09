@@ -53,19 +53,19 @@ site is stated as the lesson's Read section states it.
 | 4 | Recap of M08 L2: Stumpff functions C, S (Eq. 2-49) let the universal variable cover all orbit types; r = f r0 + g v0 (Algorithm 8); Lambert: the orbit through two positions in a given time. | Vallado §2.2.4, p. 62, Eq. (2-49); §2.3, p. 94 (Algorithm 8); §7.6, p. 467 | page images in the L2 session; text (467) |
 | 5 | A batch fit (lesson 4) linearises about a reference orbit and needs a first guess (lesson); the method uses a truncated Taylor series, and an initial nominal must be picked. | lesson m08 L3; Vallado §10.3, p. 756 | text |
 | 6 | (After the question) If the initial nominal is not near the global minimum, the iteration may diverge or converge on an incorrect value. Screen: a sketch of a misfit curve with two valleys; a far start slides into the wrong valley (computed descent on the sketch function). | Vallado §10.3, p. 756 | text |
-| 7 | Key: IOD makes the first guess from observations when little is known about the orbit; all methods today use two-body motion (lesson; Herrick–Gibbs substitutes r̈ = −μ r/r³, p. 465; Gauss uses f and g). | Vallado §10.4, p. 766; §7.5.2, p. 465; lesson | text |
+| 7 | Key: IOD makes the first guess from observations when little is known about the orbit; all methods in this lesson use two-body motion (lesson; Herrick–Gibbs substitutes r̈ = −μ r/r³, p. 465; Gauss uses f and g). | Vallado §10.4, p. 766; §7.5.2, p. 465; lesson | text |
 | 8 | Some sensors give only position vectors; Gibbs and Herrick–Gibbs find the velocity from three position vectors; the vectors must be time sequential. Gibbs gives the middle velocity v2. | Vallado §7.5, p. 454; §7.5.1, p. 454; p. 460 | text; page image (460) |
 | 9 | The three vectors are coplanar; Gibbs is vector analysis / geometric (p. 455, p. 459); Algorithm 54 takes r1, r2, r3 only, no times (p. 460). | Vallado §7.5.1, pp. 455, 459; p. 460 (Algorithm 54) | text; page image |
-| 10 | N, D, S from cross products; v2 = √(μ/(ND)) (D × r2/r2 + S). | Vallado §7.5.1, pp. 456–460, Eq. (7-24), Algorithm 54; lesson | page image (460) |
+| 10 | N, D from cross products, S from the vectors and their lengths (narration: "from cross products and lengths"); v2 = √(μ/(ND)) (D × r2/r2 + S). | Vallado §7.5.1, pp. 456–460, Eq. (7-24), Algorithm 54; lesson | page image (460) |
 | 11 | (Computed) three positions 15 min apart on an a = 9000 km, e = 0.1 orbit, about 46° apart: Gibbs v2 matches the propagated true velocity to < 10⁻⁹ m/s; |v2| = 7.354 km/s. | computed | numeric (asserted) |
 | 12 | Real observations deviate from the plane; set the coplanarity tolerance before solving (p. 455); α_cop (Eq. 7-27); typical real-world sensor values may vary by as much as 2° or 3° (p. 460). | Vallado §7.5.1, p. 455; p. 460, Eq. (7-27); lesson | text; page image (460) |
 | 13 | (Quick-check answer, computed) the same positions in reverse order give −v2: N, D and S change sign. | computed (algebra and numeric, asserted) | numeric |
 | 14 | Key: changing from a sequential order gives erroneous results. | Vallado §7.5.1, p. 454 | text |
 | 15 | A sensor site's pass gives hundreds of very close observations; for very close vectors Gibbs is unreliable (p. 461); Gibbs works "tolerably" down to about 1° and degrades quickly below (p. 459). Screen: computed pass dots on the example orbit. | Vallado §7.5.2, p. 461; §7.5.1, p. 459 | text |
-| 16 | Herrick–Gibbs uses the times; Taylor series of r about t2 (Eq. 7-28); accelerations replaced with r̈ = −μ r/r³ (p. 465). | Vallado §7.5.2, pp. 462–465, Eq. (7-28); lesson | text (462–465) |
+| 16 | Herrick–Gibbs uses the times; Taylor series of r about t2 (Eq. 7-28; the screen shows only r2 + ṙ2 (t − t2) + …, so that the second-order term next to r̈ = −μ r/r³ does not give away D4); accelerations replaced with r̈ = −μ r/r³ (p. 465). | Vallado §7.5.2, pp. 462–465, Eq. (7-28); lesson | text (462–465) |
 | 17 | Herrick–Gibbs formula (Algorithm 55); without the μ terms a finite-difference formula, the μ terms put the physics in (lesson wording). | Vallado §7.5.2, p. 466 (Algorithm 55); lesson | page image |
 | 18 | (Computed, after the prediction) 1 min apart (3.0°), no noise: without the μ terms 3.1 m/s velocity error, with them 1.7 mm/s. | computed | numeric (asserted) |
-| 19 | Crossover between 1° and 5° (p. 467); for Herrick–Gibbs 3° may be acceptable, 70° erroneous; the closer the vectors, the greater the impact of observation errors (p. 462). | Vallado §7.5.2, p. 467; p. 462 | text |
+| 19 | Crossover between 1° and 5° (p. 467); for Herrick–Gibbs 3° "may be acceptable" (narration and label keep the hedge), 70° erroneous; the closer the vectors, the greater the impact of observation errors (p. 462). | Vallado §7.5.2, p. 467; p. 462 | text |
 | 20 | Key: close → Herrick–Gibbs, far → Gibbs (p. 467: below 1° HG superior, above 5° Gibbs superior); where depends on the noise: the notebook measures it (lesson). | Vallado §7.5.2, p. 467; lesson | text |
 | 21 | Optical sensors give angles without range; the satellite is compared with known stars in the picture; topocentric right ascension and declination. | Vallado §7.3, pp. 433–434 | text; page image (434) |
 | 22 | L̂ = [cos δ cos α, cos δ sin α, sin δ]ᵀ. | Vallado §7.3, p. 434, Eq. (7-4) | page image |
@@ -79,7 +79,7 @@ site is stated as the lesson's Read section states it.
 | 30 | Closing equation r2² = ρ2² + 2ρ2 (L̂2 · R2) + R2² (Eq. 7-6 squared); degree-eight polynomial in r2 with powers 8, 6, 3, 0 (Eq. 7-16). | Vallado §7.3, p. 435, Eq. (7-6); §7.3.2, p. 441, Eq. (7-16); lesson | page images |
 | 31 | (Computed) one site at 30-odd degrees latitude turning with the Earth, three sightings 2 min apart (about 7° of orbit, elevations above 30°): the series range curve and the geometry range curve cross at the one positive real root, r2 ≈ 7171 km. | computed | numeric (asserted) |
 | 32 | Choosing between several positive real roots is a difficulty (p. 441; p. 438 "can be very difficult"); the grader avoids that case (lesson). | Vallado §7.3.2, p. 441; §7.3.1, p. 438; lesson | page image (441); text |
-| 33 | (Computed, after the prediction) the first estimate is off by 4.3 km (true radius 7175 km). | computed | numeric (asserted) |
+| 33 | (Computed, after the prediction) the first estimate's position vector is off by 4.3 km (screen "position off by 4.3 km", "true radius: 7 175 km"; the radius itself is off by 3.9 km, not shown). | computed | numeric (asserted) |
 | 34 | Refine: use the f and g functions instead of the series on the iterations (Prussing and Conway, p. 441); solve again and repeat until the slant ranges converge (p. 442); lesson: exact f, g from the current r2, v2 with the universal variable. Computed: 19 passes, position error < 1 mm. | Vallado §7.3.2, pp. 441–442; lesson (step 7); computed | page image (441); text (442); numeric (asserted) |
 | 35 | Key: Long et al. (1989) suggest Gauss works best below about 60° separation, remarkably well at 10° or less (p. 439); it seldom finds an exact answer and is best suited for use with differential correction (Chap. 10) (p. 442). | Vallado §7.3.2, p. 439; p. 442 | page image (439); text (442) |
 | 36 | Recap (one key block, five pictures) of rows 6, 9, 16/20, 23, 30/34. | Vallado §10.3, p. 756; §7.5.1, p. 459; §7.5.2, p. 467; §7.3, p. 434; §7.3.2, pp. 441–442 | as above |
@@ -102,9 +102,9 @@ site is stated as the lesson's Read section states it.
 | "linear model around a reference orbit, needs a starting guess"; "may diverge, or settle on a wrong answer" | lesson; Vallado p. 756 |
 | N, D, S, v2 = √(μ/(ND))(D × r2/r2 + S) | Vallado p. 460 (Algorithm 54, page image); lesson |
 | "real sensors: up to 2–3°", "set your tolerance first" | Vallado p. 460 (image), p. 455 |
-| r(t) = r2 + ṙ2 (t − t2) + r̈2 (t − t2)²/2 + …; r̈ = −μ r/r³ | Vallado p. 462 (Taylor form), p. 465 |
+| r(t) = r2 + ṙ2 (t − t2) + …; r̈ = −μ r/r³ | Vallado p. 462 (Taylor form), p. 465 |
 | Herrick–Gibbs v2 (three lines), Δt_ij = t_i − t_j | Vallado p. 466 (Algorithm 55, page image); lesson |
-| spacing axis: crossover 1°–5°, HG 3° acceptable, 70° erroneous; "closer vectors: noise hurts more" | Vallado p. 467, p. 462 |
+| spacing axis: crossover 1°–5°, HG 3° may be acceptable, 70° erroneous; "closer vectors: noise hurts more" | Vallado p. 467, p. 462 |
 | L̂ = [cos δ cos α, cos δ sin α, sin δ]ᵀ | Vallado p. 434, Eq. (7-4) (image) |
 | r_i = R_i + ρ_i L̂_i | Vallado p. 434, Eq. (7-5) (image) |
 | 3 × (α, δ) = 6 | Vallado pp. 433, 435 |
