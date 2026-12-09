@@ -747,11 +747,11 @@ class Lecture(LectureScene):
                "side zero point two.")
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4), (7) (α = 1, κ = 1.5)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(steps), FadeOut(bell_l), FadeIn(nums[0]), run_time=1.0)
+            self.play(FadeOut(steps), FadeOut(bell_l), FadeIn(nums[0:2]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(nums[1]), run_time=1.0)
-            self.at(t, T[3][0])
             self.play(FadeIn(nums[2]), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(FadeIn(nums[3]), run_time=1.0)
 
         ekf_l = MathTex(r"\text{tangent: } 1.00", font_size=MS, color=BC)
         ut_l = MathTex(r"\text{3 points: } ?", font_size=MS, color=EC)
