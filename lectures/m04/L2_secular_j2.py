@@ -785,7 +785,7 @@ class Lecture(LectureScene):
         to = VGroup(Text("drifts", font_size=TS, color=NC),
                     Text("5° per day", font_size=TS, color=NC)).arrange(DOWN, buff=0.2).move_to([4.6, -1.65, 0])
         txt = ("The semi-major axis swings by about twelve kilometers, twice per orbit. But on average, it does not "
-               "move. The node also wiggles a little. But it drifts steadily, about five degrees in one day.")
+               "move. The node is different. It drifts steadily, about five degrees in one day.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(ta), run_time=0.9)
@@ -886,8 +886,11 @@ class Lecture(LectureScene):
 
         nd0 = Dot(n_round, radius=0.13, color=GREY_B)
         nd1 = Dot(n_bulge, radius=0.14, color=NC)
-        l0 = Text("round Earth", font_size=TS, color=GREY_B).next_to(nd0, DOWN, buff=0.45).shift(0.5 * RIGHT)
-        l1 = Text("with bulge", font_size=TS, color=NC).next_to(nd1, DOWN, buff=0.45).shift(0.4 * LEFT)
+        l0 = Text("round Earth", font_size=TS, color=GREY_B).next_to(nd0, DOWN, buff=0.45)
+        l0.shift((nd0.get_x() - 0.3 - l0.get_left()[0]) * RIGHT)
+        l1 = Text("with bulge", font_size=TS, color=NC).next_to(nd1, DOWN, buff=0.45)
+        l1.shift((nd1.get_x() + 0.3 - l1.get_right()[0]) * RIGHT)
+        assert l1.get_right()[0] + 0.5 < l0.get_left()[0]
         nodes = VGroup(*[Dot(n_bulge + k * 1.0 * LEFT, radius=0.11, color=NC) for k in (1, 2)])
         west = ok(arrow2(n_bulge + np.array([-0.55, 0.35, 0]), n_bulge + np.array([-2.35, 0.35, 0]), NC, 6, 0.22))
         # h circles the spin axis (computed from the integrated orbit, side view, as in L1)
@@ -1132,7 +1135,7 @@ class Lecture(LectureScene):
         ndir = dirv(nod_ang)
         orbit_line = ok(Line(Ec - 2.4 * ndir, Ec + 2.4 * ndir, color=NC, stroke_width=6))
         an = Dot(Ec + 2.1 * ndir, radius=0.13, color=NC)
-        anl = Text("node at 08:00", font_size=TS, color=NC).next_to(an, DOWN, buff=0.25)
+        anl = Text("node at 08:00", font_size=TS, color=NC).next_to(an, RIGHT, buff=0.2).shift(0.45 * DOWN)
         names = VGroup(Text("named by the local time", font_size=TS, color=WHITE),
                        Text("of the ascending node", font_size=TS, color=WHITE),
                        Text("e.g. an 0800 orbit", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
@@ -1171,7 +1174,7 @@ class Lecture(LectureScene):
         wl = Text("window", font_size=TS, color=GREY_B).move_to(pw.P(5, 1) + 0.45 * UP)
         nl = MathTex(r"\Delta\Omega", font_size=MS, color=NC).move_to([-4.9, 2.25, 0])
         tl = Text("time", font_size=TS, color=GREY_B).move_to(pw.P(9.0, -1.25) + 0.45 * DOWN)
-        sk = Text("sketch", font_size=TS, color=GREY_B).move_to(pw.P(2.5, -1.0) + 0.45 * DOWN)
+        sk = Text("sketch", font_size=TS, color=GREY_B).move_to(pw.P(2.5, -1.25) + 0.45 * DOWN)
         keep = VGroup(Text("rate: most sensitive to i", font_size=TS, color=WHITE),
                       Text("the Sun's pull drifts i", font_size=TS, color=SUNC),
                       Text("burns change i, overshoot", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT,
@@ -1228,7 +1231,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(dhi), GrowArrow(up), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ans), run_time=0.9)
-            with self.key_after(t, "A Sun synchronous orbit is retrograde. J two turns its node east, at the same rate as the Sun.",
+            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, at the same rate as the Sun.",
                                 cite="Vallado §11.4.1, p. 863") as t2:
                 self.seq(t2, [(Indicate(c3, color=NC, scale_factor=1.03), 1.5)])
 
@@ -1359,7 +1362,7 @@ class Lecture(LectureScene):
         cw1 = pw.curve(days[:WRAP_K + 1], np.degrees(OM_W[:WRAP_K + 1]), NC, 6)
         cw2 = pw.curve(days[WRAP_K + 1:], np.degrees(OM_W[WRAP_K + 1:]), NC, 6)
         yl = MathTex(r"\Omega\ (^\circ)", font_size=MS, color=NC).move_to([-3.6, 2.55, 0])
-        xl = Text("days", font_size=TS, color=GREY_B).move_to([6.1, -1.75, 0])
+        xl = Text("days", font_size=TS, color=GREY_B).move_to([6.1, -1.3, 0])
         wl = Text("wrapped to 0…360°", font_size=TS, color=VC).move_to(pw.P(14, 200))
         txt = ("In the notebook, you measure these rates yourself. A propagation gives you osculating angles. They "
                "are wrapped into one turn, and they wiggle. Here is the node of our orbit, over twenty days.")

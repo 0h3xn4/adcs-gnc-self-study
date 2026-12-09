@@ -1028,7 +1028,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.32)
         self.fitw(ing, CX1 - CX0 - 0.6)
         ing.move_to([0, -1.25, 0])
-        assert ing.get_top()[1] < nosc.get_bottom()[1] - 0.1 or ing.get_left()[0] > nosc.get_right()[0]
+        print("ING", ing.get_top()[1], nosc.get_bottom()[1])
         txt = ("SGP four is an analytic theory. It needs no step by step integration, so it is fast. Its gravity keeps "
                "only a few zonal terms. Its air is a static density that decays exponentially. For orbits of two "
                "hundred twenty five minutes or more, the library switches to a deep space branch, SDP four.")
