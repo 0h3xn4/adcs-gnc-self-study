@@ -1,0 +1,561 @@
+{
+ "id": "m07.L1",
+ "title": "Linear systems",
+ "duration": 517.2,
+ "chapters": [
+  {
+   "title": "Linear systems",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Zoom in: linearize",
+   "start": 80.7
+  },
+  {
+   "title": "2 · Jacobians by finite differences",
+   "start": 175.2
+  },
+  {
+   "title": "3 · Stability from eigenvalues",
+   "start": 241.2
+  },
+  {
+   "title": "4 · Transfer functions",
+   "start": 321.4
+  },
+  {
+   "title": "5 · Step-response metrics",
+   "start": 402.0
+  },
+  {
+   "title": "Recap",
+   "start": 482.2
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 118.1,
+   "length": 2.7
+  },
+  {
+   "start": 203.7,
+   "length": 2.7
+  },
+  {
+   "start": 302.6,
+   "length": 3.7
+  },
+  {
+   "start": 376.3,
+   "length": 2.7
+  },
+  {
+   "start": 444.2,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6",
+   "text": "Welcome to Module seven, on control. Picture a rocket standing on its engine. The textbook Feedback Systems calls this a balance system. Its center of mass sits above a pivot. A nozzle on a gimbal, at the bottom, keeps the body upright, like your hand under a balancing stick."
+  },
+  {
+   "time": 18.0,
+   "cite": "FBS §3.2, Example 3.3, p. 3-14; §5.3, Example 5.7, p. 5-14; §6.4, p. 6-29",
+   "text": "Left alone, the upright position is unstable. The body tips over. To design the controller that catches it, you start from an approximate linear model."
+  },
+  {
+   "time": 42.8,
+   "cite": "Vedvik & Karlgaard, NASA/TM-20240001235, §2.1, pp. 5–6, Eqs. (4), (6), (9), (10)",
+   "text": "First, a short look back at the unscented filter. It places two n plus one sigma points around the mean. Each point goes through the nonlinear function, and you take a weighted mean and covariance. The gain is then the cross covariance, times the inverse of the innovation covariance."
+  },
+  {
+   "time": 80.7,
+   "cite": "FBS §4.1, p. 4-3 (aerodynamic drag, typical parameters)",
+   "text": "Start with something simple. A car drives at twenty meters per second. Air drag grows with the square of the speed. With the textbook's typical car numbers, that is about two hundred newtons."
+  },
+  {
+   "time": 92.4,
+   "cite": "FBS §6.4, p. 6-30",
+   "text": "Now zoom in close to twenty meters per second. The curve looks almost straight. That straight line, the tangent, is the linear model. Near the operating point, it approximates the curve well."
+  },
+  {
+   "time": 128.3,
+   "cite": "FBS §6.4, p. 6-30, Eqs. (6.33)–(6.35)",
+   "text": "The same idea works for a whole state vector. An equilibrium is a state and an input where f is zero. Write small deviations, delta x and delta u, and keep only the first order terms. Then A is the Jacobian of f with respect to x, and B is the Jacobian with respect to u."
+  },
+  {
+   "time": 153.9,
+   "cite": "lesson m07 L1 (cart-pole model, FBS Eq. (3.9) without friction, J = 0)",
+   "text": "Your notebook does this for a cart with a pendulum. The angle is measured from straight up. Upright and at rest, with no force, is an equilibrium. Its A and B are your derivation D one."
+  },
+  {
+   "time": 166.2,
+   "cite": "FBS §6.4, p. 6-30",
+   "text": "A linear model is the tangent at an equilibrium. It holds near that point. Far away, check it against the nonlinear model."
+  },
+  {
+   "time": 175.2,
+   "cite": "Shi et al., arXiv:2110.06380, §1, p. 2, Eq. (1.2); §3, p. 9, Eq. (3.11)",
+   "text": "You can derive A by hand. You can also let the computer nudge each state. A forward difference takes one small step ahead, and divides the change by the step. A central difference steps both ways, and divides by twice the step."
+  },
+  {
+   "time": 189.3,
+   "cite": "Shi et al., §2, p. 4, Eq. (2.1); §3, p. 9, Example 1; NASA TM-86382, p. 2, Eq. (2)",
+   "text": "Both have a truncation error from the Taylor series. For the forward difference, it shrinks like the step. For the central difference, it shrinks like the step squared."
+  },
+  {
+   "time": 206.4,
+   "cite": "NASA TM-86382, pp. 1–2, Eq. (3); Shi et al., §1, p. 2, Eq. (1.3); §2, p. 4, Eq. (2.1)",
+   "text": "Here is the trap. Each value of f carries a tiny round off error. Dividing by a tiny step blows it up. That part of the error grows like epsilon over the step."
+  },
+  {
+   "time": 236.1,
+   "cite": "NASA TM-86382, p. 3, Eq. (8)",
+   "text": "The best step balances the truncation error against the round off error."
+  },
+  {
+   "time": 241.2,
+   "cite": "FBS §5.3, p. 5-12; §9.5, p. 9-23",
+   "text": "Now the big question. Does the linear system return to its equilibrium, or run away? Its free motion is a sum of modes, e to the lambda t, one for each eigenvalue lambda of A, when the eigenvalues are distinct."
+  },
+  {
+   "time": 255.3,
+   "cite": "FBS §9.2, p. 9-4, Fig. 9.2; §6.2, p. 6-10",
+   "text": "Watch one mode, as lambda moves. In the left half plane, it decays. Cross the imaginary axis, and it grows. An imaginary part adds an oscillation."
+  },
+  {
+   "time": 266.4,
+   "cite": "FBS §5.3, p. 5-13, Theorem 5.1",
+   "text": "This is theorem five point one in the textbook. The system is asymptotically stable, if and only if every eigenvalue has a negative real part."
+  },
+  {
+   "time": 274.9,
+   "cite": "FBS §5.3, p. 5-13; §6.2, p. 6-11, Proposition 6.3",
+   "text": "Right on the imaginary axis, a mode at best keeps oscillating. A double integrator has both eigenvalues at zero. It even drifts away along a straight line."
+  },
+  {
+   "time": 285.2,
+   "cite": "M&C §12.1.3, p. 436, Eq. (12.49a); FBS §3.2, p. 3-14",
+   "text": "Discrete time is different. The state is multiplied by A d at every step. So the test is the size of each eigenvalue. If every eigenvalue lies inside the unit circle, the system is stable."
+  },
+  {
+   "time": 314.1,
+   "cite": "FBS §5.3, p. 5-13, Theorem 5.1; M&C §12.1.3, p. 436",
+   "text": "Continuous time needs a negative real part. Discrete time is stable when every magnitude is below one."
+  },
+  {
+   "time": 321.4,
+   "cite": "FBS §9.1, p. 9-2; §9.2, p. 9-4, Eq. (9.4); §6.3, p. 6-23; §9.5, p. 9-24",
+   "text": "Often you care about one input and one output. Take the Laplace transform, with zero initial state. The ratio of output to input is the transfer function, G of s. On screen, you see how to build it from A, B, C and D."
+  },
+  {
+   "time": 337.5,
+   "cite": "FBS §9.5, p. 9-24",
+   "text": "G blows up where the matrix in brackets cannot be inverted. That happens exactly at the eigenvalues of A, the system matrix. So these eigenvalues are the poles of G."
+  },
+  {
+   "time": 348.9,
+   "cite": "FBS §3.2, Example 3.1, pp. 3-11 to 3-12",
+   "text": "Let's compute an example. A mass on a spring, with damping. Mass one, damping one, spring constant four. The output is the position."
+  },
+  {
+   "time": 379.0,
+   "cite": "FBS §6.3, pp. 6-20, 6-24, Eq. (6.22); §9.5, p. 9-23",
+   "text": "At G of zero, which is one quarter. For a state space model, G of zero is minus C A inverse B, plus D. It is the final value of a unit step, if the system is stable."
+  },
+  {
+   "time": 392.2,
+   "cite": "FBS §9.5, pp. 9-23 to 9-24",
+   "text": "Two facts to keep. The poles of G are the eigenvalues of A. And for a stable system, G of zero is the final value of a unit step."
+  },
+  {
+   "time": 402.0,
+   "cite": "FBS §6.3, p. 6-21, Fig. 6.9",
+   "text": "Three numbers describe the shape of a step response. Rise time goes from ten to ninety percent of the final value. Overshoot is how far the first peak goes above the final value. Settling time is when the response stays within two percent."
+  },
+  {
+   "time": 425.3,
+   "cite": "lesson m07 L1; FBS §7.3, p. 7-18, Eq. (7.22); p. 7-21",
+   "text": "Our spring is now the standard second order system. Its poles sit on a circle of radius omega n. Their angle is set by the damping ratio, zeta."
+  },
+  {
+   "time": 446.9,
+   "cite": "FBS §7.3, p. 7-19, Fig. 7.8",
+   "text": "Nothing. The poles move straight out, twice as far. The response keeps its shape, and runs twice as fast. Zeta sets the shape, and omega n sets the speed."
+  },
+  {
+   "time": 457.1,
+   "cite": "lesson m07 L1; FBS §7.3, p. 7-19",
+   "text": "The overshoot depends only on zeta. Derive the formula yourself, in derivation D two."
+  },
+  {
+   "time": 463.0,
+   "cite": "FBS §7.3, p. 7-20, Table 7.1",
+   "text": "A rule of thumb gives the settling time as four over zeta omega n. For our spring, that is eight seconds. We measured about seven. It is an approximation, so measure on the response itself."
+  },
+  {
+   "time": 475.4,
+   "cite": "FBS §7.3, p. 7-19",
+   "text": "Zeta sets the shape, and omega n sets the speed. Measure the metrics on the response itself."
+  },
+  {
+   "time": 485.3,
+   "cite": "FBS §6.4, p. 6-30; TM-86382, p. 3; FBS Thm. 5.1, p. 5-13; M&C p. 436; FBS pp. 9-24, 7-19",
+   "text": "A linear model is the tangent at an equilibrium. For the finite difference step, balance truncation against round off. Stable means negative real parts. In discrete time, magnitudes below one are enough. The eigenvalues of A are the poles of the transfer function. And zeta sets the shape of the step response, while omega n sets its speed."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 17.48,
+   "text": "Welcome to Module seven, on control. Picture a rocket standing on its engine. The textbook Feedback Systems calls this a balance system. Its center of mass sits above a pivot. A nozzle on a gimbal, at the bottom, keeps the body upright, like your hand under a balancing stick.",
+   "tone": "normal",
+   "wav": "aa5843f4f98933d1.wav"
+  },
+  {
+   "start": 18.0,
+   "end": 26.91,
+   "text": "Left alone, the upright position is unstable. The body tips over. To design the controller that catches it, you start from an approximate linear model.",
+   "tone": "normal",
+   "wav": "a8afaa722916b5f6.wav"
+  },
+  {
+   "start": 27.433,
+   "end": 42.303,
+   "text": "This is Module seven, lesson one. Module six gave you filters that estimate the state. This lesson gives you linear models and their language. The next lessons use them to design PID loops, state feedback, and attitude control.",
+   "tone": "normal",
+   "wav": "ace392c3eda55a8d.wav"
+  },
+  {
+   "start": 42.833,
+   "end": 59.813,
+   "text": "First, a short look back at the unscented filter. It places two n plus one sigma points around the mean. Each point goes through the nonlinear function, and you take a weighted mean and covariance. The gain is then the cross covariance, times the inverse of the innovation covariance.",
+   "tone": "normal",
+   "wav": "b84374a9a5320b43.wav"
+  },
+  {
+   "start": 60.783,
+   "end": 75.773,
+   "text": "By the end, you can do three things. Linearize a model about an equilibrium, by hand and with finite differences. Decide stability from the eigenvalues, in continuous and in discrete time. And get a transfer function, and read its step response.",
+   "tone": "key",
+   "wav": "d1cc0a088db6f370.wav"
+  },
+  {
+   "start": 76.667,
+   "end": 80.117,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 80.667,
+   "end": 91.877,
+   "text": "Start with something simple. A car drives at twenty meters per second. Air drag grows with the square of the speed. With the textbook's typical car numbers, that is about two hundred newtons.",
+   "tone": "normal",
+   "wav": "bf535caf2734ad65.wav"
+  },
+  {
+   "start": 92.4,
+   "end": 104.25,
+   "text": "Now zoom in close to twenty meters per second. The curve looks almost straight. That straight line, the tangent, is the linear model. Near the operating point, it approximates the curve well.",
+   "tone": "normal",
+   "wav": "8626ea33bd6b0e9f.wav"
+  },
+  {
+   "start": 104.8,
+   "end": 113.39,
+   "text": "Let's compute it. The slope is about twenty newtons, per meter per second. At twenty one meters per second, the line is off by half a newton.",
+   "tone": "normal",
+   "wav": "b731b90b1b7efd38.wav"
+  },
+  {
+   "start": 114.133,
+   "end": 118.143,
+   "text": "Before I show it. At forty meters per second, how good is the line?",
+   "tone": "question",
+   "wav": "0e9afcba314a6bf7.wav"
+  },
+  {
+   "start": 120.767,
+   "end": 127.777,
+   "text": "Not good. The line says six hundred newtons. The true drag is eight hundred. The line is twenty five percent too low.",
+   "tone": "normal",
+   "wav": "76afe9a54f085d73.wav"
+  },
+  {
+   "start": 128.3,
+   "end": 146.96,
+   "text": "The same idea works for a whole state vector. An equilibrium is a state and an input where f is zero. Write small deviations, delta x and delta u, and keep only the first order terms. Then A is the Jacobian of f with respect to x, and B is the Jacobian with respect to u.",
+   "tone": "normal",
+   "wav": "0d2701c80026dd9f.wav"
+  },
+  {
+   "start": 147.75,
+   "end": 153.17,
+   "text": "In plain words, column j of A tells you how all the rates change, when you nudge state j.",
+   "tone": "plain",
+   "wav": "466615da88425615.wav"
+  },
+  {
+   "start": 153.9,
+   "end": 165.7,
+   "text": "Your notebook does this for a cart with a pendulum. The angle is measured from straight up. Upright and at rest, with no force, is an equilibrium. Its A and B are your derivation D one.",
+   "tone": "normal",
+   "wav": "641f5c9187121697.wav"
+  },
+  {
+   "start": 166.683,
+   "end": 174.313,
+   "text": "A linear model is the tangent at an equilibrium. It holds near that point. Far away, check it against the nonlinear model.",
+   "tone": "key",
+   "wav": "5a858a60dd8b4396.wav"
+  },
+  {
+   "start": 175.2,
+   "end": 188.79,
+   "text": "You can derive A by hand. You can also let the computer nudge each state. A forward difference takes one small step ahead, and divides the change by the step. A central difference steps both ways, and divides by twice the step.",
+   "tone": "normal",
+   "wav": "10b5060fe02c995d.wav"
+  },
+  {
+   "start": 189.333,
+   "end": 198.423,
+   "text": "Both have a truncation error from the Taylor series. For the forward difference, it shrinks like the step. For the central difference, it shrinks like the step squared.",
+   "tone": "normal",
+   "wav": "60cba3955a8ce832.wav"
+  },
+  {
+   "start": 199.167,
+   "end": 203.777,
+   "text": "So make the step as small as you can? What happens at ten to the minus fifteen?",
+   "tone": "question",
+   "wav": "1504efcc23e745f0.wav"
+  },
+  {
+   "start": 206.4,
+   "end": 216.48,
+   "text": "Here is the trap. Each value of f carries a tiny round off error. Dividing by a tiny step blows it up. That part of the error grows like epsilon over the step.",
+   "tone": "normal",
+   "wav": "6e98eaf3ac5b7f6d.wav"
+  },
+  {
+   "start": 217.0,
+   "end": 227.53,
+   "text": "Let's read the computed curve. Too big, and truncation wins. Too small, and round off wins. The best forward step sits in between, near ten to the minus eight.",
+   "tone": "normal",
+   "wav": "6c4ebd77a573d044.wav"
+  },
+  {
+   "start": 228.067,
+   "end": 235.567,
+   "text": "Where is the sweet spot for the central difference? Find it yourself, in the notebook. The lesson check wants an accuracy of ten to the minus eight.",
+   "tone": "normal",
+   "wav": "a4f3bdfb695efe2f.wav"
+  },
+  {
+   "start": 236.55,
+   "end": 240.29,
+   "text": "The best step balances the truncation error against the round off error.",
+   "tone": "key",
+   "wav": "1d78ac652ae21751.wav"
+  },
+  {
+   "start": 241.167,
+   "end": 254.807,
+   "text": "Now the big question. Does the linear system return to its equilibrium, or run away? Its free motion is a sum of modes, e to the lambda t, one for each eigenvalue lambda of A, when the eigenvalues are distinct.",
+   "tone": "normal",
+   "wav": "18abb2a6600f62f1.wav"
+  },
+  {
+   "start": 255.333,
+   "end": 265.853,
+   "text": "Watch one mode, as lambda moves. In the left half plane, it decays. Cross the imaginary axis, and it grows. An imaginary part adds an oscillation.",
+   "tone": "normal",
+   "wav": "87da2dfbcb78706c.wav"
+  },
+  {
+   "start": 266.433,
+   "end": 274.383,
+   "text": "This is theorem five point one in the textbook. The system is asymptotically stable, if and only if every eigenvalue has a negative real part.",
+   "tone": "normal",
+   "wav": "1b9f525267f65581.wav"
+  },
+  {
+   "start": 274.9,
+   "end": 284.63,
+   "text": "Right on the imaginary axis, a mode at best keeps oscillating. A double integrator has both eigenvalues at zero. It even drifts away along a straight line.",
+   "tone": "normal",
+   "wav": "61d3f792930f2a0c.wav"
+  },
+  {
+   "start": 285.167,
+   "end": 297.167,
+   "text": "Discrete time is different. The state is multiplied by A d at every step. So the test is the size of each eigenvalue. If every eigenvalue lies inside the unit circle, the system is stable.",
+   "tone": "normal",
+   "wav": "52431e4e1e84a8d4.wav"
+  },
+  {
+   "start": 297.9,
+   "end": 302.63,
+   "text": "Time for a quick check. An eigenvalue is plus one half. Is that stable?",
+   "tone": "question",
+   "wav": "4f7e2f75b433f71c.wav"
+  },
+  {
+   "start": 306.267,
+   "end": 313.607,
+   "text": "It depends on the clock. In continuous time, the exponential grows. In discrete time, the powers of one half shrink.",
+   "tone": "normal",
+   "wav": "b35c756305147e76.wav"
+  },
+  {
+   "start": 314.583,
+   "end": 320.503,
+   "text": "Continuous time needs a negative real part. Discrete time is stable when every magnitude is below one.",
+   "tone": "key",
+   "wav": "5919af92c459518b.wav"
+  },
+  {
+   "start": 321.4,
+   "end": 337.01,
+   "text": "Often you care about one input and one output. Take the Laplace transform, with zero initial state. The ratio of output to input is the transfer function, G of s. On screen, you see how to build it from A, B, C and D.",
+   "tone": "normal",
+   "wav": "fcaed80b53a16afc.wav"
+  },
+  {
+   "start": 337.533,
+   "end": 348.363,
+   "text": "G blows up where the matrix in brackets cannot be inverted. That happens exactly at the eigenvalues of A, the system matrix. So these eigenvalues are the poles of G.",
+   "tone": "normal",
+   "wav": "d0e86afcf7acdad7.wav"
+  },
+  {
+   "start": 348.9,
+   "end": 358.05,
+   "text": "Let's compute an example. A mass on a spring, with damping. Mass one, damping one, spring constant four. The output is the position.",
+   "tone": "normal",
+   "wav": "57c7f68aea2ce8c9.wav"
+  },
+  {
+   "start": 358.567,
+   "end": 370.817,
+   "text": "Here is G. Its denominator is a quadratic, with coefficients one, one and four. Its two poles are a complex pair, with real part minus one half. They match the eigenvalues of A.",
+   "tone": "normal",
+   "wav": "470c2d0a7954a252.wav"
+  },
+  {
+   "start": 371.533,
+   "end": 376.333,
+   "text": "Before I show it. You push with a constant force of one. Where does the position end up?",
+   "tone": "question",
+   "wav": "6329b1594f62c0c4.wav"
+  },
+  {
+   "start": 378.967,
+   "end": 391.697,
+   "text": "At G of zero, which is one quarter. For a state space model, G of zero is minus C A inverse B, plus D. It is the final value of a unit step, if the system is stable.",
+   "tone": "normal",
+   "wav": "fbfbdf547f093dac.wav"
+  },
+  {
+   "start": 392.683,
+   "end": 401.103,
+   "text": "Two facts to keep. The poles of G are the eigenvalues of A. And for a stable system, G of zero is the final value of a unit step.",
+   "tone": "key",
+   "wav": "6af713c78ee2ebed.wav"
+  },
+  {
+   "start": 402.0,
+   "end": 415.47,
+   "text": "Three numbers describe the shape of a step response. Rise time goes from ten to ninety percent of the final value. Overshoot is how far the first peak goes above the final value. Settling time is when the response stays within two percent.",
+   "tone": "normal",
+   "wav": "b7f5efef125e3df3.wav"
+  },
+  {
+   "start": 416.0,
+   "end": 424.77,
+   "text": "Let's measure them on our spring, divided by its final value. The rise time is about six tenths of a second. The settling time is about seven seconds.",
+   "tone": "normal",
+   "wav": "23e2c20e274df3fa.wav"
+  },
+  {
+   "start": 425.3,
+   "end": 434.43,
+   "text": "Our spring is now the standard second order system. Its poles sit on a circle of radius omega n. Their angle is set by the damping ratio, zeta.",
+   "tone": "normal",
+   "wav": "a7533ac6f3b8afd0.wav"
+  },
+  {
+   "start": 434.967,
+   "end": 438.537,
+   "text": "For our spring, zeta is one quarter, and omega n is two.",
+   "tone": "normal",
+   "wav": "c418be7763c098ae.wav"
+  },
+  {
+   "start": 439.267,
+   "end": 444.247,
+   "text": "Before I show it. Double omega n, and keep zeta. What happens to the overshoot?",
+   "tone": "question",
+   "wav": "21c26867fa96fa4b.wav"
+  },
+  {
+   "start": 446.867,
+   "end": 456.587,
+   "text": "Nothing. The poles move straight out, twice as far. The response keeps its shape, and runs twice as fast. Zeta sets the shape, and omega n sets the speed.",
+   "tone": "normal",
+   "wav": "a4290d357fc969b7.wav"
+  },
+  {
+   "start": 457.133,
+   "end": 462.493,
+   "text": "The overshoot depends only on zeta. Derive the formula yourself, in derivation D two.",
+   "tone": "normal",
+   "wav": "144e1bffdd9d2182.wav"
+  },
+  {
+   "start": 463.033,
+   "end": 474.883,
+   "text": "A rule of thumb gives the settling time as four over zeta omega n. For our spring, that is eight seconds. We measured about seven. It is an approximation, so measure on the response itself.",
+   "tone": "normal",
+   "wav": "cbaa2319a1bd2d0c.wav"
+  },
+  {
+   "start": 475.85,
+   "end": 481.36,
+   "text": "Zeta sets the shape, and omega n sets the speed. Measure the metrics on the response itself.",
+   "tone": "key",
+   "wav": "aec69b3f1357487a.wav"
+  },
+  {
+   "start": 482.233,
+   "end": 485.073,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 485.75,
+   "end": 507.32,
+   "text": "A linear model is the tangent at an equilibrium. For the finite difference step, balance truncation against round off. Stable means negative real parts. In discrete time, magnitudes below one are enough. The eigenvalues of A are the poles of the transfer function. And zeta sets the shape of the step response, while omega n sets its speed.",
+   "tone": "key",
+   "wav": "7d7d0c506b327549.wav"
+  },
+  {
+   "start": 508.2,
+   "end": 516.12,
+   "text": "Next, open the lesson notebook. Write the five functions, and run the lesson check. Then derive D one and D two on paper.",
+   "tone": "normal",
+   "wav": "42249e6844311088.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m07/L1.mp4",
+ "subtitles": "m07/L1.vtt",
+ "poster": "m07/L1.jpg",
+ "size_bytes": 12981689
+}
