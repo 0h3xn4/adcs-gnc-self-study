@@ -176,3 +176,27 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
   spoken ("more than half a century ago"); it stays on screen.
 - "q hat" is avoided (a lone "q" was heard as "cue" in M01 L3); the narration
   says "the estimate" or "the estimated quaternion". "q method" → "Davenport's method".
+
+## Changes after the checks (visual check, render, frame review, listen-check)
+
+- Narration reworded where the voice hiccuped or the recogniser flagged a
+  take: "four by four covariance" → "covariance matrix"; the Φ block
+  reworded; "Watch a cloud…" and "Each point…" sentences reworded;
+  "It can." → "The filter finds it."; the update block now says "The update
+  is the one you know from lesson one. With a zero prior error state, the
+  correction is just K times the residual."
+- Recap: "A full quaternion carries the estimate" → "The estimate is a full
+  unit quaternion" ("quaternion" was once heard as "chronoon"). The two
+  recap blocks were merged into one, to remove a 1.4 s gap between two
+  "key" blocks.
+- "in body axes" → "in the body frame" in the measurement block (heard as
+  "body axis"; block 11 keeps "body axes", heard correctly).
+- "normalise" → "normalize" on screen and in the narration.
+- Screen: chip boxes now widen to fit their label (the "1969 · SPARS" and
+  "NASA MMS" labels overflowed); the D6/D7 chips use math type for Q_d and
+  H_θ; "b̂" in the Shuster note is set as math.
+- Title card: "about 9 minutes" (rendered length 8.8 min).
+- Recogniser spellings, not voice faults (listen-checked): "Shuster" is
+  written "Schuster", "SPARS"/"Multimission" as "SPARS"/"multi-mission",
+  "attitude reference system" as "attitude-referenced system", "six by six"
+  as "6x6", "Q d" as "QD".

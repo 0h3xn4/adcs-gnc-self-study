@@ -74,8 +74,7 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | 28 | Two vectors close together: the error about their common direction grows (20° apart, equal noise: 5.7 × the error across, computed). | M&C §5.5.3, pp. 207–208, Eq. (5.120) (the term divided by ‖b1 × b2‖²); lesson | page images; numeric |
 | 29 | Quick check: a vector along b3 carries no information about a rotation about b3. | M&C §5.5.2, p. 207, Eq. (5.114) | page images |
 | 30 | Key: directions close together give a large error about their common direction. | M&C §5.5.3, pp. 207–208, Eq. (5.120) | page images |
-| 31 | Recap key 1: two non-parallel directions fix the attitude; TRIAD trusts its first vector; weights 1/σ². | M&C §5.1, pp. 184–185; §5.2, p. 186; §5.5.2, p. 206, Eq. (5.112) | as rows 9, 15, 17 |
-| 32 | Recap key 2: q method = top eigenvector of K; close directions give a large error about their common direction. | M&C §5.3.1, p. 188, Eq. (5.23); §5.5.3, pp. 207–208, Eq. (5.120) | as rows 25, 30 |
+| 31 | Recap key: two non-parallel directions fix the attitude; TRIAD trusts its first vector; weights 1/σ²; q method = top eigenvector of K; close directions give a large error about their common direction. | M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188, Eq. (5.23); §5.5.2, p. 206, Eq. (5.112); §5.5.3, pp. 207–208, Eq. (5.120) | as rows 9, 15, 17, 25, 30 |
 
 ## Computed on screen (no citation needed)
 
@@ -133,7 +132,10 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 - American spelling "minimizes", "maximizing" (Whisper output spelling).
 - Sentences with a detached sound in every take were reworded: the
   magnetometer cone, the triad construction, the computer history and the
-  noise assumption of the covariance.
+  noise assumption of the covariance ("in the body frame" is
+  dropped there; the screen note keeps "body frame").
+- The two recap key blocks are one block (two key blocks in a row left a
+  1.4 s silence between them).
 - "Wahba" stays: Whisper writes "Waba" (the name is not in the recogniser's
   names prompt). The listen-check result is in the final report.
 - Goals: "predict" became "estimate" on screen and in the narration (the

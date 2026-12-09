@@ -617,7 +617,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 6 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -959,7 +959,7 @@ class Lecture(LectureScene):
         rclamp(f)
         t1lab = self.vec_label(r"\mathbf v_1 = \mathbf t_1", P3(V1, o, s), SUNC, np.array([0.75, 0.3, 0]))
         txt = ("It builds a new frame from the two vectors. The first axis is the first vector. The second axis "
-               "lies along their cross product. The third completes a right handed set.")
+               "lies along their cross product. The last axis completes a right handed set.")
         with self.S(txt, cite="M&C §5.1, p. 185, Eq. (5.5)") as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=[hd, base], rt=0.6)
@@ -1368,7 +1368,7 @@ class Lecture(LectureScene):
         ).arrange(DOWN, buff=0.5)
         self.fitw(hist, CX1 - CX0 - 0.6)
         hist.move_to([0, -0.15, 0])
-        txt = ("On early computers, the q method could not run often enough for Magsat. So Quest "
+        txt = ("Early computers could not run the q method often enough for Magsat. So Quest "
                "finds the largest eigenvalue by Newton Raphson iteration on the characteristic equation. Today, the "
                "book still calls Davenport's method the best choice, when a robust eigenvalue solver is available.")
         with self.S(txt, cite="M&C §5.3.2, pp. 189–191; §5.3.1, p. 189; Ch. 1, p. 2") as t:
@@ -1438,7 +1438,7 @@ class Lecture(LectureScene):
         self.fitw(notes, CX1 - CX0 - 0.6)
         notes.move_to([0, -1.9, 0])
         txt = ("Add up the information of all the vectors, each weighted by one over its noise variance. The inverse of "
-               "the sum is the covariance of the attitude error, in the body frame. This assumes small noise that is "
+               "the sum is the covariance of the attitude error. This assumes small noise that is "
                "symmetric about each vector.")
         with self.S(txt, cite="M&C §5.5.2, pp. 205–206, Eqs. (5.107), (5.112)–(5.114)") as t:
             T = self.sent_times(t, txt)
@@ -1605,20 +1605,16 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Two directions that are not parallel fix the attitude. Triad trusts its first vector, so put your best "
-               "sensor first. Wahba weights every vector by one over its noise variance.")
-        with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.5.2, p. 206, Eq. (5.112)", tone="key") as t:
+               "sensor first. Wahba weights every vector by one over its noise variance. The q method takes the "
+               "eigenvector of K with the largest eigenvalue. And directions close together give a large error about "
+               "their common direction.")
+        with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188; §5.5.2–5.5.3, pp. 206–208",
+                    tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=SUNC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("The q method takes the eigenvector of K with the largest eigenvalue. And directions close together give "
-               "a large error about their common direction.")
-        with self.S(txt, cite="M&C §5.3.1, p. 188, Eq. (5.23); §5.5.3, pp. 207–208, Eq. (5.120)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            for k in range(2):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=SUNC),
