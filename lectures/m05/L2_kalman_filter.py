@@ -210,6 +210,17 @@ assert PS32[0, 0] == 0.0                                                        
 assert abs(PJ32[0, 0] - PEX[0, 0]) / PEX[0, 0] < 1e-3 and f"{PEX[0, 0]:.1e}" == "1.0e-04"
 assert np.min(np.linalg.eigvalsh(PJ32.astype(float))) > 0
 
+# chapter 4, third reason: scalar example (h = 1), true variance against the gain (internal formulas only)
+PS_, RS_ = 4.0, 1.0
+_kk = np.linspace(0.0, 1.4, 1401)
+_jv = (1 - _kk) ** 2 * PS_ + _kk ** 2 * RS_          # true variance (Joseph), never shown as a formula
+_sv = (1 - _kk) * PS_                                # short form
+KS_ = _kk[np.argmin(_jv)]
+assert abs(np.interp(KS_, _kk, _jv) - np.interp(KS_, _kk, _sv)) < 1e-6           # they meet at the best gain
+assert np.all(_jv >= _jv.min()) and np.all(_sv[_kk > 1.0] < 0) and np.all(_jv > 0)  # short form below zero beyond one
+_d = 0.05
+assert (np.interp(KS_ + _d, _kk, _jv) - _jv.min()) < 0.1 * abs(np.interp(KS_ + _d, _kk, _sv) - np.interp(KS_, _kk, _sv))
+
 # chapter 5: a random constant (F = 1, Q = 0, H = 1), the Kalman filter versus batch least squares
 N5 = 25
 X0_HAT, P0_5, R5 = 0.0, 4.0, 1.0
@@ -382,7 +393,7 @@ def phase_axes():
     ax = VGroup(ok(arrow2(pp(-4.6, 0), [PBOX[1] - 0.1, P_ORG[1], 0], NC, 4, 0.18)),
                 ok(arrow2(pp(0, -2.6), [P_ORG[0], PBOX[3] - 0.15, 0], NC, 4, 0.18)))
     lab = VGroup(Text("position (m)", font_size=TS, color=NC), Text("velocity (m/s)", font_size=TS, color=NC))
-    lab[0].next_to([PBOX[1] - 0.1, P_ORG[1], 0], DOWN, buff=0.15).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
+    lab[0].next_to([PBOX[1] - 0.1, P_ORG[1], 0], UP, buff=0.15).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
     lab[1].next_to([P_ORG[0], PBOX[3] - 0.15, 0], RIGHT, buff=0.15).shift(0.25 * DOWN)
     ticks = VGroup()
     for p in (2, 4, 6):
@@ -646,9 +657,9 @@ class Lecture(LectureScene):
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. Write the predict and update steps from memory. Use the Joseph form, "
-               "and say when the short form is wrong. And show that a filter without process noise is batch least "
-               "squares.")
+        txt = ("By the end, you can do three things. First, you write the predict and update steps from memory. Second, "
+               "you use the Joseph form, and say when the short form is wrong. Third, you show that a filter without "
+               "process noise is batch least squares.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -681,7 +692,7 @@ class Lecture(LectureScene):
         # 1: cloud and ellipse
         c = mid(0)
         out.append(VGroup(VGroup(cloud(c, pts, kt, r=0.04), ellipse(c, np.zeros(2), P0, kt, sw=5)),
-                          cap(0, Text("P: the shape of the cloud", font_size=TS))))
+                          cap(0, Text("P: cloud shape", font_size=TS))))
         # 2: the turned cloud
         c = mid(1)
         th = 30 * D2R
@@ -700,9 +711,10 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_recursive(self):
         hd = self.heading("1 · From batch to recursive")
-        O = np.array([LX, -0.15, 0])
-        k4 = 0.85
-        pbox = (LBOX[0] + 0.1, LBOX[1] - 0.1, CY0 + 0.1, CY1 - 0.1)
+        pbox = (CX0 + 0.1, -1.5, CY0 + 0.1, CY1 - 0.1)
+        O = np.array([(pbox[0] + pbox[1]) / 2, -0.15, 0])
+        k4 = 0.72
+        RX, RW = (-1.2 + CX1) / 2, CX1 + 1.2
         frame = ok(Rectangle(width=pbox[1] - pbox[0], height=pbox[3] - pbox[2], color=GREY_D, stroke_width=4)
                    .move_to([(pbox[0] + pbox[1]) / 2, (pbox[2] + pbox[3]) / 2, 0]))
         st = [strip(O, k4, H3[i], Y3[i], SIGS[i], pbox) for i in range(3)]
@@ -715,7 +727,7 @@ class Lecture(LectureScene):
         bgrp = VGroup(bl, rows).arrange(DOWN, buff=0.25)
         rec = chip("recursive: keep x̂ and P", EC, w=RW - 0.4, h=0.9, fs=TS)
         side = VGroup(bgrp, rec).arrange(DOWN, buff=0.5).move_to([RX, 0.15, 0])
-        txt = ("In lesson one, batch least squares used all three measurements at once. But on a flight computer, "
+        txt = ("In lesson one, you solved least squares with all three measurements at once. But on a flight computer, "
                "measurements arrive one after another. You do not want to solve a growing problem at every step.")
         with self.S(txt, cite="M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18") as t:
             T = self.sent_times(t, txt)
@@ -727,8 +739,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(rec), run_time=1.0)
 
         pl = MathTex(r"\hat{\mathbf x}^-,\ P^-", font_size=MS, color=EC)
-        pl.move_to(O + k4 * to3(XH2) + np.array([-1.5, 1.2, 0]))
-        lab2 = Text("prior = one more measurement", font_size=TS, color=EC)
+        pl.move_to(O + k4 * to3(XH2) + np.array([-1.3, 1.1, 0]))
+        lab2 = VGroup(Text("prior =", font_size=TS, color=EC), Text("one more measurement", font_size=TS, color=EC)
+                      ).arrange(RIGHT, buff=0.2)
         self.fitw(lab2, RW - 0.2)
         lab2.move_to([RX, 2.3, 0])
         txt = ("Here is the trick. Your current estimate is itself a measurement of x, with covariance P minus. So start "
@@ -759,12 +772,21 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(rls), run_time=0.8)
 
+        txt = ("In plain words, the old ellipse and the new strip are two pieces of information. Least squares merges "
+               "them. You never need the older measurements again.")
+        with self.S(txt, cite="M&C §12.3.6, p. 462", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(e2, color=WHITE, scale_factor=1.04), run_time=1.2)
+            self.play(Indicate(st[2], color=BC, scale_factor=1.03), run_time=1.2)
+            self.at(t, T[2][0])
+            self.play(Indicate(eqs[0], color=EC, scale_factor=1.05), run_time=1.2)
+
         q = Text("does the order matter?", font_size=TX, color=EC).move_to([RX, -2.4, 0])
         with self.S("Before I show it. Does the order of the measurements matter?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
-        e31 = ellipse(O, X31, P31, k4, color=BC)
+        e31 = ellipse(O, X31, P31, k4, color=BC, box=pbox)
         e_o = ellipse(O, XO, PO, k4, color=BC)
         lo = Text("order 3, 1, 2: the same", font_size=TS, color=BC)
         lb = Text("= batch of lesson 1", font_size=TS, color=BC)
@@ -779,6 +801,20 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Transform(e31, e_o), FadeIn(lo), run_time=1.8)
             self.play(Indicate(e2, color=WHITE, scale_factor=1.05), FadeIn(lb), run_time=1.2)
+
+        mil = VGroup(Text("matrix inversion lemma:", font_size=TS, color=GREY_B),
+                     VGroup(Text("invert only a matrix", font_size=TS, color=EC),
+                            Text("of the measurement's size", font_size=TS, color=EC)).arrange(DOWN, buff=0.15)
+                     ).arrange(DOWN, buff=0.2)
+        self.fitw(mil, RW - 0.2)
+        mil.move_to([RX, -1.2, 0])
+        txt = ("One more step gives the form that a filter uses. The matrix inversion lemma rewrites the update, so that "
+               "you invert only a matrix of the measurement's size.")
+        with self.S(txt, cite="M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90)") as t:
+            T = self.sent_times(t, txt)
+            self.play(FadeIn(mil[0]), run_time=0.8)
+            self.at(t, T[1][0])
+            self.play(FadeIn(mil[1]), run_time=1.0)
 
         with self.S("Your old estimate is one more measurement. Information adds, one measurement at a time.",
                     cite="M&C §12.3.3, p. 453, Eq. (12.86)", tone="key") as t:
@@ -830,8 +866,8 @@ class Lecture(LectureScene):
         self.fitw(model, RW - 0.2)
         model.move_to([RX, 0.55, 0])
         assert model.get_bottom()[1] > st0.get_top()[1] + 0.1
-        txt = ("The model has two lines. The next state is F times x, plus process noise w, with covariance Q. The "
-               "measurement z is H times x, plus noise v, with covariance R. Both noises are white, and they are "
+        txt = ("The model has two lines. The next state is F times x, plus a process noise w. Its covariance is Q. The "
+               "measurement z is H times x, plus a noise v, with covariance R. Both noises are white, and they are "
                "uncorrelated.")
         with self.S(txt, cite="M&C Table 12.2, p. 467; NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16)") as t:
             T = self.sent_times(t, txt)
@@ -846,7 +882,8 @@ class Lecture(LectureScene):
                     MathTex(r"\Delta t = 1\ \mathrm s", font_size=MS, color=GREY_B)).arrange(RIGHT, buff=0.5)
         self.fitw(fm, RW - 0.2)
         fm.move_to([RX, 1.6, 0])
-        q = Text("no measurement: what happens?", font_size=TX, color=EC)
+        q = VGroup(Text("no measurement:", font_size=TX, color=EC), Text("what happens?", font_size=TX, color=EC)
+                   ).arrange(DOWN, buff=0.15)
         self.fitw(q, RW - 0.2)
         q.move_to([RX, 0.0, 0])
         with self.S("Before I show it. With no measurement, what does the ellipse do?", tone="question") as t:
@@ -875,9 +912,11 @@ class Lecture(LectureScene):
 
         pred = VGroup(MathTex(r"\hat{\mathbf x}^-_{k+1} = F\,\hat{\mathbf x}^+_k", font_size=MT, color=EC),
                       MathTex(r"P^-_{k+1} = F\,P^+_k\,F^T + Q", font_size=MT, color=EC),
-                      Text("minus: before the measurement · plus: after", font_size=TS, color=GREY_B)
+                      VGroup(Text("minus: before the measurement", font_size=TS, color=GREY_B),
+                             Text("plus: after it", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
                       ).arrange(DOWN, buff=0.4)
-        self.fitw(pred, RW - 0.2)
+        for m_ in pred:
+            self.fitw(m_, RW - 0.2)
         pred.move_to([RX, 0.9, 0])
         txt = ("That is the linear map rule of lesson one, plus Q. The predicted estimate is F times x hat plus. Its "
                "covariance is F, times P plus, times F transpose, plus Q. Minus marks values before the measurement, "
@@ -903,7 +942,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Indicate(e0, color=WHITE, scale_factor=1.04), run_time=1.2)
 
-        with self.S("Predict pushes the cloud through F, and Q adds new uncertainty.",
+        with self.S("The predict step pushes the cloud through F, and Q adds new uncertainty.",
                     cite="M&C Eqs. (12.129), (12.131), pp. 465–466", tone="key") as t:
             self.play(Indicate(pred[1], color=EC, scale_factor=1.06), run_time=1.5)
 
@@ -917,7 +956,7 @@ class Lecture(LectureScene):
         xm = Dot(pp(*X_MINUS), radius=0.12, color=EC)
         sbox = (PBOX[0], PBOX[1], PBOX[2], PBOX[3])
         stp = strip(P_ORG, KP, [1.0, 0.0], Z[0], 1.0, sbox)
-        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, PBOX[3] - 0.4, 0])
+        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, 1.55, 0])
         # the innovation along the position axis
         ya = P_ORG[1] - 0.95
         nu_ar = ok(arrow2([pp(X_MINUS[0], 0)[0], ya, 0], [pp(Z[0], 0)[0], ya, 0], WHITE, 6, 0.2))
@@ -989,6 +1028,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(vel), run_time=1.0)
             self.at(t, T[4][0])
             self.play(Indicate(e_m, color=EC, scale_factor=1.04), run_time=1.2)
+
+        txt = ("In plain words, the filter moves from its prediction toward the measurement. The gain decides how far, "
+               "for every part of the state.")
+        with self.S(txt, tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(mv, color=WHITE, scale_factor=1.1), run_time=1.2)
+            self.at(t, T[1][0])
+            self.play(Indicate(vel, color=EC, scale_factor=1.06), run_time=1.2)
 
         q = Text("a very uncertain prediction?", font_size=TX, color=EC)
         self.fitw(q, RW - 0.2)
@@ -1080,11 +1127,12 @@ class Lecture(LectureScene):
         self.fitw(right, RW - 0.2)
         right.move_to([RX, 0.0, 0])
         mw, mh, mcn = ps[1].width, ps[1].height, ps[1].get_center()
-        corner = ok(VGroup(Ellipse(width=mw * 0.46, height=mh * 0.5, color=BAD, stroke_width=5)
+        corner = VGroup(Ellipse(width=mw * 0.46, height=mh * 0.5, color=BAD, stroke_width=5)
                            .move_to(mcn + np.array([mw * 0.24, mh * 0.24, 0])),
                            Ellipse(width=mw * 0.46, height=mh * 0.5, color=BAD, stroke_width=5)
-                           .move_to(mcn + np.array([-mw * 0.24, -mh * 0.24, 0]))))
-        txt = ("Let's compute it, with ten thousand simulated errors, and a gain that is off. The Joseph covariance fits "
+                           .move_to(mcn + np.array([-mw * 0.24, -mh * 0.24, 0])))
+        ok(corner, *corner)
+        txt = ("Let's compute it with a gain that is off, and simulate ten thousand errors. The Joseph covariance fits "
                "the cloud. The short form is not even symmetric.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1125,20 +1173,63 @@ class Lecture(LectureScene):
         grp = VGroup(sp, res).arrange(DOWN, buff=0.45)
         self.fitw(grp, CX1 - CX0 - 0.6)
         grp.move_to([0, -0.2, 0])
-        txt = ("Let's compute it in single precision. The prior is a hundred meters, the sensor one centimeter. The short "
-               "form says the position variance is zero. Joseph gets it right.")
+        txt = ("Let's compute it in single precision. The prior sigma is a hundred meters. The sensor sigma is one "
+               "centimeter. The short form says the position variance is zero. Joseph gets it right.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(sp)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(res[0]), run_time=1.0)
             self.at(t, T[3][0])
+            self.play(FadeIn(res[0]), run_time=1.0)
+            self.at(t, T[4][0])
             self.play(FadeIn(res[1]), FadeIn(res[2]), run_time=1.0)
+
+        self.joseph_plot()
 
         with self.S("The Joseph form is right for any gain, and safer with round-off. It costs a few more matrix "
                     "products.", cite="M&C §12.3.3, p. 453, Eq. (12.91); §12.3.7.1, p. 464; NFBP §1.1.5, p. 6",
                     tone="key") as t:
             self.play(Indicate(res[1], color=OKC, scale_factor=1.06), run_time=1.5)
+
+    def joseph_plot(self):
+        hd = self._headings[-1]
+        x0, x1, y0, y1 = -5.6, 2.2, -2.5, 2.4
+        vmin, vmax, kmax = -2.0, 4.4, 1.4
+
+        def Pt(k, v):
+            return np.array([x0 + (x1 - x0) * k / kmax, y0 + (y1 - y0) * (v - vmin) / (vmax - vmin), 0])
+        ks = np.linspace(0.0, kmax, 71)
+        jv = (1 - ks) ** 2 * PS_ + ks ** 2 * RS_
+        sv = (1 - ks) * PS_
+        axes = VGroup(ok(arrow2(Pt(0, 0), [x1 + 0.4, Pt(0, 0)[1], 0], GREY_B, 5, 0.2)),
+                      ok(arrow2(Pt(0, vmin), [x0, y1 + 0.35, 0], GREY_B, 5, 0.2)))
+        gl = MathTex("K", font_size=MS, color=GREY_B).next_to([x1 + 0.4, Pt(0, 0)[1], 0], DOWN, buff=0.15)
+        one = VGroup(ok(Line(Pt(1, 0) + 0.12 * DOWN, Pt(1, 0) + 0.12 * UP, color=GREY_B, stroke_width=4)),
+                     MathTex("1", font_size=MS, color=GREY_B).next_to(Pt(1, 0), UP, buff=0.2))
+        cj = polyline([Pt(k, v) for k, v in zip(ks, jv)], OKC, 7)
+        cs = polyline([Pt(k, v) for k, v in zip(ks, sv)], BAD, 7)
+        kd = dashed(Pt(KS_, vmin), Pt(KS_, vmax - 0.6), EC, 4)
+        kl = MathTex(r"K^*", font_size=MS, color=EC).next_to(Pt(KS_, vmax - 0.6), UP, buff=0.1)
+        leg = VGroup(Text("true variance", font_size=TS, color=OKC), Text("(Joseph)", font_size=TS, color=OKC),
+                     Text("short form", font_size=TS, color=BAD), Text("scalar example", font_size=TS, color=GREY_B)
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.22)
+        leg[2].shift(0.2 * DOWN)
+        leg[3].shift(0.4 * DOWN)
+        self.fitw(leg, CX1 - x1 - 0.9)
+        leg.move_to([(x1 + 0.6 + CX1) / 2, 0.6, 0])
+        txt = ("There is a third reason. Here is the true variance against the gain, in a scalar example. Near the best "
+               "gain the curve is flat, so a small gain error costs little. The short form is a straight line through "
+               "that point. It is wrong at first order, and beyond a gain of one it even drops below zero.")
+        with self.S(txt, cite="Åström and Murray §8.4, p. 8-19 (completed square)") as t:
+            T = self.sent_times(t, txt)
+            self.swap([FadeIn(axes), FadeIn(gl), FadeIn(one)], keep=[hd], rt=1.0)
+            self.at(t, T[1][0])
+            self.play(Create(cj), FadeIn(leg[0]), FadeIn(leg[1]), FadeIn(leg[3]), run_time=1.8)
+            self.at(t, T[2][0])
+            self.play(Create(kd), FadeIn(kl), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(Create(cs), FadeIn(leg[2]), run_time=1.8)
+            self.at(t, T[4][0] - 0.2)
+            self.play(Indicate(cs, color=BAD, scale_factor=1.03), run_time=1.2)
 
     # ==================================================================
     # 5 · Kalman filter = least squares
@@ -1164,7 +1255,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(lines[3]), run_time=1.0)
 
         # the plot: a random constant, 25 measurements
-        x0, x1, y0, y1 = -5.6, 4.9, -2.55, 2.3
+        x0, x1, y0, y1 = -5.6, 3.3, -2.15, 2.3
+        LGX = (x1 + 0.5 + CX1) / 2
+        LGW = CX1 - x1 - 0.7
         vmin, vmax = -1.0, 3.5
 
         def Pt(k, v):
@@ -1186,8 +1279,8 @@ class Lecture(LectureScene):
         rings = VGroup(*[ok(Circle(radius=0.13, color=BC, stroke_width=5).move_to(Pt(k, BATCH5[k]))) for k in range(N5 + 1)])
         leg = VGroup(Text("measurements", font_size=TS, color=GREY_B), Text("Kalman filter", font_size=TS, color=EC),
                      Text("batch", font_size=TS, color=BC)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        leg.move_to([(x1 + CX1) / 2 + 0.2, 1.7, 0])
-        self.fitw(leg, CX1 - x1 - 0.2)
+        leg.move_to([LGX, 1.7, 0])
+        self.fitw(leg, LGW)
         txt = ("Let's compute it. A constant, measured twenty five times with noise. The yellow line is the Kalman filter.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1198,15 +1291,15 @@ class Lecture(LectureScene):
             self.play(Create(kfl), FadeIn(leg[1]), run_time=1.8)
 
         q = Text("batch: how far off?", font_size=TS, color=EC)
-        self.fitw(q, CX1 - x1 - 0.2)
-        q.move_to([(x1 + CX1) / 2 + 0.2, -0.4, 0])
+        self.fitw(q, LGW)
+        q.move_to([LGX, -0.4, 0])
         with self.S("Before I show it. How far from this line is batch least squares?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
         dlab = VGroup(Text("largest gap:", font_size=TS, color=BC),
                       MathTex(DIFF_TEX, font_size=MS, color=BC)).arrange(DOWN, buff=0.15)
-        self.fitw(dlab, CX1 - x1 - 0.2)
+        self.fitw(dlab, LGW)
         dlab.move_to(q)
         txt = ("Nowhere. The rings sit on the line. The largest gap is round-off. The Kalman gain is the gain of "
                "sequential least squares.")
@@ -1215,6 +1308,11 @@ class Lecture(LectureScene):
             self.play(FadeOut(q), LaggedStart(*[Create(r) for r in rings], lag_ratio=0.08), FadeIn(leg[2]), run_time=2.0)
             self.at(t, T[2][0])
             self.play(FadeIn(dlab), run_time=1.0)
+
+        txt = ("In plain words, the filter does not beat least squares. It finds the same answer, without storing the "
+               "old data.")
+        with self.S(txt, cite="M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18", tone="plain") as t:
+            self.play(Indicate(kfl, color=EC, scale_factor=1.03), run_time=1.5)
 
         # the innovations of the same run
         wmin, wmax = -4.6, 4.6
@@ -1228,11 +1326,11 @@ class Lecture(LectureScene):
         nd = VGroup(*[ok(Dot(Pn(k + 1, NU5[k]), radius=0.08, color=WHITE)) for k in range(N5)])
         nl = VGroup(MathTex(r"\nu_k", font_size=MS, color=WHITE), MathTex(r"\pm 2\sqrt{S_k}", font_size=MS, color=EC)
                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(nl, CX1 - x1 - 0.2)
-        nl.move_to([(x1 + CX1) / 2 + 0.2, 1.5, 0])
+        self.fitw(nl, LGW)
+        nl.move_to([LGX, 1.5, 0])
         wl = Text("white: no pattern", font_size=TS, color=GREY_B)
-        self.fitw(wl, CX1 - x1 - 0.2)
-        wl.move_to([(x1 + CX1) / 2 + 0.2, -0.6, 0])
+        self.fitw(wl, LGW)
+        wl.move_to([LGX, -0.6, 0])
         assert all(abs(NU5[k]) < wmax for k in range(N5)) and 2 * np.sqrt(S5[0]) < wmax
         txt = ("The same run shows the surprises, with a band of two square roots of S. For a correct filter, nu has zero "
                "mean and covariance S, and it is white. Lesson four turns this into a test.")
@@ -1307,8 +1405,8 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("Information adds, so your old estimate is one more measurement. Predict pushes the cloud through F, and "
-               "adds Q. And the update adds K times the surprise.")
+        txt = ("Information adds, so your old estimate is one more measurement. The predict step pushes the cloud through "
+               "F, and adds Q. And the update adds K times the surprise.")
         with self.S(txt, cite="M&C Eqs. (12.86), (12.122), (12.129), (12.131)", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)

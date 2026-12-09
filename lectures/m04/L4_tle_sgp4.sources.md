@@ -41,7 +41,7 @@ slant-range vector (lecture: d, as in the lesson) and ρ_Z for its up
 component in SEZ (lecture: û·d, the lesson's form; the Z axis of SEZ is the
 ellipsoid normal of the site, p. 262: ROT2(90° − φ_gd)). Eq. (3-90),
 r_PEF = ROT3(θ_GMST1982) r_TEME, is shown as r_PEF = R3(θ_GMST) r_TEME.
-Constants for the computed geodetic numbers: R = 6378.137 km and
+Constants for the computed geodetic numbers: R = 6378.1363 km and
 e = 0.081819221456 (Vallado p. 132); SGP4 uses WGS-72 (sgp4 2.27
 documentation, "Gravity"). The station of the elevation example is the
 lesson's (48° N, 11° E, h = 500 m).
@@ -68,7 +68,7 @@ so). It names the notebook, the nine functions, "gnclab check m04.L4" and D8.
 | 1 | Real case: ESA used TLEs from the public catalogue to screen its sun-synchronous spacecraft ERS-2 and Envisat for conjunctions at first ("initially screen"); for screening against all other potentially conjuncting objects, only TLEs were used. Screen: "Levit & Marshall 2010, §2 (screening as of 2009)" (the paper cites Flohrer, Krag & Klinkrad 2009). | Levit & Marshall 2010, §2, p. 3 | text |
 | 2 | For the majority of other objects, the publicly available TLEs are the only source of knowledge at an operator's disposal (p. 2); TLEs are recommended only with a simplified-perturbations propagator (SGP4), because the transformation from TLE to osculating elements is not possible without errors (Acciarini p. 2). Narration: "Use them any other way, and you start with an error." | Levit & Marshall 2010, §1, p. 2; Acciarini et al. 2024, §1, p. 2 | text |
 | 3 | Recap of M04 L3: drag acts against the velocity relative to the air (Eq. 8-28: a_drag ∝ −v_rel/|v_rel|); the exponential model: density decays exponentially with altitude (p. 565); drag paradox: the satellite speeds up as it gets closer to the Earth (p. 676). Thumbnails: arrows a_D and v_rel opposite; a decaying density sketch; a shrinking spiral with a speed arrow. | Vallado §8.6.2, p. 551, Eq. (8-28); p. 565; §9.6.2, p. 676 | page images (551, 676); text (565) |
-| 4 | The shown element set is the ISS TLE of the sgp4 2.27 documentation; two lines of 69 characters each (computed: len = 69); the US Space Force tracks objects in space and publicly releases their TLEs (Space-Track); Vallado: the TLE is a format of the U.S. military, available to the public through (the former) Air Force Space Command. | sgp4 2.27 documentation ("Usage"); Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 105 | text; numeric |
+| 4 | The shown element set is the ISS TLE of the sgp4 2.27 documentation; two lines of 69 characters each (computed: len = 69); the US Space Force tracks objects in space and publicly releases their TLEs (Space-Track); Vallado: the TLE is a format of the U.S. military, available to the public through (the former) Air Force Space Command. Screen: "TLEs are released by the US Space Force" (general; no source read gives who published this 2019 set). | sgp4 2.27 documentation ("Usage"); Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 105 | text; numeric |
 | 5 | Line 2 holds inclination, right ascension of the node, eccentricity, argument of perigee, mean anomaly, mean motion (rev/day), in these columns. | Vallado §2.4.2, pp. 106–107, Fig. 2-19; sgp4/io.py (`twoline2rv`) | page image (106); text (107, Fig. 2-19); code |
 | 6 | The eccentricity field has an implied decimal point ("Note the use of implied decimal points"; io.py: `float('0.' + line[26:33])`): 0007417 → 0.0007417 (narration: "a value below one thousandth"); the orbit is nearly circular. | Vallado §2.4.2, p. 107, Fig. 2-19; sgp4/io.py | text; code; numeric |
 | 7 | Line 1 holds the epoch; the time is based on UTC (p. 106); two-digit year: < 57 → 20xx, otherwise 19xx (io.py: "temp fix for years from 1957-2056"); then day of year with fraction; 19343.69339541 → 9 December 2019, 16:38 UTC (computed). | Vallado §2.4.2, p. 106; sgp4/io.py | text; code; numeric (asserted) |
@@ -79,28 +79,28 @@ so). It names the notebook, the nine functions, "gnclab check m04.L4" and D8.
 | 12 | TLE values are mean values ("In fact, all the values are means", Kozai mean motion); they are not osculating; they come from a fit with the SGP4 theory (Acciarini p. 2: SGP theory plus observations, batch least squares); use them only with SGP4 (Acciarini: recommended only with a simplified-perturbations propagator; Vallado p. 698: the mean elements of the analytical theories are not interchangeable). | Vallado §2.4.2, p. 106; §9.7.4, p. 698; Acciarini et al. 2024, §1, p. 2 | page image (106); text |
 | 13 | SGP4: general perturbation = analytical solution, very fast to evaluate (Acciarini p. 2); analytical theories designed to operate efficiently, no numerical integration; gravity truncated to a few zonal terms; static density field with exponential decay (p. 698); for periods of 225 minutes or longer the library uses SDP4, selected automatically (sgp4 docs; Acciarini: SGP4 originally for periods below 225 min, SDP4 the extension). | Vallado §9.7.4, pp. 696–698; Acciarini et al. 2024, §1, p. 2; sgp4 2.27 documentation (introduction) | text |
 | 14 | (Computed, after the prediction) The TLE numbers converted with two-body Kepler formulas as if they were osculating (WGS-72 μ, a from the mean motion) give a position 7.6 km from the SGP4 position at the epoch (6.8 km radial, −2.5 km along-track, 2.3 km cross-track); the picture shows radial and along-track. | computed (sgp4 2.27 + numpy; asserted) | numeric |
-| 15 | Plain words: osculating = mean + short-periodic J2 terms (Kozai: a = ā + Δa_SP, …, with J2 short-periodic variations); in a low orbit the difference is kilometers (computed, row 14). | Vallado §9.7.2, pp. 692–693 | text; numeric |
+| 15 | Plain words (narration): mean elements leave out the short-periodic wiggles of J2. Screen: osculating = mean + periodic J2 terms (p. 693, Kozai: a = ā + Δa_SP, but e, i, ω, Ω also carry long-periodic terms, e = e₀ + Δe_LP + Δe_SP); in a low orbit the difference is kilometers (computed, row 14). | Vallado §9.7.2, pp. 692–693 | text; numeric |
 | 16 | Accuracy of theories of this type: at best about 1 km in total position error at epoch, with significant growth (p. 692, Knowles 1995); satellites deviate from the ideal TLE orbits by 1–3 km/day (sgp4 docs); Levit & Marshall: typical SGP4 error growth about 1.5 km/day for their four laser-ranging satellites, instantaneous bias 0.8 ± 0.3 km. Screen: a fan from 1 km + 1 km/day to 1 km + 3 km/day, captioned "sketch: quoted rates". | Vallado §9.7.2, p. 692; sgp4 2.27 documentation (introduction); Levit & Marshall 2010, pp. 5–6 | text |
 | 17 | Key: TLE elements are mean elements; use them only with SGP4; expect kilometers of error. | Acciarini et al. 2024, §1, p. 2; Vallado §9.7.4, p. 698; §9.7.2, p. 692 | text |
 | 18 | SGP4 gives position and velocity in TEME ("true equator, mean equinox"), km and km/s (sgp4 docs); the frame is centered on the Earth but does not rotate with it (sgp4 docs); the result of SGP4 propagations is in TEME (Vallado p. 231). | Vallado §3.7.4, p. 231; sgp4 2.27 documentation (introduction, "Usage") | text |
 | 19 | To reach Earth-fixed coordinates, rotate about Z by θ_GMST1982 (using UT1): r_PEF = ROT3(θ_GMST1982) r_TEME, the pseudo Earth-fixed frame; polar motion has been historically neglected for general-perturbation work. | Vallado §3.7.4, p. 233, Eq. (3-90) | page image |
 | 20 | θ_GMST = 67 310.548 41 s + (876 600 h + 8 640 184.812 866 s) T_UT1 + 0.093 104 T² − 6.2 × 10⁻⁶ T³ ("a cubic polynomial in time"), T_UT1 = (JD_UT1 − 2 451 545.0)/36 525 (Julian centuries); JD 2 451 545.0 = 1 January 2000, 12:00 ("noon on the first of January, two thousand"; the book lists it as J2000.0 in TT, the lesson's check value); (computed) at the TLE epoch θ_GMST = 327.8° ("about three hundred twenty eight degrees"), equal to the sgp4 library's `gstime`. | Vallado §3.5.2, p. 188, Eq. (3-47), Algorithm 15; §3.5.1, p. 183 | page image (188); text (183); numeric (asserted) |
 | 21 | The formula uses UT1; the TLE time is based on UTC (p. 106); UTC is designed to follow UT1 within ±0.9 s; (computed) 0.9 s × ω⊕ R ≈ 420 m at the equator ("about four hundred twenty meters"); "This course accepts that error" (lesson convention). | Vallado §3.5.1, p. 180; §2.4.2, p. 106 | page image (180); numeric (asserted) |
-| 22 | (Quick-check answer) TEME is not J2000: in the book's Example 3-14/3-15 (April 6, 2004) the TEME and J2000 position vectors of Table 3-6 differ by 9.8 km (computed from the table: "about ten kilometers"); the effect of precession becomes larger as the epoch date moves from January 1, 2000 (table caption). | Vallado §3.7.4, p. 232, Table 3-6; §3.7, p. 220 (Example 3-14) | text (table values and caption); numeric (asserted) |
+| 22 | (Quick-check answer) TEME is not J2000: in the book's Example 3-14/3-15 (April 6, 2004) the TEME and J2000 position vectors of Table 3-6 differ by 9.8 km (computed from the table: "about ten kilometers"); the effect of precession becomes larger as the epoch date increases from January 1, 2000 (table caption; narration: "the later the date after two thousand", screen "grows after 2000"). | Vallado §3.7.4, p. 232, Table 3-6; §3.7, p. 220 (Example 3-14) | text (table values and caption); numeric (asserted) |
 | 23 | Key: SGP4 speaks TEME (its results are in TEME); one turn by GMST brings it to the Earth (PEF); never treat it as J2000 (row 22; p. 233: convert TEME to a standard frame through PEF). | Vallado §3.7.4, pp. 231–233, Eq. (3-90) | page image (233); text |
 | 24 | The ground track is the locus of points on the Earth directly below the satellite; the picture: ISS, SGP4, one revolution after the epoch, on a latitude-longitude grid ("grid only, no coastlines"). | Vallado §2.7, p. 120 | text |
 | 25 | (After the prediction) West: the Earth moves under the orbital plane; on a rotating Earth the end of one revolution shifts to the west; the period follows from the shift with 15° per sidereal hour (p. 122). Narration: "about fifteen degrees per hour". | Vallado §2.7, pp. 121–122 | page image (122); text (121) |
 | 26 | (Computed) one orbit (ascending node to ascending node in the SGP4 track) takes 92.8 min ("about ninety three minutes"; screen T ≈ 92.8 min); the Earth's turn alone in that time: 23.3°; the SGP4 track shifts 23.6° west; the difference equals the westward motion of the node of the TEME orbit between the two crossings (asserted to 0.02°); nodal regression for direct orbits (lesson two). | computed; Vallado §2.7, p. 122; §9.6.1, p. 659 | numeric (asserted); text (659) |
-| 27 | Key: each orbit, the track moves west by the Earth's turn during that orbit, plus a little node drift. | Vallado §2.7, p. 122; §9.6.1, p. 659 | page image (122); text |
+| 27 | Key: for a direct orbit like the ISS, the track moves west each orbit by the Earth's turn, plus a little node drift (the node regresses, i.e. moves west, only for direct orbits, p. 659). | Vallado §2.7, p. 122; §9.6.1, p. 659 | page image (122); text |
 | 28 | A station sits on the reference ellipsoid; geodetic latitude is the angle between the equatorial plane and the normal to the ellipsoid; geocentric latitude refers to the Earth's center (Fig. 3-3); the local up direction is the normal (SEZ Z axis, p. 262). Screen: "up = the surface normal", "it misses the Earth's center", "geodetic latitude: its angle", "flattening exaggerated". | Vallado §3.2.2, pp. 135–136, Fig. 3-3 | page image (135); text (136) |
-| 29 | (Computed) on the real ellipsoid (e from p. 132), tan φ_gc = (1 − e²) tan φ_gd gives φ_gd − φ_gc ≤ 0.19° ("about a fifth of a degree"); mixing geocentric and geodetic latitude can cause errors up to about 20 km. | Vallado §3.2, p. 132; §3.2.2, p. 140, Eq. (3-11); §3.4.3, p. 170 | page images (140, 170); text (132); numeric (asserted) |
+| 29 | (Computed) on the real ellipsoid (e from p. 132), tan φ_gc = (1 − e²) tan φ_gd gives φ_gd − φ_gc ≤ 0.19° ("about a fifth of a degree"); mixing geocentric and geodetic latitude can cause errors up to about 20 km. | Vallado §3.2, p. 132; §3.2.2, p. 140, Eq. (3-11); §3.4.4, p. 170 | page images (140, 170); text (132); numeric (asserted) |
 | 30 | Slant-range vector from the site to the satellite in ECEF: ρ = r_ECEF − r_site (Eq. 4-6); elevation from the SEZ components: sin(el) = ρ_Z/ρ, Z = local up (the normal; p. 262: ROT2(90° − φ_gd)); "the angle of d above the local horizon" (Fig. 4-6). | Vallado §4.4.3, p. 262, Eq. (4-6); p. 263 | page images |
-| 31 | (Computed) the lesson's station (48° N, 11° E, 500 m): at the TLE epoch the ISS rises 2.5 min before the epoch, reaches 52.4° ("about fifty two degrees") 2.9 min after it, and sets 8.3 min after it (10.8 min above the horizon: "within eleven minutes"). | computed (SGP4 + GMST + geodetic; asserted) | numeric |
+| 31 | (Computed) the lesson's station (48° N, 11° E, 500 m): at the TLE epoch the ISS rises 2.5 min before the epoch, reaches 52.4° ("about fifty two degrees") 2.9 min after it, and sets 8.3 min after it (10.8 min above the horizon: "within eleven minutes"). Narration: "Just before the TLE epoch, the ISS rises" (asserted RISE < 0). | computed (SGP4 + GMST + geodetic; asserted) | numeric |
 | 32 | The troposphere delays signals; a simple solution uses a 15° elevation mask. Narration: "The lower atmosphere delays radio signals. A simple fix is an elevation mask, for example fifteen degrees." | Vallado §4.2.1, p. 247 | text |
 | 33 | (Quick-check answer, computed) above the 15° mask for 5.2 min ("about five minutes"). | computed (asserted) | numeric |
 | 34 | Key: elevation is the angle of the line of sight above the local horizon; D8 asks for the spherical-Earth version. | Vallado §4.4.3, pp. 262–263 | page images |
-| 35 | Recap (key): a TLE is a fitted product; decode it and check the sum; its mean elements belong to SGP4, with kilometers of error. | Acciarini et al. 2024, §1, p. 2; sgp4/io.py; Vallado §9.7.2, p. 692 | repeats rows 11, 12, 16 |
-| 36 | Recap (key): SGP4 speaks TEME and GMST turns it to the Earth; the track moves west each orbit; elevation is measured from the geodetic up. | Vallado §3.7.4, p. 233, Eq. (3-90); §2.7, p. 122; §4.4.3, p. 263 | repeats rows 19, 25, 30 |
+| 35 | Recap (key, one block with row 36): a TLE is a fitted product; decode it and check the sum; its mean elements belong to SGP4, with kilometers of error. | Acciarini et al. 2024, §1, p. 2; sgp4/io.py; Vallado §9.7.2, p. 692 | repeats rows 11, 12, 16 |
+| 36 | Recap (key, same block as row 35): SGP4 speaks TEME and GMST turns it to the Earth; the ISS track moves west each orbit; elevation is measured from the geodetic up. | Vallado §3.7.4, p. 233, Eq. (3-90); §2.7, p. 122; §4.4.3, p. 263 | repeats rows 19, 25, 30 |
 
 Uncited blocks (transitions, questions, descriptions, computed results, instructions): course map
 ("lesson four, the last one of Module four … Module five starts estimation, with least squares and
@@ -118,7 +118,7 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 - Period from the mean motion: 1440/15.50103472 = 92.9 min < 225 min, and the library chose the near-Earth branch (`method == "n"`; asserted).
 - Mean elements as osculating: two-body conversion (WGS-72 μ) versus SGP4 at the epoch: |Δr| = 7.6 km; components 6.8 km radial, −2.5 km along-track, 2.3 km cross-track (asserted; the picture is the radial/along-track projection at 0.36 units per km).
 - θ_GMST at the TLE epoch (Eq. 3-47, UTC used as UT1) = 327.8°, equal to `sgp4.propagation.gstime` (asserted to 1e-9 rad).
-- 0.9 s × 7.292115 × 10⁻⁵ rad/s × 6378.137 km = 419 m, shown "≈ 420 m".
+- 0.9 s × 7.292115 × 10⁻⁵ rad/s × 6378.1363 km = 419 m, shown "≈ 420 m".
 - Table 3-6: |r_TEME − r_J2000| = 9.78 km, shown "≈ 9.8 km".
 - Ground track: SGP4 → R3(θ_GMST) → geodetic (iteration on φ, checked by a round trip with Eq. 3-7); two ascending equator crossings 92.8 min apart at −133.4° and −157.0°: shift 23.6° west; Earth's turn in 92.8 min: 23.3°; the TEME node moves 0.32° west between the crossings, which is the difference (asserted to 0.02°). Maximum latitude between 51° and 52° (inclination 51.6°).
 - φ_gd − φ_gc ≤ 0.192° (maximum over latitude of φ − atan((1 − e²) tan φ); asserted "0.19").
@@ -132,7 +132,7 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | intro: "ESA: ERS-2, Envisat" (also as dot labels), "screened against all other objects", "others: public TLEs only", "Levit & Marshall 2010, §2 (screening as of 2009)" | Levit & Marshall 2010, p. 3 |
 | TLE → SGP4; "other propagator" crossed | Levit & Marshall 2010, p. 2; Acciarini et al. 2024, p. 2 |
 | recap: a_D against v_rel; "density: exponential"; "orbit shrinks, speed grows" | Vallado p. 551, Eq. (8-28); p. 565; p. 676 |
-| the two TLE lines; "69 characters per line"; "ISS · from the sgp4 library documentation"; "published by the US Space Force" | sgp4 2.27 documentation; Acciarini et al. 2024, p. 2 |
+| the two TLE lines; "69 characters per line"; "ISS · from the sgp4 library documentation"; "TLEs are released by the US Space Force" | sgp4 2.27 documentation; Acciarini et al. 2024, p. 2 |
 | field names of line 2 and their values | Vallado p. 107, Fig. 2-19; sgp4/io.py |
 | e = 0.0007417; "almost a circle" | Vallado p. 107 (implied decimal point); computed |
 | "two-digit year: 57–99 → 19xx, 00–56 → 20xx"; 2019, day 343.69 → 9 Dec 2019, 16:38 UTC | sgp4/io.py; Vallado p. 106 (UTC); computed |
@@ -143,17 +143,17 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | TLE → SGP4 → r, v; "mean elements", "not osculating" | Vallado p. 106; p. 698; Acciarini et al. 2024, p. 2 |
 | SGP4 list: analytic, a few zonal terms, static exponential density, 225 min → SDP4 | Vallado pp. 696–698; Acciarini et al. 2024, p. 2; sgp4 2.27 documentation |
 | |Δr| ≈ 7.6 km, "at t = 0, computed"; "radial", "along-track"; "as osculating" (red dot) versus SGP4 | computed |
-| "osculating = mean + short-periodic J2 terms" | Vallado pp. 692–693 |
+| "osculating = mean + periodic J2 terms" | Vallado pp. 692–693 |
 | error fan: "1 km at epoch", "+1 to 3 km per day", "sketch: quoted rates" | Vallado p. 692; sgp4 2.27 documentation |
 | "SGP4 output: TEME", "true equator, mean equinox", "km and km/s", "does not turn with the Earth" | Vallado p. 231; sgp4 2.27 documentation |
-| r_PEF = R3(θ_GMST) r_TEME; "polar motion: left out" | Vallado p. 233, Eq. (3-90) (page image) |
+| r_PEF = R3(θ_GMST) r_TEME; "polar motion: left out"; top view: θ_GMST drawn counter-clockwise from x̂_TEME (327.8°, arrow tip at the Greenwich line) | Vallado p. 233, Eq. (3-90) (page image) |
 | θ_GMST = 67310.54841 s + (876600 h + 8640184.812866 s) T_UT1 + 0.093104 T² − 6.2 × 10⁻⁶ T³; T_UT1 = (JD_UT1 − 2451545.0)/36525; θ_GMST ≈ 327.8° at the epoch | Vallado p. 188, Eq. (3-47) (page image); computed |
 | |UT1 − UTC| ≤ 0.9 s; 0.9 s × ω⊕ R ≈ 420 m | Vallado p. 180; computed |
-| r_TEME, r_J2000, ≈ 9.8 km, "book example, April 2004", "grows away from 2000", "angle exaggerated" | Vallado p. 232, Table 3-6 and caption; p. 220 |
+| r_TEME, r_J2000, ≈ 9.8 km, "book example, April 2004", "grows after 2000", "angle exaggerated" | Vallado p. 232, Table 3-6 and caption; p. 220 |
 | map grid; "ISS via SGP4 · grid only, no coastlines" | computed |
 | "each new track starts further west" | Vallado pp. 121–122 |
-| T ≈ 92.8 min: Earth turns 23.3°; SGP4 track: 23.6° west (+ node drift) | computed; Vallado p. 659 |
-| ellipse with normal, φ_gd, φ_gc; "up = the surface normal", "it misses the Earth's center", "geodetic latitude: its angle"; "flattening exaggerated" | Vallado pp. 135–136, Fig. 3-3 |
+| T ≈ 92.8 min: Earth turns 23.3°; SGP4 track: 23.6° west = 23.3° + node drift (captions on filled boxes) | computed; Vallado p. 659 |
+| ellipse with normal, φ_gd, φ_gc; "up = the surface normal", "it misses the Earth's center", "geodetic latitude: its angle"; "flattening exaggerated" | Vallado pp. 134–136, Fig. 3-3; p. 262 |
 | φ_gd − φ_gc ≤ 0.19°, "real ellipsoid, computed", "mix them up:", "errors up to about 20 km" | Vallado p. 140, Eq. (3-11); p. 132; p. 170 |
 | d = r_sat − r_station, "both Earth-fixed", sin(el) = û·d/|d|; "local horizon" | Vallado p. 262, Eq. (4-6); p. 263 (page images) |
 | elevation plot, "station 48° N, 11° E · ISS from SGP4", ≈ 52° | computed |
@@ -182,8 +182,8 @@ Checked `lessons/m04/L4_tle_sgp4.md` against the pages above.
   cite p. 552 for it (p. 552 has the rotating-atmosphere v_rel). Not an error in
   this lecture, which cites p. 551.
 - The lesson's "UTC is kept within 0.9 s of UT1 (p. 180)", "JD 2451545.0 (p. 183)",
-  "Eq. (3-90)", "Table 3-6 (about 10 km)", "§3.4.3, p. 170 (about 20 km)" and
-  "§9.7.4, p. 698" all agree with the pages.
+  "Eq. (3-90)", "Table 3-6 (about 10 km)", "§9.7.4, p. 698" all agree with the pages. The lesson cites "§3.4.3, p. 170
+  (about 20 km)": the value is right, but p. 170 is in §3.4.4.
 - Conventions agree: passive R3 (Vallado ROT3), geodetic up = ellipsoid normal,
   sin(el) = up component of d/|d|.
 

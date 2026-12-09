@@ -52,7 +52,7 @@ from sgp4.earth_gravity import wgs72
 from sgp4.io import compute_checksum
 from sgp4.propagation import gstime
 
-from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
+from gnclab.lecture_anim import (BG, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
                                  course_map)
 
 # ----------------------------------------------------------------------------
@@ -211,7 +211,7 @@ TH0 = gmst(JD0)
 assert abs(TH0 - gstime(JD0)) < 1e-9                                        # same as the sgp4 library
 assert f"{TH0 / D2R:.1f}" == "327.8" and round(TH0 / D2R) == 328             # "about three hundred twenty eight"
 W_E = 7.292115e-5                                                           # rad/s (Vallado constants)
-R_EQ = 6378.137                                                             # km
+R_EQ = 6378.1363                                                            # km, Vallado p. 132
 DUT = 0.9 * W_E * R_EQ * 1e3                                                # m, 0.9 s of Earth rotation at the equator
 assert 410 < DUT < 430 and round(DUT, -1) == 420                            # "about four hundred twenty meters"
 # Vallado Table 3-6 (April 6, 2004): TEME versus J2000 position vectors, km
@@ -319,7 +319,7 @@ def crossing_times(level):
 
 
 RISE, SET = crossing_times(0.0)
-assert -3 < RISE < -2 and 8 < SET < 9 and SET - RISE < 11                    # "within eleven minutes"
+assert -3 < RISE < -2 < 0 and 8 < SET < 9 and SET - RISE < 11                    # "within eleven minutes"
 MASK = 15.0                                                                 # deg (Vallado §4.2.1, p. 247)
 M_UP, M_DOWN = crossing_times(MASK)
 ABOVE = M_DOWN - M_UP
@@ -388,6 +388,21 @@ def angle_arc(c, r, a0, a1, color, sw=5):
     return m
 
 
+def arc_tip(c, r, deg, color, tip=0.2):
+    """Counter-clockwise angle from the x axis, with an arrow tip at its end.
+    (Arc.add_tip would refit a nearly full arc between new end points.)"""
+    short = deg - (tip / r) / D2R if deg > 25 else deg
+    m = VGroup(Arc(radius=r, start_angle=0, angle=max(short, 1e-3) * D2R, arc_center=c, color=color, stroke_width=5))
+    if deg > 25:
+        tp = ArrowTriangleFilledTip(length=tip, width=tip, color=color, fill_opacity=1, stroke_width=0)
+        tp.rotate((deg + 90) * D2R - tp.tip_angle)
+        tp.shift(c + r * dirv(deg) - tp.tip_point)
+        m.add(tp)
+    for x in m.get_family():
+        x.audit_ok = True
+    return m
+
+
 def gw_line(c, R, th, color=GR):
     """Greenwich meridian seen from above the north pole: a line from the centre to the rim."""
     g = VGroup(Line(c, c + R * dirv(th), color=color, stroke_width=6), Dot(c + R * dirv(th), radius=0.1, color=color))
@@ -431,10 +446,17 @@ def tle_line(line, fs=22):
 
 
 def field_box(t, c0, c1, color=HL):
+    """A field of a TLE line, underlined (boxes of neighbouring fields would touch)."""
     gl = VGroup(*[t.submobjects[t.col[c]] for c in range(c0, c1 + 1) if c in t.col])
-    r = SurroundingRectangle(gl, color=color, buff=0.06, stroke_width=4, corner_radius=0.04)
+    y = t.get_bottom()[1] - 0.07
+    r = Line([gl.get_left()[0], y, 0], [gl.get_right()[0], y, 0], color=color, stroke_width=7)
     r.audit_ok = True
     return r
+
+
+def onbg(m):
+    """Text on a filled box, so grid lines do not run through the letters."""
+    return VGroup(BackgroundRectangle(m, color=BG, fill_opacity=1, buff=0.1), m)
 
 
 class MapFrame:
@@ -738,10 +760,11 @@ class Lecture(LectureScene):
 
         k_tle = chip("TLE", WHITE, 1.9)
         k_sgp = chip("SGP4", SG, 1.9)
-        k_oth = chip("other propagator", KP, 3.6, fs=TS)
+        k_oth = chip("other propagator", KP, Text("other propagator", font_size=TS).width + 0.6, fs=TS)
         k_tle.move_to([RX - 1.75, 0.6, 0])
         k_sgp.move_to([RX + 1.75, 0.6, 0])
-        k_oth.move_to([RX + 1.0, -1.15, 0])
+        k_oth.move_to([RX + 0.7, -1.15, 0])
+        assert k_oth.get_right()[0] < CX1 - 0.15
         a1 = ok(arrow2(k_tle.get_right() + 0.08 * RIGHT, k_sgp.get_left() + 0.08 * LEFT, SG, 6, 0.22))
         a2 = ok(arrow2(k_tle.get_bottom() + 0.08 * DOWN, k_oth.get_left() + 0.1 * LEFT, KP, 6, 0.22))
         cross = ok(Cross(k_oth, stroke_color=KP, stroke_width=6, scale_factor=0.75))
@@ -863,7 +886,7 @@ class Lecture(LectureScene):
         br = ok(Brace(t2, DOWN, buff=0.12, color=GREY_B, stroke_width=4))
         n69 = Text("69 characters per line", font_size=TS, color=GREY_B).next_to(br, DOWN, buff=0.15)
         who = VGroup(Text("ISS · from the sgp4 library documentation", font_size=TX, color=WHITE),
-                     Text("published by the US Space Force", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.4)
+                     Text("TLEs are released by the US Space Force", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.4)
         self.fitw(who, CX1 - CX0 - 0.4)
         who.move_to([0, -1.2, 0])
         txt = ("Here is a real element set for the International Space Station, taken from the documentation of the "
@@ -920,8 +943,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(circ), run_time=0.8)
 
         # line 1: the epoch
-        b_yr, b_day = field_box(t1, 19, 20), field_box(t1, 21, 32)
-        raw = VGroup(Text(F_YR, font=MONO, font_size=40, color=HL), Text(F_DAY, font=MONO, font_size=40, color=HL)
+        b_yr, b_day = field_box(t1, 19, 20), field_box(t1, 21, 32, SG)
+        raw = VGroup(Text(F_YR, font=MONO, font_size=40, color=HL), Text(F_DAY, font=MONO, font_size=40, color=SG)
                      ).arrange(RIGHT, buff=0.9).move_to([0, 0.75, 0])
         dec = MathTex(rf"{YEAR},\ \text{{day}}\ {DOY:.2f}\ \rightarrow\ \text{{{DAYM} Dec {YEAR}, {HH}:{MM:02d} UTC}}",
                       font_size=MS)
@@ -962,7 +985,7 @@ class Lecture(LectureScene):
                         Text("keep the last digit of the sum", font_size=TS)).arrange(DOWN, buff=0.3)
         self.fitw(rule_c, CX1 - CX0 - 0.4)
         rule_c.move_to([0, -0.5, 0])
-        txt = ("The last digit of each line is a checksum. Add all digits, count each minus sign as one, and keep the "
+        txt = ("The last digit of each line is a checksum. Add the digits of the first sixty eight columns, count each minus sign as one, and keep the "
                "last digit of the sum. Check it every time.")
         with self.S(txt, cite="sgp4 2.27, sgp4/io.py (compute_checksum)") as t:
             T = self.sent_times(t, txt)
@@ -1078,7 +1101,7 @@ class Lecture(LectureScene):
             self.play(GrowFromCenter(gap), FadeIn(gl), FadeIn(t0), run_time=1.2)
 
         why = VGroup(Text("osculating = mean", font_size=TX, color=WHITE),
-                     Text("+ short-periodic J2 terms", font_size=TX, color=HL)).arrange(DOWN, buff=0.2)
+                     Text("+ periodic J2 terms", font_size=TX, color=HL)).arrange(DOWN, buff=0.2)
         self.fitw(why, 5.6)
         why.move_to([3.4, -0.35, 0])
         assert why.get_top()[1] < t0.get_bottom()[1] - 0.15
@@ -1168,11 +1191,13 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(side[3]), run_time=0.8)
 
-        th = TH0 / D2R - 360                                          # drawn clockwise: -32.2 deg
+        th = TH0 / D2R                                                # counter-clockwise from x_TEME: 327.8 deg
         gtr = ValueTracker(0.0)
         gw = always_redraw(lambda: gw_line(c, Rd, gtr.get_value()))
-        arc = always_redraw(lambda: angle_arc(c, 1.45, min(0, gtr.get_value()), max(0, gtr.get_value()) + 1e-3, GR, 5))
-        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + 2.3 * dirv(-13))
+        arc = always_redraw(lambda: arc_tip(c, 1.3, gtr.get_value(), GR))
+        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + 2.5 * dirv(135))
+        assert min(np.linalg.norm(thl.get_corner(d_)[:2] - c[:2]) for d_ in (DL, DR, UL, UR)) > Rd + 0.2
+        assert thl.get_top()[1] < 2.1
         gwl = Text("Greenwich", font_size=TS, color=GR).move_to(c + np.array([0.6, -2.05, 0]))
         eq = MathTex(r"\mathbf r_{PEF} = R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MT, color=GR)
         self.fitw(eq, RW - 0.2)
@@ -1183,7 +1208,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="Vallado §3.7.4, p. 233, Eq. (3-90)") as t:
             T = self.sent_times(t, txt)
             self.add(gw, arc)
-            self.play(gtr.animate.set_value(th), run_time=1.8)
+            self.play(gtr.animate.set_value(th), run_time=2.4)
             self.play(FadeIn(thl), FadeIn(gwl), run_time=0.8)
             self.at(t, T[1][0])
             self.play(Write(eq), run_time=1.5)
@@ -1246,10 +1271,10 @@ class Lecture(LectureScene):
         gap = ok(DoubleArrow(tip_t, tip_j, buff=0.05, color=WHITE, stroke_width=5, tip_length=0.16))
         gl = MathTex(rf"\approx {TJ_GAP:.1f}\ \mathrm{{km}}", font_size=MT, color=WHITE).move_to([3.3, -0.2, 0])
         gsrc = Text("book example, April 2004", font_size=TS, color=GREY_B).next_to(gl, DOWN, buff=0.25)
-        grow = Text("grows away from 2000", font_size=TS, color=KP).next_to(gsrc, DOWN, buff=0.25)
+        grow = Text("grows after 2000", font_size=TS, color=KP).next_to(gsrc, DOWN, buff=0.25)
         self.fitw(grow, 6.0)
         txt = ("No. In the book's example from April two thousand four, the two position vectors differ by about ten "
-               "kilometers. And precession makes the gap larger, the further the date is from two thousand.")
+               "kilometers. And precession makes the gap larger, the later the date after two thousand.")
         with self.S(txt, cite="Vallado §3.7.4, p. 232, Table 3-6; §3.7, p. 220 (Example 3-14)") as t:
             T = self.sent_times(t, txt)
             self.swap([GrowFromCenter(gap), FadeIn(gl), FadeIn(gsrc)], keep=[hd, v_t, v_j, lt, lj, exa], rt=1.0)
@@ -1273,7 +1298,7 @@ class Lecture(LectureScene):
         dot = always_redraw(lambda: Dot(mp.P(*GT[int(trk.get_value())]), radius=0.12, color=WHITE))
         cap = Text("ISS via SGP4 · grid only, no coastlines", font_size=TS, color=GREY_B)
         self.fitw(cap, mp.x1 - mp.x0 - 0.3)
-        cap.move_to([(mp.x0 + mp.x1) / 2, mp.P(-75, 0)[1], 0])
+        cap = onbg(cap.move_to([(mp.x0 + mp.x1) / 2, mp.P(-75, 0)[1], 0]))
         txt = ("Now put the orbit on a map. The ground track is the path of the point right below the satellite. Here "
                "is the ISS, from SGP four, for one revolution after the epoch.")
         with self.S(txt, cite="Vallado §2.7, p. 120") as t:
@@ -1287,7 +1312,7 @@ class Lecture(LectureScene):
 
         q = Text("next revolution: further east, or further west?", font_size=TS, color=HL)
         self.fitw(q, mp.x1 - mp.x0 - 0.3)
-        q.move_to(cap)
+        q = onbg(q.move_to(cap))
         with self.S("Before I show it. Where does the next revolution start, further east, or further west?",
                     tone="question") as t:
             self.swap([FadeIn(q)], keep=[hd, mp.grid, mp.labels, tr1, dot], rt=0.8)
@@ -1301,7 +1326,7 @@ class Lecture(LectureScene):
         warr = ok(arrow2(x1p + 0.05 * DOWN + 0.02 * LEFT, x2p + 0.05 * DOWN + 0.02 * RIGHT, WHITE, 6, 0.18))
         west = Text("each new track starts further west", font_size=TS, color=HL)
         self.fitw(west, mp.x1 - mp.x0 - 0.3)
-        west.move_to(cap)
+        west = onbg(west.move_to(cap))
         txt = ("West. While the ISS flies one orbit, the Earth turns under it, by about fifteen degrees per hour. So "
                "each new track starts further west.")
         with self.S(txt, cite="Vallado §2.7, pp. 121–122") as t:
@@ -1317,11 +1342,11 @@ class Lecture(LectureScene):
         top = MathTex(rf"T \approx {T_NODAL:.1f}\ \mathrm{{min}}:\ \ \text{{Earth turns}}\ {EARTH_TURN:.1f}^\circ",
                       font_size=MS, color=WHITE)
         self.fitw(top, mp.x1 - mp.x0 - 0.3)
-        top.move_to([(mp.x0 + mp.x1) / 2, mp.P(76, 0)[1], 0])
-        bot = MathTex(rf"\text{{SGP4 track:}}\ {SHIFT:.1f}^\circ\ \text{{west}}\ \ (+\ \text{{node drift}})",
-                      font_size=MS, color=HL)
+        top = onbg(top.move_to([(mp.x0 + mp.x1) / 2, mp.P(76, 0)[1], 0]))
+        bot = MathTex(rf"\text{{SGP4 track:}}\ {SHIFT:.1f}^\circ\ \text{{west}} = {EARTH_TURN:.1f}^\circ"
+                      rf" + \text{{node drift}}", font_size=MS, color=HL)
         self.fitw(bot, mp.x1 - mp.x0 - 0.3)
-        bot.move_to(cap)
+        bot = onbg(bot.move_to(cap))
         txt = ("Let's measure it. One orbit takes about ninety three minutes. The Earth's turn alone gives twenty three "
                "point three degrees. SGP four shows twenty three point six. The small extra is the drift of the node, "
                "which you met in lesson two.")
@@ -1332,7 +1357,8 @@ class Lecture(LectureScene):
             self.play(FadeOut(west), FadeIn(bot), run_time=1.0)
             self.play(Indicate(warr, color=HL, scale_factor=1.3), run_time=1.2)
 
-        with self.S("Each orbit, the track moves west by the Earth's turn during that orbit, plus a little node drift.",
+        with self.S("For a direct orbit like the ISS, the track moves west each orbit by the Earth's turn, plus a little "
+                    "node drift.",
                     cite="Vallado §2.7, p. 122; §9.6.1, p. 659", tone="key") as t:
             self.seq(t, [(Indicate(VGroup(xd, warr), color=HL, scale_factor=1.2), 1.5)])
 
@@ -1367,7 +1393,7 @@ class Lecture(LectureScene):
         side.move_to([RX + 0.1, 1.4, 0])
         txt = ("A ground station sits on the Earth ellipsoid. Its up direction is the surface normal, and that normal "
                "misses the Earth's center. The angle of the normal is the geodetic latitude.")
-        with self.S(txt, cite="Vallado §3.2.2, pp. 135–136, Fig. 3-3") as t:
+        with self.S(txt, cite="Vallado §3.2.2, pp. 134–136, Fig. 3-3; §4.4.3, p. 262") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(ell), FadeIn(eqline), FadeIn(stn), FadeIn(exa)], rt=1.0)
             self.at(t, T[1][0])
@@ -1385,7 +1411,7 @@ class Lecture(LectureScene):
         assert dl.get_top()[1] < side.get_bottom()[1] - 0.2
         txt = ("Let's compute the gap for the real Earth. The two latitudes differ by up to about a fifth of a degree. "
                "Mix them up, and your positions can be off by up to about twenty kilometers.")
-        with self.S(txt, cite="Vallado §3.2, p. 132; §3.2.2, p. 140, Eq. (3-11); §3.4.3, p. 170") as t:
+        with self.S(txt, cite="Vallado §3.2, p. 132; §3.2.2, p. 140, Eq. (3-11); §3.4.4, p. 170") as t:
             T = self.sent_times(t, txt)
             self.play(Create(a_gc), FadeIn(l_gc), run_time=1.0)
             self.at(t, T[1][0])
@@ -1430,7 +1456,7 @@ class Lecture(LectureScene):
         pdot = always_redraw(lambda: Dot(P(TE[int(ptr.get_value())], EL[int(ptr.get_value())]), radius=0.12,
                                          color=WHITE))
         pk = MathTex(rf"\approx {EL_MAX:.0f}^\circ", font_size=MS, color=HL).next_to(P(TE[I_MAX], EL_MAX), RIGHT, buff=0.35)
-        txt = ("Let's compute one pass. The station sits at forty eight degrees north, eleven degrees east. Right at the "
+        txt = ("Let's compute one pass. The station sits at forty eight degrees north, eleven degrees east. Just before the "
                "TLE epoch, the ISS rises, climbs to about fifty two degrees, and sets again within eleven minutes.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1510,7 +1536,7 @@ class Lecture(LectureScene):
         # 3: GMST turn
         c = mid(2)
         g = VGroup(earth_disc(c, 0.75), ok(arrow2(c, c + 1.35 * RIGHT, GREY_B, 5, 0.18)), gw_line(c, 0.75, -32),
-                   angle_arc(c, 0.45, -32, 0, GR, 5))
+                   arc_tip(c, 0.45, TH0 / D2R, GR, tip=0.13))
         out.append(VGroup(g, cap(2, MathTex(r"R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MS))))
         # 4: tracks moving west
         c = mid(3)
@@ -1536,21 +1562,15 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("A TLE is a fitted product. Decode it field by field, and check the sum. Its mean elements belong to SGP "
-               "four, with kilometers of error.")
-        with self.S(txt, cite="Acciarini et al. 2024, §1, p. 2; sgp4 2.27, sgp4/io.py; Vallado §9.7.2, p. 692",
-                    tone="key") as t:
+               "four, with kilometers of error. SGP four speaks TEME, and GMST turns it to the Earth. The ISS track "
+               "moves west each orbit. And elevation is measured from the geodetic up.")
+        with self.S(txt, cite="Acciarini et al. 2024, §1, p. 2; sgp4/io.py; Vallado §9.7.2, p. 692; §3.7.4, p. 233; "
+                              "§2.7, p. 122; §4.4.3, p. 263", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=HL, scale_factor=1.05), run_time=0.9)
-            self.at(t, max(0.0, T[2][0] - 0.3))
-            self.play(FadeIn(th[1], scale=0.9), run_time=0.9)
-        txt = ("SGP four speaks TEME, and GMST turns it to the Earth. The track moves west each orbit. And elevation is "
-               "measured from the geodetic up.")
-        with self.S(txt, cite="Vallado §3.7.4, p. 233, Eq. (3-90); §2.7, p. 122; §4.4.3, p. 263", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
-            for k in range(1, 3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 2], scale=0.9), run_time=0.9)
+            for k in range(1, 5):
+                self.at(t, max(0.0, T[k + 1][0] - 0.3))
+                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=HL),

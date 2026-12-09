@@ -199,13 +199,13 @@ image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m04/L3.mp4`): 8.7 min (525 s), 52
-narration blocks, 1396 words, 38 citations, 0 visual findings, 0 style
-warnings, 0 take warnings. Long silences: the four prediction pauses
-(2.7–2.8 s), the two quick-check pauses (3.7 s), and 1.5 s between the two
-recap key sentences. Frame review: a frame at the end of every block and
-1 frame/s over the whole video (contact sheets); no overlap, clipping or
-leftover object was found.
+Final render after the verifier findings (scratchpad `lectures_v4/m04/L3.mp4`):
+8.8 min (527 s), 52 narration blocks, 1401 words, 38 citations, 0 visual
+findings, 0 style warnings, 0 take warnings. Long silences: the four prediction
+pauses (2.7–2.8 s) and the two quick-check pauses (3.7 s) only. Frame review: a
+frame at the end of every block and 1 frame/s over the whole video (contact
+sheets) on the render before the verifier, and frames of every changed block on
+the final render.
 
 Audio audit: 52 clips, 0 with problems; no clipping, clicks or overlaps (peak
 0.89). One full-track finding is from the recognizer writing numbers as digits:
@@ -218,3 +218,19 @@ omega cross r from v" (the spoken "minus" was dropped); "It came down in a
 remote part of Australia. That was luck." and a separate one-sentence block
 "So the density falls fast down low, and slowly higher up." (both had a short
 voice hiccup at the end of a long clip); the title card says "about 9 minutes".
+
+Changes after verification v1: #44 "from about five months to about one point
+seven years" (it said "one and a half years"; the screen and the computation
+give 1.69 years); #1 cites "Vallado §10.10.2, p. 833; §11.2, p. 851; §9.6.2,
+p. 678" and row 1 records 11 July 1979 (pp. 833, 851) against 1980 (pp. 552,
+678); #45 "twenty five years in a protected region after the mission"
+(Shukla & Sawant 2024, abstract, p. 1). Layout: more space between "so A
+depends on the attitude" and the quick-check fraction; the density-ratio arrow
+is a chord from the 1000 km dot to the 150 km dot (it ran just below the axis
+label); the drag-paradox spiral uses a larger height scale (250 → 400 km drawn
+over 1.1 scene units, asserted to stay outside the Earth disc) and a thinner
+trail, and the readout reaches 250 km / 7.75 km/s before the narration ends
+("Watch the speed readout … the speed goes up, not down."); the density band is
+labelled with a full-size ½ (\frac); the second recap key block follows the
+first without the 1.5 s gap. Eq. 8-28 is on p. 551 (code comments corrected);
+ω_E is cited to §3.2, p. 132 (page header).

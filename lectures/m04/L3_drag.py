@@ -1066,10 +1066,11 @@ class Lecture(LectureScene):
         cs = np.array([LX + 0.1, -0.3, 0])
         Re = 0.9
         R250, R400 = 1.35, 2.45                 # drawn radii at 250 and 400 km (height not to scale)
-        kh = (R400 - R250) / 150e3
+        kh = (R400 - R250) / 150.0             # per km (HH_D is in km)
 
-        def rad(h):
-            return R250 + kh * (h - 250e3)
+        def rad(h_km):
+            return R250 + kh * (h_km - 250.0)
+        assert Re + 0.3 < rad(HH_D.min()) and abs(rad(HH_D.max()) - R400) < 0.01   # spiral stays outside the Earth
 
         def spt(i):
             ang = ANG_D[i] + np.pi / 2
@@ -1089,7 +1090,7 @@ class Lecture(LectureScene):
         tr = always_redraw(trail)
         hdot = always_redraw(head)
         e2 = earth_disc(cs, Re)
-        start = ok(DashedVMobject(Circle(radius=rad(400e3), color=GREY_B, stroke_width=4).move_to(cs), num_dashes=60))
+        start = ok(DashedVMobject(Circle(radius=rad(400.0), color=GREY_B, stroke_width=4).move_to(cs), num_dashes=60))
 
         def k_read():
             return int(round(tk.get_value() * (N_READ - 1)))

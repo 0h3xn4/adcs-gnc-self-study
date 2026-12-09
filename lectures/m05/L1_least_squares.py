@@ -347,7 +347,8 @@ def axes_ne(O, k=K, el=5.8, nl=5.4, color=NC, labels=True):
     g = VGroup(e, n)
     lab = VGroup()
     if labels:
-        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), UP, buff=0.12).shift(0.35 * LEFT))
+        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), UP, buff=0.12).shift(0.35 * LEFT)
+                .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05))
         lab.add(Text("north", font_size=TS, color=color).next_to(n.get_end(), RIGHT, buff=0.15).shift(0.2 * DOWN))
     return g, lab
 
@@ -558,7 +559,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 5 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 5 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -566,7 +567,7 @@ class Lecture(LectureScene):
         self.mark_small(card[0])
 
         # sketch: Earth, Moon, a path, a spacecraft with its uncertainty ellipse
-        ec, mc = np.array([-5.4, -2.0, 0]), np.array([-1.0, 1.7, 0])
+        ec, mc = np.array([-5.4, -1.45, 0]), np.array([-1.0, 1.7, 0])
         earth = earth_disc(ec, 0.8)
         moon = ok(Circle(radius=0.38, color=GREY_B, stroke_width=4, fill_color=GREY_D, fill_opacity=1).move_to(mc))
         a0, a1 = ec + 0.85 * dirv(40), mc + 0.45 * dirv(200)
@@ -592,7 +593,7 @@ class Lecture(LectureScene):
         src = Text("source: NFBP, NASA 2018", font_size=TS, color=GREY_B).move_to([RX, -2.85, 0])
         self.fitw(src, RW - 0.2)
         txt = ("Welcome to Module five. Since the days of Gemini and Apollo, NASA navigators have flown Kalman filters, on "
-               "dozens of missions, and on more than a hundred Space Shuttle flights. A filter gives its best estimate, and "
+               "dozens of missions, and on over one hundred flights of the Space Shuttle. Each filter gives its best estimate, and "
                "it also tells you how good that estimate is.")
         with self.S(txt, cite="NFBP, Editor's Preface, p. v; M&C §12.3.1, p. 450") as t:
             T = self.sent_times(t, txt)
@@ -619,7 +620,7 @@ class Lecture(LectureScene):
             cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
-        txt = ("This is Module five, lesson one. Module four ended with real orbit data, from TLEs and SGP four. Now you "
+        txt = ("This is Module five, lesson one. Module four ended with real orbit data, from TLE sets and SGP four. Now you "
                "learn to estimate. Lesson two turns least squares into the Kalman filter. And Module six extends it to "
                "nonlinear models and to attitude.")
         with self.S(txt) as t:
@@ -636,14 +637,14 @@ class Lecture(LectureScene):
         # recap of M04 L4 -------------------------------------------------------
         h_back = band_title("From Module 4, lesson 4")
         th = self.m04l4_thumbs()
-        txt = ("First, a look back at the last lesson. A TLE holds mean elements, and they belong with SGP four. One turn about z, by "
-               "the Greenwich sidereal angle, takes TEME to the pseudo Earth fixed frame. And elevation is measured from "
+        txt = ("First, a look back. Each TLE holds mean elements. They belong with SGP four. One turn about z, by "
+               "the Greenwich sidereal angle, takes TEME to the pseudo Earth fixed frame. Elevation is measured from "
                "the local up direction.")
         with self.S(txt, cite="Vallado §9.9.1, p. 708; §3.7.4, p. 233, Eq. (3-90); §4.4.3, p. 263") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
+            for k, si in enumerate((1, 3, 4)):
+                self.at(t, max(0.0, T[si][0] - 0.2))
                 self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
 
         # goals ---------------------------------------------------------------
@@ -789,7 +790,7 @@ class Lecture(LectureScene):
         e00 = ellipse(O, np.zeros(2), cov2(S1, S2, 0.0))
         l95 = MathTex(r"\rho = 0.95", font_size=MS, color=EC).move_to([RX, -1.6, 0])
         l00 = MathTex(r"\rho = 0", font_size=MS, color=EC).move_to([RX, -1.6, 0])
-        txt = ("It collapses toward a line. The two errors now move together. And with rho at zero, the ellipse lines up "
+        txt = ("The cloud collapses toward a line. The two errors now move together. And with rho at zero, the ellipse lines up "
                "with east and north.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -819,6 +820,7 @@ class Lecture(LectureScene):
                     MathTex(r"\mathbf b_2", font_size=MS, color=BC).move_to(O + 2.2 * dirv(TH + 90) + 0.45 * LEFT))
         arc = angle_arc(O, 1.0, 0, TH, BC, 5)
         thl = MathTex(r"30^\circ", font_size=MS, color=BC).move_to(O + 1.45 * dirv(TH / 2) + 0.05 * DOWN)
+        thl.add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.06)
         txt = ("Here is a typical task. You know this error in the frame N, east and north. You need it in a body frame B, "
                "turned by thirty degrees.")
         with self.S(txt, cite="Vallado §10.2.1, p. 747") as t:
@@ -1010,7 +1012,7 @@ class Lecture(LectureScene):
         st = [strip(O, k4, H3[i], Y3[i], SIGS[i], pbox) for i in range(3)]
         slab = [MathTex(rf"\sigma = {SIGS[i]:g}\ \mathrm m", font_size=MS, color=BC) for i in range(3)]
         slab[0].move_to(O + k4 * to3(H3[0] * Y3[0]) + np.array([1.25, 2.55, 0]))
-        slab[1].move_to(O + np.array([-2.0, -2.55, 0]))
+        slab[1].move_to(O + np.array([1.55, -2.55, 0]))
         slab[2].move_to(O + np.array([-1.55, 2.55, 0]))
         txt = ("Let's make it concrete. You want a position in the plane. Each measurement sees the position along one "
                "direction, and that pins it to a strip. The thinner the strip, the more accurate the measurement.")
@@ -1075,7 +1077,7 @@ class Lecture(LectureScene):
         q = Text("poor third: shrink or grow?", font_size=TS, color=EC)
         self.fitw(q, RW - 0.2)
         q.move_to(crb)
-        with self.S("Before I show it. A poor third measurement arrives. Does the ellipse shrink, or grow?",
+        with self.S("Here is a prediction for you. A poor third measurement arrives. Does the ellipse shrink, or grow?",
                     tone="question") as t:
             self.swap([FadeIn(st[2]), FadeIn(slab[2]), FadeIn(q)],
                       keep=[hd, model[0], frame, *st[:2], slab[0], slab[1], eqs[1], eqs[2], ne, xh, e2, pf, xv], rt=1.0)
@@ -1087,7 +1089,7 @@ class Lecture(LectureScene):
                      MathTex(r"\mathrm m", font_size=MS)).arrange(RIGHT, buff=0.15)
         xv3.match_width(xv).move_to(xv)
         info = MathTex(r"P^{-1} = F_1 + F_2 + F_3", font_size=MS, color=EC)
-        area = Text(f"ellipse area: -{(1 - AREA) * 100:.0f} %", font_size=TS, color=EC)
+        area = Text(f"ellipse area: −{(1 - AREA) * 100:.0f} %", font_size=TS, color=EC)
         grp = VGroup(info, area).arrange(DOWN, buff=0.2)
         self.fitw(grp, RW - 0.2)
         grp.move_to(VGroup(eqs[1], ne, eqs[2]))
@@ -1176,8 +1178,8 @@ class Lecture(LectureScene):
             p = Pp(0, e)
             ticks.add(ok(Line(p + 0.12 * LEFT, p + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
             ticks.add(MathTex(rf"10^{{{e}}}", font_size=MS, color=GREY_B).next_to(p, LEFT, buff=0.2))
-        xl = Text("cond(H)", font_size=TS, color=GREY_B).move_to(Pp(4.5, -16) + 0.5 * DOWN)
-        yl = Text("error", font_size=TS, color=GREY_B).move_to(Pp(1.2, 0.0) + 0.05 * UP)
+        xl = Text("cond(H)", font_size=TS, color=GREY_B).next_to([x1 + 0.35, y0, 0], RIGHT, buff=0.2)
+        yl = Text("error", font_size=TS, color=GREY_B).next_to([x0, y1 + 0.3, 0], RIGHT, buff=0.25)
         ne_pts = [Pp(c, e) for c, e, _ in ERR]
         qr_pts = [Pp(c, q) for c, _, q in ERR]
         cne = polyline(ne_pts, NE_C, 7)
