@@ -128,3 +128,19 @@ the notebook pointer.
 | `e_n = (1 − k)^n e_0` | lesson m10 L2 (stated there); computed |
 | "10× the bandwidth" | FBS p. 12-28 |
 | R-HOVER, R-STEP, R-EST values | lesson m10 L2, "Sensors and requirements" |
+
+## Changes after the independent claim check
+
+Verifier report: `lectures/m10/L2_closed_loop_sil.verification.md`.
+
+| verifier item | change |
+|---|---|
+| #34 WRONG (screen "rotate a fraction k toward f") | Screen now "rotate a fraction k toward −f/\|f\|" (the measured down); the narration ("toward the measurement") already matched. |
+| #6 UNSUPPORTED ("few debugging tools") | Narration: "…and has few tools for debugging in real time." Screen: "target test bed: expensive, few real-time debug tools" (NPO-30689 wording). |
+| #31 UNSUPPORTED ("always", unqualified) | Narration: "Along the body's z axis. In an ideal drone, the only force except gravity is the thrust. …" (Martin & Sarras p. 2 add the drag terms −cu, −cv). |
+| #39 UNSUPPORTED (R-EST without its condition) | Narration: "…And in hover, the attitude estimate stays within two degrees of the truth." |
+| Layout 396–420 s (k = 0.05 curve on the x axis) | Both decay curves are drawn on a y range from −0.12, so zero lies above the axis. |
+| Layout 109–117 s (peek arrow tip on the rotor) | The arrow now points at m_true with a 0.2 gap; the cross sits on the wall. |
+| Layout 45–58 s (goal second lines lost their indent) | Second lines shifted right by 0.55. |
+| Layout 359–368 s (estimate ray unlabelled) | Label "predicted down" appears with the ray; it is highlighted when the third column of A(q) is named. |
+| 30.8–33 s (heading alone for 2 s) | The first L1 picture fades in with the heading at the block start. |

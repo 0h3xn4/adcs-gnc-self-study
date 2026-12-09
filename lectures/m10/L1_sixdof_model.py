@@ -542,9 +542,9 @@ class Lecture(LectureScene):
         camp = VGroup(Text("so: a 6-DOF", font_size=TS, color=TC), Text("simulation campaign", font_size=TS, color=TC)
                      ).arrange(DOWN, buff=0.12).move_to([bc[0], -2.45, 0])
         self.fitw(camp, RW - 0.2)
-        flights = Text("later flown on: Masten test rocket · 7 flights", font_size=TS, color=TC).move_to([0, 1.8, 0])
+        flights = Text("later flown on: Masten test rocket · 7 flights", font_size=TS, color=TC).move_to([0, -2.75, 0])
         self.fitw(flights, CX1 - CX0 - 0.4)
-        assert flights.get_bottom()[1] > path.get_top()[1] + 0.1
+        assert flights.get_top()[1] < pad.get_bottom()[1] - 0.3
 
         txt = ("Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. "
                "Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights.")
@@ -562,7 +562,7 @@ class Lecture(LectureScene):
                "lander can fly it.")
         with self.S(txt, cite="Malyuta et al. 2021 (survey), p. 34") as t:
             T = self.sent_times(t, txt)
-            self.play(Indicate(th, color=TC, scale_factor=1.2), run_time=1.2)
+            self.play(Indicate(th, color=TC, scale_factor=1.2), FadeOut(flights), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(body), FadeIn(lab_r), run_time=1.2)
             self.play(GrowArrow(bx), GrowArrow(bz), Create(rot), run_time=1.2)
@@ -1146,15 +1146,15 @@ class Lecture(LectureScene):
                      Text("simulation", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.6, 0.0, 0])
         arrows = VGroup(*[ok(arrow2([-3.2, 0.0, 0], b.get_left() + 0.1 * LEFT, GREY_B, 5, 0.2)) for b in boxes])
         nod = Text("no flight data yet: use exact answers", font_size=TX, color=TC).move_to([0, -2.5, 0])
-        txt = ("You cannot compare with flight data yet. But physics gives exact answers in special cases. A NASA moon "
+        txt = ("You cannot compare with flight data yet, but physics gives exact answers in special cases. A NASA moon "
                "mission, built to study lunar dust, documented how it checked its spacecraft simulation. Depending on the model, "
                "they compared it with analysis, ran refinement studies, or used other recognized tools.")
         with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), abstract and §I, p. 1; §II, pp. 2–3; §VI, p. 5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(nod)], rt=1.0)
-            self.at(t, T[2][0])
+            self.at(t, T[1][0])
             self.play(FadeIn(lad), run_time=1.0)
-            self.at(t, T[3][0])
+            self.at(t, T[2][0])
             for k in range(3):
                 self.play(GrowArrow(arrows[k]), FadeIn(boxes[k]), run_time=0.8)
 
@@ -1188,7 +1188,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(t2), FadeIn(ff), run_time=1.0)
             self.at(t, T[1][0])
             self.play(GrowArrow(ga), FadeIn(f1), FadeIn(f2), run_time=1.0)
-            self.play(Rotate(ff, angle=-60 * D2R, about_point=fc), run_time=1.5)
+            self.play(Rotate(ff, angle=60 * D2R, about_point=fc), run_time=1.5)
 
         # total energy with rotors off, and the sign question
         en = MathTex(r"E = \tfrac12 m\|\mathbf v\|^2 + \tfrac12\boldsymbol\omega^T J\boldsymbol\omega", r"\ -\ m g z",
@@ -1328,7 +1328,8 @@ class Lecture(LectureScene):
                      Text("code ↔ equations", font_size=TX)).arrange(DOWN, buff=0.3).move_to([-3.3, 0.2, 0])
         val = VGroup(Text("validation", font_size=40, weight="BOLD", color=GREY_B),
                      Text("model ↔ reality", font_size=TX)).arrange(DOWN, buff=0.3).move_to([3.3, 0.2, 0])
-        need = Text("needs data from the real vehicle", font_size=TS, color=GREY_B).move_to([3.3, -1.3, 0])
+        need = VGroup(Text("needs data from", font_size=TS, color=GREY_B), Text("the real vehicle", font_size=TS, color=GREY_B)
+                     ).arrange(DOWN, buff=0.12).move_to([3.3, -1.45, 0])
         self.fitw(need, RW - 0.2)
         txt = ("Test five compares with an independent model, for example a rotation matrix instead of the quaternion. All five "
                "tests are verification. They show how well the code solves its equations. Validation asks how well "

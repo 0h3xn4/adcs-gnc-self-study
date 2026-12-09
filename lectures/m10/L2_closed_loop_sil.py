@@ -532,8 +532,8 @@ class Lecture(LectureScene):
                "and three torques.")
         with self.S(txt, cite="course model, lesson m10 L1; M&C §3.3.1, p. 79") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
+            self.swap([FadeIn(h_back), FadeIn(th[0], scale=0.9)], rt=1.0)
+            for k in range(1, 3):
                 self.at(t, max(0.0, T[k + 1][0] - 0.2))
                 self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
 
@@ -547,6 +547,8 @@ class Lecture(LectureScene):
             Text("3 · check a noisy SIL run", font_size=TX),
             Text("     against requirements", font_size=TX),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.26)
+        for k in (1, 3, 5):
+            goals[k].shift(0.55 * RIGHT)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. Build the cascade of loops, with a mixer and an attitude "
@@ -621,12 +623,12 @@ class Lecture(LectureScene):
                       ok(CurvedArrow(np.array([1.3, -0.4, 0]), np.array([-2.6, -0.4, 0]), angle=-0.6, color=THR,
                                      stroke_width=5)))
         notes = VGroup(Text("not the target processor", font_size=TS, color=NC),
-                       Text("target test bed: expensive, few debug tools", font_size=TS, color=NC)
+                       Text("target test bed: expensive, few real-time debug tools", font_size=TS, color=NC)
                        ).arrange(DOWN, buff=0.22).move_to([0, -2.3, 0])
         self.fitw(notes, CX1 - CX0 - 0.4)
         txt = ("In software in the loop, your flight software runs on a workstation, not on its target processor. "
                "It runs in a closed loop with a simulated vehicle. Testing on the target needs an expensive test bed, "
-               "and offers few debugging tools.")
+               "and has few tools for debugging in real time.")
         with self.S(txt, cite="NASA Tech Briefs NPO-30689 (JPL, 2004)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(pc), FadeIn(mon), FadeIn(stand), FadeIn(base), FadeIn(code)], rt=1.0)
@@ -681,9 +683,11 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=0.8)
         self.wait(QPAUSE)
 
-        peek = ok(arrow2(rc + np.array([-0.9, 0.6, 0]), lc + np.array([1.2, 0.3, 0]), GRV, 6, 0.22))
+        peek = ok(arrow2(rc + np.array([-0.9, 0.3, 0]), tm.get_right() + np.array([0.2, 0.05, 0]), GRV, 6, 0.22))
         cross = VGroup(ok(Line([-0.35, 0.35, 0], [0.35, -0.35, 0], color=GRV, stroke_width=9)),
-                       ok(Line([-0.35, -0.35, 0], [0.35, 0.35, 0], color=GRV, stroke_width=9))).move_to(peek)
+                       ok(Line([-0.35, -0.35, 0], [0.35, 0.35, 0], color=GRV, stroke_width=9)))
+        _a, _b = peek.get_start(), peek.get_end()
+        cross.move_to(_a + (_b - _a) * (_a[0] - wall.get_center()[0]) / (_a[0] - _b[0]))
         nothing = Text("the SIL proves nothing", font_size=TS, color=GRV).move_to([0, -2.85, 0])
         txt = ("Only the plant, and the sensor models that sample it. If the controller reads the true mass, your "
                "SIL proves nothing.")
@@ -1046,7 +1050,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(q), FadeIn(d_y), FadeIn(cap[2])] + [FadeIn(m) for m in cols], keep=[hd], rt=1.0)
         self.wait(PAUSE)
 
-        txt = ("Along the body's z axis, always. The only force except gravity is the thrust. So the reading is zero, "
+        txt = ("Along the body's z axis. In an ideal drone, the only force except gravity is the thrust. So the reading is zero, "
                "zero, minus T over m, at any tilt. In our example, that is minus eleven point two two.")
         with self.S(txt, cite="Martin & Sarras 2016, §II, p. 2 (drag terms set to zero)") as t:
             T = self.sent_times(t, txt)
@@ -1077,14 +1081,14 @@ class Lecture(LectureScene):
             return ok(arrow2(c, c + rad * dirv(-90 + a), col, sw, 0.24))
         est = always_redraw(lambda: ray(ang_est.get_value(), EST))
         meas = ray(meas_ang, THR)
-        le = Text("predicted", font_size=TS, color=EST).next_to(c + rad * dirv(-105), DOWN, buff=0.2).shift(0.4 * LEFT)
+        le = Text("predicted down", font_size=TS, color=EST).move_to([-4.6, 2.25, 0])
         lm = MathTex(r"-\mathbf f/|\mathbf f|", font_size=MS, color=THR).next_to(meas.get_end(), RIGHT, buff=0.3)
         hub = ok(Dot(c, radius=0.09, color=WHITE))
         s1 = Text("1 · gyro: rotate by ω Δt", font_size=TX, color=WHITE)
         s1.next_to([0.0, 2.0, 0], RIGHT, buff=0)
         s2 = VGroup(Text("2 · if |f| ≈ g: compare downs", font_size=TS, color=WHITE),
                     Tex(r"predicted: column 3 of $A(q)$", font_size=MS, color=EST),
-                    Text("rotate a fraction k toward f", font_size=TS, color=THR)).arrange(DOWN, aligned_edge=LEFT,
+                    Tex(r"rotate a fraction $k$ toward $-\mathbf f/|\mathbf f|$", font_size=MS, color=THR)).arrange(DOWN, aligned_edge=LEFT,
                                                                                          buff=0.3)
         s2.next_to([0.0, -0.5, 0], RIGHT, buff=0)
         txt = ("So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the "
@@ -1095,6 +1099,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             ang_est.set_value(-45.0)
             self.add(est)
+            self.play(FadeIn(le), run_time=0.5)
             self.play(FadeIn(s1), ang_est.animate.set_value(-25.0), run_time=1.8)
 
         txt = ("Then, if the size of f is close to g, compare two down directions. The measured one, minus f over its "
@@ -1106,7 +1111,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(GrowArrow(meas), FadeIn(lm), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(s2[1]), FadeIn(le), run_time=1.0)
+            self.play(FadeIn(s2[1]), Indicate(le, color=EST), run_time=1.0)
             self.at(t, T[3][0])
             self.play(FadeIn(s2[2]), ang_est.animate.set_value(-25.0 * 0.6), run_time=1.6)
 
@@ -1140,8 +1145,8 @@ class Lecture(LectureScene):
         # decay (1 - k)^n
         x0, x1, y0, y1 = -5.6, 0.6, -2.3, 1.7
         ax2 = plot_box(x0, x1, y0, y1)
-        cb = curve(N_DEC, DEC_BIG, x0, x1, y0, y1, (0, 150), (0, 1.05), THR, 6)
-        cs = curve(N_DEC, DEC_SMALL, x0, x1, y0, y1, (0, 150), (0, 1.05), EST, 6)
+        cb = curve(N_DEC, DEC_BIG, x0, x1, y0, y1, (0, 150), (-0.12, 1.05), THR, 6)
+        cs = curve(N_DEC, DEC_SMALL, x0, x1, y0, y1, (0, 150), (-0.12, 1.05), EST, 6)
         xl2 = Text("step n", font_size=TS, color=NC).move_to([x1 - 0.4, y0 - 0.4, 0])
         f2 = MathTex(r"e_n = (1-k)^n\, e_0", font_size=MT).move_to([3.6, 1.6, 0])
         lb = MathTex(r"k = 0.05", font_size=MS, color=THR).move_to([3.0, 0.3, 0])
@@ -1206,8 +1211,8 @@ class Lecture(LectureScene):
         reqs.move_to(center_of(CBOX))
         txt = ("A SIL run is useful only against requirements. Here are three. Hover within ten centimeters on each "
                "axis, after three seconds. A one meter step settles within fifteen centimeters in three seconds, with "
-               "at most twenty five centimeters of overshoot. And the attitude estimate stays within two degrees of "
-               "the truth.")
+               "at most twenty five centimeters of overshoot. And in hover, the attitude estimate stays within two degrees "
+               "of the truth.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd)], rt=0.8)
