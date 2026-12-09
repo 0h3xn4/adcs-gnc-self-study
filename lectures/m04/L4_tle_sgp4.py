@@ -293,13 +293,13 @@ assert f"{DLAT:.2f}" == "0.19"                                               # "
 # chapter 5: the station of the lesson (48 N, 11 E, 500 m) and one pass at the TLE epoch
 ST_LAT, ST_LON, ST_H = 48.0 * D2R, 11.0 * D2R, 0.5
 R_ST = geodetic_to_ecef(ST_LAT, ST_LON, ST_H)
-UP = np.array([np.cos(ST_LAT) * np.cos(ST_LON), np.cos(ST_LAT) * np.sin(ST_LON), np.sin(ST_LAT)])
+U_ST = np.array([np.cos(ST_LAT) * np.cos(ST_LON), np.cos(ST_LAT) * np.sin(ST_LON), np.sin(ST_LAT)])
 
 
 def elevation(t_min):
     re = ground_point(t_min)[2]
     d = re - R_ST
-    return np.arcsin(UP @ d / np.linalg.norm(d)) / D2R
+    return np.arcsin(U_ST @ d / np.linalg.norm(d)) / D2R
 
 
 TE = np.arange(-4.0, 10.0 + 1e-9, 1.0 / 60.0)                               # min, every second
@@ -723,7 +723,7 @@ class Lecture(LectureScene):
         l1 = Text("ERS-2", font_size=TS, color=HL).next_to(sats[0], UP, buff=0.15).shift(0.35 * RIGHT)
         l2 = Text("Envisat", font_size=TS, color=SG).next_to(sats[1], RIGHT, buff=0.2)
         txt = ("Welcome to the last lesson of Module four. Here is a real case. ESA flew two satellites in sun "
-               "synchronous orbits, ERS two and Envisat. To screen them first for close approaches with all other "
+               "synchronous orbits. To screen them first for close approaches with all other "
                "objects, ESA used only one public product. It is called the two line element set, or TLE.")
         with self.S(txt, cite="Levit & Marshall 2010, arXiv:1002.2277, §2, p. 3") as t:
             T = self.sent_times(t, txt)
@@ -1011,7 +1011,7 @@ class Lecture(LectureScene):
         a2 = ok(arrow2(k_sgp.get_right() + 0.1 * RIGHT, rv.get_left() + 0.2 * LEFT, SG, 6, 0.22))
         mean = Text("mean elements", font_size=TS, color=WHITE).next_to(k_tle, DOWN, buff=0.3)
         nosc = Text("not osculating", font_size=TS, color=KP).next_to(mean, DOWN, buff=0.2)
-        txt = ("The numbers in a TLE are mean elements. They are not the osculating elements of Module three. They come "
+        txt = ("The numbers in a TLE are mean elements. They differ from the osculating elements of Module three. They come "
                "from a fit with the SGP four theory. So use them only with SGP four.")
         with self.S(txt, cite="Vallado §2.4.2, p. 106; §9.7.4, p. 698; Acciarini et al. 2024, §1, p. 2") as t:
             T = self.sent_times(t, txt)

@@ -129,7 +129,7 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 
 | on screen | checked against |
 |---|---|
-| intro: "ESA: ERS-2 and Envisat", "screened against all other objects", "other objects: public TLEs only", "Levit & Marshall 2010, §2 (screening as of 2009)" | Levit & Marshall 2010, p. 3 |
+| intro: "ESA: ERS-2, Envisat" (also as dot labels), "screened against all other objects", "others: public TLEs only", "Levit & Marshall 2010, §2 (screening as of 2009)" | Levit & Marshall 2010, p. 3 |
 | TLE → SGP4; "other propagator" crossed | Levit & Marshall 2010, p. 2; Acciarini et al. 2024, p. 2 |
 | recap: a_D against v_rel; "density: exponential"; "orbit shrinks, speed grows" | Vallado p. 551, Eq. (8-28); p. 565; p. 676 |
 | the two TLE lines; "69 characters per line"; "ISS · from the sgp4 library documentation"; "published by the US Space Force" | sgp4 2.27 documentation; Acciarini et al. 2024, p. 2 |

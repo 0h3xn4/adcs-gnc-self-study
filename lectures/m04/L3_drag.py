@@ -646,13 +646,13 @@ class Lecture(LectureScene):
         h_goal = band_title("After this lecture you can")
         goals = VGroup(
             Tex(r"1 $\,\cdot\,$ compute drag with an exponential atmosphere", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ explain why drag shrinks an orbit and speeds it up", font_size=MS),
+            Tex(r"2 $\,\cdot\,$ explain why drag shrinks the orbit and speeds it up", font_size=MS),
             Tex(r"3 $\,\cdot\,$ estimate the orbit lifetime, as a range", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, compute the drag force, using the course atmosphere. Second, explain "
-               "why drag shrinks an orbit, and speeds the satellite up. Third, estimate the orbit lifetime, as a range.")
+               "why drag shrinks the orbit, and speeds the satellite up. Third, estimate the orbit lifetime, as a range.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -839,7 +839,7 @@ class Lecture(LectureScene):
         eq = MathTex(r"\mathbf v_{\text{rel}} = \mathbf v - \boldsymbol\omega_E\times\mathbf r", font_size=MT).move_to([RX, 1.9, 0])
         om = MathTex(r"\boldsymbol\omega_E = [0,\ 0,\ \omega_E]^T", font_size=MS, color=AC).move_to([RX, 0.85, 0])
         txt = ("The air is not at rest. Roughly, the atmosphere turns with the Earth. So drag uses your velocity relative "
-               "to the air, v minus omega cross r.")
+               "to the air. You subtract omega cross r from v.")
         with self.S(txt, cite="Vallado §8.6.2, p. 552") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(earth), FadeIn(mer), FadeIn(orb), FadeIn(view), FadeIn(sat)], rt=1.0)
@@ -954,7 +954,7 @@ class Lecture(LectureScene):
         hs.move_to([RX, 0.3, 0])
         lo_d, hi_d = dots[0], dots[-1]
         txt = ("Look at the scale heights. Near one hundred kilometers, H is only about six kilometers. At the top "
-               "of the table, it is two hundred sixty eight kilometers. Down low, the air thins out fast. Higher up, it thins out slowly.")
+               "of the table, it is two hundred sixty eight kilometers. Down low, the density falls fast. Higher up, it falls slowly.")
         with self.S(txt, cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(hs[0]), Indicate(lo_d, color=WHITE, scale_factor=2.0), run_time=1.2)
