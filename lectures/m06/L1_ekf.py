@@ -537,7 +537,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 6 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -632,8 +632,8 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, you derive measurement Jacobians, and test them with finite "
-               "differences. You build an EKF for range and bearing, with correct angle innovations. And you explain "
-               "linearization error, and test it with NEES.")
+               "differences. Second, you build an EKF for range and bearing, with correct angle innovations. Third, you "
+               "explain linearization error, and test it with NEES.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -825,7 +825,7 @@ class Lecture(LectureScene):
         self.fitw(sq, CX1 - CX0 - 0.6)
         sq.move_to([0, -2.55, 0])
         txt = ("Square root filters go one step further. They guarantee a positive definite covariance, but they typically need "
-               "fifty to one hundred fifty percent more computing time.")
+               "between fifty and one hundred fifty percent more computing time.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:
             self.seq(t, [(FadeIn(sq), 1.0)])
 
@@ -883,7 +883,7 @@ class Lecture(LectureScene):
         sl = MathTex(r"\mathbf s", font_size=MS, color=WHITE).next_to(sen, DOWN, buff=0.15)
         xax = dashed(S2, S2 + 1.15 * RIGHT, NC, 4)
         tg = Dot(tgt, radius=0.13, color=EC)
-        tgl = MathTex(r"\mathbf p", font_size=MS, color=EC).next_to(tg, LEFT, buff=0.3)
+        tgl = MathTex(r"\mathbf p", font_size=MS, color=EC).move_to(tgt + 0.62 * np.array([0.31, -0.95, 0]))
         vel = ok(arrow2(tgt, tgt + 0.09 * to3(X_NB[2:]), EC, 6, 0.2))
         los = ok(Line(S2, tgt, color=WHITE, stroke_width=5))
         u = (tgt - S2) / np.linalg.norm(tgt - S2)
@@ -1038,7 +1038,7 @@ class Lecture(LectureScene):
                       Text("fewer function calls", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.25)
         self.fitw(cmp_, RW - 0.3)
         cmp_.move_to([RX, 0.9, 0])
-        txt = ("Orbit determination uses the same trick. The orbit book of Module three calls it central differencing. "
+        txt = ("Orbit determination uses the same trick. The orbit book of Module three uses the name central differencing. "
                "This method is more accurate than a one sided step. But it needs more runs of the model. For a six "
                "element orbit state, the book counts twelve trajectories.")
         with self.S(txt, cite="Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782") as t:
@@ -1064,7 +1064,7 @@ class Lecture(LectureScene):
         yt = VGroup(*[MathTex(r"10^{%d}" % v, font_size=MS, color=NC).next_to(Pp(-12, v), LEFT, buff=0.12)
                       for v in (-8, -4, 0)])
         xlab = Text("step ε (m)", font_size=TS, color=NC).next_to(Pp(2.4, -12), UP, buff=0.15).align_to(Pp(2.4, -12), RIGHT)
-        ylab = Text("Jacobian error", font_size=TS, color=NC).next_to(Pp(-12, 0.6), RIGHT, buff=0.15)
+        ylab = Text("Jacobian error", font_size=TS, color=NC).next_to(Pp(-12, 0.6), RIGHT, buff=0.35).shift(0.08 * UP)
         le = np.log10(EPS3)
         one = polyline([Pp(a, b) for a, b in zip(le, LOGF)], WHITE, 5)
         best = Dot(Pp(np.log10(EPS_BEST), LOGE[I_BEST]), radius=0.11, color=EC)
@@ -1094,7 +1094,7 @@ class Lecture(LectureScene):
 
         key = Text("trust H only when central differences agree", font_size=TX, color=EC)
         self.fitw(key, CX1 - CX0 - 0.6)
-        key.move_to([0, 2.45, 0])
+        key.move_to([0.8, 2.5, 0])
         txt = "Trust a hand derived Jacobian only when central differences agree with it, over several step sizes."
         with self.S(txt, cite="Vallado §10.4.1, p. 764, Eq. (10-17)", tone="key") as t:
             self.seq(t, [([FadeOut(ylab), FadeIn(key)], 1.0), (Indicate(cen, color=EC, scale_factor=1.0), 1.3)])
@@ -1262,7 +1262,7 @@ class Lecture(LectureScene):
 
         s15 = Text("bearing error 15°", font_size=TX, color=EC).move_to([RX, 0.6, 0])
         with self.S("Now make the bearing error fifteen degrees. What happens to the cloud?", tone="question") as t:
-            self.seq(t, [(Transform(s1, s15), 1.0)])
+            self.seq(t, [([FadeOut(s1, shift=0.2 * UP), FadeIn(s15, shift=0.2 * UP)], 1.0)])
         self.wait(PAUSE)
 
         txt = "The cloud bends into an arc, a banana. The ellipse stays straight. It cannot follow the curve."
@@ -1297,7 +1297,7 @@ class Lecture(LectureScene):
                "It only appears at second order.")
         with self.S(txt, cite="Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(s1), FadeOut(lab), FadeIn(hbase), FadeIn(hx), FadeIn(htitle),
+            self.play(FadeOut(s15), FadeOut(lab), FadeIn(hbase), FadeIn(hx), FadeIn(htitle),
                       LaggedStart(*[GrowFromEdge(b, DOWN) for b in hb], lag_ratio=0.03), run_time=1.8)
             self.at(t, T[1][0])
             self.play(Create(mline), FadeIn(ml), FadeIn(mdot), Create(cline), FadeIn(cll), run_time=1.5)
@@ -1341,8 +1341,8 @@ class Lecture(LectureScene):
         ntitle.move_to([RX, 1.9, 0])
         assert f"{NEES_S:.1f}" == "1.8" and round(NEES_L, -1) == 120 and Pn(4.9)[0] < CX1
         txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. With one "
-               "degree, the average comes out near one point eight, inside the band. At fifteen degrees, it is about one "
-               "hundred twenty.")
+               "degree, the average comes out near one point eight. That is inside the band. With fifteen degrees, it is "
+               "about one hundred twenty.")
         with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ntitle), FadeIn(nl), FadeIn(nband), FadeIn(nt)],
@@ -1396,7 +1396,7 @@ class Lecture(LectureScene):
         def two(a, b, col=WHITE):
             return VGroup(Text(a, font_size=TS, color=col), Text(b, font_size=TS, color=col)).arrange(DOWN, buff=0.1)
         # 1: curve and tangent
-        c = mid(0) + np.array([-1.3, -0.95, 0])
+        c = mid(0) + np.array([-1.3, -0.85, 0])
         kx, ky = 1.1, 0.34
         g = VGroup(self.parabola_plot(c, kx, ky, x0=0.0, x1=2.4),
                    polyline([c + np.array([kx * x, ky * (2 * x - 1), 0]) for x in (0.35, 2.1)], BC, 5),
@@ -1428,9 +1428,9 @@ class Lecture(LectureScene):
                    ok(Arc(radius=1.7, start_angle=a0, angle=NU_WR[1], arc_center=c, color=OKC, stroke_width=6)))
         out.append(VGroup(g, cap(3, two("wrap every", "angle innovation"))))
         # 5: the banana and the straight ellipse
-        c = mid(4) + np.array([-0.8, -0.05, 0])
-        kb = 0.0015
-        vis = PTS_L[np.abs(PTS_L[:, 1]) * kb < 0.95]
+        c = mid(4) + np.array([-0.7, 0.08, 0])
+        kb = 0.0012
+        vis = PTS_L[np.abs(PTS_L[:, 1]) * kb < 0.7]
         g = VGroup(cloud(c, vis, kb, r=0.025, color=WHITE, opacity=0.7),
                    ellipse(c, np.array([R5, 0.0]), PL_L, kb, color=BC, sw=4), Dot(c, radius=0.07, color=WHITE))
         out.append(VGroup(g, cap(4, two("bent cloud: biased", "and overconfident"))))

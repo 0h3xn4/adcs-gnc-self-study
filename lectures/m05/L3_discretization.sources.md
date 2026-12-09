@@ -205,7 +205,8 @@ disagreement in substance. Remarks:
   sentence before and on screen; see the respelling request below).
 - "keep the bias observable" was heard "absorbable": now "when the bias stays
   observable through frequent measurements, such as GPS data".
-- The last recap block and the "Next" block are one block (no 1.4 s gap).
+- The recap key lines and the "Next" lines are one block (a key block is
+  followed by a 1.4 s gap; one block removes it).
 - "every delta t seconds" became "once per time step, delta t"; "NASA's
   report calls Q c the power spectral density of the noise" (not "of w").
 

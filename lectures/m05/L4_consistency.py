@@ -1285,7 +1285,7 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         arc = ok(Arc(radius=0.55, start_angle=-0.3 * PI, angle=1.6 * PI, color=EC, stroke_width=6).stretch(0.4, 1)
-                 .move_to(cc + 2.3 * UP))
+                 .move_to(cc + 1.75 * UP))
         arc_tip = ok(arrow2(arc.point_from_proportion(0.97), arc.point_from_proportion(1.0) + 0.06 * RIGHT, EC, 6, 0.2))
         ans = VGroup(Text("the rotation about b:", font_size=TX, color=EC),
                      Text("b does not change", font_size=TX, color=EC),

@@ -1412,28 +1412,22 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("One step of physics is one matrix exponential. Hold the input, and Phi and Gamma give the next state exactly. And Q c is a density, "
-               "not a covariance.")
-        with self.S(txt, cite="M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),
                      Text("four functions  ·  gnclab check m05.L3", font_size=TX, color=GREY_B),
                      Text("derive D5 and D6 on paper", font_size=TX, color=GREY_B)
                      ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        # one block: the last recap line runs straight into the next steps (no gap between blocks)
-        txt = ("Q d is the noise integrated through the dynamics. And biases drift as random walks, or as Gauss Markov "
-               "processes. Next, open the lesson notebook. Write the four functions, and run the lesson check. Then "
-               "derive D five and D six on paper.")
-        with self.S(txt, cite="NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45", tone="key") as t:
+        # one block: the recap runs straight into the next steps (no gap between blocks)
+        txt = ("One step of physics is one matrix exponential. Hold the input, and Phi and Gamma give the next state "
+               "exactly. And Q c is a density, not a covariance. Q d is the noise integrated through the dynamics. And "
+               "biases drift as random walks, or as Gauss Markov processes. Next, open the lesson notebook. Write the "
+               "four functions, and run the lesson check. Then derive D five and D six on paper.")
+        with self.S(txt, cite="M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP pp. 2, 6, 43, 45", tone="key") as t:
             T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[2][0] - 0.2))
+            self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
+            for k in range(1, 5):
+                self.at(t, max(0.0, T[k][0] - 0.3))
+                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+            self.at(t, max(0.0, T[5][0] - 0.2))
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)

@@ -513,7 +513,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 6 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 6 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -825,7 +825,8 @@ class Lecture(LectureScene):
                       Text("which is which?", font_size=TX, color=BU)).arrange(DOWN, buff=0.3)
         self.fitw(hint, RW - 0.2)
         hint.move_to([RX, 0.55, 0])
-        txt = ("One spread scales with one over root delta t. The other scales with root delta t. Get them wrong, and "
+        txt = ("One spread scales like one over the square root of delta t. The other scales like the square root of "
+               "delta t. Get them wrong, and "
                "your simulated gyro changes with the sample rate. Answer both before you write your simulator.")
         with self.S(txt, cite="M&C §4.7.1, pp. 144–147") as t:
             T = self.sent_times(t, txt)
