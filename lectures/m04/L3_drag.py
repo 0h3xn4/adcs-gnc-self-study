@@ -31,7 +31,7 @@ than the analytic rate (a prediction exercise), and its lifetime examples use B 
 (the notebook plots B = 20, 50, 150). It names D6, D7, the notebook and "gnclab check m04.L3".
 
 Course conventions (lesson m04 L3): a_D = -(1/2)(rho/B)|v_rel| v_rel, B = m/(C_D A)
-(Vallado Eq. 8-28, p. 552), v_rel = v - omega_E x r with omega_E = [0, 0, omega_E] in ECI,
+(Vallado Eq. 8-28, p. 551), v_rel = v - omega_E x r with omega_E = [0, 0, omega_E] in ECI,
 rho(h) = rho0_k exp(-(h - h0_k)/H_k) with the 100-1000 km rows of Vallado Table 8-4,
 h = |r| - R (spherical Earth). SI units, mu and R_E as in the lesson, omega_E from Vallado
 p. 132. Every cited narration block is listed in L3_drag.sources.md.
@@ -122,7 +122,7 @@ assert max(_jumps) < 0.05
 
 
 def a_drag(r, v, B, rotating=True):
-    """Vallado Eq. (8-28) with B = m/(C_D A) (p. 552), v_rel = v - omega_E x r (p. 552)."""
+    """Vallado Eq. (8-28), p. 551, with B = m/(C_D A) (p. 552), v_rel = v - omega_E x r (p. 552)."""
     vr = v - np.cross([0.0, 0.0, W_E], r) if rotating else v
     return -0.5 * rho(np.linalg.norm(r) - R_E) / B * np.linalg.norm(vr) * vr
 
