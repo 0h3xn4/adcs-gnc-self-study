@@ -291,14 +291,14 @@ assert abs(_dz["f"] - 1) < 1e-15 and abs(_dz["g"]) < 1e-15
 # ---- chapter 3: Lambert example (r1 = 7000 km, r2 = 12000 km, 110 deg apart) ----------------------
 L_R1 = np.array([7000e3, 0.0, 0.0])
 L_R2 = 12000e3 * u2(110)
-FAMILY = (20, 30, 45, 70, 120)                                    # minutes
+FAMILY = (25, 30, 45, 70, 120)                                    # minutes
 FAM = {}
 for _T in FAMILY:
     _v1, _v2, _d = lambert(L_R1, L_R2, _T * 60.0)
     _end, _, _ = kepler(L_R1, _v1, _T * 60.0)
     assert np.linalg.norm(_end - L_R2) < 0.05                     # lands on r2 (centimetres)
     FAM[_T] = (_v1, _d["z"], path(L_R1, _v1, _T * 60.0, 160))
-assert FAM[20][1] < 0 and all(FAM[T][1] > 0 for T in FAMILY[1:])  # 20 min: hyperbola; the rest: ellipses
+assert FAM[25][1] < 0 and all(FAM[T][1] > 0 for T in FAMILY[1:])  # 25 min: hyperbola; the rest: ellipses
 assert abs(transfer_angle(L_R1, L_R2, True) / D2R - 110) < 1e-9
 assert abs(transfer_angle(L_R1, L_R2, False) / D2R - 250) < 1e-9
 LONG_T = 120
@@ -626,7 +626,7 @@ class Lecture(LectureScene):
             labs.add(ylab.next_to([x0, y1 + 0.3, 0], RIGHT, buff=0.2))
         return VGroup(axes, labs)
 
-    def stumpff_plot(self, x0=-5.9, x1=-0.9, y0=-2.3, y1=1.6, z0=-15.0, z1=45.0, vmax=1.6, ticks=True):
+    def stumpff_plot(self, x0=-5.9, x1=-0.9, y0=-2.3, y1=1.6, z0=-15.0, z1=30.0, vmax=1.6, ticks=True):
         def P(z, v):
             return np.array([x0 + (x1 - x0) * (z - z0) / (z1 - z0), y0 + (y1 - y0) * v / vmax, 0])
         zs = np.linspace(z0, z1, 361)
@@ -636,7 +636,7 @@ class Lecture(LectureScene):
                  .move_to([(x0 + P(0, 0)[0]) / 2, (y0 + y1) / 2, 0]))
         pos = ok(Rectangle(width=x1 - P(0, 0)[0], height=y1 - y0, stroke_width=0, fill_color=EC, fill_opacity=0.10)
                  .move_to([(x1 + P(0, 0)[0]) / 2, (y0 + y1) / 2, 0]))
-        xt = [(P(0, 0)[0], "0"), (P(-10, 0)[0], "-10"), (P(40, 0)[0], "40")] if ticks else []
+        xt = [(P(0, 0)[0], "0"), (P(-10, 0)[0], "-10"), (P(20, 0)[0], "20")] if ticks else []
         fr = self.plot_frame(x0, x1, y0, y1, MathTex("z", font_size=MS, color=GREY_B), None, xticks=xt)
         lC = MathTex("C", font_size=MS, color=CC).move_to(P(-12.5, stC(-12.5)) + np.array([0.5, 0.25, 0]))
         lS = MathTex("S", font_size=MS, color=SC).move_to(P(-12.5, stS(-12.5)) + np.array([0.0, 0.42, 0]))
@@ -681,12 +681,12 @@ class Lecture(LectureScene):
         arc = polyline([c + s * np.array([p[0], p[1], 0]) for p in HELIO], TC, 7)
         pe = Dot(c + s * RIGHT, radius=0.12, color=VC)
         pm = Dot(c + s * np.array([HELIO_R2[0], HELIO_R2[1], 0]), radius=0.12, color=RED)
-        le = Text("Earth", font_size=TS, color=VC).next_to(pe, DR, buff=0.08)
+        le = Text("Earth", font_size=TS, color=VC).next_to(pe, LEFT, buff=0.12)
         lm = Text("Mars", font_size=TS, color=RED).next_to(pm, UL, buff=0.08)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
         self.req(in_box([c + 1.524 * s * dirv(a) for a in range(0, 360, 10)], LBOX), 1)
         cap = VGroup(Text("Earth to Mars, 2018", font_size=TX, color=WHITE),
-                     Text("best short-way trip:", font_size=TS, color=GREY_B),
+                     Text("best short-way transfer:", font_size=TS, color=GREY_B),
                      MathTex(r"C_3 \approx 7.7\ \mathrm{km^2/s^2}", font_size=MS, color=TC),
                      Text("one point on the map", font_size=TS, color=GREY_B),
                      Text("= one transfer orbit", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.28)
@@ -694,7 +694,7 @@ class Lecture(LectureScene):
         cap.move_to([RX, 0.0, 0])
         txt = ("Welcome to Module eight, lesson two. Picture the twenty eighteen launch window to Mars. Planners "
                "map every pair of departure and arrival dates. Each point on that map is a new transfer orbit. "
-               "The best short way trip left the Earth with a C three of about seven point seven.")
+               "The best short way transfer needed a C three of about seven point seven.")
         with self.S(txt, cite="Vallado §12.3, pp. 954–956") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -729,7 +729,7 @@ class Lecture(LectureScene):
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
         txt = ("This is Module eight, lesson two. Lesson one gave you burns and transfers between circles. Today you "
-               "connect any two points in a given time. Lesson three then uses the same tool to find orbits from "
+               "connect any two points in a given time. Lesson three then uses f and g again, to find orbits from "
                "observations.")
         with self.S(txt, cite="Vallado §7.6, p. 467") as t:
             T = self.sent_times(t, txt)
@@ -844,15 +844,15 @@ class Lecture(LectureScene):
         self.fitw(rows, RW - 0.4)
         rows.move_to([RX, 0.6, 0])
         three = Text("three separate solvers", font_size=TS, color=GREY_B).move_to([RX, -1.3, 0])
-        txt = ("In Module three, you solved Kepler's equation for an ellipse. A parabola needs a different "
-               "equation, and a hyperbola a third one. Three orbit types, three separate solvers.")
+        txt = ("In Module three, you solved Kepler's equation for the ellipse and the hyperbola, with two different "
+               "equations. A parabola needs a third one. Three orbit types, three separate solvers.")
         with self.S(txt, cite="Vallado §2.2.5, pp. 65, 69, 71 (Algorithms 2–4)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(earth), FadeIn(start), FadeIn(lab0)], rt=1.0)
             self.play(Create(paths[0]), FadeIn(rows[0]), run_time=1.5)
+            self.play(Create(paths[2]), FadeIn(rows[2]), run_time=1.2)
             self.at(t, T[1][0])
             self.play(Create(paths[1]), FadeIn(rows[1]), run_time=1.2)
-            self.play(Create(paths[2]), FadeIn(rows[2]), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(three), run_time=0.8)
 
@@ -865,8 +865,8 @@ class Lecture(LectureScene):
                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, -0.5, 0])
         one = Text("one equation for all three", font_size=TS, color=WHITE).move_to([RX, -2.4, 0])
         self.req(sg.get_top()[1] < al.get_bottom()[1] - 0.2, 4)
-        txt = ("The universal variable, chi, removes that split. One equation now covers all three. The sign of a "
-               "single number tells you the type. It is alpha, one over the semi-major axis, and you get it from "
+        txt = ("The universal variable, chi, removes that split. One equation now covers all three. Whether one "
+               "number is positive or negative tells you the type. It is alpha, one over the semi-major axis, and you get it from "
                "the starting radius and speed.")
         with self.S(txt, cite="Vallado §2.2.4, p. 58; §2.3, pp. 92–93 (Algorithm 8)") as t:
             T = self.sent_times(t, txt)
@@ -1041,7 +1041,7 @@ class Lecture(LectureScene):
         earth = earth_disc(cE, 0.22)
         small = Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([RX, -2.7, 0])
         a_r0 = ok(arrow2(cE, pR0, RC, 7, 0.24))
-        a_v0 = ok(arrow2(pR0, pR0 + 0.9 * K_V0 / np.linalg.norm(K_V0), VC, 7, 0.22))
+        a_v0 = ok(arrow2(pR0 + 0.25 * RIGHT, pR0 + 0.25 * RIGHT + 1.4 * K_V0 / np.linalg.norm(K_V0), VC, 7, 0.24))
         a_fr0 = ok(arrow2(cE, pFR0, RC, 6, 0.22, opacity=0.6))
         a_gv0 = ok(arrow2(pFR0, pR, VC, 6, 0.24))
         a_r = ok(arrow2(cE, pR, TC, 8, 0.28))
@@ -1163,18 +1163,18 @@ class Lecture(LectureScene):
             self.swap([FadeIn(q)], keep=[hd, earth, a1, a2, l1, l2, prob, uses], rt=0.8)
         self.wait(PAUSE)
 
-        leg = VGroup(Text("20 min · hyperbola", font_size=TS, color=HYC),
+        leg = VGroup(Text("25 min · hyperbola", font_size=TS, color=HYC),
                      Text("30, 45, 70, 120 min", font_size=TS, color=EC),
                      Text("ellipses", font_size=TS, color=EC)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         leg.move_to([RX, -1.35, 0])
         cm = Text("computed", font_size=TS, color=GREY_B).move_to([RX, -2.7, 0])
-        txt = ("Let's compute five of them. A short flight needs a fast, flat path. At twenty minutes, it is a "
-               "hyperbola, in red. Longer flights swing higher, on ellipses, in green.")
+        txt = ("Let's compute five of them. A short flight needs a fast, flat path. At twenty five minutes, it is "
+               "a hyperbola, in red. Longer flights swing higher, on ellipses, in green.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(cm)], keep=[hd, earth, a1, a2, l1, l2, prob, uses], rt=0.8)
             self.at(t, T[1][0])
-            self.play(Create(arcs[20]), FadeIn(leg[0]), run_time=1.5)
+            self.play(Create(arcs[25]), FadeIn(leg[0]), run_time=1.5)
             self.at(t, T[3][0])
             self.play(LaggedStart(*[Create(arcs[T_]) for T_ in FAMILY[1:]], lag_ratio=0.5), FadeIn(leg[1]),
                       FadeIn(leg[2]), run_time=2.4)
@@ -1184,65 +1184,74 @@ class Lecture(LectureScene):
                     Text("its size: derivation D2", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
         self.fitw(me, RW - 0.15)
         me.move_to([RX, 1.2, 0])
-        txt = ("Among all these ellipses, one has the smallest semi-major axis. That is the minimum energy transfer. "
+        txt = ("Among all ellipses through these two points, one has the smallest semi-major axis. That is the minimum energy transfer. "
                "Its size is your derivation, D two.")
-        with self.S(txt, cite="Vallado §7.6.1, p. 470") as t:
+        with self.S(txt, cite="Vallado §7.6.1, pp. 470, 472–473") as t:
             self.swap([FadeIn(me)], keep=[hd, earth, a1, a2, l1, l2, leg, cm] + list(arcs.values()), rt=0.8)
 
-        # short way / long way (each panel: Earth, r1, r2, the path with a direction mark; label above)
+        # short way / long way: two large panels on the left, the angle rule in the right column
         ss = 1.45e-7
-        rule = VGroup(MathTex(r"\cos\Delta\theta = \frac{\mathbf r_1\cdot\mathbf r_2}{r_1 r_2}\ \Rightarrow\ "
-                              r"0 \le \Delta\theta \le 180^\circ", font_size=MS),
-                      MathTex(r"\text{sign of } (\mathbf r_1\times\mathbf r_2)_z \text{ vs. the sense of motion}",
-                              font_size=MS, color=PC)).arrange(DOWN, buff=0.25)
-        self.fitw(rule, CX1 - CX0 - 0.6)
-        rule.align_to([0, CY0 + 0.08, 0], DOWN).set_x(0)
+        rule = VGroup(MathTex(r"\cos\Delta\theta = \frac{\mathbf r_1\cdot\mathbf r_2}{r_1 r_2}", font_size=MS),
+                      MathTex(r"\Rightarrow\ 0 \le \Delta\theta \le 180^\circ", font_size=MS),
+                      MathTex(r"(\mathbf r_1\times\mathbf r_2)_z \gtrless 0\,?", font_size=MS, color=PC),
+                      Text("compare with the", font_size=TS, color=PC),
+                      Text("sense of motion", font_size=TS, color=PC)).arrange(DOWN, buff=0.25)
+        self.fitw(rule, 3.9)
+        rule.move_to([4.6, -0.2, 0])
         pics, labs = VGroup(), VGroup()
-        for pts, col, lab in ((FAM[45][2], EC, r"\text{short way: } \Delta\theta = 110^\circ"),
-                              (LONG_PATH, TC, r"\text{long way: } \Delta\theta = 250^\circ")):
+        for pts, col, lab in ((FAM[45][2], EC, r"\text{short: } \Delta\theta = 110^\circ"),
+                              (LONG_PATH, TC, r"\text{long: } \Delta\theta = 250^\circ")):
             cc = ORIGIN
             sp = to_scene(pts, cc, ss)
             q1 = cc + ss * np.array([L_R1[0], L_R1[1], 0])
             q2 = cc + ss * np.array([L_R2[0], L_R2[1], 0])
             k = len(pts) // 2
             pa, pb = sp[k], sp[k + 3]
-            pics.add(VGroup(earth_disc(cc, 0.16), ok(arrow2(cc, q1, RC, 6, 0.2)), ok(arrow2(cc, q2, RC, 6, 0.2)),
+            pics.add(VGroup(earth_disc(cc, 0.12), ok(arrow2(cc, q1, RC, 6, 0.2)), ok(arrow2(cc, q2, RC, 6, 0.2)),
                             VGroup(polyline(sp, col, 7),
-                                   ok(arrow2(pa, pa + 0.45 * (pb - pa) / np.linalg.norm(pb - pa), WHITE, 6, 0.22)))))
+                                   ok(arrow2(pa, pa + 0.3 * (pb - pa) / np.linalg.norm(pb - pa), WHITE, 6, 0.2)))))
             labs.add(MathTex(lab, font_size=MS, color=col))
-        pics.arrange(RIGHT, buff=3.2, aligned_edge=DOWN)
-        room = (CY1 - 0.05) - (rule.get_top()[1] + 0.15) - labs[0].height - 0.25
-        if pics.height > room:
-            pics.scale_to_fit_height(room)
-        if pics.width > CX1 - CX0 - 0.6:
-            pics.scale_to_fit_width(CX1 - CX0 - 0.6)
-        pics.set_x(0).align_to([0, rule.get_top()[1] + 0.15, 0], DOWN)
+        pics.arrange(RIGHT, buff=1.3, aligned_edge=DOWN)
+        room_h = (CY1 - 0.05) - (CY0 + 0.15) - labs[0].height - 0.3
+        k_ = min(room_h / pics.height, 8.3 / pics.width)
+        pics.scale(k_)
+        for m_ in pics.get_family():
+            if isinstance(m_, Arrow):
+                m_.set_stroke(width=6)
+        pics.move_to([-2.1, 0, 0]).align_to([0, CY0 + 0.15, 0], DOWN)
+        rl = VGroup()
+        for pic in pics:
+            e_, a1_, a2_ = pic[0], pic[1], pic[2]
+            rl.add(MathTex(r"\mathbf r_1", font_size=MS, color=RC).next_to(a1_.get_end(), DOWN, buff=0.15))
+            rl.add(MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to(a2_.get_end(), LEFT, buff=0.15))
         for pic, lb in zip(pics, labs):
-            lb.next_to(pic, UP, buff=0.25)
+            lb.next_to(pic, UP, buff=0.3)
         top_ = max(lb.get_top()[1] for lb in labs)
         for lb in labs:
             lb.align_to([0, top_, 0], UP)
-        self.req(labs.get_top()[1] < CY1 - 0.02 and labs[0].get_right()[0] < labs[1].get_left()[0] - 0.1, 12)
-        panels = VGroup(*[VGroup(*pics[i], labs[i]) for i in range(2)])
+        self.req(labs.get_top()[1] < CY1 - 0.02 and labs[0].get_right()[0] < labs[1].get_left()[0] - 0.1
+                 and pics.get_left()[0] > CX0 and pics.get_right()[0] < rule.get_left()[0] - 0.2, 12)
+        panels = VGroup(VGroup(*pics[0][:3], rl[0], rl[1], pics[0][3], labs[0]),
+                        VGroup(*pics[1][:3], rl[2], rl[3], pics[1][3], labs[1]))
         txt = ("There is a second choice. From r one to r two, you can go the short way, through less than one "
                "hundred eighty degrees. Or you go the long way, through more. Both are valid orbits, so you must say "
                "which one you want.")
         with self.S(txt, cite="Vallado §7.6, p. 468, Fig. 7-8; p. 469, Eq. (7-33)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(panels[0][:3]), FadeIn(panels[1][:3])], keep=[hd], rt=1.0)
+            self.swap([FadeIn(panels[0][:5]), FadeIn(panels[1][:5])], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
-            self.play(Create(panels[0][3]), FadeIn(panels[0][4]), run_time=1.5)
+            self.play(Create(panels[0][5]), FadeIn(panels[0][6]), run_time=1.5)
             self.at(t, T[2][0])
-            self.play(Create(panels[1][3]), FadeIn(panels[1][4]), run_time=1.5)
+            self.play(Create(panels[1][5]), FadeIn(panels[1][6]), run_time=1.5)
 
         txt = ("Here is the trap. The dot product gives the angle only between zero and one hundred eighty degrees. "
-               "The sense of motion decides the rest. Compare the sign of the z part of r one cross r two with the "
-               "motion you want.")
+               "The sense of motion decides the rest. Check whether the z part of r one cross r two is positive or "
+               "negative, and compare it with the motion you want.")
         with self.S(txt, cite="lesson m08 L2; Vallado §7.6, p. 469, Eq. (7-33)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeIn(rule[0]), run_time=1.0)
+            self.play(FadeIn(rule[0]), FadeIn(rule[1]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(rule[1]), run_time=1.0)
+            self.play(FadeIn(rule[2:]), run_time=1.0)
 
         # 180 degrees: no plane
         c8 = np.array([-2.2, -0.5, 0])
@@ -1262,7 +1271,7 @@ class Lecture(LectureScene):
                     MathTex(r"A = 0", font_size=MT, color=HYC),
                     Text("sketch", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.4)
         t8.move_to([RX + 0.5, 0.2, 0])
-        txt = ("One case has no answer. At exactly one hundred eighty degrees, r one and r two do not fix a plane. "
+        txt = ("One case breaks the method. At exactly one hundred eighty degrees, r one and r two do not fix a plane. "
                "The constant A becomes zero, and the method stops.")
         with self.S(txt, cite="Vallado §7.6, p. 468; p. 492 (Algorithm 58)") as t:
             T = self.sent_times(t, txt)
@@ -1351,9 +1360,10 @@ class Lecture(LectureScene):
 
         # bisection
         target = dashed(P(Z_Y0 - 2.5, 45), P(ZMAX_PLOT, 45), PC)
-        tlab = MathTex(r"45\ \mathrm{min}", font_size=MS, color=PC).next_to(P(Z_Y0 - 2.5, 45), UP, buff=0.12)
-        tlab.align_to(P(Z_Y0 - 2.5, 0) + 0.15 * RIGHT, LEFT)
-        self.req(tlab.get_bottom()[1] > P(0, 45)[1] and tlab.get_right()[0] < P(0, 0)[0] - 0.15, 25)
+        tlab = MathTex(r"45\ \mathrm{min}", font_size=MS, color=PC).next_to(P(ZMAX_PLOT, 45), DOWN, buff=0.15)
+        tlab.align_to(P(ZMAX_PLOT, 0), RIGHT)
+        _zr = (tlab.get_left()[0] - P(Z_Y0 - 2.5, 0)[0]) / (P(ZMAX_PLOT, 0)[0] - P(Z_Y0 - 2.5, 0)[0]) * (ZMAX_PLOT - Z_Y0 + 2.5) + Z_Y0 - 2.5
+        self.req(tlab.get_top()[1] < P(0, 45)[1] and P(_zr, lam_tof(_zr, 7000e3, 12000e3, L_A) / 60)[1] > tlab.get_top()[1] + 0.15, 25)
         yb = P(0, 0)[1] - 0.5
 
         def bracket(lo, up):
@@ -1422,7 +1432,7 @@ class Lecture(LectureScene):
         self.fitw(nb_, CX1 - CX0 - 0.6)
         nb_.move_to(center_of(CBOX))
         txt = ("Why not Newton's method? It works on most problems, but it can fail on hard hyperbolic cases. "
-               "The bisection method works on all of them, and the book reports it is only about five percent slower.")
+               "The bisection method works on all orbit types, and the book reports it is only about five percent slower.")
         with self.S(txt, cite="Vallado §7.6.4, p. 491") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(nb_[0]), FadeIn(nb_[1])], keep=[hd], rt=0.8)
@@ -1527,8 +1537,8 @@ class Lecture(LectureScene):
         self.fitw(val, 3.45)
         val.move_to([4.85, 1.2, 0])
         self.req(val.get_left()[0] > 3.05, 22)
-        txt = ("Let's compute one cell. The chaser circles at seven thousand kilometers, the target at twelve "
-               "thousand. With a forty five minute flight, the two burns add up to about three point one kilometers "
+        txt = ("Let's compute one cell. The chaser circles at a radius of seven thousand kilometers, the target "
+               "at twelve thousand. With a forty five minute flight, the two burns add up to about three point one kilometers "
                "per second.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1546,9 +1556,9 @@ class Lecture(LectureScene):
         self.fitw(c3, CX1 - CX0 - 0.6)
         c3.move_to([0, 0.2, 0])
         txt = ("For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the "
-               "orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v "
+               "orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So the departure v "
                "infinity was about two point eight kilometers per second.")
-        with self.S(txt, cite="Vallado §1.3.3, p. 27; §12.3, p. 956; lesson m08 L2") as t:
+        with self.S(txt, cite="Vallado §1.3.3, p. 27; §12.2, p. 950; §12.3, p. 956; lesson m08 L2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(c3[0]), FadeIn(c3[1])], keep=[hd], rt=1.0)
             self.at(t, T[2][0])
@@ -1601,8 +1611,8 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(0, MathTex(r"C(z),\ S(z)", font_size=MS))))
         # 2: f r0 + g v0
         m = mid(1)
-        o = m + np.array([0.4, -0.85, 0])
-        sc = 1.45e-7
+        o = m + np.array([0.55, -1.15, 0])
+        sc = 1.9e-7
         pf = o + sc * np.array([K_F * K_R0[0], 0, 0])
         pr = o + sc * np.array([K_R[0], K_R[1], 0])
         g = VGroup(ok(arrow2(o, pf, RC, 6, 0.18)), ok(arrow2(pf, pr, VC, 6, 0.2)), ok(arrow2(o, pr, TC, 6, 0.2)))

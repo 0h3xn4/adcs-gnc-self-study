@@ -987,7 +987,7 @@ class Lecture(LectureScene):
         dq_b = Dot(P(RQ, bi_inf(RQ)), radius=0.13, color=BE)
         ans = Text("Hohmann", font_size=TX, color=HC).move_to([4.2, -0.3, 0])
         with self.S("Below eleven point nine four, Hohmann is better. Above fifteen point five eight, the bi-elliptic "
-                    "transfer can be better, but it may need a very large far point.",
+                    "transfer can be better, but it may need a very large intermediate orbit.",
                     cite="Vallado §6.3.2, p. 330", tone="key") as t:
             self.seq(t, [([FadeIn(dq_h, scale=1.5), FadeIn(dq_b, scale=1.5), FadeIn(ans)], 1.0),
                          (Indicate(dq_h, color=WHITE, scale_factor=1.6), 1.2), (Indicate(lp, color=WHITE), 1.2)])
@@ -1380,7 +1380,7 @@ class Lecture(LectureScene):
         th = self.thumbs()
         txt = ("Here are the five ideas again, one picture each. A short burn is an instant kick, and its cost in mass is "
                "a log. The Hohmann transfer is the cheapest with two burns between circles. Past fifteen point five "
-               "eight, three burns can win, at a price in time. Turn the plane where you are slow, together with a "
+               "eight, three burns can win, but they take much longer. Turn the plane where you are slow, together with a "
                "speed change. And add delta v first, then convert once.")
         with self.S(txt, cite="Vallado §6.7.1, p. 373; §6.3.1, p. 322; §6.3.2, p. 330; §6.4.2, p. 343; §6.5, p. 350",
                     tone="key") as t:

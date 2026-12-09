@@ -150,25 +150,20 @@ Checked `lessons/m08/L1_impulsive_manoeuvres.md` against the pages above. Notati
 - The quick-check answers (R = 10 dots; 60° triangle) now appear at the start of the key block that
   answers them, so the only long silences are the intended think pauses.
 
-## Audio check results (final render)
+## Audio check results (final render, after verification v1)
 
-Final render: 8.0 min (482 s), 40 say blocks, 1310 words, 27 cited blocks, 0 visual findings,
-0 style warnings. Long silences: the five intended think pauses (prediction 2.7–2.8 s; quick checks
-4.2 s = 2.5 s pause plus tone padding) and three 1.2–1.4 s tone-padding gaps at chapter changes
-(2.02, 7.00, 7.47 min; none between recap blocks).
+Final render: 8.1 min (483 s), 39 say blocks, 1316 words, 26 cited blocks, 0 visual findings,
+0 style warnings. Long silences: the five intended think pauses (2.7–2.8 s predictions; 4.2 s quick
+checks) and two tone-padding gaps at chapter changes (1.2 s at 7:03, 1.4 s at 7:30); the 1.3 s gap at
+2:01 is gone. PHONON_RESPELL now has Hohmann → "Hoe-man" and bi-elliptic → "by-ee-liptic".
 
-`gnclab.audio_audit` items, all recogniser ambiguities after listen checks (clips cut from the mp4
-and transcribed with faster-whisper small.en, word timestamps):
-
-- number words written as digits ("one thousand" → "1,000", "seven thousand" → "7000"),
-  "kilometers" → "km": normalisation only; the words are spoken correctly.
-- "bi-elliptic" → "bioliptic"/"bialyptic" (5 clips): the voice says "bye-elliptic" quickly.
-  Tried "bi elliptic", "bye-elliptic", "bielliptic", "by-ellip-tic": no better. Respelling request.
-- "Hohmann" → "home and"/"holman" in 3 of 9 clips (correct in the others). In isolated tests
-  "Hohmann" was heard "home and" 4/4 in one sentence; "Hoe-man" was heard "Ho-Man" 4/4.
-  Respelling request: `r"Hohmann": "Hoe-man"`.
-- One "CUT-END" flag on the 1:35.7 clip: the full clip transcribes completely to its last word
-  ("almost 3,000."); no audible cut.
+Listen check (each Hohmann / bi-elliptic block cut from the mp4, faster-whisper small.en, word
+timestamps): Hohmann heard "Ho-Man"/"Homan" in all 6 blocks (correct pronunciation, spelling
+variant only); bi-elliptic heard "bi-elyptic"/"bi-eliptic" in 4 blocks and "buy elliptic" in the goals
+block (the intended "bye-elliptic" sound). Remaining audit items are recogniser ambiguities: number
+words as digits ("1,000", "7000"), "kilometers" → "km", and "far point" → "bar point" once (4:28;
+heard correctly in 3:59). The two CUT-END flags (1:36, 4:28) are not cuts: both clips transcribe to
+their last word.
 
 ## Changes after the independent claim check (verification v1)
 
