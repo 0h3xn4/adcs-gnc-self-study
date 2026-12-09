@@ -157,14 +157,30 @@ notebook pointer.
 ## Narration changes for the voice (Phonon, Preston)
 
 - "Misra C forbids it" was heard "misreceiv": now "The Misra guidelines forbid
-  it" (screen keeps "MISRA C").
+  it" (heard "MISRA guidelines"; the screen keeps "MISRA C").
 - "significand" was heard "significant": narration says "twenty four bits of
   precision" (Benner & Liu: "significand precision t"); the screen keeps
   "24-bit significand". Respelling requested.
+- "the macro is finite" was heard "as finite" in every take: now "a macro that
+  tests whether a value is finite"; the screen shows `isfinite(x)`.
 - "two thousand inputs" was transcribed as digits: now "the same long input
   sequence" (screen shows 2000).
 - "the pass side of the line" was heard "past": reworded.
-- Blocks with detached sounds ("hiccups") were reworded once or twice
-  (goals, design model, static sum, contract cases, trap question).
-- "Ladee" is transcribed "Ladie": spelling ambiguity of a name, not a
-  pronunciation fault.
+- The D5 pointer was dropped by the voice at the end of a long block: it is now
+  its own block.
+- Blocks with detached sounds ("hiccups") were reworded (goals, design model,
+  static sum, contract cases, trap question); the final render has none.
+- A rhetorical question in question tone and a plain block before a key block
+  left 1.3 s silences: the question is now normal tone, the plain sentence is
+  part of the key block.
+
+## Render and audit (final)
+
+- 8.4 min (504 s), 45 say blocks, 1,340 words, 19 citations; 0 visual
+  findings; 0 style warnings; long silences only the six intended prediction
+  and quick-check pauses (2.7–3.9 s).
+- Clip audit: 44 clips, one item: "Ladee" transcribed "Ladie"/"LaDie"
+  (spelling of a name; Whisper hears "LADEE" in the intro clip).
+- Video audit: no clipping, clicks or overlaps; two speech items: the Ladee
+  spelling above, and "outputs zero torque" heard "output zero torque" (the
+  final s merges with the z of "zero"; the clip audit passes the same clip).

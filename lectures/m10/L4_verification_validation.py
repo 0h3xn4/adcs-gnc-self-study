@@ -487,7 +487,7 @@ class Lecture(LectureScene):
         txt = ("Welcome to Module ten, lesson four. It is the last lesson of the course. To design the launch vehicle "
                "Ares one, NASA engineers ran Monte Carlo trajectory simulations. Each run varies every uncertainty "
                "at random, from the engines to the winds. Then they loop many times, and compile the statistics.")
-        with self.S(txt, cite="Hanson & Beard 2010, §1.2, p. 4, Fig. 1; §2.4.1–2.4.2, p. 16; §4.5, p. 29") as t:
+        with self.S(txt, cite="Hanson & Beard 2010, §1.1, p. 4, Fig. 1; §2.4.1–2.4.2, pp. 15–16; §4.5, p. 29") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
             self.at(t, max(0.0, T[2][0] - 0.2))
@@ -541,6 +541,8 @@ class Lecture(LectureScene):
             Text("4 · say what changes from SIL to HIL", font_size=TX),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.24)
         self.fitw(goals, CX1 - CX0 - 0.3)
+        for k in (2, 4):
+            goals[k].shift(0.6 * RIGHT)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do four things. Tell verification from validation. Write a requirement you can "
                "verify, and trace it to tests. Size a Monte Carlo campaign, and say how sure you are. And say what "
@@ -590,9 +592,10 @@ class Lecture(LectureScene):
         out.append(VGroup(rules, cap(1, two("flight code", "rules"))))
         # 3: never NaN / Inf
         c = mid(2)
-        nan = Text("NaN, Inf", font_size=TX, color=GRV).move_to(c)
-        x = VGroup(ok(Line(c + np.array([-1.1, 0.5, 0]), c + np.array([1.1, -0.5, 0]), color=GRV, stroke_width=8)),
-                   ok(Line(c + np.array([-1.1, -0.5, 0]), c + np.array([1.1, 0.5, 0]), color=GRV, stroke_width=8)))
+        nan = Text("NaN, Inf", font_size=TX, color=GRV).move_to(c + np.array([0.45, 0, 0]))
+        xc = c + np.array([-1.25, 0, 0])
+        x = VGroup(ok(Line(xc + np.array([-0.35, 0.35, 0]), xc + np.array([0.35, -0.35, 0]), color=GRV, stroke_width=8)),
+                   ok(Line(xc + np.array([-0.35, -0.35, 0]), xc + np.array([0.35, 0.35, 0]), color=GRV, stroke_width=8)))
         out.append(VGroup(nan, x, cap(2, two("never output", "NaN or Inf"))))
         return out
 
@@ -688,7 +691,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=0.8)
         self.wait(QPAUSE)
 
-        gapl = ok(arrow2([1.0, -1.7, 0], [3.6, -1.7, 0], GRV, 6, 0.22))
+        gapl = ok(arrow2([1.0, -1.7, 0], [3.4, -1.7, 0], GRV, 6, 0.22))
         cross = VGroup(ok(Line([2.0, -1.35, 0], [2.7, -2.05, 0], color=GRV, stroke_width=9)),
                        ok(Line([2.0, -2.05, 0], [2.7, -1.35, 0], color=GRV, stroke_width=9)))
         ans = VGroup(Text("verified: in the model", font_size=TS, color=EST),
@@ -755,17 +758,19 @@ class Lecture(LectureScene):
         t3l = MathTex(r"3\ \mathrm s", font_size=MS, color=EST).next_to(P(3, -0.4), RIGHT, buff=0.15).shift(0.25 * UP)
         bandl = MathTex(r"\pm 0.1\ \mathrm m", font_size=MS, color=TRU).move_to(P(6.6, 0.27))
         cv = curve(T_R, E_R, x0, x1, y0, y1, (0, 8), yr, WHITE, 5)
-        txt = ("A good requirement gives a measurable value, its tolerance and the conditions. In hover at one meter, "
+        txt = ("A good requirement gives a measurable value and its tolerance. Our hover requirement also states the "
+               "conditions. In hover at one meter, "
                "with the sensor noise of table two, the position error shall stay within zero point one meters on "
                "each axis, from three seconds after engagement.")
-        with self.S(txt, cite="NASA SE Handbook Rev 2, App. C.2, p. 236; lesson m10 L4 (R-01)") as t:
+        with self.S(txt, cite="NASA SE Handbook Rev 2, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ax)], keep=[hd], rt=0.9)
             self.at(t, T[1][0])
             self.play(FadeIn(parts[0]), run_time=1.0)
+            self.at(t, T[2][0])
             self.play(FadeIn(parts[1]), Create(cv), run_time=1.6)
             self.play(FadeIn(band), FadeIn(bl), FadeIn(bandl), run_time=1.0)
-            self.at(t, T[1][0] + 0.78 * (T[1][1] - T[1][0]))
+            self.at(t, T[2][0] + 0.78 * (T[2][1] - T[2][0]))
             self.play(FadeIn(parts[2]), Create(t3), FadeIn(t3l), run_time=1.0)
 
         meth = VGroup(chip("analysis", THR, w=3.6, h=0.8, fs=TS), chip("demonstration", WHITE, w=3.6, h=0.8, fs=TS),
@@ -845,13 +850,13 @@ class Lecture(LectureScene):
             self.play(Create(gcol), FadeIn(ol), run_time=1.0)
 
         lad_t = VGroup(Text("Ladee: naming conventions", font_size=TS, color=WHITE),
-                       Text("→ manifest of all expected tests", font_size=TS, color=NC),
+                       Text("→ manifest of all expected test artifacts", font_size=TS, color=NC),
                        Text("→ trace in both directions", font_size=TS, color=NC)).arrange(DOWN, aligned_edge=LEFT,
                                                                                          buff=0.15)
         lad_t.move_to([0, -0.1, 0])
         self.fitw(lad_t, CX1 - CX0 - 0.4)
         lad_t[0][:5].set_color(EST)
-        txt = ("Ladee kept its matrix in order with naming conventions. Its tools listed every expected test artifact, and "
+        txt = ("Ladee kept its traceability in order with naming conventions. Its tools listed every expected test artifact, and "
                "kept the trace in both directions.")
         with self.S(txt, cite="Gundy-Burlet 2013, §VI, p. 5") as t:
             T = self.sent_times(t, txt)
@@ -876,7 +881,7 @@ class Lecture(LectureScene):
             z = 0.9 * (1 + 0.3 * spread * rng.standard_normal())
             w = 2.2 * (1 + 0.15 * spread * rng.standard_normal())
             b = 0.025 * spread * rng.standard_normal()
-            e = a * np.exp(-z * tt) * np.cos(w * tt) + b * (1 - np.exp(-tt))
+            e = np.clip(a * np.exp(-z * tt) * np.cos(w * tt) + b * (1 - np.exp(-tt)), -0.4, 0.4)
             g.add(curve(tt, e, x0, x1, y0, y1, (0, 8), (-0.4, 0.4), EST, 4, 0.75))
         return g
 
@@ -900,6 +905,7 @@ class Lecture(LectureScene):
             self.play(Create(one), FadeIn(lab1), run_time=1.5)
             self.at(t, T[2][0])
             self.play(LaggedStart(*[Create(c) for c in many], lag_ratio=0.08), FadeIn(lab2), run_time=2.4)
+            self.bring_to_front(one)
 
         # distributions
         lx, rx = -3.3, 3.3
@@ -917,7 +923,7 @@ class Lecture(LectureScene):
         self.fitw(who, CX1 - CX0 - 0.4)
         edge = Text("edges as likely as the middle", font_size=TS, color=THR).move_to([lx, 1.0, 0])
         txt = ("Where do the distributions come from? From the people who know each subsystem. If only the bounds are "
-               "known, a uniform distribution is a conservative choice. It treats the edges as just as likely as the "
+               "known, a uniform distribution is usually a conservative choice. It treats the edges as just as likely as the "
                "middle.")
         with self.S(txt, cite="Hanson & Beard 2010, §2.4, p. 14; §2.3.3, p. 14") as t:
             T = self.sent_times(t, txt)
@@ -965,8 +971,8 @@ class Lecture(LectureScene):
                                                                                        buff=0.12)
         inv.move_to([3.5, -1.1, 0])
         self.fitw(inv, 6.0)
-        replay = ok(CurvedArrow(grid[37].get_top() + 0.05 * UP, seed.get_left() + np.array([-0.15, 0.0, 0]), angle=-0.7,
-                                color=THR, stroke_width=5))
+        replay = ok(arrow2([grid.get_right()[0] + 0.15, grid[37].get_center()[1], 0],
+                           seed.get_left() + np.array([-0.15, -0.1, 0]), THR, 5, 0.2))
         txt = ("Keep the seed and every sample. A reused seed regenerates the same random sequence, so any failed run "
                "can be rebuilt from its index. Then investigate every failed run, even if some failures are allowed.")
         with self.S(txt, cite="Hanson & Beard 2010, §4.5, p. 29; §3, p. 19") as t:
@@ -1001,8 +1007,8 @@ class Lecture(LectureScene):
                       for v, j in zip(ERR_SMALL, YJIT)])
         db = VGroup(*[ok(Dot([X(v), yb + 0.5 * j, 0], radius=0.06, color=GRV if v > LIMIT else WHITE))
                       for v, j in zip(ERR_TRUE, YJIT)])
-        ca = Text(f"{F_SMALL} of 200 fail", font_size=TS, color=TRU).move_to([X(0.135), ya, 0])
-        cb = Text(f"{F_TRUE} of 200 fail", font_size=TS, color=GRV).move_to([X(0.135), yb, 0])
+        ca = Text(f"{F_SMALL} of 200 fail", font_size=TS, color=TRU).move_to([X(0.148), ya, 0])
+        cb = Text(f"{F_TRUE} of 200 fail", font_size=TS, color=GRV).move_to([X(0.148), yb, 0])
         txt = ("Let's simulate a toy case with two hundred runs. With the small spread, every run passes. With the "
                "true spread, some runs fail. Underestimated inputs usually give underestimated outputs.")
         with self.S(txt, cite="Hanson & Beard 2010, §1.5, p. 8") as t:
@@ -1056,7 +1062,7 @@ class Lecture(LectureScene):
 
         sa = ok(Line([X(SPREAD[40][0]), ya - 0.25, 0], [X(SPREAD[40][1]), ya - 0.25, 0], color=THR, stroke_width=8))
         sb = ok(Line([X(SPREAD[400][0]), yb - 0.25, 0], [X(SPREAD[400][1]), yb - 0.25, 0], color=THR, stroke_width=8))
-        txt = ("With forty runs, the fraction lands anywhere from about eighty eight to one hundred percent. With four "
+        txt = ("With forty runs, ninety five of a hundred campaigns land between about eighty eight and one hundred percent. With four "
                "hundred runs, it stays between about ninety three and ninety seven.")
         assert round(100 * SPREAD[40][0]) == 88 and round(100 * SPREAD[400][0]) == 93 and round(100 * SPREAD[400][1]) == 97
         with self.S(txt) as t:
@@ -1313,8 +1319,8 @@ class Lecture(LectureScene):
                                                                                                 buff=0.1)
         hil = VGroup(Text("HIL: integrated performance,", font_size=TS, color=THR),
                      Text("resource use", font_size=TS, color=THR)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
-        pil.move_to([-2.9, 2.2, 0])
-        hil.move_to([-3.0, 0.85, 0])
+        pil.move_to([-3.2, 2.35, 0])
+        hil.move_to([-3.2, 1.45, 0])
         self.fitw(pil, 6.8)
         txt = ("Processor in the loop tested software integration, timing, and the effect of communication delay on "
                "control. Hardware in the loop gave definitive answers on integrated performance and resource use.")
@@ -1333,7 +1339,7 @@ class Lecture(LectureScene):
                "only in spacecraft integration.")
         with self.S(txt, cite="Gundy-Burlet 2013, §V, p. 5") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeIn(ifc[0]), run_time=0.9)
+            self.play(FadeOut(pil), FadeOut(hil), FadeIn(ifc[0]), run_time=0.9)
             self.at(t, T[1][0])
             self.play(FadeIn(ifc[1:]), run_time=0.9)
 
@@ -1372,7 +1378,7 @@ class Lecture(LectureScene):
         tay = Text("“Test as you fly, and fly as you test.”", font_size=TS, color=WHITE).move_to([0, -2.1, 0])
         self.fitw(tay, CX1 - CX0 - 0.4)
         txt = ("So run the same scenarios and pass criteria at every level. Then a difference between levels points to "
-               "its cause. As NASA's handbook puts it, test as you fly, and fly as you test.")
+               "its cause. NASA's handbook quotes a related saying. Test as you fly, and fly as you test.")
         with self.S(txt, cite="course rule, lesson m10 L4; NASA SE Handbook Rev 2, §5.3, p. 108") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(same)], keep=[hd], rt=1.0)
@@ -1423,8 +1429,8 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.35, 0])
         # 1: two questions
         c = mid(0)
-        g1 = VGroup(chip("requirements", EST, w=3.1, h=0.6, fs=TS).move_to(c + np.array([0, 0.45, 0])),
-                    chip("reality", TRU, w=3.1, h=0.6, fs=TS).move_to(c + np.array([0, -0.45, 0])))
+        g1 = VGroup(chip("requirements", EST, w=3.5, h=0.65, fs=TS).move_to(c + np.array([0, 0.45, 0])),
+                    chip("reality", TRU, w=3.5, h=0.65, fs=TS).move_to(c + np.array([0, -0.45, 0])))
         self.mark_small(g1)
         out.append(VGroup(g1, cap(0, Text("verify · validate", font_size=TS))))
         # 2: matrix with a gap and an orphan
