@@ -22,7 +22,7 @@ m06/L1_ekf: DONE (2026-12-09): 8.3 min, verified (0 WRONG, 3 UNSUPPORTED, layout
 m06/L2_sensor_models: DONE (2026-12-09): 8.3 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, changed blocks listen-checked, frames checked. media/M06_L2_Sensor_Models.mp4. Lesson fixed (std vs variance scaling, flicker noise, Wheeler Markov drift, M&C p.184 wording, star tracker "many").
 m06/L3_wahba: writer running
 m06/L4_mekf: writer DONE (8.8 min, 0 visual findings); verifier running
-m06/L5_ukf: writer running
+m06/L5_ukf: writer DONE (9.0 min, 0 visual findings); verifier running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab, v0.4.0 on f41b2cb.
@@ -50,4 +50,4 @@ m08/L2_lambert: ACCEPTED (2026-12-09): 9.0 min, child verified (2 WRONG, 3 UNSUP
 m07/L2_pid_loop_shaping: ACCEPTED (2026-12-09): 8.8 min, child verified (1 WRONG, 6 UNSUPPORTED fixed), summary 0/0/0, conductor frames (bilinear maps checked) and 4 listen-checks clean; GM 4.25, PM 53.7 deg, 2C PM 25.1 deg recomputed. media/M07_L2_PID_Loop_Shaping.mp4.
 m09/L1_ascent_guidance: ACCEPTED (2026-12-09): 8.8 min, child verified (lesson fixes: Hanson p. 319, "usually" removed, "typically" added, sources/m09.md rows 4 and 18), summary 0/0/0, conductor frames (gravity turn, Hamiltonian, linear tangent law; D1 check hint is in the lesson text, grader target not shown) and 3 listen-checks clean. media/M09_L1_Ascent_Guidance.mp4.
 
-Hardware cost PR 55 (claude/hardware-cost): new low-cost whoop kit; it also edits lessons/m10/L1_sixdof_model (md+ipynb, the "default vehicle" sentence). When shipping Module 10, do NOT overwrite that lesson file from claude/lectures-m10: merge the child's hunk (reaction-wheel remark) into main's version by hand.
+Hardware cost PR 55 (claude/hardware-cost) [MERGED 1af2cca; release PR 56 for 0.6.0]: new low-cost whoop kit; it also edits lessons/m10/L1_sixdof_model (md+ipynb, the "default vehicle" sentence). When shipping Module 10, do NOT overwrite that lesson file from claude/lectures-m10: merge the child's hunk (reaction-wheel remark) into main's version by hand.
