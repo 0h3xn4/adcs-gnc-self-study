@@ -1306,7 +1306,7 @@ class Lecture(LectureScene):
 
         # quick check: parallel vectors
         x1 = -1.9
-        barp = self.eig_bars(LAM_PAR, x1, -0.1, tie=True)
+        barp = self.eig_bars(LAM_PAR, x1, -1.0, k=0.95, tie=True)
         qq = VGroup(Text("two parallel vectors:", font_size=TX),
                     Text("what happens to the top eigenvalues?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
         self.fitw(qq, CX1 - CX0 - 0.6)
@@ -1318,7 +1318,7 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
         tie = Text("a tie: the data do not fix the attitude", font_size=TX, color=ERR)
         self.fitw(tie, CX1 - CX0 - 0.6)
-        tie.move_to([0, 1.2, 0])
+        tie.move_to([0, 0.75, 0])
         txt = "They tie. Then the answer is not unique, because the data cannot fix the attitude."
         with self.S(txt, cite="M&C §5.3.1, p. 189") as t:
             T = self.sent_times(t, txt)
@@ -1418,9 +1418,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(notes[1]), run_time=1.0)
 
         # two vectors in a plane: the error ellipse for turns about axes in that plane
-        c = np.array([-0.2, -0.45, 0.0])
+        c = np.array([-0.2, -0.35, 0.0])
         th = ValueTracker(90.0)
-        kE, La = 1.25, 2.9
+        kE, La = 1.25, 2.2
 
         def vecs():
             h = th.get_value() / 2
@@ -1445,13 +1445,13 @@ class Lecture(LectureScene):
             self.swap([FadeIn(vv), FadeIn(lbl), FadeIn(cap)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ee), run_time=1.2)
-        qc = Text("closer together: which error grows?", font_size=TX, color=SUNC).move_to([0, -2.6, 0])
+        qc = Text("closer together: which error grows?", font_size=TX, color=SUNC).move_to([0, -2.75, 0])
         with self.S("Before I show it. The two directions move closer. Which error grows?", tone="question") as t:
             self.play(FadeIn(qc), run_time=1.0)
         self.wait(PAUSE)
         rat = Text(f"20° apart: {RATIO20:.1f} × longer along the common direction", font_size=TX, color=ERR)
         self.fitw(rat, CX1 - CX0 - 0.6)
-        rat.move_to([0, -2.6, 0])
+        rat.move_to([0, -2.75, 0])
         txt = ("The error about their common direction grows. At twenty degrees apart, it is five point seven times "
                "larger than across.")
         with self.S(txt, cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)") as t:

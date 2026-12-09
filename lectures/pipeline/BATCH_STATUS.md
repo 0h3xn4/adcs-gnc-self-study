@@ -39,3 +39,4 @@ Shipping (from 2026-12-09, learner: no auto-merge for now, safety on our side): 
 
 Conductor final checks of child lectures:
 m10/L2_closed_loop_sil: ACCEPTED (2026-12-09): 8.5 min, child verified (1 WRONG, 3 UNSUPPORTED fixed), summary 0/0/0, conductor frames and 3 listen-checks clean. media/M10_L2_Closed_Loop_SIL.mp4. Lesson fix in m10 L1 (reaction-wheel remark removed) reviewed.
+m10/L1_sixdof_model: ACCEPTED (2026-12-09): 8.8 min, child verified (2 WRONG, 3 UNSUPPORTED fixed), summary 0/0/3 (accepted: Masten vowel, 70 ms hiccup, ms format), conductor frames (NED handedness checked) and 3 listen-checks clean. media/M10_L1_Sixdof_Model.mp4.
