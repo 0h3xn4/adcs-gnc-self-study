@@ -212,6 +212,8 @@ disagreement in substance. Remarks:
   Strivil"); only "RTS".
 - "chi square": Phonon reads "chi" as "chee" (heard "G-square", "qi").
   Respelling request: chi → "kai" (2 of 2 seeds heard as "chi"/"CHI").
+  In the full sentences of the render, Whisper heard "chi-square" in all
+  blocks, so the request is a safety measure, not a blocker.
 - "grows without bound" was heard as "grows with outbound". The block now
   says "grows without limit" (same claim, NFBP §5.2.1: the variance becomes
   infinite). "what the filter's sigma does" became "the sigma of the filter".
@@ -221,3 +223,10 @@ disagreement in substance. Remarks:
   silence. These sentences now start with a stressed word ("Every filter",
   "When P", "The Shuttle flew with it", "For rotations across / about the
   vector", "Add process noise"). Same claims; checked with three seeds each.
+- Take-check items left as recogniser ambiguity (the words are spoken
+  right): the letter Q written as "cue"/"queue", "Q a hundred" as "Q one
+  hundred"; "Its" as "it's"; "smoothed next" as "smooth next"; "chi
+  square" once written "chi-squared". Listen check with faster-whisper
+  small.en on the rendered clips heard NEES, NIS, chi square,
+  underweighting, Monte Carlo, autocorrelation, observable, RTS, Fraser and
+  Potter, and Markley and Crassidis ("Crassides") correctly.
