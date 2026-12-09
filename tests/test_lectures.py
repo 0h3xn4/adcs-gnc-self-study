@@ -122,3 +122,11 @@ def test_audit_expects_matrix_word(monkeypatch):
 
 def test_compare_uses_spoken_forms():
     assert aa.compare("Use atan2 here.", "Use two argument arc tangent here.") is None
+
+
+def test_take_reference_keeps_acronyms_and_expands_symbols():
+    from gnclab.lecture_anim import phonon_symbols_plain, speakable, take_reference
+    # spelled acronyms are compared as written, not as matrix symbols
+    assert phonon_symbols_plain(take_reference(speakable("The TLE comes from ESA."))) == "The TLE comes from ESA."
+    # symbols are compared in the spoken "matrix A, B N" form
+    assert phonon_symbols_plain(take_reference(speakable("We rotate with A B N."))) == "We rotate with matrix A, B N."
