@@ -1055,7 +1055,7 @@ class Lecture(LectureScene):
         dirs = VGroup(ok(arrow2(np.array([3.4, -2.75, 0]), np.array([4.8, -2.75, 0]), GREY_B, 5, 0.2)),
                       Text("along-track", font_size=TS, color=GREY_B).move_to([4.8, -2.38, 0]),
                       ok(arrow2(np.array([3.4, -2.75, 0]), np.array([3.4, -1.6, 0]), GREY_B, 5, 0.2)),
-                      Text("radial", font_size=TS, color=GREY_B).move_to([2.75, -2.05, 0]))
+                      Text("radial", font_size=TS, color=GREY_B).move_to([2.65, -2.05, 0]))
         assert dirs[1].get_left()[0] > 3.5 and dirs[3].get_right()[0] < 3.3 and dirs[3].get_top()[1] < -1.7
         assert arc.get_right()[0] < 3.2                               # the orbit arc ends left of the legend
         with self.S("Before I show it. You load the TLE numbers into a Kepler conversion, as if they were osculating. "
