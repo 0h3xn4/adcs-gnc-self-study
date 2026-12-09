@@ -531,7 +531,7 @@ LESSONS = [
 
 INTERVIEW = [
     InterviewQuestion("m04.i01", "What is J2 and what does it do to a LEO orbit?", [
-        "Second zonal harmonic: Earth's oblateness, about 1.08e-3; almost 1000 times the next zonal term (Vallado §8.6.1).",
+        "Second zonal harmonic: Earth's oblateness, about 1.08e-3; about 400 times J3, the next zonal term (Vallado constants table).",
         "Secular motion of the node and of the line of apsides; a, e, i have no secular change at first order (Vallado §9.6.1).",
         "Periodic variations in all elements (Vallado §9.6.1); the osculating a swings by kilometres in LEO.",
         "Node rate about -6 to -8.5 deg/day x cos(i) between 1200 and 300 km (Vallado Fig. 9-4); used on purpose for Sun-synchronous orbits.",

@@ -30,9 +30,10 @@ p. 1108; Earth rotation rate: Vallado §3.2.1, p. 132):
 Module 3 solved the two-body problem: a point-mass Earth, Keplerian
 ellipses, constant elements. Real orbits drift. Near Earth the largest
 deviation comes from Earth's **oblateness**: the equatorial and polar
-radii differ by about 21 km (Vallado §3.2.2, Fig. 3-2), and J2 is almost
-1000 times larger than the next zonal coefficient (Vallado §8.6.1,
-p. 547). The next is **atmospheric drag** (Lesson 3). For more distant
+radii differ by about 21 km (Vallado §3.2.2, Fig. 3-2), and J2 is about
+400 times larger than J3, the next zonal coefficient (Vallado,
+Constants and Conversions table; the text of §8.6.1, p. 547 says
+"almost 1000 times", which its own table does not support). The next is **atmospheric drag** (Lesson 3). For more distant
 satellites, third bodies (Sun, Moon) and solar radiation pressure
 dominate (Vallado §8.6.2, p. 551).
 
@@ -126,8 +127,8 @@ component $y_k$ below `atol + rtol * |y_k|` (SciPy 1.18 documentation of
 (about 7e3). The defaults are `rtol=1e-3`, `atol=1e-6` and method `RK45`
 (same documentation); the tolerance study below shows how far they are
 from what orbits need. Local errors also add up over thousands of steps,
-and the largest error is usually along the track (Vallado §10.4.2,
-p. 772).
+and prediction errors usually grow fastest along the track (Vallado
+§8.2, p. 520; §10.2.1, p. 747).
 
 So: choose a high-order method, choose `rtol` and `atol`, then **verify**.
 Halve both tolerances and see if the answer changes. Watch the drift of
