@@ -51,7 +51,7 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | 5 | One direction leaves the rotation about it free. | M&C §5.1, p. 184 (a unit vector has two pieces of attitude information; with parallel vectors the attitude is determined only up to a rotation about them) | page image |
 | 6 | With a second direction only one rotation angle about the first fits; two directions fix the attitude. | M&C §5.1, p. 184 ("two unit vector measurements are required"; non-parallel) | page image; drawing computed (cone of the body-fixed field arrow) |
 | 7 | A unit vector carries two independent pieces of attitude information (norm constraint); the attitude needs three; two vectors give four, one more than needed (TRIAD uses three of the four). | M&C §5.1, p. 184; Ch. 5, pp. 183–184 | page images |
-| 8 | Static attitude determination: measurements at one time, no use of the motion (no "memory" of past measurements), no a priori attitude estimate needed. | M&C Ch. 5, p. 183 | page image |
+| 8 | Static attitude determination: measurements at one time, no use of the motion (no "memory" of past measurements); static methods typically need no a priori attitude estimate (narration "usually", screen "usually no earlier estimate"). | M&C Ch. 5, p. 183 | page image |
 | 9 | Quick check: parallel (or antiparallel) directions leave the rotation about them free; two non-parallel directions are needed. | M&C §5.1, p. 184 | page image |
 | 10 | TRIAD was the first published method of its kind (Black, 1964); it uses exactly two vectors. | M&C Ch. 5, p. 183; §5.1, p. 184; Ch. 1, p. 2 | page images |
 | 11 | TRIAD builds a triad: first axis = first vector, second along the cross product of the two (normalised), third = first × second (right-handed). | M&C §5.1, p. 185, Eq. (5.5) | page image |
@@ -74,15 +74,16 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | 28 | Two vectors close together: the error about their common direction grows (20° apart, equal noise: 5.7 × the error across, computed). | M&C §5.5.3, pp. 207–208, Eq. (5.120) (the term divided by ‖b1 × b2‖²); lesson | page images; numeric |
 | 29 | Quick check: a vector along b3 carries no information about a rotation about b3. | M&C §5.5.2, p. 207, Eq. (5.114) | page images |
 | 30 | Key: directions close together give a large error about their common direction. | M&C §5.5.3, pp. 207–208, Eq. (5.120) | page images |
-| 31 | Recap key: two non-parallel directions fix the attitude; TRIAD trusts its first vector; weights 1/σ²; the best quaternion is the top eigenvector of K; close directions give a large error about their common direction. | M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188, Eq. (5.23); §5.5.2, p. 206, Eq. (5.112); §5.5.3, pp. 207–208, Eq. (5.120) | as rows 9, 15, 17, 25, 30 |
+| 31 | Recap key: two non-parallel directions fix the attitude; TRIAD trusts its first vector; Wahba's problem weights every vector, and the weights to use are 1/σ² (Eq. 5.112, not Wahba's: her formulation has no link to the noise, p. 183); the best quaternion is the top eigenvector of K; close directions give a large error about their common direction. | M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188, Eq. (5.23); §5.5.2, p. 206, Eq. (5.112); §5.5.3, pp. 207–208, Eq. (5.120) | as rows 9, 15, 17, 25, 30 |
 
 ## Computed on screen (no citation needed)
 
 - Chapter 1: the body-fixed field arrow sweeps a cone when the body spins about
   the Sun line (drawing computed with rotation matrices); count 2 + 2 = 4 > 3.
-- Chapter 2: 2000 simulated snapshots (QUEST measurement model, Sun 0.1°,
+- Chapter 2: 20000 simulated snapshots (QUEST measurement model, Sun 0.1°,
   magnetometer 1° per axis, Sun and field 71° apart): RMS attitude error
-  1.0° with the Sun first, 1.5° with the field first (asserted). The TRIAD
+  1.07° → 1.1° with the Sun first, 1.46° → 1.5° with the field first
+  (asserted; the verifier's 10⁵-run values are 1.072° and 1.461°). The TRIAD
   answer is checked for A r1 = b1 and best fit of the second vector about b1.
 - Chapter 3: planar sketch with three pairs, loss ½ Σ ‖b_i − R(φ) r_i‖² over
   the turn, minimum near 41° (asserted); 3 × noise → weight ratio 9 : 1.
@@ -93,9 +94,10 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
   scipy's align_vectors). Two parallel vectors: the two largest eigenvalues tie
   (asserted).
 - Chapter 5: equal noise, in-plane error ellipse: a circle at 90°; at 20°
-  long/short = 5.7 (asserted). 2000 simulated snapshots solved with the q
-  method: simulated ratio 5.4; 86 % inside the 2σ ellipse (asserted; 2-D
-  theory 86.5 %).
+  long/short = 5.7 (asserted). 20000 simulated snapshots solved with the q
+  method: simulated ratio 5.61 → 5.6 (verifier, 4·10⁴ runs: 5.65); 86.5 %
+  → 87 % inside the 2σ ellipse (asserted; 2-D theory 86.5 %). The scatter
+  plot shows the first 700 snapshots.
 
 ## On-screen formulas and where they were checked
 
@@ -124,8 +126,8 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 - "axes" is avoided in the narration ("in the body frame", "a new frame"):
   Whisper heard "axis" in a take of "in body axes".
 - The snapshot count is not spoken ("many simulated snapshots"); the screen
-  shows "2000". Whisper writes "2000" as digits, so the take check cannot
-  match "two thousand".
+  shows "20000". Whisper writes numbers as digits, so the take check cannot
+  match "twenty thousand".
 - "Numpy's eigh" became "Numpy's eigenvalue solver" (Whisper heard "eye").
 - "Shuster's Quest" became "Quest" in the narration (Whisper writes
   "Schuster"); the screen keeps "QUEST (Shuster)".
@@ -138,6 +140,11 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
   1.4 s silence between them).
 - "Wahba" stays: Whisper writes "Waba" (the name is not in the recogniser's
   names prompt). The listen-check result is in the final report.
+- Verification v1 fixes: the recap says "Wahba's problem weights every
+  vector. Use one over its noise variance." (the 1/σ² weights are M&C
+  Eq. 5.112, not Wahba's); "it usually needs no earlier estimate" (M&C
+  "typically"); the Monte Carlo runs use 20000 snapshots so the shown values
+  (1.1°, 1.5°, 5.6) match the long-run values.
 - Goals: "predict" became "estimate" on screen and in the narration (the
   framework's style check reads "predict" in a statement as a prompt).
 

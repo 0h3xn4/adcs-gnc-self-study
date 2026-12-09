@@ -22,9 +22,10 @@ a quadratic or which parameters make it exact (derivation D8, drill g_ut_scalar_
 some parameter choices, find out which in D8", as the lesson does; the scene code checks that statement without
 showing it). It never shows the three formulas of the transform (mean, P_yy, P_xy: the lesson's "write the three
 formulas yourself"); it says only that all three are weighted sums over the points, as the lesson does. It works
-no weight set [lambda, Wm0, Wc0, Wi] with parameters from the drill's range (drill g_ut_weights: alpha in {1, 0.5,
-0.8}, kappa in {0, 1, 2, 3 - n}): the worked weights use the first setting of Vedvik & Karlgaard's Table 1
-(alpha = sqrt(3/n)) and alpha = 0.3; while alpha shrinks, only bars without numbers move. It does not answer the
+no weight set [lambda, Wm0, Wc0, Wi] that a drill draw can produce (drill g_ut_weights: alpha in {1, 0.5,
+0.8}, kappa in {0, 1, 2, 3 - n}; the weights depend only on alpha^2 (n + kappa)): chapter 1 uses alpha = 1,
+kappa = 1.5 (alpha^2 (n + kappa) = 2.5, asserted to be outside every draw), chapter 2 shows numbers only for
+alpha = 0.3; while alpha shrinks, only bars without numbers move. It does not answer the
 notebook's "See it" question (which filter is overconfident at the start) and shows no EKF/UKF NEES run of the
 notebook. It does not say how the grader checks anything.
 
@@ -122,9 +123,9 @@ def wrap(a):
 
 # intro recap (M06 L4): nothing numeric
 
-# chapter 1: x ~ N(1, 0.45^2), y = x^2; three points with the first setting of Table 1 (n = 1)
+# chapter 1: x ~ N(1, 0.45^2), y = x^2; three points with alpha = 1, kappa = 1.5 (n = 1, beta = 2)
 MU1, SIG1 = 1.0, 0.45
-A1, B1, K1 = table1(1)
+A1, B1, K1 = 1.0, 2.0, 1.5
 X1, WM1, WC1, LAM1, _ = sigma_points([MU1], [[SIG1 ** 2]], A1, B1, K1)
 X1 = X1[:, 0]
 Y1 = X1 ** 2
@@ -133,14 +134,18 @@ EKF1 = MU1 ** 2                                                    # the tangent
 _rng1 = np.random.default_rng(11)
 XS1 = MU1 + SIG1 * _rng1.standard_normal(20000)
 MC1 = float((XS1 ** 2).mean())
-assert abs(LAM1 - 2.0) < 1e-12 and abs(np.sqrt(1 + LAM1) - np.sqrt(3)) < 1e-12          # Table 1: sqrt(L + lambda) = sqrt 3
-assert f"{np.sqrt(1 + LAM1):.1f}" == "1.7"                                               # "about one point seven sigma"
-assert np.allclose(WM1, [2 / 3, 1 / 6, 1 / 6]) and abs(WM1[0] - (1 - 1 / 3)) < 1e-12   # Table 1: w0 = 1 - L/3
+assert abs(LAM1 - 1.5) < 1e-12 and abs(np.sqrt(1 + LAM1) - np.sqrt(2.5)) < 1e-12        # sqrt(n + lambda) = sqrt 2.5
+assert f"{np.sqrt(1 + LAM1):.2f}" == "1.58" and f"{np.sqrt(1 + LAM1):.1f}" == "1.6"      # "about one point six sigma"
+assert np.allclose(WM1, [0.6, 0.2, 0.2])                                                  # "zero point six", "zero point two"
+# the weights depend only on c = alpha^2 (n + kappa); c = 2.5 is not alpha^2 (n + kappa) for any of the
+# drill's draws (alpha in {1, 0.5, 0.8}, kappa in {0, 1, 2, 3 - n}, n = 1..6), so no drill answer is shown
+assert all(abs(_a ** 2 * (_n + _k) - 2.5) > 1e-9 for _a in (1.0, 0.5, 0.8) for _n in range(1, 7)
+           for _k in (0, 1, 2, 3 - _n))
 assert f"{UT1:.2f}" == "1.20" and f"{MC1:.2f}" == "1.20" and f"{EKF1:.2f}" == "1.00"
 assert abs(UT1 - (MU1 ** 2 + SIG1 ** 2)) < 1e-12                                         # exact for the quadratic
 assert abs((UT1 - EKF1) - SIG1 ** 2) < 1e-12 and f"{SIG1 ** 2:.4f}" == "0.2025"          # missing part = tr(MP)
 X1_LBL = [f"{v:.2f}" for v in X1]
-assert X1_LBL == ["1.00", "1.78", "0.22"]
+assert X1_LBL == ["1.00", "1.71", "0.29"]
 
 # chapter 2: a 2-D Gaussian; first setting of Table 1 (n = 2), then alpha shrinks to 0.3 (kappa = 0)
 P2 = np.array([[1.6, 0.7], [0.7, 0.9]])
@@ -195,6 +200,8 @@ assert LO5 < NEES_UT5 < HI5 and f"{NEES_UT5:.1f}" == "1.8"                      
 assert UM5[0] < R5 - 20 and abs(UM5[0] - MEAN5[0]) < 3 * np.sqrt(UP5[0, 0] / N5) + 1   # inside the arc, near cloud
 assert np.sqrt(UP5[0, 0]) > 5 * SR5                                              # much wider along the line of sight
 assert np.allclose(np.hypot(Y5[:, 0], Y5[:, 1]), X5[:, 0])                       # the points lie on their range arcs
+assert np.allclose(X5[[1, 3], 1], 0) and f"{abs(X5[1, 0] - R5):.0f}" == "9"       # "differ only in range, by about nine metres"
+assert abs(X5[1, 0] - R5) * 0.004 < 0.12                                          # at this scale they sit on the centre dot
 assert f"{np.degrees(np.sqrt(2 + 1.0) * ST5):.0f}" == "26"
 
 # chapter 4: a linear map is exact for any parameters; the mean of a quadratic is exact; the EKF misses tr(MP)
@@ -679,11 +686,11 @@ class Lecture(LectureScene):
         xs = np.linspace(-0.1, 2.55, 120)
         curve = polyline([P(x, x ** 2) for x in xs], WHITE, 6)
         cl = MathTex(r"y = x^2", font_size=MS, color=WHITE).move_to(P(1.35, 5.4))
-        tan = polyline([P(x, 2 * MU1 * x - MU1 ** 2) for x in (0.45, 2.3)], BC, 7)
+        tan = polyline([P(x, 2 * MU1 * x - MU1 ** 2) for x in (0.6, 2.3)], BC, 7)
         tl = Text("tangent (EKF)", font_size=TS, color=BC).move_to([-1.3, -1.15, 0])
         # the input bell hangs below the x axis
         xb = np.linspace(-0.2, 2.4, 120)
-        bell = polyline([P(x, 0) + np.array([0, -0.95 * SIG1 * np.sqrt(2 * np.pi) * npdf(x, MU1, SIG1), 0]) for x in xb],
+        bell = polyline([P(x, 0) + np.array([0, -0.15 - 0.95 * SIG1 * np.sqrt(2 * np.pi) * npdf(x, MU1, SIG1), 0]) for x in xb],
                         WHITE, 5)
         bell_l = Text("input: a bell", font_size=TS, color=NC).next_to(P(2.45, 0), DOWN, buff=0.35)
         bell_l.align_to([SPLIT - 0.35, 0, 0], RIGHT)
@@ -729,15 +736,16 @@ class Lecture(LectureScene):
             self.play(FadeIn(steps[2]), run_time=1.0)
 
         nums = VGroup(MathTex(r"\bar x = 1,\quad \sigma = 0.45", font_size=MS, color=WHITE),
-                      MathTex(r"x:\ \ 1,\ \ 1 \pm 1.73\,\sigma", font_size=MS, color=EC),
-                      MathTex(r"W:\ \ \tfrac{2}{3},\ \ \tfrac{1}{6},\ \ \tfrac{1}{6}", font_size=MS, color=EC)
+                      MathTex(r"\alpha = 1,\quad \kappa = 1.5", font_size=MS, color=GREY_B),
+                      MathTex(r"x:\ \ 1,\ \ 1 \pm %.2f\,\sigma" % np.sqrt(1 + LAM1), font_size=MS, color=EC),
+                      MathTex(r"W:\ \ %.1f,\ \ %.1f,\ \ %.1f" % tuple(WM1), font_size=MS, color=EC)
                       ).arrange(DOWN, buff=0.35)
         self.fitw(nums, RW - 0.2)
         nums.move_to([RX, 1.2, 0])
         txt = ("Let's try it on y equals x squared, with mean one, and sigma zero point four five. Take three points. One at "
-               "the mean, and one on each side, at about one point seven sigma. The centre weighs two thirds, and each side "
-               "one sixth.")
-        with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, pp. 5–6, Eq. (7), Table 1 (first column)") as t:
+               "the mean, and one on each side, at about one point six sigma. The centre weighs zero point six, and each "
+               "side zero point two.")
+        with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4), (7) (α = 1, κ = 1.5)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(steps), FadeOut(bell_l), FadeIn(nums[0]), run_time=1.0)
             self.at(t, T[2][0])
@@ -806,8 +814,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(f1[1]), Create(e3), run_time=1.2)
 
         cols = [ok(arrow2(Oe, Oe + ke * to3(L2[:, i]), EC, 6, 0.22)) for i in range(2)]
-        cl = VGroup(MathTex(r"L_{:,1}", font_size=MS, color=EC).move_to(Oe + ke * to3(L2[:, 0]) + np.array([0.15, 0.5, 0])),
-                    MathTex(r"L_{:,2}", font_size=MS, color=EC).move_to(Oe + ke * to3(L2[:, 1]) + np.array([-0.75, 0.05, 0])))
+        cl = VGroup(MathTex(r"L_{:,1}", font_size=MS, color=EC).move_to(Oe + ke * to3(L2[:, 0]) + np.array([0.4, 0.75, 0])),
+                    MathTex(r"L_{:,2}", font_size=MS, color=EC).move_to(Oe + ke * to3(L2[:, 1]) + np.array([-1.0, 0.05, 0])))
         pts = [sdot(Oe + ke * to3(x)) for x in X2[1:]]
         f2 = MathTex(r"\mathcal X_0 = \bar{\mathbf x},\quad \mathcal X_{i},\ \mathcal X_{n+i} = \bar{\mathbf x} \pm L_{:,i}",
                      font_size=MS, color=EC)
@@ -861,15 +869,17 @@ class Lecture(LectureScene):
         live = always_redraw(lambda: VGroup(*[sdot(Oe + ke * to3(x)) for x in pts_now()[1:]]))
         live.audit_ok = True
         Ob = np.array([2.0, 0.85, 0])
-        kb = 0.24
+        kb = 0.7                                  # bar height = kb * sign(w) * sqrt(|w|) (square-root scale)
+        sq = lambda w: kb * np.sign(w) * np.sqrt(abs(w))
         bx = [Ob[0] + 0.0, Ob[0] + 1.05, Ob[0] + 1.85, Ob[0] + 2.65, Ob[0] + 3.45]
-        assert Ob[1] + kb * WM2E[0] > CY0 + 0.35 and Ob[1] + kb * WM2E[1] < 2.1 and bx[-1] + 0.4 < CX1
+        assert Ob[1] + sq(WM2E[0]) > CY0 + 0.35 and Ob[1] + sq(WM2E[1]) < 2.1 and bx[-1] + 0.4 < CX1
+        assert sq(WM2[0]) > 0.35 and sq(WM2[1]) > 0.25            # visible at the start of the quick check
 
         def bars():
             w_ = wts_now()
             g = VGroup()
             for j, x0 in enumerate(bx):
-                h = kb * w_[j]
+                h = sq(w_[j])
                 col = (BAD if h < 0 else EC) if j == 0 else WHITE
                 r = Rectangle(width=0.5, height=max(abs(h), 0.03), stroke_width=0, fill_color=col, fill_opacity=0.85)
                 r.move_to([x0, Ob[1] + h / 2, 0])
@@ -880,8 +890,8 @@ class Lecture(LectureScene):
         bar.audit_ok = True
         base = ok(Line([bx[0] - 0.45, Ob[1], 0], [bx[-1] + 0.45, Ob[1], 0], color=NC, stroke_width=4))
         blab = VGroup(MathTex(r"W_0", font_size=MS, color=EC).move_to([bx[0] - 1.0, Ob[1] + 0.35, 0]),
-                      Text("others", font_size=TS, color=WHITE).move_to([(bx[1] + bx[-1]) / 2, Ob[1] + 1.0, 0]))
-        btitle = Text("mean weights", font_size=TS, color=GREY_B).move_to([RX + 0.3, 2.45, 0])
+                      Text("others", font_size=TS, color=WHITE).move_to([(bx[1] + bx[-1]) / 2, Ob[1] - 0.4, 0]))
+        btitle = Text("mean weights, √ scale", font_size=TS, color=GREY_B).move_to([RX + 0.3, 2.45, 0])
         aval = always_redraw(lambda: MathTex(r"\alpha = %.2f" % alpha.get_value(), font_size=MS, color=WHITE)
                              .move_to([Oe[0], 2.35, 0]))
         aval.audit_ok = True
@@ -899,7 +909,7 @@ class Lecture(LectureScene):
         tab.move_to([RX, -2.6, 0])
         assert wil.get_bottom()[1] > tab.get_top()[1] + 0.1
         txt = ("Watch the points. They move in toward the mean, and the centre weight falls below zero. At alpha zero point "
-               "three, it is about minus ten. The NASA table lists alpha one thousandth, with a centre weight of one minus a "
+               "three, it is about minus ten. The NASA table lists alpha equal to ten to the minus three, with a centre weight of one minus a "
                "million.")
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1") as t:
             T = self.sent_times(t, txt)
@@ -984,17 +994,21 @@ class Lecture(LectureScene):
 
         sp = [sdot(S0 + k5 * to3(y), EC, 0.12) for y in Y5]
         rays = VGroup(*[dashed(S0, S0 + k5 * to3(y), EC, 4) for y in Y5[[0, 2, 4]]])
-        sp_l = Text("5 sigma points, about 1.7σ", font_size=TS, color=EC)
+        sp_l = VGroup(Text("5 sigma points, about 1.7σ", font_size=TS, color=EC),
+                      Text("ring: 2 of them (range ± 9 m)", font_size=TS, color=EC)).arrange(DOWN, buff=0.12)
         self.fitw(sp_l, RW - 0.2)
         sp_l.move_to([RX, 0.55, 0])
-        txt = ("Now take five sigma points in range and bearing, with the same spread as before, about one point seven sigma. "
-               "Push each one through the conversion to x and y. They land right on the bent cloud.")
+        ring = ok(Circle(radius=0.24, color=EC, stroke_width=4).move_to(S0 + k5 * to3(Y5[0])))
+        txt = ("Now take five sigma points in range and bearing, at about one point seven sigma. Two of them differ only "
+               "in range, by about nine metres, so they sit almost on the centre point. Push each one through the conversion to "
+               "x and y. They land right on the bent cloud.")
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (8), Table 1") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(lab[0:2]), FadeIn(sp_l), run_time=1.0)
-            self.at(t, T[1][0])
+            self.play(FadeOut(lab[0:2]), FadeIn(sp_l[0]), run_time=1.0)
             self.play(Create(rays), *[FadeIn(p, scale=0.5) for p in sp], run_time=1.8)
-            self.at(t, T[2][0])
+            self.at(t, T[1][0])
+            self.play(Create(ring), FadeIn(sp_l[1]), run_time=1.0)
+            self.at(t, T[3][0])
             self.play(Indicate(VGroup(*sp), color=EC, scale_factor=1.4), run_time=1.2)
 
         with self.S("Where does their weighted mean land? On the arc, or inside it?", tone="question") as t:
@@ -1013,7 +1027,7 @@ class Lecture(LectureScene):
                "line of sight. Its average NEES is about one point eight. That is inside the band.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.play(FadeIn(um, scale=0.5), FadeIn(cm), *[p.animate.set_opacity(0.35) for p in sp], FadeOut(rays),
+            self.play(FadeIn(um, scale=0.5), FadeIn(cm), *[p.animate.set_opacity(0.35) for p in sp], FadeOut(rays), FadeOut(ring),
                       run_time=1.2)
             self.at(t, T[1][0])
             self.play(Create(ue), run_time=1.5)
@@ -1106,7 +1120,7 @@ class Lecture(LectureScene):
         ex = MathTex(r"y = x^2:\quad 1.00 + 0.2025 = %.4f" % UT1, font_size=MS, color=EC)
         self.fitw(ex, CX1 - CX0 - 0.6)
         ex.move_to([0, -2.4, 0])
-        txt = ("The EKF uses only the function at the mean. It misses the trace of M P. In our first example, that was the "
+        txt = ("The EKF uses only the function at the mean. It misses the trace of M times P. In our first example, that was the "
                "missing zero point two zero.")
         with self.S(txt, cite="M&C §12.3.7.2, p. 467, Table 12.3; Ebeigbe et al. 2021, §II.A, p. 3, Eq. (9)") as t:
             T = self.sent_times(t, txt)
@@ -1197,7 +1211,7 @@ class Lecture(LectureScene):
 
         eq = self.upd_eq()
         zz = sdot(pz(Z6), WHITE, 0.13)
-        zzl = MathTex(r"\mathbf z", font_size=MS, color=WHITE).next_to(pz(Z6), LEFT, buff=0.2)
+        zzl = MathTex(r"\mathbf z", font_size=MS, color=WHITE).next_to(pz(Z6), LEFT, buff=0.32)
         inn = ok(arrow2(pz(ZH6), pz(Z6), EC, 5, 0.2))
         xn = sdot(px(XP6), EC, 0.13)
         exn = ellipse(Ox, XP6 - XM6, PP6, kx, color=EC, sw=7)
@@ -1281,14 +1295,15 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_limits(self):
         hd = self.heading("6 · Cost and limits")
-        c1 = chip("1 Cholesky factor", WHITE, w=5.6, h=0.95)
-        c2 = chip("2n + 1 calls of h", WHITE, w=5.6, h=0.95)
-        c3 = chip("no Jacobians", OKC, w=5.6, h=0.95)
-        c4 = chip("not differentiable? fine", OKC, w=5.6, h=0.95)
-        grid = VGroup(VGroup(c1, c2).arrange(DOWN, buff=0.35), VGroup(c3, c4).arrange(DOWN, buff=0.35)).arrange(RIGHT, buff=0.6)
+        c1 = chip("1 Cholesky factor per update", WHITE, w=7.4, h=0.85)
+        c2 = chip("2n + 1 calls of h per update", WHITE, w=7.4, h=0.85)
+        c3 = chip("no Jacobians", OKC, w=7.4, h=0.85)
+        c4 = chip("not differentiable? fine", OKC, w=7.4, h=0.85)
+        grid = VGroup(c1, c2, c3, c4).arrange(DOWN, buff=0.25)
         self.fitw(grid, CX1 - CX0 - 0.4)
-        grid.move_to([0, 0.9, 0])
-        txt = ("Here is what it costs. Per step, one Cholesky factor, and two n plus one calls of h. In return, you need no "
+        grid.move_to([0, 0.35, 0])
+        assert grid.get_top()[1] < CY1 and grid.get_bottom()[1] > CY0
+        txt = ("Here is what it costs. Per update, one Cholesky factor, and two n plus one calls of h. In return, you need no "
                "Jacobians at all. It even works for functions that are not differentiable.")
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, pp. 5–6, Eqs. (4), (8); Markley et al. 2005, §I, p. 2") as t:
             T = self.sent_times(t, txt)
@@ -1385,7 +1400,7 @@ class Lecture(LectureScene):
 
         txt = ("In their simulation, the errors started at minus fifty, fifty, and one hundred sixty degrees. The EKF took "
                "almost eight hours to get below a tenth of a degree. The unscented filter took under thirty minutes. With small "
-               "initial errors, the two agreed to within one microradian.")
+               "initial errors, the two agreed to within one millionth of a radian.")
         with self.S(txt, cite="Markley et al. 2005, §VI, p. 19; M&C §6.2.5, Example 6.2, p. 263") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(cap), run_time=1.0)

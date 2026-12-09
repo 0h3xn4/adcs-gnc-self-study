@@ -10,11 +10,11 @@ Rules kept by the code (as in M01-M06):
 
 - a slide changes only at the start of a say block (cross-fade, never empty);
 - every number on screen is computed with numpy from the same values the narration uses
-  (asserted below): the information count of one and two unit vectors, the RMS error of two
+  (asserted below): the information count of one and two unit vectors, the RMS error of twenty
   thousand simulated Sun-and-field snapshots with either vector first, the 9 : 1 weight ratio,
   the planar loss curve of the Wahba sketch, the eigenvalues of K for one snapshot and for two
   parallel vectors, the attitude error of the q-method answer, and the long-to-short ratio of the
-  two-vector error ellipse (predicted and from two thousand simulated snapshots);
+  two-vector error ellipse (predicted and from twenty thousand simulated snapshots);
 - after every animation a layout check reports content outside the grid, text below the phone
   minimum sizes and lines thinner than 4.
 
@@ -198,8 +198,8 @@ assert np.allclose(_At @ R1, _b1, atol=1e-9)                      # the first ve
 _scan = [np.linalg.norm(_b2 - A_axis(_b1, a) @ _At @ R2) for a in np.linspace(-0.2, 0.2, 401)]
 assert np.argmin(_scan) == 200                                    # best fit of the second vector about b1
 
-# chapter 2: two thousand snapshots, Sun first versus field first
-NMC = 2000
+# chapter 2: twenty thousand snapshots, Sun first versus field first
+NMC = 20000
 _rng2 = np.random.default_rng(1)
 _e_sf, _e_mf, _e_q = [], [], []
 for _ in range(NMC):
@@ -208,7 +208,7 @@ for _ in range(NMC):
     _e_mf.append(err_deg(triad(b2, b1, R2, R1), A_TRUE))
 RMS_SF = float(np.sqrt(np.mean(np.square(_e_sf))))
 RMS_MF = float(np.sqrt(np.mean(np.square(_e_mf))))
-assert f"{RMS_SF:.1f}" == "1.0" and f"{RMS_MF:.1f}" == "1.5", (RMS_SF, RMS_MF)
+assert f"{RMS_SF:.1f}" == "1.1" and f"{RMS_MF:.1f}" == "1.5", (RMS_SF, RMS_MF)
 
 # chapter 3: weights 1/sigma^2; three times the noise -> one ninth of the weight
 W_RATIO = (1 / 1.0 ** 2) / (1 / 3.0 ** 2)
@@ -299,7 +299,7 @@ for _ in range(NMC):
 MC5 = np.array(MC5)
 _sx, _sy = MC5[:, 0].std(), MC5[:, 1].std()
 RATIO_MC = _sx / _sy
-assert f"{RATIO_MC:.1f}" == "5.4" and abs(_sx / np.sqrt(_P20[0, 0]) - 1) < 0.06
+assert f"{RATIO_MC:.1f}" == "5.6" and abs(_sx / np.sqrt(_P20[0, 0]) - 1) < 0.06
 assert abs(_sy / np.sqrt(_P20[1, 1]) - 1) < 0.06
 IN2 = float(np.mean((MC5[:, 0] / np.sqrt(_P20[0, 0])) ** 2 + (MC5[:, 1] / np.sqrt(_P20[1, 1])) ** 2 < 4))
 assert 0.83 < IN2 < 0.89                                          # 2-sigma ellipse holds about 86 percent
@@ -776,7 +776,7 @@ class Lecture(LectureScene):
         sun_tip = P3(L * self.SUN_W, o)
         sun = arrow3(o, L * self.SUN_W, SUNC)
         l_sun = Tex(r"Sun, $\mathbf b_1$", font_size=MS, color=SUNC)
-        l_sun.move_to([-1.0 + l_sun.width / 2, sun_tip[1] + 0.15, 0])     # clear of the cone drawn later
+        l_sun.move_to([-1.0 + l_sun.width / 2, sun_tip[1] + 0.5, 0])     # clear of the cone drawn later
         eq = MathTex(r"\mathbf b_1", r"=", r"A", r"\,\mathbf r_1", font_size=60)
         eq[0].set_color(SUNC)
         eq.move_to([RX + 0.6, 2.0, 0])
@@ -865,20 +865,20 @@ class Lecture(LectureScene):
                       Text("determination", font_size=TX, color=SUNC),
                       Text("one snapshot", font_size=TX),
                       Text("no dynamics, no memory", font_size=TX),
-                      Text("no earlier estimate needed", font_size=TX)).arrange(DOWN, buff=0.35)
+                      Text("usually no earlier estimate", font_size=TX)).arrange(DOWN, buff=0.35)
         stat[1].next_to(stat[0], DOWN, buff=0.15)
         self.fitw(stat, RW - 0.2)
         stat.move_to([RX + 0.6, 0.0, 0])
         rclamp(stat)
         txt = ("This is static attitude determination. It uses one snapshot, with no dynamics and no memory. And it "
-               "needs no earlier estimate of the attitude.")
+               "usually needs no earlier estimate of the attitude.")
         with self.S(txt, cite="M&C Ch. 5, p. 183") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(stat[0])], keep=[hd, sc, sun, l_sun, field, l_field, meas, rim], rt=1.0)
+            self.swap([FadeIn(stat[0]), FadeIn(stat[1])], keep=[hd, sc, sun, l_sun, field, l_field, meas, rim], rt=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(stat[1]), FadeIn(stat[2]), run_time=1.0)
+            self.play(FadeIn(stat[2]), FadeIn(stat[3]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(stat[3]), run_time=1.0)
+            self.play(FadeIn(stat[4]), run_time=1.0)
 
         # quick check: two parallel directions
         par = arrow3(o, 0.7 * L * self.SUN_W, MAGC, sw=9)
@@ -978,7 +978,7 @@ class Lecture(LectureScene):
                               tnames=False)
         capL = Text("reference triad, in N", font_size=TS, color=REF).move_to([oL[0], -2.75, 0])
         capR = Text("body triad, in B", font_size=TS, color=BODY).move_to([oR[0], -2.75, 0])
-        bend = ok(CurvedArrow(np.array([-1.6, 1.9, 0]), np.array([0.8, 1.9, 0]), angle=-0.6, color=WHITE,
+        bend = ok(CurvedArrow(np.array([-1.6, 1.8, 0]), np.array([0.8, 1.8, 0]), angle=-0.6, color=WHITE,
                               stroke_width=6))
         mapf = MathTex(r"A\,\mathbf t_i^{(r)} = \mathbf t_i^{(b)}", font_size=MS).move_to([-0.4, 2.45, 0])
         txt = ("Do this twice, once with the body vectors, and once with the reference vectors. The attitude must turn "
@@ -1027,7 +1027,7 @@ class Lecture(LectureScene):
             self.play(delta.animate.set_value(35 * D2R), FadeIn(res[1:]), run_time=2.0)
             self.play(Indicate(a_v1, color=SUNC, scale_factor=1.1), run_time=1.0)
 
-        # the order matters: two thousand snapshots
+        # the order matters: twenty thousand snapshots
         y1, y2, x0, k = 0.4, -0.9, -3.2, 3.6
         b_sf = ok(Rectangle(width=k * RMS_SF, height=0.6, stroke_width=0, fill_color=SUNC, fill_opacity=1))
         b_mf = ok(Rectangle(width=k * RMS_MF, height=0.6, stroke_width=0, fill_color=MAGC, fill_opacity=1))
@@ -1037,13 +1037,13 @@ class Lecture(LectureScene):
         lab_mf = Text("field first", font_size=TX, color=MAGC).next_to([x0, y2, 0], LEFT, buff=0.25)
         v_sf = Text(f"{RMS_SF:.1f}°", font_size=TX).next_to(b_sf, RIGHT, buff=0.2)
         v_mf = Text(f"{RMS_MF:.1f}°", font_size=TX).next_to(b_mf, RIGHT, buff=0.2)
-        top = VGroup(Text("2000 simulated snapshots · RMS attitude error", font_size=TS, color=GREY_B),
+        top = VGroup(Text(f"{NMC} simulated snapshots · RMS attitude error", font_size=TS, color=GREY_B),
                      Text("Sun sensor 0.1° · magnetometer 1°", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(top, CX1 - CX0 - 0.6)
         top.move_to([0, 2.1, 0])
         rule = Text("put the more accurate sensor first", font_size=TX, color=SUNC).move_to([0, -2.4, 0])
         txt = ("Let's test the order with many simulated snapshots. The Sun sensor has an error of zero point "
-               "one degrees, the magnetometer one degree. With the Sun first, the typical error is one point zero "
+               "one degrees, the magnetometer one degree. With the Sun first, the typical error is one point one "
                "degrees. With the field first, it is one point five.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1133,21 +1133,22 @@ class Lecture(LectureScene):
             self.play(FadeIn(gaps_m), FadeIn(leg[2]), run_time=1.0)
 
         # the loss as the candidate turns
-        px0, py0, kx, ky = 0.9, -2.5, 5.0 / 80.0, 3.0 / LOSS.max()
+        px0, py0, kx, ky = 0.9, -2.5, 5.0 / 80.0, 2.7 / LOSS.max()
+        lift = 0.3                                          # keeps the curve's minimum off the x axis
         axes = VGroup(ok(arrow2([px0, py0, 0], [px0 + 5.5, py0, 0], NC, 5, 0.2)),
                       ok(arrow2([px0, py0, 0], [px0, py0 + 3.4, 0], NC, 5, 0.2)))
         xl = MathTex(r"\text{turn}", font_size=MS, color=NC).move_to([px0 + 5.0, py0 - 0.4, 0])
         yl = MathTex(r"L", font_size=MS, color=NC).move_to([px0 - 0.35, py0 + 3.1, 0])
 
         def curve_to(p):
-            pts = [[px0 + kx * x, py0 + ky * y, 0] for x, y in zip(PHIS, LOSS) if x <= p + 1e-9]
+            pts = [[px0 + kx * x, py0 + lift + ky * y, 0] for x, y in zip(PHIS, LOSS) if x <= p + 1e-9]
             if len(pts) < 2:
                 pts = [pts[0], pts[0]]
             return polyline(pts, WHITE, 6)
         crv = always_redraw(lambda: curve_to(phi.get_value()))
-        dot = always_redraw(lambda: ok(Dot([px0 + kx * phi.get_value(), py0 + ky * loss2(phi.get_value()), 0],
+        dot = always_redraw(lambda: ok(Dot([px0 + kx * phi.get_value(), py0 + lift + ky * loss2(phi.get_value()), 0],
                                            radius=0.11, color=SUNC)))
-        best = Text("best fit", font_size=TX, color=SUNC).move_to([px0 + kx * PHI_BEST, py0 + 0.9, 0])
+        best = Text("best fit", font_size=TX, color=SUNC).move_to([px0 + kx * PHI_BEST, py0 + lift + 0.9, 0])
         txt = ("Turn the candidate, and add up the squared gaps. The total falls to a minimum, then rises again. The "
                "best attitude sits at the bottom.")
         with self.S(txt) as t:
@@ -1290,7 +1291,7 @@ class Lecture(LectureScene):
         e_ang = EIG2_ANG
         eline = dashed(c - 2.7 * dirv(e_ang), c + 2.7 * dirv(e_ang), WHITE, 5)
         elab = Text("top eigenvector", font_size=TX, color=WHITE).move_to([RX + 0.3, -0.1, 0])
-        larrow = ok(arrow2([RX - 1.4, -0.1, 0], c + 2.75 * dirv(e_ang) + np.array([0.15, 0.0, 0]), WHITE, 5, 0.2))
+        larrow = ok(arrow2([elab.get_left()[0] - 0.15, -0.1, 0], c + 2.75 * dirv(e_ang) + np.array([0.15, 0.0, 0]), WHITE, 5, 0.2))
         txt = ("In two dimensions you can see it. Sweep a unit vector around the circle, and draw the value of the "
                "quadratic form. It peaks along one special direction, the eigenvector with the largest eigenvalue.")
         with self.S(txt) as t:
@@ -1502,12 +1503,12 @@ class Lecture(LectureScene):
                         for p in pts[keep]])
         e2 = ellipse2(cs, 2 * sx * np.sqrt(_P20[0, 0]), 2 * sx * np.sqrt(_P20[1, 1]), ERR, 6)
         txtm = VGroup(Text(f"predicted {RATIO20:.1f} · simulated {RATIO_MC:.1f}", font_size=TX, color=WHITE),
-                      Text(f"2σ ellipse holds {100 * IN2:.0f} % of 2000 snapshots", font_size=TS, color=ERR)
+                      Text(f"2σ ellipse holds {100 * IN2:.0f} % of {NMC} snapshots", font_size=TS, color=ERR)
                       ).arrange(DOWN, buff=0.2)
         self.fitw(txtm, CX1 - CX0 - 0.6)
         txtm.move_to([0, 2.2, 0])
         txt = ("Let's check it. We simulate many snapshots and solve each with the q method. The ratio comes out at "
-               "five point four, close to the prediction.")
+               "five point six, close to the prediction.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(e2)], keep=[hd], rt=1.0)
@@ -1533,7 +1534,7 @@ class Lecture(LectureScene):
                     tone="question") as t:
             self.swap([FadeIn(ax3), FadeIn(l3), FadeIn(qq)], keep=[hd], rt=1.0)
         self.wait(QPAUSE)
-        spin = ok(Arc(radius=0.55, start_angle=-30 * D2R, angle=300 * D2R, arc_center=P3([0, 0, 2.0], o3), color=ERR,
+        spin = ok(Arc(radius=0.55, start_angle=-30 * D2R, angle=300 * D2R, arc_center=P3([0, 0, 1.6], o3), color=ERR,
                       stroke_width=6).add_tip(tip_length=0.2))
         spin.stretch(0.45, 1)
         ans = Text("about b₃ itself", font_size=TX, color=ERR).move_to([RX + 0.4, -0.2, 0])
@@ -1592,7 +1593,7 @@ class Lecture(LectureScene):
         # 5: the stretched error ellipse
         c = mid(4) + np.array([0, -0.1, 0])
         a, b = ellipse_axes(TH_CLOSE)
-        g = VGroup(arrow2(c, c + 1.8 * dirv(10), SUNC, 5), arrow2(c, c + 1.8 * dirv(-10), MAGC, 5),
+        g = VGroup(arrow2(c, c + 1.45 * dirv(10), SUNC, 5), arrow2(c, c + 1.45 * dirv(-10), MAGC, 5),
                    ellipse2(c, 0.42 * a, 0.42 * b, ERR, 5))
         out.append(VGroup(g, cap(4, Text("close → weak axis", font_size=TS))))
         return out
@@ -1605,15 +1606,15 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Two directions that are not parallel fix the attitude. Triad trusts its first vector, so put your best "
-               "sensor first. Wahba weights every vector by one over its noise variance. The best quaternion is "
-               "the eigenvector of K with the largest eigenvalue. And directions close together give a large error about "
-               "their common direction.")
+               "sensor first. Wahba's problem weights every vector. Use one over its "
+               "noise variance. The best quaternion is the eigenvector of K with the largest eigenvalue. And "
+               "directions close together give a large error about their common direction.")
         with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188; §5.5.2–5.5.3, pp. 206–208",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=SUNC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
+            for k, si in ((1, 1), (2, 2), (3, 4), (4, 5)):      # sentence 3 continues the weights idea
+                self.at(t, max(0.0, T[si][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
 
         self.clear_cite()
