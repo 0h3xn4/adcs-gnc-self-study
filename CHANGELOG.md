@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- Video lectures for Module 5: L1 (least squares), L2 (the Kalman filter),
+  L3 (discretization and sensor error models) and L4 (filter consistency),
+  each with a sources file and a verification record.
+- `lectures/pipeline/`: tools for parallel lecture sessions: a container
+  setup script with pinned constraints and a SHA-256-checked voice model,
+  a conductor guide, a respelling test, a clip listen-check, and the ship
+  and merge gates (`shipcheck.sh`, `safemerge.sh`).
+
+### Changed
+
+- CI: the workflow token has read-only repository access.
+
+### Fixed
+
+- Narration respelling so the voice says "Gauss" (it said "Goss").
+- M05 L3 lesson: the Allan deviation is built in Module 6, not in this
+  lesson.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added
