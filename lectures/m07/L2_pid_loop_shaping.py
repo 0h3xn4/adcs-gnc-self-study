@@ -929,7 +929,7 @@ class Lecture(LectureScene):
         ggc = MathTex(r"\omega_{gc}", font_size=MS, color=TC).next_to(pg.p(WGC, 1.0), UP, buff=0.2).shift(0.2 * LEFT)
         # Nyquist: 1/GM point and PM angle
         pgm = Dot(o + k * np.array([-1 / GM, 0, 0]), radius=0.1, color=CRIT)
-        gml = MathTex(r"-\tfrac{1}{GM}", font_size=MS, color=CRIT).next_to(pgm, UP, buff=0.4)
+        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.75, 0.6, 0]))
         zg = L(WGC)
         ang0 = np.pi
         ang1 = np.angle(zg)
@@ -973,7 +973,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="FBS §10.3, p. 10-16; §12.2, pp. 12-9–12-10, Fig. 12.5") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(vals), FadeOut(pmarc), FadeOut(pml), FadeOut(pgm), FadeOut(gml), FadeIn(msl),
-                      crit_l.animate.move_to(m1 + np.array([-0.45, -0.45, 0])), run_time=1.0)
+                      crit_l.animate.move_to(m1 + np.array([-k * SM - 0.4, 0.3, 0])), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Create(seg), run_time=1.0)
             self.at(t, T[3][0])
@@ -1033,9 +1033,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(res[0]), run_time=0.8)
             self.play(FadeIn(res[1]), run_time=0.8)
 
-        key = Text("A margin is a distance to −1.", font_size=TX, color=WHITE).move_to(P3(LX, -2.55))
+        key = Text("A margin measures how far the curve is from −1.", font_size=TX, color=WHITE).move_to(P3(LX, -2.55))
         self.fitw(key, LBOX[1] - LBOX[0] - 0.2)
-        with self.S("Every margin is a distance to minus one. So check all three of them, every time.", cite="FBS §10.3, pp. 10-15–10-17", tone="key") as t:
+        with self.S("Every margin measures how far the curve stays from minus one. So check all three of them, every time.", cite="FBS §10.3, pp. 10-15–10-17", tone="key") as t:
             self.play(FadeIn(key), run_time=1.0)
 
     # ==================================================================
@@ -1136,68 +1136,73 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_windup(self):
         hd = self.heading("4 · Windup")
-        py = Plot(-5.6, 5.4, 0.2, 2.45, 0, T_W, 0.0, 1.7)
-        pI = Plot(-5.6, 5.4, -2.75, -0.55, 0, T_W, -1.0, 5.6)
+        py = Plot(-5.6, 5.4, 1.85, 2.75, 0, T_W, 0.0, 1.7)
+        pu = Plot(-5.6, 5.4, 0.0, 1.45, 0, T_W, -0.3, 1.75)
+        pI = Plot(-5.6, 5.4, -2.35, -0.95, 0, T_W, -1.0, 5.6)
         n = len(WIND_0[0])
         idx = np.r_[np.arange(0, n, 30), n - 1]
-        fr = VGroup(py.frame(), pI.frame())
+        fr = VGroup(py.frame(), pu.frame(), pI.frame())
         rr = polyline([py.p(0, R1), py.p(T_SW, R1), py.p(T_SW, R2), py.p(T_W, R2)], GREY_B, 5)
-        lim = py.hline(UMAX, CRIT)
-        y0c = py.curve(WIND_0[0][idx], WIND_0[2][idx], UC, 7)
-        i0c = pI.curve(WIND_0[0][idx], WIND_0[4][idx], CRIT, 7)
-        yac = py.curve(WIND_A[0][idx], WIND_A[2][idx], TC, 7)
-        iac = pI.curve(WIND_A[0][idx], WIND_A[4][idx], TC, 7)
-        ly = MathTex("y", font_size=MS, color=UC).move_to(P3(py.box[0] - 0.4, py.Y(0.9)))
-        lr = MathTex("r", font_size=MS, color=GREY_B).move_to(py.p(2.5, R1) + 0.35 * UP)
-        llim = Text("limit", font_size=TS, color=CRIT).move_to(py.p(26.5, UMAX) + 0.3 * UP)
-        lI = Text("integral", font_size=TS, color=CRIT).move_to(pI.p(25.0, 4.2))
+        lim = pu.hline(UMAX, CRIT)
+        y0c = py.curve(WIND_0[0][idx], WIND_0[2][idx], UC, 6)
+        u0c = pu.curve(WIND_0[0][idx], WIND_0[3][idx], DC, 6)
+        i0c = pI.curve(WIND_0[0][idx], WIND_0[4][idx], CRIT, 6)
+        yac = py.curve(WIND_A[0][idx], WIND_A[2][idx], TC, 6)
+        uac = pu.curve(WIND_A[0][idx], WIND_A[3][idx], TC, 6)
+        iac = pI.curve(WIND_A[0][idx], WIND_A[4][idx], TC, 6)
+        ly = MathTex("y", font_size=MS, color=UC).move_to(P3(py.box[0] - 0.4, py.Y(0.85)))
+        lu = MathTex("u", font_size=MS, color=DC).move_to(P3(pu.box[0] - 0.4, pu.Y(0.7)))
+        lr = MathTex("r", font_size=MS, color=GREY_B).move_to(py.p(28.0, R2) + 0.33 * UP)
+        llim = Text("u limit", font_size=TS, color=CRIT).move_to(pu.p(26.0, UMAX) + 0.28 * UP)
+        lI = Text("integral", font_size=TS, color=CRIT).move_to(pI.p(25.0, 4.0))
         tl = MathTex("t", font_size=MS, color=GREY_B).move_to(P3(pI.box[1] + 0.5, pI.box[2] + 0.35))
-        txt = ("The third change is about limits. Every actuator saturates. While it sits at its limit, the loop is "
-               "broken. But the integrator keeps adding up the error.")
+        txt = ("The third change is about limits. Real actuators have limits. While the command sits at its limit, the "
+               "loop is broken. But the integrator keeps adding up the error.")
         with self.S(txt, cite="FBS §11.4, p. 11-15") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(fr), FadeIn(tl)], rt=1.0)
+            self.swap([FadeIn(hd), FadeIn(fr), FadeIn(tl), FadeIn(ly), FadeIn(lu)], rt=1.0)
             self.at(t, T[1][0])
             self.play(Create(lim), FadeIn(llim), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Indicate(llim, color=CRIT, scale_factor=1.2), run_time=1.2)
 
-        k8 = int(T_SW / DT)
         n8 = np.searchsorted(WIND_0[0][idx], T_SW)
-        y0a = py.curve(WIND_0[0][idx][:n8 + 1], WIND_0[2][idx][:n8 + 1], UC, 7)
-        i0a = pI.curve(WIND_0[0][idx][:n8 + 1], WIND_0[4][idx][:n8 + 1], CRIT, 7)
-        stuck = ok(Line(py.p(T_SW, UMAX + 0.12), py.p(T_SW + STUCK0, UMAX + 0.12), color=CRIT, stroke_width=8))
-        sl = MathTex(rf"\approx {STUCK0:.0f}\ \mathrm{{s}}", font_size=MS, color=CRIT).next_to(stuck, UP, buff=0.12)
+        y0a = py.curve(WIND_0[0][idx][:n8 + 1], WIND_0[2][idx][:n8 + 1], UC, 6)
+        u0a = pu.curve(WIND_0[0][idx][:n8 + 1], WIND_0[3][idx][:n8 + 1], DC, 6)
+        i0a = pI.curve(WIND_0[0][idx][:n8 + 1], WIND_0[4][idx][:n8 + 1], CRIT, 6)
+        stuck = ok(Line(pu.p(T_SW, UMAX + 0.14), pu.p(T_SW + STUCK0, UMAX + 0.14), color=CRIT, stroke_width=8))
+        sl = MathTex(rf"\text{{stuck}} \approx {STUCK0:.0f}\ \mathrm{{s}}", font_size=MS, color=CRIT).next_to(stuck, UP, buff=0.1)
+        assert sl.get_top()[1] < py.box[2] - 0.05
         txt = ("Watch it. The reference asks for one and a half, but the output can only reach about one point one. The "
                "integral charges up. Then the reference drops to zero point eight. The command stays stuck at the limit "
                "for about eleven more seconds, until the integral unwinds.")
         assert f"{STUCK0:.0f}" == "11"
         with self.S(txt, cite="FBS §11.4, pp. 11-15–11-16 (Example 11.5)") as t:
             T = self.sent_times(t, txt)
-            self.play(Create(rr), FadeIn(lr), FadeIn(ly), run_time=1.0)
+            self.play(Create(rr), FadeIn(lr), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(Create(y0a), run_time=1.5)
+            self.play(Create(y0a), Create(u0a), run_time=1.5)
             self.at(t, T[2][0])
             self.play(FadeIn(lI), Create(i0a), run_time=1.5)
             self.at(t, T[3][0])
-            self.remove(y0a, i0a)
-            self.add(y0c, i0c)
+            self.remove(y0a, i0a, u0a)
+            self.add(y0c, i0c, u0c)
             self.play(Create(stuck), FadeIn(sl), run_time=1.5)
 
-        aw = MathTex(r"\dot I = k_i\, e + k_{aw}\,(u_{sat} - v)", font_size=MS, color=TC).move_to(P3(-0.2, -0.0))
+        aw = MathTex(r"\dot I = k_i\, e + k_{aw}\,(u_{sat} - v)", font_size=MS, color=TC).move_to(P3(-0.2, -0.45))
         self.fitw(aw, 9.0)
         bg = ok(BackgroundRectangle(aw, color=BG, fill_opacity=1.0, buff=0.12))
         txt = ("Here is the fix. It is called back calculation. Compare the command before and after the limit. Feed that difference back "
-               "into the integrator, with a gain k a w. Then the integral stops charging, and the output turns as soon "
-               "as the error changes sign.")
+               "into the integrator, with a gain k a w. Then the integral stops charging, and the command leaves the limit "
+               "as soon as the error changes sign.")
         with self.S(txt, cite="FBS §11.4, pp. 11-16–11-17, Fig. 11.11; p. 11-18") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(bg), Write(aw), run_time=1.6)
             self.at(t, T[3][0])
             self.play(FadeOut(bg), FadeOut(aw), run_time=0.6)
-            self.play(Create(yac), Create(iac), run_time=2.0)
+            self.play(Create(yac), Create(uac), Create(iac), run_time=2.0)
 
-        q = Text("with back calculation: stuck for how long?", font_size=TS, color=TC).move_to(P3(0.6, -0.2))
+        q = Text("with back calculation: stuck for how long?", font_size=TS, color=TC).move_to(P3(0.2, -2.85))
         self.fitw(q, 10.0)
         with self.S("Time for a quick check. With back calculation, how long does the command stay at the limit?",
                     tone="question") as t:
@@ -1205,14 +1210,14 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         ans = MathTex(rf"\text{{stuck}} \approx 0\ \mathrm{{s}},\quad \text{{settled after}} \approx {SETA:.0f}\ \mathrm{{s}}"
-                      rf"\ \ (\text{{not}}\ {SET0:.0f}\ \mathrm{{s}})", font_size=MS, color=TC).move_to(P3(0.2, -0.2))
+                      rf"\ \ (\text{{not}}\ {SET0:.0f}\ \mathrm{{s}})", font_size=MS, color=TC).move_to(P3(0.2, -2.8))
         self.fitw(ans, 11.0)
         assert f"{SETA:.0f}" == "6" and f"{SET0:.0f}" == "18"
         txt = ("Not at all. It leaves the limit at once, and settles about six seconds after the drop, instead of "
                "eighteen.")
         with self.S(txt) as t:
             self.play(FadeOut(q), FadeIn(ans), run_time=1.0)
-            self.play(Indicate(yac, color=TC, scale_factor=1.02), run_time=1.2)
+            self.play(Indicate(uac, color=TC, scale_factor=1.02), run_time=1.2)
 
         note = VGroup(MathTex(r"k_{aw} = \text{a multiple of } k_i", font_size=MS, color=GREY_B),
                       Text("or pause the integrator (notebook: clamping)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
@@ -1260,7 +1265,7 @@ class Lecture(LectureScene):
         gen = MathTex(r"s = \frac{1}{T}\,\frac{z-1}{\alpha z + 1 - \alpha}", font_size=MT).move_to(P3(0, 1.75))
         names = VGroup(MathTex(r"\alpha = 0", font_size=MS), Text("forward Euler", font_size=TS, color=CRIT),
                        MathTex(r"\alpha = 1", font_size=MS), Text("backward Euler", font_size=TS, color=SC_),
-                       MathTex(r"\alpha = \tfrac12", font_size=MS), Text("Tustin", font_size=TS, color=TC))
+                       MathTex(r"\alpha = 1/2", font_size=MS), Text("Tustin", font_size=TS, color=TC))
         R = 0.95
         cs = [P3(-4.4, -1.15), P3(0.0, -1.15), P3(4.4, -1.15)]
         for i in range(3):
@@ -1299,7 +1304,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(d2), run_time=1.2)
 
         q = MathTex(r"s = -30,\ \ T = 0.1\ \mathrm{s}:\ \ \text{stable?}", font_size=MS, color=LC).move_to(P3(0, 1.75))
-        with self.S("Before I show it. Take a fast pole at minus thirty, a sample time of a tenth of a second, and "
+        with self.S("Before I show it. Take a fast pole at minus thirty, a sample time of zero point one seconds, and "
                     "forward Euler. Is it still stable?", tone="question") as t:
             self.swap([FadeIn(q)], keep=[hd] + [m for pp in planes for m in pp] + list(names) + [hp, hpe, ext, d1, d2], rt=1.0)
         self.wait(PAUSE)
@@ -1310,7 +1315,7 @@ class Lecture(LectureScene):
         mk = ok(VGroup(Line(px + 0.13 * UL, px + 0.13 * DR, color=LC, stroke_width=7),
                        Line(px + 0.13 * UR, px + 0.13 * DL, color=LC, stroke_width=7)))
         mkl = MathTex(rf"{Z_FE:.0f}", font_size=MS, color=LC).next_to(px, UP, buff=0.45).shift(0.15 * RIGHT)
-        txt = ("No. Forward Euler puts z at one, minus thirty times a tenth. That is minus two. That is outside the unit circle. A stable pole has turned into an "
+        txt = ("No. Forward Euler puts z at one, minus thirty times zero point one. That is minus two. That is outside the unit circle. A stable pole has turned into an "
                "unstable one.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1349,8 +1354,8 @@ class Lecture(LectureScene):
         with self.S(txt, cite="FBS §6.3, pp. 6-27–6-28, Eq. (6.28); §6.2, p. 6-13") as t:
             self.swap([FadeIn(zoh), FadeIn(zcap), FadeIn(zpic)], keep=[hd], rt=1.0)
         txt = ("The Tustin method keeps stability, but it bends the frequency axis, most strongly near the Nyquist frequency. If one "
-               "frequency matters, like a notch or the crossover, pre warp it.")
-        with self.S(txt, cite="Chen et al., arXiv:2601.09549, §I, p. 2, Fig. 1; §II-C, p. 4, Eqs. (16), (19)") as t:
+               "frequency matters, like a resonance, pre warp it.")
+        with self.S(txt, cite="Chen et al., arXiv:2601.09549, §I, pp. 1–2, Fig. 1; §II-C, p. 4, Eqs. (16), (19)") as t:
             self.play(FadeIn(tw), run_time=1.2)
 
         # back to the jet: phase margin vs sample period (NTRS Table 1.2)
@@ -1372,7 +1377,7 @@ class Lecture(LectureScene):
         yl = Text("phase margin", font_size=TS, color=GREY_B).move_to(P3(-3.6, 2.35))
         src = Text("jet autopilot study, Table 1.2", font_size=TS, color=GREY_B).move_to(P3(3.2, 2.35))
         self.fitw(src, 6.2)
-        txt = ("Back to the jet. As the sample period grew to a tenth of a second, the phase margin fell from about "
+        txt = ("Back to the jet. As the sample period grew to zero point one seconds, the phase margin fell from about "
                "twenty seven to twenty one degrees. So always check the margin of the discrete loop, with the hold and "
                "the delay included.")
         with self.S(txt, cite="NTRS 19760023114, Table 1.2, p. 13; §1.0, p. 2", tone="key") as t:
@@ -1444,7 +1449,7 @@ class Lecture(LectureScene):
         g = VGroup(ok(Rectangle(width=1.0, height=1.5, stroke_width=0, fill_color=CRIT, fill_opacity=0.35).move_to(a + 0.1 * LEFT)),
                    ok(DashedVMobject(Circle(radius=R, color=WHITE, stroke_width=4).move_to(a), num_dashes=24)),
                    ok(Circle(radius=R, color=TC, stroke_width=4, fill_color=TC, fill_opacity=0.4).move_to(b)))
-        out.append(VGroup(g, cap(4, Text("check sampled PM", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("pick the map with care", font_size=TS))))
         return out
 
     def ch_recap(self):
@@ -1454,7 +1459,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("Make L large where you want tracking, and small where the sensor noise is. A margin is a distance to minus "
+        txt = ("Make L large where you want tracking, and small where the sensor noise is. Every margin measures how far the curve stays from minus "
                "one, so check both margins and the sensitivity peak. Filter the derivative, and let it act on the "
                "measurement. Stop the integrator from winding up at the limit. And choose the discrete method with care, "
                "then check the margin of the sampled loop.")
