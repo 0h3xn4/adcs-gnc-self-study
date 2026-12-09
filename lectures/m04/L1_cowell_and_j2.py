@@ -202,7 +202,7 @@ assert np.all(np.diff(HAZ) < 0)                                             # it
 # chapter 5: default relative tolerance (SciPy docs: rtol 1e-3, atol 1e-6) on a 500 km position
 ALLOW = 1e-3 * R500
 assert f"{ALLOW / 1e3:.1f}" == "6.9" and 6.5e3 < ALLOW < 7.5e3              # "about seven kilometers"
-assert 6e6 < R500 < 8e6 and 6e3 < V500 < 8e3                                # "seven million", "seven thousand"
+assert 6e6 < R500 < 8e6 and f"{V500 / 1e3:.1f}" == "7.6"                    # "seven million", "seven and a half km/s"
 # an eccentric example orbit (e = 0.7, perigee 1000 km): where the variable-step integrator steps
 E_EX = 0.7
 RP_EX = R_E + 1000e3
@@ -511,7 +511,7 @@ class Lecture(LectureScene):
         for lat, a in FIELD:
             p = c + R_ring * dirv(lat)
             d = np.array([a[0], a[1], 0.0]) / _amax * amax
-            arrows.add(ok(arrow2(p, p + d, JC, 6, 0.2)))
+            arrows.add(ok(arrow2(p, p + d, JC, 7, 0.22)))
         return earth, ring, axis_, arrows
 
     def energy_plot(self, x0=-5.4, x1=5.6, y0=-2.35, y1=0.95):
@@ -562,8 +562,8 @@ class Lecture(LectureScene):
         src = Text("data: Vallado §8.5 (McClain, 1990) · error, average", font_size=TS, color=GREY_B).move_to([0, -2.85, 0])
         self.fitw(src, CX1 - CX0 - 0.3)
         assert l1.get_top()[1] < top.get_bottom()[1] - 0.05 and src.get_top()[1] < c1[1] - ro - 0.05
-        txt = ("Welcome to Module four. Here is a real case from the course textbook on orbits. Landsat four and "
-               "Landsat six flew in nearly circular orbits, about eight hundred kilometers up. With a fixed step of one "
+        txt = ("Welcome to Module four. Here is a real case. The course textbook on orbits quotes data for Landsat four "
+               "and Landsat six. Both orbits are nearly circular, about eight hundred kilometers up. With a fixed step of one "
                "minute, the computed orbit was off by about forty seven meters. With a three minute step, it was off "
                "by almost a kilometer.")
         with self.S(txt, cite="Vallado §8.5, p. 536") as t:
@@ -573,7 +573,7 @@ class Lecture(LectureScene):
             self.play(FadeOut(card), FadeIn(e1), FadeIn(e2), FadeIn(top), FadeIn(src), run_time=1.2)
             self.at(t, T[3][0])
             self.play(LaggedStart(*[FadeIn(d) for d in d1], lag_ratio=0.02), FadeIn(l1), run_time=1.8)
-            self.at(t, T[4][0])
+            self.at(t, T[5][0])
             self.play(LaggedStart(*[FadeIn(d) for d in d2], lag_ratio=0.05), FadeIn(l2), run_time=1.8)
 
         bad = Text("for one revolution: unacceptable", font_size=TS, color=RED)
@@ -724,7 +724,7 @@ class Lecture(LectureScene):
         eq[2].set_color(JC)
         cow = Text("Cowell's formulation", font_size=TX, color=GREY_B).move_to([RX + 0.2, 0.1, 0])
         txt = ("In Module three, gravity pulled toward the Earth's center, and nothing else. Real orbits feel more. The "
-               "Earth's bulge, the air, the Sun and the Moon all add a little pull. Cowell's formulation simply adds "
+               "Earth's bulge, the air, the Sun and the Moon all add an extra pull, usually a small one. Cowell's formulation simply adds "
                "these accelerations to the two body term.")
         with self.S(txt, cite="Vallado §8.2, p. 519; §8.4, p. 525, Eq. (8-3)") as t:
             T = self.sent_times(t, txt)
@@ -818,9 +818,13 @@ class Lecture(LectureScene):
             self.play(FadeIn(rank[2]), run_time=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(rank[3]), FadeIn(rank[4]), run_time=0.8)
-            with self.key_after(t, "This formulation adds every force to one equation, and integrates the full state.",
-                                cite="Vallado §8.4, pp. 525–526, Eq. (8-3)") as t2:
-                self.seq(t2, [(Indicate(rank[1], color=JC, scale_factor=1.1), 1.5)])
+
+        eqk = eq.copy().move_to([RX, 0.9, 0])
+        ysk = ys.copy().move_to([RX, -1.0, 0])
+        with self.S("This formulation adds every force to one equation, and integrates the full state.",
+                    cite="Vallado §8.4, pp. 525–526, Eq. (8-3)", tone="key") as t:
+            self.swap([FadeIn(eqk), FadeIn(ysk)], keep=[hd, e5, d5], rt=0.8)
+            self.play(Indicate(eqk[2], color=JC, scale_factor=1.15), run_time=1.5)
 
     # ==================================================================
     # 2 · The bulge: J2
@@ -890,15 +894,16 @@ class Lecture(LectureScene):
         pz = c + np.array([A_ * np.cos(lat * D2R), B_ * np.sin(lat * D2R), 0]) * 1.0
         rv = ok(arrow2(c, c + 2.9 * dirv(lat), RC, 6, 0.22))
         arc = angle_arc(c, 0.75, 0, lat, VC)
-        phl = MathTex(r"\phi", font_size=MS, color=VC).move_to(c + 1.1 * dirv(lat / 2))
-        zr = MathTex(r"\frac{z}{r} = \sin\phi", font_size=MT, color=VC).move_to([RX, -0.95, 0])
+        phl = MathTex(r"\phi_{gc}", font_size=MS, color=VC).move_to(c + 1.1 * dirv(lat / 2))
+        zr = MathTex(r"\frac{z}{r} = \sin\phi_{gc}", font_size=MT, color=VC).move_to([RX, -0.95, 0])
         thou = MathTex(rf"J_2 \approx 1.08\times 10^{{-3}} \approx {round(J2_J3, -1):.0f}\,|J_3|", font_size=MS,
                        color=JC).move_to([RX, -2.25, 0])
         self.fitw(thou, RW - 0.2)
-        txt = ("In plain words, z over r is the sine of the latitude. So this term changes with latitude, but not with "
-               "longitude. J two itself is small, about ten to the minus three. Yet it is more than four hundred times larger "
-               "than the next coefficient.")
-        with self.S(txt, cite="Vallado §8.6.1, p. 547; Constants & Conversions (inside back cover)", tone="plain") as t:
+        txt = ("In plain words, z over r is the sine of the geocentric latitude. So this term changes with latitude, but "
+               "not with longitude. J two itself is small, about ten to the minus three. Yet it is more than four hundred "
+               "times larger than the next zonal coefficient, J three.")
+        with self.S(txt, cite="Vallado §8.6.1, pp. 545, 547; J2/J3: Constants & Conversions (inside back cover)",
+                    tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.swap([GrowArrow(rv), Create(arc), FadeIn(phl)], keep=[hd, circ, ell, uj, p2], rt=0.8)
             self.play(FadeIn(zr), run_time=0.9)
@@ -907,7 +912,7 @@ class Lecture(LectureScene):
 
         # the computed field
         cf = np.array([LX + 0.1, -0.2, 0])
-        earth, ring, axis_, arrows = self.field_picture(cf, 1.2, 1.85)
+        earth, ring, axis_, arrows = self.field_picture(cf, 1.05, 1.6, amax=1.25)
         note = Text("ring at 500 km, not to scale", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
         self.fitw(note, RW - 0.2)
         q = Text("equator: more pull or less?", font_size=TX, color=VC).move_to([RX, 2.3, 0])
@@ -1012,16 +1017,17 @@ class Lecture(LectureScene):
 
         prec = VGroup(Text("ignored here:", font_size=TS, color=GREY_B),
                       MathTex(r"\text{precession} \approx 50''/\text{year}", font_size=MS),
-                      MathTex(r"\text{nutation} \lesssim 17''", font_size=MS)).arrange(DOWN, buff=0.3)
+                      MathTex(r"\text{nutation} \lesssim 17''", font_size=MS),
+                      Text("(both in longitude)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         self.fitw(prec, RW - 0.4)
         prec.move_to([c2[0], 0.2, 0])
-        txt = ("We ignore the slow motion of the axis itself. Precession moves it by about fifty arc seconds per year. "
-               "Nutation adds a small periodic nod, at most about seventeen.")
+        txt = ("We ignore the slow motion of the axis itself. Precession is about fifty arc seconds per year, measured in "
+               "longitude. Nutation adds a small periodic nod, up to about seventeen arc seconds in longitude.")
         with self.S(txt, cite="Vallado §3.7, pp. 206–207") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(prec[0]), FadeIn(prec[1]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(prec[2]), run_time=0.8)
+            self.play(FadeIn(prec[2]), FadeIn(prec[3]), run_time=0.8)
 
         tie = Text("it turns with the Earth", font_size=TS, color=DC).move_to([c2[0], -2.75, 0])
         self.fitw(tie, 6.0)
@@ -1129,7 +1135,12 @@ class Lecture(LectureScene):
                        else VGroup())
             return g
         hv = always_redraw(h_now)
-        hl = MathTex(r"\mathbf h", font_size=MS, color=HC).move_to(O + 0.55 * (tip(th0) - O) + np.array([0.45, -0.1, 0]))
+        hl = MathTex(r"\mathbf h", font_size=MS, color=HC)
+
+        def h_lab(m):
+            m.move_to(O + 0.55 * (tip(np.interp(tt.get_value(), TSD, HAZ)) - O) + np.array([0.45, -0.1, 0]))
+        h_lab(hl)
+        hl.add_updater(h_lab)
         hzl = MathTex(r"h_z = \text{const}", font_size=MS, color=HC).move_to(cz + np.array([-1.6, 1.0, 0]))
         days = Text("over six days", font_size=TS, color=GREY_B).move_to([-3.4, 2.45, 0])
         side = VGroup(MathTex(r"\frac{\partial U_{J_2}}{\partial \lambda} = 0", font_size=MT, color=JC),
@@ -1154,6 +1165,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(side[3]), tt.animate.set_value(TSD[-1]), run_time=max(2.0, t.remaining - 0.4),
                       rate_func=linear)
         hv.clear_updaters()
+        hl.clear_updaters()
 
         # quick check: drag
         axes2, ticks2, orbits2, c_eps2, c_e2, P2 = self.energy_plot()
@@ -1173,9 +1185,10 @@ class Lecture(LectureScene):
         with self.S(txt, cite="Vallado §8.6.2, p. 551; §1.3.3, p. 27, Eq. (1-21)") as t:
             T = self.sent_times(t, txt)
             self.play(Create(drop), FadeIn(dl), run_time=1.5)
-            with self.key_after(t, "With J two, the total energy and h z stay constant. So any drift you see comes from "
-                                   "your integrator.", cite="Vallado §8.2, pp. 520–521") as t2:
-                self.seq(t2, [(Indicate(c_e2, color=WHITE, scale_factor=1.03), 1.5)])
+        with self.S("With J two, the total energy and h z stay constant. So any drift you see comes from your "
+                    "integrator.", cite="Vallado §8.2, pp. 520–521", tone="key") as t:
+            self.swap([], keep=[hd, ef, axes2, ticks2, orbits2, c_e2, le2], rt=0.8)
+            self.play(Indicate(c_e2, color=WHITE, scale_factor=1.03), run_time=1.5)
 
     # ==================================================================
     # 5 · Tolerances you can trust
@@ -1187,9 +1200,9 @@ class Lecture(LectureScene):
         rule[4].set_color(JC)
         self.fitw(rule, CX1 - CX0 - 0.4)
         rule.move_to([0, 1.9, 0])
-        doc = Text("SciPy solve_ivp: steps adapt to keep this", font_size=TS, color=GREY_B).move_to([0, 0.85, 0])
+        doc = Text("SciPy solve_ivp: the solver picks each step", font_size=TS, color=GREY_B).move_to([0, 0.85, 0])
         with self.S("Now the integrator itself. In your notebook, the solver chooses the step size for you.",
-                    cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
+                    cite="SciPy 1.18.1, solve_ivp documentation (first_step, max_step)") as t:
             self.swap([FadeIn(hd), FadeIn(doc)], rt=0.8)
         txt = ("Each local error estimate must stay below an absolute tolerance, plus a relative tolerance times the size "
                "of that component.")
@@ -1201,7 +1214,7 @@ class Lecture(LectureScene):
         sc = 0.36                                       # units per decade
         bars = VGroup()
         for x, val, col, tex in ((-2.6, R500, RC, r"|\mathbf r| \approx 7\times 10^{6}\ \mathrm{m}"),
-                                 (2.6, V500, VC, r"|\mathbf v| \approx 7\times 10^{3}\ \mathrm{m/s}")):
+                                 (2.6, V500, VC, rf"|\mathbf v| \approx {V500 / 1e3:.1f}\times 10^{{3}}\ \mathrm{{m/s}}")):
             hgt = sc * np.log10(val)
             b = Rectangle(width=1.0, height=hgt, stroke_width=0, fill_color=col, fill_opacity=0.85)
             b.move_to([x - 1.6, y_base + hgt / 2, 0])
@@ -1212,7 +1225,7 @@ class Lecture(LectureScene):
         assert bars[0][0].get_top()[1] < doc.get_bottom()[1] - 0.1
         perc = Text("docs: a separate atol per component can help", font_size=TS, color=GREY_B)
         txt = ("Your state mixes two scales. Positions are about seven million meters. Velocities are about seven "
-               "kilometers per second. The documentation even suggests a separate absolute tolerance per component, when "
+               "and a half kilometers per second. The documentation even suggests a separate absolute tolerance per component, when "
                "scales differ.")
         with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             T = self.sent_times(t, txt)
@@ -1255,7 +1268,7 @@ class Lecture(LectureScene):
                      A_EX * (1 - E_EX ** 2) / (1 + E_EX * np.cos(nu)) * np.sin(nu)) for nu in np.linspace(0, 2 * np.pi, 241))]
         orb = smooth_curve(orb_pts, GREY_B, 4)
         earth = earth_disc(F, R_E * s_)
-        dots = VGroup(*[Dot(F + s_ * np.array([x, y, 0]), radius=0.075, color=VC) for x, y in STEP_PTS])
+        dots = VGroup(*[Dot(F + s_ * np.array([x, y, 0]), radius=0.045, color=VC) for x, y in STEP_PTS])
         assert orb.get_left()[0] > CX0 + 0.05 and orb.get_right()[0] < RBOX[0] - 0.05
         info = VGroup(Text("example orbit, e = 0.7", font_size=TS, color=GREY_B),
                       Text("variable step (DOP853)", font_size=TS, color=GREY_B),
@@ -1294,7 +1307,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(chk[1]), run_time=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(chk[2]), run_time=0.8)
-            with self.key_after(t, "Choose the method and the tolerances. Then prove them, with the quantities that must "
+            with self.key_after(t, "Choose the method and the tolerances. Then test them, with the quantities that must "
                                    "stay constant.", cite=None) as t2:
                 self.seq(t2, [(Circumscribe(chk[2], color=JC, stroke_width=5, buff=0.12), 1.5)])
 
@@ -1323,16 +1336,16 @@ class Lecture(LectureScene):
         sp = c + np.array([0.9, 0.6, 0])
         u = (e1.get_center() - sp) / np.linalg.norm(e1.get_center() - sp)
         tipg = sp + 1.0 * u
-        g = VGroup(e1, Dot(sp, radius=0.1, color=WHITE), ok(arrow2(sp, tipg, GC, 6, 0.2)),
-                   ok(arrow2(tipg, tipg + 0.4 * DOWN, JC, 5, 0.15)), ok(arrow2(tipg + 0.4 * DOWN, tipg + np.array([-0.35, -0.55, 0]), DC, 5, 0.15)))
+        g = VGroup(e1, Dot(sp, radius=0.1, color=WHITE), ok(arrow2(sp, tipg, GC, 7, 0.22)),
+                   ok(arrow2(tipg, tipg + 0.6 * DOWN, JC, 7, 0.2)), ok(arrow2(tipg + 0.6 * DOWN, tipg + np.array([-0.5, -0.95, 0]), DC, 7, 0.2)))
         out.append(VGroup(g, cap(0, MathTex(r"\ddot{\mathbf r} = -\mu\mathbf r/r^3 + \mathbf a_{\text{pert}}", font_size=MS))))
         # 2: the J2 field
         c = mid(1)
-        g = VGroup(earth_ellipse(c, 0.45, 0.39))
+        g = VGroup(earth_ellipse(c, 0.36, 0.31))
         for lat, a in FIELD:
-            p = c + 0.75 * dirv(lat)
-            d = np.array([a[0], a[1], 0.0]) / _amax * 0.42
-            g.add(ok(arrow2(p, p + d, JC, 4, 0.12)))
+            p = c + 0.6 * dirv(lat)
+            d = np.array([a[0], a[1], 0.0]) / _amax * 0.56
+            g.add(ok(arrow2(p, p + d, JC, 6, 0.15)))
         out.append(VGroup(g, cap(1, MathTex(r"\mathbf a_{J_2} = \nabla U_{J_2}", font_size=MS))))
         # 3: zonal field seen from the pole
         c = mid(2)
@@ -1355,7 +1368,7 @@ class Lecture(LectureScene):
         F = c + np.array([0.95, 0, 0])
         g = VGroup(earth_disc(F, max(0.08, R_E * s2)))
         for x, y in STEP_PTS:
-            g.add(Dot(F + s2 * np.array([x, y, 0]), radius=0.05, color=VC))
+            g.add(Dot(F + s2 * np.array([x, y, 0]), radius=0.03, color=VC))
         out.append(VGroup(g, cap(4, Text("verify tolerances", font_size=TS))))
         return out
 
