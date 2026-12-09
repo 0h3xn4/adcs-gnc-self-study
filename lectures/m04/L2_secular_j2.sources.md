@@ -47,17 +47,17 @@ check-yourself questions.
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
 | 1 | Canada launched RADARSAT to monitor the motion of the polar icecap; a Sun-synchronous orbit was selected (for viewing of the polar regions); a Sun-synchronous orbit keeps a constant orientation (angle) towards the Sun over time. | Vallado §11.4.1, p. 864 (Example 11-2); p. 862 | page image (864); text (862) |
-| 2 | Nobody steers the plane: for low orbits J2 causes the dominant secular motion of the node; design the orbit (pick i) so that the node rate matches the Sun's motion. | Vallado §11.4.1, p. 863 | page image |
+| 2 | "No engine drives that turn. The Earth's bulge turns the plane, if you pick the right inclination": for low orbits J2 causes the dominant secular motion of the node (the burns of p. 866 only correct the drift, row 23); design the orbit (pick i) so that the node rate matches the Sun's motion. | Vallado §11.4.1, p. 863 | page image |
 | 3 | Recap of M04 L1: J2 pull inward over the equator, outward over the poles (computed gradient, as in L1); central-body gravity is conservative, the total energy is constant (the two-body energy wiggles: L1, computed); zonal field symmetric about the polar axis, so the polar component of h is constant (h cos i = const, Eq. 9-43) and the plane can only turn about the spin axis. | Vallado §8.2, p. 521; §8.6.1, p. 547; §9.6.1, p. 655, Eq. (9-43) | page images (521, 547); text (655) |
 | 4 | Osculating elements: from r and v at one instant with the two-body formulas (Chap. 2 / Module 3); the osculating orbit is the two-body orbit the satellite would follow if the perturbing forces were suddenly removed at that instant. | Vallado §9.2, p. 616 | text |
 | 5 | "Osculate" comes from the Latin word for "to kiss": the osculating ellipse touches the trajectory at that instant (same r and v); each point has its own osculating elements ("a moment later, a slightly different ellipse"). | Vallado §9.2, p. 616 | text |
-| 6 | The example orbit is like the space station's: ISS (ZARYA) 406 × 392 km, 51.6°. | Vallado §9.9.3, p. 726, Table 9-4 | page image |
+| 6 | The example orbit is like the space station's: ISS (ZARYA) 406 × 392 km, 51.6°. | Vallado §9.10, p. 726, Table 9-4 (§9.10 starts on p. 724) | page image |
 | 7 | Three kinds of change: short-periodic repeat on the order of the period or less; long-periodic one or two orders longer, weeks to a month or more; secular change varies linearly (or as a power of time) and grows with time without bound. Sketch is my own. | Vallado §9.2, pp. 614–615, Fig. 9-1 | text |
 | 8 | Mean elements are averaged, vary smoothly and do not chase the short-periodic variations; most useful for long-range mission planning. | Vallado §9.2, p. 616 | text |
 | 9 | Quick-check answer: errors in secular terms produce unbounded error growth (a periodic error stays bounded: it repeats). | Vallado §9.2, p. 615 | text |
 | 10 | Key: osculating elements include all periodic effects (wiggle); mean elements show the smooth (secular) drift. | Vallado §9.2, pp. 615–616 | text |
 | 11 | The added attraction of the equatorial bulge gives a force component toward the equator; so the satellite comes down toward the equator earlier. | Vallado §9.6.1, pp. 658–659, Fig. 9-3 | text; page image (659) |
-| 12 | It reaches the equator short of the crossing point for a spherical Earth; this causes regression of the node for direct (prograde) orbits; the node regresses to the west; the plane counter-rotates around the polar axis; the orbit behaves like a precessing (spinning) top. Picture: h computed from the integrated orbit (20 days). | Vallado §9.6.1, pp. 658–659, Fig. 9-3; §11.4, p. 872; §2.4.1, p. 99 | page image (659); text (658, 872: "regress secularly to the west"; 99: Ω measured positive eastward) |
+| 12 | It reaches the equator short of the crossing point for a spherical Earth; this causes regression of the node for direct (prograde) orbits (narration: "the node of a prograde orbit like ours slides backward, to the west"); the node regresses to the west; the plane counter-rotates around the polar axis; the orbit behaves like a precessing (spinning) top. Picture: h computed from the integrated orbit (20 days). | Vallado §9.6.1, pp. 658–659, Fig. 9-3; §11.4, p. 872; §2.4.1, p. 99 | page image (659); text (658, 872: "regress secularly to the west"; 99: Ω measured positive eastward) |
 | 13 | Averaging over one revolution of M gives R_avg (Eq. 9-36), a function of a, e, i only; a has no secular change because ȧ needs ∂R/∂M (p. 662); h cos i constant (Eqs. 9-43, 9-44) rules out secular change of i and e: (da/dt)sec = (de/dt)sec = (di/dt)sec = 0. | Vallado §9.6.1, pp. 649, 655–656, 662, Eq. (9-36) | page images (649, 656); text (655, 662) |
 | 14 | Zonal harmonics cause secular motion in three elements: node, argument of perigee, mean anomaly; the Lagrange (VOP) equation for Ω with R = R_avg gives the node rate (equation on p. 649, shown); D3 asks for it. | Vallado §9.6.1, pp. 647, 649 | page images (647 text, 649 image) |
 | 15 | (Computed, Lagrange route, 400 km circular) the node rate against i: negative (west) for prograde, positive (east) for retrograde, zero at 90° (polar orbit lies in a fixed plane, p. 656; zero point at exactly 90°, p. 660). Shape as in Fig. 9-4. | Vallado §9.6.1, pp. 656, 660, Fig. 9-4 | page images |
@@ -74,7 +74,7 @@ check-yourself questions.
 | 26 | ω̇ = ¾ n J2 (R/p)² (5 cos² i − 1) (Eq. 9-39 rearranged); Ṁ = n + Eq. (9-41) (lesson form); p = a(1 − e²). | Vallado §9.6.1, pp. 651–652, Eqs. (9-39), (9-41) | page images |
 | 27 | ω̇ vanishes at the critical inclination 63.4° (sin i = 2/√5, i.e. 5 cos² i = 1) and 116.6°. Curve: Eq. (9-39) at 400 km, computed. | Vallado §9.6.1, p. 660 | page image; numeric |
 | 28 | Away from it the long axis of the orbit (line of apsides) turns (apsidal rotation, Fig. 9-5); at the critical inclination the J2 secular rate of ω is zero. Own sketch, rates exaggerated, ratio from Eq. (9-39). | Vallado §9.6.1, pp. 660–661, Fig. 9-5 | page image (660); text (661) |
-| 29 | Molniya: used by the Former Soviet Union for communications over its northern landmass; inclination near the critical inclination; the eccentric orbit lets the apogee remain over the country for long periods; very eccentric (Table 9-4: Molniya 1-93, e = 0.69, 38 567 × 1794 km). | Vallado §9.9.2, pp. 714–715; Table 9-4, p. 726 | text (714–715); page image (726) |
+| 29 | Molniya: used by the Former Soviet Union for communications over its northern landmass; inclination near the critical inclination; the eccentric orbit lets the apogee remain over the country for long periods; very eccentric (Table 9-4: Molniya 1-93, e = 0.69, 38 567 × 1794 km). | Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660 (ω̇ = 0); Table 9-4, p. 726 | text (714–715); page image (726) |
 | 30 | Key: at the critical inclination J2 does not turn the perigee (secular ω̇ = 0). | Vallado §9.6.1, p. 660 | page image |
 | 31 | Measuring a rate: a secular change is linear in time (p. 614), Ω = Ω0 + Ω̇Δt (p. 660), so the slope of a straight-line fit of the unwrapped angle is the secular rate; the wiggles average out over many orbits (the lesson's method; computed on screen). | Vallado §9.2, p. 614; §9.6.1, p. 660 | text (614); page image (660); numeric |
 | 32 | Recap key 1: osculating elements wiggle, mean elements show the drift; J2 turns the node west for prograde, east for retrograde orbits; a Sun-synchronous orbit turns its node with the Sun. | Vallado §9.2, p. 616; §9.6.1, Fig. 9-4; §11.4.1, p. 863 | as rows 8, 15, 18 |
@@ -84,7 +84,7 @@ check-yourself questions.
 
 - Example orbit: 400 km altitude, circular speed, i = 51.6°, start at the ascending node with Ω0 = 40°, two-body + J2 (Cowell; J2 pull = complex-step gradient of U_J2, as in L1), DOP853, rtol 1e-10, atol 1e-6, 20 days. Osculating a from the two-body energy, osculating Ω from h.
 - Day 1: osculating a swings by 12.0 km ("about twelve kilometers"), twice per orbit; the orbit averages of a stay within 2 % of that swing ("on average, it does not move"); Ω drops by about 5° in the day (all asserted).
-- Node-rate curve at 400 km circular from the Lagrange equation and the lesson's R̄ (complex-step ∂R̄/∂i, checked against a central difference): negative for i < 90°, positive for i > 90°, zero at 90° (asserted). ISS-like orbit: −5.0 °/day; one turn in 72 days ("about seventy days", lesson: "about 70 days").
+- Node-rate curve at 400 km circular from the Lagrange equation and the lesson's R̄ (complex-step ∂R̄/∂i, checked against a central difference): negative for i < 90°, positive for i > 90°, zero at 90° (asserted). ISS-like orbit: −5.0 °/day; one turn in 72 days ("about seventy two days", screen "≈ 72 days"; lesson: "about 70 days").
 - 20-day straight-line fit of the unwrapped osculating Ω: −5.0 °/day (asserted to round to −5.0, like the Lagrange value at the initial a). The wrapped angle jumps once, after about 8 days (asserted).
 - Fits over a quarter orbit, for 40 start phases: from −1.1 to −8.9 °/day (asserted ranges; the two extreme windows are drawn).
 - Sun-synchronous inclination (root of Ω̇(a, 0, i) = 0.9856 °/day): 96.7° at 300 km, 98.6° at 800 km (Vallado Example 11-2 also gives 98.6°), 100.4° at 1200 km, growing with altitude (asserted); 97.0° at 400 km (marked "≈ 97°"). With i 0.5° above the root the node rate exceeds the Sun's, below it falls short (asserted).
@@ -101,7 +101,7 @@ check-yourself questions.
 | recap: a_J2 = ∇U_J2 (arrows computed), "E constant", "h_z constant" | Vallado pp. 521, 547; p. 655 Eq. (9-43); L1 |
 | "osculating elements: the two-body orbit it would follow if the perturbations stopped at this instant"; "osculate: Latin for kiss" | Vallado p. 616 |
 | "400 km, 51.6°, integrated with J2"; "swings 12 km, no drift"; "drifts 5° per day" | Vallado p. 726 (ISS); computed |
-| "short-period: about one orbit", "long-period: weeks or more", "secular: grows without bound" | Vallado pp. 614–615 |
+| "short-period: ~ one orbit", "long-period: weeks", "secular: unbounded" | Vallado pp. 614–615 |
 | "mean elements: short-period wiggles averaged out" | Vallado p. 616 |
 | "round Earth" / "with bulge" node markers, pull arrows toward the equator, "like a spinning top" | Vallado pp. 658–659, Fig. 9-3 |
 | R̄ = μJ2R²/(4a³η³)(2 − 3 sin² i), η = √(1 − e²) | Vallado p. 649, Eq. (9-36) (rearranged, see Notation) |
@@ -111,10 +111,10 @@ check-yourself questions.
 | Ω̇ (°/day) against i, "west", "east", polar dot; "51.6°: −5.0°/day", "one turn ≈ 72 days" | computed; Vallado Fig. 9-4, pp. 656, 660 |
 | Ω̇_⊙ = 360°/365.2422 days = 0.9856 °/day | Vallado p. 863 |
 | "plane fixed in space", "angle to the Sun changes"; "node turns with the Sun", "angle to the Sun stays" | Vallado pp. 862–863; computed geometry |
-| Sun line on the rate curve, "i ≈ 97°", "retrograde" | Vallado p. 863; computed |
+| Sun line on the rate curve (labelled "Sun"), "i ≈ 97°", "retrograde" | Vallado p. 863; computed |
 | Sun-synchronous inclination against altitude, "800 km: 98.6°" | computed; Vallado p. 865 (Example 11-2) |
 | "named by the local time of the ascending node", "e.g. an 0800 orbit", "node at 08:00" | Vallado p. 864, Fig. 11-11 |
-| "same sunlight on the solar cells", "same viewing conditions" | Vallado p. 862 |
+| "steady sunlight for the solar cells", "same viewing conditions" | Vallado p. 862 |
 | "node rate: most sensitive to i", "the Sun's pull drifts i", "burns change i, with overshoot", window sketch | Vallado pp. 865–867 |
 | zoomed rate curve, "faster than the Sun: the node runs east" | Vallado Eq. (11-17), pp. 865–866; computed |
 | ω̇ = ¾ n J2 (R/p)² (5 cos² i − 1); Ṁ = n[1 + ¾ J2 (R/p)² η (3 cos² i − 1)]; p = a(1 − e²) | Vallado pp. 651–652, Eqs. (9-39), (9-41) |
@@ -159,7 +159,7 @@ rate on p. 863, the critical inclinations on p. 660). Remarks:
 - "RADARSAT" is written "Radarsat" in the narration (an all-capital word is
   spelled letter by letter); the screen shows "RADARSAT".
 - "J2" is written "J two"; "h z"; "D three", "D four"; numbers as words.
-- Symbols: "a, e and i", "five cos squared i, minus one".
+- Symbols: "a, e and i", "five cosine squared i, minus one" ("cos" alone was weak in the listen check).
 
 ## Render
 

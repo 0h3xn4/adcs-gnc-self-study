@@ -176,7 +176,7 @@ RATE_FIT = FIT[0] * DD
 RATE_ISS = node_rate(A0, 0.0, INC) * DD
 assert f"{RATE_FIT:.1f}" == "-5.0" and f"{RATE_ISS:.1f}" == "-5.0"     # "about five degrees per day", west
 TURN = 360 / abs(RATE_ISS)
-assert 69 < TURN < 74                                               # "about seventy days" (lesson)
+assert 71.5 < TURN < 72.5                                           # "about seventy two days" (lesson: about 70)
 WRAP_K = int(np.argmax(np.diff(OM_W) > np.pi))                      # where the wrapped angle jumps
 assert 7 * DAY < TT[WRAP_K] < 9 * DAY and np.sum(np.diff(OM_W) > np.pi) == 1
 RES = OM_U - np.polyval(FIT, TT)
@@ -590,7 +590,7 @@ class Lecture(LectureScene):
                      Text("pick the right inclination", font_size=TS, color=JC)).arrange(DOWN, buff=0.15)
         self.fitw(why, 5.6)
         why.move_to([3.6, -1.0, 0])
-        txt = ("Nobody steers that plane around. The Earth's bulge turns it, if you pick the right inclination. "
+        txt = ("No engine drives that turn. The Earth's bulge turns the plane, if you pick the right inclination. "
                "Today you see how.")
         with self.S(txt, cite="Vallado §11.4.1, p. 863") as t:
             T = self.sent_times(t, txt)
@@ -772,7 +772,7 @@ class Lecture(LectureScene):
         self.fitw(ex, 7.0)
         txt = ("Let's integrate a real case. Four hundred kilometers up, at fifty one point six degrees inclination, like "
                "the space station. Watch two osculating elements over one day. The semi-major axis and the node.")
-        with self.S(txt, cite="Vallado §9.9.3, p. 726, Table 9-4") as t:
+        with self.S(txt, cite="Vallado §9.10, p. 726, Table 9-4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ex), FadeIn(top.axes), FadeIn(bot.axes), FadeIn(la), FadeIn(lo), FadeIn(hl)],
                       keep=[hd], rt=1.0)
@@ -918,10 +918,15 @@ class Lecture(LectureScene):
                           else VGroup())
         hv = always_redraw(h_now)
         top_l = Text("like a spinning top", font_size=TS, color=NC).move_to([RX, 2.2, 0])
-        hl = MathTex(r"\mathbf h", font_size=MS, color=NC).move_to(O + 0.5 * (tip(th0) - O) + np.array([0.5, -0.1, 0]))
+        def hl_pos():
+            p = tip(np.interp(tt.get_value(), TT, HAZ))
+            u = (p - O) / np.linalg.norm(p - O)
+            return O + 0.55 * (p - O) + 0.4 * np.array([u[1], -u[0], 0])
+        hl = MathTex(r"\mathbf h", font_size=MS, color=NC).move_to(hl_pos())
+        hl.add_updater(lambda m: m.move_to(hl_pos()))
         d20 = Text("20 days, integrated", font_size=TS, color=GREY_B).move_to([RX, 1.5, 0])
         txt = ("Early. It reaches the equator before the point it would reach over a round Earth. Orbit after orbit, "
-               "the node slides backward, to the west. The orbit plane turns about the spin axis, like a spinning top.")
+               "the node of a prograde orbit like ours slides backward, to the west. The orbit plane turns about the spin axis, like a spinning top.")
         with self.S(txt, cite="Vallado §9.6.1, pp. 658–659, Fig. 9-3") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), FadeIn(nd0), FadeIn(nd1), FadeIn(l0), FadeIn(l1), run_time=1.0)
@@ -932,6 +937,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(zax), FadeIn(cone), FadeIn(hv), FadeIn(hl), FadeIn(top_l), FadeIn(d20), run_time=0.8)
             self.play(tt.animate.set_value(TT[-1]), run_time=max(1.5, t.remaining - 0.3), rate_func=linear)
         hv.clear_updaters()
+        hl.clear_updaters()
 
         # what does not drift
         rb = MathTex(r"\bar R = \frac{\mu J_2 R^2}{4a^3\eta^3}\left(2 - 3\sin^2 i\right)", font_size=MT)
@@ -992,18 +998,20 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(east_l), run_time=0.7)
             self.at(t, T[3][0])
-            self.play(FadeIn(polar), Indicate(polar, color=VC, scale_factor=1.6), run_time=1.2)
+            self.play(FadeIn(polar), run_time=0.5)
+            self.play(Indicate(polar, color=VC, scale_factor=1.6), run_time=0.9)
 
         iss = Dot(pl.P(51.6, RATE_ISS), radius=0.13, color=VC)
-        iss_l = VGroup(MathTex(r"51.6^\circ:\ " + f"{RATE_ISS:.1f}" + r"^\circ/\text{day}", font_size=MS, color=VC),
+        iss_l = VGroup(MathTex(r"51.6^\circ:\ {" + f"{RATE_ISS:.1f}" + r"}^\circ/\text{day}", font_size=MS, color=VC),
                        MathTex(rf"\text{{one turn}} \approx {TURN:.0f}\ \text{{days}}", font_size=MS, color=VC)
                        ).arrange(DOWN, buff=0.2)
         iss_l.move_to(pl.P(55, 6.2))
         txt = ("Our space station orbit sits here. Its plane turns about five degrees per day, to the west. One full "
-               "turn takes about seventy days.")
+               "turn takes about seventy two days.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.play(FadeIn(iss), Indicate(iss, color=VC, scale_factor=1.6), run_time=1.0)
+            self.play(FadeIn(iss), run_time=0.5)
+            self.play(Indicate(iss, color=VC, scale_factor=1.6), run_time=0.9)
             self.at(t, T[1][0])
             self.play(FadeIn(iss_l[0]), run_time=0.8)
             self.at(t, T[2][0])
@@ -1090,13 +1098,14 @@ class Lecture(LectureScene):
 
         sline = polyline([pl.P(0, SUN * DD), pl.P(180, SUN * DD)], SUNC, 5)
         sdot = Dot(pl.P(I_SS400, SUN * DD), radius=0.13, color=VC)
+        slab = Text("Sun", font_size=TS, color=SUNC).move_to(pl.P(18, SUN * DD) + 0.35 * UP)
         sl = MathTex(rf"i \approx {I_SS400:.0f}^\circ", font_size=MS, color=VC).move_to(pl.P(70, 3))
         retro = Text("retrograde", font_size=TX, color=VC).move_to([2.6, 2.55, 0])
         txt = ("East, with the Sun. So the node rate must be positive. On our curve, that needs an inclination above "
                "ninety degrees. The orbit is retrograde.")
         with self.S(txt, cite="Vallado §11.4.1, p. 863; §9.6.1, Fig. 9-4") as t:
             T = self.sent_times(t, txt)
-            self.play(Create(sline), run_time=1.0)
+            self.play(Create(sline), FadeIn(slab), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(sdot), FadeIn(sl), run_time=1.0)
             self.at(t, T[3][0])
@@ -1250,7 +1259,7 @@ class Lecture(LectureScene):
         wd.move_to([0, 1.8, 0])
         md.move_to([0, 0.3, 0])
         pdef = MathTex(r"p = a(1 - e^2)", font_size=MS, color=GREY_B).move_to([0, -0.9, 0])
-        txt = ("The perigee drifts too. Its rate carries the factor five cos squared i, minus one. The mean anomaly "
+        txt = ("The perigee drifts too. Its rate carries the factor five cosine squared i, minus one. The mean anomaly "
                "also gets a small J two term, on top of n.")
         with self.S(txt, cite="Vallado §9.6.1, pp. 651–652, Eqs. (9-39), (9-41)") as t:
             T = self.sent_times(t, txt)
@@ -1279,7 +1288,7 @@ class Lecture(LectureScene):
         self.fitw(zl, 5.0)
         zl.move_to([4.0, 0.3, 0])
         info = Text("400 km · computed", font_size=TS, color=GREY_B).move_to([4.0, -2.2, 0])
-        txt = ("Where five cos squared i equals one. That happens at sixty three point four degrees, and again at one "
+        txt = ("Where five cosine squared i equals one. That happens at sixty three point four degrees, and again at one "
                "hundred sixteen point six. This is the critical inclination.")
         with self.S(txt, cite="Vallado §9.6.1, p. 660") as t:
             T = self.sent_times(t, txt)
@@ -1339,7 +1348,7 @@ class Lecture(LectureScene):
         txt = ("The Soviet Union used this for its Molniya communication orbits. They are very eccentric, with the "
                "apogee high over the northern latitudes. Near the critical inclination, it can stay there for a long "
                "time.")
-        with self.S(txt, cite="Vallado §9.9.2, pp. 714–715") as t:
+        with self.S(txt, cite="Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(earth), FadeIn(eqd), FadeIn(info[0]), FadeIn(info[1]), FadeIn(sk2)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
@@ -1365,7 +1374,7 @@ class Lecture(LectureScene):
         xl = Text("days", font_size=TS, color=GREY_B).move_to([6.1, -1.3, 0])
         wl = Text("wrapped to 0…360°", font_size=TS, color=VC).move_to(pw.P(14, 200))
         txt = ("In the notebook, you measure these rates yourself. A propagation gives you osculating angles. They "
-               "are wrapped into one turn, and they wiggle. Here is the node of our orbit, over twenty days.")
+               "are wrapped into one turn. Here is the node of our orbit, over twenty days.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(pw.axes), FadeIn(yl), FadeIn(xl)], rt=1.0)
@@ -1385,9 +1394,10 @@ class Lecture(LectureScene):
         pu = Plot((-4.6, 5.6, -2.2, 1.9), (0, DAYS), (-70, 50), xticks=(0, 10, 20), yticks=(-60, 0, 40))
         assert lo_u > -70 and hi_u < 50
         cu = pu.curve(days, np.degrees(OM_U), NC, 6)
-        fit = polyline([pu.P(0, np.degrees(np.polyval(FIT, 0))), pu.P(DAYS, np.degrees(np.polyval(FIT, DAYS * DAY)))],
-                       VC, 6)
-        fl = MathTex(rf"\text{{fit: }}{RATE_FIT:.1f}^\circ/\text{{day}}", font_size=MS, color=VC).move_to(pu.P(13, 25))
+        cu.set_stroke(width=9)
+        fit = dashed(pu.P(0, np.degrees(np.polyval(FIT, 0))), pu.P(DAYS, np.degrees(np.polyval(FIT, DAYS * DAY))),
+                     VC, 4)
+        fl = MathTex(rf"\text{{fit: }}{{{RATE_FIT:.1f}}}^\circ/\text{{day}}", font_size=MS, color=VC).move_to(pu.P(13, 25))
         s1 = Text("1 · unwrap", font_size=TX, color=NC).move_to([2.2, 2.55, 0])
         s2 = Text("2 · fit a straight line", font_size=TX, color=VC).move_to(pu.P(6.5, -45))
         txt = ("Two steps. First, unwrap the angle, so it is continuous. Then fit a straight line. Over many orbits, "
@@ -1429,8 +1439,8 @@ class Lecture(LectureScene):
             segs.add(pz.curve([ta / 3600, tb / 3600], [np.degrees(np.polyval(k, ta)), np.degrees(np.polyval(k, tb))],
                               RED, 7))
         rng = VGroup(MathTex(r"\text{quarter orbit:}", font_size=MS, color=RED),
-                     MathTex(rf"{Q_LO_S}\ \dots\ {Q_HI_S}^\circ/\text{{day}}", font_size=MS, color=RED),
-                     MathTex(rf"\text{{20 days: }}{RATE_FIT:.1f}^\circ/\text{{day}}", font_size=MS, color=VC)
+                     MathTex(rf"{{{Q_LO_S}}}\ \dots\ {{{Q_HI_S}}}^\circ/\text{{day}}", font_size=MS, color=RED),
+                     MathTex(rf"\text{{20 days: }}{{{RATE_FIT:.1f}}}^\circ/\text{{day}}", font_size=MS, color=VC)
                      ).arrange(DOWN, buff=0.35)
         self.fitw(rng, 4.4)
         rng.move_to([4.2, -1.0, 0])
