@@ -213,6 +213,14 @@ citations point to the right places. Remarks, no disagreement in substance:
   squares", cut from the mp4, read "batch least squares" at beam 1 and 5;
   the voice joins the two words closely. Listen again if the voice or the
   recogniser changes.
+- Final render (after the verification): the changed blocks (Kalman filter
+  sentence, goal 3 "least squares on the whole batch", the chapter 2
+  computation block, "almost all the way to the measurement line", the
+  merged recap) read as written at beam 1 and 5. Audit items left: 7:07
+  question "batch least squares" ("batched" / "bache lise"), and 2:12
+  "measurement's" heard "measurement" (possessive s weak). Candidate
+  rewordings if wanted: "How far from this line is the batch solution?";
+  "a matrix as big as the measurement".
 - Products of single-letter matrices are spoken with "times" ("H, times P
   minus, times H transpose", "I minus K times H, all times P minus"): two
   spaced capitals would be read as an attitude-matrix symbol.
