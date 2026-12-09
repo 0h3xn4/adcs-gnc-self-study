@@ -528,7 +528,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 10 · about 9 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 10 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -544,8 +544,8 @@ class Lecture(LectureScene):
                       Text("model-based flight software", font_size=TS, color=NC)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         name.move_to([0.9, 1.55, 0])
-        stages = VGroup(chip("Simulink models", MOD, w=3.7), chip("generated C code", EST, w=3.7),
-                        chip("in-the-loop tests", THR, w=3.7)).arrange(RIGHT, buff=0.55)
+        stages = VGroup(chip("Simulink models", MOD, w=4.1), chip("generated C", EST, w=3.6),
+                        chip("in-the-loop tests", THR, w=3.9)).arrange(RIGHT, buff=0.4)
         stages.move_to([0, -1.25, 0])
         arrs = VGroup(*[ok(arrow2(stages[i].get_right() + 0.05 * RIGHT, stages[i + 1].get_left() + 0.05 * LEFT,
                                   NC, 5, 0.18)) for i in range(2)])
@@ -610,8 +610,8 @@ class Lecture(LectureScene):
             goals[k].shift(0.6 * RIGHT)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
-        txt = ("After this lecture, you can do three things. Write flight functions in C, with fixed size data and "
-               "no allocation. Build a rate PID that does not wind up. And test your C code against your Python model.")
+        txt = ("This lecture gives you three skills. Write flight code in C, with arrays of known size, "
+               "and no allocation. Build a rate PID that does not wind up. And test your C code against your Python model.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -675,16 +675,16 @@ class Lecture(LectureScene):
         py.move_to([-3.9, 1.6, 0])
         cc.move_to([3.9, 1.6, 0])
         mv = ok(arrow2(py.get_right() + 0.2 * RIGHT, cc.get_left() + 0.2 * LEFT, NC, 6, 0.24))
-        pieces = VGroup(chip("quaternion product", EST, w=4.0, h=0.8, fs=TS), chip("filter step", EST, w=4.0, h=0.8, fs=TS),
-                        chip("rate PID step", EST, w=4.0, h=0.8, fs=TS)).arrange(RIGHT, buff=0.3).move_to([0, -0.2, 0])
+        pieces = VGroup(chip("quaternion product", EST, w=4.5, h=0.8, fs=TS), chip("filter step", EST, w=3.5, h=0.8, fs=TS),
+                        chip("rate PID step", EST, w=3.7, h=0.8, fs=TS)).arrange(RIGHT, buff=0.3).move_to([0, -0.2, 0])
         contract = VGroup(Text("gnc.h, the contract:", font_size=TX, color=THR),
                           Text("types, return codes, exact algorithms", font_size=TX, color=WHITE)
                           ).arrange(RIGHT, buff=0.25).move_to([0, -1.7, 0])
         self.fitw(contract, CX1 - CX0 - 0.4)
         rd = Text("read it first, do not edit it", font_size=TS, color=NC).move_to([0, -2.6, 0])
-        txt = ("Your Python functions are the design model. Easy to plot, easy to change. Now three pieces move to C. "
-               "The quaternion product, one filter step, and one step of the rate PID. The contract is a header file. "
-               "It fixes the types, the return codes, and the exact algorithms. Read it first, and do not edit it.")
+        txt = ("Your Python functions are the design model. Easy to plot, easy to change. Now three pieces move into C code. "
+               "The quaternion product, one filter step, and one rate PID step. The contract is a header file. "
+               "It sets the types, the return codes, and the exact algorithms. Read it first, and do not edit it.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(py)], rt=1.0)
@@ -701,7 +701,7 @@ class Lecture(LectureScene):
 
         eq = Text("=  ?", font_size=56, color=THR).next_to(mv, UP, buff=0.2)
         txt = "The real question is this. Does the C code do exactly what the model does?"
-        with self.S(txt, tone="question") as t:
+        with self.S(txt) as t:
             self.play(FadeIn(eq), run_time=0.8)
             self.play(Indicate(eq, color=THR, scale_factor=1.25), run_time=1.2)
 
@@ -721,7 +721,7 @@ class Lecture(LectureScene):
                        Text("Power of Ten, rule 3: not after initialization", font_size=TS, color=THR)
                        ).arrange(DOWN, buff=0.2).move_to([0, -2.4, 0])
         self.fitw(rules, CX1 - CX0 - 0.4)
-        txt = ("Rule one. No dynamic memory allocation. Over a long run, free memory can break into small fragments, "
+        txt = ("Rule one. No dynamic memory allocation. Over a long run, free memory can split into small pieces, "
                "until a request no longer fits. And the time an allocation takes can vary. The Misra guidelines forbid "
                "it. The Power of Ten rules from JPL forbid it after initialization. Allocation only at start-up is one "
                "way out. Then the memory check runs once, with the other start-up self tests.")
@@ -743,7 +743,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(boot), run_time=0.8)
 
         # rule two: no recursion, bounded loops
-        lim_y = 1.45
+        lim_y = 0.9
         frames = VGroup()
         for i in range(7):
             col = GRV if i >= 6 else EST
@@ -756,7 +756,7 @@ class Lecture(LectureScene):
         limit = dashed([-5.6, lim_y, 0], [-1.6, lim_y, 0], GRV, 5)
         liml = Text("stack limit", font_size=TS, color=GRV).next_to([-1.6, lim_y, 0], RIGHT, buff=0.2)
         selfc = Text("calls itself", font_size=TS, color=NC).move_to([-3.6, 2.45, 0])
-        loop = panel(code(["for (i = 0; i < 4; i++)"], fs=TS), EST).move_to([3.2, 0.2, 0])
+        loop = panel(code(["for (i = 0; i < 4; i++)"], fs=TS), EST).move_to([3.2, -0.25, 0])
         loopl = Text("a fixed upper bound", font_size=TS, color=TRU).next_to(loop, DOWN, buff=0.25)
         r2 = VGroup(Text("MISRA C: Rule 17.2", font_size=TS, color=THR),
                     Text("Power of Ten, rules 1 and 2", font_size=TS, color=THR)).arrange(DOWN, buff=0.2)
@@ -808,9 +808,8 @@ class Lecture(LectureScene):
         # quick check: a static sum
         src = code(["double step(double e) {", "    static double sum = 0.0;", "    sum += e;", "    return sum;", "}"],
                    fs=TS)
-        box = panel(src, EST).move_to([-2.6, 0.4, 0])
-        q = Text("which rule does it break?", font_size=TX, color=WHITE).move_to([3.6, 1.9, 0])
-        self.fitw(q, 5.4)
+        box = panel(src, EST).move_to([-2.8, 0.2, 0])
+        q = Text("which rule does it break?", font_size=TX, color=WHITE).move_to([0, 2.45, 0])
         txt = "Time for a quick check. This function compiles without a warning. Which rule does it break?"
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(box), FadeIn(q)], keep=[hd], rt=1.0)
@@ -819,10 +818,10 @@ class Lecture(LectureScene):
         bad = ok(SurroundingRectangle(src[1], color=GRV, stroke_width=5, buff=0.08))
         calls = VGroup(Text(f"step(1.0) → {STATIC_OUT[0]:.1f}", font=MONO, font_size=TS, color=WHITE),
                        Text(f"step(1.0) → {STATIC_OUT[1]:.1f}", font=MONO, font_size=TS, color=GRV)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([3.6, 0.3, 0])
+                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([3.9, 0.2, 0])
         mv2 = Text("→ move it into the state struct", font_size=TS, color=THR).move_to([0, -2.4, 0])
-        txt = ("It is the static sum. It keeps hidden memory between calls, so the same input gives a different "
-               "output. Move that memory into a state struct that the caller owns.")
+        txt = ("The culprit is the static sum. Its hidden memory survives between calls, so the same input gives a "
+               "different output. Move that memory into a state struct that the caller owns.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(Create(bad), run_time=1.0)
@@ -892,15 +891,16 @@ class Lecture(LectureScene):
 
         # isfinite
         top = Text("isfinite(x)  in C99 <math.h>", font_size=TX, color=EST).move_to([0, 2.2, 0])
-        cw_, gap = 1.9, 0.18
-        xs = [-(6 * cw_ + 5 * gap) / 2 + cw_ / 2 + i * (cw_ + gap) for i in range(6)]
-        chips6 = VGroup(*[chip(n, TRU if f else GRV, w=cw_, h=0.85, fs=TS).move_to([x, 0.6, 0])
-                          for (n, _), f, x in zip(CLASSES, FIN, xs)])
+        wds, gap = [1.4, 2.6, 2.1, 1.6, 1.6, 1.6], 0.3
+        tot = sum(wds) + 5 * gap
+        xs = [-tot / 2 + sum(wds[:i]) + i * gap + wds[i] / 2 for i in range(6)]
+        chips6 = VGroup(*[chip(n, TRU if f else GRV, w=wd, h=0.85, fs=TS).move_to([x, 0.6, 0])
+                          for (n, _), f, x, wd in zip(CLASSES, FIN, xs, wds)])
         marks = VGroup(*[(tick_at if f else cross_at)([x, -0.75, 0], 0.32) for f, x in zip(FIN, xs)])
         tl = Text("true", font_size=TX, color=TRU).move_to([xs[1], -1.65, 0])
         fl = Text("false", font_size=TX, color=GRV).move_to([xs[4], -1.65, 0])
         chk = Text("so: check every input", font_size=TX, color=WHITE).move_to([0, -2.6, 0])
-        txt = ("So check every input. C ninety nine has a macro called is finite. It is true only for zero, subnormal and "
+        txt = ("So check every input. C ninety nine has a macro that tests whether a value is finite. It is true only for zero, subnormal and "
                "normal values. It is false for infinity, and for not a number.")
         with self.S(txt, cite="ISO/IEC 9899:TC3 (N1256), §7.12.3.2, p. 216") as t:
             T = self.sent_times(t, txt)
@@ -927,9 +927,11 @@ class Lecture(LectureScene):
         self.fitw(rows, CX1 - CX0 - 0.6)
         rows.move_to(center_of(CBOX))
         txt = ("The contract says what to do next. A zero length quaternion cannot be normalized, so return the "
-               "identity and a bad input code. If an accelerometer sample fails the gate, it is simply not used. On bad "
+               "identity and a bad input code. When an accelerometer sample fails the gate, you skip it. That is not an error. On bad "
                "input, the PID keeps its state unchanged and outputs zero torque. And derivation D five shows a way to "
                "renormalize without a square root.")
+        txt, txt_d5 = txt.rsplit(" And derivation", 1)
+        txt_d5 = "Derivation" + txt_d5
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=[hd], rt=0.8)
@@ -937,9 +939,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(rows[0]), run_time=0.9)
             self.at(t, T[2][0])
             self.play(FadeIn(rows[1]), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(FadeIn(rows[2]), run_time=0.9)
             self.at(t, T[4][0])
+            self.play(FadeIn(rows[2]), run_time=0.9)
+        with self.S(txt_d5) as t:
             self.play(FadeIn(rows[3]), run_time=0.9)
 
         # aliasing: a quarter turn written in place
@@ -1052,9 +1054,9 @@ class Lecture(LectureScene):
         satbar.move_to([(P(T_SATBEG, 0)[0] + P(T_SATEND, 0)[0]) / 2, y0 - 0.55, 0])
         satl = Text("output at its limit", font_size=TS, color=GRV).next_to(satbar, RIGHT, buff=0.3)
         sgn = dashed(P(T_SIGN, 0), P(T_SIGN, 1.95), THR, 4)
-        sgnl = Text("error changes sign", font_size=TS, color=THR).next_to(P(T_SIGN, 1.95), RIGHT, buff=0.2)
+        sgnl = Text("error changes sign", font_size=TS, color=THR).next_to(P(T_SIGN, 0.35), RIGHT, buff=0.2)
         osl = Text(f"overshoot {round(100 * OS_WIND)} %", font_size=TX, color=GRV)
-        osl.move_to(P(1.55, 1.95))
+        osl.move_to(P(1.9, 1.95))
         txt = ("Let's simulate a simple rate loop. The output stays saturated long after the error has changed sign. "
                "The rate overshoots by twenty five percent. This is integrator windup.")
         with self.S(txt, cite="FBS §11.4, p. 11-15") as t:
@@ -1173,22 +1175,22 @@ class Lecture(LectureScene):
 
         # number line around one day, float32 neighbours
         yl = -1.0
-        sp = 4.0
-        x_day = -2.0
+        sp = 6.0
+        x_day = -3.0
 
         def X(k):
             return x_day + sp * k
         line = ok(Line([-6.2, yl, 0], [6.2, yl, 0], color=NC, stroke_width=4))
         ticks = VGroup(*[ok(Line([X(k), yl - 0.22, 0], [X(k), yl + 0.22, 0], color=WHITE, stroke_width=5))
-                         for k in (-1, 0, 1, 2)])
-        dayl = MathTex(r"86400", font_size=MS, color=WHITE).next_to([X(0), yl - 0.22, 0], DOWN, buff=0.15)
+                         for k in (0, 1)])
+        dayl = MathTex(r"86400", font_size=MS, color=WHITE).next_to([X(0), yl - 0.22, 0], DOWN, buff=0.15).shift(1.0 * LEFT)
         br = BraceBetweenPoints([X(0), yl - 0.3, 0], [X(1), yl - 0.3, 0], direction=DOWN, color=EST)
         br.audit_ok = True
         brl = Text(f"{1000 * SPACING:.1f} ms", font_size=TX, color=EST).next_to(br, DOWN, buff=0.15)
         step = ok(arrow2([X(0), yl + 0.5, 0], [X(0) + sp * 0.001 / SPACING, yl + 0.5, 0], THR, 6, 0.16))
         stepl = Text("+1 ms", font_size=TS, color=THR).next_to(step, UP, buff=0.15)
         back = ok(CurvedArrow(np.array([X(0) + sp * 0.001 / SPACING, yl + 0.35, 0]), np.array([X(0) + 0.08, yl + 0.3, 0]),
-                              angle=-2.2, color=GRV, stroke_width=5))
+                              angle=-1.6, color=GRV, stroke_width=5))
         res = Text("86400 + 0.001 → 86400   (float)", font_size=TX, color=GRV).move_to([0, -2.75, 0])
         self.fitw(res, CX1 - CX0 - 0.4)
         txt = ("Let's compute it. After a day, neighboring floats are seven point eight milliseconds apart. So one "
@@ -1271,7 +1273,7 @@ class Lecture(LectureScene):
         l1.next_to(d1, UP, buff=0.35)
         l2 = VGroup(Text("float version", font_size=TS, color=GRV),
                     MathTex(rf"{m2}\times10^{{{int(e2)}}}", font_size=MS, color=GRV)).arrange(DOWN, buff=0.12)
-        l2.next_to(d2, UP, buff=0.35)
+        l2.next_to(d2, UP, buff=0.35).align_to(d2.get_right() + 0.15 * RIGHT, RIGHT)
         n2k = Text(f"{N_B2B} inputs, one controller step, three versions", font_size=TS, color=NC).move_to([0, 2.45, 0])
         self.fitw(n2k, CX1 - CX0 - 0.4)
         txt = ("Let's compute it. Feed the same long input sequence into two versions of one controller step. Change "
@@ -1285,10 +1287,10 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(d2, scale=1.5), FadeIn(l2), run_time=1.0)
 
-        tl = ok(Line([X(TOL), ya - 1.0, 0], [X(TOL), ya + 2.6, 0], color=TRU, stroke_width=6))
+        tl = ok(Line([X(TOL), ya - 0.2, 0], [X(TOL), ya + 2.6, 0], color=TRU, stroke_width=6))
         tll = MathTex(r"\text{tolerance } 10^{-9}", font_size=MS, color=TRU).next_to(tl, DOWN, buff=0.15)
         tll.shift(0.1 * DOWN)
-        tll.move_to([X(TOL), -2.65, 0])
+        tll.move_to([X(TOL), ya - 1.35, 0])
         pz = Text("pass", font_size=TX, color=TRU).move_to([X(TOL) - 1.0, 2.2, 0])
         fz = Text("fail", font_size=TX, color=GRV).move_to([X(TOL) + 1.0, 2.2, 0])
         txt = ("So back to back tests need a tolerance. Too loose, and it hides real bugs. Too tight, and it fails on "
@@ -1302,11 +1304,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(tll), run_time=0.9)
 
         # LADEE: the same spirit
-        stages = VGroup(chip("generated C code", EST, w=3.5), chip("processor in the loop", WHITE, w=3.8),
-                        chip("hardware in the loop", THR, w=3.8)).arrange(RIGHT, buff=0.45).move_to([0, 1.2, 0])
+        stages = VGroup(chip("generated C", EST, w=3.4), chip("PIL test bed", WHITE, w=3.4),
+                        chip("HIL test bed", THR, w=3.4)).arrange(RIGHT, buff=0.6).move_to([0, 1.2, 0])
+        pilhil = VGroup(Text("PIL: processor in the loop", font_size=TS, color=NC),
+                        Text("HIL: hardware in the loop", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
+        pilhil.move_to([0, -0.05, 0])
         sa_ = VGroup(*[ok(arrow2(stages[i].get_right() + 0.04 * RIGHT, stages[i + 1].get_left() + 0.04 * LEFT, NC, 5, 0.16))
                        for i in range(2)])
-        reg = chip("unit tests kept as a regression suite", TRU, w=8.6, h=0.95).move_to([0, -1.3, 0])
+        reg = chip("unit tests kept as a regression suite", TRU, w=8.6, h=0.95).move_to([0, -1.75, 0])
         loopb = ok(CurvedArrow(reg.get_left() + 0.1 * LEFT, stages[0].get_bottom() + 0.1 * DOWN, angle=-1.2, color=TRU,
                                stroke_width=5))
         lad = Text("LADEE", font_size=TX, color=WHITE, weight="BOLD").move_to([0, 2.45, 0])
@@ -1317,7 +1322,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(lad), FadeIn(stages[0])], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
             self.play(GrowArrow(sa_[0]), FadeIn(stages[1]), run_time=0.9)
-            self.play(GrowArrow(sa_[1]), FadeIn(stages[2]), run_time=0.9)
+            self.play(GrowArrow(sa_[1]), FadeIn(stages[2]), FadeIn(pilhil), run_time=0.9)
             self.at(t, T[2][0])
             self.play(FadeIn(reg), Create(loopb), run_time=1.2)
 
@@ -1325,8 +1330,8 @@ class Lecture(LectureScene):
         ax2, _ = self.logaxis(-5.6, 5.6, -0.3)
         d1b, d2b = d1.copy(), d2.copy()
         l1b, l2b = l1.copy(), l2.copy()
-        tl2 = ok(Line([X(TOL_LOOSE), ya - 1.0, 0], [X(TOL_LOOSE), ya + 2.6, 0], color=THR, stroke_width=6))
-        tll2 = MathTex(r"\text{tolerance } 10^{-6}", font_size=MS, color=THR).move_to([X(TOL_LOOSE), -2.65, 0])
+        tl2 = ok(Line([X(TOL_LOOSE), ya - 0.2, 0], [X(TOL_LOOSE), ya + 2.6, 0], color=THR, stroke_width=6))
+        tll2 = MathTex(r"\text{tolerance } 10^{-6}", font_size=MS, color=THR).move_to([X(TOL_LOOSE) - 0.6, ya - 1.35, 0])
         txt = "Time for a quick check. Someone loosens the tolerance to ten to the minus six. What slips through?"
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(ax2), FadeIn(d1b), FadeIn(d2b), FadeIn(l1b), FadeIn(l2b), Create(tl2), FadeIn(tll2)],
@@ -1342,13 +1347,14 @@ class Lecture(LectureScene):
             self.play(Indicate(d2b, color=GRV, scale_factor=1.6), Indicate(l2b, color=GRV), run_time=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(zone), FadeIn(pz2), run_time=1.0)
-        txt = ("So the question from the start has a precise answer. The C code matches the model, within a tolerance "
-               "that you chose with care.")
-        with self.S(txt, tone="plain") as t:
-            self.play(Indicate(tl2, color=THR, scale_factor=1.05), run_time=1.4)
         key = Text("tolerance: between round-off and real bugs", font_size=TX, color=THR).move_to([0, 2.45, 0])
         self.fitw(key, CX1 - CX0 - 0.4)
-        with self.S("Choose the tolerance between round off and real bugs.", cite="lesson m10 L3", tone="key") as t:
+        txt = ("So the question from the start has a precise answer. The C code matches the model, within a tolerance "
+               "that you chose with care. Choose it between round off and real bugs.")
+        with self.S(txt, cite="lesson m10 L3", tone="key") as t:
+            T = self.sent_times(t, txt, "key")
+            self.play(Indicate(tl2, color=THR, scale_factor=1.05), run_time=1.4)
+            self.at(t, T[2][0])
             self.play(FadeOut(pz2), FadeIn(key), run_time=0.8)
 
     # ==================================================================
@@ -1415,8 +1421,7 @@ class Lecture(LectureScene):
         txt = ("Fixed memory, no recursion, and state that the caller owns. Check every input, and compute into locals. "
                "Stop the integrator from winding up. Count time in integer ticks. And test C against Python, with a "
                "tolerance between round off and real bugs.")
-        with self.S(txt, cite="MISRA (Bagnara et al. 2021, §III-G); P10, Rules 1–3; N1256 §7.12.3.2; FBS §11.4; "
-                              "Bagnara et al. 2021b, §1, §1.3", tone="key") as t:
+        with self.S(txt, cite="Bagnara 2021 §III-G; P10; N1256 §7.12.3.2; FBS §11.4; Bagnara 2021b §1", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EST, scale_factor=1.05), run_time=0.9)
             for k in range(1, 5):

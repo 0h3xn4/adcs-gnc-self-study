@@ -66,13 +66,14 @@ part of `gnc.c`.
 |---|---|---|---|
 | 1 | LADEE's flight software was developed model-based (models built in a graphical modelling package, Simulink); C code was generated automatically from the models and tested in real-time processor-in-the-loop and hardware-in-the-loop test beds. | Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3 | text |
 | 2 | Recap of L2: the flight software sees only sensor outputs (course rule); the rate PID is the innermost, fastest loop (lesson L2; inner loop faster than the outer one, FBS Ex. 12.9: 10 times the bandwidth); a complementary filter fuses a fast but drifting sensor with a slow but accurate one (gyro propagation, accelerometer correction: course algorithm). | lesson m10 L2; FBS Ex. 12.9, p. 12-28; FBS §15.4, p. 15-23 | text |
-| 3 | MISRA C Dir 4.12 ("Dynamic memory allocation shall not be used") and Rule 21.3 (no `<stdlib.h>` allocation functions): free memory of a long-running system can fill with small fragments until an out-of-storage condition; allocation latency is variable. Power of Ten Rule 3: no dynamic memory allocation after initialization. | Bagnara et al. 2021, §III-G, pp. 7–8; Holzmann P10, Rule 3, pp. 2–3 | text; page image (p. 8) |
-| 4 | MISRA C Rule 17.2: functions shall not call themselves, directly or indirectly; recursion complicates bounding the maximum stack size; stack overflow is serious and potentially catastrophic. Power of Ten Rule 1 (no direct or indirect recursion) and Rule 2 (a fixed upper bound on every loop). | Bagnara et al. 2021, §III-G, p. 8; Holzmann P10, Rules 1–2, p. 2 | text; page image (p. 8) |
+| 3 | MISRA C Dir 4.12 ("Dynamic memory allocation shall not be used") and Rule 21.3 (no `<stdlib.h>` allocation functions): free memory of a long-running system can fill with small fragments until an out-of-storage condition; allocation latency is variable. Power of Ten Rule 3: no dynamic memory allocation after initialization. Allocation at system start-up only (the JSF C++ recommendation) lets the memory-sufficiency check run during start-up with the other self-tests. | Bagnara et al. 2021, §III-G, pp. 7–8; Holzmann P10, Rule 3, pp. 2–3 | text; page image (p. 8) |
+| 4 | MISRA C Rule 17.2: functions shall not call themselves, directly or indirectly; recursion complicates bounding the maximum stack size; stack overflow is serious and potentially catastrophic. Power of Ten Rule 1 (no direct or indirect recursion; without recursion the call graph is acyclic) and Rule 2 (a fixed upper bound on every loop); Rule 3 rationale: without recursion an upper bound on stack use can be derived statically. | Bagnara et al. 2021, §III-G, p. 8; Holzmann P10, Rules 1–3, pp. 2–3 | text; page image (p. 8) |
 | 5 | Course contract rules: no global or static data in algorithms; the PID memory lives in a caller-owned state struct (`gnc_pid_state_t`); every function returns a status (the caller must know when an output is a fallback); never output NaN or Inf. Power of Ten Rule 7: the return value of non-void functions must be checked by each caller. | lesson m10 L3 (contract table); Holzmann P10, Rule 7, p. 4 | text |
 | 6 | C99 `isfinite` is true for zero, subnormal and normal values and false for infinite values and NaN. | N1256 §7.12.3.2, p. 216 | text + page image |
 | 7 | Integrator windup: when the actuator saturates, the loop runs open loop; the integral term builds up because the error is nonzero; the control signal stays saturated even when the error changes; large transients follow. | FBS §11.4, p. 11-15 | text + page image |
 | 8 | Conditional integration, also known as integrator clamping: integration is switched off when a condition is met, e.g. when the controller saturates (Algorithm 2: integrate only if the saturation error of the previous step is zero). The contract's condition (output would saturate and the error pushes further into saturation) is the lesson's. | Caparroz et al. 2026, §3, p. 8; Algorithm 2, p. 11; lesson m10 L3 | text; page image (p. 11) |
 | 9 | Setpoint weighting, Eq. (11.15): u = k_p(βr − y) + k_i∫(r − y)dτ + k_d(γ dr/dt − dy/dt); γ is normally zero to avoid large transients in the control signal when the reference changes; the large initial peak comes from the derivative of the reference. | FBS §11.5, p. 11-20, Eq. (11.15) | page image |
+| 9a | Plain restatement: do not let the integrator charge up while the actuator cannot respond (rows 7–8). | as rows 7–8 | — |
 | 10 | Key: limit the output and stop the integrator from winding up. | FBS §11.4, p. 11-15; Caparroz et al. 2026, §3, p. 8 | as rows 7–8 |
 | 11 | binary32: significand precision t = 24 bits (including the implicit bit); binary64: t = 53 bits. ("About 7 and 16 decimal digits" is computed: 24 log10 2 = 7.2, 53 log10 2 = 16.0.) | Benner & Liu 2026, Table 1.1, p. 3 | page image; numeric |
 | 12 | Absorption: the result of an operation equals one of its operands although the other is not the neutral element, e.g. adding a number with a much smaller exponent. | Bagnara et al. 2021b, §1.3, p. 6, Definition 1 | text |
@@ -80,6 +81,7 @@ part of `gnc.c`.
 | 14 | Two runs of the same C code must give bit-identical results (course requirement); Python model and C code usually differ in the last bits: compilers may transform (rearrange) floating-point code, and mathematical libraries often give little or no guarantee about what is computed. | lesson m10 L3; Bagnara et al. 2021b, §1, pp. 1–2 | text |
 | 15 | Back-to-back tests need a tolerance: too loose hides real bugs, too tight fails on round-off; the grader uses 1e-9 in float64 and treats every warning as a failure (lesson). Power of Ten Rule 10: compile with all warnings at the most pedantic setting, with zero warnings. | lesson m10 L3; Holzmann P10, Rule 10, p. 5 | text |
 | 16 | LADEE tested its autocoded C code in processor-in-the-loop (flight-like processors) and hardware-in-the-loop (flight avionics engineering development units) test beds, and captured its unit tests permanently as a regression test suite. | Gundy-Burlet 2013, abstract, p. 1; §V, pp. 4–5; §VI, p. 5 | text |
+| 16a | Plain restatement: the C code matches the model within a chosen tolerance (rows 14–15). | lesson m10 L3 | — |
 | 17 | Key: choose the tolerance between round-off and real bugs. | lesson m10 L3 | — |
 | 18 | Recap (key): rows 3–4, 5, 6, 7–8, 12–15. | as listed | as above |
 
@@ -146,8 +148,23 @@ notebook pointer.
 
 ## Left out (no source read, or a spoiler)
 
-- The gcc option details (`-ffp-contract`, `-ffast-math`): the GCC manual host
-  was not used in this session, so the lecture says only that the grader fixes
-  the options and treats warnings as failures.
+- The gcc option details (`-ffp-contract`, `-ffast-math`): the GCC manual was
+  not read in this session, so the lecture says only that the grader treats
+  every warning as a failure (lesson; Power of Ten Rule 10).
 - Chen et al. 2026 (discretising an integrator): named only through D6.
 - Why "unchanged" is safer than "reset" (the lesson asks the learner).
+
+## Narration changes for the voice (Phonon, Preston)
+
+- "Misra C forbids it" was heard "misreceiv": now "The Misra guidelines forbid
+  it" (screen keeps "MISRA C").
+- "significand" was heard "significant": narration says "twenty four bits of
+  precision" (Benner & Liu: "significand precision t"); the screen keeps
+  "24-bit significand". Respelling requested.
+- "two thousand inputs" was transcribed as digits: now "the same long input
+  sequence" (screen shows 2000).
+- "the pass side of the line" was heard "past": reworded.
+- Blocks with detached sounds ("hiccups") were reworded once or twice
+  (goals, design model, static sum, contract cases, trap question).
+- "Ladee" is transcribed "Ladie": spelling ambiguity of a name, not a
+  pronunciation fault.

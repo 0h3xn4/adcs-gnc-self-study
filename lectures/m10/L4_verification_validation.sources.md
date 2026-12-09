@@ -67,7 +67,7 @@ functions.
 |---|---|---|---|
 | 1 | For NASA's Ares I launch vehicle, Monte Carlo trajectory simulations were run; the Monte Carlo process varies each uncertainty at random (propulsion, aerodynamics, winds), runs the end-to-end simulation, loops many times and compiles the statistics. | Hanson & Beard 2010, §1.2, p. 4, Fig. 1; §2.4.1–2.4.2, p. 16 (Ares I aero, J-2X engines); §4.5, p. 29 ("trajectory simulations for Ares I") | page images |
 | 2 | Recap of L3: Python design model and C flight code must agree within a tolerance; no dynamic memory, no recursion, a status from every function; never output NaN/Inf, a bad value corrupts every later step. | lesson m10 L3 (course rules) | text |
-| 3 | Verification: "was the product done right", objective evidence that every "shall" is met; validation: "was the right product done", the system functions as expected in its intended environment. | NASA SE Handbook, §5.4, p. 116 | page image |
+| 3 | Verification: "was the product done right", objective evidence that every "shall" statement in the requirements document or specification is met; validation: "was the right product done", the system functions as expected in its intended environment. | NASA SE Handbook, §5.4, p. 116 | page image |
 | 4 | For a simulation model, validation determines how well the model reflects reality; the simulation should eventually be validated with flight data. | Gundy-Burlet 2013, §III, p. 3; Hanson & Beard 2010, §3, p. 19 | page images |
 | 5 | Monte Carlo results depend heavily on correct input uncertainties and on correct modelling of the system. | Hanson & Beard 2010, §1.2, p. 5 | page image |
 | 6 | Quick-check answer and key: the runs verify the design inside the model; only comparison with reality validates the model; verification checks against requirements, validation against the real world. | from rows 3–5 | as rows 3–5 |
@@ -106,6 +106,19 @@ the previous lesson in course order, M10 L3 (lesson Markdown; no lecture file
 exists for it). The quick check in chapter 6 ("what changed between SIL and
 HIL?") is reasoning from the lesson's list of what HIL adds (row 28 and the lab
 setup), given as advice, not as a sourced claim.
+
+Narration changes after the first renders (audio checks): "every shall in the
+requirements" became "every requirement in the specification" (Whisper heard
+"shalom" / "Shell"; the source's "every 'shall' statement in the requirements
+document or specification" supports both wordings); "R zero three" became
+"Requirement three"; "for every p" became "for every possible p value"; small
+rewordings of three blocks to remove 50–70 ms hiccups. Listen-check of the clips
+cut from the mp4 (faster-whisper small.en): Monte Carlo, verification,
+validation, traceability, dispersion, deterministic, conservative, orphan,
+Wilson, Wald, SIL, HIL heard correctly; "Ladee" heard "LaDee/LaDie" and
+"Clopper" heard "Clauper/Kloper" (recogniser ambiguity on names, audible as
+intended); "Ares one" heard "a Res 1" (stress on the second syllable: a
+PHONON_RESPELL entry for "Ares" → "Air-eez" is requested).
 
 Uncited blocks: course map, goals, agenda; the quick-check questions and
 predictions; the computed scatter, intervals and curves; the matrix example
@@ -146,3 +159,17 @@ levels points to its cause" (lesson reasoning); the notebook pointer.
 | `m = m_nom(1 + ε)`, `m_nom` | course model (lesson L4 dispersion table: uniform ± a tolerance) |
 | R-01 text, ±0.1 m band, t = 3 s | lesson m10 L4 |
 | four methods, "Test as you fly, and fly as you test." | NASA SE Handbook p. 108 |
+
+## Render and audit (final)
+
+Final render: 8:55 (534.6 s), 51 say blocks, 1,367 words, 31 citations, 0 visual
+findings, 6 long silences (the 4 quick-check pauses and 2 prediction pauses,
+all intended). Frames reviewed at the end of every block and at 1 frame/s over
+the Clopper–Pearson slide; the slide ends at p = 0.796, P(X ≥ 37) = 0.025.
+Audio audit (whisper small.en): no clipping, clicks or overlaps; 5 speech items,
+all recogniser ambiguities on names ("Ladee" → "ladi/ledie", "Clopper" →
+"clauper/kloper", "its" → "it's"; the "CUT-START" marks fall on these name
+starts and the clip transcripts begin with the full first word). Two blocks
+keep a 60–70 ms "hiccup" flag in every take (zero-failure rule at 6.94 s inside
+"confidence"; recap at 9.6 s, in the pause before "A campaign"); their
+transcripts are word-perfect, and two rewordings did not remove the flag.

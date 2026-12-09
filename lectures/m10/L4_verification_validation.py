@@ -620,7 +620,7 @@ class Lecture(LectureScene):
                         for i in range(3)])
         env = Text("intended environment", font_size=TS, color=TRU).move_to([rx, -2.25, 0])
         txt = ("Two questions sound alike, but they are not. Verification asks, was the product done right? It gives "
-               "objective evidence that every shall statement is met. Validation asks, was the right "
+               "objective evidence that every requirement in the specification is met. Validation asks, was the right "
                "product done? Does it work as expected in its intended environment?")
         with self.S(txt, cite="NASA SE Handbook Rev 2, §5.4, p. 116") as t:
             T = self.sent_times(t, txt)
@@ -768,13 +768,12 @@ class Lecture(LectureScene):
             self.at(t, T[1][0] + 0.78 * (T[1][1] - T[1][0]))
             self.play(FadeIn(parts[2]), Create(t3), FadeIn(t3l), run_time=1.0)
 
-        meth = VGroup(chip("analysis", THR, w=2.9, h=0.85, fs=TS), chip("demonstration", WHITE, w=2.9, h=0.85, fs=TS),
-                      chip("inspection", WHITE, w=2.9, h=0.85, fs=TS), chip("test", WHITE, w=2.9, h=0.85, fs=TS)
-                      ).arrange(RIGHT, buff=0.3).move_to([0, 1.6, 0])
-        self.fitw(meth, CX1 - CX0 - 0.3)
+        meth = VGroup(chip("analysis", THR, w=3.6, h=0.8, fs=TS), chip("demonstration", WHITE, w=3.6, h=0.8, fs=TS),
+                      chip("inspection", WHITE, w=3.6, h=0.8, fs=TS), chip("test", WHITE, w=3.6, h=0.8, fs=TS)
+                      ).arrange_in_grid(rows=2, cols=2, buff=(0.4, 0.25)).move_to([0, 1.75, 0])
         ana = VGroup(Text("analysis includes modeling and simulation:", font_size=TS, color=THR),
                      Text("a Monte Carlo campaign is analysis", font_size=TS, color=THR)).arrange(DOWN, buff=0.15)
-        ana.move_to([0, 0.0, 0])
+        ana.move_to([0, -0.2, 0])
         self.fitw(ana, CX1 - CX0 - 0.4)
         txt = ("Each requirement also gets a verification method. NASA names four. Analysis, demonstration, inspection "
                "and test. Analysis includes modeling and simulation, so a Monte Carlo campaign counts as analysis.")
@@ -1120,9 +1119,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Write(eq), run_time=1.6)
             self.play(FadeIn(pl_), FadeIn(tl_), FadeIn(tgt), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(pt.animate.set_value(0.92), run_time=2.2, rate_func=smooth)
-            self.play(pt.animate.set_value(CP1[0]), run_time=max(1.5, t.remaining - 0.3), rate_func=smooth)
+            self.at(t, T[2][0] + 2.7)
+            room = max(2.0, t.remaining - 0.7)
+            self.play(pt.animate.set_value(0.92), run_time=0.55 * room, rate_func=smooth)
+            self.play(pt.animate.set_value(CP1[0]), run_time=0.45 * room, rate_func=smooth)
         pl_[1].clear_updaters()
         tl_[1].clear_updaters()
         pl_[1].set_value(CP1[0])
@@ -1230,8 +1230,8 @@ class Lecture(LectureScene):
         rule = MathTex(r"R^{\,n} \le 1 - C", font_size=60, color=THR).move_to([0, -2.1, 0])
         box = ok(SurroundingRectangle(rule, color=THR, buff=0.2, stroke_width=5))
         cl = Text("then: p ≥ R, with confidence C", font_size=TS, color=WHITE).next_to(box, UP, buff=0.25)
-        txt = ("If that chance is at most one minus C, then a clean campaign supports the claim. The pass "
-               "probability is at least R, with confidence C.")
+        txt = ("If that chance is at most one minus C, a clean campaign supports the claim. The true p is "
+               "at least R, with confidence C.")
         with self.S(txt, cite="lesson m10 L4 (success run); Thulin 2013, §2.1, p. 4, Eq. (5)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(ifr), Write(rule), Create(box), run_time=1.6)
@@ -1246,7 +1246,7 @@ class Lecture(LectureScene):
             return np.array([x0 + (nn - nr[0]) / (nr[1] - nr[0]) * (x1 - x0), y0 + yy * (y1 - y0), 0])
         ax = plot_box(x0, x1, y0, y1)
         th = dashed(P(0, 0.1), P(500, 0.1), GRV, 5)
-        thl = MathTex(r"1 - C = 0.1", font_size=MS, color=GRV).move_to(P(410, 0.1) + 0.45 * UP)
+        thl = MathTex(r"1 - C = 0.1", font_size=MS, color=GRV).move_to(P(60, 0.1) + 0.45 * UP)
         xl = Text("runs n", font_size=TS, color=NC).move_to([x1 - 0.6, y0 - 0.45, 0])
         q = Text("R = 0.99, C = 0.9: how many clean runs?", font_size=TX, color=WHITE).move_to([0, 2.45, 0])
         self.fitw(q, CX1 - CX0 - 0.4)
@@ -1260,9 +1260,10 @@ class Lecture(LectureScene):
         c1 = curve(nn, stats.binom.cdf(1, nn, 1 - R_EX), x0, x1, y0, y1, nr, (0, 1), EST, 6)
         d0 = ok(Dot(P(N0, R_EX ** N0), radius=0.12, color=THR))
         d1 = ok(Dot(P(N1F, stats.binom.cdf(1, N1F, 1 - R_EX)), radius=0.12, color=EST))
-        l0 = Text(f"0 failures: {N0}", font_size=TS, color=THR).move_to(P(N0, 0.1) + np.array([-0.4, -0.55, 0]))
-        l1 = Text(f"1 failure: {N1F}", font_size=TS, color=EST).move_to(P(N1F, 0.1) + np.array([0.3, -0.55, 0]))
-        lc0 = MathTex(r"0.99^{\,n}", font_size=MS, color=THR).move_to(P(70, 0.62))
+        l0 = Text(f"0 failures: {N0} runs", font_size=TS, color=THR)
+        l1 = Text(f"1 failure: {N1F} runs", font_size=TS, color=EST)
+        VGroup(l0, l1).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([3.5, 0.2, 0])
+        lc0 = MathTex(r"0.99^{\,n}", font_size=MS, color=THR).move_to(P(115, 0.5))
         txt = ("Let's plot zero point nine nine to the n. It drops below zero point one at two hundred thirty runs. "
                "Allow one failure, and you need three hundred eighty eight.")
         with self.S(txt) as t:
@@ -1275,7 +1276,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(d1, scale=1.5), FadeIn(l1), run_time=0.9)
         key = VGroup(Text("plan the campaign size first", font_size=TX, color=THR),
                      Text("exact n: derivation D7", font_size=TS, color=EST)).arrange(DOWN, buff=0.15)
-        key.move_to([2.2, 0.9, 0])
+        key.move_to([2.6, 1.55, 0])
         with self.S("Plan the campaign size before you run it. Derivation D seven gives the exact n.", tone="key",
                     cite="lesson m10 L4 (230 and 388 runs)") as t:
             self.play(FadeOut(q), FadeIn(key), run_time=0.8)
@@ -1337,14 +1338,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(ifc[1:]), run_time=0.9)
 
         # the lab's HIL
-        fc = chip("flight computer", THR, w=4.2, h=1.5, fs=TX).move_to([-3.6, 0.9, 0])
+        fc = chip("flight computer", THR, w=3.8, h=1.5, fs=TS).move_to([-4.0, 0.9, 0])
         fcl = Text("real flight code", font_size=TS, color=WHITE).next_to(fc, DOWN, buff=0.25)
-        pc = chip("PC: plant model", EST, w=4.2, h=1.5, fs=TX).move_to([3.6, 0.9, 0])
-        a1 = ok(arrow2([1.4, 1.25, 0], [-1.4, 1.25, 0], EST, 6, 0.2))
-        a2 = ok(arrow2([-1.4, 0.55, 0], [1.4, 0.55, 0], THR, 6, 0.2))
+        pc = chip("PC: plant model", EST, w=3.8, h=1.5, fs=TS).move_to([4.0, 0.9, 0])
+        a1 = ok(arrow2([2.0, 1.25, 0], [-2.0, 1.25, 0], EST, 6, 0.2))
+        a2 = ok(arrow2([-2.0, 0.55, 0], [2.0, 0.55, 0], THR, 6, 0.2))
         l1 = Text("sensor data", font_size=TS, color=EST).move_to([0, 1.75, 0])
         l2 = Text("motor commands", font_size=TS, color=THR).move_to([0, 0.05, 0])
-        ser = Text("serial link", font_size=TS, color=NC).move_to([0, -0.5, 0])
+        ser = Text("serial link", font_size=TS, color=NC).move_to([0, -0.6, 0])
         sim = VGroup(Text("still simulated: sensors and air", font_size=TS, color=NC),
                      Text("real aerodynamics: only in flight", font_size=TS, color=TRU)).arrange(DOWN, buff=0.15)
         sim.move_to([0, -2.1, 0])
@@ -1422,8 +1423,8 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.35, 0])
         # 1: two questions
         c = mid(0)
-        g1 = VGroup(chip("requirements", EST, w=2.6, h=0.6, fs=TS).move_to(c + np.array([0, 0.45, 0])),
-                    chip("reality", TRU, w=2.6, h=0.6, fs=TS).move_to(c + np.array([0, -0.45, 0])))
+        g1 = VGroup(chip("requirements", EST, w=3.1, h=0.6, fs=TS).move_to(c + np.array([0, 0.45, 0])),
+                    chip("reality", TRU, w=3.1, h=0.6, fs=TS).move_to(c + np.array([0, -0.45, 0])))
         self.mark_small(g1)
         out.append(VGroup(g1, cap(0, Text("verify · validate", font_size=TS))))
         # 2: matrix with a gap and an orphan
@@ -1466,11 +1467,10 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Verification checks against requirements, and validation against reality. Every requirement needs a test, and "
-               "every test a requirement. A campaign is only as honest as its inputs. Never report a pass "
+               "every test needs a requirement. A campaign is only as honest as its inputs. Never report a pass "
                "fraction without its bound. With zero failures, R to the n must be at most one minus C. And run the "
                "same tests at every level, from SIL to flight.")
-        with self.S(txt, cite="NASA SE Handbook pp. 116, 152; Hanson & Beard 2010 pp. 5, 8, 60; Thulin 2013 pp. 3–6; "
-                    "Gundy-Burlet 2013 pp. 4–5", tone="key") as t:
+        with self.S(txt, cite="SE Handbook pp. 116, 152; Hanson & Beard pp. 5, 8; Thulin pp. 3–6; Gundy-Burlet pp. 4–5", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EST, scale_factor=1.05), run_time=0.9)
             for k in range(1, 6):
