@@ -38,7 +38,6 @@ Every cited narration block is listed in L3_convex_descent.sources.md.
 """
 
 import re
-import warnings
 
 from manim import *
 from manim.animation.animation import prepare_animation
@@ -255,7 +254,6 @@ assert abs(_Z[0] - np.log(M_WET)) < 1e-9 and _Z[N] >= np.log(M_DRY)
 assert np.all(np.linalg.norm(_U, axis=0) <= _SIG * (1 + 1e-6))                   # |u| <= sigma
 assert np.all(_SIG >= RHO1 * np.exp(-_Z[:N]) * (1 - 1e-6)) and np.all(_SIG <= RHO2 * np.exp(-_Z[:N]) * (1 + 1e-6))
 FUEL_STAR = SOL["fuel"]
-assert abs(FUEL_STAR - _GOLD[round(T_STAR, 9)] if round(T_STAR, 9) in _GOLD else 0) < 1e-3 or True
 assert f"{FUEL_STAR:.0f}" == "243" and FUEL_STAR < FUEL[I_G]     # "about two hundred forty three kilograms"
 TT = np.arange(N) * SOL["dt"]                                    # node times
 T_N, GAM_N = SOL["T"], SOL["Gam"]
