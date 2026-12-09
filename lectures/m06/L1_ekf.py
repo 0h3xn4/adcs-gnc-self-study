@@ -1341,8 +1341,8 @@ class Lecture(LectureScene):
         ntitle.move_to([RX, 1.9, 0])
         assert f"{NEES_S:.1f}" == "1.8" and round(NEES_L, -1) == 120 and Pn(4.9)[0] < CX1
         txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. With one "
-               "degree, the average comes out near one point eight. That is inside the band. With fifteen degrees, it is "
-               "about one hundred twenty.")
+               "degree, the average comes out near one point eight. That is inside the band. For the bent cloud, the "
+               "average is about one hundred twenty.")
         with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ntitle), FadeIn(nl), FadeIn(nband), FadeIn(nt)],

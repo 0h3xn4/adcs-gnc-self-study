@@ -18,7 +18,7 @@ m05/L2_kalman_filter: DONE (2026-12-09): 8.3 min, verified (1 WRONG, 1 UNSUPPORT
 m05/L3_discretization: verified (2 WRONG, 2 UNSUPPORTED, layout, Gauss respelled); writer applying fixes. Lesson fixed (Allan deviation is in Module 6).
 m05/L4_consistency: writer running
 m06/L1_ekf: writer running
-m06/L2_sensor_models: writer running
+m06/L2_sensor_models: writer done (8.2 min, 0 visual); verifier running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab, v0.4.0 on f41b2cb.

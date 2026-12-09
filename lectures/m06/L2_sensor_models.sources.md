@@ -195,4 +195,21 @@ al. Eqs. 4, 7; Solà Eq. 231). Remarks:
 
 ## Render
 
-(filled in after the final render)
+Final render (scratchpad `lectures_v4/m06/L2.mp4`): 8.2 min (491 s), 47
+narration blocks, 1300 words, 33 citations, 0 visual findings, 0 style
+warnings. Long silences: the six prediction pauses (2.7–2.8 s), the one
+quick-check pause (4.2 s), and 1.4 s between the two recap key sentences (key
+tone pause plus GAP). Frame review: a frame at the end of every block, and
+1 frame/s over the plane, the fan, the sliding clusters, the yaw turn, the star
+tilt and roll and the recap. Every `fitw` shrink was checked against the size
+minimums (Text 30, MathTex 44). None is below them now.
+
+Audio: peak 0.80. No clipping, clicks or overlaps. Nine speech findings, all
+from the recognizer's spelling, none audible: "Allan" is written as the
+homophone "Allen" (seven blocks), and "two thousand" and "fourteen thousand
+four hundred and one" are written as digits (2,000 and 14,401). The listen check
+(faster-whisper small.en, clip by clip from the mp4) heard every new term:
+FAA, nautical miles, sigma v, eta v, eta u, beta, tau, Dirac delta, Markley and
+Crassidis (written "Crassides"), Malkin, overlapping estimator, log log, D four,
+flicker, specific force, accelerometer, magnetometer, boresight (written "bore
+sight"), quaternion, delta theta, RMS, diagonal covariance.
