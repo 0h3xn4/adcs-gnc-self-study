@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:18.140
+Welcome to Module nine. Picture the Space Shuttle on its way to orbit. Through the dense air, it flew a stored table of pitch commands. At about forty three kilometers, its two solid boosters fell away. From there, a guidance law called PEG steered the orbiter to its target orbit.
+
+00:00:18.667 --> 00:00:27.697
+PEG did not plan once and hope for the best. The Shuttle ran it again every one point nine four seconds. Today, you learn the steering law inside it.
+
+00:00:28.233 --> 00:00:39.213
+This is Module nine, lesson one. Module eight ended with relative motion and Monte Carlo runs. Now you guide a rocket up. Lessons two and three then bring a lander down.
+
+00:00:39.733 --> 00:00:58.163
+First, a short look back. Near a chief on a circular orbit, the linear Hill equations describe the relative motion. A term that grows with time makes the deputy drift. In a Monte Carlo, you draw random errors and run again and again. Its error shrinks with one over the square root of the number of runs.
+
+00:00:59.150 --> 00:01:13.300
+By the end, you can do three things. First, write the gravity turn equations, with their assumptions. Second, explain why linear tangent steering is optimal over a flat planet. Third, target an ascent with Newton's method.
+
+00:01:14.200 --> 00:01:17.650
+Here is the plan. Five ideas, then a short recap.
+
+00:01:18.200 --> 00:01:33.630
+Every idea today uses one simple model. A point mass flies in a vertical plane, over a flat planet. Gravity g is uniform and points down. There is no drag and no lift. The state is downrange x, altitude h, and the rates of both.
+
+00:01:34.167 --> 00:01:41.327
+Two angles, both measured from the local horizontal. Theta is where the thrust points. Gamma is where the velocity points.
+
+00:01:41.867 --> 00:01:54.637
+The engine burns at full thrust. The mass flow is the thrust, divided by the exhaust speed. That speed is the specific impulse times g zero. So the mass drops, and the thrust acceleration increases.
+
+00:01:55.167 --> 00:02:06.327
+Now put in the numbers of the notebook's example vehicle. The thrust acceleration starts at about three point two meters per second squared, and after four hundred seconds it is near five point five.
+
+00:02:07.317 --> 00:02:13.417
+Flat planet, uniform gravity, full thrust. The steering law you derive today rests on this model.
+
+00:02:14.300 --> 00:02:28.260
+First, the dense air. A simple pitch profile flies at zero angle of attack through the region of high dynamic pressure. That keeps the load indicator Q alpha small. Q alpha is the dynamic pressure, times the angle of attack.
+
+00:02:28.800 --> 00:02:35.260
+So the thrust points along the velocity. Then only gravity can bend the path. This is called a gravity turn.
+
+00:02:35.800 --> 00:02:51.790
+Two equations describe it. The speed grows with a, minus the part of g along the path. The flight path angle turns down at g cosine gamma, divided by V. The paper treats a landing, with the thrust term reversed. For an ascent, it is plus a.
+
+00:02:52.533 --> 00:02:55.943
+Look at the turn rate. Is it fast or slow at low speed?
+
+00:02:59.567 --> 00:03:11.367
+Fast. At thirty meters per second, and gamma eighty five degrees, the path turns about a quarter of a degree per second. At a thousand meters per second, it turns more than thirty times slower.
+
+00:03:11.900 --> 00:03:24.640
+That is why the first seconds matter. In one NASA design method, the vehicle lifts off vertically, and then pitches over at a few constant rates. In a gravity turn, this early pitch-over sets up the whole turn.
+
+00:03:25.367 --> 00:03:31.187
+Before I show it. Change the starting angle by just two degrees. Does the end change a little, or a lot?
+
+00:03:33.833 --> 00:03:50.953
+Let's fly it. Three turns start at thirty meters per second, at eighty four, eighty six, and eighty eight degrees. Seven minutes later, the flight path angles are about twelve, twenty nine, and fifty five degrees. So a few degrees at the start become tens of degrees at the end.
+
+00:03:51.500 --> 00:04:06.860
+On a round planet, the local horizontal itself turns as you fly downrange. That adds one more piece to the turn rate. You find it yourself, in derivation D one. Here is your check. At circular speed and level flight, the path must not turn.
+
+00:04:07.850 --> 00:04:15.160
+Thrust along the velocity, and gravity does the turning. The turn is fastest at low speed, so the early pitch kick decides it.
+
+00:04:16.033 --> 00:04:27.583
+Now leave the air behind. Above the bulk of the atmosphere, launchers typically switch to closed loop vacuum guidance. Examples are IGM on the Saturn rockets, and PEG on the Shuttle.
+
+00:04:28.100 --> 00:04:40.430
+Here is the question. Which pitch history reaches the target with the least propellant? The engine runs at full thrust the whole time. So the mass flow is fixed, and less propellant simply means a shorter burn.
+
+00:04:40.967 --> 00:04:51.367
+The target is an altitude, a horizontal speed, and zero vertical speed. The downrange distance is free. That makes three conditions, and the burn time is unknown.
+
+00:04:51.900 --> 00:05:03.160
+Pontryagin's principle gives the tool. You write a Hamiltonian, with one costate for each state. Each costate changes at minus the derivative of H, with respect to its own state.
+
+00:05:03.700 --> 00:05:16.880
+Three facts do all the work. H contains neither x nor h, so their costates stay constant. The downrange is free, so the costate of x is zero. And the best thrust points against the velocity costate.
+
+00:05:17.400 --> 00:05:30.970
+Put them together, in derivation D two, and the linear tangent law comes out. The tangent of the pitch angle falls linearly with time. Two numbers define the whole steering history. They are the starting tangent and the rate c.
+
+00:05:31.750 --> 00:05:38.930
+In plain words, picture a point that slides down a vertical line, at constant speed. The thrust always points at it.
+
+00:05:39.667 --> 00:05:49.867
+The costate equations do not contain the thrust. So the law holds for any known thrust history. Fix the downrange as well, and you get the bilinear tangent law instead.
+
+00:05:50.600 --> 00:05:55.620
+Time for a quick check. The tangent is linear in time. Is the pitch angle linear too?
+
+00:05:59.267 --> 00:06:11.697
+No. Here is the example from the next chapter. Its pitch falls from thirty nine degrees to about seven. The tangent is a straight line. The angle bends away from a line, here by up to two degrees.
+
+00:06:12.683 --> 00:06:19.323
+In vacuum, over a flat planet, with the downrange free, steering with a tangent that is linear in time is optimal.
+
+00:06:20.200 --> 00:06:28.130
+Now find the two numbers, and the burn time. That is three unknowns, for three conditions. This is a two point boundary value problem.
+
+00:06:28.667 --> 00:06:37.727
+In the notebook, you simply fly the trajectory to measure the three misses. Then Newton's method updates the unknowns, with a finite difference Jacobian.
+
+00:06:38.267 --> 00:06:56.647
+Here is an example. Our vehicle must reach twenty kilometers, at one point seven kilometers per second. We start from forty five degrees, a small turning rate, and a burn of about nine minutes. It misses badly. It ends about a hundred kilometers too high, and still climbing fast.
+
+00:06:57.167 --> 00:07:07.007
+A root finder corrects all three unknowns. The solution starts at thirty nine degrees, and burns for about four hundred forty seconds. All three misses go to zero.
+
+00:07:07.983 --> 00:07:14.353
+Fly, measure the misses, correct the unknowns, and repeat. The loop stops when all three misses vanish.
+
+00:07:15.233 --> 00:07:27.983
+A real planet is round. When you coast, the vertical acceleration holds gravity, minus the horizontal speed squared over r. We call this second part the centrifugal term. The flat model leaves it out.
+
+00:07:28.700 --> 00:07:33.040
+Our example ends near orbital speed. How big is the centrifugal part there?
+
+00:07:36.667 --> 00:07:49.227
+Let's compute it with the lunar radius and gravity parameter. The centrifugal term is about one point six six meters per second squared. Lunar gravity is about one point six two. They almost cancel.
+
+00:07:49.767 --> 00:08:01.627
+So near burnout, the flat model overstates the net pull down. PEG keeps the linear tangent form. But it predicts the final state with a better method, and it runs again every cycle.
+
+00:08:02.617 --> 00:08:09.527
+So the flat model gives the structure of the steering law. But near orbital speed, the loop has to correct it again and again.
+
+00:08:10.400 --> 00:08:13.240
+Here are the five ideas again, one picture each.
+
+00:08:14.217 --> 00:08:41.367
+Everything rests on one model, with a flat planet, full thrust, and angles from the horizontal. A gravity turn keeps the thrust on the velocity, so the first kick shapes the whole turn. In vacuum, over a flat planet, with the downrange free, the pitch tangent drops linearly in time. You find the three unknowns by flying and correcting. Near orbital speed, the centrifugal term nearly cancels gravity, so the loop must keep correcting.
+
+00:08:42.233 --> 00:08:50.093
+Next, open the lesson notebook. Write the four functions, and run the lesson check. Then derive D one and D two on paper.
