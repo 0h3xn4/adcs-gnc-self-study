@@ -74,7 +74,7 @@ $$ K = R^{-1}B^TP, \qquad A^TP + PA - PBR^{-1}B^TP + Q = 0 . $$
 The second equation is the **continuous algebraic Riccati equation**
 (CARE). You need its stabilising solution: the one that makes $A - BK$
 stable. If the system is reachable, there is a unique positive definite
-solution of this kind (FBS §7.5, p. 7-28, for $Q \succ 0$; Kashyap &
+solution of this kind (FBS §7.5, pp. 7-28–7-29, for $Q \succ 0$; Kashyap &
 Lessard, arXiv:2304.07576, Proposition 1, for $Q \succeq 0$ with
 stabilisability and detectability). `scipy.linalg.solve_continuous_are`
 returns it. Derive
@@ -100,10 +100,11 @@ between response time, damping and control effort (FBS Exercise 7.16).
 
 **Robustness.** For one input with full state feedback, LQR guarantees a
 gain margin from $1/2$ to $\infty$ and at least $60°$ phase margin at the
-plant input (FBS §13.4, p. 13-23; Kashyap & Lessard, arXiv:2304.07576,
-§2). With several inputs, the same margins hold for each input channel
+plant input (Kashyap & Lessard, arXiv:2304.07576, §2, p. 2; FBS §13.4,
+p. 13-23, states the $60°$ phase margin and an infinite gain margin). With several inputs, the same margins hold for each input channel
 separately only if $R$ is diagonal (same paper, Corollary 3). Pole
-placement has no such guarantee.
+placement has no such guarantee: FBS shows reasonable-looking pole-placement
+designs that are not robust (FBS §14.5, pp. 14-20–14-21).
 
 ### Integral action
 

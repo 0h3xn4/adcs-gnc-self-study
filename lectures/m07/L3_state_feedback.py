@@ -703,7 +703,7 @@ class Lecture(LectureScene):
         th = self.l2_thumbs()
         txt = ("First, a short look back. Make the loop gain large at low frequency and small at high frequency. "
                "The stability margin is the shortest distance from the curve to minus one. And a real PID filters its "
-               "derivative, so sensor noise is not amplified.")
+               "derivative, so high frequency sensor noise is amplified much less.")
         with self.S(txt, cite="FBS §12.3, p. 12-14; §10.3, pp. 10-15–10-16; §11.5, p. 11-19") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -898,14 +898,14 @@ class Lecture(LectureScene):
         grp = VGroup(wc, rk).arrange(DOWN, buff=0.35).move_to(P3(0, 1.4))
         reach = Text("(FBS: reachability)", font_size=TS, color=GREY_B).next_to(rk, DOWN, buff=0.25)
         txt = ("To test it, build the controllability matrix. Put B first, then A times B, then A squared times B, "
-               "and so on, n columns in all. When this matrix has full rank, the pair is controllable. Feedback Systems calls this "
+               "and so on. With one input, that is one column per state. When this matrix has full rank, the pair is controllable. Feedback Systems calls this "
                "reachability.")
         with self.S(txt, cite="FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(wc)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rk), run_time=1.0)
             self.at(t, T[3][0])
+            self.play(FadeIn(rk), run_time=1.0)
+            self.at(t, T[4][0])
             self.play(FadeIn(reach), run_time=0.8)
 
         ex = MathTex(r"\dot x_1 = x_1 + u,\quad \dot x_2 = x_2 + u", font_size=MS).move_to(P3(0, -1.05))
@@ -1013,7 +1013,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         r1 = Text("4× sooner", font_size=TS, color=BAD).move_to(P3(4.6, 1.6))
-        r2 = MathTex(rf"\text{{peak }} u:\ \times {PK_F / PK_S:.1f}", font_size=MS, color=BAD).move_to(P3(4.6, -1.0))
+        r2 = MathTex(rf"\text{{peak }} u:\ \times {PK_F / PK_S:.1f}", font_size=MS, color=BAD).move_to(P3(4.8, -1.55))
         txt = ("The angle settles four times sooner. But the peak command grows more than eight times. Large eigenvalues "
                "need large control signals.")
         with self.S(txt, cite="FBS §7.3, p. 7-22") as t:
@@ -1069,9 +1069,9 @@ class Lecture(LectureScene):
 
         kp = MathTex(r"u = -K\mathbf x,\qquad K = R^{-1}B^T P", font_size=MT, color=GOOD).move_to(P3(0, -0.3))
         care = MathTex(r"A^TP + PA - PBR^{-1}B^TP + Q = 0", font_size=MT).move_to(P3(0, -1.5))
-        stab = Text("reachable: one stabilizing P > 0", font_size=TS, color=GREY_B).move_to(P3(0, -2.55))
+        stab = Text("reachable, Q > 0: one stabilizing P > 0", font_size=TS, color=GREY_B).move_to(P3(0, -2.55))
         txt = ("The best law is again u equals minus K x. The gain is R inverse, times B transpose, times P. And P solves the "
-               "algebraic Riccati equation. For a reachable system, there is one positive definite solution that makes the "
+               "algebraic Riccati equation. For a reachable system with Q positive definite, there is one positive definite solution that makes the "
                "loop stable.")
         with self.S(txt, cite="FBS §7.5, pp. 7-28–7-29, Eqs. (7.30), (7.33)") as t:
             T = self.sent_times(t, txt)
@@ -1097,7 +1097,6 @@ class Lecture(LectureScene):
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(frs), FadeIn(lx), FadeIn(lu_), FadeIn(ltt), FadeIn(title)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
             self.play(Create(cx[1.0]), Create(cu[1.0]), FadeIn(labs[2]), run_time=1.6)
 
         q = MathTex(r"R \to R/10\ ?", font_size=MT, color=KC).move_to(P3(4.2, 1.2))
@@ -1153,7 +1152,7 @@ class Lecture(LectureScene):
         txt = ("Pole placement gives no such promise. Let's check our slow design from chapter three. Its curve cuts into "
                "the circle, and its phase margin is only about forty two degrees.")
         assert f"{PM_PP:.0f}" == "42"
-        with self.S(txt) as t:
+        with self.S(txt, cite="FBS §14.5, pp. 14-20–14-21; margins computed") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(Create(cPP), run_time=1.6)
@@ -1300,7 +1299,8 @@ class Lecture(LectureScene):
         pcs = VGroup(*[xmark(sp.p(z), KC) for z in P_CTRL])
         pos = VGroup(*[xmark(sp.p(z), OC) for z in P_OBS])
         lk = Text("A − BK", font_size=TS, color=KC).move_to(sp.p(P_CTRL[0]) + np.array([1.55, 0.3, 0]))
-        ll = Text("A − LC", font_size=TS, color=OC).move_to(sp.p(P_OBS[0]) + np.array([-0.3, 0.55, 0]))
+        _pu = [z for z in P_OBS if z.imag > 0][0]
+        ll = Text("A − LC", font_size=TS, color=OC).next_to(sp.p(_pu), LEFT, buff=0.3)
         sep = Text("design K and L separately", font_size=TS, color=WHITE).move_to(P3(LX, -1.7))
         txt = ("Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the "
                "controller poles together with the observer poles. You design K and L separately. This is the separation "
@@ -1381,7 +1381,7 @@ class Lecture(LectureScene):
         c = mid(1)
         sp = SPlane(c + np.array([0.9, 0.0, 0]), 0.42, -4.6, 1.8, -1.3, 1.3)
         g = VGroup(sp.axes(labels=False), xmark(sp.p(1.0), BAD, 0.12, 6), *[xmark(sp.p(v), KC, 0.1, 5) for v in MOV2])
-        out.append(VGroup(g, cap(1, MathTex(r"\mathrm{rank}\,W_c = n", font_size=MS))))
+        out.append(VGroup(g, cap(1, MathTex(r"\mathrm{rank}\,W_c < n:\ \text{stuck}", font_size=MS))))
         # 3: effort of fast poles
         c = mid(2)
         pu = Plot(c[0] - 1.6, c[0] + 1.6, c[1] - 0.9, c[1] + 0.7, 0, T3, -3.6, 0.7)
@@ -1417,7 +1417,7 @@ class Lecture(LectureScene):
 
         txt = ("Feeding back the whole state moves the poles of A minus B times K. It moves only the modes the input "
                "reaches. Fast poles cost large commands. LQR trades error against effort, and with one input it keeps "
-               "a phase margin of sixty degrees. An integrator removes constant errors. And an observer adds its own "
+               "a phase margin of at least sixty degrees. An integrator removes constant errors. And an observer adds its own "
                "poles, so check the margins again.")
         with self.S(txt, cite="FBS §7.1–7.5, §8.2–8.3, §13.4; §14.1; Kashyap & Lessard §2", tone="key") as t:
             T = self.sent_times(t, txt, "key")
