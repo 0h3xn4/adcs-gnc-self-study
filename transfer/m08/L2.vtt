@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.940
+Welcome to Module eight, lesson two. Picture the twenty eighteen launch window to Mars. Planners map every pair of departure and arrival dates. Each point on that map is a new transfer orbit. The best short way transfer needed a C three of about seven point seven.
+
+00:00:16.467 --> 00:00:26.337
+Each of those orbits answers one question. Here are two positions and a flight time. Which orbit connects them? That is Lambert's problem, and today you solve it.
+
+00:00:26.867 --> 00:00:40.777
+This is Module eight, lesson two. Lesson one gave you burns and transfers between circles. Today you connect any two points in a given time. Lesson three then uses f and g again, to find orbits from observations.
+
+00:00:41.300 --> 00:00:57.030
+First, a short look back. The rocket equation turns delta v into propellant, through a logarithm. The Hohmann transfer is the cheapest two burn path between two circles, and it always takes half an ellipse. And a plane change is cheapest where the speed is low.
+
+00:00:58.017 --> 00:01:10.537
+By the end, you can do three things. First, propagate any orbit with one universal variable. Second, solve Lambert's problem, the short way or the long way. Third, read a porkchop grid of delta v.
+
+00:01:11.433 --> 00:01:14.883
+Here is the plan. Five ideas, then a short recap.
+
+00:01:15.433 --> 00:01:27.263
+In Module three, you solved Kepler's equation for the ellipse and the hyperbola. Those were two different equations. A parabola needs a third one. Three orbit types, three separate solvers.
+
+00:01:27.800 --> 00:01:42.770
+The universal variable, chi, removes that split. One equation now covers all three. Whether one number is positive or negative tells you the type. It is alpha, one over the semi-major axis, and you get it from the starting radius and speed.
+
+00:01:43.300 --> 00:01:58.490
+The equation needs two helper functions, C and S, the Stumpff functions. For positive z, they use the cosine and sine of root z. For negative z, they switch to the hyperbolic versions. And z is alpha times the square of that variable.
+
+00:01:59.283 --> 00:02:11.903
+Look at z equals zero. Both curves pass straight through it, with no jump. There, C is one half, and S is one sixth. So the same code serves the ellipse, the parabola and the hyperbola.
+
+00:02:12.833 --> 00:02:20.213
+Here is the trap. Near zero, the formula takes one minus the cosine of a tiny angle. What does a computer give you?
+
+00:02:22.833 --> 00:02:37.003
+Let's compute it, for z equal to ten to the minus twelve. The closed form already goes wrong in the fifth digit. The true value is one half, to twelve digits. Two nearly equal numbers were subtracted, and the digits were lost.
+
+00:02:37.983 --> 00:02:47.623
+Near zero, switch to a series. Its terms are your derivation, D three. The lesson check wants a relative error below ten to the minus twelve, everywhere.
+
+00:02:48.500 --> 00:02:57.510
+Now propagate. You know the start, r zero and v zero, and a time step. The universal Kepler equation links that time to the universal variable.
+
+00:02:58.033 --> 00:03:08.303
+You solve it with Newton's method. The slope of this curve is simply the radius, r. For an ellipse, Newton starts from root mu, times alpha, times the time step.
+
+00:03:08.833 --> 00:03:18.903
+Let's run it, for a forty minute step on this ellipse. Newton starts near four thousand five hundred. After three steps, the variable stops changing in the third decimal.
+
+00:03:19.433 --> 00:03:30.543
+Then f and g build the new position from the old state. The new r is f times r zero, plus g times v zero. The velocity works the same way, with f dot and g dot.
+
+00:03:31.317 --> 00:03:40.387
+In plain words, the new position is a mix of where you were, and where you were heading. Here, f is about minus one half, so that part points backward.
+
+00:03:41.333 --> 00:03:46.063
+Time for a quick check. You propagate for zero seconds. What are f and g?
+
+00:03:49.700 --> 00:03:55.560
+The coefficient f equals one, and g equals zero. The mix returns r zero itself.
+
+00:03:56.550 --> 00:04:06.500
+Here is one more check, for every step. The value of f times g dot, minus f dot times g, is always one. This follows from the constant angular momentum.
+
+00:04:07.400 --> 00:04:20.300
+Now turn the problem around. You know two positions, r one and r two, and the flight time between them. You want the orbit. That is Lambert's problem. You meet it in orbit determination, intercept and rendezvous.
+
+00:04:21.033 --> 00:04:24.063
+Before I show it. How does the flight time change the orbit?
+
+00:04:26.700 --> 00:04:37.990
+Let's compute five of them. A short flight needs a fast and flat path. The twenty five minute path is a hyperbola, in red. Longer flights swing higher, on ellipses, in green.
+
+00:04:38.533 --> 00:04:48.763
+Among all ellipses through these two points, one has the smallest semi-major axis. That is the minimum energy transfer. Its size is your derivation, D two.
+
+00:04:49.300 --> 00:05:01.910
+There is a second choice. From r one to r two, you can go the short way, through less than one hundred eighty degrees. Or you go the long way, through more. Both are valid orbits, so you must say which one you want.
+
+00:05:02.433 --> 00:05:17.223
+Here is the trap. The dot product gives the angle only between zero and one hundred eighty degrees. The sense of motion decides the rest. Check whether the z part of r one cross r two is positive or negative, and compare it with the motion you want.
+
+00:05:17.767 --> 00:05:28.047
+One case breaks the method. At exactly one hundred eighty degrees, r one and r two do not fix a plane. The constant A becomes zero, and the method stops.
+
+00:05:29.017 --> 00:05:36.377
+Two positions, a flight time, and the direction of motion give one orbit. Just keep away from one hundred eighty degrees.
+
+00:05:37.267 --> 00:05:49.187
+The universal variable solves Lambert's problem too. From the two radii and the transfer angle, you compute one constant, A. Then each trial value of z gives a number y, and a flight time.
+
+00:05:49.733 --> 00:06:04.323
+Plot that flight time against z. Negative z gives a hyperbola, positive z an ellipse. The curve only rises, so each flight time crosses the curve once. Below, y must stay positive, and that sets where the curve begins.
+
+00:06:05.067 --> 00:06:10.027
+Time for a quick check. Your flight time is very short. Which side of zero is z on?
+
+00:06:14.117 --> 00:06:18.997
+On the left. A short flight needs a hyperbola, and a hyperbola has negative z.
+
+00:06:19.867 --> 00:06:32.007
+To find z, the book uses bisection. Start with a bracket. Compute the flight time in the middle. Too short? Move the lower end up. Too long? Move the upper end down.
+
+00:06:32.533 --> 00:06:46.143
+Let's run it, for forty five minutes. Each step halves the bracket. After twenty nine steps, the time matches to a microsecond, at z of about three point three seven. That is positive, so the transfer is an ellipse.
+
+00:06:46.667 --> 00:06:58.427
+Why not Newton's method? It works on most problems, but it can fail on hard hyperbolic cases. The bisection method works on all orbit types, and the book reports it is only about five percent slower.
+
+00:06:58.967 --> 00:07:15.857
+With z found, three coefficients follow. First, f equals one minus y over r one. Next, g equals A times the root of y over mu. And g dot equals one minus y over r two. Turning them into v one and v two is your job, in the notebook.
+
+00:07:16.400 --> 00:07:23.910
+Then test the answer. Propagate v one with your Kepler solver, for forty five minutes. You land on r two, within a centimeter.
+
+00:07:24.883 --> 00:07:28.343
+The bisection on z gives you the orbit. Propagation checks it.
+
+00:07:29.233 --> 00:07:38.783
+Now repeat this many times. Pick a departure time and a flight time. Solve Lambert's problem, and add up the two burns. That is one cell of a porkchop grid.
+
+00:07:39.300 --> 00:07:51.690
+Let's compute one cell. The chaser circles at a radius of seven thousand kilometers, the target at twelve thousand. With a forty five minute flight, the two burns add up to about three point one kilometers per second.
+
+00:07:52.233 --> 00:08:08.263
+For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v infinity at departure was about two point eight kilometers per second.
+
+00:08:08.800 --> 00:08:17.980
+Your notebook fills a whole grid, for a transfer between two low orbits. Before you run it, where do you expect the cheap valleys? Write down your answer first.
+
+00:08:18.950 --> 00:08:23.290
+Each cell is one Lambert solution. The grid shows where a transfer is cheap.
+
+00:08:24.317 --> 00:08:44.677
+Here are the five ideas. C and S let one variable cover every orbit type, with a series near zero. Then f and g carry the old state to the new one. Lambert's problem takes two positions, a flight time and a direction. You solve it with a bisection on z. And a porkchop grid repeats it, cell by cell.
+
+00:08:45.567 --> 00:08:57.727
+Next, open the lesson notebook. Write the four functions, and run the lesson check. Before you plot the porkchop, sketch where you expect the valleys. Then derive D two and D three on paper.

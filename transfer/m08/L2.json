@@ -1,0 +1,582 @@
+{
+ "id": "m08.L2",
+ "title": "Universal variables and Lambert's problem",
+ "duration": 538.8,
+ "chapters": [
+  {
+   "title": "Universal variables and Lambert's problem",
+   "start": 0.0
+  },
+  {
+   "title": "1 · One equation for every orbit",
+   "start": 75.4
+  },
+  {
+   "title": "2 · Propagate with f and g",
+   "start": 168.5
+  },
+  {
+   "title": "3 · Lambert: two points and a time",
+   "start": 247.4
+  },
+  {
+   "title": "4 · Solve for z",
+   "start": 337.3
+  },
+  {
+   "title": "5 · The porkchop grid",
+   "start": 449.2
+  },
+  {
+   "title": "Recap",
+   "start": 500.0
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 140.2,
+   "length": 2.7
+  },
+  {
+   "start": 226.0,
+   "length": 3.8
+  },
+  {
+   "start": 264.0,
+   "length": 2.8
+  },
+  {
+   "start": 370.0,
+   "length": 4.2
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Vallado §12.3, pp. 954–956",
+   "text": "Welcome to Module eight, lesson two. Picture the twenty eighteen launch window to Mars. Planners map every pair of departure and arrival dates. Each point on that map is a new transfer orbit. The best short way transfer needed a C three of about seven point seven."
+  },
+  {
+   "time": 16.5,
+   "cite": "Vallado §12.3, p. 954; §7.6, p. 467",
+   "text": "Each of those orbits answers one question. Here are two positions and a flight time. Which orbit connects them? That is Lambert's problem, and today you solve it."
+  },
+  {
+   "time": 26.9,
+   "cite": "Vallado §7.6, p. 467",
+   "text": "This is Module eight, lesson two. Lesson one gave you burns and transfers between circles. Today you connect any two points in a given time. Lesson three then uses f and g again, to find orbits from observations."
+  },
+  {
+   "time": 41.3,
+   "cite": "Vallado §6.7.1, p. 373; §6.3.1, p. 323, Fig. 6-4, Eq. (6-3); §6.4.2, p. 343, Eq. (6-19)",
+   "text": "First, a short look back. The rocket equation turns delta v into propellant, through a logarithm. The Hohmann transfer is the cheapest two burn path between two circles, and it always takes half an ellipse. And a plane change is cheapest where the speed is low."
+  },
+  {
+   "time": 75.4,
+   "cite": "Vallado §2.2.5, pp. 65, 69, 71 (Algorithms 2–4)",
+   "text": "In Module three, you solved Kepler's equation for the ellipse and the hyperbola. Those were two different equations. A parabola needs a third one. Three orbit types, three separate solvers."
+  },
+  {
+   "time": 87.8,
+   "cite": "Vallado §2.2.4, p. 58; §2.3, pp. 92–93 (Algorithm 8)",
+   "text": "The universal variable, chi, removes that split. One equation now covers all three. Whether one number is positive or negative tells you the type. It is alpha, one over the semi-major axis, and you get it from the starting radius and speed."
+  },
+  {
+   "time": 103.3,
+   "cite": "Vallado §2.2.4, p. 62, Eq. (2-49)",
+   "text": "The equation needs two helper functions, C and S, the Stumpff functions. For positive z, they use the cosine and sine of root z. For negative z, they switch to the hyperbolic versions. And z is alpha times the square of that variable."
+  },
+  {
+   "time": 119.0,
+   "cite": "Vallado §2.2.4, p. 63 (Algorithm 1)",
+   "text": "Look at z equals zero. Both curves pass straight through it, with no jump. There, C is one half, and S is one sixth. So the same code serves the ellipse, the parabola and the hyperbola."
+  },
+  {
+   "time": 157.5,
+   "cite": "Vallado §2.2.4, p. 63 (Algorithm 1); lesson m08 L2",
+   "text": "Near zero, switch to a series. Its terms are your derivation, D three. The lesson check wants a relative error below ten to the minus twelve, everywhere."
+  },
+  {
+   "time": 168.5,
+   "cite": "Vallado §2.2.4, p. 62, Eq. (2-50); lesson m08 L2",
+   "text": "Now propagate. You know the start, r zero and v zero, and a time step. The universal Kepler equation links that time to the universal variable."
+  },
+  {
+   "time": 178.0,
+   "cite": "Vallado §2.3, pp. 93–94 (Algorithm 8)",
+   "text": "You solve it with Newton's method. The slope of this curve is simply the radius, r. For an ellipse, Newton starts from root mu, times alpha, times the time step."
+  },
+  {
+   "time": 199.4,
+   "cite": "Vallado §2.3, p. 94 (Algorithm 8), Eq. (2-68); lesson m08 L2",
+   "text": "Then f and g build the new position from the old state. The new r is f times r zero, plus g times v zero. The velocity works the same way, with f dot and g dot."
+  },
+  {
+   "time": 229.7,
+   "cite": "lesson m08 L2 (f, g with chi = 0)",
+   "text": "The coefficient f equals one, and g equals zero. The mix returns r zero itself."
+  },
+  {
+   "time": 236.1,
+   "cite": "Vallado §2.3.1, pp. 83–84, Eq. (2-63)",
+   "text": "Here is one more check, for every step. The value of f times g dot, minus f dot times g, is always one. This follows from the constant angular momentum."
+  },
+  {
+   "time": 247.4,
+   "cite": "Vallado §7.6, p. 467; §7.1, p. 425",
+   "text": "Now turn the problem around. You know two positions, r one and r two, and the flight time between them. You want the orbit. That is Lambert's problem. You meet it in orbit determination, intercept and rendezvous."
+  },
+  {
+   "time": 278.5,
+   "cite": "Vallado §7.6.1, pp. 470, 472–473",
+   "text": "Among all ellipses through these two points, one has the smallest semi-major axis. That is the minimum energy transfer. Its size is your derivation, D two."
+  },
+  {
+   "time": 289.3,
+   "cite": "Vallado §7.6, p. 468, Fig. 7-8; p. 469, Eq. (7-33)",
+   "text": "There is a second choice. From r one to r two, you can go the short way, through less than one hundred eighty degrees. Or you go the long way, through more. Both are valid orbits, so you must say which one you want."
+  },
+  {
+   "time": 302.4,
+   "cite": "lesson m08 L2; Vallado §7.6, p. 469, Eq. (7-33)",
+   "text": "Here is the trap. The dot product gives the angle only between zero and one hundred eighty degrees. The sense of motion decides the rest. Check whether the z part of r one cross r two is positive or negative, and compare it with the motion you want."
+  },
+  {
+   "time": 317.8,
+   "cite": "Vallado §7.6, p. 468; p. 492 (Algorithm 58)",
+   "text": "One case breaks the method. At exactly one hundred eighty degrees, r one and r two do not fix a plane. The constant A becomes zero, and the method stops."
+  },
+  {
+   "time": 328.6,
+   "cite": "Vallado §7.6, p. 468",
+   "text": "Two positions, a flight time, and the direction of motion give one orbit. Just keep away from one hundred eighty degrees."
+  },
+  {
+   "time": 337.3,
+   "cite": "Vallado §7.6.4, pp. 489–491, Eqs. (7-59), (7-60); lesson m08 L2",
+   "text": "The universal variable solves Lambert's problem too. From the two radii and the transfer angle, you compute one constant, A. Then each trial value of z gives a number y, and a flight time."
+  },
+  {
+   "time": 349.7,
+   "cite": "Vallado §7.6.4, p. 492, Fig. 7-13; p. 493 (Algorithm 58); lesson m08 L2",
+   "text": "Plot that flight time against z. Negative z gives a hyperbola, positive z an ellipse. The curve only rises, so each flight time crosses the curve once. Below, y must stay positive, and that sets where the curve begins."
+  },
+  {
+   "time": 373.7,
+   "cite": "Vallado §7.6.4, p. 492, Fig. 7-13",
+   "text": "On the left. A short flight needs a hyperbola, and a hyperbola has negative z."
+  },
+  {
+   "time": 379.9,
+   "cite": "Vallado §7.6.4, pp. 489, 491; p. 493 (Algorithm 58)",
+   "text": "To find z, the book uses bisection. Start with a bracket. Compute the flight time in the middle. Too short? Move the lower end up. Too long? Move the upper end down."
+  },
+  {
+   "time": 406.7,
+   "cite": "Vallado §7.6.4, p. 491",
+   "text": "Why not Newton's method? It works on most problems, but it can fail on hard hyperbolic cases. The bisection method works on all orbit types, and the book reports it is only about five percent slower."
+  },
+  {
+   "time": 419.0,
+   "cite": "Vallado §7.6.4, p. 491; p. 493 (Algorithm 58); lesson m08 L2",
+   "text": "With z found, three coefficients follow. First, f equals one minus y over r one. Next, g equals A times the root of y over mu. And g dot equals one minus y over r two. Turning them into v one and v two is your job, in the notebook."
+  },
+  {
+   "time": 436.4,
+   "cite": "lesson m08 L2 (how the grader checks a Lambert solution)",
+   "text": "Then test the answer. Propagate v one with your Kepler solver, for forty five minutes. You land on r two, within a centimeter."
+  },
+  {
+   "time": 444.4,
+   "cite": "Vallado §7.6.4, p. 491; lesson m08 L2",
+   "text": "The bisection on z gives you the orbit. Propagation checks it."
+  },
+  {
+   "time": 449.2,
+   "cite": "Vallado §12.3, p. 954; lesson m08 L2",
+   "text": "Now repeat this many times. Pick a departure time and a flight time. Solve Lambert's problem, and add up the two burns. That is one cell of a porkchop grid."
+  },
+  {
+   "time": 472.2,
+   "cite": "Vallado §1.3.3, p. 27; §12.2, p. 950; §12.3, p. 956; lesson m08 L2",
+   "text": "For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v infinity at departure was about two point eight kilometers per second."
+  },
+  {
+   "time": 488.8,
+   "cite": "lesson m08 L2",
+   "text": "Your notebook fills a whole grid, for a transfer between two low orbits. Before you run it, where do you expect the cheap valleys? Write down your answer first."
+  },
+  {
+   "time": 498.5,
+   "cite": "Vallado §12.3, pp. 954–955",
+   "text": "Each cell is one Lambert solution. The grid shows where a transfer is cheap."
+  },
+  {
+   "time": 503.9,
+   "cite": "Vallado §2.2.4, pp. 62–63; §2.3, p. 94; §7.6, p. 468; §7.6.4, p. 491; §12.3, p. 954",
+   "text": "Here are the five ideas. C and S let one variable cover every orbit type, with a series near zero. Then f and g carry the old state to the new one. Lambert's problem takes two positions, a flight time and a direction. You solve it with a bisection on z. And a porkchop grid repeats it, cell by cell."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 15.94,
+   "text": "Welcome to Module eight, lesson two. Picture the twenty eighteen launch window to Mars. Planners map every pair of departure and arrival dates. Each point on that map is a new transfer orbit. The best short way transfer needed a C three of about seven point seven.",
+   "tone": "normal",
+   "wav": "157ed69f9249f96b.wav"
+  },
+  {
+   "start": 16.467,
+   "end": 26.337,
+   "text": "Each of those orbits answers one question. Here are two positions and a flight time. Which orbit connects them? That is Lambert's problem, and today you solve it.",
+   "tone": "normal",
+   "wav": "423ef6ddb30385e1.wav"
+  },
+  {
+   "start": 26.867,
+   "end": 40.777,
+   "text": "This is Module eight, lesson two. Lesson one gave you burns and transfers between circles. Today you connect any two points in a given time. Lesson three then uses f and g again, to find orbits from observations.",
+   "tone": "normal",
+   "wav": "0f19efbea89e120e.wav"
+  },
+  {
+   "start": 41.3,
+   "end": 57.03,
+   "text": "First, a short look back. The rocket equation turns delta v into propellant, through a logarithm. The Hohmann transfer is the cheapest two burn path between two circles, and it always takes half an ellipse. And a plane change is cheapest where the speed is low.",
+   "tone": "normal",
+   "wav": "bfa9c7661e0d957e.wav"
+  },
+  {
+   "start": 58.017,
+   "end": 70.537,
+   "text": "By the end, you can do three things. First, propagate any orbit with one universal variable. Second, solve Lambert's problem, the short way or the long way. Third, read a porkchop grid of delta v.",
+   "tone": "key",
+   "wav": "ec9466a45c229de5.wav"
+  },
+  {
+   "start": 71.433,
+   "end": 74.883,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 75.433,
+   "end": 87.263,
+   "text": "In Module three, you solved Kepler's equation for the ellipse and the hyperbola. Those were two different equations. A parabola needs a third one. Three orbit types, three separate solvers.",
+   "tone": "normal",
+   "wav": "8d90aa0156e0323b.wav"
+  },
+  {
+   "start": 87.8,
+   "end": 102.77,
+   "text": "The universal variable, chi, removes that split. One equation now covers all three. Whether one number is positive or negative tells you the type. It is alpha, one over the semi-major axis, and you get it from the starting radius and speed.",
+   "tone": "normal",
+   "wav": "b64e6880793ce707.wav"
+  },
+  {
+   "start": 103.3,
+   "end": 118.49,
+   "text": "The equation needs two helper functions, C and S, the Stumpff functions. For positive z, they use the cosine and sine of root z. For negative z, they switch to the hyperbolic versions. And z is alpha times the square of that variable.",
+   "tone": "normal",
+   "wav": "eb852c946052035d.wav"
+  },
+  {
+   "start": 119.283,
+   "end": 131.903,
+   "text": "Look at z equals zero. Both curves pass straight through it, with no jump. There, C is one half, and S is one sixth. So the same code serves the ellipse, the parabola and the hyperbola.",
+   "tone": "plain",
+   "wav": "48b83a4a2e5a70de.wav"
+  },
+  {
+   "start": 132.833,
+   "end": 140.213,
+   "text": "Here is the trap. Near zero, the formula takes one minus the cosine of a tiny angle. What does a computer give you?",
+   "tone": "question",
+   "wav": "d4703420de026b86.wav"
+  },
+  {
+   "start": 142.833,
+   "end": 157.003,
+   "text": "Let's compute it, for z equal to ten to the minus twelve. The closed form already goes wrong in the fifth digit. The true value is one half, to twelve digits. Two nearly equal numbers were subtracted, and the digits were lost.",
+   "tone": "normal",
+   "wav": "a1d5096a15dad259.wav"
+  },
+  {
+   "start": 157.983,
+   "end": 167.623,
+   "text": "Near zero, switch to a series. Its terms are your derivation, D three. The lesson check wants a relative error below ten to the minus twelve, everywhere.",
+   "tone": "key",
+   "wav": "737c702519279f86.wav"
+  },
+  {
+   "start": 168.5,
+   "end": 177.51,
+   "text": "Now propagate. You know the start, r zero and v zero, and a time step. The universal Kepler equation links that time to the universal variable.",
+   "tone": "normal",
+   "wav": "586be69c462e9487.wav"
+  },
+  {
+   "start": 178.033,
+   "end": 188.303,
+   "text": "You solve it with Newton's method. The slope of this curve is simply the radius, r. For an ellipse, Newton starts from root mu, times alpha, times the time step.",
+   "tone": "normal",
+   "wav": "0d8a7a76159262a8.wav"
+  },
+  {
+   "start": 188.833,
+   "end": 198.903,
+   "text": "Let's run it, for a forty minute step on this ellipse. Newton starts near four thousand five hundred. After three steps, the variable stops changing in the third decimal.",
+   "tone": "normal",
+   "wav": "49666a551721f133.wav"
+  },
+  {
+   "start": 199.433,
+   "end": 210.543,
+   "text": "Then f and g build the new position from the old state. The new r is f times r zero, plus g times v zero. The velocity works the same way, with f dot and g dot.",
+   "tone": "normal",
+   "wav": "db3ae553db6410cc.wav"
+  },
+  {
+   "start": 211.317,
+   "end": 220.387,
+   "text": "In plain words, the new position is a mix of where you were, and where you were heading. Here, f is about minus one half, so that part points backward.",
+   "tone": "plain",
+   "wav": "889c7487ff9bedcf.wav"
+  },
+  {
+   "start": 221.333,
+   "end": 226.063,
+   "text": "Time for a quick check. You propagate for zero seconds. What are f and g?",
+   "tone": "question",
+   "wav": "dc0a415434a20813.wav"
+  },
+  {
+   "start": 229.7,
+   "end": 235.56,
+   "text": "The coefficient f equals one, and g equals zero. The mix returns r zero itself.",
+   "tone": "normal",
+   "wav": "86dd5d07e740f16a.wav"
+  },
+  {
+   "start": 236.55,
+   "end": 246.5,
+   "text": "Here is one more check, for every step. The value of f times g dot, minus f dot times g, is always one. This follows from the constant angular momentum.",
+   "tone": "key",
+   "wav": "602126b5a3a8c99d.wav"
+  },
+  {
+   "start": 247.4,
+   "end": 260.3,
+   "text": "Now turn the problem around. You know two positions, r one and r two, and the flight time between them. You want the orbit. That is Lambert's problem. You meet it in orbit determination, intercept and rendezvous.",
+   "tone": "normal",
+   "wav": "9e2b3b8e51454d3d.wav"
+  },
+  {
+   "start": 261.033,
+   "end": 264.063,
+   "text": "Before I show it. How does the flight time change the orbit?",
+   "tone": "question",
+   "wav": "80a2f1022895c0ab.wav"
+  },
+  {
+   "start": 266.7,
+   "end": 277.99,
+   "text": "Let's compute five of them. A short flight needs a fast and flat path. The twenty five minute path is a hyperbola, in red. Longer flights swing higher, on ellipses, in green.",
+   "tone": "normal",
+   "wav": "cd8333cf280ef9c0.wav"
+  },
+  {
+   "start": 278.533,
+   "end": 288.763,
+   "text": "Among all ellipses through these two points, one has the smallest semi-major axis. That is the minimum energy transfer. Its size is your derivation, D two.",
+   "tone": "normal",
+   "wav": "b40e206b8fc75ef5.wav"
+  },
+  {
+   "start": 289.3,
+   "end": 301.91,
+   "text": "There is a second choice. From r one to r two, you can go the short way, through less than one hundred eighty degrees. Or you go the long way, through more. Both are valid orbits, so you must say which one you want.",
+   "tone": "normal",
+   "wav": "2f05cd0d405d3866.wav"
+  },
+  {
+   "start": 302.433,
+   "end": 317.223,
+   "text": "Here is the trap. The dot product gives the angle only between zero and one hundred eighty degrees. The sense of motion decides the rest. Check whether the z part of r one cross r two is positive or negative, and compare it with the motion you want.",
+   "tone": "normal",
+   "wav": "b9cffdacd1e3ee96.wav"
+  },
+  {
+   "start": 317.767,
+   "end": 328.047,
+   "text": "One case breaks the method. At exactly one hundred eighty degrees, r one and r two do not fix a plane. The constant A becomes zero, and the method stops.",
+   "tone": "normal",
+   "wav": "7f4d39d687120b6d.wav"
+  },
+  {
+   "start": 329.017,
+   "end": 336.377,
+   "text": "Two positions, a flight time, and the direction of motion give one orbit. Just keep away from one hundred eighty degrees.",
+   "tone": "key",
+   "wav": "23f9a0c8f789ab68.wav"
+  },
+  {
+   "start": 337.267,
+   "end": 349.187,
+   "text": "The universal variable solves Lambert's problem too. From the two radii and the transfer angle, you compute one constant, A. Then each trial value of z gives a number y, and a flight time.",
+   "tone": "normal",
+   "wav": "823567336811055a.wav"
+  },
+  {
+   "start": 349.733,
+   "end": 364.323,
+   "text": "Plot that flight time against z. Negative z gives a hyperbola, positive z an ellipse. The curve only rises, so each flight time crosses the curve once. Below, y must stay positive, and that sets where the curve begins.",
+   "tone": "normal",
+   "wav": "e3495809ffbaf76a.wav"
+  },
+  {
+   "start": 365.067,
+   "end": 370.027,
+   "text": "Time for a quick check. Your flight time is very short. Which side of zero is z on?",
+   "tone": "question",
+   "wav": "ec903cccc324e0ab.wav"
+  },
+  {
+   "start": 374.117,
+   "end": 378.997,
+   "text": "On the left. A short flight needs a hyperbola, and a hyperbola has negative z.",
+   "tone": "key",
+   "wav": "68cd1bca2917b54e.wav"
+  },
+  {
+   "start": 379.867,
+   "end": 392.007,
+   "text": "To find z, the book uses bisection. Start with a bracket. Compute the flight time in the middle. Too short? Move the lower end up. Too long? Move the upper end down.",
+   "tone": "normal",
+   "wav": "09c99e801c15007d.wav"
+  },
+  {
+   "start": 392.533,
+   "end": 406.143,
+   "text": "Let's run it, for forty five minutes. Each step halves the bracket. After twenty nine steps, the time matches to a microsecond, at z of about three point three seven. That is positive, so the transfer is an ellipse.",
+   "tone": "normal",
+   "wav": "93739c0cbe8b0692.wav"
+  },
+  {
+   "start": 406.667,
+   "end": 418.427,
+   "text": "Why not Newton's method? It works on most problems, but it can fail on hard hyperbolic cases. The bisection method works on all orbit types, and the book reports it is only about five percent slower.",
+   "tone": "normal",
+   "wav": "ca7fe4dbbb8e7afd.wav"
+  },
+  {
+   "start": 418.967,
+   "end": 435.857,
+   "text": "With z found, three coefficients follow. First, f equals one minus y over r one. Next, g equals A times the root of y over mu. And g dot equals one minus y over r two. Turning them into v one and v two is your job, in the notebook.",
+   "tone": "normal",
+   "wav": "ee1695ebc71bfe17.wav"
+  },
+  {
+   "start": 436.4,
+   "end": 443.91,
+   "text": "Then test the answer. Propagate v one with your Kepler solver, for forty five minutes. You land on r two, within a centimeter.",
+   "tone": "normal",
+   "wav": "f12fd7e2b9f3632b.wav"
+  },
+  {
+   "start": 444.883,
+   "end": 448.343,
+   "text": "The bisection on z gives you the orbit. Propagation checks it.",
+   "tone": "key",
+   "wav": "0fa34ab5606f26b1.wav"
+  },
+  {
+   "start": 449.233,
+   "end": 458.783,
+   "text": "Now repeat this many times. Pick a departure time and a flight time. Solve Lambert's problem, and add up the two burns. That is one cell of a porkchop grid.",
+   "tone": "normal",
+   "wav": "e531f355bb8c2602.wav"
+  },
+  {
+   "start": 459.3,
+   "end": 471.69,
+   "text": "Let's compute one cell. The chaser circles at a radius of seven thousand kilometers, the target at twelve thousand. With a forty five minute flight, the two burns add up to about three point one kilometers per second.",
+   "tone": "normal",
+   "wav": "807c6a1384c0632b.wav"
+  },
+  {
+   "start": 472.233,
+   "end": 488.263,
+   "text": "For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v infinity at departure was about two point eight kilometers per second.",
+   "tone": "normal",
+   "wav": "a451307843908fe0.wav"
+  },
+  {
+   "start": 488.8,
+   "end": 497.98,
+   "text": "Your notebook fills a whole grid, for a transfer between two low orbits. Before you run it, where do you expect the cheap valleys? Write down your answer first.",
+   "tone": "normal",
+   "wav": "0837d91bdf9501bf.wav"
+  },
+  {
+   "start": 498.95,
+   "end": 503.29,
+   "text": "Each cell is one Lambert solution. The grid shows where a transfer is cheap.",
+   "tone": "key",
+   "wav": "ec8252a54164d1ed.wav"
+  },
+  {
+   "start": 504.317,
+   "end": 524.677,
+   "text": "Here are the five ideas. C and S let one variable cover every orbit type, with a series near zero. Then f and g carry the old state to the new one. Lambert's problem takes two positions, a flight time and a direction. You solve it with a bisection on z. And a porkchop grid repeats it, cell by cell.",
+   "tone": "key",
+   "wav": "2495e628bf4b0d56.wav"
+  },
+  {
+   "start": 525.567,
+   "end": 537.727,
+   "text": "Next, open the lesson notebook. Write the four functions, and run the lesson check. Before you plot the porkchop, sketch where you expect the valleys. Then derive D two and D three on paper.",
+   "tone": "normal",
+   "wav": "628de62116356c2c.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module eight, lesson two. Picture the twenty eighteen launch window to Mars. Planners map every pair of departure and arrival dates. Each point on that map is a new transfer orbit. The best short way transfer needed a C three of about seven point seven.",
+   "problems": [
+    "replace: 'twenty eighteen' -> 'two zero one eight'"
+   ]
+  },
+  {
+   "time": 188.8,
+   "sentence": "Let's run it, for a forty minute step on this ellipse. Newton starts near four thousand five hundred. After three steps, the variable stops changing in the third decimal.",
+   "problems": [
+    "delete: 'thousand' -> ''",
+    "replace: 'hundred' -> 'zero zero'"
+   ]
+  },
+  {
+   "time": 459.3,
+   "sentence": "Let's compute one cell. The chaser circles at a radius of seven thousand kilometers, the target at twelve thousand. With a forty five minute flight, the two burns add up to about three point one kilometers per second.",
+   "problems": [
+    "replace: 'thousand' -> 'zero zero zero'",
+    "replace: 'twelve thousand' -> 'one two zero zero zero'"
+   ]
+  },
+  {
+   "time": 472.2,
+   "sentence": "For a trip that escapes the Earth, planners plot C three instead. It is v infinity squared, twice the orbital energy. For the Mars window of twenty eighteen, C three was about seven point seven. So v infinity at departure was about two point eight kilometers per second.",
+   "problems": [
+    "replace: 'twenty eighteen' -> 'two zero one eight'"
+   ]
+  }
+ ],
+ "video": "m08/L2.mp4",
+ "subtitles": "m08/L2.vtt",
+ "poster": "m08/L2.jpg",
+ "size_bytes": 13650161
+}
