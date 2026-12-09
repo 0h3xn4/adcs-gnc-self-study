@@ -622,6 +622,10 @@ PHONON_RESPELL = {
     r"([Pp])recess(\w*)": r"\1re-sess\2",  # precess, precesses, precession, precessing
     r"([Nn])utation(s?)": r"\1ew-tation\2",
     r"([Ss])idereal": r"\1igh-deerial",
+    # M03 L1/L4, M04 (3 of 3 seeds each): "apopesis", "ablate", "parafocal" without these
+    r"([Aa])poaps(is|es)": r"\1po-aps\2",
+    r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
+    r"([Pp])erifocal": r"\1erry-focal",
 }
 
 

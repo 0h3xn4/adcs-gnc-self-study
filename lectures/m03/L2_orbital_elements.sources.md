@@ -177,6 +177,8 @@ Algorithm 9; p. 151; p. 155; Eq. 3-15). Remarks, no disagreement in substance:
   still read it as "equinoxial". The key sentence of chapter 5 says "another
   element set, built for these cases", and the screen shows "equinoctial
   elements". A respelling request for the word remains open.
+- "Their sum still makes sense" was heard as "Their sun ..." (the m is lost
+  before "still"): chapter 5 says "But the two added together still make sense."
 - The symbol e is not spoken alone at the end of a sentence (the recogniser
   heard "ere"): "the angle from x to the eccentricity vector".
 - "D3", "D4" are spoken "D three", "D four"; "PQW" is written unspaced so the
