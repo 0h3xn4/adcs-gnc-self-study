@@ -167,9 +167,10 @@ AVG2 = FINE.reshape(3, WIN).mean(axis=1)
 WALK2 = np.cumsum(_rng2.standard_normal(150)) * 0.18
 
 # chapter 3: a 40-sample excerpt, clusters of m = 8
-K0, MEX = 7000, 8
+K0, MEX = 4907, 8     # an excerpt whose four mean differences are all > 1 micro-rad/s (visible arrows)
 EX = Y6[K0:K0 + 5 * MEX]
 EXM = EX.reshape(5, MEX).mean(axis=1)
+assert np.abs(np.diff(EXM)).min() > 1.0e-6
 
 # chapter 5: accelerometer f_B = A_BN (a_N - g_N), N = NED, B = FRD (Sola Eq. 231 with R_t^T = A_BN)
 G0 = 9.81
@@ -597,16 +598,18 @@ class Lecture(LectureScene):
         # goals ---------------------------------------------------------------
         h_goal = band_title("After this lecture you can")
         goals = VGroup(
-            Text("1 · simulate a gyro with bias", font_size=TX),
-            Text("     and two random walks", font_size=TX),
+            Text("1 · simulate a gyro with angle random walk", font_size=TX),
+            Text("and a wandering bias", font_size=TX),
             Text("2 · read its noise levels", font_size=TX),
-            Text("     from an Allan deviation plot", font_size=TX),
+            Text("from an Allan deviation plot", font_size=TX),
             Text("3 · model accelerometer, magnetometer", font_size=TX),
-            Text("     and star tracker as attitude sensors", font_size=TX),
+            Text("and star tracker as attitude sensors", font_size=TX),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
+        for k in (1, 3, 5):
+            goals[k].shift(0.45 * RIGHT)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. You simulate a gyro with a bias and two random walks. You read its "
+        txt = ("By the end, you can do three things. You simulate a gyro with angle random walk and a wandering bias. You read its "
                "noise levels from an Allan deviation plot. And you model an accelerometer, a magnetometer and a star "
                "tracker as attitude sensors.")
         with self.S(txt, tone="key") as t:
@@ -674,7 +677,7 @@ class Lecture(LectureScene):
         lab_o = Text("output", font_size=TS, color=NV).move_to([x0 + 1.0, 2.55, 0])
         lab_b = MathTex(r"\beta", font_size=MT, color=BU).move_to([x1 - 0.25, 2.45, 0])
         lab_z = Text("true rate 0", font_size=TS, color=NC).move_to([LX, -1.55, 0])
-        cap = Text("simulated · 6 h at rest", font_size=TS, color=NC).move_to([LX, -2.6, 0])
+        cap = Text("simulated · 6 h, no rotation", font_size=TS, color=NC).move_to([LX, -2.6, 0])
         eq1 = MathTex(r"\tilde\omega", r"=", r"\omega", r"+", r"\beta", r"+", r"\eta_v", font_size=60)
         eq1[4].set_color(BU)
         eq1[6].set_color(NV)
@@ -683,10 +686,10 @@ class Lecture(LectureScene):
         eq2[0].set_color(BU)
         eq2[2].set_color(BU)
         eq2.move_to([RX, 0.45, 0])
-        txt = ("Put a gyro on a table. The true rate is zero, but the output is not. A widely used model adds two "
-               "errors to the true rate. A bias, beta, and white noise, eta v. And the bias is not constant either. "
-               "Its rate is another white noise, eta u.")
-        with self.S(txt, cite="M&C §4.7.1, p. 143, Eq. (4.31); p. 144, Eq. (4.32)") as t:
+        txt = ("Picture a gyro that does not turn at all, not even with the Earth. The true rate is zero, but the "
+               "output is not. A widely used model adds two errors to the true rate. A bias, beta, and white noise, "
+               "eta v. And the bias is not constant either. Its rate is another white noise, eta u.")
+        with self.S(txt, cite="M&C §4.7, p. 141; §4.7.1, p. 143, Eq. (4.31); p. 144, Eq. (4.32)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(zero), FadeIn(lab_z), FadeIn(cap)], rt=1.0)
             self.play(Create(out), FadeIn(lab_o), run_time=1.8)
@@ -718,18 +721,19 @@ class Lecture(LectureScene):
         ox, oy = CX0 + 0.5, 0.0
         ax = VGroup(ok(arrow2([ox, oy, 0], [CX1 - 0.3, oy, 0], NC, 5, 0.2)),
                     ok(arrow2([ox, -2.75, 0], [ox, 2.75, 0], NC, 5, 0.2)))
-        tl = MathTex("t", font_size=MS, color=NC).move_to([CX1 - 0.4, oy - 0.42, 0])
+        tl = MathTex("t", font_size=MS, color=NC).move_to([CX1 - 0.35, oy - 0.45, 0])
         yl = Text("angle error", font_size=TS, color=NC).next_to([ox + 0.15, 2.5, 0], RIGHT, buff=0.1)
-        q = Text("error ∝ t ?", font_size=TX, color=BU).move_to([3.0, 2.3, 0])
+        q = Text("error ∝ t ?", font_size=TX, color=BU).move_to([1.5, 2.5, 0])
         txt = "Before I show it. Integrate the noise into an angle. Does the error grow in proportion to time?"
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(ax), FadeIn(tl), FadeIn(yl), FadeIn(q)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
 
-        x1f = CX1 - 0.6
-        ky = 2.15 / np.abs(SHOW1).max()
+        x1f = CX1 - 1.1
+        ky = 1.8 / np.abs(SHOW1).max()
         runs, env, kx = self.fan(ox, x1f, oy, ky)
-        sig_l = MathTex(r"\pm\,\sigma_v\sqrt{t}", font_size=MS, color=BU).move_to([x1f - 1.0, oy + ky * SV * 20 + 0.45, 0])
+        sig_l = MathTex(r"\pm\,\sigma_v\sqrt{t}", font_size=MS, color=BU)
+        sig_l.next_to([x1f + 0.1, oy + 1.8 + 0.08, 0], UP + LEFT, buff=0.05)
         xa, xb = ox + kx * 100, ox + kx * 400
         ba = ok(DoubleArrow([xa, oy - ky * S100, 0], [xa, oy + ky * S100, 0], buff=0, color=WHITE, stroke_width=6,
                             tip_length=0.18))
@@ -739,8 +743,10 @@ class Lecture(LectureScene):
         l400 = MathTex(r"4t", font_size=MS).move_to([xb, -2.55, 0])
         res = MathTex(rf"4\times\ \text{{longer}}:\ \text{{spread}}\times {RATIO4:.1f}", font_size=MS, color=WHITE)
         self.fitw(res, 6.0)
-        res.move_to([2.6, 2.3, 0])
+        res.move_to([1.1, 2.5, 0])
         assert ox + kx * 400 <= x1f + 1e-9
+        assert res.get_right()[0] < sig_l.get_left()[0] - 0.15 and sig_l.get_bottom()[1] > oy + 1.8
+        assert tl.get_left()[0] > x1f + 0.3
         txt = ("Let's simulate two thousand gyros at rest, with white noise only. The angles spread out, but slower "
                "than time. The spread grows with the square root of time. Wait four times longer, and the spread only "
                "doubles.")
@@ -751,7 +757,8 @@ class Lecture(LectureScene):
             self.play(Create(env), FadeIn(sig_l), run_time=1.6)
             self.at(t, T[3][0])
             self.play(GrowFromCenter(ba), FadeIn(l100), run_time=0.9)
-            self.play(GrowFromCenter(bb), FadeIn(l400), FadeOut(q), FadeIn(res), run_time=1.0)
+            self.play(GrowFromCenter(bb), FadeIn(l400), FadeOut(q), run_time=0.8)
+            self.play(FadeIn(res), run_time=0.6)
 
         with self.S("White rate noise becomes a random walk in angle. Its spread grows like sigma v, times root t.",
                     cite="Wheeler et al. 2022, §III.A, p. 4, Eq. (7)", tone="key") as t:
@@ -852,8 +859,8 @@ class Lecture(LectureScene):
         hd = self.heading("3 · Allan variance")
         x0, x1, yc = CX0 + 0.3, CX1 - 0.3, 0.6
         out, bias, zero = self.gyro_trace(x0, x1, yc, k=0.3, step=20)
-        cap = Text("6 h at rest · one sample per second", font_size=TS, color=NC).move_to([0, -2.4, 0])
-        txt = ("How do you measure sigma v and sigma u? Leave the gyro at rest, and record it for hours. Here are six "
+        cap = Text("6 h, no rotation · one sample per second", font_size=TS, color=NC).move_to([0, -2.4, 0])
+        txt = ("How do you measure sigma v and sigma u? Keep the gyro free of any rotation, and record it for hours. Here are six "
                "simulated hours, one sample per second.")
         with self.S(txt, cite="Wheeler et al. 2022, §II, p. 3") as t:
             T = self.sent_times(t, txt)
@@ -865,7 +872,7 @@ class Lecture(LectureScene):
 
         # the excerpt: 40 samples, clusters of m = 8
         n = len(EX)
-        ex0, ex1, eyc, ek = -6.0, 6.0, 1.25, 0.33
+        ex0, ex1, eyc, ek = -6.0, 6.0, 1.25, 0.54
         off = EX.mean()
         xs = np.linspace(ex0, ex1, n)
         dx = xs[1] - xs[0]
@@ -877,9 +884,10 @@ class Lecture(LectureScene):
         means = VGroup(*[ok(Line([bx[i] + 0.06, eyc + ek * (EXM[i] - off) * 1e6, 0],
                                  [bx[i + 1] - 0.06, eyc + ek * (EXM[i] - off) * 1e6, 0], color=BU, stroke_width=9))
                          for i in range(5)])
-        diffs = VGroup(*[ok(arrow2([bx[i + 1], eyc + ek * (EXM[i] - off) * 1e6, 0],
-                                   [bx[i + 1], eyc + ek * (EXM[i + 1] - off) * 1e6, 0], DIFF, 6, 0.16))
+        diffs = VGroup(*[ok(arrow2([bx[i + 1] + 0.2, eyc + ek * (EXM[i] - off) * 1e6, 0],
+                                   [bx[i + 1] + 0.2, eyc + ek * (EXM[i + 1] - off) * 1e6, 0], DIFF, 7, 0.18))
                          for i in range(4)])
+        assert ek * np.abs(np.diff(EXM)).min() * 1e6 > 0.5
         br = ok(BraceBetweenPoints([bx[0], eyc - 1.5, 0], [bx[1], eyc - 1.5, 0], direction=DOWN, color=NC))
         taul = MathTex(r"\tau = m\,\Delta t", font_size=MS, color=NC).next_to(br, DOWN, buff=0.08)
         av = MathTex(r"\sigma^2(\tau) = \tfrac12\,E\big[(\bar y_{k+m} - \bar y_k)^2\big]", font_size=MT, color=WHITE)
