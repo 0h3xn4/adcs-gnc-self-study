@@ -19,7 +19,7 @@ m05/L2_kalman_filter: DONE (2026-12-09): 8.3 min, verified (1 WRONG, 1 UNSUPPORT
 m05/L3_discretization: DONE (2026-12-09): 8.7 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed, Gauss respelled), cite corrected to NFBP Eqs. (5.17)-(5.21), clean render, changed blocks listen-checked, frames and end frame checked. media/M05_L3_Discretization.mp4. Lesson fixed (Allan deviation is in Module 6).
 m05/L4_consistency: writer done (8.3 min, 0 visual); verifier running
 m06/L1_ekf: writer running
-m06/L2_sensor_models: writer done (8.2 min, 0 visual); verifier running
+m06/L2_sensor_models: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying fixes. Lesson fixed (std vs variance scaling, flicker noise not "bias instability", Wheeler Markov drift, M&C p.184 wording, star tracker "many").
 m06/L3_wahba: writer running
 m06/L4_mekf: writer running
 m06/L5_ukf: writer running
