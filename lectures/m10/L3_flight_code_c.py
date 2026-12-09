@@ -711,7 +711,6 @@ class Lecture(LectureScene):
         holes = [1, 3, 5]
         sizes = [v * (x1 - x0) / sum(sizes) for v in sizes]          # the blocks fill the whole bar
         assert abs(sum(sizes) - (x1 - x0)) < 1e-9 and max(sizes[i] for i in holes) < 1.8   # no hole fits the request
-        holes = [1, 3, 5]
         bar, blocks = self.heap(x0, x1, yb, hb, sizes, holes)
         hl = Text("heap memory", font_size=TS, color=NC).next_to(bar, UP, buff=0.15).align_to(bar, LEFT)
         req = ok(Rectangle(width=1.8, height=hb - 0.12, stroke_color=GRV, stroke_width=5, fill_color=GRV,
