@@ -1,5 +1,6 @@
 # Batch status (lectures). Pipeline per lecture: writer -> verifier -> writer applies fixes -> I check render summary + audits + frames -> copy video to media/ -> ship in batches (branch from main, PR via gh api, squash merge, release; see CLAUDE.md).
 # Two writers in flight (+ verifiers). Prompts: mkprompt.py writer|verifier MM L (+ CONTINUE_NOTE.md for lectures with files on disk).
+m01/L1-L3: approved earlier, but no video in this container; re-render with the current voice when a render slot is free, then listen-check and copy to media/.
 m01/L4_kinematics: DONE (2026-12-08): 8.8 min, clean render, audio audit clean, frames reviewed. media/M01_L4_Kinematics.mp4. To ship with m02 L2/L3.
 m02/L1_inertia: DONE, merged earlier. Re-rendered 2026-12-09 (9.0 min, 0 findings, 0 take warnings): media/M02_L1_Inertia.mp4.
 m02/L2_euler_equations: DONE (2026-12-08): 9.75 min, verified (0 WRONG; 2 UNSUPPORTED fixed), clean render and audits, frames checked. media/M02_L2_Euler_Equations.mp4. Ships with m01 L4, m02 L3.
@@ -21,6 +22,7 @@ m06/L1_ekf: writer running
 m06/L2_sensor_models: writer done (8.2 min, 0 visual); verifier running
 m06/L3_wahba: writer running
 m06/L4_mekf: writer running
+m06/L5_ukf: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab, v0.4.0 on f41b2cb.
