@@ -15,7 +15,7 @@ m04/L3_drag: DONE (2026-12-09): 8.8 min, verified (1 WRONG, 2 UNSUPPORTED, layou
 m04/L4_tle_sgp4: DONE (2026-12-09): 8.7 min, verified (1 WRONG, 3 UNSUPPORTED, layout fixed), acronym clips re-synthesized, recap wording fixed, frames checked. media/M04_L4_TLE_SGP4.mp4.
 m05/L1_least_squares: DONE (2026-12-09): 8.6 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, Cholesky and recap listen-checked, frames checked. media/M05_L1_Least_Squares.mp4.
 m05/L2_kalman_filter: DONE (2026-12-09): 8.3 min, verified (1 WRONG, 1 UNSUPPORTED, layout fixed), clean render, flagged clips listen-checked, frames checked. media/M05_L2_Kalman_Filter.mp4.
-m05/L3_discretization: verified (2 WRONG, 2 UNSUPPORTED, layout, Gauss respelled); writer applying fixes. Lesson fixed (Allan deviation is in Module 6).
+m05/L3_discretization: DONE (2026-12-09): 8.7 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed, Gauss respelled), cite corrected to NFBP Eqs. (5.17)-(5.21), clean render, changed blocks listen-checked, frames and end frame checked. media/M05_L3_Discretization.mp4. Lesson fixed (Allan deviation is in Module 6).
 m05/L4_consistency: writer done (8.3 min, 0 visual); verifier running
 m06/L1_ekf: writer running
 m06/L2_sensor_models: writer done (8.2 min, 0 visual); verifier running
