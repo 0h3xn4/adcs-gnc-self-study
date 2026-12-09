@@ -1,0 +1,646 @@
+{
+ "id": "m10.L4",
+ "title": "Verification and validation",
+ "duration": 540.7,
+ "chapters": [
+  {
+   "title": "Verification and validation",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Two questions",
+   "start": 68.5
+  },
+  {
+   "title": "2 · Requirements you can verify",
+   "start": 124.4
+  },
+  {
+   "title": "3 · Monte Carlo campaigns",
+   "start": 220.3
+  },
+  {
+   "title": "4 · How sure are you?",
+   "start": 292.5
+  },
+  {
+   "title": "5 · Zero failures",
+   "start": 373.9
+  },
+  {
+   "title": "6 · From SIL to HIL",
+   "start": 415.5
+  },
+  {
+   "title": "Recap",
+   "start": 500.0
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 107.5,
+   "length": 3.9
+  },
+  {
+   "start": 195.1,
+   "length": 3.8
+  },
+  {
+   "start": 271.9,
+   "length": 2.7
+  },
+  {
+   "start": 358.2,
+   "length": 3.8
+  },
+  {
+   "start": 396.9,
+   "length": 2.7
+  },
+  {
+   "start": 483.0,
+   "length": 3.8
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Hanson & Beard 2010, §1.1, p. 4, Fig. 1; §2.4.1–2.4.2, pp. 15–16; §4.5, p. 29",
+   "text": "Welcome to Module ten, lesson four. It is the last lesson of the course. To design the launch vehicle Ares one, NASA engineers ran Monte Carlo trajectory simulations. Each run varies every uncertainty at random, from the engines to the winds. Then they loop many times, and compile the statistics."
+  },
+  {
+   "time": 29.9,
+   "cite": "course model, lesson m10 L3",
+   "text": "First, a short look back. Your Python design model and your C flight code must give the same answers, within a tolerance. Flight code has no dynamic memory and no recursion, and every function returns a status. And it never outputs an invalid number, because one bad value corrupts every later step."
+  },
+  {
+   "time": 68.5,
+   "cite": "NASA SE Handbook Rev 2, §5.4, p. 116",
+   "text": "Two questions sound alike, but they are not. Verification asks, was the product done right? It gives objective evidence that every requirement in the specification is met. Validation asks, was the right product done? Does it work as expected in its intended environment?"
+  },
+  {
+   "time": 85.4,
+   "cite": "Gundy-Burlet 2013, §III, p. 3; Hanson & Beard 2010, §3, p. 19",
+   "text": "For a simulation model, validation asks how well the model reflects reality. So you compare it with measurements, for example with flight data."
+  },
+  {
+   "time": 94.1,
+   "cite": "Hanson & Beard 2010, §1.2, p. 5",
+   "text": "A Monte Carlo campaign lives inside the model. Its result depends on correct input uncertainties, and on a correct model of the system."
+  },
+  {
+   "time": 118.4,
+   "cite": "NASA SE Handbook Rev 2, §5.4, p. 116; Gundy-Burlet 2013, §III, p. 3",
+   "text": "Verification checks against the requirements. Validation checks against the real world."
+  },
+  {
+   "time": 124.4,
+   "cite": "NASA SE Handbook Rev 2, App. C.4, p. 239",
+   "text": "Here is a requirement. The vehicle shall hover precisely. Can you verify it? NASA's requirement checklist calls words like quickly and easily unverifiable. The same goes for precisely."
+  },
+  {
+   "time": 136.7,
+   "cite": "NASA SE Handbook Rev 2, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01)",
+   "text": "A good requirement gives a measurable value and its tolerance. Our hover requirement also states the conditions. In hover at one meter, with the sensor noise of table two, the position error shall stay within zero point one meters on each axis, from three seconds after engagement."
+  },
+  {
+   "time": 153.7,
+   "cite": "NASA SE Handbook Rev 2, §5.3, p. 108; §6.1, p. 142",
+   "text": "Each requirement also gets a verification method. NASA names four. Analysis, demonstration, inspection and test. Analysis includes modeling and simulation, so a Monte Carlo campaign counts as analysis."
+  },
+  {
+   "time": 168.4,
+   "cite": "NASA SE Handbook Rev 2, §6.1, p. 142; §5.3, p. 108",
+   "text": "So your hover requirement is verified by analysis in SIL. Then real tests with the hardware add the test method, in HIL and in flight."
+  },
+  {
+   "time": 177.8,
+   "cite": "NASA SE Handbook Rev 2, §6.2, p. 152; App. D, p. 240",
+   "text": "Traceability links requirements and tests, in both directions. A verification matrix shows how each requirement is verified. Every dot is one link."
+  },
+  {
+   "time": 206.1,
+   "cite": "Gundy-Burlet 2013, §VI, p. 5",
+   "text": "Ladee kept its traceability in order with naming conventions. Its tools listed every expected test artifact, and kept the trace in both directions."
+  },
+  {
+   "time": 220.3,
+   "cite": "Hanson & Beard 2010, §1.2, p. 5",
+   "text": "One nominal run proves little. Inputs and processes are never completely deterministic. So a dispersion campaign samples the uncertain parameters, and runs the closed loop many times."
+  },
+  {
+   "time": 232.2,
+   "cite": "Hanson & Beard 2010, §2.4, p. 14; §2.3.3, p. 14",
+   "text": "Where do the distributions come from? From the people who know each subsystem. If only the bounds are known, a uniform distribution is usually a conservative choice. It treats the edges as just as likely as the middle."
+  },
+  {
+   "time": 245.4,
+   "cite": "course rule, lessons m10 L2 and L4",
+   "text": "Here is the rule for this module. The plant gets the dispersed values, but the controller always keeps the nominal ones, just as in the two worlds of lesson two."
+  },
+  {
+   "time": 255.0,
+   "cite": "Hanson & Beard 2010, §4.5, p. 29; §3, p. 19",
+   "text": "Keep the seed and every sample. A reused seed regenerates the same random sequence, so any failed run can be rebuilt from its index. Then investigate every failed run, even if some failures are allowed."
+  },
+  {
+   "time": 274.6,
+   "cite": "Hanson & Beard 2010, §1.5, p. 8",
+   "text": "Let's simulate a toy case with two hundred runs. With the small spread, every run passes. With the true spread, some runs fail. Underestimated inputs usually give underestimated outputs."
+  },
+  {
+   "time": 287.0,
+   "cite": "Hanson & Beard 2010, §1.5, p. 8; §1.2, p. 5",
+   "text": "Model the uncertainties too small, and the campaign hides the failures."
+  },
+  {
+   "time": 316.1,
+   "cite": "Thulin 2013, §2.1, p. 3, Eq. (1); Hanson & Beard 2010, App. B.2, p. 60, Eq. (35)",
+   "text": "So you state a confidence interval. Say thirty seven of forty runs passed. The Clopper Pearson lower bound is the p at which seeing thirty seven or more passes has a probability of only alpha over two. Watch the tail as p slides."
+  },
+  {
+   "time": 330.6,
+   "cite": "Thulin 2013, §2.1, p. 3, Eq. (2); abstract and §1, pp. 1–2",
+   "text": "The upper bound works the same way, from the other side. This exact interval is conservative. Its coverage is at least the nominal one, for every possible p value."
+  },
+  {
+   "time": 340.2,
+   "cite": "Thulin 2013, §1, p. 2; §2.3, p. 6; O'Neill 2021, §1, p. 4, Thm. 4",
+   "text": "The Wilson score interval is usually shorter, and it always stays inside zero to one. The Wald interval, p hat plus or minus z times a standard error, has erratic coverage. It is not recommended."
+  },
+  {
+   "time": 369.5,
+   "cite": "Hanson & Beard 2010, App. B.1, p. 58; Thulin 2013, §2.3, p. 6",
+   "text": "Never report a pass fraction without its confidence bound."
+  },
+  {
+   "time": 373.9,
+   "cite": "Hanson & Beard 2010, App. B.2, p. 58, Eq. (34); Thulin 2013, §2.1, p. 3, Eq. (1)",
+   "text": "The most useful case is zero failures. Suppose the true pass probability were only R. Then the chance that all n runs pass is R to the n."
+  },
+  {
+   "time": 382.9,
+   "cite": "lesson m10 L4 (success run); Thulin 2013, §2.1, p. 4, Eq. (5)",
+   "text": "If that chance is at most one minus C, a clean campaign supports the claim. The true p is at least R, with confidence C."
+  },
+  {
+   "time": 409.1,
+   "cite": "lesson m10 L4 (230 and 388 runs)",
+   "text": "Plan the campaign size before you run it. Derivation D seven gives the exact n."
+  },
+  {
+   "time": 415.5,
+   "cite": "Gundy-Burlet 2013, §V, pp. 4–5",
+   "text": "Ladee tested its flight software on a ladder of test beds. First, models on a workstation. Then processor in the loop, on flight-like processors. Then hardware in the loop, with development units of the flight avionics."
+  },
+  {
+   "time": 429.0,
+   "cite": "Gundy-Burlet 2013, §V, p. 5",
+   "text": "Processor in the loop tested software integration, timing, and the effect of communication delay on control. Hardware in the loop gave definitive answers on integrated performance and resource use."
+  },
+  {
+   "time": 441.1,
+   "cite": "Gundy-Burlet 2013, §V, p. 5",
+   "text": "Ladee also tested the real interfaces early. Where it skipped those tests, critical defects showed up only in spacecraft integration."
+  },
+  {
+   "time": 449.4,
+   "cite": "course lab setup, lesson m10 L4",
+   "text": "In your lab's HIL, the real flight computer runs the real flight code. A PC simulates the plant, and sends sensor data over a serial link. The sensors and the air are still simulated. Real aerodynamics come only in flight."
+  },
+  {
+   "time": 463.9,
+   "cite": "course rule, lesson m10 L4; NASA SE Handbook Rev 2, §5.3, p. 108",
+   "text": "So run the same scenarios and pass criteria at every level. Then a difference between levels points to its cause. NASA's handbook quotes a related saying. Test as you fly, and fly as you test."
+  },
+  {
+   "time": 503.3,
+   "cite": "SE Handbook pp. 116, 152; Hanson & Beard pp. 5, 8; Thulin pp. 3–6; Gundy-Burlet pp. 4–5",
+   "text": "Verification checks against requirements, and validation against reality. Every requirement needs a test, and every test needs a requirement. A campaign is only as honest as its inputs. Never report a pass fraction without its bound. With zero failures, R to the n must be at most one minus C. And run the same tests at every level, from SIL to flight."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 19.75,
+   "text": "Welcome to Module ten, lesson four. It is the last lesson of the course. To design the launch vehicle Ares one, NASA engineers ran Monte Carlo trajectory simulations. Each run varies every uncertainty at random, from the engines to the winds. Then they loop many times, and compile the statistics.",
+   "tone": "normal",
+   "wav": "6027a7d3e6b1399b.wav"
+  },
+  {
+   "start": 20.267,
+   "end": 29.367,
+   "text": "You are in the last lesson of Module ten. Lesson three moved the inner loop into C. Today you answer the final question. How do you know that it all works?",
+   "tone": "normal",
+   "wav": "8a9f2fd05a731281.wav"
+  },
+  {
+   "start": 29.9,
+   "end": 48.57,
+   "text": "First, a short look back. Your Python design model and your C flight code must give the same answers, within a tolerance. Flight code has no dynamic memory and no recursion, and every function returns a status. And it never outputs an invalid number, because one bad value corrupts every later step.",
+   "tone": "normal",
+   "wav": "aa5bf7ed43917ce8.wav"
+  },
+  {
+   "start": 49.55,
+   "end": 64.06,
+   "text": "By the end, you can do four things. Tell verification from validation. Write a requirement you can verify, and trace it to tests. Size a Monte Carlo campaign, and say how sure you are. And say what changes from SIL to HIL.",
+   "tone": "key",
+   "wav": "ede3f98649fd9117.wav"
+  },
+  {
+   "start": 64.933,
+   "end": 67.983,
+   "text": "Here is the plan. Six ideas, then a recap.",
+   "tone": "normal",
+   "wav": "6786b3001fda453b.wav"
+  },
+  {
+   "start": 68.533,
+   "end": 84.873,
+   "text": "Two questions sound alike, but they are not. Verification asks, was the product done right? It gives objective evidence that every requirement in the specification is met. Validation asks, was the right product done? Does it work as expected in its intended environment?",
+   "tone": "normal",
+   "wav": "d4a09c38b09a833e.wav"
+  },
+  {
+   "start": 85.4,
+   "end": 93.61,
+   "text": "For a simulation model, validation asks how well the model reflects reality. So you compare it with measurements, for example with flight data.",
+   "tone": "normal",
+   "wav": "83bf9a0f797da0cf.wav"
+  },
+  {
+   "start": 94.133,
+   "end": 101.923,
+   "text": "A Monte Carlo campaign lives inside the model. Its result depends on correct input uncertainties, and on a correct model of the system.",
+   "tone": "normal",
+   "wav": "d74eb43817f34b2c.wav"
+  },
+  {
+   "start": 102.667,
+   "end": 107.567,
+   "text": "Time for a quick check. A thousand runs all pass. Is the model now validated?",
+   "tone": "question",
+   "wav": "e9d4bc9dec299a19.wav"
+  },
+  {
+   "start": 111.3,
+   "end": 117.82,
+   "text": "No. The runs verify the design inside the model. Only a comparison with reality validates the model.",
+   "tone": "normal",
+   "wav": "85bf4932679570ae.wav"
+  },
+  {
+   "start": 118.817,
+   "end": 123.557,
+   "text": "Verification checks against the requirements. Validation checks against the real world.",
+   "tone": "key",
+   "wav": "b599cb193ce525cc.wav"
+  },
+  {
+   "start": 124.433,
+   "end": 136.163,
+   "text": "Here is a requirement. The vehicle shall hover precisely. Can you verify it? NASA's requirement checklist calls words like quickly and easily unverifiable. The same goes for precisely.",
+   "tone": "normal",
+   "wav": "074aca9db2951fe7.wav"
+  },
+  {
+   "start": 136.7,
+   "end": 153.2,
+   "text": "A good requirement gives a measurable value and its tolerance. Our hover requirement also states the conditions. In hover at one meter, with the sensor noise of table two, the position error shall stay within zero point one meters on each axis, from three seconds after engagement.",
+   "tone": "normal",
+   "wav": "5f29ec2891501b60.wav"
+  },
+  {
+   "start": 153.733,
+   "end": 167.823,
+   "text": "Each requirement also gets a verification method. NASA names four. Analysis, demonstration, inspection and test. Analysis includes modeling and simulation, so a Monte Carlo campaign counts as analysis.",
+   "tone": "normal",
+   "wav": "43ecc54b14045101.wav"
+  },
+  {
+   "start": 168.367,
+   "end": 177.267,
+   "text": "So your hover requirement is verified by analysis in SIL. Then real tests with the hardware add the test method, in HIL and in flight.",
+   "tone": "normal",
+   "wav": "420760b3c68824c6.wav"
+  },
+  {
+   "start": 177.8,
+   "end": 187.16,
+   "text": "Traceability links requirements and tests, in both directions. A verification matrix shows how each requirement is verified. Every dot is one link.",
+   "tone": "normal",
+   "wav": "2631f82ee4de50fc.wav"
+  },
+  {
+   "start": 187.9,
+   "end": 195.14,
+   "text": "Time for a quick check. A gap is a requirement with no test. An orphan is a test with no requirement. Can you find both?",
+   "tone": "question",
+   "wav": "48fcfb6c37876ac6.wav"
+  },
+  {
+   "start": 198.867,
+   "end": 205.567,
+   "text": "Requirement three has an empty row. It is a gap. And test four checks no requirement. It is an orphan.",
+   "tone": "normal",
+   "wav": "23ab73fd57e00273.wav"
+  },
+  {
+   "start": 206.1,
+   "end": 214.58,
+   "text": "Ladee kept its traceability in order with naming conventions. Its tools listed every expected test artifact, and kept the trace in both directions.",
+   "tone": "normal",
+   "wav": "4890a649a99d5982.wav"
+  },
+  {
+   "start": 215.55,
+   "end": 219.43,
+   "text": "Every requirement needs a test. And every test needs a requirement.",
+   "tone": "key",
+   "wav": "a83853e17c1dd97f.wav"
+  },
+  {
+   "start": 220.3,
+   "end": 231.65,
+   "text": "One nominal run proves little. Inputs and processes are never completely deterministic. So a dispersion campaign samples the uncertain parameters, and runs the closed loop many times.",
+   "tone": "normal",
+   "wav": "d8da81544e3f18a0.wav"
+  },
+  {
+   "start": 232.2,
+   "end": 244.84,
+   "text": "Where do the distributions come from? From the people who know each subsystem. If only the bounds are known, a uniform distribution is usually a conservative choice. It treats the edges as just as likely as the middle.",
+   "tone": "normal",
+   "wav": "94ccd8f27c60342f.wav"
+  },
+  {
+   "start": 245.367,
+   "end": 254.477,
+   "text": "Here is the rule for this module. The plant gets the dispersed values, but the controller always keeps the nominal ones, just as in the two worlds of lesson two.",
+   "tone": "normal",
+   "wav": "03958adda06327cb.wav"
+  },
+  {
+   "start": 255.0,
+   "end": 267.26,
+   "text": "Keep the seed and every sample. A reused seed regenerates the same random sequence, so any failed run can be rebuilt from its index. Then investigate every failed run, even if some failures are allowed.",
+   "tone": "normal",
+   "wav": "e404fef612ef7ba4.wav"
+  },
+  {
+   "start": 268.0,
+   "end": 271.95,
+   "text": "Before I show it. What happens if you model the uncertainties too small?",
+   "tone": "question",
+   "wav": "9ea76aac7da5d6b5.wav"
+  },
+  {
+   "start": 274.567,
+   "end": 286.437,
+   "text": "Let's simulate a toy case with two hundred runs. With the small spread, every run passes. With the true spread, some runs fail. Underestimated inputs usually give underestimated outputs.",
+   "tone": "normal",
+   "wav": "2557b7a402ab3a71.wav"
+  },
+  {
+   "start": 287.417,
+   "end": 291.587,
+   "text": "Model the uncertainties too small, and the campaign hides the failures.",
+   "tone": "key",
+   "wav": "caaab10477b78833.wav"
+  },
+  {
+   "start": 292.467,
+   "end": 304.207,
+   "text": "Your campaign gives k passes in n runs. The fraction k over n only estimates the true pass probability, p. How much does it scatter? Let's compute it for a true p of ninety five percent.",
+   "tone": "normal",
+   "wav": "1fda04519782d4b8.wav"
+  },
+  {
+   "start": 304.733,
+   "end": 315.533,
+   "text": "With forty runs, ninety five percent of all campaigns land between about eighty eight and one hundred percent. With four hundred runs, it stays between about ninety three and ninety seven.",
+   "tone": "normal",
+   "wav": "6b31ffca2875a7f5.wav"
+  },
+  {
+   "start": 316.067,
+   "end": 330.047,
+   "text": "So you state a confidence interval. Say thirty seven of forty runs passed. The Clopper Pearson lower bound is the p at which seeing thirty seven or more passes has a probability of only alpha over two. Watch the tail as p slides.",
+   "tone": "normal",
+   "wav": "cbeaa9495237752a.wav"
+  },
+  {
+   "start": 330.567,
+   "end": 339.657,
+   "text": "The upper bound works the same way, from the other side. This exact interval is conservative. Its coverage is at least the nominal one, for every possible p value.",
+   "tone": "normal",
+   "wav": "96d09d6c7f1c2295.wav"
+  },
+  {
+   "start": 340.2,
+   "end": 352.37,
+   "text": "The Wilson score interval is usually shorter, and it always stays inside zero to one. The Wald interval, p hat plus or minus z times a standard error, has erratic coverage. It is not recommended.",
+   "tone": "normal",
+   "wav": "a62601754e79c4f6.wav"
+  },
+  {
+   "start": 353.1,
+   "end": 358.21,
+   "text": "Time for a quick check. Forty runs, forty passes. What does the Wald interval say?",
+   "tone": "question",
+   "wav": "22924b770d1f9b62.wav"
+  },
+  {
+   "start": 361.933,
+   "end": 368.953,
+   "text": "Its width drops to zero. It claims that p is exactly one. Wilson and Clopper Pearson still give a real lower bound.",
+   "tone": "normal",
+   "wav": "56940bae7e0402cb.wav"
+  },
+  {
+   "start": 369.95,
+   "end": 373.02,
+   "text": "Never report a pass fraction without its confidence bound.",
+   "tone": "key",
+   "wav": "3ecd3575c8864487.wav"
+  },
+  {
+   "start": 373.9,
+   "end": 382.39,
+   "text": "The most useful case is zero failures. Suppose the true pass probability were only R. Then the chance that all n runs pass is R to the n.",
+   "tone": "normal",
+   "wav": "810aa77c4e550112.wav"
+  },
+  {
+   "start": 382.933,
+   "end": 390.923,
+   "text": "If that chance is at most one minus C, a clean campaign supports the claim. The true p is at least R, with confidence C.",
+   "tone": "normal",
+   "wav": "a8f4ec85bebf1c68.wav"
+  },
+  {
+   "start": 391.667,
+   "end": 396.947,
+   "text": "Before I show it. How many clean runs show ninety nine percent, with ninety percent confidence?",
+   "tone": "question",
+   "wav": "11eac62d3f08bc28.wav"
+  },
+  {
+   "start": 399.567,
+   "end": 408.607,
+   "text": "Let's plot zero point nine nine to the n. It drops below zero point one at two hundred thirty runs. Allow one failure, and you need three hundred eighty eight.",
+   "tone": "normal",
+   "wav": "3f74b6884ff98fc7.wav"
+  },
+  {
+   "start": 409.583,
+   "end": 414.663,
+   "text": "Plan the campaign size before you run it. Derivation D seven gives the exact n.",
+   "tone": "key",
+   "wav": "69debce59c1fec0f.wav"
+  },
+  {
+   "start": 415.533,
+   "end": 428.513,
+   "text": "Ladee tested its flight software on a ladder of test beds. First, models on a workstation. Then processor in the loop, on flight-like processors. Then hardware in the loop, with development units of the flight avionics.",
+   "tone": "normal",
+   "wav": "4d761083265592ae.wav"
+  },
+  {
+   "start": 429.033,
+   "end": 440.613,
+   "text": "Processor in the loop tested software integration, timing, and the effect of communication delay on control. Hardware in the loop gave definitive answers on integrated performance and resource use.",
+   "tone": "normal",
+   "wav": "005eb0b4939ea8bc.wav"
+  },
+  {
+   "start": 441.133,
+   "end": 448.853,
+   "text": "Ladee also tested the real interfaces early. Where it skipped those tests, critical defects showed up only in spacecraft integration.",
+   "tone": "normal",
+   "wav": "a4338043ceb9eed5.wav"
+  },
+  {
+   "start": 449.4,
+   "end": 463.38,
+   "text": "In your lab's HIL, the real flight computer runs the real flight code. A PC simulates the plant, and sends sensor data over a serial link. The sensors and the air are still simulated. Real aerodynamics come only in flight.",
+   "tone": "normal",
+   "wav": "d5260bcddb5b12c8.wav"
+  },
+  {
+   "start": 463.9,
+   "end": 476.09,
+   "text": "So run the same scenarios and pass criteria at every level. Then a difference between levels points to its cause. NASA's handbook quotes a related saying. Test as you fly, and fly as you test.",
+   "tone": "normal",
+   "wav": "de65f41804e0b39f.wav"
+  },
+  {
+   "start": 476.833,
+   "end": 483.083,
+   "text": "Time for a quick check. Your hover test passes in SIL, but it fails in HIL. What changed?",
+   "tone": "question",
+   "wav": "3ea41bfa34a918a6.wav"
+  },
+  {
+   "start": 486.8,
+   "end": 493.89,
+   "text": "Not the plant, and not the scenario. The flight computer, its timing and the serial link are new. Look there first.",
+   "tone": "normal",
+   "wav": "6068957094f9a415.wav"
+  },
+  {
+   "start": 494.883,
+   "end": 499.133,
+   "text": "Keep everything else the same, and a difference between levels points to its cause.",
+   "tone": "key",
+   "wav": "225840bad90c1c42.wav"
+  },
+  {
+   "start": 500.0,
+   "end": 502.8,
+   "text": "Here are the six ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "7f67cebc6de6874d.wav"
+  },
+  {
+   "start": 503.783,
+   "end": 526.803,
+   "text": "Verification checks against requirements, and validation against reality. Every requirement needs a test, and every test needs a requirement. A campaign is only as honest as its inputs. Never report a pass fraction without its bound. With zero failures, R to the n must be at most one minus C. And run the same tests at every level, from SIL to flight.",
+   "tone": "key",
+   "wav": "cac3fee1d7869dba.wav"
+  },
+  {
+   "start": 527.7,
+   "end": 539.69,
+   "text": "Next, open the lesson notebook. Write the six functions, and run the lesson check. Derive D seven and D eight on paper. Then the module project waits, your own verification campaign.",
+   "tone": "normal",
+   "wav": "298646fc0826251e.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module ten, lesson four. It is the last lesson of the course. To design the launch vehicle Ares one, NASA engineers ran Monte Carlo trajectory simulations. Each run varies every uncertainty at random, from the engines to the winds. Then they loop many times, and compile the statistics.",
+   "problems": [
+    "replace: 'one' -> 'i'"
+   ]
+  },
+  {
+   "time": 206.1,
+   "sentence": "Ladee kept its traceability in order with naming conventions. Its tools listed every expected test artifact, and kept the trace in both directions.",
+   "problems": [
+    "replace: 'ladee' -> 'ladi'"
+   ]
+  },
+  {
+   "time": 316.1,
+   "sentence": "So you state a confidence interval. Say thirty seven of forty runs passed. The Clopper Pearson lower bound is the p at which seeing thirty seven or more passes has a probability of only alpha over two. Watch the tail as p slides.",
+   "problems": [
+    "replace: 'clopper' -> 'clauper'"
+   ]
+  },
+  {
+   "time": 361.9,
+   "sentence": "Its width drops to zero. It claims that p is exactly one. Wilson and Clopper Pearson still give a real lower bound.",
+   "problems": [
+    "replace: 'clopper' -> 'klopfer'"
+   ]
+  },
+  {
+   "time": 382.9,
+   "sentence": "If that chance is at most one minus C, a clean campaign supports the claim. The true p is at least R, with confidence C.",
+   "problems": [
+    "hiccup at 2.91s (50 ms)",
+    "hiccup at 7.24s (60 ms)"
+   ]
+  },
+  {
+   "time": 415.5,
+   "sentence": "Ladee tested its flight software on a ladder of test beds. First, models on a workstation. Then processor in the loop, on flight-like processors. Then hardware in the loop, with development units of the flight avionics.",
+   "problems": [
+    "replace: 'ladee' -> 'ladie'"
+   ]
+  },
+  {
+   "time": 441.1,
+   "sentence": "Ladee also tested the real interfaces early. Where it skipped those tests, critical defects showed up only in spacecraft integration.",
+   "problems": [
+    "replace: 'ladee' -> 'ladi'"
+   ]
+  },
+  {
+   "time": 503.3,
+   "sentence": "Verification checks against requirements, and validation against reality. Every requirement needs a test, and every test needs a requirement. A campaign is only as honest as its inputs. Never report a pass fraction without its bound. With zero failures, R to the n must be at most one minus C. And run the same tests at every level, from S I L to flight.",
+   "problems": [
+    "hiccup at 9.47s (70 ms)"
+   ]
+  }
+ ],
+ "video": "m10/L4.mp4",
+ "subtitles": "m10/L4.vtt",
+ "poster": "m10/L4.jpg",
+ "size_bytes": 14709387
+}
