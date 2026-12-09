@@ -1593,7 +1593,7 @@ class Lecture(LectureScene):
         # 5: the stretched error ellipse
         c = mid(4) + np.array([0, -0.1, 0])
         a, b = ellipse_axes(TH_CLOSE)
-        g = VGroup(arrow2(c, c + 1.45 * dirv(10), SUNC, 5), arrow2(c, c + 1.45 * dirv(-10), MAGC, 5),
+        g = VGroup(arrow2(c, c + 2.1 * dirv(10), SUNC, 5), arrow2(c, c + 2.1 * dirv(-10), MAGC, 5),   # heads past the outline
                    ellipse2(c, 0.42 * a, 0.42 * b, ERR, 5))
         out.append(VGroup(g, cap(4, Text("close → weak axis", font_size=TS))))
         return out
