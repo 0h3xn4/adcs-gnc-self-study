@@ -1072,9 +1072,9 @@ class Lecture(LectureScene):
                                         stroke_width=4, tip_length=0.2))
                          for f, h in zip(kt[:2], kh[:2])])
         cl = MathTex(r"e^{A s}", font_size=MT, color=EC).move_to([x0 + 0.45 * (x1 - x0), yl + 2.4, 0])
-        qd = VGroup(MathTex(r"Q_d = \int_0^{\Delta t} e^{A s}\,G\,Q_c\,G^T e^{A^T s}\,ds", font_size=MT, color=EC),
-                    Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
-        self.fitw(qd, RW - 0.2)
+        qdf = MathTex(r"Q_d = \int_0^{\Delta t} e^{A s}\,G\,Q_c\,G^T e^{A^T s}\,ds", font_size=MT, color=EC)
+        self.fitw(qdf, RW - 0.2)
+        qd = VGroup(qdf, Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         qd.move_to([RX, 1.2, 0])
         txt = ("Now push the noise through the dynamics. Each kick, s seconds before the end of the step, is carried forward "
                "by e to the A s. Add them all up, and their covariance is Q d.")
