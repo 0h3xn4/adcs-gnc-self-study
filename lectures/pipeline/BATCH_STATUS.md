@@ -11,7 +11,8 @@ m03/L3_kepler_propagation: DONE (2026-12-08): 10.1 min, verified (1 WRONG, 4 UNS
 m03/L4_frames_and_time: fixes applied (10.35 min, clean, 8 pronunciation clips fixed); re-render for "apoapsis" respelling queued
 m04/L1_cowell_and_j2: writer done (8.3 min, clean render); verifier running (also checks lesson J2/J3 ratio and p.772 cite)
 m04/L2_secular_j2: writer running
-Next: m04 L3-L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
+m04/L3_drag: writer running
+Next: m04 L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
 PHONON_RESPELL (2026-12-08): added precess*, nutation, sidereal. M02 L3 (already shipped) says "procession"/"mutation": re-render it (cached clips without these words stay as they are) and ship the fix with Module 3.
