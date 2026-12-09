@@ -1,0 +1,611 @@
+{
+ "id": "m10.L1",
+ "title": "The 6-DOF quadrotor model",
+ "duration": 528.5,
+ "chapters": [
+  {
+   "title": "The 6-DOF quadrotor model",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Frames first",
+   "start": 70.9
+  },
+  {
+   "title": "2 · Thirteen numbers",
+   "start": 136.3
+  },
+  {
+   "title": "3 · Tilt to move",
+   "start": 208.1
+  },
+  {
+   "title": "4 · Rotors and the mixer",
+   "start": 248.4
+  },
+  {
+   "title": "5 · Trust your simulator",
+   "start": 353.6
+  },
+  {
+   "title": "Recap",
+   "start": 496.5
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 124.6,
+   "length": 3.8
+  },
+  {
+   "start": 214.0,
+   "length": 2.7
+  },
+  {
+   "start": 301.8,
+   "length": 2.7
+  },
+  {
+   "start": 339.9,
+   "length": 3.7
+  },
+  {
+   "start": 405.1,
+   "length": 3.7
+  },
+  {
+   "start": 460.4,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Malyuta et al. 2021 (survey, arXiv:2108.02335), p. 34",
+   "text": "Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights."
+  },
+  {
+   "time": 15.0,
+   "cite": "Malyuta et al. 2021 (survey), p. 34",
+   "text": "The same survey names the limit. A three DOF plan cannot include attitude constraints. Only the thrust direction stands in for the attitude. So an extensive simulation campaign must show that a real six DOF lander can fly it."
+  },
+  {
+   "time": 42.3,
+   "cite": "Malyuta et al. 2021 (survey), p. 20, Eqs. (37)–(38); pp. 33–34, Fig. 11",
+   "text": "First, a look back. The thrust ring with a hole is not convex. A slack variable lifts it into a convex set, without loss. And the best thrust runs at maximum, then minimum, then maximum."
+  },
+  {
+   "time": 70.9,
+   "cite": "M&C §2.9.6, p. 55",
+   "text": "Every source picks its own axes. Markley and Crassidis warn you to check the conventions of each source you consult. So write your frames down first."
+  },
+  {
+   "time": 79.6,
+   "cite": "lesson m10 L1, Frames (course convention, NED)",
+   "text": "The world frame N is north, east, down. Its z axis points into the ground. So gravity is plus g along e three, and altitude is minus z. One meter up means z equals minus one."
+  },
+  {
+   "time": 93.1,
+   "cite": "lesson m10 L1, Frames (FRD); M&C §2.9.6, p. 55",
+   "text": "The body frame B is forward, right, down, with its origin at the center of mass. Roll turns about the forward axis, pitch about the right axis, and yaw about the down axis, close to gravity."
+  },
+  {
+   "time": 105.5,
+   "cite": "Faessler et al. 2018 (arXiv:1712.02402v3), §II and §III, p. 2, Eq. (2)",
+   "text": "Watch out for this trap. A quadrotor paper from Zurich uses a world z axis that points up. Its gravity term carries a minus sign. Copy one equation across without converting it, and gravity points the wrong way."
+  },
+  {
+   "time": 136.3,
+   "cite": "lesson m10 L1, The state; M&C §3.2, p. 71, Eq. (3.18)",
+   "text": "The state holds thirteen numbers. Position and velocity of the center of mass, in N. The attitude quaternion, scalar last. And the body rate omega, the rate of B relative to N, written in B."
+  },
+  {
+   "time": 149.7,
+   "cite": "M&C §3.3.1, p. 79; §3.1.3, p. 70, Eq. (3.15)",
+   "text": "Newton's law holds in an inertial frame. Here you treat N as inertial, and ignore the Earth's rotation. So the Coriolis and centripetal terms are not in the model."
+  },
+  {
+   "time": 159.7,
+   "cite": "lesson m10 L1, The state and the equations",
+   "text": "Each rotor pushes along minus z of the body. So the thrust, in body components, is zero, zero, minus T. Newton's law needs it in N. Choose the direction of that rotation yourself. The grader has a test for the wrong one."
+  },
+  {
+   "time": 174.7,
+   "cite": "M&C §3.3.2, p. 84, Eqs. (3.79d), (3.80), (3.81); §3.2.1, p. 71, Eq. (3.18)",
+   "text": "For the rotation, use the body frame. There, the inertia J is constant, and torques are easier to write. Euler's equation gives the change of omega. The quaternion follows from omega."
+  },
+  {
+   "time": 194.7,
+   "cite": "lesson m10 L1; Faessler et al. 2018, §III, p. 2, Eqs. (2), (4)",
+   "text": "This model leaves out air drag, motor dynamics, rotor gyroscopic torques and ground effect. Two of them are real effects in a Zurich paper. It models rotor drag, and the gyroscopic torques of the propellers."
+  },
+  {
+   "time": 229.3,
+   "cite": "lesson m10 L1, The state and the equations",
+   "text": "In plain words, a drone has no wing to push it sideways. In this model, its only forces are the thrust and gravity. So to push sideways, the thrust must lean, and the whole body leans with it."
+  },
+  {
+   "time": 241.9,
+   "cite": "lesson m10 L1, Why one more simulator",
+   "text": "Translation and rotation are coupled. To move sideways, the drone must tilt first."
+  },
+  {
+   "time": 248.4,
+   "cite": "lesson m10 L1, Rotors and the mixer (course numbering)",
+   "text": "Your vehicle is a quad X. Rotor one is front right, two is rear left, three front left, four rear right. In body coordinates, each rotor sits at plus or minus the arm length over root two, forward and sideways."
+  },
+  {
+   "time": 263.2,
+   "cite": "lesson m10 L1, Rotors and the mixer",
+   "text": "Rotors one and two turn counter clockwise, seen from above. Three and four turn clockwise. Each rotor pushes with a thrust f, along minus z of the body."
+  },
+  {
+   "time": 273.7,
+   "cite": "lesson m10 L1, Rotors and the mixer",
+   "text": "Each rotor makes two torques. The first is the lever, the arm crossed with the thrust. The second is a reaction. The motor drives the propeller against the air drag, and the motor pushes back on the body. So the body is turned the other way."
+  },
+  {
+   "time": 288.3,
+   "cite": "lesson m10 L1, Rotors and the mixer",
+   "text": "Rotor one spins counter clockwise. So the body feels a clockwise torque, seen from above. With z down, that is a positive yaw torque."
+  },
+  {
+   "time": 304.5,
+   "cite": "lesson m10 L1, Rotors and the mixer (sanity check)",
+   "text": "Let's take the cross product. The right front corner goes up. So the drone rolls left, a negative L. And the nose comes up, a positive M."
+  },
+  {
+   "time": 313.4,
+   "cite": "lesson m10 L1, Rotors and the mixer",
+   "text": "Stack the total thrust and the three torques. They are linear in the four rotor thrusts. That gives a square matrix with four rows, the mixer B. Build it column by column yourself. Derivation D one asks for one row."
+  },
+  {
+   "time": 327.4,
+   "cite": "lesson m10 L1, Rotors and the mixer",
+   "text": "B is invertible. So Lesson two can also go backwards, from wanted torques to rotor thrusts. That is the allocation."
+  },
+  {
+   "time": 343.6,
+   "cite": "lesson m10 L1, How to trust a simulator",
+   "text": "Zero. The lever torques of opposite rotors cancel, and the two spin directions cancel too."
+  },
+  {
+   "time": 353.6,
+   "cite": "Gundy-Burlet 2013 (NTRS 20130011682), abstract and §I, p. 1; §II, pp. 2–3; §VI, p. 5",
+   "text": "You cannot compare with flight data yet, but physics gives exact answers in special cases. A NASA moon mission, built to study lunar dust, documented how it checked its spacecraft simulation. Depending on the model, they compared it with analysis, ran refinement studies, or used other recognized tools."
+  },
+  {
+   "time": 373.0,
+   "cite": "lesson m10 L1, How to trust a simulator (test 1)",
+   "text": "Test one is equilibrium. Level, with every rotor at m g over four, every derivative is zero, at any yaw. For a zero point eight kilogram drone, that is about two newtons per rotor."
+  },
+  {
+   "time": 385.8,
+   "cite": "lesson m10 L1, How to trust a simulator (test 2)",
+   "text": "Test two is free fall. With the rotors off, the acceleration is g, straight down, at every attitude."
+  },
+  {
+   "time": 393.1,
+   "cite": "lesson m10 L1, How to trust a simulator (3)",
+   "text": "With the rotors off, the total energy stays constant too. It is the kinetic energy of both motions, minus m g z."
+  },
+  {
+   "time": 408.8,
+   "cite": "lesson m10 L1, Frames and How to trust a simulator (3)",
+   "text": "Because z points down. As the drone falls, z grows. So the stored energy, minus m g z, drops."
+  },
+  {
+   "time": 421.6,
+   "cite": "M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77); §3.3.3.1, p. 84",
+   "text": "Test three is conservation. With equal thrusts, there is no torque. Then the angular momentum, seen in N, stays constant, and so does the rotational energy. Even while the body tumbles."
+  },
+  {
+   "time": 442.8,
+   "cite": "lesson m10 L1, Integration",
+   "text": "Your step function uses RK4, with each rotor's thrust held constant over the step. After each step, normalize q. The lesson check makes sure that a four millisecond step is accurate enough."
+  },
+  {
+   "time": 463.0,
+   "cite": "Vallado §8.5, p. 529",
+   "text": "RK4 has a fourth order global error. So each halving should cut the error about sixteen times. Let's check it on the tumble. Here are the ratios."
+  },
+  {
+   "time": 473.3,
+   "cite": "lesson m10 L1 (test 5); Gundy-Burlet 2013, §III, p. 3",
+   "text": "Test five compares with an independent model, for example a rotation matrix instead of the quaternion. All five tests are verification. They show how well the code solves its equations. Validation asks how well the model reflects reality. That needs data from the real vehicle."
+  },
+  {
+   "time": 499.8,
+   "cite": "lesson m10 L1; M&C §2.9.6, p. 55; Vallado §8.5, p. 529",
+   "text": "Write the frames down first. In north, east, down, up is minus z. The state has thirteen numbers. And to move, the drone must tilt. Each rotor adds a lever torque and a reaction torque. The mixer stacks them. And cases with exact answers verify your simulator."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 14.49,
+   "text": "Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights.",
+   "tone": "normal",
+   "wav": "0635dc58ef098ad3.wav"
+  },
+  {
+   "start": 15.033,
+   "end": 28.913,
+   "text": "The same survey names the limit. A three DOF plan cannot include attitude constraints. Only the thrust direction stands in for the attitude. So an extensive simulation campaign must show that a real six DOF lander can fly it.",
+   "tone": "normal",
+   "wav": "73029ca597dd30a5.wav"
+  },
+  {
+   "start": 29.433,
+   "end": 41.813,
+   "text": "This is Module ten, lesson one. Modules two, seven and nine each used one piece of the vehicle. Now you build one model with all six degrees of freedom. Lesson two closes the loops around it.",
+   "tone": "normal",
+   "wav": "c86da85159db7106.wav"
+  },
+  {
+   "start": 42.333,
+   "end": 55.083,
+   "text": "First, a look back. The thrust ring with a hole is not convex. A slack variable lifts it into a convex set, without loss. And the best thrust runs at maximum, then minimum, then maximum.",
+   "tone": "normal",
+   "wav": "c4ed5c85c790db24.wav"
+  },
+  {
+   "start": 56.083,
+   "end": 66.063,
+   "text": "By the end, you can do three things. Write the thirteen state model of a quadrotor. Build its mixer from the rotor layout. And test a simulator with cases whose answer you know.",
+   "tone": "key",
+   "wav": "eb0cdca2ce6feb44.wav"
+  },
+  {
+   "start": 66.933,
+   "end": 70.383,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 70.933,
+   "end": 79.033,
+   "text": "Every source picks its own axes. Markley and Crassidis warn you to check the conventions of each source you consult. So write your frames down first.",
+   "tone": "normal",
+   "wav": "912761e3db437ee4.wav"
+  },
+  {
+   "start": 79.567,
+   "end": 92.517,
+   "text": "The world frame N is north, east, down. Its z axis points into the ground. So gravity is plus g along e three, and altitude is minus z. One meter up means z equals minus one.",
+   "tone": "normal",
+   "wav": "4de9e531494eb852.wav"
+  },
+  {
+   "start": 93.067,
+   "end": 104.967,
+   "text": "The body frame B is forward, right, down, with its origin at the center of mass. Roll turns about the forward axis, pitch about the right axis, and yaw about the down axis, close to gravity.",
+   "tone": "normal",
+   "wav": "952e4810fff17f33.wav"
+  },
+  {
+   "start": 105.5,
+   "end": 118.93,
+   "text": "Watch out for this trap. A quadrotor paper from Zurich uses a world z axis that points up. Its gravity term carries a minus sign. Copy one equation across without converting it, and gravity points the wrong way.",
+   "tone": "normal",
+   "wav": "890b11a8daea96de.wav"
+  },
+  {
+   "start": 119.667,
+   "end": 124.687,
+   "text": "Time for a quick check. Your drone climbs two meters. Does z grow or shrink?",
+   "tone": "question",
+   "wav": "43838e5270812e5d.wav"
+  },
+  {
+   "start": 128.333,
+   "end": 131.483,
+   "text": "It shrinks. z goes from zero to minus two.",
+   "tone": "normal",
+   "wav": "09237680212749d7.wav"
+  },
+  {
+   "start": 132.183,
+   "end": 135.443,
+   "text": "In north, east, down, up is minus z.",
+   "tone": "key",
+   "wav": "6d4c48981cf4dc38.wav"
+  },
+  {
+   "start": 136.333,
+   "end": 149.153,
+   "text": "The state holds thirteen numbers. Position and velocity of the center of mass, in N. The attitude quaternion, scalar last. And the body rate omega, the rate of B relative to N, written in B.",
+   "tone": "normal",
+   "wav": "46037f6e3974f335.wav"
+  },
+  {
+   "start": 149.7,
+   "end": 159.19,
+   "text": "Newton's law holds in an inertial frame. Here you treat N as inertial, and ignore the Earth's rotation. So the Coriolis and centripetal terms are not in the model.",
+   "tone": "normal",
+   "wav": "77e15842c44a803f.wav"
+  },
+  {
+   "start": 159.733,
+   "end": 174.153,
+   "text": "Each rotor pushes along minus z of the body. So the thrust, in body components, is zero, zero, minus T. Newton's law needs it in N. Choose the direction of that rotation yourself. The grader has a test for the wrong one.",
+   "tone": "normal",
+   "wav": "0f3a954b4d066212.wav"
+  },
+  {
+   "start": 174.7,
+   "end": 186.34,
+   "text": "For the rotation, use the body frame. There, the inertia J is constant, and torques are easier to write. Euler's equation gives the change of omega. The quaternion follows from omega.",
+   "tone": "normal",
+   "wav": "09b550407d92ebd0.wav"
+  },
+  {
+   "start": 187.117,
+   "end": 193.977,
+   "text": "In plain words, translation lives in N, and rotation lives in B. The attitude quaternion links the two.",
+   "tone": "plain",
+   "wav": "e92156303f416650.wav"
+  },
+  {
+   "start": 194.7,
+   "end": 207.58,
+   "text": "This model leaves out air drag, motor dynamics, rotor gyroscopic torques and ground effect. Two of them are real effects in a Zurich paper. It models rotor drag, and the gyroscopic torques of the propellers.",
+   "tone": "normal",
+   "wav": "32d9c04c6b4aebe2.wav"
+  },
+  {
+   "start": 208.3,
+   "end": 214.05,
+   "text": "Before I show it. You release the drone at hover thrust, with one degree of roll. What happens?",
+   "tone": "question",
+   "wav": "62c689fb2ebcfa3d.wav"
+  },
+  {
+   "start": 216.667,
+   "end": 228.747,
+   "text": "Let's compute it. Nothing pulls it back. The thrust leans with the body, so the drone slides sideways. After three seconds, it is about seventy seven centimeters away, and only seven millimeters lower.",
+   "tone": "normal",
+   "wav": "0492d2c5bbade6b4.wav"
+  },
+  {
+   "start": 229.517,
+   "end": 241.427,
+   "text": "In plain words, a drone has no wing to push it sideways. In this model, its only forces are the thrust and gravity. So to push sideways, the thrust must lean, and the whole body leans with it.",
+   "tone": "plain",
+   "wav": "3a5d7e2c7d2e9c9e.wav"
+  },
+  {
+   "start": 242.317,
+   "end": 247.467,
+   "text": "Translation and rotation are coupled. To move sideways, the drone must tilt first.",
+   "tone": "key",
+   "wav": "337cf3d3b3df8052.wav"
+  },
+  {
+   "start": 248.367,
+   "end": 262.667,
+   "text": "Your vehicle is a quad X. Rotor one is front right, two is rear left, three front left, four rear right. In body coordinates, each rotor sits at plus or minus the arm length over root two, forward and sideways.",
+   "tone": "normal",
+   "wav": "adbab8d0f3d34786.wav"
+  },
+  {
+   "start": 263.2,
+   "end": 273.19,
+   "text": "Rotors one and two turn counter clockwise, seen from above. Three and four turn clockwise. Each rotor pushes with a thrust f, along minus z of the body.",
+   "tone": "normal",
+   "wav": "d4e6f62a844e00eb.wav"
+  },
+  {
+   "start": 273.733,
+   "end": 287.753,
+   "text": "Each rotor makes two torques. The first is the lever, the arm crossed with the thrust. The second is a reaction. The motor drives the propeller against the air drag, and the motor pushes back on the body. So the body is turned the other way.",
+   "tone": "normal",
+   "wav": "7a0be09931d040ff.wav"
+  },
+  {
+   "start": 288.3,
+   "end": 296.84,
+   "text": "Rotor one spins counter clockwise. So the body feels a clockwise torque, seen from above. With z down, that is a positive yaw torque.",
+   "tone": "normal",
+   "wav": "0d6180f591412c72.wav"
+  },
+  {
+   "start": 297.567,
+   "end": 301.867,
+   "text": "Before I show it. Only rotor one pushes. Which way does the drone tilt?",
+   "tone": "question",
+   "wav": "4a3b114168abba0a.wav"
+  },
+  {
+   "start": 304.5,
+   "end": 312.84,
+   "text": "Let's take the cross product. The right front corner goes up. So the drone rolls left, a negative L. And the nose comes up, a positive M.",
+   "tone": "normal",
+   "wav": "280132bf7d6ef854.wav"
+  },
+  {
+   "start": 313.367,
+   "end": 326.827,
+   "text": "Stack the total thrust and the three torques. They are linear in the four rotor thrusts. That gives a square matrix with four rows, the mixer B. Build it column by column yourself. Derivation D one asks for one row.",
+   "tone": "normal",
+   "wav": "fd42b7067d4563bd.wav"
+  },
+  {
+   "start": 327.367,
+   "end": 334.367,
+   "text": "B is invertible. So Lesson two can also go backwards, from wanted torques to rotor thrusts. That is the allocation.",
+   "tone": "normal",
+   "wav": "ce95ebed92230043.wav"
+  },
+  {
+   "start": 335.1,
+   "end": 339.92,
+   "text": "Time for a quick check. All four rotors push equally. What torque do they make?",
+   "tone": "question",
+   "wav": "f76ede71e6fbd6e8.wav"
+  },
+  {
+   "start": 343.567,
+   "end": 349.097,
+   "text": "Zero. The lever torques of opposite rotors cancel, and the two spin directions cancel too.",
+   "tone": "normal",
+   "wav": "2c9baa58b979e942.wav"
+  },
+  {
+   "start": 349.783,
+   "end": 352.743,
+   "text": "Equal thrusts give pure thrust, and no torque.",
+   "tone": "key",
+   "wav": "1e02e96b78aaeea6.wav"
+  },
+  {
+   "start": 353.633,
+   "end": 372.513,
+   "text": "You cannot compare with flight data yet, but physics gives exact answers in special cases. A NASA moon mission, built to study lunar dust, documented how it checked its spacecraft simulation. Depending on the model, they compared it with analysis, ran refinement studies, or used other recognized tools.",
+   "tone": "normal",
+   "wav": "9fc315bd9d208f0a.wav"
+  },
+  {
+   "start": 373.033,
+   "end": 385.263,
+   "text": "Test one is equilibrium. Level, with every rotor at m g over four, every derivative is zero, at any yaw. For a zero point eight kilogram drone, that is about two newtons per rotor.",
+   "tone": "normal",
+   "wav": "f87ed5ec4f1879b4.wav"
+  },
+  {
+   "start": 385.8,
+   "end": 392.55,
+   "text": "Test two is free fall. With the rotors off, the acceleration is g, straight down, at every attitude.",
+   "tone": "normal",
+   "wav": "8715c580b1b87367.wav"
+  },
+  {
+   "start": 393.067,
+   "end": 400.417,
+   "text": "With the rotors off, the total energy stays constant too. It is the kinetic energy of both motions, minus m g z.",
+   "tone": "normal",
+   "wav": "333bc3b32e3c3697.wav"
+  },
+  {
+   "start": 401.133,
+   "end": 405.203,
+   "text": "Time for a quick check. Why does m g z carry a minus sign?",
+   "tone": "question",
+   "wav": "cb45a3830ef5f0b3.wav"
+  },
+  {
+   "start": 408.833,
+   "end": 416.313,
+   "text": "Because z points down. As the drone falls, z grows. So the stored energy, minus m g z, drops.",
+   "tone": "normal",
+   "wav": "e14fddf018e3b7ea.wav"
+  },
+  {
+   "start": 416.983,
+   "end": 420.693,
+   "text": "In north, east, down, falling means z grows.",
+   "tone": "key",
+   "wav": "cfec367ad6ab0f39.wav"
+  },
+  {
+   "start": 421.567,
+   "end": 433.987,
+   "text": "Test three is conservation. With equal thrusts, there is no torque. Then the angular momentum, seen in N, stays constant, and so does the rotational energy. Even while the body tumbles.",
+   "tone": "normal",
+   "wav": "9b423a5f3656be07.wav"
+  },
+  {
+   "start": 434.533,
+   "end": 442.263,
+   "text": "Let's simulate a tumble. The three body rates swing back and forth. But the angular momentum and the energy stay flat, to many digits.",
+   "tone": "normal",
+   "wav": "2247822aeeed9d17.wav"
+  },
+  {
+   "start": 442.8,
+   "end": 454.89,
+   "text": "Your step function uses RK4, with each rotor's thrust held constant over the step. After each step, normalize q. The lesson check makes sure that a four millisecond step is accurate enough.",
+   "tone": "normal",
+   "wav": "981abff2e78bbf99.wav"
+  },
+  {
+   "start": 455.633,
+   "end": 460.363,
+   "text": "Before I show it. You cut the RK4 step in half. How much smaller is the error?",
+   "tone": "question",
+   "wav": "5e0d5cb7f0d5d58f.wav"
+  },
+  {
+   "start": 463.0,
+   "end": 472.75,
+   "text": "RK4 has a fourth order global error. So each halving should cut the error about sixteen times. Let's check it on the tumble. Here are the ratios.",
+   "tone": "normal",
+   "wav": "248c322bc4308aa9.wav"
+  },
+  {
+   "start": 473.267,
+   "end": 489.997,
+   "text": "Test five compares with an independent model, for example a rotation matrix instead of the quaternion. All five tests are verification. They show how well the code solves its equations. Validation asks how well the model reflects reality. That needs data from the real vehicle.",
+   "tone": "normal",
+   "wav": "b350bce1388dda50.wav"
+  },
+  {
+   "start": 490.683,
+   "end": 495.583,
+   "text": "Verify first, with exact answers. Validate later, with the real drone.",
+   "tone": "key",
+   "wav": "ee521c76a93d074c.wav"
+  },
+  {
+   "start": 496.467,
+   "end": 499.307,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 500.283,
+   "end": 517.593,
+   "text": "Write the frames down first. In north, east, down, up is minus z. The state has thirteen numbers. And to move, the drone must tilt. Each rotor adds a lever torque and a reaction torque. The mixer stacks them. And cases with exact answers verify your simulator.",
+   "tone": "key",
+   "wav": "d66ba7fafa663207.wav"
+  },
+  {
+   "start": 518.467,
+   "end": 527.477,
+   "text": "Next, open the lesson notebook. Write the five functions, and run the lesson check. Then derive D one and D two on paper, and run the drill.",
+   "tone": "normal",
+   "wav": "47c7d867dc9ee627.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights.",
+   "problems": [
+    "replace: 'masten' -> 'mastin'"
+   ]
+  },
+  {
+   "time": 353.6,
+   "sentence": "You cannot compare with flight data yet, but physics gives exact answers in special cases. A NASA moon mission, built to study lunar dust, documented how it checked its spacecraft simulation. Depending on the model, they compared it with analysis, ran refinement studies, or used other recognized tools.",
+   "problems": [
+    "hiccup at 2.70s (70 ms)"
+   ]
+  },
+  {
+   "time": 442.8,
+   "sentence": "Your step function uses R K four, with each rotor's thrust held constant over the step. After each step, normalize q. The lesson check makes sure that a four millisecond step is accurate enough.",
+   "problems": [
+    "replace: 'millisecond' -> 'ms'"
+   ]
+  }
+ ],
+ "video": "m10/L1.mp4",
+ "subtitles": "m10/L1.vtt",
+ "poster": "m10/L1.jpg",
+ "size_bytes": 13968546
+}
