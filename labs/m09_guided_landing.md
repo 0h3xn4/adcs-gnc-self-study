@@ -3,8 +3,8 @@
 **Time:** 3–4 sessions of 2–3 h · **Prerequisite:** Module 7 attitude
 hold passes on the ball-joint stand and in tethered hover; Module 9
 Lesson 2 grader passes · **Hardware:** see `hardware/drone.md` (Module 9
-row: VL53L1X time-of-flight sensor; the optical-flow sensor is optional
-here)
+row: the Matek 3901-L0X flow and range sensor; only its range output is
+needed here, the flow output is optional)
 
 ## Goal
 
@@ -36,9 +36,11 @@ controller holds the drone level. Horizontal drift is limited by the tether
 
 ### Stage 1 — Range sensor bring-up (bench, props off)
 
-1. Mount the VL53L1X pointing down, away from props and legs. Read it over
-   I2C at a fixed rate (check the datasheet for the rate and range of the
-   mode you choose).
+1. Mount the sensor pointing down, away from props and legs. Read its
+   range over UART at a fixed rate (the module sends MSP v2 messages:
+   check the Matek documentation for the message format and the rate).
+   Its range is 0.08–2 m: below 8 cm there is no valid reading, so plan
+   the last centimetres of the landing without it.
 2. Correct for tilt with your Module 6 attitude estimate:
    $h = d\cos\phi\cos\theta$ (roll $\phi$, pitch $\theta$; flat floor,
    sensor along the body 3-axis). The factor is the element $A_{33}$ of the

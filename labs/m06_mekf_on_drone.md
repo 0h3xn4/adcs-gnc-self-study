@@ -22,11 +22,14 @@ measure the timing budget of every step.
 
 ## Magnetometer
 
-The bill of materials (`hardware/drone.md`) lists the magnetometer as an
-external GNSS module with an I2C compass. Options:
-1. That external magnetometer on I2C. Mount it away from the power wires
-   and the motors: currents and motors make local fields that the
-   magnetometer also measures (M&C §4.5).
+The bill of materials (`hardware/drone.md`) lists the magnetometer as a
+small I2C breakout (QMC5883L) on the flight controller's SDA/SCL pads.
+Options:
+1. That magnetometer on I2C. Mount it as far from the battery lead and
+   the motors as the small frame allows, for example on top of the
+   canopy: currents and motors make local fields that the magnetometer
+   also measures (M&C §4.5). Calibrate it on the drone, with the
+   battery fitted.
 2. No magnetometer: run the 6-state MEKF with gyro and accelerometer only.
    Yaw is then unobservable, because gravity alone leaves the rotation
    about the vertical free (M&C §5.1). Use your project Task 5 result for

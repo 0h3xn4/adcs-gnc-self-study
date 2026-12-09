@@ -1,113 +1,127 @@
 # Buying the hardware in Germany
 
-**Checked:** 30 Nov 2026. **Rule:** German shops only, no marketplaces (no
-Amazon, eBay, AliExpress, and no partner-seller listings inside shops).
+**Researched:** 9 Dec 2026 (low-cost whoop kit). **Rule:** German shops
+only, no marketplaces (no Amazon, eBay, AliExpress, and no partner-seller
+listings inside shops).
 
-**How reliable is this?** Every row comes from a search-engine snapshot of
-the shop's own product page. The pages themselves could not be opened from
-the research environment. Prices and stock change often, and some
-snapshots disagree (both values are shown). **Open each link and check
-price, stock and the exact variant before you order.** Prices include
-19 % VAT, without shipping.
+**How reliable is this?** The shop pages could not be opened from the
+research environment. Every price and stock state comes from a
+search-engine snapshot of the shop's own product page. Snapshots are often
+old, and some disagree (both values are shown). Only the board facts of the
+Flywoo GOKU AIO were read directly (ArduPilot board README and pin-out).
+**Open each link and check price, stock and the exact variant before you
+order.** Prices include 19 % VAT, without shipping. Where a shop showed a
+net price only, the gross value was calculated (× 1.19).
 
 ## Drone
 
 | Part | Shop | Product | € | Alternative |
 | --- | --- | --- | --- | --- |
-| Flight controller + 4-in-1 ESC (stack) | [fpv24.com](https://www.fpv24.com/en/pilotix/pilotix-f405-v3-flight-controller-stack-icm42688-am32-80a-4-in-1-esc-38s-made-in-the-eu) | Pilotix F405 V3 stack: STM32F405, ICM-42688-P, baro, AM32 80 A ESC, 30.5 mm | 216.90 | FC [Matek H743-SLIM V4](https://www.premium-modellbau.de/matek-h743-slim-v4-flight-controller-ardupilot-h743-slim-v4) (premium-modellbau, 94.90, stock unclear) + ESC below |
-| 4-in-1 ESC (if FC bought alone) | [fpv24.com](https://www.fpv24.com/en/holybro/holybro-tekko32-f4-4-in-1-50a-esc-am32-46s) | Holybro Tekko32 F4 50 A, AM32, 30.5 mm | 104.90 | [T-Motor F55A PROIII AM32](https://n-factory.de/T-Motor-F55A-PROIII-3-8S-AM32-ESC) (n-factory, 121.95) |
-| Frame, 5-inch | [fpv24.com](https://www.fpv24.com/en/hglrc/hglrc-nblade-max-5-inch-deadcat-freestyle-frame) | HGLRC Nblade MAX 5" | 69.90 | [DeepSpace Seeker 5 XL](https://n-factory.de/DeepSpace-Seeker-5-XL-5-inch-Freestyle-Frame-Kit) (n-factory, 74.90) |
-| Motors ×4 (4S) | [fpv24.com](https://www.fpv24.com/en/xnova-technology-colimited/xnova-lightning-combo-2207-2450-kv-motor-4er-set) | XNOVA Lightning 2207 2450 KV, set of 4 | 89.90 | [iFlight Xing-E Pro 2207 2450 KV](https://n-factory.de/iFlight-Xing-E-Pro-2207-2450KV-4S-NextGen-Motor_1) (n-factory, ~18 each) |
-| Props, 5-inch, CW + CCW | [n-factory.de](https://n-factory.de/5-Propellers) | HQProp 5x4.3x3 V2S, 2 CW + 2 CCW | 2.99 / set | Gemfan 5043 WinDancer (fpv24, 2–3 € / set) |
-| LiPo 4S ×3 | [fpv24.com](https://www.fpv24.com/en/sls/sls-battery-lipo-battery-xtron-1550mah-4s1p-148v-40c80c) | SLS XTRON 1550 mAh 4S | ~34 / 2 pcs | [CNHL Black 1500 4S](https://www.fpv24.com/en/cnhl-china-hobby-line/cnhl-lipo-battery-black-series-1500mah-148v-100c-4s-xt60-plug) (20.90, may be discontinued) |
-| Balance charger | [fpv24.com](https://www.fpv24.com/en/toolkitrc/toolkitrc-m7-lipo-1-6s-10a-charger-charger-dc-7-28v) | ToolkitRC M7 (DC input: runs from the bench supply) | 47.90 | [ToolkitRC M7AC](https://n-factory.de/ToolKitRC-M7AC-AC-100W-DC-300W-2-6S-Lipo-Charger) with mains input (n-factory, 84–91) |
-| LiPo safety bag | [fpv24.com](https://www.fpv24.com/en/team-blacksheep/tbs-battery-lipo-safety-bag-safe-bag) | TBS LiPo Safety Bag | 8.90 | [TBS LiPo Bag](https://n-factory.de/TBS-LiPo-Bag) (n-factory, 8.98) |
-| ELRS receiver | [n-factory.de](https://n-factory.de/RadioMaster-RP1-V2-ELRS-LBT-24-Ghz-Nano-Receiver-en) | RadioMaster RP1 V2 ELRS **LBT** | 22.95 | RadioMaster RP1 (fpv24, 24.90) |
-| ELRS radio (kill switch) | [n-factory.de](https://n-factory.de/RadioMaster-Pocket-ELRS-Remote-Control-EU-LBT) | RadioMaster Pocket ELRS **EU-LBT** (needs 2 × 18650 cells, not included) | 79.90–84.94 | [Pocket](https://www.fpv24.com/en/radiomaster/radiomaster-pocket-elrs-remote-control-transparent-gray) (fpv24, 89.90) |
+| AIO flight controller | [n-factory.de](https://n-factory.de/Flywoo-GOKU-F405-HD-1-2S-12A-ELRS-AIO-V2-ICM42688_1) | Flywoo GOKU F405 HD 1-2S 12A ELRS AIO V2, **ICM42688** version: STM32F405, ICM-42688-P, DPS310/SPL06 baro, 8 MB flash, ELRS on USART1, 12 A ESC (BLHeli_S/Bluejay, DShot), SDA/SCL and UART4 pads, boot button, 4.9 g | 78.94 (79.94 also seen; stock unclear) | [Flywoo GOKU F405 HD 1S 5A AIO V2 ICM42688](https://www.fpv24.com/en/flywoo/flywoo-goku-f405-hd-1s-5a-aio-v2-flight-controller-icm42688-with-elrs) (fpv24, 68.90; 5 A ESC, marginal for 1102 motors) |
+| Frame, 75 mm | [n-factory.de](https://n-factory.de/BetaFPV-Meteor75-Pro-Frame-Black_1) | BetaFPV Meteor75 Pro frame, 25.5 mm FC mount | 9.90 (5.95 also seen) | |
+| Motors ×4 (1S) | [n-factory.de](https://n-factory.de/BetaFPV-LAVA-1102-14000KV-Brushless-Motor-en) | BetaFPV 1102 14000KV, 4-pack (listed on this page) | 41.95 / 4 | LAVA 1102 14000KV, 13.95 each |
+| Props, 45 mm, 2 sets | [n-factory.de](https://n-factory.de/Whoop-Props) | HQProp 45 mm 3-blade, 1.5 mm shaft | 1.99 / set | Gemfan 45 mm-3 ([fpv24](https://www.fpv24.com/en/gemfan/catalog), 3.90 / set) |
+| LiPo 1S ×4 | [n-factory.de](https://n-factory.de/BetaFPV-LAVA-Series-1S-II-95c-Battery-BT20-580mAh-4PCS) | BetaFPV LAVA II 1S 580 mAh 95C, BT2.0, LiHV, 4 pcs | 26.95 (24.95 also seen) | [BetaFPV BT2.0 450 mAh, 4 pcs](https://www.fpv24.com/en/betafpv/betafpv-lipo-bt2-0-450mah-1s-30c-4-pieces) (fpv24, 16.90–20.90) |
+| Charger, 1S, USB | [n-factory.de](https://n-factory.de/BetaFPV-1S-LiPo-V2-Ladegeraet-BT20-PH20-USB-C) | BetaFPV 6-port 1S charger V2, BT2.0/PH2.0, USB-C | 22.95 (23.90 also seen) | [VIFLY WhoopStor V3](https://n-factory.de/VIFLY-WhoopStor-V3-1S-Charger-Discharger-BT20PH20) (n-factory, 33.95–36.95; adds storage discharge) |
+| LiPo safety bag | [n-factory.de](https://n-factory.de/n-Factoryde-Black-Battery-Safe-Bag-en) | n-Factory Black Battery Safe Bag 23 × 30 cm | 7.95 (6.69 also seen) | [TBS LiPo Bag](https://n-factory.de/TBS-LiPo-Bag) (n-factory, 8.98) |
+| ELRS radio (kill switch) | [n-factory.de](https://n-factory.de/RadioMaster-Pocket-Crush-ELRS-Remote-Control-EU-LBT) | RadioMaster Pocket Crush ELRS **EU-LBT**, EdgeTX (needs 2 × 18650 cells, not included) | 77.95 | [RadioMaster Pocket ELRS EU-LBT](https://n-factory.de/RadioMaster-Pocket-ELRS-Remote-Control-EU-LBT) (n-factory, 84.94) |
+| 18650 cells ×2 | [berrybase.de](https://www.berrybase.de/en/digibuddy-akku-18650-sanyo-zelle-li-ion-2550-mah-3-7-v-pcb-geschuetzt-2er-pack) | digibuddy 18650 Sanyo 2550 mAh, PCB-protected, 2-pack | 16.90 | [Panasonic NCR18650GA](https://www.berrybase.de/en/panasonic-ncr18650ga-lithium-ion-battery-3450mah-flat-top), unprotected (BerryBase, 6.90 each) |
 
-## Sensors and debugging
+The receiver is part of the AIO board. There is no separate receiver.
 
-| Part | Shop | Product | € | Alternative |
-| --- | --- | --- | --- | --- |
-| Debug probe | [reichelt.de](https://www.reichelt.de/sg/en/in-circuit-debugger-programmer-for-stm32-usb-c-stlink-v3minie-p330303.html) | ST STLINK-V3MINIE | 26.55–31.60 | [Waveshare STLINK-V3MINIE](https://eckstein-shop.de/stlink-v3minie_1) (Eckstein, 35.69) |
-| Magnetometer (Module 6) | [n-factory.de](https://n-factory.de/FlyFishRC-M10-GPS-Module-mit-IST8310-Kompass) | FlyFishRC M10 GPS with **IST8310** compass (I2C) | 28.69–31.95 | [Diatone Mamba M10 PRO, QMC5883L](https://www.fpv24.com/en/diatone/diatone-fpv-mamba-m10-pro-gps-qmc5883l-compass) (fpv24, 24.90) |
-| Range sensor (Module 9) | [berrybase.de](https://www.berrybase.de/en/pololu-vl53l1x-time-of-flight-distance-sensor-with-voltage-regulator-max.-400cm) | Pololu VL53L1X carrier, max. 4 m | 22.95 | [SparkFun VL53L1X Qwiic](https://eckstein-shop.de/SparkFun-Distance-Sensor-Breakout-4-Meter-VL53L1X-Qwiic-EN) (Eckstein) |
-| Optical flow (Modules 9–10) | [premium-modellbau.de](https://www.premium-modellbau.de/matek-3901-l0x-optical-flow-und-lidar-sensor-fuer-inav) | Matek 3901-L0X: PMW3901 flow + VL53L0X range, UART | 42.90 | [Holybro PMW3901](https://www.premium-modellbau.de/holybro-pmw3901-optical-flow-sensor-19005) (premium-modellbau) |
-| Logic analyser (optional) | [berrybase.de](https://www.berrybase.de/en/sparkfun-usb-logic-analyser-24mhz-8-channels) | SparkFun USB Logic Analyser, 24 MHz, 8 ch | 29.90 | AZ-Delivery 8-ch 24 MHz |
-
-## Power and safety
+## Sensors
 
 | Part | Shop | Product | € | Alternative |
 | --- | --- | --- | --- | --- |
-| Bench supply with current limit | [reichelt.de](https://www.reichelt.de/labornetzgeraet-0-30-v-0-5-a-stabilisiert-peaktech-6225-a-p178728.html) | PeakTech 6225 A, 0–30 V, 0–5 A | 76.50 | Voltcraft 0–30 V / 0–5 A (Conrad) |
-| Smoke stopper (first power-up only) | [n-factory.de](https://n-factory.de/TBS-Smoke-Stopper-en) | TBS Smoke Stopper XT60 (trips at 1 A) | 7.49 | [Vifly ShortSafer V2](https://www.fpv24.com/en/vifly/vifly-shortsafer-v2-smoke-stopper-xt30-xt60) (fpv24, 15.90) |
-| Safety glasses (EN 166) | [obi.de](https://www.obi.de/p/1079664/uvex-schutzbrille-x-fit) | uvex x-fit | 10.49 | uvex pheos cx2 (Hornbach) |
-| Shield (optional) | [bauhaus.info](https://www.bauhaus.info/aluplatten-kunststoffplatten/polycarbonat-platte/p/28762065) | Solid polycarbonate sheet 100 × 100 cm × 4 mm (not hollow-chamber sheet) | 57.50 + shipping | pick up in store |
+| Magnetometer (Module 6) | [berrybase.de](https://www.berrybase.de/en/gy-271-qmc5883-magnetic-field-meter-compass-module) | GY-271 compass module, QMC5883L, I2C | 3.80 | [Adafruit MMC5603](https://eckstein-shop.de/Adafruit-Triple-Axis-Magnetometer-MMC5603-Module-STEMMA-QT-Qwiic-EN) (Eckstein, 7.95) |
+| Optical flow and range (Modules 9–10) | [premium-modellbau.de](https://www.premium-modellbau.de/matek-3901-l0x-optical-flow-und-lidar-sensor-fuer-inav) | Matek 3901-L0X: PMW3901 flow + VL53L0X range 0.08–2 m, UART (MSP v2), 4.5–5.5 V, 2–4.5 g | 42.90 | [Holybro PMW3901](https://www.premium-modellbau.de/holybro-pmw3901-optical-flow-sensor-19005) (flow only, 29.90) |
 
-## Test stands and tools (self-built stands)
+## Stands, tools and safety
+
+| Part | Shop | Product | € | Alternative |
+| --- | --- | --- | --- | --- |
+| Hinge stand: 2 bearings | [conrad.de](https://www.conrad.de/de/reely-miniaturkugellager-chromstahl-innen-durchmesser-3-mm-aussen-durchmesser-8-mm-drehzahl-max-65000-umin-221994.html) | Reely miniature bearing 3 × 8 mm | 2.99 each | [623 2RS, 3 × 10 × 4](https://www.kugellager-shop.net/623-2rs-623rs-kugellager-3x10x4-10x3x4-mm-miniaturlager.html) (kugellager-shop.net, 1.00 each) |
+| 3-DOF stand: ball joint | [modellbau-berlinski.de](https://www.modellbau-berlinski.de/rc-fahrzeuge-und-zubehoer/autos-und-zubehoer/ersatz--und-tuningteile/tamiya/tt-02/kugelkOEpfe-5-mm-_10) + [socket](https://www.modellbau-berlinski.de/rc-fahrzeuge-und-zubehoer/autos-und-zubehoer/ersatz--und-tuningteile/tamiya/tt-02/6-einstellstuecke-5-mm) | Tamiya 50592 5 mm ball, M3 (10) + Tamiya 50596 5 mm socket (6) | 5.35 + 3.00 | |
+| Multimeter (skip if you have one) | [conrad.de](https://www.conrad.de/de/p/voltcraft-vc130-1-hand-multimeter-digital-cat-iii-250-v-anzeige-counts-2000-1090519.html) | Voltcraft VC130-1 | ≈ 21.99 (20.16 also seen) | [PeakTech 1035](https://m.reichelt.de/multimeter-digital-2000-counts-peaktech-1035-p75319.html) (reichelt, 19.80) |
+| Safety glasses (EN 166) | [conrad.de](https://www.conrad.de/de/p/toolcraft-1781068-schutzbrille-klar-din-en-1781068.html) | Toolcraft, clear | ≈ 3.99 | [uvex x-fit](https://www.obi.de/p/1079664/uvex-schutzbrille-x-fit) (OBI, 10.49) |
+
+From home: a 3 mm rod or M3 threaded rod, a small wooden block and base,
+thin string for the tether, a blanket as landing surface, a USB-C cable.
+
+## Optional
 
 | Part | Shop | Product | € |
 | --- | --- | --- | --- |
-| Hinge stand: 2 bearings | [kugellager-shop.net](https://www.kugellager-shop.net/608-2rs-608rs-rillenkugellager.html) | 608 2RS, 8 × 22 × 7 mm | ~1.70 each |
-| Hinge stand: shaft | [dold-mechatronik.de](https://www.dold-mechatronik.de/Precision-shaft-8mm-h6-ground-and-hardened-500mm) | Precision shaft 8 mm h6, 500 mm | 6.50 |
-| 3-DOF stand: ball joint | [de.misumi-ec.com](https://de.misumi-ec.com/vona2/detail/110300372160/?HissuCode=RBID8) | MISUMI RBID8 rod end, M8, 25° tilt | ~9.21 (VAT unclear) |
-| Clamps ×2 | [hornbach.de](https://www.hornbach.de/p/schraubzwinge-bessey-120-300-mm/3884267/) | Bessey screw clamp 120–300 mm | 12.95–20.50 |
+| Debug probe (step debugging) | [reichelt.de](https://www.reichelt.de/nucleo-64-arm-cortex-m0-stm32-f0-serie-nucleo-f030r8-p154273.html) | NUCLEO-F030R8 (on-board ST-LINK, can also debug an external SWD target) | 14.30 |
+| Debug probe, stand-alone | [eckstein-shop.de](https://eckstein-shop.de/stlink-v3minie_1) | STLINK-V3MINIE | 35.69 |
 | Thrust measurement | [conrad.de](https://www.conrad.de/de/soehnle-page-evolution-white-kuechenwaage-digital-waegebereich-max5-kg-weiss-1020781.html) | Soehnle Page Evolution kitchen scale, 5 kg / 1 g | 20.99 |
-| Tether | [globetrotter.de](https://www.globetrotter.de/coghlans-reepschnur-paracord-15-m-schwarz-1242741/) | Coghlans paracord 15 m | 11.95 |
-| Ground anchor | [obi.de](https://www.obi.de/p/5246699/bodenanker-zum-eindrehen-mit-zubehoer-feuerverzinkt-525-mm-schnecke-100-mm) | Screw-in ground anchor 525 mm | 6.88–8.09 |
-| Landing mat | [decathlon.de](https://www.decathlon.de/p/gymnastikmatte-faltbar/312680/c52c5c153m8574575) | Domyos folding mat 180 × 78 × 3.5 cm (Decathlon's own product) | 49.99 |
-| Multimeter | [conrad.de](https://www.conrad.de/de/p/voltcraft-vc135-hand-multimeter-digital-cat-iii-600-v-anzeige-counts-2000-124455.html) | Voltcraft VC135 | 28.99 |
-| USB-C cable | [reichelt.de](https://www.reichelt.de/de/de/shop/produkt/sync-_ladekabel_usb-a_-_c_1_0_m_lineal_schwarz-285160) | LogiLink CU0157, 1 m | 2.30 |
-
-Commercial thrust stands and ready-made 3-DOF drone test stands were not
-found in German shops; the labs use the self-built versions above.
 
 ## Budget
 
 | Group | € |
 | --- | --- |
-| Drone (FC + ESC, frame, motors, props, 3 LiPos, charger, bag, receiver, radio) | ~600–720 |
-| Sensors and debug probe (ST-LINK, compass, VL53L1X, optical flow) | ~120–140 |
-| Bench supply and safety | ~95–220 |
-| Stands, scale, tether, mat, tools | ~185–205 |
-| **Total** | **~1,000–1,300** |
-| Shipping from about 8–10 shops | ~50–90 |
+| Drone (AIO FC, frame, motors, props) | ≈ 135 |
+| Power (4 packs, USB charger, bag) | ≈ 58 |
+| Radio with EU-LBT and 2 cells | ≈ 95 |
+| Sensors (magnetometer, flow and range) | ≈ 47 |
+| Stands, multimeter, glasses | ≈ 40 |
+| **Total** | **≈ 375** |
+| Shipping from 5 shops (estimate) | ≈ 25–40 |
 
-The drone part (~600–720 €) is due in Module 2. Sensors follow in Modules
-6 and 9. Spread the orders over the course.
+Without the multimeter: ≈ 353. The previous 5-inch kit cost about
+€1,000–1,300 (see the git history of this file before v0.6.0).
+
+**Cheaper still, with risks:**
+
+- **BetaFPV Meteor75 Pro II without the DJI O4 unit**
+  ([n-factory](https://n-factory.de/BetaFPV-Meteor75-Pro-DJI-O4-Brushless-Whoop-ELRS-en),
+  93.95–99.95, ready built) instead of the four drone rows saves about
+  €31. Risks: no documented I2C pads, so the magnetometer may not
+  connect; new stock has a BMI270 IMU; no barometer listed.
+- **BetaFPV LiteRadio 3 ELRS**
+  ([fpv24](https://www.fpv24.com/en/betafpv/betafpv-lite-radio-3-radio-remote-control-elrs),
+  37.90, built-in battery) instead of the Pocket Crush and cells saves
+  about €57. Risk: no source shows that it can run the EU-LBT firmware.
+  Do not use a radio without EU-LBT in Germany.
 
 ## Before you order: check these points
 
-1. **SWD pads.** The Pilotix F405 V3 and Matek H743-SLIM V4 pin-outs were
-   not verified. Both flash over USB/DFU. For step debugging with the
-   ST-LINK you need SWD pads (SWDIO, SWCLK, GND): check the board's
-   pin-out before you buy, or ask the shop.
-2. **ESC current.** No in-stock 30–45 A AM32 ESC was found; 50–80 A AM32
-   parts are fine for this course (a little more mass and cost).
-   BLHeli_32 is discontinued; AM32 is its open-source successor.
-3. **Motors.** Buy 2207 motors with about 2400–2500 KV for 4S. The common
-   1750 KV variants are for 6S.
-4. **LiPos.** Stock states disagree. If you buy LiHV packs, set the
-   charger to LiHV (4.35 V per cell).
-5. **18650 cells** for the radio: not checked; buy protected cells from an
-   electronics shop.
+1. **IMU version.** The GOKU AIO exists with an MPU6000 and with an
+   ICM-42688-P. Buy the **ICM42688** version.
+2. **5 V for the flow sensor.** The Matek 3901-L0X needs 4.5–5.5 V at
+   about 40 mA. Check on the GOKU pin-out that a 5 V pad can supply it
+   on 1S.
+3. **Fit.** Check that the 1102 motors and the GOKU (25.5 mm mount) fit
+   the Meteor75 Pro frame, and that the props match the motor shaft
+   (1.5 mm). Ask the shop if unsure.
+4. **ELRS domain.** Flash the AIO's ELRS receiver to the EU domain
+   (`EU_CE_2400`, LBT) with the ExpressLRS Configurator. Radio and
+   receiver must use the same domain and the same ELRS major version.
+5. **SWD.** No SWD pads are documented on the GOKU (top side). Plan to
+   flash over USB DFU (hold the boot button while you plug in USB).
+6. **Magnetometer chip.** Old GY-271 boards carry an HMC5883L, new ones a
+   QMC5883L. The registers differ. Check the chip marking on arrival.
+7. **18650 cells.** Protected cells are a few millimetres longer. Check
+   that they fit the radio, or use flat-top unprotected cells with care.
+8. **LiHV.** The LAVA II packs are LiHV (4.35 V per cell). Charge them
+   only with a charger that supports LiHV.
 
 ## Rules in Germany (check the sources yourself)
 
 - **Operator registration** at the Luftfahrt-Bundesamt (LBA) is required
-  for drones of **250 g or more** (or lighter with a camera). A 5-inch
-  quad with a 4S pack is over 250 g. Registration gives an e-ID that must
-  be on the drone. [LBA](https://www.lba.de/DE/Drohnen/UAS_Betreiberregistrierung/UAS_Betreiberregistrierung_node.html)
-- **Pilot competency:** EU proof of competency A1/A3 (LBA online course,
-  25 €, valid 5 years). [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html)
-- **Self-built drones** have no C-class label and may fly outdoors only in
-  subcategory **A3**: at least 150 m from residential, commercial,
-  industrial and recreational areas, never over uninvolved people.
+  for drones of **250 g or more**, or lighter drones **with a camera** (a
+  sensor that can capture personal data). This whoop is about 50 g and has
+  no camera, so registration should not be needed. If you add a camera,
+  register. [LBA](https://www.lba.de/DE/Drohnen/UAS_Betreiberregistrierung/UAS_Betreiberregistrierung_node.html)
+- **Pilot competency:** privately built drones under 250 g may fly in
+  subcategory A1; check whether a competency proof is needed for your
+  case. [LBA](https://www.lba.de/DE/Drohnen/Fernpiloten/Anforderungen_Fernpiloten_node.html),
   [EASA FAQ](https://www.easa.europa.eu/en/the-agency/faqs/i-build-my-own-drones-privately-built-open-category)
-- **Liability insurance is mandatory** (§ 43 LuftVG); carry the proof.
+- **Liability insurance is mandatory** for every drone in Germany
+  (§ 43 LuftVG), also under 250 g; carry the proof.
   [DFS](https://uas-betrieb.dfs.de/homepage/en/information/general/minimum-age-and-mandatory-insurance/)
-- **Radio:** 2.4 GHz is limited to 100 mW EIRP. Buy **EU-LBT** ELRS
-  hardware. [BNetzA](https://bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/start.html)
+- **Radio:** 2.4 GHz is limited to 100 mW EIRP. Use **EU-LBT** ELRS
+  hardware and firmware. [BNetzA](https://bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Allgemeinzuteilungen/start.html)
 - Whether these rules apply to **indoor, tethered** test flights (the
   course's flight stages) was not verified. Ask the LBA or your insurer
   before the first free hover.

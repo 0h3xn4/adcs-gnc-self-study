@@ -19,11 +19,12 @@ simulation model and update the model where it is wrong.
 2. **Kill switch first.** At the start of every session, arm with props
    off and test that the RC kill switch stops all motors at once. No kill
    switch, no test.
-3. **Current limit.** Use a bench supply with a current limit, or a
-   battery with an inline fuse, for the first powered tests. Start with a
-   low throttle cap in firmware (for example 30 % of full thrust).
+3. **First power-up.** Before the first battery, measure with the
+   multimeter that there is no short between the battery pads. Do the
+   first powered tests with props off. Start with a low throttle cap in
+   firmware (for example 30 % of full thrust).
 4. **Clear zone.** Nobody within prop reach; eye protection; the stand is
-   clamped to a heavy table. Stand behind a shield if you have one.
+   screwed or clamped to a heavy base.
 5. **Failsafe.** On RC link loss, on an estimator fault, or on a tilt
    beyond a limit (for example 45° on the hinge stand; on the 3-DOF stand,
    5° less than the stand's mechanical limit), the firmware cuts the
