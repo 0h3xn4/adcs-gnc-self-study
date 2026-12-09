@@ -163,3 +163,41 @@ disagreement in substance:
   as an attitude-matrix symbol ("matrix A, P A").
 - "Cramér–Rao" is written "Cramer Rao" in the narration (no accent); the
   screen shows "Cramér–Rao".
+- Spelled acronyms are written unspaced (TLE, SGP four, TEME, JPL, QR); the
+  framework spaces them for the voice.
+- Rewordings after listen and take checks: "Each filter gives its best
+  estimate" (was "A filter gives": 60 ms hiccup in "filter"); "from TLE sets
+  and SGP four" (no plural acronym); "Each TLE holds mean elements. They
+  belong with SGP four." and "Elevation is measured ..." (an "and" was heard
+  as "an"); "over one hundred flights of the Space Shuttle"; "ten to the
+  seventh"; questions end with "?" and use the question tone.
+
+## Render, audio audit and listen-check (final render)
+
+- Render: 8.4 min (503 s), 44 narration blocks, 1263 words, 26 citations,
+  0 visual findings, 0 narration style warnings, peak 0.906, no clipping,
+  no clicks, no overlaps. The title card says "about 8 minutes".
+- Silences longer than 1.2 s: six 2.7–2.8 s pauses are the intended
+  prediction/question pauses (2.23, 3.34, 4.09, 4.34, 5.90, 6.46 min);
+  1.2 s at 6.35 min is the chapter change to "Keep your digits: QR"; 1.4 s
+  at 8.01 min is the gap before the recap's key sentence.
+- Take checker ("no clean take", 6 blocks): "delete 'matrix'" on every block
+  that says QR or JPL. This is a checker artifact: the reference text turns
+  the spaced acronym "Q R" into "matrix Q, R", and the voice does not say
+  "matrix". The full-block transcripts read "QR" and "JPL".
+- Audio audit on the mp4 (2 items): "over a hundred" heard as "over one
+  hundred" (number normalisation of the recogniser); "Bierman" heard as
+  "Beerman" (recogniser spelling; the name is pronounced "BEER-man").
+  Audit on the clips (4 more items, all clean in the mp4 transcript):
+  "a Gaussian" → "agossian", "axes" → "axis" (the phrase after it is
+  present in the mp4), "A m plus b" → "am plus b", "adds" → "ads".
+- Listen-check of the technical words (blocks cut from the mp4 with ffmpeg,
+  faster-whisper small.en): Gemini, Kalman, TLE, SGP four, sidereal, TEME,
+  covariance, rho, sigma, Cholesky, semi definite, eigenvalue, eigen
+  decomposition, Legendre, Cramer Rao, ill conditioned, QR, orthonormal,
+  upper triangular, Thornton, JPL: all heard correctly. One borderline item:
+  "Cholesky" in block 5 (goals) was heard as "Tolesky" in the full block,
+  but as "Cholesky" in a 1.5 s word clip; that take says the word faster
+  (0.34 s against 0.44–0.50 s in blocks 20 and 24, which are clean).
+- Respelling requests: none required. Optional: "Bierman" → "Beerman" if
+  the learner prefers the recogniser to match the text.
