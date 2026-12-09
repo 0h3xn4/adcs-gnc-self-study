@@ -546,7 +546,7 @@ class Lecture(LectureScene):
         self.fitw(flights, LBOX[1] - LBOX[0] - 0.2)
 
         txt = ("Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. "
-               "Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems. It flew seven test flights.")
+               "Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights.")
         with self.S(txt, cite="Malyuta et al. 2021 (survey, arXiv:2108.02335), p. 34") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -963,9 +963,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(nowing), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Indicate(g3[-1], color=TC, scale_factor=1.15), run_time=1.5)
-        with self.S("Translation and rotation are coupled. To move sideways, the drone must tilt first.",
-                    cite="lesson m10 L1, Why one more simulator", tone="key") as t:
-            self.seq(t, [(Indicate(g3, color=TC, scale_factor=1.1), 1.5), (Circumscribe(ghosts[0], color=TC, stroke_width=5), 1.5)])
+            with self.key_after(t, "Translation and rotation are coupled. To move sideways, the drone must tilt first.",
+                                cite="lesson m10 L1, Why one more simulator") as t2:
+                self.seq(t2, [(Indicate(g3, color=TC, scale_factor=1.1), 1.5),
+                              (Circumscribe(ghosts[0], color=TC, stroke_width=5), 1.5)])
 
     # ==================================================================
     # 4 · Rotors and the mixer
@@ -1149,10 +1150,10 @@ class Lecture(LectureScene):
                      Text("simulation", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.6, 0.0, 0])
         arrows = VGroup(*[ok(arrow2([-3.2, 0.0, 0], b.get_left() + 0.1 * LEFT, GREY_B, 5, 0.2)) for b in boxes])
         nod = Text("no flight data yet: use exact answers", font_size=TX, color=TC).move_to([0, -2.5, 0])
-        txt = ("There is no flight data yet. But physics gives exact answers in special cases. NASA's Ladee "
-               "mission checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
+        txt = ("You do not have flight data yet. But physics gives exact answers in special cases. A NASA moon "
+               "mission that studied lunar dust checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
                "analysis, ran refinement studies, or used other recognized tools.")
-        with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), §II, pp. 2–3; §VI, p. 5") as t:
+        with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), abstract and §I, p. 1; §II, pp. 2–3; §VI, p. 5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(nod)], rt=1.0)
             self.at(t, T[2][0])
@@ -1331,7 +1332,7 @@ class Lecture(LectureScene):
                      Text("model ↔ reality", font_size=TX)).arrange(DOWN, buff=0.3).move_to([3.3, 0.2, 0])
         need = Text("needs real flight data", font_size=TS, color=GREY_B).move_to([3.3, -1.3, 0])
         self.fitw(need, RW - 0.2)
-        txt = ("Test five is an independent model, for example a rotation matrix instead of the quaternion. All five "
+        txt = ("Test five compares with an independent model, for example a rotation matrix instead of the quaternion. All five "
                "tests are verification. They show how well the code solves its equations. Validation asks how well "
                "the model reflects reality. That needs data from the real vehicle.")
         with self.S(txt, cite="lesson m10 L1 (test 5); Gundy-Burlet 2013, §III, p. 3") as t:
@@ -1407,20 +1408,14 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Write the frames down first. In north, east, down, up is minus z. The state has thirteen numbers. "
-               "And to move, the drone must tilt.")
-        with self.S(txt, cite="lesson m10 L1; M&C §2.9.6, p. 55", tone="key") as t:
+               "And to move, the drone must tilt. Each rotor adds a lever torque and a reaction torque. The mixer "
+               "stacks them. And cases with exact answers verify your simulator.")
+        with self.S(txt, cite="lesson m10 L1; M&C §2.9.6, p. 55; §3.3.5, p. 99; Vallado §8.5, p. 529", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=TC, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.3))
+            for k, si in ((1, 2), (2, 3), (3, 4), (4, 6)):
+                self.at(t, max(0.0, T[si][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("Each rotor adds a lever torque and a reaction torque. The mixer stacks them. And cases with exact "
-               "answers verify your simulator.")
-        with self.S(txt, cite="lesson m10 L1; M&C §3.3.5, p. 99; Vallado §8.5, p. 529", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[2][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=TC),

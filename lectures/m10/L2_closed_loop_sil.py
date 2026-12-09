@@ -787,7 +787,7 @@ class Lecture(LectureScene):
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
-            self.play(Create(cf), FadeIn(lf), run_time=2.0)
+            self.play(Create(cf), FadeIn(leg[0]), FadeIn(lf), run_time=2.0)
             self.at(t, T[2][0])
             self.play(Create(cs), FadeIn(ls), run_time=2.0)
 
