@@ -1,7 +1,7 @@
 # Batch status (lectures). Pipeline per lecture: writer -> verifier -> writer applies fixes -> I check render summary + audits + frames -> copy video to media/ -> ship in batches (branch from main, PR via gh api, squash merge, release; see CLAUDE.md).
 # Two writers in flight (+ verifiers). Prompts: mkprompt.py writer|verifier MM L (+ CONTINUE_NOTE.md for lectures with files on disk).
 m01/L4_kinematics: DONE (2026-12-08): 8.8 min, clean render, audio audit clean, frames reviewed. media/M01_L4_Kinematics.mp4. To ship with m02 L2/L3.
-m02/L1_inertia: DONE, merged earlier. Its media/ copy was lost with the old container: re-render before sending videos to the learner.
+m02/L1_inertia: DONE, merged earlier. Re-rendered 2026-12-09 (9.0 min, 0 findings, 0 take warnings): media/M02_L1_Inertia.mp4.
 m02/L2_euler_equations: DONE (2026-12-08): 9.75 min, verified (0 WRONG; 2 UNSUPPORTED fixed), clean render and audits, frames checked. media/M02_L2_Euler_Equations.mp4. Ships with m01 L4, m02 L3.
 m02/L3_axisymmetric: DONE (2026-12-08): 8.6 min, verified (1 WRONG spoiler layout, 3 UNSUPPORTED fixed; lesson list order fixed), clean render and audits. media/M02_L3_Axisymmetric.mp4.
 m02/L4_numerics: DONE (2026-12-08): 8.1 min, verified (2 WRONG, 4 UNSUPPORTED fixed), clean render and audits (take warning on "1962" is a checker number-format false positive; Whisper hears it right). media/M02_L4_Numerics.mp4.
