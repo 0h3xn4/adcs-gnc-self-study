@@ -173,13 +173,27 @@ p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m04/L1.mp4`): 8.3 min (495 s), 48
-narration blocks, 1327 words, 32 citations, 0 visual findings, 0 take warnings,
-0 style warnings. Long silences: the four prediction pauses (2.7–2.8 s), the two
-quick-check pauses (3.7 s), and 1.4 s between the two recap key sentences (key
-tone pre/post pause plus GAP). Frame review: a frame at the end of every block
-and 1 frame/s over the moving parts (gradient arrows, energy curves, turning h).
-Every `fitw` shrink was checked against the size minimums (Text 30, MathTex 44)
-with a reporting line in `fitw`; none is left below them. Audio audit: 48 clips,
-0 problems; full track: one transcription artifact ("fifteen hundred" written as
-1500 by the recognizer, similarity 0.92); no clipping, clicks or overlaps.
+Final render after the verifier findings (scratchpad `lectures_v4/m04/L1.mp4`):
+8.4 min (503 s), 48 narration blocks, 1345 words, 32 citations, 0 visual
+findings, 0 style warnings. Long silences: the four prediction pauses
+(2.7–2.8 s), the two quick-check pauses (3.7 s), and 1.4 s between the two
+recap key sentences (key tone pause plus GAP). Frame review: a frame at the end
+of every block, 1 frame/s over the turning h, and full 1920×1080 crops of the
+field ring and the step dots. Every `fitw` shrink was checked against the size
+minimums (Text 30, MathTex 44); none is left below them.
+
+Audio: one take warning and one audit finding, both from the recognizer writing
+numbers as digits. "seven and a half kilometers per second" is transcribed as
+7.5 ("point five"), and "fifteen hundred" as 1500 (full-track similarity 0.92).
+No clipping, clicks or overlaps (peak 0.95).
+
+Changes after verification v1: #1 "the textbook quotes data for Landsat 4 and
+6"; #7 "an extra pull, usually a small one"; #18 geocentric latitude, sin φ_gc,
+"the next zonal coefficient, J three", ratio cited to the constants table; #25
+"in longitude" in narration and on screen; #39 |v| ≈ 7.6 × 10³ m/s, "seven and
+a half kilometers per second"; #44 "test them". Layout: the solver caption no
+longer points to a rule that is not yet shown; the chapter-1 key sentence is
+its own block over r̈ = −μr/r³ + a_pert and the first-order system; the drag
+sketch is cleared before the "drift comes from your integrator" key; the h label
+moves with the arrow; smaller step dots; a larger field picture with thinner
+tips and a smaller Earth disc; larger arrows in the recap thumbnails.
