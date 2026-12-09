@@ -487,7 +487,7 @@ class Lecture(LectureScene):
         arrs = VGroup(*[ok(arrow2(stages[i].get_right() + 0.05 * RIGHT, stages[i + 1].get_left() + 0.05 * LEFT,
                                   NC, 5, 0.18)) for i in range(2)])
         cap = Text("tested in stages, in the loop", font_size=TS, color=NC).move_to([0, -2.6, 0])
-        txt = ("Welcome to Module ten, lesson two. NASA built the LADEE spacecraft to study the dust environment "
+        txt = ("Welcome to Module ten, lesson two. NASA built the Ladee spacecraft to study the dust environment "
                "of the Moon. Its flight software was tested in stages. First as models on a workstation. Then on "
                "flight-like processors. And finally on development units of the flight avionics.")
         with self.S(txt, cite="Gundy-Burlet 2013, abstract, p. 1; §V, pp. 4–5") as t:
