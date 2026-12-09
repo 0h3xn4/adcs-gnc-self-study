@@ -546,14 +546,14 @@ class Lecture(LectureScene):
         self.fitw(flights, LBOX[1] - LBOX[0] - 0.2)
 
         txt = ("Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. "
-               "A test rocket from Masten Space Systems then ran this kind of guidance on board, in seven test flights.")
+               "Later, this kind of guidance flew on board a test rocket. It came from Masten Space Systems, and it made seven test flights.")
         with self.S(txt, cite="Malyuta et al. 2021 (survey, arXiv:2108.02335), p. 34") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
             self.at(t, T[1][0])
             self.play(FadeOut(card), FadeIn(pad), FadeIn(lab_l), Create(path), run_time=1.5)
             self.play(FadeIn(mass), GrowArrow(th), run_time=1.0)
-            self.at(t, T[2][0])
+            self.at(t, T[3][0])
             self.play(FadeIn(flights), run_time=1.0)
 
         txt = ("The same survey names the limit. A three DOF plan cannot include attitude constraints. Only the thrust "
@@ -738,7 +738,7 @@ class Lecture(LectureScene):
         z1 = MathTex(r"z", font_size=MS, color=NC).next_to(a1.get_end(), RIGHT, buff=0.2)
         z2 = MathTex(r"z_W", font_size=MS, color=GREY_B).next_to(a2.get_end(), RIGHT, buff=0.2)
         flip = Text("same physics, opposite sign", font_size=TX, color=TC).move_to([0, -2.4, 0])
-        txt = ("Here is the trap. A quadrotor paper from Zurich uses a world z axis that points up. "
+        txt = ("Watch out for this trap. A quadrotor paper from Zurich uses a world z axis that points up. "
                "Its gravity term carries a minus sign. Copy one equation across without converting it, and gravity "
                "points the wrong way.")
         with self.S(txt, cite="Faessler et al. 2018 (arXiv:1712.02402v3), §II and §III, p. 2, Eq. (2)") as t:
@@ -832,7 +832,7 @@ class Lecture(LectureScene):
                      Text("the wrong direction", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(dec, RW - 0.2)
         dec.move_to([RX + 0.2, -1.8, 0])
-        txt = ("Each rotor pushes along minus z of the body. Written in the body frame, the thrust is zero, zero, minus T. "
+        txt = ("Each rotor pushes along minus z of the body. In body components, the thrust vector is zero, zero, minus T. "
                "Newton's law needs it in N. Choose the direction of that rotation yourself. The grader has a test for "
                "the wrong one.")
         with self.S(txt, cite="lesson m10 L1, The state and the equations") as t:
@@ -884,9 +884,10 @@ class Lecture(LectureScene):
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.4)
         leave.move_to([LX, 0.3, 0])
         lt = Text("left out of this model", font_size=TX, color=TC).move_to([LX, 2.3, 0])
-        real = VGroup(Text("2018 Zurich paper models", font_size=TS),
-                      Text("rotor drag and the", font_size=TS),
-                      Text("propellers' gyroscopic torques", font_size=TS)).arrange(DOWN, buff=0.2)
+        real = VGroup(Text("Zurich paper, 2018:", font_size=TS),
+                      Text("rotor drag and", font_size=TS),
+                      Text("gyroscopic torques", font_size=TS),
+                      Text("of the propellers", font_size=TS)).arrange(DOWN, buff=0.2)
         self.fitw(real, RW - 0.2)
         real.move_to([RX, 0.6, 0])
         rq = Text("Eqs. (2) and (4)", font_size=TS, color=GREY_B).next_to(real, DOWN, buff=0.4)
@@ -985,7 +986,7 @@ class Lecture(LectureScene):
         tab.move_to([RX + 0.1, 1.0, 0])
         aeq = MathTex(r"a = l/\sqrt{2}", font_size=MT, color=TC).move_to([RX + 0.1, -1.4, 0])
         txt = ("Your vehicle is a quad X. Rotor one is front right, two is rear left, three front left, four rear "
-               "right. Each rotor sits at plus or minus a in x and in y. That length a is the arm length over root two.")
+               "right. In body coordinates, each rotor sits at plus or minus the arm length over root two, forward and sideways.")
         with self.S(txt, cite="lesson m10 L1, Rotors and the mixer (course numbering)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(qt), GrowArrow(fwd), FadeIn(fl)], rt=1.0)
@@ -1121,8 +1122,8 @@ class Lecture(LectureScene):
             return VGroup(dashed(a + 0.45 * S_ * u, qc2 - 0.3 * S_ * u, TC, 5), dashed(qc2 + 0.3 * S_ * u, b - 0.45 * S_ * u, TC, 5))
         pairs = VGroup(_seg(cen2[1], cen2[2]), _seg(cen2[3], cen2[4]))
         z = MathTex(r"\boldsymbol\tau = \mathbf 0", font_size=60, color=TC).move_to([RX + 0.1, 0.1, 0])
-        why = VGroup(Text("levers: opposite rotors cancel", font_size=TS),
-                     Text("reactions: 1, 2 against 3, 4", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
+        why = VGroup(Text("levers: opposites cancel", font_size=TS),
+                     Text("spins: 1, 2 against 3, 4", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         self.fitw(why, RW - 0.2)
         why.move_to([RX + 0.1, -1.6, 0])
         txt = "Zero. The lever torques of opposite rotors cancel, and the two spin directions cancel too."
@@ -1148,8 +1149,8 @@ class Lecture(LectureScene):
                      Text("simulation", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.6, 0.0, 0])
         arrows = VGroup(*[ok(arrow2([-3.2, 0.0, 0], b.get_left() + 0.1 * LEFT, GREY_B, 5, 0.2)) for b in boxes])
         nod = Text("no flight data yet: use exact answers", font_size=TX, color=TC).move_to([0, -2.5, 0])
-        txt = ("You have no flight data yet. But physics gives exact answers in special cases. The team of NASA's "
-               "Ladee mission checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
+        txt = ("You have no flight data yet. But physics gives exact answers in special cases. NASA's Ladee "
+               "mission checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
                "analysis, ran refinement studies, or used other recognized tools.")
         with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), §II, pp. 2–3; §VI, p. 5") as t:
             T = self.sent_times(t, txt)
@@ -1269,13 +1270,13 @@ class Lecture(LectureScene):
         # integration (lesson "Integration")
         integ = VGroup(Text("one RK4 step of length Δt", font_size=TX),
                        Text("rotor thrusts held over the step", font_size=TX),
-                       Text("then normalise q", font_size=TX, color=TC),
+                       Text("then normalize q", font_size=TX, color=TC),
                        Text("grader: a 4 ms step is accurate enough", font_size=TX, color=GREY_B)
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
         self.fitw(integ, CX1 - CX0 - 0.6)
         integ.move_to(center_of(CBOX))
         txt = ("Your step function uses RK4, with the rotor thrusts held constant over the step. After each step, "
-               "normalise q. The grader checks that a four millisecond step is accurate enough.")
+               "normalize q. The lesson check makes sure that a four millisecond step is accurate enough.")
         with self.S(txt, cite="lesson m10 L1, Integration") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(integ[0]), FadeIn(integ[1])], keep=[hd], rt=1.0)
@@ -1366,10 +1367,10 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: NED, up = -z
         c = mid(0)
-        o = c + np.array([-0.6, 0.35, 0])
+        o = c + np.array([-0.6, 0.15, 0])
         g = VGroup(ok(Line(o + 1.0 * LEFT, o + 1.9 * RIGHT, color=GREY_B, stroke_width=5)),
                    ok(arrow2(o, o + 1.2 * RIGHT, NC, 6, 0.2)), ok(arrow2(o, o + 1.0 * DOWN, NC, 6, 0.2)),
-                   ok(arrow2(o + 1.6 * RIGHT + 0.05 * UP, o + 1.6 * RIGHT + 0.85 * UP, TC, 6, 0.2)))
+                   ok(arrow2(o + 1.6 * RIGHT + 0.05 * UP, o + 1.6 * RIGHT + 0.65 * UP, TC, 6, 0.2)))
         out.append(VGroup(g, cap(0, MathTex(r"\text{up} = -z", font_size=MS, color=TC))))
         # 2: 13 numbers
         c = mid(1)

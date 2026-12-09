@@ -701,8 +701,8 @@ class Lecture(LectureScene):
     # ==================================================================
     # 2 · Loops inside loops
     # ==================================================================
-    def chain(self, x, y_top, w=4.3, h=0.62, gap=0.33, labels=True):
-        names = ["position PID", "thrust + attitude cmd", "attitude P", "rate PID", "allocation", "plant"]
+    def chain(self, x, y_top, w=3.9, h=0.58, gap=0.37, labels=True):
+        names = ["position PID", "thrust, attitude", "attitude P", "rate PID", "allocation", "plant"]
         cols = [WHITE, THR, WHITE, WHITE, THR, TRU]
         sig = [r"\mathbf a_{cmd}", r"T,\ q_{cmd}", r"\boldsymbol\omega_{cmd}", r"\boldsymbol\tau", r"\mathbf f"]
         chips = VGroup()
@@ -714,7 +714,7 @@ class Lecture(LectureScene):
         labs = VGroup()
         if labels:
             for i in range(5):
-                labs.add(MathTex(sig[i], font_size=MS, color=EST).next_to(arrs[i], RIGHT, buff=0.25))
+                labs.add(MathTex(sig[i], font_size=MS, color=EST).next_to([chips[i].get_right()[0], arrs[i].get_center()[1], 0], RIGHT, buff=0.2))
         return chips, arrs, labs
 
     def ch_cascade(self):
@@ -729,7 +729,7 @@ class Lecture(LectureScene):
         facts = VGroup(Text("4 inputs", font_size=TX, color=THR), Text("6 degrees of freedom", font_size=TX)
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.4, 1.4, 0])
         tilt = Text("sideways only by tilting", font_size=TX, color=WHITE).move_to([3.4, -0.4, 0])
-        txt = ("A quadrotor has four inputs, but six degrees of freedom. It moves sideways only by tilting. So the "
+        txt = ("Your quadrotor has four inputs, but six degrees of freedom. It moves sideways only by tilting. So the "
                "controller is a chain of loops, and each loop commands the one inside it.")
         with self.S(txt, cite="FBS §15.4, p. 15-18 (cascade control)") as t:
             T = self.sent_times(t, txt)
@@ -738,7 +738,7 @@ class Lecture(LectureScene):
             self.play(Transform(d0, d1), GrowFromPoint(thr, c), run_time=1.6)
             self.play(GrowArrow(side), FadeIn(tilt), run_time=1.0)
 
-        chips, arrs, labs = self.chain(-3.2, 2.35)
+        chips, arrs, labs = self.chain(-4.15, 2.35)
         txt = ("Position gives an acceleration command. That sets the thrust and an attitude command. Attitude gives "
                "a rate command. Rate gives three torques. And the allocation turns them into four rotor thrusts.")
         with self.S(txt) as t:
@@ -748,12 +748,12 @@ class Lecture(LectureScene):
                 self.at(t, max(0.0, T[k][0] + 0.4))
                 self.play(GrowArrow(arrs[k]), FadeIn(labs[k]), FadeIn(chips[k + 1]), run_time=0.9)
 
-        speed = ok(arrow2([1.3, 2.3, 0], [1.3, -2.4, 0], THR, 8, 0.3))
-        slow = Text("slow", font_size=TX, color=NC).next_to([1.3, 2.1, 0], RIGHT, buff=0.35)
-        fast = Text("fast", font_size=TX, color=THR).next_to([1.3, -2.2, 0], RIGHT, buff=0.35)
+        speed = ok(arrow2([0.9, 2.3, 0], [0.9, -2.4, 0], THR, 8, 0.3))
+        slow = Text("slow", font_size=TX, color=NC).next_to([0.9, 2.1, 0], RIGHT, buff=0.35)
+        fast = Text("fast", font_size=TX, color=THR).next_to([0.9, -2.2, 0], RIGHT, buff=0.35)
         ten = VGroup(Text("inner loop:", font_size=TX, color=THR),
                      Text("10× the bandwidth", font_size=TX, color=THR)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        ten.next_to([1.3, 0.0, 0], RIGHT, buff=0.35)
+        ten.next_to([0.9, 0.0, 0], RIGHT, buff=0.35)
         txt = ("The inner loops must be faster. Then the outer loop can treat the inner loop as nearly ideal. In a "
                "vectored thrust example of the Feedback Systems book, the inner loop gets ten times the bandwidth of "
                "the outer one.")
@@ -770,14 +770,13 @@ class Lecture(LectureScene):
         ref = dashed([x0, y0 + (1 - yr[0]) / (yr[1] - yr[0]) * (y1 - y0), 0],
                      [x1, y0 + (1 - yr[0]) / (yr[1] - yr[0]) * (y1 - y0), 0], NC, 4)
         xl = Text("time", font_size=TS, color=NC).move_to([x1 - 0.5, y0 - 0.4, 0])
-        rl = Text("target", font_size=TS, color=NC).move_to([x1 - 0.7, y0 + (1 / 1.5) * (y1 - y0) + 0.35, 0])
+        rl = Text("target", font_size=TS, color=NC).move_to([x0 + 0.8, y0 + (1 / 1.5) * (y1 - y0) + 0.35, 0])
         cf = curve(T_CAS[::20], Y_FAST[::20], x0, x1, y0, y1, xr, yr, THR, 6)
         cs = curve(T_CAS[::20], Y_SLOW[::20], x0, x1, y0, y1, xr, yr, GRV, 6)
-        lf = Text(f"inner 10× faster: overshoot {round(100 * OS_FAST)} %", font_size=TS, color=THR)
-        ls = Text(f"inner as slow: overshoot {round(100 * OS_SLOW)} %", font_size=TS, color=GRV)
-        leg = VGroup(lf, ls).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        self.fitw(leg, 6.2)
-        leg.move_to([2.4, -1.35, 0])
+        lf = Text(f"inner 10× faster: {round(100 * OS_FAST)} %", font_size=TS, color=THR)
+        ls = Text(f"inner as slow: {round(100 * OS_SLOW)} %", font_size=TS, color=GRV)
+        leg = VGroup(Text("overshoot", font_size=TS, color=NC), lf, ls).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+        leg.move_to([3.2, -1.2, 0])
         txt = "Before I show it. What happens if the inner loop is as slow as the outer one?"
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(ax), FadeIn(ref), FadeIn(xl), FadeIn(rl)], keep=[hd], rt=1.0)
@@ -792,17 +791,15 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Create(cs), FadeIn(ls), run_time=2.0)
 
-        chips2, arrs2, labs2 = self.chain(-3.2, 2.35, labels=False)
-        order = ok(arrow2([1.5, -2.6, 0], [1.5, 2.4, 0], THR, 8, 0.3))
-        tune = Text("tune from the inside out", font_size=TX, color=THR).move_to([4.15, 0.9, 0])
-        self.fitw(tune, 4.6)
+        chips2, arrs2, labs2 = self.chain(-4.15, 2.35, labels=False)
+        order = ok(arrow2([0.9, -2.6, 0], [0.9, 2.4, 0], THR, 8, 0.3))
+        tune = Text("tune from the inside out", font_size=TX, color=THR).next_to([1.2, 0.7, 0], RIGHT, buff=0)
         integ = VGroup(Text("position: add an integrator", font_size=TS, color=WHITE),
                        Text("removes a steady error,", font_size=TS, color=NC),
                        Text("for example a wrong mass", font_size=TS, color=NC),
                        Text("without it: derivation D3", font_size=TS, color=EST)).arrange(DOWN, aligned_edge=LEFT,
                                                                                            buff=0.16)
-        self.fitw(integ, 4.7)
-        integ.move_to([4.15, -1.1, 0])
+        integ.next_to([1.2, -1.15, 0], RIGHT, buff=0)
         txt = ("Design and tune loop by loop, from the inside out. And give the position loop an integrator. "
                "Integral action removes a steady error, for example from a wrong mass. Derivation D three shows what "
                "happens without it.")
@@ -817,8 +814,8 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(integ[3]), run_time=0.8)
 
-        key = Text("inner loops fast, outer loops slow", font_size=TX, color=THR).move_to([4.15, 2.3, 0])
-        self.fitw(key, 4.8)
+        key = VGroup(Text("inner loops fast,", font_size=TX, color=THR), Text("outer loops slow", font_size=TX, color=THR)
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).next_to([1.2, 2.05, 0], RIGHT, buff=0)
         with self.S("Inner loops fast, outer loops slow. Tune from the inside out.",
                     cite="FBS §15.4, p. 15-19; Example 12.9, p. 12-28", tone="key") as t:
             self.play(FadeIn(key), run_time=0.8)
@@ -885,12 +882,12 @@ class Lecture(LectureScene):
         ta = ok(arrow2(c + 0.25 * upv, c + 2.2 * upv, THR, 7, 0.24))
         vert = dashed(c, c + 2.4 * UP, NC, 4)
         arc = ok(Arc(radius=1.5, start_angle=PI / 2, angle=-TILT_EX * D2R, arc_center=c, color=WHITE, stroke_width=5))
-        tl = MathTex(rf"{TILT_EX:.1f}^\circ", font_size=MS).move_to(c + 1.95 * dirv(90 - TILT_EX / 2) + 0.25 * RIGHT)
+        tl = MathTex(rf"{TILT_EX:.1f}^\circ", font_size=MS).move_to(c + 1.7 * dirv(90 - TILT_EX - 22) + 0.45 * RIGHT)
         res = VGroup(MathTex(rf"T = |\mathbf F| = {T_EX:.2f}\ \mathrm N", font_size=MS, color=THR),
                      VGroup(MathTex(r"\mathbf z_B = -\mathbf F/T =", font_size=MS, color=EST),
                             col_vector(ZB_EX, 2, font_size=MS)).arrange(RIGHT, buff=0.2)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([3.0, 0.1, 0])
-        txt = ("This one vector fixes two things. The thrust is its length, thirteen point four six newtons. And the "
+        txt = ("One vector now fixes two things. The thrust is its length, thirteen point four six newtons. And the "
                "body's z axis points exactly opposite to it. Here, that is a tilt of fifteen point five degrees.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -963,8 +960,8 @@ class Lecture(LectureScene):
             self.play(Transform(dl, dn), FadeOut(front), run_time=1.6)
             self.at(t, T[1][0])
             self.play(GrowFromPoint(ta2, c), FadeIn(ans), run_time=1.2)
-        key = Text("one force vector: thrust and tilt", font_size=TX, color=THR).move_to([3.3, -0.4, 0])
-        self.fitw(key, 6.2)
+        key = VGroup(Text("one force vector:", font_size=TX, color=THR), Text("thrust and tilt", font_size=TX, color=THR)
+                     ).arrange(DOWN, buff=0.12).move_to([3.3, -0.6, 0])
         with self.S("One force vector sets the thrust and the tilt. Only the heading is yours to choose.",
                     cite="M&C §3.3.1, p. 79", tone="key") as t:
             self.play(FadeIn(key), run_time=0.8)
@@ -1004,7 +1001,7 @@ class Lecture(LectureScene):
         d_f = drone_side(np.array([xs[1], yd, 0]), s=0.8)
         d_y = drone_side(np.array([xs[2], yd, 0]), s=0.8, ang=-TILT_EX * D2R)
         f_t = ok(arrow2([xs[0], yd + 0.3, 0], [xs[0], yd + 0.3 + k * G0, 0], THR, 7, 0.24))
-        fall = ok(arrow2([xs[1] + 1.35, yd + 0.4, 0], [xs[1] + 1.35, yd - 0.8, 0], NC, 6, 0.22))
+        fall = ok(arrow2([xs[1] + 1.75, yd + 0.4, 0], [xs[1] + 1.75, yd - 0.8, 0], NC, 6, 0.22))
         fall_l = MathTex(r"\mathbf a = \mathbf g", font_size=MS, color=NC).next_to(fall, RIGHT, buff=0.15)
         upv = np.array([np.sin(TILT_EX * D2R), np.cos(TILT_EX * D2R), 0])
         cy = np.array([xs[2], yd, 0])
@@ -1071,35 +1068,34 @@ class Lecture(LectureScene):
     def ch_filter(self):
         hd = self.heading("5 · The complementary filter")
         # step 1: rotate with the gyro; step 2: nudge toward the measured down
-        c = np.array([-3.6, -0.3, 0])
-        rad = 2.0
-        ang_est = ValueTracker(-12.0)
+        c = np.array([-3.4, 1.4, 0])
+        rad = 3.2
+        ang_est = ValueTracker(-25.0)
         meas_ang = 0.0
 
         def ray(a, col, sw=7):
             return ok(arrow2(c, c + rad * dirv(-90 + a), col, sw, 0.24))
         est = always_redraw(lambda: ray(ang_est.get_value(), EST))
         meas = ray(meas_ang, THR)
-        le = Text("predicted", font_size=TS, color=EST).move_to(c + np.array([-1.65, -2.15, 0]))
+        le = Text("predicted", font_size=TS, color=EST).next_to(c + rad * dirv(-110), LEFT, buff=0.15)
         lm = MathTex(r"-\mathbf f/|\mathbf f|", font_size=MS, color=THR).next_to(meas.get_end(), RIGHT, buff=0.3)
         hub = ok(Dot(c, radius=0.09, color=WHITE))
-        s1 = VGroup(Text("1 · gyro: rotate by ω Δt", font_size=TX, color=WHITE)).move_to([2.9, 1.9, 0])
+        s1 = Text("1 · gyro: rotate by ω Δt", font_size=TX, color=WHITE)
+        s1.next_to([0.3, 2.0, 0], RIGHT, buff=0)
         s2 = VGroup(Text("2 · if |f| ≈ g: compare downs", font_size=TX, color=WHITE),
-                    MathTex(r"\text{third column of } A(q)", font_size=MS, color=EST),
-                    Text("rotate a fraction k toward f", font_size=TX, color=THR)).arrange(DOWN, buff=0.3)
-        self.fitw(s1, 6.2)
-        self.fitw(s2, 6.2)
-        s1.move_to([3.0, 2.0, 0])
-        s2.move_to([3.0, -0.6, 0])
+                    Tex(r"predicted: third column of $A(q)$", font_size=MS, color=EST),
+                    Text("rotate a fraction k toward f", font_size=TX, color=THR)).arrange(DOWN, aligned_edge=LEFT,
+                                                                                         buff=0.3)
+        s2.next_to([0.3, -0.5, 0], RIGHT, buff=0)
         txt = ("So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the "
                "estimate with the gyro, by omega times delta t.")
         with self.S(txt, cite="M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61); FBS §15.4, p. 15-23") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(hub)], rt=0.8)
             self.at(t, T[2][0])
-            ang_est.set_value(-30.0)
+            ang_est.set_value(-45.0)
             self.add(est)
-            self.play(FadeIn(s1), ang_est.animate.set_value(-12.0), run_time=1.8)
+            self.play(FadeIn(s1), ang_est.animate.set_value(-25.0), run_time=1.8)
 
         txt = ("Then, if the size of f is close to g, compare two down directions. The measured one, minus f over its "
                "length. And the predicted one, the third column of A of q. Rotate the estimate by a fraction k, "
@@ -1112,10 +1108,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(s2[1]), FadeIn(le), run_time=1.0)
             self.at(t, T[3][0])
-            self.play(FadeIn(s2[2]), ang_est.animate.set_value(-12.0 * 0.7), run_time=1.6)
+            self.play(FadeIn(s2[2]), ang_est.animate.set_value(-25.0 * 0.6), run_time=1.6)
 
         # why the name: high pass + low pass = 1 (FBS Eq. 15.9)
-        x0, x1, y0, y1 = -5.4, 1.2, -2.3, 1.6
+        x0, x1, y0, y1 = -5.6, 0.4, -2.3, 1.6
         ax = plot_box(x0, x1, y0, y1)
         w = np.logspace(-2, 2, 200)
         g1 = 1 / np.sqrt(1 + w ** 2)
@@ -1129,8 +1125,7 @@ class Lecture(LectureScene):
         l_hi = Text("integrated gyro: high pass", font_size=TS, color=EST)
         eqs = MathTex(r"\frac{1}{s+1} + \frac{s}{s+1} = 1", font_size=MS)
         side = VGroup(l_lo, l_hi, eqs).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
-        self.fitw(side, 4.9)
-        side.move_to([4.05, -0.2, 0])
+        side.next_to([0.9, -0.2, 0], RIGHT, buff=0)
         txt = ("Why the name? The integrated gyro drifts, so it goes through a high pass filter. The accelerometer is "
                "noisy, but it does not drift. It goes through a low pass. And the two filters add to one.")
         with self.S(txt, cite="FBS §15.4, pp. 15-23–15-24, Eq. (15.9)") as t:
@@ -1185,8 +1180,7 @@ class Lecture(LectureScene):
             self.play(Create(tr_b), FadeIn(lb2), run_time=1.6)
 
         yaw = Text("yaw: no correction, drifts with the gyro bias", font_size=TS, color=GRV).move_to([0, -2.75, 0])
-        self.fitw(yaw, 8.6)
-        yaw.move_to([-1.6, -2.75, 0])
+        yaw.move_to([0, -2.75, 0])
         txt = ("The yaw gets no correction at all. Gravity is one direction, and a turn about it changes nothing. So "
                "the yaw drifts with the gyro bias. That is fine for a short hover, not for a long flight.")
         with self.S(txt, cite="M&C §5.1, p. 184", tone="key") as t:
@@ -1249,10 +1243,9 @@ class Lecture(LectureScene):
         r2 = Text(f"peak at {T_PK:.1f} s: {LATE:.2f} m > 0.15 m", font_size=TS, color=GRV)
         r3 = Text("fails R-STEP", font_size=TX, color=GRV, weight="BOLD")
         res = VGroup(r1, r2, r3).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        self.fitw(res, 6.3)
-        res.move_to([2.3, -1.45, 0])
-        txt = ("No. The overshoot is fine, at twenty one centimeters. But the peak comes after three seconds. So the run "
-               "is still outside the fifteen centimeter band, and it fails.")
+        res.next_to([0.25, -1.3, 0], RIGHT, buff=0)
+        txt = ("No. The overshoot is fine, at zero point two one meters. But the peak comes after three seconds. So the "
+               "run is still outside the band, and it fails.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -1287,7 +1280,7 @@ class Lecture(LectureScene):
         c = mid(0)
         W, lc, rc = self.worlds(c, s=0.4, labels=False)
         W.add(ok(arrow2(lc + np.array([0.2, -0.75, 0]), rc + np.array([-0.2, -0.75, 0]), THR, 5, 0.16)))
-        out.append(VGroup(W, cap(0, Text("sensors, never the truth", font_size=TS))))
+        out.append(VGroup(W, cap(0, Text("only sensors", font_size=TS))))
         # 2: the chain, fast at the bottom
         c = mid(1)
         chips = VGroup(*[ok(RoundedRectangle(width=1.6, height=0.28, corner_radius=0.06, stroke_color=col,
@@ -1315,7 +1308,7 @@ class Lecture(LectureScene):
         w = np.logspace(-2, 2, 80)
         g5 = VGroup(curve(np.log10(w), 1 / np.sqrt(1 + w ** 2), x0, x1, y0, y1, (-2, 2), (0, 1.1), THR, 5),
                     curve(np.log10(w), w / np.sqrt(1 + w ** 2), x0, x1, y0, y1, (-2, 2), (0, 1.1), EST, 5))
-        out.append(VGroup(g5, cap(4, Text("two filters add to one", font_size=TS))))
+        out.append(VGroup(g5, cap(4, Text("low + high = 1", font_size=TS))))
         # 6: step with the band
         c = mid(5)
         x0, x1, y0, y1 = c[0] - 1.7, c[0] + 1.7, c[1] - 0.85, c[1] + 0.85
@@ -1325,7 +1318,7 @@ class Lecture(LectureScene):
         g6 = VGroup(ok(Polygon(Pq(3, 0.85), Pq(6, 0.85), Pq(6, 1.15), Pq(3, 1.15), stroke_width=0, fill_color=GREEN,
                                fill_opacity=0.25)),
                     curve(T_ST, Y_ST, x0, x1, y0, y1, (0, 6), (0, 1.4), WHITE, 5))
-        out.append(VGroup(g6, cap(5, Text("requirement: pass or fail", font_size=TS))))
+        out.append(VGroup(g6, cap(5, Text("pass or fail", font_size=TS))))
         return out
 
     def ch_recap(self):
@@ -1336,21 +1329,16 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Flight software sees sensors, never the truth. Inner loops are faster, and you tune from the "
-               "inside out. And one force vector sets the thrust and the tilt.")
-        with self.S(txt, cite="NPO-30689; FBS §15.4, p. 15-19; Ex. 12.9, p. 12-28; M&C §3.3.1, p. 79",
+               "inside out. One force vector sets the thrust and the tilt. The accelerometer of a flying quadrotor "
+               "carries no tilt information. The complementary filter adds a high pass and a low pass that sum to "
+               "one. And a requirement turns a run into a pass or a fail.")
+        with self.S(txt, cite="NPO-30689; FBS pp. 15-19, 12-28, 15-24; M&C p. 79; Martin & Sarras 2016, p. 2",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EST, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 6):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("The accelerometer of a flying quadrotor carries no tilt information. The complementary filter adds a "
-               "high pass and a low pass that sum to one. And a requirement turns a run into a pass or a fail.")
-        with self.S(txt, cite="Martin & Sarras 2016, §II, p. 2; FBS §15.4, p. 15-24, Eq. (15.9)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            for k in range(3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EST),
