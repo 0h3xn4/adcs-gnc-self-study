@@ -1304,19 +1304,27 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(GrowFromEdge(bars[6], DOWN), FadeIn(note[1]), run_time=1.0)
 
-        far, xsf, clipf = self.bars_log(RMS_FAR[:4], 3.4, 5.8, y0, y1, lo, hi, BAD, w=0.4)
-        assert clipf == [False, True, True, True]
-        base = ok(Line([3.3, y0, 0], [5.9, y0, 0], color=GREY_B, stroke_width=4))
-        topf = Text("diverges", font_size=TX, color=BAD).move_to([5.6, 2.35, 0])
-        g5 = Text("start 5× farther:", font_size=TS, color=BAD).next_to(topf, LEFT, buff=0.25)
-        self.req(g5.get_left()[0] > 0.6 and topf.get_right()[0] < CX1, 19)
+        flo, fhi = 4.0, 11.0                                              # own log axis: 10^4 .. 10^11
+        far, xsf, clipf = self.bars_log(RMS_FAR[:4], 3.6, 5.8, y0, y1, flo, fhi, BAD, w=0.4)
+        assert not any(clipf)
+
+        def YF(v):
+            return y0 + (y1 - y0) * (np.log10(v) - flo) / (fhi - flo)
+        base = VGroup(ok(Line([3.5, y0, 0], [5.9, y0, 0], color=GREY_B, stroke_width=4)),
+                      ok(Line([3.5, y0, 0], [3.5, y1, 0], color=GREY_B, stroke_width=4)))
+        for v, tx_ in ((1e5, r"10^5"), (1e10, r"10^{10}")):
+            base.add(ok(Line([3.4, YF(v), 0], [3.6, YF(v), 0], color=GREY_B, stroke_width=4)))
+            base.add(MathTex(tx_, font_size=MS, color=GREY_B).next_to([3.4, YF(v), 0], LEFT, buff=0.1))
+        topf = Text("start 5× farther: diverges", font_size=TX, color=BAD).move_to([3.5, 2.35, 0])
+        g5 = VGroup()
+        self.req(topf.get_left()[0] > 0.3 and topf.get_right()[0] < CX1 and base.get_left()[0] > 2.0, 19)
         txt = ("Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every "
                "step. A start close to the truth is why lesson three exists.")
         with self.S(txt, cite="Vallado §10.3, p. 756", tone="key") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(g5)], keep=[hd, fr, bars, lab, one], rt=0.8)
+            T = self.sent_times(t, txt, "key")
+            self.swap([FadeIn(topf)], keep=[hd, fr, bars, lab, one], rt=0.8)
             self.at(t, T[1][0])
-            self.play(FadeIn(base), LaggedStart(*[GrowFromEdge(b, DOWN) for b in far], lag_ratio=0.35), FadeIn(topf),
+            self.play(FadeIn(base), LaggedStart(*[GrowFromEdge(b, DOWN) for b in far], lag_ratio=0.35),
                       run_time=2.0)
 
     # ==================================================================
