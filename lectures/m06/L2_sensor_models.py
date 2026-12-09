@@ -998,15 +998,16 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
-        x_a, x_b = 2.85, 3.55
+        x_a, x_b = 2.6, 3.3
         y_curve = np.interp(x_a, np.log10(TAU6), np.log10(AD6 / 1e-6))
-        p0 = P(10 ** x_a, 10 ** (y_curve - 0.55) * 1e-6)
-        tri = VGroup(ok(Line(p0, p0 + np.array([2.75 * (x_b - x_a), 0, 0]), color=BU, stroke_width=5)),
-                     ok(Line(p0 + np.array([2.75 * (x_b - x_a), 0, 0]),
-                             p0 + np.array([2.75 * (x_b - x_a), 2.75 * (x_b - x_a) / 2, 0]), color=BU, stroke_width=5)),
-                     ok(Line(p0, p0 + np.array([2.75 * (x_b - x_a), 2.75 * (x_b - x_a) / 2, 0]), color=BU,
-                             stroke_width=6)))
-        tl = Text("slope +1/2", font_size=TX, color=BU).next_to(tri, DOWN, buff=0.15)
+        p0 = P(10 ** x_a, 10 ** (y_curve + 0.3) * 1e-6)
+        w_, h_ = 2.75 * (x_b - x_a), 2.75 * (x_b - x_a) / 2
+        tri = VGroup(ok(Line(p0, p0 + np.array([0, h_, 0]), color=BU, stroke_width=5)),
+                     ok(Line(p0 + np.array([0, h_, 0]), p0 + np.array([w_, h_, 0]), color=BU, stroke_width=5)),
+                     ok(Line(p0, p0 + np.array([w_, h_, 0]), color=BU, stroke_width=6)))
+        assert tri.get_top()[1] < rd.get_bottom()[1] - 0.2
+        assert p0[1] + h_ > P(10 ** x_b, 10 ** np.interp(x_b, np.log10(TAU6), np.log10(AD6 / 1e-6)) * 1e-6)[1] + 0.2
+        tl = Text("slope +1/2", font_size=TX, color=BU).next_to(tri, LEFT, buff=0.2)
         k4 = Tex(r"$K = \sigma_u$: where to read it? $\to$ D4", font_size=MS, color=BU)
         self.fitw(k4, 7.0)
         k4.move_to([1.8, 2.56, 0])
@@ -1020,7 +1021,7 @@ class Lecture(LectureScene):
             self.play(Create(tri), FadeIn(tl), run_time=1.4)
             self.at(t, T[2][0])
             self.play(FadeIn(k4), run_time=1.0)
-        assert tl.get_bottom()[1] > CY0 + 0.4 and tl.get_left()[0] > k4.get_left()[0] - 3
+        assert tl.get_left()[0] > wl.get_right()[0] + 0.3 and tl.get_bottom()[1] > P(TAU6[I_MIN], AD6[I_MIN])[1] + 0.5
 
         # flicker: a sketch of the three slopes
         sx0, sy0, u = -5.2, -1.4, 1.6
