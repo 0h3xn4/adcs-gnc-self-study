@@ -1333,8 +1333,8 @@ class Lecture(LectureScene):
 
         txt = ("The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, "
                "and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. "
-               "With hysteresis, noise near one hundred eighty degrees cannot flip it. And treat the gyroscopic term and "
-               "the torque limits with care, and test large turns in the notebook simulation.")
+               "With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, handle the gyroscopic term "
+               "and the actuator limits with care.")
         with self.S(txt, cite="M&C §7.2, pp. 289–291; Su & Zhang §I, §III-A; M&C §7.1, p. 287", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=ERR, scale_factor=1.1), run_time=0.9)
@@ -1349,6 +1349,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
         with self.S("Next, open the lesson notebook. Build the PD torque, the hysteresis sign, the saturation and the "
-                    "closed loop simulation, and run the lesson check. Then derive D six on paper.") as t:
+                    "closed loop simulation, and run the lesson check. Test large turns there, with the torque limits. Then derive "
+                    "D six on paper.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
