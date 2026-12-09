@@ -64,7 +64,7 @@ part of `gnc.c`.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | LADEE's flight software was developed model-based (models built in a graphical modelling package, Simulink); C code was generated automatically from the models and tested in real-time processor-in-the-loop and hardware-in-the-loop test beds. | Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3 | text |
+| 1 | LADEE's core flight software was developed model-based (on top of hand code, GOTS and COTS elements, §II) (models built in a graphical modelling package, Simulink); C code was generated automatically from the models and tested in real-time processor-in-the-loop and hardware-in-the-loop test beds (HIL with engineering development units of the flight avionics, §V). | Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3 | text |
 | 2 | Recap of L2: the flight software sees only sensor outputs (course rule); the rate PID is the innermost, fastest loop (lesson L2; inner loop faster than the outer one, FBS Ex. 12.9: 10 times the bandwidth); a complementary filter fuses a fast but drifting sensor with a slow but accurate one (gyro propagation, accelerometer correction: course algorithm). | lesson m10 L2; FBS Ex. 12.9, p. 12-28; FBS §15.4, p. 15-23 | text |
 | 3 | MISRA C Dir 4.12 ("Dynamic memory allocation shall not be used") and Rule 21.3 (no `<stdlib.h>` allocation functions): free memory of a long-running system can fill with small fragments until an out-of-storage condition; allocation latency is variable. Power of Ten Rule 3: no dynamic memory allocation after initialization. Allocation at system start-up only (the JSF C++ recommendation) lets the memory-sufficiency check run during start-up with the other self-tests. | Bagnara et al. 2021, §III-G, pp. 7–8; Holzmann P10, Rule 3, pp. 2–3 | text; page image (p. 8) |
 | 4 | MISRA C Rule 17.2: functions shall not call themselves, directly or indirectly; recursion complicates bounding the maximum stack size; stack overflow is serious and potentially catastrophic. Power of Ten Rule 1 (no direct or indirect recursion; without recursion the call graph is acyclic) and Rule 2 (a fixed upper bound on every loop); Rule 3 rationale: without recursion an upper bound on stack use can be derived statically. | Bagnara et al. 2021, §III-G, p. 8; Holzmann P10, Rules 1–3, pp. 2–3 | text; page image (p. 8) |
@@ -78,7 +78,7 @@ part of `gnc.c`.
 | 11 | binary32: significand precision t = 24 bits (including the implicit bit); binary64: t = 53 bits. ("About 7 and 16 decimal digits" is computed: 24 log10 2 = 7.2, 53 log10 2 = 16.0.) | Benner & Liu 2026, Table 1.1, p. 3 | page image; numeric |
 | 12 | Absorption: the result of an operation equals one of its operands although the other is not the neutral element, e.g. adding a number with a much smaller exponent. | Bagnara et al. 2021b, §1.3, p. 6, Definition 1 | text |
 | 13 | Key: keep time in integer ticks (course rule from the lesson). | lesson m10 L3 | — |
-| 14 | Two runs of the same C code must give bit-identical results (course requirement); Python model and C code usually differ in the last bits: compilers may transform (rearrange) floating-point code, and mathematical libraries often give little or no guarantee about what is computed. | lesson m10 L3; Bagnara et al. 2021b, §1, pp. 1–2 | text |
+| 14 | Two runs of the same C code must give bit-identical results (course requirement); Python model and C code usually differ in the last bits: compilers may transform (rearrange) floating-point code, and mathematical libraries often give little or no guarantee about what is computed. | lesson m10 L3; Bagnara et al. 2021b, §1, p. 2 | text |
 | 15 | Back-to-back tests need a tolerance: too loose hides real bugs, too tight fails on round-off; the grader uses 1e-9 in float64 and treats every warning as a failure (lesson). Power of Ten Rule 10: compile with all warnings at the most pedantic setting, with zero warnings. | lesson m10 L3; Holzmann P10, Rule 10, p. 5 | text |
 | 16 | LADEE tested its autocoded C code in processor-in-the-loop (flight-like processors) and hardware-in-the-loop (flight avionics engineering development units) test beds, and captured its unit tests permanently as a regression test suite. | Gundy-Burlet 2013, abstract, p. 1; §V, pp. 4–5; §VI, p. 5 | text |
 | 16a | Plain restatement: the C code matches the model within a chosen tolerance (rows 14–15). | lesson m10 L3 | — |
@@ -184,3 +184,31 @@ notebook pointer.
 - Video audit: no clipping, clicks or overlaps; two speech items: the Ladee
   spelling above, and "outputs zero torque" heard "output zero torque" (the
   final s merges with the z of "zero"; the clip audit passes the same clip).
+
+## Changes after the independent claim check
+
+- #8 (WRONG): the heap blocks now fill the whole bar (sizes scaled to the bar
+  width, asserted); every freed hole (1.08, 1.20, 1.45) is narrower than the
+  1.8-wide request, so the picture matches "until a request no longer fits".
+  The recap thumbnail heap was filled the same way.
+- #1 (UNSUPPORTED): narration now says "the core flight software began as
+  models" (Gundy-Burlet §II: the model-based part is layered on hand code,
+  GOTS and COTS) and "with hardware in the loop" (§V: engineering development
+  units of the flight avionics), not "flight hardware".
+- #35 (UNSUPPORTED): the rows are relabelled "A, run 1", "A, run 2" and "B",
+  with the caption "illustration in double: B regroups one product"; the
+  numbers are what they are (a Python float64 step and the same step with one
+  multiplication regrouped). Citation now "Bagnara et al. 2021b, §1, p. 2".
+- Layout: the NaN and Δt = 0 sources moved left and their arrows start
+  outside them; the "same inputs" chip is wider; the row labels start right of
+  the arrow tips; the float label on the log axis is now "float" and sits
+  between the two tolerance lines (asserted), so neither line crosses it; the
+  aliasing picture has no y axis, so the dashed "expected" target is visible;
+  the +1 ms arrow and the return arrow sit higher and no longer touch the tick.
+- Lesson citation for absorption: fixed in the lesson by the coordinator;
+  the lecture keeps §1.3, p. 6, Def. 1.
+- Final render after these changes: 8.4 min, 0 visual findings, only the six
+  intended pauses as long silences; audio audit items unchanged ("Ladee"
+  spelled "Ladie"; "outputs zero" heard "output zero", s merged into z). The
+  changed intro block is heard: "...the core flight software began as models
+  ... and with hardware in the loop."
