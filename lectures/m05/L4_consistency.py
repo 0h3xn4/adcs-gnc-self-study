@@ -664,11 +664,11 @@ class Lecture(LectureScene):
                      Text("Orion Exploration Flight Test 1", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.25)
         self.fitw(fix, CX1 - CX0 - 0.6)
         fix.move_to([0, 1.2, 0])
-        moral = Text("A filter must know how wrong it can be.", font_size=40, color=EC)
+        moral = Text("Every filter must know how wrong it can be.", font_size=40, color=EC)
         self.fitw(moral, CX1 - CX0 - 0.6)
         moral.move_to([0, -1.4, 0])
-        txt = ("Their fix is called underweighting. It flew on the Shuttle, and on Orion's first test flight. The lesson "
-               "for you is simple. A filter must know how wrong it can be.")
+        txt = ("Their fix is called underweighting. The Shuttle flew with it, and so did Orion's first test flight. The "
+               "lesson for you is simple. Every filter must know how wrong it can be.")
         with self.S(txt, cite="NFBP §4.1, pp. 33–34; Chen et al. 2018, §II.B, p. 2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(fix[0])], rt=1.0)
@@ -799,8 +799,8 @@ class Lecture(LectureScene):
                        MathTex(r"\mathbf e = \mathbf x - \hat{\mathbf x}", font_size=MT, color=WHITE)).arrange(DOWN, buff=0.4)
         self.fitw(right, RW - 0.2)
         right.move_to([RX, 0.4, 0])
-        txt = ("A filter gives you two things. An estimate, and its covariance P. Picture P as an ellipse around the "
-               "estimate. If P is honest, the true state lands inside it about as often as P promises.")
+        txt = ("Every filter gives you two things. An estimate, and its covariance P. Picture P as an ellipse around the "
+               "estimate. When P is honest, the true state lands inside it about as often as P promises.")
         with self.S(txt, cite="Chen et al. 2018, §II.A, p. 2, Eqs. (11)–(12)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(right[0]), FadeIn(right[1]), FadeIn(xh), FadeIn(xh_l)], rt=1.0)
@@ -907,7 +907,7 @@ class Lecture(LectureScene):
                       run_time=1.8)
             self.play(Create(curve), run_time=1.2)
 
-        txt = "In plain words, if P is honest, the NEES of a two state filter scatters around two."
+        txt = "In plain words, when P is honest, the NEES of a two state filter scatters around two."
         with self.S(txt, tone="plain") as t:
             self.seq(t, [([Create(meanl), FadeIn(side[3])], 1.2), (Indicate(curve, color=EC, scale_factor=1.03), 1.2)])
 
@@ -1321,8 +1321,9 @@ class Lecture(LectureScene):
         l2 = Text("about b: stays", font_size=TS, color=WHITE).move_to([legx, 0.25, 0])
         l3 = VGroup(Text("about b, with Q:", font_size=TS, color=BAD), Text("grows, no bound", font_size=TS, color=BAD)
                     ).arrange(DOWN, buff=0.1).move_to([legx, 1.75, 0])
-        txt = ("Let's compute the sigma of the filter. Across the vector, it shrinks with every measurement. About "
-               "the vector, a constant keeps its first value. With process noise, it grows without limit.")
+        txt = ("Let's compute the sigma of the filter. For rotations across the vector, it shrinks with every measurement. "
+               "For the rotation about the vector, a constant keeps its first value. Add process noise, and it grows "
+               "without limit.")
         with self.S(txt, cite="M&C §5.6.1, p. 213, Eq. (5.140); NFBP §5.1.1, pp. 41–42; §5.2.1, pp. 43–44") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(pax), FadeIn(paxl), FadeIn(yl)], keep=[hd], rt=1.0)

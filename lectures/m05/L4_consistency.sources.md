@@ -140,7 +140,7 @@ notebook and `gnclab check m05.L4`.
 | on screen | checked against |
 |---|---|
 | intro sketch "real error", "filter's σ" (labelled sketch); "Space Shuttle navigation, extended Kalman filter: covariance shrinks faster than the real errors → new data ignored"; "fix: underweighting, flew on the Shuttle and on Orion Exploration Flight Test 1" | NFBP pp. 33–34 |
-| "A filter must know how wrong it can be." | Chen 2018 p. 2 ("aware" of how wrong it could actually be) |
+| "Every filter must know how wrong it can be." | Chen 2018 p. 2 ("aware" of how wrong it could actually be) |
 | recap: `Φ = e^{AΔt}`, "Q_d: noise through the dynamics", random walk and Gauss–Markov traces | L3 sources (M&C Eq. 12.47a; NFBP Eq. 1.42, §5.2) |
 | `x̂ and P`, `e = x − x̂`, "P (2σ)" | Chen 2023 p. 6 (e_{x,k} = x_k − x̂_{k|k}); Chen 2018 p. 2 |
 | `ε = eᵀP⁻¹e`, "P four times smaller: ε four times larger" | Chen 2023 p. 6, Eq. (7); computed |
@@ -215,3 +215,9 @@ disagreement in substance. Remarks:
 - "grows without bound" was heard as "grows with outbound". The block now
   says "grows without limit" (same claim, NFBP §5.2.1: the variance becomes
   infinite). "what the filter's sigma does" became "the sigma of the filter".
+- The signal check found "hiccups" where a sentence starts with a short
+  unstressed word after a pause ("A filter", "If P", "It flew", "With
+  process", "Across", "About"): a 70 ms burst, then 150 ms of near
+  silence. These sentences now start with a stressed word ("Every filter",
+  "When P", "The Shuttle flew with it", "For rotations across / about the
+  vector", "Add process noise"). Same claims; checked with three seeds each.
