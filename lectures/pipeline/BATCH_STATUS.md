@@ -18,7 +18,7 @@ m05/L1_least_squares: DONE (2026-12-09): 8.6 min, verified (2 WRONG, 2 UNSUPPORT
 m05/L2_kalman_filter: DONE (2026-12-09): 8.3 min, verified (1 WRONG, 1 UNSUPPORTED, layout fixed), clean render, flagged clips listen-checked, frames checked. media/M05_L2_Kalman_Filter.mp4.
 m05/L3_discretization: DONE (2026-12-09): 8.7 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed, Gauss respelled), cite corrected to NFBP Eqs. (5.17)-(5.21), clean render, changed blocks listen-checked, frames and end frame checked. media/M05_L3_Discretization.mp4. Lesson fixed (Allan deviation is in Module 6).
 m05/L4_consistency: DONE (2026-12-09): 8.3 min, verified (0 WRONG, 4 UNSUPPORTED, F label, layout fixed), clean render, flagged clips listen-checked (Q heard as cue/queue only), frames checked. media/M05_L4_Consistency.mp4.
-m06/L1_ekf: verified (0 WRONG, 3 UNSUPPORTED, layout); writer applying fixes. Lesson fixed (gain also uses the Jacobians).
+m06/L1_ekf: DONE (2026-12-09): 8.3 min, verified (0 WRONG, 3 UNSUPPORTED, layout fixed), clean render (0/0/0), changed blocks listen-checked, frames incl. the 1° inset checked. media/M06_L1_EKF.mp4. Lesson fixed (gain also uses the Jacobians).
 m06/L2_sensor_models: DONE (2026-12-09): 8.3 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, changed blocks listen-checked, frames checked. media/M06_L2_Sensor_Models.mp4. Lesson fixed (std vs variance scaling, flicker noise, Wheeler Markov drift, M&C p.184 wording, star tracker "many").
 m06/L3_wahba: writer running
 m06/L4_mekf: writer running
