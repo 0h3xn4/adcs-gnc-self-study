@@ -12,7 +12,7 @@ m03/L4_frames_and_time: DONE (2026-12-09): 10.3 min, verified (1 WRONG, 4 UNSUPP
 m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORTED, layout fixed), clean render and audits, key words listen-checked, frames checked. media/M04_L1_Cowell_and_J2.mp4. Lesson fixed (J2/J3 ~427; along-track cite).
 m04/L2_secular_j2: DONE (8.3 min; v1 fixes applied, frames + osculating listen-check OK; media/M04_L2_Secular_J2.mp4)
 m04/L3_drag: DONE (2026-12-09): 8.8 min, verified (1 WRONG, 2 UNSUPPORTED, layout fixed), clean render and audits, frames checked. media/M04_L3_Drag.mp4.
-m04/L4_tle_sgp4: fixes applied; final re-render (recap wording: elevation above the geodetic horizon)
+m04/L4_tle_sgp4: DONE (2026-12-09): 8.7 min, verified (1 WRONG, 3 UNSUPPORTED, layout fixed), acronym clips re-synthesized, recap wording fixed, frames checked. media/M04_L4_TLE_SGP4.mp4.
 m05/L1_least_squares: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying fixes
 m05/L2_kalman_filter: writer running
 m05/L3_discretization: writer running

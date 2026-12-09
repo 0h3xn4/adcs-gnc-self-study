@@ -347,7 +347,7 @@ def axes_ne(O, k=K, el=5.8, nl=5.4, color=NC, labels=True):
     g = VGroup(e, n)
     lab = VGroup()
     if labels:
-        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), DOWN, buff=0.15).shift(0.35 * LEFT)
+        lab.add(Text("east", font_size=TS, color=color).next_to(e.get_end(), DOWN, buff=0.15).shift(0.2 * LEFT)
                 .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05).set_z_index(3))
         lab.add(Text("north", font_size=TS, color=color).next_to(n.get_end(), RIGHT, buff=0.15).shift(0.2 * DOWN))
     return g, lab
@@ -559,7 +559,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 5 · about 8 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 5 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -863,7 +863,7 @@ class Lecture(LectureScene):
         self.fitw(pb, RW - 0.2)
         pb.move_to([RX, -1.6, 0])
         assert pb.get_top()[1] < box.get_bottom()[1] - 0.1
-        bl2 = VGroup(MathTex(r"\mathbf b_1", font_size=MS, color=BC).move_to(O + 2.85 * RIGHT + 0.42 * DOWN)
+        bl2 = VGroup(MathTex(r"\mathbf b_1", font_size=MS, color=BC).move_to(O + 2.9 * RIGHT + 0.62 * DOWN)
                      .add_background_rectangle(color="#0b1a2e", opacity=0.85, buff=0.05).set_z_index(3),
                      MathTex(r"\mathbf b_2", font_size=MS, color=BC).move_to(O + 2.2 * UP + 0.45 * LEFT))
         txt = ("Let's compute it, with A B N for the thirty degree turn. In B, the variances are four point two nine and "
@@ -1058,8 +1058,8 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(eqs[2]), run_time=1.0)
 
-        xh = Dot(O + k4 * to3(XH2), radius=0.12, color=WHITE)
-        e2 = ellipse(O, XH2, PH2, k=k4)
+        xh = Dot(O + k4 * to3(XH2), radius=0.12, color=WHITE).set_z_index(2)
+        e2 = ellipse(O, XH2, PH2, k=k4).set_z_index(2)     # stays above the third strip
         pf = MathTex(r"P = \big(H^T R^{-1} H\big)^{-1}", font_size=MT, color=EC)
         xv = VGroup(MathTex(r"\hat{\mathbf x} =", font_size=MS), matrix_tex([[XH2[0]], [XH2[1]]], decimals=2, font_size=MS),
                     MathTex(r"\mathrm m", font_size=MS)).arrange(RIGHT, buff=0.15)
@@ -1258,13 +1258,13 @@ class Lecture(LectureScene):
         smoke = VGroup(Text("Bierman and Thornton (JPL report, 1976):", font_size=TX, color=WHITE),
                        Text("waiting for numerical trouble", font_size=TS, color=GREY_B),
                        Text("is like a smoker who will quit later", font_size=TS, color=GREY_B),
-                       Text("only lessen the danger:", font_size=TX, color=WHITE),
-                       Text("scale the variables · double precision", font_size=TS, color=GREY_B),
+                       Text("scale the variables · double precision", font_size=TX, color=WHITE),
+                       Text("only lessen the danger", font_size=TS, color=GREY_B),
                        Text("the cure: a stable algorithm", font_size=TX, color=EC)
                        ).arrange(DOWN, buff=0.28)
         smoke[3].shift(0.2 * DOWN)
         smoke[4].shift(0.2 * DOWN)
-        smoke[5].shift(0.4 * DOWN)
+        smoke[5].shift(0.3 * DOWN)
         self.fitw(smoke, CX1 - CX0 - 0.6)
         smoke.move_to(center_of(CBOX))
         src = Text("quoted in NFBP §7.1", font_size=TS, color=GREY_B).move_to([0, -2.8, 0])

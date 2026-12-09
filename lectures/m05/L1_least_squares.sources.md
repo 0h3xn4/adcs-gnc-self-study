@@ -52,7 +52,7 @@ fusion, no `inv(H.T @ H)` answer). It names D1, D2, the notebook and
 |---|---|---|---|
 | 1 | Since the Gemini/Apollo era NASA navigators have designed and operated Kalman filters (EKFs) for dozens of missions, and for well over one hundred Space Shuttle missions. A filter gives an estimate and statistical measures of it (error covariances). | NFBP, Editor's Preface, p. v; M&C §12.3.1, p. 450 | text (both) |
 | 2 | Factorization methods were introduced against numerical problems of Kalman filters; the earliest, Potter's square-root factorization, was used in the on-board Apollo navigation filters. | NFBP §7.1, p. 63 | page image |
-| 3 | Recap of M04 L4: TLE mean elements must be used with the theory they belong to (SGP4); r_PEF = ROT3(θ_GMST1982) r_TEME, a turn about Z; elevation from the up (Z) component of the slant range, sin el = ρ_Z/ρ. | Vallado §9.9.1, p. 708; §3.7.4, p. 233, Eq. (3-90); §4.4.3, p. 263 | page images (pp. 233, 708); text (p. 263) |
+| 3 | Recap of M04 L4: TLE mean elements must be used with the theory they belong to (SGP4); r_PEF = ROT3(θ_GMST1982) r_TEME, a turn about Z; elevation is the angle above the local horizontal plane: sin el = ρ_Z/ρ, cos el = horizontal part/ρ. | Vallado §9.9.1, p. 708; §3.7.4, p. 233, Eq. (3-90); §4.4.3, p. 263 | page images (pp. 233, 708); text (p. 263) |
 | 4 | Measurements are never perfect; they always contain errors. | M&C §12.3.1, p. 451 | page image |
 | 5 | Mean = centre, P = covariance with the variances on the diagonal and ρσ₁σ₂ off it; ρ is the correlation coefficient; a Gaussian is completely characterised by its mean and covariance. | NFBP App. A, p. 105, Eqs. (A.1)–(A.2); §2.1.1, p. 11, Eq. (2.5); Vallado §10.2.1, p. 747 | page images |
 | 6 | Key: the covariance is the shape of the cloud; variances on the diagonal, correlations off it. | NFBP App. A, p. 105; §2.1.1, p. 11, Eq. (2.5) | page images |
@@ -69,11 +69,11 @@ fusion, no `inv(H.T @ H)` answer). It names D1, D2, the notebook and
 | 17 | P does not depend on the observations; the performance can be evaluated before any measurements are taken. | M&C §12.3.4, p. 456; §12.3.6, p. 462 | page images |
 | 18 | HᵀR⁻¹H is the Fisher information matrix; information from a new measurement subset adds: P⁻¹_{k+1} = P⁻¹_k + HᵀR⁻¹H. | M&C §12.3.3, p. 453, Eq. (12.86); §12.3.4, p. 456, Eq. (12.100) | page images; numeric (asserted) |
 | 19 | Key: weight by the inverse covariance; information adds and P is its inverse; this is the bridge to the Kalman filter (sequential least squares). | M&C Eqs. (12.80), (12.86), (12.100), (12.102); §12.3.3, p. 453 | page images |
-| 20 | The n × n matrix of the batch estimator may be ill-conditioned; this happens often when the observability is low. Condition number = ‖H‖‖H†‖ (2-norm). | M&C §12.3.6, p. 462; Ipsen 2025, §1.3, p. 4 (and footnote 2, p. 1) | page image (M&C, Ipsen p. 1); text (Ipsen p. 4) |
+| 20 | The n × n matrix of the batch estimator may be ill-conditioned; this happens often when the observability is low (the lecture says only that it gets worse conditioned: cond(H) ≈ 11 here). Condition number = ‖H‖‖H†‖ (2-norm). | M&C §12.3.6, p. 462; Ipsen 2025, §1.3, p. 4 (and footnote 2, p. 1) | page image (M&C, Ipsen p. 1); text (Ipsen p. 4) |
 | 21 | The normal equations have cond(HᵀH) = cond(H)²; in IEEE double precision they are numerically singular once cond(H) ≥ 10⁷. | Ipsen 2025, §1, p. 1, Eq. (1.2) and the sentence after it | page image |
 | 22 | QR (or the SVD) is the preferred direct method; thin QR H = Q₁R₁ with Q₁ᵀQ₁ = I and R₁ upper triangular; it does not form HᵀH. | Ipsen 2025, §1, p. 1; Assumptions 4.1, p. 11; Algorithm 2, p. 13 | page images |
-| 23 | Bierman and Thornton (1976 JPL report, quoted in NFBP) compared practitioners who switch to stable algorithms only when numerical problems occur to smokers who promise to stop later; precautions: scale the variables to reduce the dynamic range, use double precision. | NFBP §7.1, pp. 63–64 | page image (p. 63); text (p. 64) |
-| 24 | Key: scale the states first; then solve with QR, not with the normal equations. | NFBP §7.1, p. 64; Ipsen 2025, §1, p. 1 | as rows 21–23 |
+| 23 | Bierman and Thornton, in a 1976 JPL report (quoted in NFBP), compared practitioners who will switch to the more accurate and stable algorithms only if and when numerical problems occur to smokers who promise to stop later; in the analogy, scaling the variables and double precision are precautions that only lessen the danger; the remedy implied is the stable (factorization) algorithm. | NFBP §7.1, pp. 63–64 | page image (p. 63); text (p. 64) |
+| 24 | Key: scaling helps but is not the cure; solve with QR, not with the normal equations. | NFBP §7.1, p. 64; Ipsen 2025, §1, p. 1 | as rows 21–23 |
 | 25 | Recap (key): P, A P Aᵀ, P = L Lᵀ. | NFBP App. A, p. 105, Eq. (A.4); §2.1.1, Eq. (2.5); M&C Example 12.4, p. 460 | as rows 5, 8, 11 |
 | 26 | Recap (key): weights R⁻¹, information adds, QR keeps the digits. | M&C Eqs. (12.81), (12.86), (12.102); Ipsen 2025, §1, p. 1 | as rows 15–22 |
 
@@ -171,6 +171,38 @@ disagreement in substance:
   belong with SGP four." and "Elevation is measured ..." (an "and" was heard
   as "an"); "over one hundred flights of the Space Shuttle"; "ten to the
   seventh"; questions end with "?" and use the question tone.
+
+## Changes after the independent claim check
+
+The verifier's report (`L1_least_squares.verification.md`) found 2 WRONG,
+2 UNSUPPORTED and 9 layout items. All are fixed:
+
+- #4: "Elevation is the angle above the local horizon" (Vallado p. 263:
+  sin el = ρ_Z/ρ); caption "el: above the local horizon" (two lines).
+- #9: the bars span ±1σ, the ellipse is the 2σ contour. Narration: "Look
+  at the bars beside the axes. Each bar spans plus or minus one sigma. The
+  ellipse is drawn at two sigma." Screen: "ellipse: 2σ contour". No
+  probability is given (the lesson's See-it question stays open).
+- #35: "gets worse conditioned" and the label "worse conditioning" (M&C
+  p. 462 says "may be ill-conditioned"; cond(H) ≈ 11 is far from Ipsen's
+  10⁷).
+- #39: "in a JPL report"; "scaling your variables and using double
+  precision only lessen the danger. The cure is a stable algorithm."
+  Screen: "Bierman and Thornton (JPL report, 1976):", "only lessen the
+  danger:", "the cure: a stable algorithm". Key sentence: "Scaling helps,
+  but it is not the cure. Solve with QR, not with the normal equations."
+- Layout: "east" label below the axis with a backing box; the angle named
+  in the right column ("b₁: 30° from east") instead of on the cloud; ρ and
+  P dimmed while the cloud shows ρ = 0.95 and ρ = 0; b₁ label below the
+  arrow tip with a backing box; the target cloud held 1.2 s before the
+  ρ = 1 question; the dashed ρ = 0.6 target ellipse removed in the ρ = 1
+  part; each σ label on its own band; the 10⁷ line drawn during a new
+  sentence "The dashed line marks ten to the seventh."; ellipse colour
+  restored after each Indicate.
+- Audio: the cached clips of the six QR/JPL blocks and of the goals block
+  were deleted and synthesized again with the fixed take checker. "solved
+  two ways" became "and two ways to solve them" ("solved" was heard as
+  "solve").
 
 ## Render, audio audit and listen-check (final render)
 

@@ -576,7 +576,7 @@ class Lecture(LectureScene):
         # recap of M05 L2 -------------------------------------------------------
         h_back = band_title("From lesson 2")
         th = self.l2_thumbs()
-        txt = ("First, a short look back. The predict step pushed the cloud through F, and Q made it grow. The update "
+        txt = ("First, a short look back. The prediction pushed the cloud through F, and Q made it grow. The update "
                "added K times the surprise. And with Q equal to zero, the filter was batch least squares.")
         with self.S(txt, cite="M&C §12.3.7.1, pp. 464–466, Eqs. (12.122), (12.129), (12.131); §12.3.3, p. 453") as t:
             T = self.sent_times(t, txt)

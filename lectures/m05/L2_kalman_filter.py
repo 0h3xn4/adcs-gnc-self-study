@@ -956,13 +956,13 @@ class Lecture(LectureScene):
         ax, axl, ticks = phase_axes()
         e_m = ellipse(P_ORG, X_MINUS, P_MINUS, KP)
         xm = Dot(pp(*X_MINUS), radius=0.12, color=EC)
-        sbox = (PBOX[0], PBOX[1], PBOX[2], PBOX[3])
+        sbox = (PBOX[0], PBOX[1], P_ORG[1] + 0.03, PBOX[3] - 0.55)    # above the axis, below the z label
         stp = strip(P_ORG, KP, [1.0, 0.0], Z[0], 1.0, sbox)
         zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, PBOX[3] - 0.25, 0])
         # the innovation along the position axis
-        ya = P_ORG[1] - 1.3
+        ya = P_ORG[1] - 1.2
         nu_ar = ok(arrow2([pp(X_MINUS[0], 0)[0], ya, 0], [pp(Z[0], 0)[0], ya, 0], WHITE, 6, 0.2))
-        nu_l = MathTex(r"\nu", font_size=MT, color=WHITE).next_to(nu_ar, DOWN, buff=0.1)
+        nu_l = MathTex(r"\nu", font_size=MT, color=WHITE).next_to(nu_ar, LEFT, buff=0.15)
         nu_eq = VGroup(MathTex(r"\nu = \mathbf z - H\hat{\mathbf x}^-", font_size=MS),
                        MathTex(r"= 4 - 2 = 2\ \mathrm m", font_size=MS)).arrange(RIGHT, buff=0.2)
         hrow = VGroup(MathTex(r"H =", font_size=MS), matrix_tex(H, decimals=0, font_size=MS),
@@ -985,7 +985,7 @@ class Lecture(LectureScene):
         self.fitw(s_eq, RW - 0.2)
         s_eq.move_to([RX, 0.2, 0])
         sq = np.sqrt(S[0, 0])
-        sbar = ok(Line([pp(X_MINUS[0] - sq, 0)[0], ya - 0.55, 0], [pp(X_MINUS[0] + sq, 0)[0], ya - 0.55, 0],
+        sbar = ok(Line([pp(X_MINUS[0] - sq, 0)[0], ya - 0.5, 0], [pp(X_MINUS[0] + sq, 0)[0], ya - 0.5, 0],
                        color=EC, stroke_width=8))
         sbl = MathTex(r"\pm\sqrt S", font_size=MS, color=EC).next_to(sbar, LEFT, buff=0.15)
         txt = ("The covariance of nu is S. That is H, times P minus, times H transpose, plus R. It tells you how big a "
@@ -1047,8 +1047,9 @@ class Lecture(LectureScene):
                       rt=0.8)
         self.wait(PAUSE)
 
-        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, box=(pp(-4.6, 0)[0] + 0.05, PBOX[1], P_ORG[1] + 0.05, PBOX[3] - 0.55))
-        e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE)
+        plot_area = (pp(-4.6, 0)[0] + 0.05, PBOX[1], P_ORG[1] + 0.05, PBOX[3] - 0.55)   # both clipped to the plot area
+        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, box=plot_area)
+        e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE, box=plot_area)
         xw = Dot(pp(*X_WIDE), radius=0.12, color=WHITE)
         mvw = ok(arrow2(pp(*X_MINUS), pp(*X_WIDE), WHITE, 6, 0.2))
         ans = Text("the measurement", font_size=TX, color=BC)
