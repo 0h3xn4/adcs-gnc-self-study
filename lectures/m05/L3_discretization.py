@@ -778,7 +778,7 @@ class Lecture(LectureScene):
                       Text("for many applications”", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
         self.fitw(warn, RW - 0.2)
         warn.move_to([RX, 0.9, 0])
-        txt = ("Here is the trap. I plus A delta t is only a first order approximation. NASA's report calls it a poor "
+        txt = ("The trap is to keep only the first two terms, the identity plus A delta t. That is only a first order approximation. NASA's report calls it a poor "
                "choice for many applications.")
         with self.S(txt, cite="M&C §6.2.2, p. 251, Eq. (6.59a); NFBP §2.2.2, p. 16, Table 1") as t:
             T = self.sent_times(t, txt)
@@ -892,8 +892,8 @@ class Lecture(LectureScene):
         self.fitw(rcol, RW - 0.2)
         assert rcol.height < CY1 - CY0 - 0.3, rcol.height
         rcol.move_to([RX, -0.15, 0])
-        txt = ("Let's compute it. The cart starts at zero, moving at one meter per second. The thrust gives two meters per "
-               "second squared, held for one second. Phi times x moves it by one meter. Gamma times u adds one more meter, and two "
+        txt = ("Let's compute it. The cart starts at zero, moving at one meter per second. A thrust of two meters per "
+               "second squared is held for one second. Phi times x moves it by one meter. Gamma times u adds one more meter, and two "
                "meters per second.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -910,13 +910,13 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), FadeIn(d1), run_time=0.8)
         self.wait(PAUSE)
 
-        tl = Text("true path", font_size=TS, color=EC).next_to(P(0.8, cart_path(0.8)), LEFT, buff=0.25)
+        tl = Text("true path", font_size=TS, color=EC).next_to(P(0.8, cart_path(0.8)), LEFT, buff=0.35).shift(0.25 * UP)
         txt = "Yes, exactly. Nothing was approximated, as long as the input really is held."
         with self.S(txt, cite="M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46)") as t:
             self.play(FadeOut(q), Create(truth), FadeIn(tl), run_time=2.0)
             self.play(Indicate(d1, color=BC, scale_factor=1.6), run_time=1.2)
 
-        bad = VGroup(MathTex(r"\Gamma = A^{-1}(\Phi - I)\,B\ ?", font_size=MT, color=BAD),
+        bad = VGroup(MathTex(r"\Gamma = A^{-1}(\Phi - I)\,B\ ?", font_size=MT, color=WHITE),
                      MathTex(r"\det A = 0", font_size=MT, color=BAD),
                      Text("A has no inverse", font_size=TX, color=BAD)).arrange(DOWN, buff=0.35)
         self.fitw(bad, RW - 0.2)
@@ -937,7 +937,7 @@ class Lecture(LectureScene):
                      Text("build it yourself: notebook", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         self.fitw(aug, RW - 0.2)
         aug.move_to([RX, 0.2, 0])
-        txt = ("A cleaner way treats u as a state that never changes. Then one bigger matrix exponential holds Phi and "
+        txt = ("A cleaner way treats the input as a state that never changes. Then one bigger matrix exponential holds Phi and "
                "Gamma together. You build that matrix yourself, in the notebook.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1002,7 +1002,7 @@ class Lecture(LectureScene):
         lb = MathTex(r"\text{window } 0.18\ \mathrm s", font_size=MS, color=GREY_B).move_to([x1 - 1.9, yB + 1.2, 0])
         ve = MathTex(r"\mathrm{var}(\text{average}) = Q_c / \Delta t", font_size=MT, color=EC).move_to([-2.4, yB + 1.2, 0])
         self.fitw(ve, 7.2)
-        txt = ("No. Let's simulate it. Average w over a window of delta t. The variance of that average is Q c over delta t. "
+        txt = ("No. Let's simulate it. Average w over a window, delta t long. The variance of that average is Q c over delta t. "
                "A longer window gives a smaller spread.")
         with self.S(txt, cite="M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.48), (4.50)") as t:
             T = self.sent_times(t, txt)
@@ -1020,7 +1020,7 @@ class Lecture(LectureScene):
         self.fitw(pl, 7.4)
         pl.move_to(ve).align_to(ve, LEFT)
         txt = ("In plain words, the variance you see depends on your window. Q c does not. That is why Q c is a density, "
-               "not a covariance. Its units are the units of w squared, times seconds.")
+               "not a covariance. And the units of Q c are the units of w squared, times seconds.")
         with self.S(txt, cite="NFBP §1.1.1, p. 2; §2.2.3.1, p. 18; M&C Eq. (4.50), p. 146", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(Indicate(stA, color=BC, scale_factor=1.0), Indicate(stB, color=BC, scale_factor=1.0), run_time=1.4)
@@ -1076,8 +1076,8 @@ class Lecture(LectureScene):
         self.fitw(qdf, RW - 0.2)
         qd = VGroup(qdf, Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         qd.move_to([RX, 1.2, 0])
-        txt = ("Now push the noise through the dynamics. A kick that comes a time s before the end of the step is carried "
-               "forward by e to the A s. Add them all up, and their covariance is Q d.")
+        txt = ("Now push the noise through the dynamics. Each kick is carried forward by e to the A s, where s is the time "
+               "left in the step. Add them all up, and their covariance is Q d.")
         with self.S(txt, cite="NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(tl), FadeIn(ends)], rt=1.0)
@@ -1091,7 +1091,7 @@ class Lecture(LectureScene):
                     MathTex(r"Q_d \approx G\,Q_c\,G^T\,\Delta t", font_size=MT, color=BAD)).arrange(DOWN, buff=0.25)
         self.fitw(sc, RW - 0.2)
         sc.move_to([RX, -1.5, 0])
-        with self.S("For a small step there is a shortcut. G, times Q c, times G transpose, times delta t.",
+        with self.S("For a small step, there is a shortcut approximation. G, times Q c, times G transpose, times delta t.",
                     cite="M&C §6.2.2, p. 251, Eq. (6.59b)") as t:
             self.seq(t, [(FadeIn(sc), 1.2)])
 
@@ -1265,7 +1265,7 @@ class Lecture(LectureScene):
         gbot = min(gtr.get_bottom()[1], band.get_bottom()[1])           # below the lowest trace and the band
         tl = Text("time", font_size=TS, color=NC).next_to([0.6, gbot, 0], DOWN, buff=0.12).align_to([0.6, 0, 0], RIGHT)
         assert tl.get_bottom()[1] > CY0
-        txt = ("A first order Gauss Markov process also pulls back toward zero. x dot equals minus x over tau, plus white noise. Its "
+        txt = ("A first order Gauss Markov process also pulls back toward zero. Its equation is x dot equals minus x over tau, plus white noise. The "
                "correlation fades to one over e, over the time constant tau.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45, Eq. (5.25)") as t:
             T = self.sent_times(t, txt)
@@ -1308,7 +1308,7 @@ class Lecture(LectureScene):
                      Text("(such as GPS) keep the bias observable", font_size=TS, color=BC)).arrange(DOWN, buff=0.28)
         self.fitw(rec, CX1 - CX0 - 0.6)
         rec.move_to([0, 0.3, 0])
-        txt = ("NASA's report recommends the Gauss Markov for biases in sequential navigation filters. The random walk works "
+        txt = ("NASA's report recommends this model for biases in sequential navigation filters. The random walk works "
                "well when frequent measurements, such as GPS, keep the bias observable.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45; §5.2.1, p. 44", tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1332,8 +1332,8 @@ class Lecture(LectureScene):
                       Text("→ Van Loan covers both", font_size=TX, color=EC)).arrange(DOWN, buff=0.35)
         self.fitw(both, CX1 - CX0 - 0.6)
         both.move_to([0, 0.2, 0])
-        txt = ("The random walk and the Gauss Markov both have the form x dot equals A x, plus G w, with constant matrices. "
-               "So Van Loan's method covers them too.")
+        txt = ("Both the random walk and the Gauss Markov have the form x dot equals A x, plus G w, and their matrices are "
+               "constant. So one matrix exponential gives their Q d as well.")
         with self.S(txt, cite="NFBP §5.2.1–§5.2.4, pp. 43–45, Eqs. (5.12), (5.18), (5.25); M&C §6.2.2, p. 251",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")

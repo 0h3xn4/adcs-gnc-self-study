@@ -546,18 +546,18 @@ class Lecture(LectureScene):
 
         rows = [("Gemini and Apollo", "dozens of missions"), ("Space Shuttle", "well over 100 missions"),
                 ("robotic missions", "numerous")]
-        boxes = VGroup(*[ok(RoundedRectangle(width=4.1, height=1.7, corner_radius=0.15, stroke_color=BC, stroke_width=5,
+        boxes = VGroup(*[ok(RoundedRectangle(width=11.6, height=0.95, corner_radius=0.15, stroke_color=BC, stroke_width=5,
                                              fill_color="#13253d", fill_opacity=1)) for _ in rows])
-        boxes.arrange(RIGHT, buff=0.25).move_to([0, 0.9, 0])
+        boxes.arrange(DOWN, buff=0.3).move_to([0, 1.1, 0])
         cards = VGroup()
         for b, (a, c) in zip(boxes, rows):
-            g = VGroup(Text(a, font_size=TX, color=WHITE), Text(c, font_size=TS, color=EC)).arrange(DOWN, buff=0.2)
-            self.fitw(g, 3.8)
-            cards.add(VGroup(b, g.move_to(b)))
+            ta = Text(a, font_size=TX, color=WHITE).move_to(b).align_to(b, LEFT).shift(0.4 * RIGHT)
+            tc = Text(c, font_size=TX, color=EC).move_to(b).align_to(b, RIGHT).shift(0.4 * LEFT)
+            cards.add(VGroup(b, ta, tc))
         nofail = Text("no failure ever attributed to an EKF", font_size=40, color=OKC)
         self.fitw(nofail, CX1 - CX0 - 0.6)
-        nofail.move_to([0, -1.1, 0])
-        src = Text("source: NFBP (NASA, 2018), Editor's Preface", font_size=TS, color=GREY_B).move_to([0, -2.5, 0])
+        nofail.move_to([0, -1.45, 0])
+        src = Text("source: NFBP (NASA, 2018), Editor's Preface", font_size=TS, color=GREY_B).move_to([0, -2.55, 0])
         txt = ("Welcome to Module six. NASA's navigation best practice report opens with a remarkable record. NASA "
                "navigators ran extended Kalman filters for dozens of Gemini and Apollo missions, and for well over a "
                "hundred Shuttle missions. No failure was ever attributed to an EKF.")
@@ -665,13 +665,12 @@ class Lecture(LectureScene):
 
         def band_plot(c, vals, col):
             x0 = c[0] - 1.8
-            kx, ky = 3.6 / (N_R - 1), 2.4 / 9.0
+            kx, ky = 3.6 / (N_R - 1), 2.4 / (AVG_OVER.max() + 0.3)
             yb = c[1] - 1.3
             band = ok(Rectangle(width=3.6, height=ky * (HI_R - LO_R), stroke_width=0, fill_color=OKC, fill_opacity=0.4)
                       .move_to([c[0], yb + ky * (LO_R + HI_R) / 2, 0]))
             base = ok(Line([x0, yb, 0], [x0 + 3.6, yb, 0], color=NC, stroke_width=4))
             return VGroup(base, band, polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(vals)], col, 5))
-        assert AVG_OVER.max() < 9.0
         out.append(VGroup(band_plot(mid(1), AVG_OK, EC), cap(1, Text("average NEES: in the band", font_size=TS))))
         out.append(VGroup(band_plot(mid(2), AVG_OVER, BAD), cap(2, Text("above it: overconfident", font_size=TS,
                                                                          color=BAD))))
@@ -1023,7 +1022,7 @@ class Lecture(LectureScene):
         cmp_.move_to([RX, 0.9, 0])
         txt = ("Orbit determination uses the same trick. The orbit book of Module three calls it central differencing. "
                "It is more accurate than a one sided step, but it needs more function calls.")
-        with self.S(txt, cite="Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.5, p. 782") as t:
+        with self.S(txt, cite="Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(cmp_[0]), run_time=1.0)
             self.at(t, T[2][0])

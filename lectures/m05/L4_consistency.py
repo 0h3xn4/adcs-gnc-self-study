@@ -762,7 +762,7 @@ class Lecture(LectureScene):
         qd1 = qd_cv(1.0)
         g = VGroup(ellipse(c, np.zeros(2), qd1, kk, sw=5),
                    ok(Line(c + kk * 2 * DOWN, c + kk * 2 * UP, color=BAD, stroke_width=7)))
-        out.append(VGroup(g, cap(1, Tex(r"$Q_d$: noise through the dynamics", font_size=MS))))
+        out.append(VGroup(g, cap(1, MathTex(r"Q_d = \int_0^{\Delta t}\!\cdots\,ds", font_size=MS))))
         # 3: random walk versus Gauss-Markov (one trace each)
         c = mid(2)
         rng = np.random.default_rng(38)
@@ -777,7 +777,7 @@ class Lecture(LectureScene):
         ky = 0.55 / (2 * np.sqrt(100.0))
         g = VGroup(polyline([[x0 + 3.4 / 200 * i, c[1] + 0.45 + ky * v, 0] for i, v in enumerate(rw)], BC, 4),
                    polyline([[x0 + 3.4 / 200 * i, c[1] - 0.7 + ky * v, 0] for i, v in enumerate(gm)], OKC, 4))
-        out.append(VGroup(g, cap(2, Text("random walk, Gauss–Markov", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("two bias models", font_size=TS))))
         return out
 
     # ==================================================================
@@ -853,10 +853,12 @@ class Lecture(LectureScene):
         el3 = ellipse(O3, np.zeros(2), P_E, k3, color=EC, sw=6)
         circ = ellipse(O3, np.zeros(2), I2, k3 * 1.05, color=EC, sw=6)
         wt = VGroup(MathTex(r"\mathbf b = P^{-1/2}\,\mathbf e", font_size=MT, color=WHITE),
-                    Text("independent, standard normal", font_size=TS, color=GREY_B),
+                    VGroup(Text("independent,", font_size=TS, color=GREY_B),
+                           Text("standard normal", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.1),
                     MathTex(r"\epsilon = \mathbf b^T\mathbf b = \sum_{i=1}^{n} b_i^2", font_size=MT, color=EC)
                     ).arrange(DOWN, buff=0.4)
-        self.fitw(wt, RW - 0.2)
+        for w_ in wt:
+            self.fitw(w_, RW - 0.2)
         wt.move_to([RX, 0.1, 0])
         txt = ("Here is why that number is useful. Squeeze the ellipse into a round circle. The error becomes a vector of "
                "independent standard normal numbers. NEES is just the sum of their squares.")
@@ -884,11 +886,14 @@ class Lecture(LectureScene):
         for v in (0, 2, 4, 6, 8):
             ticks.add(MathTex(str(v), font_size=MS, color=NC).next_to([hx0 + kx * v, hy0, 0], DOWN, buff=0.12))
         side = VGroup(Text("4000 samples, n = 2", font_size=TS, color=BC),
-                      Tex(r"$\chi^2$ with $n$ degrees of freedom", font_size=MS, color=EC),
+                      VGroup(Tex(r"$\chi^2$ with $n$", font_size=MS, color=EC),
+                             Text("degrees of freedom", font_size=TX, color=EC)).arrange(DOWN, buff=0.15),
                       Tex(r"mean $= n$", font_size=MT, color=WHITE),
-                      MathTex(r"\text{sample mean: } %.2f" % NEES_MEAN, font_size=MS, color=WHITE)
+                      VGroup(Text("sample mean:", font_size=TX, color=WHITE),
+                             MathTex("%.2f" % NEES_MEAN, font_size=MS, color=WHITE)).arrange(RIGHT, buff=0.2)
                       ).arrange(DOWN, buff=0.35)
-        self.fitw(side, CX1 - (SPLIT + 0.9) - 0.1)
+        for w_ in side:
+            self.fitw(w_, CX1 - (SPLIT + 0.9) - 0.1)
         side.move_to([(SPLIT + 0.9 + CX1) / 2, 0.2, 0])
         txt = ("A sum of n squared standard normal numbers has a chi square distribution, with n degrees of freedom. Its "
                "mean is n. Let's simulate it for two states.")
@@ -910,7 +915,7 @@ class Lecture(LectureScene):
     # 2 · Many runs, one band
     # ==================================================================
     def band_axes(self):
-        x0, x1 = CX0 + 0.9, 2.5
+        x0, x1 = CX0 + 0.9, 0.6
         y0 = -2.55
         kx = (x1 - x0) / N_MC
         ky = 4.7 / YMAX2
@@ -933,12 +938,12 @@ class Lecture(LectureScene):
             for x in s:
                 x.shift(y0 * UP)
         avg = polyline([P(k, v) for k, v in zip(ks, ANEES[1.0])], EC, 7)
-        rt = VGroup(Text("NEES needs the truth:", font_size=TX, color=WHITE),
+        rt = VGroup(Text("needs the truth:", font_size=TX, color=WHITE),
                     Text("simulation", font_size=TX, color=WHITE),
                     Text("100 Monte Carlo runs", font_size=TS, color=GREY_B),
                     Text("average at each step", font_size=TS, color=EC)).arrange(DOWN, buff=0.22)
-        self.fitw(rt, CX1 - 3.0 - 0.1)
-        rt.move_to([(3.0 + CX1) / 2, 0.6, 0])
+        self.fitw(rt, CX1 - 1.9 - 0.1)
+        rt.move_to([(1.9 + CX1) / 2, 0.6, 0])
         txt = ("NEES needs the true state. So you use it in simulation. Run a hundred Monte Carlo runs with independent "
                "noise, and average the NEES at each time step.")
         with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eq. (12)") as t:
@@ -958,8 +963,8 @@ class Lecture(LectureScene):
         rt2 = VGroup(Text("95 % band", font_size=TX, color=OKC),
                      MathTex(r"n = 2,\ M = 100", font_size=MS, color=WHITE),
                      Tex(r"from $\chi^2$", font_size=MS, color=GREY_B)).arrange(DOWN, buff=0.3)
-        self.fitw(rt2, CX1 - 3.3 - 0.1)
-        rt2.move_to([(3.3 + CX1) / 2 + 0.1, 1.2, 0])
+        self.fitw(rt2, CX1 - 2.0 - 0.1)
+        rt2.move_to([(2.0 + CX1) / 2, 1.2, 0])
         txt = ("The average still scatters a little. So you set a band that holds it with ninety five percent probability. "
                "Let's compute it with the chi square distribution. For two states and a hundred runs, the band runs from "
                "one point six three to two point four one.")
@@ -976,16 +981,16 @@ class Lecture(LectureScene):
 
         ins = VGroup(Text("right Q:", font_size=TX, color=EC), Text("inside the band", font_size=TX, color=EC)
                      ).arrange(DOWN, buff=0.12)
-        self.fitw(ins, CX1 - 3.3 - 0.1)
-        ins.move_to([(3.3 + CX1) / 2 + 0.1, -1.0, 0])
+        self.fitw(ins, CX1 - 2.0 - 0.1)
+        ins.move_to([(2.0 + CX1) / 2, -1.0, 0])
         with self.S("Our filter with the right Q stays inside the band at almost every step.",
                     cite="Chen et al. 2018, §II.B, p. 3") as t:
             self.seq(t, [([FadeIn(ins), Indicate(avg, color=EC, scale_factor=1.0)], 1.4)])
 
         q = VGroup(Text("Q four times", font_size=TX, color=BAD), Text("too small?", font_size=TX, color=BAD)
                    ).arrange(DOWN, buff=0.12)
-        self.fitw(q, CX1 - 3.3 - 0.1)
-        q.move_to([(3.3 + CX1) / 2 + 0.1, -1.0, 0])
+        self.fitw(q, CX1 - 2.0 - 0.1)
+        q.move_to([(2.0 + CX1) / 2, -1.0, 0])
         with self.S("Before I show it. Your Q is four times too small. Where does the average NEES go?",
                     tone="question") as t:
             self.swap([FadeIn(q)], keep=[hd, axes, avg, band, bnum, rt2], rt=0.8)
@@ -994,8 +999,8 @@ class Lecture(LectureScene):
         red = polyline([P(k, v) for k, v in zip(ks, ANEES[0.25])], BAD, 7)
         lr = VGroup(Text("Q / 4: overconfident", font_size=TX, color=BAD), Text("(optimistic)", font_size=TS, color=BAD)
                     ).arrange(DOWN, buff=0.12)
-        self.fitw(lr, CX1 - 3.3 - 0.1)
-        lr.move_to([(3.3 + CX1) / 2 + 0.1, 1.2, 0])
+        self.fitw(lr, CX1 - 2.0 - 0.1)
+        lr.move_to([(2.0 + CX1) / 2, 1.2, 0])
         txt = "Above the band. The filter's P is too small for its real errors. The filter is overconfident, or optimistic."
         with self.S(txt, cite="Chen et al. 2023, §III.B, p. 7; Chen et al. 2018, §II.B, p. 3") as t:
             T = self.sent_times(t, txt)
@@ -1006,8 +1011,8 @@ class Lecture(LectureScene):
         blue = polyline([P(k, v) for k, v in zip(ks, ANEES[4.0])], BC, 7)
         lbl = VGroup(Text("4 Q: pessimistic", font_size=TX, color=BC), Text("(underconfident)", font_size=TS, color=BC)
                      ).arrange(DOWN, buff=0.12)
-        self.fitw(lbl, CX1 - 3.3 - 0.1)
-        lbl.move_to([(3.3 + CX1) / 2 + 0.1, -1.0, 0])
+        self.fitw(lbl, CX1 - 2.0 - 0.1)
+        lbl.move_to([(2.0 + CX1) / 2, -1.0, 0])
         txt = "Now make Q four times too large. The average falls below the band. P is too large, and the filter is pessimistic."
         with self.S(txt, cite="Chen et al. 2023, §III.B, p. 7; Chen et al. 2018, §II.B, p. 3") as t:
             T = self.sent_times(t, txt)
@@ -1051,12 +1056,15 @@ class Lecture(LectureScene):
             self.play(FadeIn(strip), FadeIn(sl), run_time=1.0)
             self.play(FadeIn(eqs[1]), run_time=1.0)
 
-        props = VGroup(Tex(r"$\chi^2$ with $m$ degrees of freedom", font_size=MS, color=WHITE),
-                       Text("no truth needed: flight data", font_size=TX, color=EC),
-                       Text("one long run: average over time", font_size=TS, color=GREY_B),
-                       MathTex(r"\text{600 steps: } %.2f\ \ (m = 1)" % NIS_OK, font_size=MS, color=GREY_B)
+        props = VGroup(VGroup(Tex(r"$\chi^2$ with $m$", font_size=MS, color=WHITE),
+                              Text("degrees of freedom", font_size=TS, color=WHITE)).arrange(RIGHT, buff=0.2),
+                       Text("no truth needed: flight data", font_size=TS, color=EC),
+                       Text("one run: average over time", font_size=TS, color=GREY_B),
+                       VGroup(Text("600 steps:", font_size=TS, color=GREY_B),
+                              MathTex(r"%.2f\ \ (m = 1)" % NIS_OK, font_size=MS, color=GREY_B)).arrange(RIGHT, buff=0.2)
                        ).arrange(DOWN, buff=0.3)
-        self.fitw(props, RW - 0.2)
+        for w_ in props:
+            self.fitw(w_, RW - 0.2)
         props.move_to([RX, -1.35, 0])
         txt = ("For a consistent filter, it is chi square with m degrees of freedom, one per measurement. It needs no "
                "truth, so it works on flight data. On one long run, you average it over time, instead of over runs.")
@@ -1162,8 +1170,10 @@ class Lecture(LectureScene):
             return base, bars, tt
         wa = wpanel(0.55, W_OK, EC, "right Q")
         wb = wpanel(-2.3, W_SMALL, BAD, "Q far too small")
-        cap = VGroup(Text("weight of each past", font_size=TS, color=NC), Text("measurement (sketch scale)", font_size=TS, color=NC)
-                     ).arrange(DOWN, buff=0.1).move_to([3.9, 2.35, 0])
+        cap = VGroup(Text("weights of past measurements", font_size=TS, color=NC), Text("(sketch scale)", font_size=TS, color=NC)
+                     ).arrange(DOWN, buff=0.1)
+        self.fitw(cap, CX1 - 1.5 - 0.1)
+        cap.move_to([(1.5 + CX1) / 2, 2.35, 0])
         tl = VGroup(Text("old", font_size=TS, color=NC).move_to([CX0 + 0.9, -2.75, 0]),
                     Text("new", font_size=TS, color=NC).move_to([CX0 + 7.5, -2.75, 0]))
         txt = ("Why does a small Q hurt so much? Process noise gives the filter a fading memory. Old measurements count "
@@ -1193,11 +1203,8 @@ class Lecture(LectureScene):
             err = polyline([[x0 + kx * k, yc + ky * E[k], 0] for k in ks], WHITE, 4)
             tt = Text(title, font_size=TX, color=col).move_to([(3.4 + CX1) / 2, yc + 0.5, 0])
             rows.append((base, bnd, err, tt))
-        lab = VGroup(Text("error", font_size=TS, color=WHITE), Text("± 2σ band", font_size=TS, color=GREY_B)
-                     ).arrange(RIGHT, buff=0.5).move_to([-1.6, 2.55, 0])
-        sc = Text("150 steps, same scale", font_size=TS, color=GREY_B)
-        self.fitw(sc, CX1 - 3.4)
-        sc.move_to([(3.4 + CX1) / 2, 2.55, 0])
+        lab = VGroup(Text("error", font_size=TS, color=WHITE), Text("and ± 2σ band, 150 steps", font_size=TS, color=GREY_B)
+                     ).arrange(RIGHT, buff=0.25).move_to([-1.3, 2.55, 0])
         res = VGroup(Text("errors > 10 m", font_size=TX, color=BAD), Text("band < 1 m", font_size=TX, color=BAD)
                      ).arrange(DOWN, buff=0.12).move_to([(3.4 + CX1) / 2, -2.05, 0])
         txt = ("Let's simulate it with a Q a thousand times too small. The real errors grow to more than ten meters. But "
@@ -1205,7 +1212,7 @@ class Lecture(LectureScene):
         with self.S(txt, cite="NFBP §2.3.2, p. 27; §4.1, p. 34; M&C §12.3.1, p. 450") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(rows[0][0]), FadeIn(rows[0][1]), FadeIn(rows[0][3]), FadeIn(rows[1][0]),
-                       FadeIn(rows[1][1]), FadeIn(rows[1][3]), FadeIn(lab), FadeIn(sc)], keep=[hd], rt=1.0)
+                       FadeIn(rows[1][1]), FadeIn(rows[1][3]), FadeIn(lab)], keep=[hd], rt=1.0)
             self.play(Create(rows[0][2]), run_time=1.5)
             self.at(t, T[1][0])
             self.play(Create(rows[1][2]), run_time=2.0)
@@ -1268,7 +1275,8 @@ class Lecture(LectureScene):
         bl = MathTex(r"\mathbf b", font_size=MT, color=BC).next_to(bvec.get_end(), RIGHT, buff=0.2)
         bl2 = Text("measured", font_size=TS, color=BC).next_to(bl, DOWN, buff=0.12).align_to(bl, LEFT)
         q = VGroup(Text("one measured direction:", font_size=TX, color=EC),
-                   Text("which rotation stays unknown?", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
+                   Text("which rotation", font_size=TX, color=EC),
+                   Text("stays unknown?", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
         self.fitw(q, RW - 0.2)
         q.move_to([RX, 0.6, 0])
         with self.S("Time for a quick check. You measure a single direction in the body. Which rotation stays unknown?",
@@ -1313,8 +1321,8 @@ class Lecture(LectureScene):
         l2 = Text("about b: stays", font_size=TS, color=WHITE).move_to([legx, 0.25, 0])
         l3 = VGroup(Text("about b, with Q:", font_size=TS, color=BAD), Text("grows, no bound", font_size=TS, color=BAD)
                     ).arrange(DOWN, buff=0.1).move_to([legx, 1.75, 0])
-        txt = ("Let's compute what the filter's sigma does. Across the vector, it shrinks with every measurement. About "
-               "the vector, a constant keeps its first value. With process noise, it grows without bound.")
+        txt = ("Let's compute the sigma of the filter. Across the vector, it shrinks with every measurement. About "
+               "the vector, a constant keeps its first value. With process noise, it grows without limit.")
         with self.S(txt, cite="M&C §5.6.1, p. 213, Eq. (5.140); NFBP §5.1.1, pp. 41–42; §5.2.1, pp. 43–44") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(pax), FadeIn(paxl), FadeIn(yl)], keep=[hd], rt=1.0)
@@ -1394,7 +1402,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(eqs[2]), run_time=1.2)
 
         # filter versus smoother on one track
-        px0, px1 = CX0 + 0.6, 2.6
+        px0, px1 = CX0 + 0.6, 1.6
         yc = -0.15
         kx = (px1 - px0) / N_S
         ky = 2.6 / YMAX5
@@ -1412,12 +1420,12 @@ class Lecture(LectureScene):
         leg = VGroup(Text("filter ± 2σ, error", font_size=TS, color=BC),
                      Text("smoother ± 2σ, error", font_size=TS, color=EC),
                      Text("position, 50 steps", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(leg, CX1 - 3.0 - 0.1)
-        leg.move_to([(3.0 + CX1) / 2, 1.2, 0])
-        q = VGroup(Text("where does the smoother", font_size=TX, color=EC), Text("help the least?", font_size=TX, color=EC)
-                   ).arrange(DOWN, buff=0.12)
-        self.fitw(q, CX1 - 3.0 - 0.1)
-        q.move_to([(3.0 + CX1) / 2, -1.4, 0])
+        self.fitw(leg, CX1 - 1.9 - 0.1)
+        leg.move_to([(1.9 + CX1) / 2, 1.2, 0])
+        q = VGroup(Text("where does", font_size=TX, color=EC), Text("the smoother", font_size=TX, color=EC),
+                   Text("help the least?", font_size=TX, color=EC)).arrange(DOWN, buff=0.12)
+        self.fitw(q, CX1 - 1.9 - 0.1)
+        q.move_to([(1.9 + CX1) / 2, -1.4, 0])
         with self.S("Before I show it. Where does the smoother help the least?", tone="question") as t:
             self.swap([FadeIn(base), FadeIn(bf), FadeIn(ef), FadeIn(leg[0]), FadeIn(leg[2]), FadeIn(q)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
@@ -1425,8 +1433,8 @@ class Lecture(LectureScene):
         endm = ok(Circle(radius=0.32, color=WHITE, stroke_width=5).move_to([px0 + kx * N_S, yc, 0]))
         a1 = VGroup(Text("at the end:", font_size=TX, color=WHITE), Text("smoother = filter", font_size=TX, color=WHITE)
                     ).arrange(DOWN, buff=0.12)
-        self.fitw(a1, CX1 - 3.0 - 0.1)
-        a1.move_to([(3.0 + CX1) / 2, -1.4, 0])
+        self.fitw(a1, CX1 - 1.9 - 0.1)
+        a1.move_to([(1.9 + CX1) / 2, -1.4, 0])
         txt = ("At the end. There it has no later data, so it equals the filter. Let's compute one track. Everywhere else, "
                "the smoother's band is narrower than the filter's.")
         with self.S(txt, cite="M&C §12.3.7.3, p. 468, Eq. (12.138)") as t:
@@ -1512,7 +1520,7 @@ class Lecture(LectureScene):
                   .move_to([c[0], yb + ky * (LO + HI) / 2, 0]))
         g = VGroup(band, *[polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(ANEES[r])], col, 4)
                            for r, col in ((1.0, EC), (0.25, BAD), (4.0, BC))])
-        out.append(VGroup(g, cap(1, Text("too high · inside · too low", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("above · inside · below", font_size=TS))))
         # 3: autocorrelation bars
         c = mid(2)
         bx = c[0] - 1.6
@@ -1529,7 +1537,7 @@ class Lecture(LectureScene):
                    ok(arrow2(c + 0.9 * LEFT, c + 0.9 * LEFT + 1.25 * UP, BC, 5, 0.18)))
         kx4, ky4 = 1.8 / 150, 0.75 / YMAX4
         g.add(polyline([[c[0] + 0.0 + kx4 * i, c[1] + ky4 * v, 0] for i, v in enumerate(E4_BAD)], BAD, 4))
-        out.append(VGroup(g, cap(3, Text("small Q, unseen states", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("divergence", font_size=TS))))
         # 5: filter versus smoother bands
         c = mid(4)
         x0 = c[0] - 1.6
