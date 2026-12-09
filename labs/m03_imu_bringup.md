@@ -2,8 +2,8 @@
 
 **Time:** 6–10 h (spread over the three weeks) · **Stage:** bench, **props
 off** (stage 1 in `hardware/drone.md`) · **Hardware:** flight controller
-(STM32F405/F722 with ICM-42688-P or BMI088), ST-LINK debug probe, USB
-cable · **Result:** your own firmware streams time-stamped IMU samples at
+(the STM32F405 AIO with ICM-42688-P of `hardware/drone.md`), USB cable;
+optional: a Nucleo board for step debugging · **Result:** your own firmware streams time-stamped IMU samples at
 1 kHz, and you can prove the timing
 
 ## Why this lab
@@ -42,10 +42,11 @@ uses these logs for the Allan variance.
 ## Tasks
 
 1. **Toolchain and blink.** Build with `arm-none-eabi-gcc` and a Makefile
-   or CMake. Flash with the ST-LINK probe (or another method that your
-   MCU reference manual documents). A LED blinks at 1 Hz from a
-   hardware timer, not from a busy loop. Step through `main` with the
-   debugger once.
+   or CMake. Flash over USB DFU: hold the boot button while you plug in
+   USB, then use `dfu-util` (or another method that your MCU reference
+   manual documents). A LED blinks at 1 Hz from a hardware timer, not
+   from a busy loop. If you have SWD access (pads on your board, or a
+   Nucleo board), step through `main` with the debugger once.
 2. **SPI driver.** Talk to the IMU over SPI. Read the device-ID register
    that your datasheet names (WHO_AM_I or chip ID) at boot and stop with a
    clear error code (LED pattern) if the value is wrong. Write and read back one configuration register.

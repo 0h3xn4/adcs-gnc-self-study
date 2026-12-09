@@ -20,8 +20,9 @@ model that has all six degrees of freedom at once. Translation and
 rotation couple: to move north, the vehicle must first tilt. This module
 builds that model, closes all loops around it (Lesson 2), moves the inner
 loop to C (Lesson 3), and proves with statistics that the whole system
-meets its requirements (Lesson 4). The vehicle is the quadrotor of your
-drone track (`hardware/drone.md`).
+meets its requirements (Lesson 4). The default vehicle is a 5-inch quadrotor
+model. In the drone labs you use the values of your own whoop
+(`hardware/drone.md`).
 
 ### Frames: write them down first
 
