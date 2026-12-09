@@ -178,22 +178,34 @@ pole formula and the settling-time rule (§7.3) agree with FBS. Remarks:
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m07/L1.mp4`): 8.5 min (508 s), 49
-narration blocks, 1371 words, 30 citations, 0 visual findings, 0 style
-warnings, 0 take warnings. Long silences: the four prediction pauses (2.7 s)
-and the quick-check pause (3.8 s); the recap key block starts inside the
-transition block, so there is no pause between them. Title card "about 8
-minutes".
+Final render after the verifier's report (scratchpad `lectures_v4/m07/L1.mp4`):
+8.6 min (517 s), 49 narration blocks, 1391 words, 30 citations, 0 visual
+findings, 0 style warnings, 0 take warnings. Long silences: the four
+prediction pauses (2.7 s) and the quick-check pause (3.7 s) only. Title card
+"about 8 minutes" (the 517 s render, rounded down).
 
-Frame review: a frame at the end of every block (contact sheets), 1 frame/s
-over the moving modes (e^{λt}, λ^k) and the doubling of ωn. Fixed after the
-first full render: labels crossing the finite-difference guide lines, the
-quick-check panel captions, the double-integrator formula over the axis, the
-G(s)/pole-plot overlap, the ζ, ωn label under a pole, the λ^k stems clipped at
-the plot top (λ = 1.15 → 1.08), the "design tools" line over the tilted rocket,
-the thrust arrow over the rocket caption.
+Changes after the verification (lectures/m07/L1_linear_systems.verification.md):
+#23 "… one for each eigenvalue lambda of A, when the eigenvalues are distinct";
+#27 "If every eigenvalue lies inside the unit circle, the system is stable";
+#30 "Discrete time is stable when every magnitude is below one"; #37 "for a
+stable system, G of zero is the final value of a unit step" (on screen:
+"stable system: final value of a unit step"); #48 "Stable means negative real
+parts. In discrete time, magnitudes below one are enough"; #32 reworded
+("… at the eigenvalues of A, the system matrix. So these eigenvalues are the
+poles of G.") after Whisper heard "of A pay". Shi et al. Eq. (3.11)/Example 1
+cited on p. 9 (page image read). Layout: the "design tools" line was moved off
+the rocket nose; the guide lines were clipped at 10⁻¹⁰ (they end on the x
+axis); the tick labels have more space; "error" and the central-difference
+question were separated; "−½ ± 1.94j" sits next to its pole; the cart-pole
+caption reads "θ = 0, at rest, u = 0"; the ζ/ωn key keeps the two step
+responses on screen.
 
-Audio audit (`gnclab.audio_audit`): track peak 0.81, no clipping, clicks or
-overlaps, 0 speech problems on the full track. Per-clip: two recognizer
-ambiguities, "its" → "it's" (cart-pole block) and an inserted "pae" in the
-"G blows up" block (the clip itself transcribes cleanly with word timestamps).
+Frame review: a frame at the end of every block, 1 frame/s over the moving
+modes, λ^k and the ωn doubling, and the changed slides again after the final
+render.
+
+Audio audit (`gnclab.audio_audit`): peak 0.81, no clipping, clicks or
+overlaps. Full track: one item, "difference" → "different" (recap, similarity
+0.98). Per clip: the same item plus "its" → "it's" (cart-pole block). Both are
+recognizer ambiguities. Listen-check of the six changed blocks with
+faster-whisper small.en: all transcribed as written, with no "A pay".
