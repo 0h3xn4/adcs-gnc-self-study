@@ -94,7 +94,7 @@ YEAR = 365.25 * DAY
 # ----------------------------------------------------------------------------
 MU = 3.986004418e14               # m^3/s^2 (lesson; Vallado constants: 398 600.4418 km^3/s^2)
 R_E = 6378137.0                   # m (lesson; Vallado constants: 6378.137 km)
-W_E = 7.292115e-5                 # rad/s (Vallado §2.4.3, p. 132)
+W_E = 7.292115e-5                 # rad/s (Vallado §3.2, p. 132)
 
 # Vallado Table 8-4, rows 100-1000 km (lesson: ATMO_TABLE): h0 (km), rho0 (kg/m^3), H (km)
 ATMO = np.array([
@@ -263,7 +263,7 @@ assert np.all(np.diff(LIFE_Y) > 0) and np.all(LIFE_Y50 < LIFE_Y)                
 LO_400, HI_400 = LIFE / 2, LIFE * 2                                                 # density x2, x1/2
 assert abs(lifetime(H0_EX, B_EX, k=2.0) / LO_400 - 1) < 1e-9 and abs(lifetime(H0_EX, B_EX, k=0.5) / HI_400 - 1) < 1e-9
 assert 4.5 < LO_400 / (30.4375 * DAY) < 5.5                                         # "about five months"
-assert 1.6 < HI_400 / YEAR < 1.75                                                   # "about one and a half years"
+assert 1.6 < HI_400 / YEAR < 1.75                                                   # "about one point seven years"
 assert 0.08 < LIFE_Y[0] and LIFE_Y[-1] < 200
 L5_ALT = np.interp(np.log10(5.0), np.log10(LIFE_Y), HS)
 L25_ALT = np.interp(np.log10(25.0), np.log10(LIFE_Y), HS)
@@ -584,7 +584,7 @@ class Lecture(LectureScene):
         txt = ("Welcome to lesson three of Module four. More than forty years ago, the space station Skylab reentered the "
                "atmosphere. The course textbook says that its last few orbits could not be predicted accurately. It came "
                "down in a remote part of Australia. That was luck.")
-        with self.S(txt, cite="Vallado §10.10.2, p. 833; §9.6.2, p. 678") as t:
+        with self.S(txt, cite="Vallado §10.10.2, p. 833; §11.2, p. 851; §9.6.2, p. 678") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
             self.at(t, T[1][0])
@@ -766,10 +766,10 @@ class Lecture(LectureScene):
         cd = MathTex(r"C_D \approx 2.2", font_size=MS).move_to([RX + 1.75, 0.4, 0])
         aface = Text("A: area facing the flow", font_size=TS, color=WHITE)
         self.fitw(aface, RW - 0.3)
-        aface.move_to([RX, -0.85, 0])
+        aface.move_to([RX, -0.7, 0])
         att = Text("so A depends on the attitude", font_size=TS, color=GREY_B)
         self.fitw(att, RW - 0.3)
-        att.move_to([RX, -1.55, 0])
+        att.move_to([RX, -1.3, 0])
         txt = ("B is the ballistic coefficient. It is the mass, over the drag coefficient times the area. For "
                "satellites, the drag coefficient is often near two point two. The area is the one that faces the flow, "
                "so it depends on the attitude.")
@@ -782,7 +782,7 @@ class Lecture(LectureScene):
             self.play(Create(face), FadeIn(al), FadeIn(aface), run_time=1.0)
             self.play(FadeIn(att), run_time=0.8)
 
-        q = MathTex(r"\frac{C_D\,A}{m}\ \text{large:}\ \ ?", font_size=MT, color=VC).move_to([RX, -2.35, 0])
+        q = MathTex(r"\frac{C_D\,A}{m}\ \text{large:}\ \ ?", font_size=MT, color=VC).move_to([RX, -2.5, 0])
         with self.S("Time for a quick check. Another team gives drag coefficient times area, over mass. Is a large "
                     "value good news?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.9)
@@ -971,8 +971,9 @@ class Lecture(LectureScene):
 
         p_hi = pl.P(np.log10(rho(1000e3)), 1000)
         p_lo = pl.P(np.log10(rho(150e3)), 150)
+        u_hl = (p_lo - p_hi) / np.linalg.norm(p_lo - p_hi)      # chord from 1000 km to 150 km
         mk = VGroup(Dot(p_hi, radius=0.12, color=VC), Dot(p_lo, radius=0.12, color=VC),
-                    ok(arrow2([p_hi[0] + 0.05, p_hi[1], 0], [p_lo[0], p_hi[1], 0], VC, 6, 0.22)))
+                    ok(arrow2(p_hi + 0.2 * u_hl, p_lo - 0.2 * u_hl, VC, 6, 0.22)))
         ans = MathTex(rf"\rho\ \times {RATIO / 1e5:.1f}\cdot 10^{{5}}", font_size=MT, color=VC)
         ans.move_to([RX, -0.05, 0])
         ans2 = Text("almost a million times", font_size=TS, color=VC)
@@ -1063,12 +1064,16 @@ class Lecture(LectureScene):
 
         # the integrated spiral (drag exaggerated, height not to scale)
         cs = np.array([LX + 0.1, -0.3, 0])
-        Re = 1.2
-        kh = 1.3 / 400.0
+        Re = 0.9
+        R250, R400 = 1.35, 2.45                 # drawn radii at 250 and 400 km (height not to scale)
+        kh = (R400 - R250) / 150e3
+
+        def rad(h):
+            return R250 + kh * (h - 250e3)
 
         def spt(i):
             ang = ANG_D[i] + np.pi / 2
-            return cs + (Re + kh * HH_D[i]) * np.array([np.cos(ang), np.sin(ang), 0])
+            return cs + rad(HH_D[i]) * np.array([np.cos(ang), np.sin(ang), 0])
         pts = [spt(i) for i in range(len(TT_D))]
         tk = ValueTracker(0.0)
 
@@ -1077,14 +1082,14 @@ class Lecture(LectureScene):
 
         def trail():
             i = max(1, idx())
-            return polyline(pts[:i + 1], DC, 5)
+            return polyline(pts[:i + 1], DC, 4)
 
         def head():
             return Dot(pts[idx()], radius=0.13, color=WHITE)
         tr = always_redraw(trail)
         hdot = always_redraw(head)
         e2 = earth_disc(cs, Re)
-        start = ok(DashedVMobject(Circle(radius=Re + kh * 400, color=GREY_B, stroke_width=4).move_to(cs), num_dashes=60))
+        start = ok(DashedVMobject(Circle(radius=rad(400e3), color=GREY_B, stroke_width=4).move_to(cs), num_dashes=60))
 
         def k_read():
             return int(round(tk.get_value() * (N_READ - 1)))
@@ -1104,14 +1109,14 @@ class Lecture(LectureScene):
                      Text("height not to scale", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
         self.fitw(cap, RW - 0.3)
         cap.move_to([RX, -1.7, 0])
-        txt = ("Let's integrate it, with drag made much stronger, so you can see it. Watch the speed. As the orbit "
-               "spirals down, the speed goes up.")
+        txt = ("Let's integrate it, with drag made much stronger, so you can see it. Watch the speed readout. As the "
+               "orbit spirals down, the speed goes up, not down.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(e2), FadeIn(start), FadeIn(tr), FadeIn(hdot), FadeIn(hlab), FadeIn(vlab), FadeIn(hnum),
                        FadeIn(vnum), FadeIn(cap)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
-            self.play(tk.animate.set_value(1.0), run_time=max(3.0, t.remaining - 0.4), rate_func=linear)
+            self.play(tk.animate.set_value(1.0), run_time=max(3.0, t.remaining - 1.2), rate_func=linear)
         for m in (tr, hdot, hnum, vnum):
             m.clear_updaters()
 
@@ -1304,7 +1309,7 @@ class Lecture(LectureScene):
                      MathTex(rf"B = {B_EX:.0f}\ \mathrm{{kg/m^2}}", font_size=MS, color=LC)).arrange(DOWN, buff=0.2)
         lab.move_to([4.0, 1.9, 0])
         bl = VGroup(Text("band: density", font_size=TS, color=LC),
-                    MathTex(r"\times\tfrac12\ \dots\ \times 2", font_size=MS, color=LC)).arrange(DOWN, buff=0.2)
+                    MathTex(r"\times\frac{1}{2}\ \dots\ \times 2", font_size=MS, color=LC)).arrange(DOWN, buff=0.2)
         bl.move_to([4.0, 0.35, 0])
         at400 = VGroup(Text("start at 400 km:", font_size=TS, color=WHITE),
                        Text("5 months to 1.7 years", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.15)
@@ -1315,7 +1320,7 @@ class Lecture(LectureScene):
         mark.audit_ok = True
         txt = ("Let's see what a factor of two in density does. Here is the computed lifetime against the start "
                "altitude, for B equal to one hundred. From four hundred kilometers, the answer now spans from about five "
-               "months to one and a half years.")
+               "months to about one point seven years.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(pl.axes), FadeIn(xlab), FadeIn(ylab)], keep=[hd], rt=1.0)
@@ -1332,7 +1337,7 @@ class Lecture(LectureScene):
         t25 = Text("IADC: 25 years", font_size=TS, color=PC).next_to(pl.P(300, np.log10(25)), UP, buff=0.12)
         t25.align_to([pl.x0 + 0.25, 0, 0], LEFT)
         txt = ("Debris rules use such numbers. The inter-agency debris guidelines recommend at most twenty five years in "
-               "orbit after the mission. A newer rule of the Federal Communications Commission allows no more than five "
+               "a protected region after the mission. A newer rule of the Federal Communications Commission allows no more than five "
                "years in low Earth orbit. With B equal to one hundred, five years means a start near five hundred "
                "kilometers.")
         with self.S(txt, cite="Shukla & Sawant 2024, arXiv:2408.13562, abstract, p. 1") as t:
@@ -1446,14 +1451,14 @@ class Lecture(LectureScene):
             for k in range(1, 3):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("Drag removes energy, the orbit shrinks, and the satellite speeds up. Most of the life is spent near the "
-               "start. And a lifetime is a range, not one number.")
-        with self.S(txt, cite="Vallado §9.6.2, pp. 676–677; §10.10.2, p. 833", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            for k in range(1, 3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
+            txt = ("Drag removes energy, the orbit shrinks, and the satellite speeds up. Most of the life is spent near "
+                   "the start. And a lifetime is a range, not one number.")
+            with self.key_after(t, txt, cite="Vallado §9.6.2, pp. 676–677; §10.10.2, p. 833") as t2:
+                T = self.sent_times(t2, txt, "key")
+                self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
+                for k in range(1, 3):
+                    self.at(t2, max(0.0, T[k][0] - 0.3))
+                    self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=VC),

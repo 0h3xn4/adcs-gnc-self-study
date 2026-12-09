@@ -12,7 +12,7 @@ m03/L4_frames_and_time: DONE (2026-12-09): 10.3 min, verified (1 WRONG, 4 UNSUPP
 m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORTED, layout fixed), clean render and audits, key words listen-checked, frames checked. media/M04_L1_Cowell_and_J2.mp4. Lesson fixed (J2/J3 ~427; along-track cite).
 m04/L2_secular_j2: DONE (8.3 min; v1 fixes applied, frames + osculating listen-check OK; media/M04_L2_Secular_J2.mp4)
 m04/L3_drag: verified (1 WRONG, 2 UNSUPPORTED, layout); writer applying fixes
-m04/L4_tle_sgp4: writer running
+m04/L4_tle_sgp4: writer done (8.7 min, 0 visual, audit clean); verifier running
 m05/L1_least_squares: writer running (resumed after stalled fast check)
 m05/L2_kalman_filter: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0). Next: finish M04 L2-L4, ship Module 4 rest; then m05.
@@ -23,3 +23,4 @@ PHONON_RESPELL (2026-12-09): added apoapsis, oblate, perifocal (3 of 3 seeds eac
 PHONON_RESPELL (2026-12-09, later): nutation is now "noo-tation" ("new-tation" gave "mutation" in 2 M02 L3 clips; "noo-tation" 6/6 clean in context). M03 L1 done. Re-render M02 L3 and M03 L4 again (done, shipped).
 Take checker note: it accepts one-letter slips ("mutation" for "nutation"); listen-check new technical terms with resp/clipchk.py-style transcripts, not only the take warnings.
 Container restarts (3 on 2026-12-08/09) kill all running renders; files on disk and the scratchpad survive. Since restart 3: at most 2 heavy jobs (full renders, audio audits) at a time, through lectures/pipeline/renderslot.sh (copy in the scratchpad). After a restart: commit WIP, then tell every running agent to restart its last render through the slot script.
+Tool fix (2026-12-09): take_reference() joins spelled acronyms before the take check; before, 'T L E' was expected as 'matrix T, L E' and every acronym sentence got false take warnings.

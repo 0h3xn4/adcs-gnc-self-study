@@ -592,8 +592,8 @@ class Lecture(LectureScene):
         src = Text("source: NFBP, NASA 2018", font_size=TS, color=GREY_B).move_to([RX, -2.85, 0])
         self.fitw(src, RW - 0.2)
         txt = ("Welcome to Module five. Since the days of Gemini and Apollo, NASA navigators have flown Kalman filters, on "
-               "dozens of missions, and on more than a hundred Space Shuttle flights. A filter gives a best guess, and it "
-               "tells you how good that guess is.")
+               "dozens of missions, and on more than a hundred Space Shuttle flights. A filter gives its best estimate, and "
+               "it also tells you how good that estimate is.")
         with self.S(txt, cite="NFBP, Editor's Preface, p. v; M&C §12.3.1, p. 450") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -636,7 +636,7 @@ class Lecture(LectureScene):
         # recap of M04 L4 -------------------------------------------------------
         h_back = band_title("From Module 4, lesson 4")
         th = self.m04l4_thumbs()
-        txt = ("First, a short look back. A TLE holds mean elements, and they belong with SGP four. One turn about z, by "
+        txt = ("First, a look back at the last lesson. A TLE holds mean elements, and they belong with SGP four. One turn about z, by "
                "the Greenwich sidereal angle, takes TEME to the pseudo Earth fixed frame. And elevation is measured from "
                "the local up direction.")
         with self.S(txt, cite="Vallado §9.9.1, p. 708; §3.7.4, p. 233, Eq. (3-90); §4.4.3, p. 263") as t:
@@ -765,7 +765,7 @@ class Lecture(LectureScene):
         sh_n = VGroup(ok(Line(O + K * np.array([0, -S2, 0]) + (x_sh - O[0]) * RIGHT, O + K * np.array([0, S2, 0]) + (x_sh - O[0]) * RIGHT,
                               color=EC, stroke_width=8)),
                       MathTex(r"\pm\sigma_2", font_size=MS, color=EC))
-        sh_n[1].next_to(sh_n[0], UP, buff=0.15)
+        sh_n[1].next_to(sh_n[0], UP, buff=0.15).align_to([CX0 + 0.1, 0, 0], LEFT)
         txt = ("Let's put in numbers. East has a sigma of two meters, so its variance is four. North has a sigma of one "
                "meter. With rho at zero point six, the corner terms are one point two. Look at the shadows on the axes. "
                "Each one spans plus or minus its sigma.")
@@ -790,7 +790,7 @@ class Lecture(LectureScene):
         l95 = MathTex(r"\rho = 0.95", font_size=MS, color=EC).move_to([RX, -1.6, 0])
         l00 = MathTex(r"\rho = 0", font_size=MS, color=EC).move_to([RX, -1.6, 0])
         txt = ("It collapses toward a line. The two errors now move together. And with rho at zero, the ellipse lines up "
-               "with the axes.")
+               "with east and north.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q), FadeIn(l95), Transform(dots, d95), Transform(ell, e95), run_time=2.0)
@@ -929,7 +929,7 @@ class Lecture(LectureScene):
                    Text("mean m, covariance P", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         q.move_to([RX, CY0 + 0.15 + q.height / 2, 0])
         assert q.get_top()[1] < top.get_bottom()[1] - 0.1
-        txt = "Here is a question for you. Which affine map of z gives mean m and covariance P?"
+        txt = "Here is a question for you. Which linear map of z, plus a shift, gives mean m and covariance P?"
         with self.S(txt, tone="question") as t:
             self.play(Create(tgt), FadeIn(tdot), FadeIn(q), run_time=1.2)
         self.wait(PAUSE)
@@ -960,7 +960,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         err = VGroup(Text("cholesky(P):", font_size=TS, color=GREY_B),
-                     Text("not positive definite", font_size=TS, color=RED)).arrange(RIGHT, buff=0.25)
+                     Text("not positive definite", font_size=TS, color=RED)).arrange(DOWN, buff=0.15)
         self.fitw(err, RW - 0.2)
         eig = VGroup(MathTex(r"P = V\,D\,V^T", font_size=MT, color=EC),
                      MathTex(r"D = \mathrm{diag}(%d,\ %d)" % (round(EIG1[1]), round(abs(EIG1[0]))), font_size=MS)
@@ -1013,7 +1013,7 @@ class Lecture(LectureScene):
         slab[1].move_to(O + np.array([-2.0, -2.55, 0]))
         slab[2].move_to(O + np.array([-1.55, 2.55, 0]))
         txt = ("Let's make it concrete. You want a position in the plane. Each measurement sees the position along one "
-               "direction. That pins it to a strip. A thin strip means an accurate measurement.")
+               "direction, and that pins it to a strip. The thinner the strip, the more accurate the measurement.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(frame), model[0].animate.scale(0.75).move_to([RX, 2.35, 0])], keep=[hd, model[0]], rt=1.0)
@@ -1028,11 +1028,11 @@ class Lecture(LectureScene):
                             MathTex(r"\mathrm{diag}(4,\ 1)", font_size=MS)).arrange(RIGHT, buff=0.15)
                      ).arrange(DOWN, buff=0.4)
         self.fitw(eqs, RW - 0.2)
-        eqs.move_to([RX, 0.45, 0])
         assert np.allclose(np.diag(W3)[:2], [4.0, 1.0])
         ne = Text("normal equations", font_size=TS, color=GREY_B).next_to(eqs[1], DOWN, buff=0.12)
-        eqs[2].next_to(ne, DOWN, buff=0.35)
-        txt = ("Weighted least squares picks the x that makes the weighted misfit J smallest. Set its gradient to zero, "
+        eqs[2].next_to(ne, DOWN, buff=0.3)
+        VGroup(eqs, ne).align_to([0, 1.95, 0], UP).set_x(RX)
+        txt = ("Least squares with weights picks the x that makes the misfit J smallest. Set its gradient to zero, "
                "and you get the normal equations. The usual weight is R inverse, so accurate measurements count more.")
         with self.S(txt, cite="M&C §12.3.2, p. 452, Eqs. (12.80)–(12.81)") as t:
             T = self.sent_times(t, txt)
@@ -1047,9 +1047,11 @@ class Lecture(LectureScene):
         pf = MathTex(r"P = \big(H^T R^{-1} H\big)^{-1}", font_size=MT, color=EC)
         xv = VGroup(MathTex(r"\hat{\mathbf x} =", font_size=MS), matrix_tex([[XH2[0]], [XH2[1]]], decimals=2, font_size=MS),
                     MathTex(r"\mathrm m", font_size=MS)).arrange(RIGHT, buff=0.15)
-        low = VGroup(pf, xv).arrange(DOWN, buff=0.3).move_to([RX, -1.9, 0])
+        low = VGroup(pf, xv).arrange(DOWN, buff=0.25)
         self.fitw(low, RW - 0.2)
-        crb = Text("Cramér–Rao: no unbiased estimator does better", font_size=TS, color=GREY_B)
+        low.move_to([RX, 0, 0]).align_to([0, CY0 + 0.1, 0], DOWN)
+        assert low.get_top()[1] < eqs[2].get_bottom()[1] - 0.05, (low.get_top()[1], eqs[2].get_bottom()[1])
+        crb = Text("Cramér–Rao bound reached", font_size=TS, color=GREY_B)
         self.fitw(crb, RW - 0.2)
         txt = ("With W equal to R inverse, the estimate is unbiased. Its covariance is H transpose, times R inverse, times "
                "H, inverted. For Gaussian noise, no unbiased estimator can do better. That is the Cramer Rao bound.")
@@ -1070,10 +1072,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Indicate(e2, color=WHITE, scale_factor=1.06), run_time=1.5)
 
-        q = Text("a poor third one: shrink or grow?", font_size=TX, color=EC)
+        q = Text("poor third: shrink or grow?", font_size=TS, color=EC)
         self.fitw(q, RW - 0.2)
         q.move_to(crb)
-        with self.S("Before I show it. A third measurement arrives, a poor one. Does the ellipse shrink, or grow?",
+        with self.S("Before I show it. A poor third measurement arrives. Does the ellipse shrink, or grow?",
                     tone="question") as t:
             self.swap([FadeIn(st[2]), FadeIn(slab[2]), FadeIn(q)],
                       keep=[hd, model[0], frame, *st[:2], slab[0], slab[1], eqs[1], eqs[2], ne, xh, e2, pf, xv], rt=1.0)
@@ -1127,11 +1129,12 @@ class Lecture(LectureScene):
                     MathTex(rf"1^\circ\ \text{{apart:}}\ \mathrm{{cond}}(H) > 100", font_size=MS)).arrange(DOWN, buff=0.35)
         self.fitw(cn, RW - 0.2)
         cn.move_to([RX, 0.3, 0])
-        ill = Text("low observability: ill-conditioned", font_size=TS, color=GREY_B)
+        ill = VGroup(Text("low observability", font_size=TS, color=GREY_B),
+                     Text("ill-conditioned", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(ill, RW - 0.2)
         ill.move_to([RX, -1.6, 0])
         txt = ("Long and thin. One direction is barely observed, and the matrix to invert becomes ill conditioned. The "
-               "condition number of H is about eleven here. At one degree apart, it is over a hundred.")
+               "condition number of H is about eleven here. With only one degree between them, it is over a hundred.")
         with self.S(txt, cite="M&C §12.3.6, p. 462; Ipsen 2025, §1.3, p. 4") as t:
             T = self.sent_times(t, txt)
             self.play(Create(e5), run_time=1.5)
@@ -1148,7 +1151,7 @@ class Lecture(LectureScene):
         self.fitw(sq, CX1 - CX0 - 0.6)
         sq.move_to(center_of(CBOX))
         txt = ("The normal equations form H transpose H. That squares the condition number. In double precision, they "
-               "become numerically singular once the condition number of H reaches ten to the seven.")
+               "become numerically singular once the condition number of H reaches ten to the seventh.")
         with self.S(txt, cite="Ipsen 2025, §1, p. 1, Eq. (1.2)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(sq[0])], keep=[hd], rt=1.0)
@@ -1158,7 +1161,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(sq[2]), FadeIn(sq[3]), run_time=1.0)
 
         # the computed error plot
-        x0, x1, y0, y1 = -5.3, 1.8, -2.55, 2.35
+        x0, x1, y0, y1 = -5.3, 1.8, -2.2, 2.0
 
         def Pp(c, e):
             return np.array([x0 + (x1 - x0) * c / 9.0, y0 + (y1 - y0) * (e + 16.0) / 16.0, 0])

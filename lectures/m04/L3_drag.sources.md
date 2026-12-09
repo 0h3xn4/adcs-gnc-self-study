@@ -28,7 +28,7 @@ with B = m/(c_D A) this is the lesson's a_D = −½ (ρ/B) |v_rel| v_rel. The
 rotation factor on p. 675 is Q = (1 − (r_p ω⊕/v_p) cos i)²; for a circular
 orbit r ω/v = ω/n (lesson), the form shown on screen. Units: SI, μ =
 3.986004418 × 10¹⁴ m³/s², R = 6378.137 km (lesson), ω_E = 7.292115 × 10⁻⁵ rad/s
-(Vallado §2.4.3, p. 132).
+(Vallado §3.2, p. 132; the page header is §3.2).
 
 **Examiner rule.** The lecture does not show or say the decay rate of a
 circular orbit (derivation D6: it says "derive the rate of a yourself, in
@@ -51,7 +51,7 @@ Read section.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | The space station Skylab reentered in July 1979 (p. 833: July 11, 1979; spoken: "more than forty years ago"); the book says its last few orbits could not be predicted accurately; the remote Australian impact was fortunate (lecture: "luck") but unpredictable. Screen: "Skylab · reentry 11 July 1979", "last few orbits: not predictable", "remote Australian impact: luck"; spiral captioned "sketch". | Vallado §10.10.2, p. 833; §9.6.2, p. 678 | text (833); page image (678) |
+| 1 | The space station Skylab (p. 851: "Space stations such as Skylab (May 14, 1973 to July 11, 1979)") reentered on 11 July 1979 (pp. 833 and 851; pp. 552 and 678 say 1980; spoken: "more than forty years ago", true for both years); the book says its last few orbits could not be predicted accurately; the remote Australian impact was fortunate (lecture: "luck") but unpredictable. Screen: "Skylab · reentry 11 July 1979", "last few orbits: not predictable", "remote Australian impact: luck"; spiral captioned "sketch". | Vallado §10.10.2, p. 833; §11.2, p. 851; §9.6.2, p. 678 | text (833, 851); page image (678) |
 | 2 | Drag depends on the air density; the density is "perhaps the most difficult parameter to determine". | Vallado §8.6.2, pp. 551–552 | page images |
 | 3 | Course map: J2 causes no secular variation in the semi-major axis (lecture: "J two left the mean semi-major axis alone"); drag does not leave it alone (row 22); two-line element sets (TLEs) carry B*, "a drag-like parameter". | Vallado §9.6.1, p. 656; §2.4.1, p. 106 | text |
 | 4 | Recap of M04 L2: under J2 the elements wiggle (osculating elements include all periodic effects, p. 616) but the mean a has no secular drift (p. 656; lecture: "does not drift"); the node drifts and a Sun-synchronous orbit matches the node rate to the Sun's motion (p. 863); at the critical inclination 63.4° perigee does not move secularly (p. 660; lecture: "the perigee does not drift"). | Vallado §9.6.1, pp. 656, 660; §11.4.1, p. 863 | text |
@@ -86,7 +86,7 @@ Read section.
 | 31 | Key: most of the life is spent near the start; lifetime ≈ H / \|ȧ_0\|. | lesson m04 L3, "Lifetime" | lesson text; numeric |
 | 32 | A lifetime prediction depends heavily on the atmospheric (density) model chosen and the predicted solar flux; the drag coefficient and the area (attitude) are also uncertain. | Vallado §10.10.2, p. 833; §8.6.2, p. 552 | text (833); page image (552) |
 | 33 | The 11-year solar cycle strongly varies the incoming solar radiation (p. 555); solar flux changes the density through heating (p. 553). Wave captioned "sketch". | Vallado §8.6.2, p. 555 (and p. 553) | text |
-| 34 | (Computed) lifetime against start altitude for B = 100; band for the density ×½ … ×2 (a hypothetical factor, stated as "suppose"/"what a factor of two does"); from 400 km: 5 months to 1.7 years ("about five months to one and a half years"). | computed (asserted) | numeric |
+| 34 | (Computed) lifetime against start altitude for B = 100; band for the density ×½ … ×2 (a hypothetical factor, stated as "suppose"/"what a factor of two does"); from 400 km: 5 months to 1.7 years (spoken: "from about five months to about one point seven years"). | computed (asserted) | numeric |
 | 35 | IADC guidelines recommend limiting the post-mission presence in a protected region to 25 years (spoken: "the inter-agency debris guidelines"); a newer rule of the Federal Communications Commission (FCC) allows no more than 5 years for satellites in LEO. (Computed) with B = 100, a 5-year life means a start near 500 km. | Shukla & Sawant 2024, abstract, p. 1 | text |
 | 36 | (Quick-check answer) a drag sail adds area, so B = m/(c_D A) gets smaller and drag grows; computed curve for B = 50 lies below; dragNET deorbited a Minotaur upper stage in 2016 with a 14 m² drag sail (lecture: "a drag sail of fourteen square meters once brought down a Minotaur upper stage"; the year is on screen only). | Vallado §8.6.2, p. 552; Shukla & Sawant 2024, §1, p. 2 | page image (552); text (Shukla) |
 | 37 | Key: lifetimes are uncertain; give a range, not one number (p. 833: heavily dependent on the model and the flux prediction; "give a range" is the lesson's advice). | Vallado §10.10.2, p. 833 | text |
@@ -106,7 +106,7 @@ Read section.
 
 | on screen | checked against |
 |---|---|
-| "Skylab · reentry 11 July 1979" (spoken: "more than forty years ago"), "last few orbits: not predictable", "remote Australian impact: luck" | Vallado p. 833 (date), p. 678 (page image) |
+| "Skylab · reentry 11 July 1979" (spoken: "more than forty years ago"), "last few orbits: not predictable", "remote Australian impact: luck" | Vallado pp. 833, 851 (date), p. 678 (page image) |
 | "drag depends on the density / and the density is hard to know" | Vallado p. 552 (page image) |
 | recap: "mean a: no drift", "node turns with the Sun", "i = 63.4°: perigee stays" | Vallado pp. 656, 863, 660 |
 | a_D = −½ (ρ/B) ‖v_rel‖ v_rel | Vallado p. 551, Eq. (8-28) with B from p. 552 |
@@ -146,8 +146,9 @@ agree (Eq. 8-28 with B = m/(c_D A); v_rel = v − ω⊕ × r; Eq. 8-33 and the
 image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
 
 - **Book versus book (Skylab year).** Vallado p. 678 and p. 552 say "Skylab in
-  1980"; p. 833 gives the reentry date as July 11, 1979. The lecture uses the
-  dated statement (p. 833) and does not repeat "1980". The lesson does not
+  1980"; p. 833 (§10.10.2) and p. 851 (§11.2, "May 14, 1973 to July 11, 1979")
+  give 11 July 1979. The lecture uses the two dated statements (pp. 833, 851),
+  cites all three pages of the title block, and does not repeat "1980". The lesson does not
   mention Skylab.
 - Table 8-4 caption: the lesson says Vallado "calls the model a very simple
   approach for general studies"; the caption says "Although a very simple
@@ -179,7 +180,7 @@ image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
 - Winds (Escobal's expression, p. 552): one sentence ("winds come on top"),
   ignored as in the lesson. Lift and side forces (p. 552), the diurnal bulge's
   timing (p. 554) and the height above the ellipsoid: dropped to keep six ideas.
-- The Skylab year "1980" (p. 678, contradicted by p. 833).
+- The Skylab year "1980" (pp. 552, 678; contradicted by pp. 833 and 851).
 - Real density uncertainty values: none was read, so the ×½ … ×2 band is
   presented as a hypothetical ("what a factor of two in density does").
 
