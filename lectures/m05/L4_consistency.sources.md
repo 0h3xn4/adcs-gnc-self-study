@@ -38,8 +38,9 @@ M&C write 𝒦_k for C_k, Φ_k for F, and the smoothed covariance as
 P^+_k − 𝒦_k(P^-_{k+1} − P_{s_{k+1}})𝒦_kᵀ (Eq. 12.139c); the lecture shows
 the lesson's equivalent form P^+_k + C_k(P^s_{k+1} − P^-_{k+1})C_kᵀ.
 M&C Eq. (5.140) writes the information matrix of one vector observation
-as F = σ⁻²[I₃ − b(b)ᵀ] (F is M&C's symbol for the Fisher information; on
-screen it stands alone, next to the vector b, not next to the filter's F).
+as F = σ⁻²[I₃ − b(b)ᵀ] (F is M&C's symbol for the Fisher information).
+On screen the matrix is labelled "information: σ⁻²(I₃ − b bᵀ)" without the
+letter F, because the same chapter uses F for the state transition matrix.
 
 **Examiner rule.** The lecture never computes a NEES value from a given
 error and covariance (drill `g_nees_2d`): the error and ellipse pictures
@@ -71,7 +72,7 @@ notebook and `gnclab check m05.L4`.
 | 3 | Recap of lesson 3: Φ = e^{AΔt}; Q_d = the noise integrated through the dynamics; bias models random walk and first-order Gauss–Markov. | M&C §12.1.3, p. 435, Eq. (12.47a); NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45 | as in the L3 sources (page images there) |
 | 4 | A filter gives an estimate and its covariance P; a consistent filter has unbiased errors whose covariance equals P ("the true state lands inside the ellipse about as often as P promises"). | Chen 2018 §II.A, p. 2, Eqs. (11)–(12) | page image |
 | 5 | NEES ε = eᵀP⁻¹e with e = x − x̂; the same error inside a smaller ellipse gives a larger NEES. | Chen 2023 §III.A, p. 6, Eq. (7); numeric (P/4 → 4 × NEES, asserted) | page image; numeric |
-| 6 | Whitening: b = P^{−1/2}e is zero-mean with identity covariance (independent standard normal components for a Gaussian error); ε = bᵀb = Σ b_i². | Chen 2023 §III.A, p. 6, Eqs. (9)–(10) | page image; numeric (300-point cloud becomes round; ε = bᵀb asserted) |
+| 6 | Whitening: b = P^{−1/2}e; when P is honest (the filter is tuned, P is the true error covariance of a Gaussian error), b is zero-mean with identity covariance (independent standard normal components); ε = bᵀb = Σ b_i². Narration: "When P is honest, the error becomes a vector of independent standard normal numbers." | Chen 2023 §III.A, p. 6, Eqs. (9)–(10) | page image; numeric (300-point cloud becomes round; ε = bᵀb asserted) |
 | 7 | Hence ε is χ² with n degrees of freedom, mean n. | Chen 2023 §III.A, p. 6, Eqs. (10)–(11) | page image; numeric (4000 samples, mean 1.97, histogram fits χ²₂ within 0.03) |
 | 8 | NEES needs the true state: simulation (or an external validation system); N Monte Carlo runs, the NEES averaged at each time step. | Chen 2023 §III.A–B, pp. 6–7, Eq. (12) | page images |
 | 9 | Given a Type I error rate α, the χ² tests give lower and upper bounds; the tuning is consistent if the average lies inside with probability 100(1 − α) at each time. Band for n = 2, M = 100, α = 0.05: [1.63, 2.41]. | Chen 2018 §II.B, p. 3, Eq. (20) and the test after it; Chen 2023 §III.B, p. 7, Eq. (14); numeric (scipy.stats.chi2, as the lesson) | page images; numeric |
@@ -79,7 +80,7 @@ notebook and `gnclab check m05.L4`.
 | 11 | Average above the upper bound: the filter is "optimistic" ("overconfident"), its covariance too small relative to the true values. | Chen 2023 §III.B, p. 7; Chen 2018 §II.B, p. 3 | page images |
 | 12 | Below the lower bound: "pessimistic" ("underconfident"), covariance too large. | Chen 2023 §III.B, p. 7; Chen 2018 §II.B, p. 3 | as 11 |
 | 13 | Key: above the band the filter trusts itself too much, below too little. | Chen 2023 §III.B, p. 7; NFBP §2.3.2, p. 27 (overly optimistic covariance, "filter smugness") | as 11; page image |
-| 14 | NIS = νᵀS⁻¹ν, ν the innovation (measurement minus its prediction) with covariance S. | Chen 2023 §III.A, p. 6, Eq. (8); NFBP §9.1, p. 93, Eqs. (9.1)–(9.2) | page images |
+| 14 | On a real flight you usually do not know the true state (NEES needs simulation or an external validation system, Chen 2023 p. 6). NIS = νᵀS⁻¹ν, ν the innovation (measurement minus its prediction) with covariance S. | Chen 2023 §III.A, p. 6, Eq. (8); NFBP §9.1, p. 93, Eqs. (9.1)–(9.2) | page images |
 | 15 | For a consistent filter NIS is χ² with m (number of measurements) degrees of freedom; it needs no ground truth, so it works on real sensor logs; online tests on one long run exploit ergodicity (average over time). | Chen 2023 §III.A, p. 6; Chen 2018 §II.B, p. 2 and footnote 1; NFBP §9.1, p. 93 | page images |
 | 16 | The same statistic is compared with a χ² value to edit outlying measurements; for an EKF this editing is essential. | NFBP §9.1, p. 93, Eq. (9.2) | page image |
 | 17 | For a consistent filter the innovations are white: E[ν_k ν_jᵀ] = δ_jk S_k (uncorrelated between steps). | Chen 2018 §II.A, p. 2, Eqs. (13)–(15) | page image |
@@ -87,9 +88,9 @@ notebook and `gnclab check m05.L4`.
 | 19 | Process noise compensates for model errors and gives the filter a fading memory: each observation has a gradually diminishing effect. | M&C §12.3.7, p. 463 | page image |
 | 20 | As the covariance decreases, more weight is placed on the previous estimate and less on the residual (new data). | M&C §12.3.3, p. 454; NFBP §2.3.2, p. 27 | page images |
 | 21 | Too small a Q: the real errors grow beyond what P claims (overly optimistic covariance); filters may be prone to divergence. | NFBP §2.3.2, p. 27; §4.1, p. 34; M&C §12.3.1, p. 450; numeric (Q/1000: errors up to 11.3 m, 2σ band 0.73 m at the end) | page images; numeric |
-| 22 | For a time-invariant model, observability test with [H; HΦ; …; HΦ^{n−1}]; a linear system is observable if and only if the observability matrix has full rank (n). | NFBP §1.1.3, p. 4, Eq. (1.25); Åström & Murray §8.1, p. 8-3, Eq. (8.4), Thm. 8.1 | page images |
+| 22 | "A second problem is a state that the measurements cannot see" (no source says an unobservable state causes divergence; the claim is only that such a state is not determined, rows 23–25). For a time-invariant model, observability test with [H; HΦ; …; HΦ^{n−1}]; a linear system is observable if and only if the observability matrix has full rank (n). | NFBP §1.1.3, p. 4, Eq. (1.25); Åström & Murray §8.1, p. 8-3, Eq. (8.4), Thm. 8.1 | page images |
 | 23 | Each block row gives what a later output (derivative) says about the state; a vector in the null space as initial state gives zero output for all time, so it cannot be determined. | Åström & Murray §8.1, p. 8-3, Eq. (8.3) and the proof of Thm. 8.1 | page image |
-| 24 | One vector observation: F = σ⁻²[I₃ − b bᵀ]; eigenvalues 0, σ⁻², σ⁻²; the zero eigenvalue's eigenvector is along b: rotations about the measured vector are not observable. | M&C §5.6.1, p. 213, Eq. (5.140) | page image; numeric (eigenvalues asserted) |
+| 24 | One vector observation: information matrix σ⁻²[I₃ − b bᵀ] (M&C's F); eigenvalues 0, σ⁻², σ⁻²; the zero eigenvalue's eigenvector is along b: rotations about the measured vector are not observable. | M&C §5.6.1, p. 213, Eq. (5.140) | page image; numeric (eigenvalues asserted) |
 | 25 | σ across b shrinks with each measurement; about b, a random constant keeps its initial variance; with process noise (random walk) it grows without bound. | M&C §5.6.1, p. 213 (information along b is zero); NFBP §5.1.1, pp. 41–42 (random constant: unconditional covariance constant); §5.2.1, pp. 43–44 (random walk: variance becomes infinite, e.g. if unobservable); numeric | page images; numeric |
 | 26 | Key: divergence hides behind a small P; check Q and what the sensors can see. | NFBP §2.3.2, p. 27; §5.2.1, p. 44 | page images |
 | 27 | The filter estimate at k uses data up to k; a fixed-interval smoother uses the whole interval of observations and estimates the interior points. | M&C §12.3.7.3, p. 468 | page image |
@@ -99,8 +100,8 @@ notebook and `gnclab check m05.L4`.
 | 31 | Uses: trajectory reconstruction by ground analysts, aid to filter tuning with flight data; M&C's gyro calibration with a smoother; smoothing cannot be implemented for real-time application. | NFBP Ch. 10, p. 95; M&C §6.2.2, p. 246; §12.3.7.3, p. 468 | page images |
 | 32 | NFBP: numerical difficulties can arise in the RTS smoother; the Fraser–Potter form avoids them and is generally preferred. | NFBP Ch. 10, p. 95 | page image |
 | 33 | Key: the filter uses the past; the smoother uses all the data, with a smaller covariance. | M&C §12.3.7.3, p. 468 | page image |
-| 34 | Recap (key): NEES in units of P; consistent inside the band; above overconfident, below pessimistic. | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7)–(14) | as above |
-| 35 | Recap (key): NIS and whiteness on real data; small Q and unobservable states cause divergence; the smoother uses all the data. | Chen 2018 §II.A, p. 2, Eq. (15); M&C pp. 454, 468; NFBP §2.3.2, p. 27 | as above |
+| 34 | Recap (key, one block with row 35): NEES in units of the ellipse (of P); consistent inside the band; above overconfident, below pessimistic. | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7)–(14) | as above |
+| 35 | Recap (key, same block as row 34): NIS and whiteness on real data; a small Q causes divergence, and an unobservable state is never learned (rows 21, 24–25); the smoother uses all the data. | Chen 2018 §II.A, p. 2, Eq. (15); M&C pp. 454, 468; NFBP §2.3.2, p. 27 | as above |
 
 ## Computed on screen (no citation needed)
 
@@ -158,7 +159,7 @@ notebook and `gnclab check m05.L4`.
 | divergence rows "right Q", "Q / 1000", "error", "± 2σ band", "errors > 10 m", "band < 1 m", "same scale, 150 steps" | computed; NFBP p. 27 |
 | `𝒪 = [H; HF; HF²; …; HF^{n−1}]`, "observable ⇔ rank 𝒪 = n" | NFBP p. 4, Eq. (1.25); Åström & Murray p. 8-3, Thm. 8.1 |
 | `𝒪 v = 0`, "this direction gives zero output, forever" | Åström & Murray p. 8-3, proof of Thm. 8.1 |
-| cube with measured `b`; "the rotation about b: b does not change"; `F = σ⁻²(I₃ − b bᵀ)`; "zero eigenvalue along b" | M&C p. 213, Eq. (5.140) |
+| cube with measured `b`; "the rotation about b: b does not change"; "information: `σ⁻²(I₃ − b bᵀ)`"; "zero eigenvalue along b" | M&C p. 213, Eq. (5.140) |
 | "σ of the angle" vs "measurements": "across b: shrinks", "about b: stays", "about b, with Q: grows, no bound" | computed; NFBP pp. 41–44 |
 | "filter at step k: data up to k", "smoother: all the data" | M&C p. 468 |
 | "1 · Kalman filter forward, store the results", "2 · backward from the last step" | M&C p. 468, Eq. (12.138); NFBP p. 95 |
@@ -230,3 +231,23 @@ disagreement in substance. Remarks:
   small.en on the rendered clips heard NEES, NIS, chi square,
   underweighting, Monte Carlo, autocorrelation, observable, RTS, Fraser and
   Potter, and Markley and Crassidis ("Crassides") correctly.
+
+## Changes after the independent claim check (verification v1)
+
+- #10: "When P is honest, the error becomes a vector of independent standard
+  normal numbers" (the standard-normal claim needs a tuned filter).
+- #20: "you usually do not know the true state" (Chen 2023 names external
+  validation systems).
+- #30: "A second problem is a state that the measurements cannot see"; recap:
+  "A small Q causes divergence, and an unobservable state is never learned."
+  No cited page links unobservability to divergence.
+- Screen 347–361 s: "information: σ⁻²(I₃ − b bᵀ)" instead of "F = …".
+- Voice: #3 "gave you Phi and Q d"; #4 "One step of physics is Phi, one matrix
+  exponential" (Phi was swallowed at the end of the sentence); #38 "The gain
+  C k" ("A gain" was heard "Again"); recap "in units of the ellipse" (the
+  one-letter sentence end "P." ran into the next sentence).
+- Layout: histogram bars and χ² curve in one 1.5 s play inside the block; the
+  recap is one block (no silence between two key blocks); band numbers 1.63
+  and 2.41 on the y axis (the "2" tick fades out), away from the curve ends;
+  recap thumbnail band taller, with edges; smoother chart bands drawn below
+  both error lines; weights caption "(scalar example)".

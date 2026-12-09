@@ -685,7 +685,7 @@ class Lecture(LectureScene):
             cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
-        txt = ("This is Module five, lesson four. Lesson three gave you F and Q from a continuous model. Today you test "
+        txt = ("This is Module five, lesson four. Lesson three gave you Phi and Q d from a continuous model. Today you test "
                "whether the filter is honest about its errors. Next come the module project and the drone lab. In "
                "Module six, the same tests check your extended Kalman filters.")
         with self.S(txt) as t:
@@ -700,7 +700,7 @@ class Lecture(LectureScene):
         # recap of M05 L3 -------------------------------------------------------
         h_back = band_title("From lesson 3")
         th = self.l3_thumbs()
-        txt = ("First, a short look back. One step of physics is one matrix exponential, Phi. Q d is the noise "
+        txt = ("First, a short look back. One step of physics is Phi, one matrix exponential. Q d is the noise "
                "integrated through the dynamics. And a bias drifts as a random walk, or as a Gauss Markov process.")
         with self.S(txt, cite="M&C §12.1.3, p. 435, Eq. (12.47a); NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45") as t:
             T = self.sent_times(t, txt)
@@ -860,8 +860,8 @@ class Lecture(LectureScene):
         for w_ in wt:
             self.fitw(w_, RW - 0.2)
         wt.move_to([RX, 0.1, 0])
-        txt = ("Here is why that number is useful. Squeeze the ellipse into a round circle. The error becomes a vector of "
-               "independent standard normal numbers. NEES is just the sum of their squares.")
+        txt = ("Here is why that number is useful. Squeeze the ellipse into a round circle. When P is honest, the error becomes "
+               "a vector of independent standard normal numbers. NEES is just the sum of their squares.")
         with self.S(txt, cite="Chen et al. 2023, §III.A, p. 6, Eqs. (9)–(10)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ax3), FadeIn(pts), FadeIn(el3)], keep=[hd], rt=1.0)
@@ -903,9 +903,8 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(side[2]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.05), FadeIn(side[0]),
-                      run_time=1.8)
-            self.play(Create(curve), run_time=1.2)
+            self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.03), FadeIn(side[0]),
+                      Create(curve), run_time=1.5)
 
         txt = "In plain words, when P is honest, the NEES of a two state filter scatters around two."
         with self.S(txt, tone="plain") as t:
@@ -915,7 +914,7 @@ class Lecture(LectureScene):
     # 2 · Many runs, one band
     # ==================================================================
     def band_axes(self):
-        x0, x1 = CX0 + 0.9, 0.6
+        x0, x1 = CX0 + 1.1, 0.6
         y0 = -2.55
         kx = (x1 - x0) / N_MC
         ky = 4.7 / YMAX2
@@ -958,8 +957,9 @@ class Lecture(LectureScene):
         band = ok(Rectangle(width=kx * N_MC, height=ky * (HI - LO), stroke_width=0, fill_color=OKC, fill_opacity=0.35))
         band.move_to([x0 + kx * N_MC / 2, y0 + ky * (LO + HI) / 2, 0])
         bnum = VGroup(MathTex(r"%.2f" % HI, font_size=MS, color=OKC), MathTex(r"%.2f" % LO, font_size=MS, color=OKC))
-        bnum[0].next_to(band, RIGHT, buff=0.15).align_to(band, UP).shift(0.35 * UP)
-        bnum[1].next_to(band, RIGHT, buff=0.15).align_to(band, DOWN).shift(0.35 * DOWN)
+        # band edges labelled on the y axis (the "2" tick goes), away from the curve ends
+        bnum[0].next_to([x0, y0 + ky * HI, 0], LEFT, buff=0.15).shift(0.08 * UP)
+        bnum[1].next_to([x0, y0 + ky * LO, 0], LEFT, buff=0.15).shift(0.08 * DOWN)
         rt2 = VGroup(Text("95 % band", font_size=TX, color=OKC),
                      MathTex(r"n = 2,\ M = 100", font_size=MS, color=WHITE),
                      Tex(r"from $\chi^2$", font_size=MS, color=GREY_B)).arrange(DOWN, buff=0.3)
@@ -976,7 +976,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(rt2[1]), FadeIn(rt2[2]), run_time=1.0)
             self.at(t, T[3][0])
-            self.play(FadeIn(bnum), run_time=1.2)
+            self.play(FadeIn(bnum), axes[3][1].animate.set_opacity(0), run_time=1.2)
         self.remove(singles)
 
         ins = VGroup(Text("right Q:", font_size=TX, color=EC), Text("inside the band", font_size=TX, color=EC)
@@ -1045,7 +1045,7 @@ class Lecture(LectureScene):
                      MathTex(r"\text{NIS} = \boldsymbol\nu^T S^{-1}\boldsymbol\nu", font_size=MT, color=EC)).arrange(DOWN, buff=0.45)
         self.fitw(eqs, RW - 0.2)
         eqs.move_to([RX, 1.0, 0])
-        txt = ("On a real flight, you never know the true state. But you do know the innovation, the measurement minus its "
+        txt = ("On a real flight, you usually do not know the true state. But you do know the innovation, the measurement minus its "
                "prediction. Normalize it by its covariance S, and you get the normalized innovation squared, NIS.")
         with self.S(txt, cite="Chen et al. 2023, §III.A, p. 6, Eq. (8); NFBP §9.1, p. 93, Eqs. (9.1)–(9.2)") as t:
             T = self.sent_times(t, txt)
@@ -1171,7 +1171,7 @@ class Lecture(LectureScene):
         wa = wpanel(0.55, W_OK, EC, "right Q")
         wb = wpanel(-2.3, W_SMALL, BAD, "Q far too small")
         cap = VGroup(Text("weights of past", font_size=TS, color=NC),
-                     Text("measurements (sketch)", font_size=TS, color=NC)).arrange(DOWN, buff=0.1)
+                     Text("measurements (scalar example)", font_size=TS, color=NC)).arrange(DOWN, buff=0.1)
         self.fitw(cap, CX1 - 1.5 - 0.1)
         cap.move_to([(1.5 + CX1) / 2, 2.3, 0])
         tl = VGroup(Text("old", font_size=TS, color=NC).move_to([CX0 + 0.9, -2.75, 0]),
@@ -1243,7 +1243,7 @@ class Lecture(LectureScene):
                     MathTex(r"\operatorname{rank}\mathcal O = n", font_size=MT, color=EC)).arrange(DOWN, buff=0.25)
         self.fitw(rk, RW - 0.2)
         rk.move_to([RX, 1.0, 0])
-        txt = ("A second cause is a state that the measurements cannot see. For a time invariant model, stack H, then H "
+        txt = ("A second problem is a state that the measurements cannot see. For a time invariant model, stack H, then H "
                "times F, then H times F squared, and so on, up to F to the n minus one. The state is observable if and only if this matrix has "
                "rank n.")
         with self.S(txt, cite="NFBP §1.1.3, p. 4, Eq. (1.25); Åström & Murray 2020, §8.1, p. 8-3, Thm. 8.1") as t:
@@ -1289,7 +1289,9 @@ class Lecture(LectureScene):
         arc_tip = ok(arrow2(arc.point_from_proportion(0.97), arc.point_from_proportion(1.0) + 0.06 * RIGHT, EC, 6, 0.2))
         ans = VGroup(Text("the rotation about b:", font_size=TX, color=EC),
                      Text("b does not change", font_size=TX, color=EC),
-                     MathTex(r"F = \sigma^{-2}\,(I_3 - \mathbf b\,\mathbf b^T)", font_size=MT, color=WHITE),
+                     VGroup(Text("information:", font_size=TX, color=WHITE),
+                            MathTex(r"\sigma^{-2}\,(I_3 - \mathbf b\,\mathbf b^T)", font_size=MT, color=WHITE)
+                            ).arrange(RIGHT, buff=0.2),
                      Text("zero eigenvalue along b", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.28)
         self.fitw(ans, RW - 0.2)
         ans.move_to([RX, 0.1, 0])
@@ -1392,7 +1394,7 @@ class Lecture(LectureScene):
         ).arrange(DOWN, buff=0.4)
         self.fitw(eqs, CX1 - CX0 - 0.6)
         eqs.move_to([0, 0.0, 0])
-        txt = ("Each step back corrects the filter estimate. A gain C k multiplies the difference between the smoothed next "
+        txt = ("Each step back corrects the filter estimate. The gain C k multiplies the difference between the smoothed next "
                "state and the filter's prediction of it. The covariance follows the same pattern.")
         with self.S(txt, cite="M&C §12.3.7.3, p. 468, Eqs. (12.138)–(12.139)") as t:
             T = self.sent_times(t, txt)
@@ -1416,6 +1418,8 @@ class Lecture(LectureScene):
             return ok(Polygon(*pts, stroke_width=0, fill_color=col, fill_opacity=op))
         bf = bandpoly(SIG_F, BC, 0.3)
         bs = bandpoly(SIG_S, EC, 0.45)
+        bf.set_z_index(-2)          # both bands below the error lines, so the blue line stays blue
+        bs.set_z_index(-1)
         ef = polyline([[px0 + kx * k, yc + ky * E5_F[k], 0] for k in ks], BC, 5)
         es = polyline([[px0 + kx * k, yc + ky * E5_S[k], 0] for k in ks], EC, 5)
         leg = VGroup(Text("filter ± 2σ, error", font_size=TS, color=BC),
@@ -1515,12 +1519,13 @@ class Lecture(LectureScene):
         # 2: the band with three averages
         c = mid(1)
         x0 = c[0] - 1.7
-        kx, ky = 3.4 / N_MC, 1.4 / YMAX2
-        yb = c[1] - 0.75
-        band = ok(Rectangle(width=3.4, height=ky * (HI - LO), stroke_width=0, fill_color=OKC, fill_opacity=0.35)
-                  .move_to([c[0], yb + ky * (LO + HI) / 2, 0]))
+        kx, ky = 3.4 / N_MC, 1.75 / YMAX2
+        yb = c[1] - 0.85
+        band = ok(Rectangle(width=3.4, height=ky * (HI - LO), stroke_width=4, stroke_color=OKC, fill_color=OKC,
+                            fill_opacity=0.5).move_to([c[0], yb + ky * (LO + HI) / 2, 0]))
         g = VGroup(band, *[polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(ANEES[r])], col, 4)
-                           for r, col in ((1.0, EC), (0.25, BAD), (4.0, BC))])
+                           for r, col in ((0.25, BAD), (4.0, BC))],
+                   polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(ANEES[1.0])], EC, 4))
         out.append(VGroup(g, cap(1, Text("the 95 % band", font_size=TS))))
         # 3: autocorrelation bars
         c = mid(2)
@@ -1560,21 +1565,17 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("NEES measures the error in units of P. A consistent filter stays inside the chi square band. Above it, the "
-               "filter is overconfident. Below it, the filter is pessimistic.")
-        with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14)", tone="key") as t:
+        txt = ("NEES measures the error in units of the ellipse. A consistent filter stays inside the chi square band. "
+               "Above it, the filter is overconfident. Below it, the filter is pessimistic. NIS and whiteness work on "
+               "real data. A small Q causes divergence, and an unobservable state is never learned. And the smoother "
+               "uses all the data.")
+        with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7; Chen et al. 2018, §II.A, p. 2; M&C pp. 454, 468; "
+                    "NFBP §2.3.2, p. 27", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[1], scale=0.9), run_time=0.9)
-        txt = ("NIS and whiteness work on real data. A small Q and unobservable states cause divergence. And the smoother "
-               "uses all the data.")
-        with self.S(txt, cite="Chen et al. 2018, §II.A, p. 2, Eq. (15); M&C pp. 454, 468; NFBP §2.3.2, p. 27", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
-            for k in range(1, 3):
+            for k, j in ((1, 1), (4, 2), (5, 3), (6, 4)):
                 self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 2], scale=0.9), run_time=0.9)
+                self.play(FadeIn(th[j], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),
