@@ -58,22 +58,22 @@ the narration says), so the repository holds no reference solution of `lts_targe
 | 8 | A simple open-loop pitch profile flies at zero angle of attack through the high-dynamic-pressure region; the load indicator Qα is the product of dynamic pressure and angle of attack. | Hanson et al. 1995, p. 309 (method 1), p. 313 (Q-α definition) | page images |
 | 9 | Thrust aligned with the velocity: gravity alters the flight-path angle — the gravity turn. | Han et al. 2024, §II.A, p. 4 | page image |
 | 10 | V̇ = a − g sin γ, γ̇ = −g cos γ / V; the source treats a landing (−T); for an ascent +a. | Han et al. 2024, Eqs. (1a)–(1b), p. 4 (constant mass; sign of the thrust term converted) | page image |
-| 11 | In one NASA (MSFC) trajectory-design procedure the vehicle lifts off vertically, then pitches over (at constant pitch rates); the pitch-over parameters are iterated. | Hanson et al. 1995, p. 314; Fig. 4, p. 315 | page images |
+| 11 | In one NASA (MSFC) design method the vehicle lifts off vertically, then pitches over at a few constant rates (Hanson's Method 2 procedure); in a gravity turn, the early pitch-over sets up the whole turn (Eq. 1b and the computed fan, not Hanson). | Hanson et al. 1995, p. 314; Fig. 4, p. 315 | page images |
 | 12 | On a round planet the local horizontal turns as the vehicle flies downrange: one extra term in the turn rate (not shown: D1); check: at circular speed and level flight the path does not turn. | Ridderhof et al. 2022, §II, Eq. (1e), p. 5 (term not shown); Chapman 1958, Eq. (6), p. 11 (vertical acceleration g − u²/r: zero at circular speed) | page images |
 | 13 | Key: thrust along the velocity, gravity turns the path; the turn is fastest at low speed (γ̇ ∝ 1/V), so the early pitch kick decides it. | Han et al. 2024, §II.A, Eq. (1b), p. 4; fan computed | page image; numeric |
-| 14 | Closed-loop vacuum guidance — IGM (Saturn vehicles), PEG (Shuttle) — is typically released just after the vehicle leaves the bulk of the atmosphere. | Hanson et al. 1995, p. 310 (and p. 308: two phases, open loop then closed loop) | page images |
+| 14 | Launchers typically switch to closed-loop vacuum guidance — IGM (Saturn vehicles), PEG (Shuttle) — is typically released just after the vehicle leaves the bulk of the atmosphere. | Hanson et al. 1995, p. 310 (and p. 308: two phases, open loop then closed loop) | page images |
 | 15 | Problem: minimum propellant with thrust at its maximum for the whole burn; then the mass flow is fixed and less propellant means a shorter burn. | Mahajan & Condon 2025, Eq. (4), p. 4 (J = −m(t_f)); p. 5 (thrust at maximum the whole burn); Eq. (3) (ṁ = −T/c) | page images; the "shorter burn" step is arithmetic |
 | 16 | Pontryagin's principle: a Hamiltonian with one costate per state; λ̇ = −∂H/∂(state). H on screen = lesson's specialisation of Eq. (5) (flat planet, known a(t)). | Mahajan & Condon 2025, Eqs. (5), (6), (10)–(11), p. 4 | page image |
 | 17 | Three facts: H has no x, h ⇒ λ_x, λ_h constant (constant gravity); x_f free ⇒ λ_x = 0; optimal thrust along −λ_v. | Mahajan & Condon 2025, p. 5 (constant gravity: λ_r constant), p. 6 (free downrange ⇒ λ_r1 = 0, from Eq. 15), Eq. (6), p. 4 | page images |
 | 18 | Linear tangent law: tan θ(t) = tan θ0 − c t ("tangent of the optimal in-plane thrust angle is a linear function of time"); two numbers define the steering. | Mahajan & Condon 2025, text before Eq. (22), p. 6; Hanson et al. 1995, p. 319 | page images (law in the lesson's form; Eq. 22 itself not shown) |
 | 19 | The costate equations contain no thrust term ⇒ the law holds for any known a(t); fixed downrange ⇒ bilinear tangent law. | Mahajan & Condon 2025, Eqs. (10)–(11), p. 4; Eq. (21) and text, p. 6; p. 2 (bilinear form for fixed downrange) | page images |
-| 20 | Key: in vacuum and over a flat planet, steering with a linearly falling tangent is optimal. | Hanson et al. 1995, p. 319 ("optimal for flight in a vacuum over a flat Earth"); Mahajan & Condon 2025, p. 6 | page images |
+| 20 | Key: in vacuum, over a flat planet, with the downrange free, steering with a tangent that is linear in time is optimal. | Hanson et al. 1995, p. 319 ("optimal for flight in a vacuum over a flat Earth"); Mahajan & Condon 2025, p. 6 | page images |
 | 21 | Three unknowns, three conditions: a two-point boundary-value problem. | Mahajan & Condon 2025, p. 6 (TPBVP, unknowns t_f and costates) | page image |
-| 22 | Round planet: vertical acceleration = g − u²/r (u horizontal speed; no lift, no drag); u²/r is the centrifugal term; the flat model leaves it out. | Chapman 1958, Eq. (6), p. 11; pp. 1, 15 ("gravity minus centrifugal force") | page image (p. 11); text (pp. 1, 15) |
+| 22 | Round planet, coasting (no thrust, lift or drag; Chapman's equations hold "in the absence of thrust-type forces"): vertical acceleration = g − u²/r (u horizontal speed); u²/r is the centrifugal term; the flat model leaves it out. | Chapman 1958, Eq. (6), p. 11; pp. 1, 15 ("gravity minus centrifugal force") | page image (p. 11); text (pp. 1, 15) |
 | 23 | Lunar radius 1738.0 km, μ = 4902.799 km³/s²: u²/R ≈ 1.66 m/s² at 1.7 km/s, g ≈ 1.62 m/s²; they almost cancel. | Vallado Table D-3, p. 1041; numbers computed | page image; numeric |
 | 24 | Near burnout the flat model overstates the net pull down; PEG keeps the linear tangent form, uses a more accurate state prediction at the final time, and is run repeatedly. | Chapman 1958, Eq. (6), p. 11; Mahajan & Condon 2025, p. 2 | page images |
-| 25 | Key: the flat model gives the structure of the law; near orbital speed the loop must correct it repeatedly. | Mahajan & Condon 2025, p. 2 ("due to these simplifications … run repetitively … to update the steering commands") | page image |
-| 26 | Recap (key, one block): one model (flat planet, full thrust, angles from the horizontal); gravity turn and early kick; in vacuum the pitch tangent drops linearly in time; the three unknowns are found by flying and correcting; near orbital speed the centrifugal term almost cancels gravity, so the loop keeps correcting. | Mahajan & Condon 2025, pp. 2, 5, 6, Eq. (22); Han et al. 2024, Eqs. (1a)–(1b); Chapman 1958, p. 11 | as rows 7, 13, 18, 21, 23–25 |
+| 25 | Key: the flat model gives the structure of the steering law ("exact" removed); near orbital speed the loop must correct it repeatedly. | Mahajan & Condon 2025, p. 2 ("due to these simplifications … run repetitively … to update the steering commands") | page image |
+| 26 | Recap (key, one block): one model (flat planet, full thrust, angles from the horizontal); gravity turn and early kick; in vacuum, over a flat planet, with the downrange free, the pitch tangent drops linearly in time; the three unknowns are found by flying and correcting; near orbital speed the centrifugal term almost cancels gravity, so the loop keeps correcting. | Mahajan & Condon 2025, pp. 2, 5, 6, Eq. (22); Han et al. 2024, Eqs. (1a)–(1b); Chapman 1958, p. 11 | as rows 7, 13, 18, 21, 23–25 |
 
 ## Computed on screen (no citation needed)
 
@@ -111,7 +111,7 @@ the narration says), so the repository holds no reference solution of `lts_targe
 | three facts (λ_x, λ_h constant; λ_x = 0; thrust along −[λ_vx, λ_vh]) | Mahajan & Condon p. 5, p. 6, Eq. (6) |
 | `tan θ(t) = tan θ0 − c t` | lesson; Mahajan & Condon p. 6 (linear in time; Eq. 22 in costate form not shown); Hanson p. 319 |
 | `p = (tan θ0, c, t_f)`, `F(p) = [h(t_f) − h_f; v_x(t_f) − v_x,f; v_h(t_f)] = 0`, `p ← p − J⁻¹F(p)` | lesson "Targeting" (notebook method; not a source claim) |
-| `−v̇_h = g − u²/r` | Chapman Eq. (6), p. 11 (his v = vertical velocity; lift and drag terms dropped, as in the course model) |
+| `−v̇_h = g − u²/r`, label "coasting: no thrust, no lift, no drag" | Chapman Eq. (6), p. 11 (his v = vertical velocity; no thrust in his model; lift and drag terms dropped) |
 | `u²/R ≈ 1.66`, `g ≈ 1.62 m/s²`, `R = 1738 km` | Vallado Table D-3, p. 1041; computed |
 
 ## Lesson text versus sources
@@ -185,3 +185,19 @@ Changes after the fast checks (Whisper or the signal checks found no clean take)
   "costate" written "kostate" (same sound; spelling only) and "nearly" written "merely" in the
   recap (heard as "nearly" on re-transcription). Open: "costate" is heard as "cost state" in
   the "Three facts" block — respelling requested.
+
+## Changes after the independent claim check (verification.md)
+
+- #17: the Hanson procedure is now "pitches over at a few constant rates" (Method 2); the link to the
+  gravity turn is a separate sentence based on Eq. (1b) and the computed fan.
+- #22: "launchers typically switch" (Hanson p. 310: "Typically … released just after …").
+- #32 and the recap: optimality now states "with the downrange free" and "a tangent that is linear in
+  time" (Mahajan & Condon p. 6; fixed downrange gives the bilinear form).
+- #38: Chapman's Eq. (6) has no thrust: the narration says "When you coast", the label says
+  "coasting: no thrust, no lift, no drag".
+- #42: "exact" removed ("the structure of the steering law").
+- Layout: the gravity-turn sketch now starts with a short vertical segment; the "vertical lift-off,
+  then pitch-over" label sits below the path with an arrow to the corner; the thrust label moved
+  clear of it; "γ = 85°, g = 1.62" moved up away from V̇; "stored pitch table" is two lines away from
+  the PEG path; the u²/r plot has a dashed 1.7 km/s tick.
+- "costate" is now respelled by the framework (PHONON_RESPELL, "co state"); the text keeps "costate".

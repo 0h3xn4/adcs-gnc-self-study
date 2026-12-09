@@ -718,7 +718,7 @@ class Lecture(LectureScene):
         vv = ok(arrow2(P, P + 2.3 * u, VC, 5, 0.24))
         gv = ok(arrow2(P, P + 1.2 * DOWN, GC, 8, 0.26))
         lab = VGroup(Text("thrust along", font_size=TS, color=TC), Text("the velocity", font_size=TS, color=TC))
-        lab.arrange(DOWN, buff=0.1).move_to(P + np.array([2.2, -1.1, 0]))
+        lab.arrange(DOWN, buff=0.1).move_to(P + np.array([2.75, -0.8, 0]))
         lv = MathTex(r"\mathbf v", font_size=MS, color=VC).next_to(P + 2.3 * u, LEFT, buff=0.15)
         lg = MathTex(r"g", font_size=MS, color=GC).next_to(P + 1.2 * DOWN, RIGHT, buff=0.2)
         qa = VGroup(MathTex(r"\text{dense air: } \alpha = 0", font_size=MS, color=WHITE),
@@ -791,7 +791,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(r1k), run_time=1.0)
 
         kick = VGroup(Text("vertical lift-off,", font_size=TS), Text("then pitch-over", font_size=TS)).arrange(DOWN, buff=0.1)
-        kick.move_to([-4.3, gy + 0.85, 0])
+        kick.move_to([-4.6, gy + 0.72, 0])
+        assert kick.get_right()[0] < lab.get_left()[0] - 0.08 and kick.get_top()[1] < lab.get_bottom()[1] - 0.05
         k_arc = ok(arrow2(kick.get_left() + 0.1 * LEFT, np.array([-5.85, gy + 0.65, 0]), VC, 6, 0.2))
         assert kick.get_left()[0] > CX0 and kick.get_top()[1] < -1.2
         txt = ("That is why the first seconds matter. In one NASA design method, the vehicle lifts off vertically, and "
@@ -1135,7 +1136,7 @@ class Lecture(LectureScene):
         mo = VGroup(MathTex(r"F(p) =", font_size=MS, color=OC),
                     MathTex(r"\begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}", font_size=MS, color=OC)).arrange(RIGHT, buff=0.2)
         mo.move_to([RX, -0.6, 0])
-        rf_ = Text("(computed with a root finder)", font_size=TS, color=HZ)
+        rf_ = Text("(root-finder solution)", font_size=TS, color=HZ)
         self.fitw(rf_, RW - 0.4)
         rf_.move_to([RX + 0.15, -1.95, 0])
         txt = ("A root finder corrects all three unknowns. The solution starts at thirty nine degrees, and burns for about "
@@ -1157,13 +1158,15 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_limits(self):
         hd = self.heading("5 · Where the flat model fails")
-        ce = MathTex(r"-\dot v_h = g", r"- \frac{u^2}{r}", font_size=MT).move_to([RX, 1.7, 0])
+        ce = MathTex(r"-\dot v_h = g", r"- \frac{u^2}{r}", font_size=MT).move_to([RX, 1.95, 0])
         ce[1].set_color(OC)
         lab = VGroup(Text("u: horizontal speed", font_size=TS, color=HZ),
-                     Text("coasting: no thrust, lift or drag", font_size=TS, color=HZ),
-                     Text("flat model: no u²/r term", font_size=TS, color=OC)).arrange(DOWN, buff=0.15)
+                     Text("coasting: no thrust,", font_size=TS, color=HZ),
+                     Text("no lift, no drag", font_size=TS, color=HZ),
+                     Text("flat model: no u²/r term", font_size=TS, color=OC)).arrange(DOWN, buff=0.08)
         self.fitw(lab, RW - 0.2)
         lab.move_to([RX, 0.4, 0])
+        assert lab.get_top()[1] < ce.get_bottom()[1] - 0.05
         pl = Plot(-5.8, -0.9, -2.3, 1.6, 1.85, 2.0)
         ax, labs = pl.axes(MathTex(r"u\ \mathrm{(km/s)}", font_size=MS, color=HZ),
                            MathTex(r"\mathrm{m/s^2}", font_size=MS, color=HZ))
@@ -1179,9 +1182,9 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd), FadeIn(ax), FadeIn(labs)], rt=1.0)
             self.at(t, T[1][0])
             self.play(Write(ce), run_time=1.5)
-            self.play(FadeIn(lab[0]), FadeIn(lab[1]), run_time=0.8)
+            self.play(FadeIn(lab[0]), FadeIn(lab[1]), FadeIn(lab[2]), run_time=0.8)
             self.at(t, T[3][0])
-            self.play(FadeIn(lab[2]), run_time=0.8)
+            self.play(FadeIn(lab[3]), run_time=0.8)
 
         q = Text("at 1.7 km/s: how big is u²/r?", font_size=TX, color=VC).move_to([RX, -1.1, 0])
         self.fitw(q, RW - 0.2)
