@@ -929,7 +929,7 @@ class Lecture(LectureScene):
         ggc = MathTex(r"\omega_{gc}", font_size=MS, color=TC).next_to(pg.p(WGC, 1.0), UP, buff=0.2).shift(0.2 * LEFT)
         # Nyquist: 1/GM point and PM angle
         pgm = Dot(o + k * np.array([-1 / GM, 0, 0]), radius=0.1, color=CRIT)
-        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.75, 0.6, 0]))
+        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.5, 0.6, 0]))
         zg = L(WGC)
         ang0 = np.pi
         ang1 = np.angle(zg)
@@ -1033,7 +1033,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(res[0]), run_time=0.8)
             self.play(FadeIn(res[1]), run_time=0.8)
 
-        key = Text("A margin measures how far the curve is from −1.", font_size=TX, color=WHITE).move_to(P3(LX, -2.55))
+        key = VGroup(Text("A margin measures how far", font_size=TX, color=WHITE),
+                     Text("the curve is from −1.", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.12).move_to(P3(LX, -2.5))
         self.fitw(key, LBOX[1] - LBOX[0] - 0.2)
         with self.S("Every margin measures how far the curve stays from minus one. So check all three of them, every time.", cite="FBS §10.3, pp. 10-15–10-17", tone="key") as t:
             self.play(FadeIn(key), run_time=1.0)
@@ -1380,7 +1381,7 @@ class Lecture(LectureScene):
         txt = ("Back to the jet. As the sample period grew to zero point one seconds, the phase margin fell from about "
                "twenty seven to twenty one degrees. So always check the margin of the discrete loop, with the hold and "
                "the delay included.")
-        with self.S(txt, cite="NTRS 19760023114, Table 1.2, p. 13; §1.0, p. 2", tone="key") as t:
+        with self.S(txt, cite="NTRS 19760023114, Table 1.2, p. 13; §1.0, p. 2; FBS §9.6, p. 9-35", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(frb), FadeIn(xl), FadeIn(yl), FadeIn(src)], keep=[hd], rt=1.0)
             self.play(LaggedStart(*[AnimationGroup(GrowFromEdge(b, DOWN), FadeIn(tl_), FadeIn(vl_))
@@ -1449,7 +1450,7 @@ class Lecture(LectureScene):
         g = VGroup(ok(Rectangle(width=1.0, height=1.5, stroke_width=0, fill_color=CRIT, fill_opacity=0.35).move_to(a + 0.1 * LEFT)),
                    ok(DashedVMobject(Circle(radius=R, color=WHITE, stroke_width=4).move_to(a), num_dashes=24)),
                    ok(Circle(radius=R, color=TC, stroke_width=4, fill_color=TC, fill_opacity=0.4).move_to(b)))
-        out.append(VGroup(g, cap(4, Text("pick the map with care", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("choose the map", font_size=TS))))
         return out
 
     def ch_recap(self):
