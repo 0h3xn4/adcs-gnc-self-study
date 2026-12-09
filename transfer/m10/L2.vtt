@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:17.240
+Welcome to Module ten, lesson two. NASA built the Ladee spacecraft to study the dust environment of the Moon. Its flight software was tested in stages. First as models on a workstation. Then on flight-like processors. And finally on development units of the flight avionics.
+
+00:00:17.767 --> 00:00:30.257
+You are in Module ten, lesson two. Lesson one gave you the plant, a six DOF model of your drone. Today you close every loop around it. In lesson three, the inner loop moves to C.
+
+00:00:30.800 --> 00:00:44.440
+First, a short look back. N points north, east and down, and B points front, right and down. The rotors push along minus z of the body. And the mixer turns four rotor thrusts into the thrust and three torques.
+
+00:00:45.417 --> 00:00:58.007
+By the end, you can do three things. Build the cascade of loops, with a mixer and an attitude filter. Explain what the accelerometer of a quadrotor measures. And check a noisy simulation against its requirements.
+
+00:00:58.900 --> 00:01:01.950
+Here is the plan. Six ideas, then a recap.
+
+00:01:02.500 --> 00:01:16.660
+In software in the loop, your flight software runs on a workstation, not on its target processor. It runs in a closed loop with a simulated vehicle. Testing on the target needs an expensive test bed, and has few tools for debugging in real time.
+
+00:01:17.200 --> 00:01:32.630
+Picture two worlds, with a wall between them. On one side, the truth. The plant, with its true mass and its true state. On the other side, the flight software. It sees only sensor outputs. They are noisy, biased and sampled.
+
+00:01:33.167 --> 00:01:41.487
+The flight software also uses the nominal vehicle parameters. The plant may use different, true values. Keep the two worlds apart in your code.
+
+00:01:42.233 --> 00:01:45.833
+Time for a quick check. Which side of the wall may read the true state?
+
+00:01:49.567 --> 00:01:56.727
+Only the plant, and the sensor models that sample it. If the controller reads the true mass, your SIL proves nothing.
+
+00:01:57.717 --> 00:02:00.427
+The flight software sees sensors, never the truth.
+
+00:02:01.300 --> 00:02:11.980
+Your quadrotor has four inputs, but six degrees of freedom. It moves sideways only by tilting. So the controller is a chain of loops, and each loop commands the one inside it.
+
+00:02:12.500 --> 00:02:24.850
+Position gives an acceleration command. That sets the thrust and an attitude command. Attitude gives a rate command. Rate gives three torques. And the allocation turns them into four rotor thrusts.
+
+00:02:25.400 --> 00:02:37.520
+The inner loops must be faster. Then the outer loop can treat the inner loop as nearly ideal. In a vectored thrust example of the Feedback Systems book, the inner loop gets ten times the bandwidth of the outer one.
+
+00:02:38.267 --> 00:02:42.337
+Before I show it. What happens if the inner loop is as slow as the outer one?
+
+00:02:44.967 --> 00:02:54.267
+Let's simulate a simple case. With a ten times faster inner loop, the step is clean. With equal speeds, the overshoot grows from five to thirty nine percent.
+
+00:02:54.800 --> 00:03:07.600
+Design and tune loop by loop, from the inside out. And give the position loop an integrator. Integral action removes a steady error, for example from a wrong mass. Derivation D three shows what happens without it.
+
+00:03:08.583 --> 00:03:12.883
+Inner loops fast, outer loops slow. Tune from the inside out.
+
+00:03:13.767 --> 00:03:26.777
+The position loop asks for an acceleration. But the rotors can only push along minus z of the body. Newton's law in N gives the force they must make. F is m times a command, minus m g e three.
+
+00:03:27.300 --> 00:03:41.130
+Let's compute one. The drone has a mass of one point two kilograms. It should accelerate three meters per second squared north, and one up. Then F is three point six, zero, and minus twelve point nine seven newtons.
+
+00:03:41.667 --> 00:03:54.427
+One vector now fixes two things. The thrust is its length, thirteen point four six newtons. And the body's z axis points exactly opposite to it. Here, that is a tilt of fifteen point five degrees.
+
+00:03:54.967 --> 00:04:14.807
+The heading is still free. You set it with the yaw angle, as in three two one Euler angles. Stack the three body axes as the rows of A B N, and convert to a quaternion. One trap. A simple cross product construction gives a heading slightly off the yaw angle when the drone tilts. Finding the exact one is your job.
+
+00:04:15.333 --> 00:04:28.403
+The attitude loop compares the estimate with this command. It uses the error quaternion, q times the inverse of q command, and returns a rate command. Choose its sign so that the drone takes the short way round.
+
+00:04:29.133 --> 00:04:35.133
+Time for a quick check. The drone faces north and must speed up northward. Does the nose go up or down?
+
+00:04:38.867 --> 00:04:45.157
+Down. The thrust must lean forward, so the body's z axis leans back. The nose drops.
+
+00:04:46.150 --> 00:04:50.700
+One force vector sets the thrust and the tilt. Only the heading is yours to choose.
+
+00:04:51.567 --> 00:05:01.297
+An accelerometer measures specific force. That is the sum of all external forces except gravity, per unit mass. In vector form, f equals a minus g.
+
+00:05:01.833 --> 00:05:09.173
+On a table, a is zero. So the sensor reads minus g along its down axis. In free fall, it reads zero.
+
+00:05:09.700 --> 00:05:22.440
+Many control laws that use only inertial sensors assume something simple. The reading is gravity in body axes, so it points up and shows the tilt. In flight, researchers call that a rather poor approximation.
+
+00:05:23.167 --> 00:05:28.187
+Before I show it. Your drone tilts and speeds up toward the north. Where does the reading point?
+
+00:05:30.833 --> 00:05:45.713
+Along the body's z axis. In an ideal drone, the only force except gravity is the thrust. So the reading is zero, zero, minus T over m, at any tilt. In our example, that is minus eleven point two two.
+
+00:05:46.683 --> 00:05:58.943
+So the reading carries no tilt information. It points up only on average, because a drone that holds its position has zero mean acceleration. Real rotors add small drag forces, which we ignore here.
+
+00:05:59.833 --> 00:06:08.893
+So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the estimate with the gyro, by omega times delta t.
+
+00:06:09.433 --> 00:06:24.013
+Then, if the size of f is close to g, compare two down directions. The measured one, minus f over its length. And the predicted one, the third column of A of q. Rotate the estimate by a fraction k, toward the measurement.
+
+00:06:24.533 --> 00:06:36.673
+Why the name? The integrated gyro drifts, so it goes through a high pass filter. The accelerometer is noisy, but it does not drift. It goes through a low pass. And the two filters add to one.
+
+00:06:37.200 --> 00:06:47.460
+Let's compute how fast a tilt error dies. With a fraction k per step, it shrinks like one minus k, to the power n. A larger k forgets the error faster.
+
+00:06:48.000 --> 00:07:00.160
+Here is the trade off, simulated in hover. A small k filters the accelerometer noise, and its false level hint. But it lets more gyro bias through. Derivation D four asks how much.
+
+00:07:01.150 --> 00:07:12.620
+The yaw gets no correction at all. Gravity is one direction, and a turn about it changes nothing. So the yaw drifts with the gyro bias. That is fine for a short hover, not for a long flight.
+
+00:07:13.500 --> 00:07:33.940
+A SIL run is useful only against requirements. Here are three. Hover within ten centimeters on each axis, after three seconds. A one meter step settles within fifteen centimeters in three seconds, with at most twenty five centimeters of overshoot. And in hover, the attitude estimate stays within two degrees of the truth.
+
+00:07:34.667 --> 00:07:39.487
+Time for a quick check. Here is one example step. Does it pass the step requirement?
+
+00:07:43.233 --> 00:07:52.843
+No. The overshoot is fine, at zero point two one meters. But the peak comes after three seconds. So the run is still outside the band, and it fails.
+
+00:07:53.817 --> 00:07:56.727
+A requirement turns a plot into a pass or a fail.
+
+00:07:57.600 --> 00:08:00.400
+Here are the six ideas again, one picture each.
+
+00:08:01.383 --> 00:08:22.523
+Flight software sees sensors, never the truth. Inner loops are faster, and you tune from the inside out. One force vector sets the thrust and the tilt. The accelerometer of a flying quadrotor carries no tilt information. The complementary filter adds a high pass and a low pass that sum to one. And a requirement turns a run into a pass or a fail.
+
+00:08:23.400 --> 00:08:31.830
+Next, open the lesson notebook. Write the eight functions, tune your gains, and run the lesson check. Derive D three and D four on paper.

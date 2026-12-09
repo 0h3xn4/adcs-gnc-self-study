@@ -1,0 +1,492 @@
+{
+ "id": "m10.L2",
+ "title": "Closed-loop software-in-the-loop",
+ "duration": 512.9,
+ "chapters": [
+  {
+   "title": "Closed-loop software-in-the-loop",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Two worlds",
+   "start": 62.5
+  },
+  {
+   "title": "2 · Loops inside loops",
+   "start": 121.3
+  },
+  {
+   "title": "3 · From acceleration to attitude",
+   "start": 193.8
+  },
+  {
+   "title": "4 · What the accelerometer feels",
+   "start": 291.6
+  },
+  {
+   "title": "5 · The complementary filter",
+   "start": 359.8
+  },
+  {
+   "title": "6 · Pass or fail",
+   "start": 433.5
+  },
+  {
+   "title": "Recap",
+   "start": 477.6
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 105.8,
+   "length": 3.8
+  },
+  {
+   "start": 162.3,
+   "length": 2.7
+  },
+  {
+   "start": 275.1,
+   "length": 3.8
+  },
+  {
+   "start": 328.1,
+   "length": 2.7
+  },
+  {
+   "start": 459.4,
+   "length": 3.9
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Gundy-Burlet 2013, abstract, p. 1; §V, pp. 4–5",
+   "text": "Welcome to Module ten, lesson two. NASA built the Ladee spacecraft to study the dust environment of the Moon. Its flight software was tested in stages. First as models on a workstation. Then on flight-like processors. And finally on development units of the flight avionics."
+  },
+  {
+   "time": 30.8,
+   "cite": "course model, lesson m10 L1; M&C §3.3.1, p. 79",
+   "text": "First, a short look back. N points north, east and down, and B points front, right and down. The rotors push along minus z of the body. And the mixer turns four rotor thrusts into the thrust and three torques."
+  },
+  {
+   "time": 62.5,
+   "cite": "NASA Tech Briefs NPO-30689 (JPL, 2004)",
+   "text": "In software in the loop, your flight software runs on a workstation, not on its target processor. It runs in a closed loop with a simulated vehicle. Testing on the target needs an expensive test bed, and has few tools for debugging in real time."
+  },
+  {
+   "time": 121.3,
+   "cite": "FBS §15.4, p. 15-18 (cascade control)",
+   "text": "Your quadrotor has four inputs, but six degrees of freedom. It moves sideways only by tilting. So the controller is a chain of loops, and each loop commands the one inside it."
+  },
+  {
+   "time": 145.4,
+   "cite": "FBS Example 12.9, pp. 12-27–12-28",
+   "text": "The inner loops must be faster. Then the outer loop can treat the inner loop as nearly ideal. In a vectored thrust example of the Feedback Systems book, the inner loop gets ten times the bandwidth of the outer one."
+  },
+  {
+   "time": 174.8,
+   "cite": "FBS §15.4, p. 15-19; §11.1, p. 11-4",
+   "text": "Design and tune loop by loop, from the inside out. And give the position loop an integrator. Integral action removes a steady error, for example from a wrong mass. Derivation D three shows what happens without it."
+  },
+  {
+   "time": 188.1,
+   "cite": "FBS §15.4, p. 15-19; Example 12.9, p. 12-28",
+   "text": "Inner loops fast, outer loops slow. Tune from the inside out."
+  },
+  {
+   "time": 193.8,
+   "cite": "M&C §3.3.1, p. 79; course frames (m10 L1)",
+   "text": "The position loop asks for an acceleration. But the rotors can only push along minus z of the body. Newton's law in N gives the force they must make. F is m times a command, minus m g e three."
+  },
+  {
+   "time": 235.0,
+   "cite": "M&C §2.9.6, p. 55; §2.4, p. 27",
+   "text": "The heading is still free. You set it with the yaw angle, as in three two one Euler angles. Stack the three body axes as the rows of A B N, and convert to a quaternion. One trap. A simple cross product construction gives a heading slightly off the yaw angle when the drone tilts. Finding the exact one is your job."
+  },
+  {
+   "time": 255.3,
+   "cite": "M&C §7.2, p. 289, Eq. (7.2); p. 291, Eq. (7.12)",
+   "text": "The attitude loop compares the estimate with this command. It uses the error quaternion, q times the inverse of q command, and returns a rate command. Choose its sign so that the drone takes the short way round."
+  },
+  {
+   "time": 285.7,
+   "cite": "M&C §3.3.1, p. 79",
+   "text": "One force vector sets the thrust and the tilt. Only the heading is yours to choose."
+  },
+  {
+   "time": 291.6,
+   "cite": "Martin & Sarras 2016, §II, p. 2; M&C §3.3.1, p. 79",
+   "text": "An accelerometer measures specific force. That is the sum of all external forces except gravity, per unit mass. In vector form, f equals a minus g."
+  },
+  {
+   "time": 301.8,
+   "cite": "Martin & Sarras 2016, §II, p. 2; M&C §3.3.1, p. 79",
+   "text": "On a table, a is zero. So the sensor reads minus g along its down axis. In free fall, it reads zero."
+  },
+  {
+   "time": 309.7,
+   "cite": "Martin & Sarras 2016, §I, p. 1",
+   "text": "Many control laws that use only inertial sensors assume something simple. The reading is gravity in body axes, so it points up and shows the tilt. In flight, researchers call that a rather poor approximation."
+  },
+  {
+   "time": 330.8,
+   "cite": "Martin & Sarras 2016, §II, p. 2 (drag terms set to zero)",
+   "text": "Along the body's z axis. In an ideal drone, the only force except gravity is the thrust. So the reading is zero, zero, minus T over m, at any tilt. In our example, that is minus eleven point two two."
+  },
+  {
+   "time": 346.2,
+   "cite": "Martin & Sarras 2016, §I–II, pp. 1–2",
+   "text": "So the reading carries no tilt information. It points up only on average, because a drone that holds its position has zero mean acceleration. Real rotors add small drag forces, which we ignore here."
+  },
+  {
+   "time": 359.8,
+   "cite": "M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61); FBS §15.4, p. 15-23",
+   "text": "So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the estimate with the gyro, by omega times delta t."
+  },
+  {
+   "time": 369.4,
+   "cite": "M&C §2.4, p. 27; course algorithm (gnc.h)",
+   "text": "Then, if the size of f is close to g, compare two down directions. The measured one, minus f over its length. And the predicted one, the third column of A of q. Rotate the estimate by a fraction k, toward the measurement."
+  },
+  {
+   "time": 384.5,
+   "cite": "FBS §15.4, pp. 15-23–15-24, Eq. (15.9)",
+   "text": "Why the name? The integrated gyro drifts, so it goes through a high pass filter. The accelerometer is noisy, but it does not drift. It goes through a low pass. And the two filters add to one."
+  },
+  {
+   "time": 420.7,
+   "cite": "M&C §5.1, p. 184",
+   "text": "The yaw gets no correction at all. Gravity is one direction, and a turn about it changes nothing. So the yaw drifts with the gyro bias. That is fine for a short hover, not for a long flight."
+  },
+  {
+   "time": 480.9,
+   "cite": "NPO-30689; FBS pp. 15-19, 12-28, 15-24; M&C p. 79; Martin & Sarras 2016, p. 2",
+   "text": "Flight software sees sensors, never the truth. Inner loops are faster, and you tune from the inside out. One force vector sets the thrust and the tilt. The accelerometer of a flying quadrotor carries no tilt information. The complementary filter adds a high pass and a low pass that sum to one. And a requirement turns a run into a pass or a fail."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 17.24,
+   "text": "Welcome to Module ten, lesson two. NASA built the Ladee spacecraft to study the dust environment of the Moon. Its flight software was tested in stages. First as models on a workstation. Then on flight-like processors. And finally on development units of the flight avionics.",
+   "tone": "normal",
+   "wav": "5832c96d75396b7c.wav"
+  },
+  {
+   "start": 17.767,
+   "end": 30.257,
+   "text": "You are in Module ten, lesson two. Lesson one gave you the plant, a six DOF model of your drone. Today you close every loop around it. In lesson three, the inner loop moves to C.",
+   "tone": "normal",
+   "wav": "acf04ac8a9916b2c.wav"
+  },
+  {
+   "start": 30.8,
+   "end": 44.44,
+   "text": "First, a short look back. N points north, east and down, and B points front, right and down. The rotors push along minus z of the body. And the mixer turns four rotor thrusts into the thrust and three torques.",
+   "tone": "normal",
+   "wav": "d41250f50c27d23b.wav"
+  },
+  {
+   "start": 45.417,
+   "end": 58.007,
+   "text": "By the end, you can do three things. Build the cascade of loops, with a mixer and an attitude filter. Explain what the accelerometer of a quadrotor measures. And check a noisy simulation against its requirements.",
+   "tone": "key",
+   "wav": "141329b5628abec1.wav"
+  },
+  {
+   "start": 58.9,
+   "end": 61.95,
+   "text": "Here is the plan. Six ideas, then a recap.",
+   "tone": "normal",
+   "wav": "6786b3001fda453b.wav"
+  },
+  {
+   "start": 62.5,
+   "end": 76.66,
+   "text": "In software in the loop, your flight software runs on a workstation, not on its target processor. It runs in a closed loop with a simulated vehicle. Testing on the target needs an expensive test bed, and has few tools for debugging in real time.",
+   "tone": "normal",
+   "wav": "7c95efd60e9e53bd.wav"
+  },
+  {
+   "start": 77.2,
+   "end": 92.63,
+   "text": "Picture two worlds, with a wall between them. On one side, the truth. The plant, with its true mass and its true state. On the other side, the flight software. It sees only sensor outputs. They are noisy, biased and sampled.",
+   "tone": "normal",
+   "wav": "d801e83013d3dc0f.wav"
+  },
+  {
+   "start": 93.167,
+   "end": 101.487,
+   "text": "The flight software also uses the nominal vehicle parameters. The plant may use different, true values. Keep the two worlds apart in your code.",
+   "tone": "normal",
+   "wav": "793ed1abc3c182d5.wav"
+  },
+  {
+   "start": 102.233,
+   "end": 105.833,
+   "text": "Time for a quick check. Which side of the wall may read the true state?",
+   "tone": "question",
+   "wav": "be5272ed410ffda4.wav"
+  },
+  {
+   "start": 109.567,
+   "end": 116.727,
+   "text": "Only the plant, and the sensor models that sample it. If the controller reads the true mass, your SIL proves nothing.",
+   "tone": "normal",
+   "wav": "c7cb0cadbf32ca50.wav"
+  },
+  {
+   "start": 117.717,
+   "end": 120.427,
+   "text": "The flight software sees sensors, never the truth.",
+   "tone": "key",
+   "wav": "f5c940846746f314.wav"
+  },
+  {
+   "start": 121.3,
+   "end": 131.98,
+   "text": "Your quadrotor has four inputs, but six degrees of freedom. It moves sideways only by tilting. So the controller is a chain of loops, and each loop commands the one inside it.",
+   "tone": "normal",
+   "wav": "c311e1cc0113bf8d.wav"
+  },
+  {
+   "start": 132.5,
+   "end": 144.85,
+   "text": "Position gives an acceleration command. That sets the thrust and an attitude command. Attitude gives a rate command. Rate gives three torques. And the allocation turns them into four rotor thrusts.",
+   "tone": "normal",
+   "wav": "b282422c9cfefde8.wav"
+  },
+  {
+   "start": 145.4,
+   "end": 157.52,
+   "text": "The inner loops must be faster. Then the outer loop can treat the inner loop as nearly ideal. In a vectored thrust example of the Feedback Systems book, the inner loop gets ten times the bandwidth of the outer one.",
+   "tone": "normal",
+   "wav": "3f15dc0619762861.wav"
+  },
+  {
+   "start": 158.267,
+   "end": 162.337,
+   "text": "Before I show it. What happens if the inner loop is as slow as the outer one?",
+   "tone": "question",
+   "wav": "432bf224442e007a.wav"
+  },
+  {
+   "start": 164.967,
+   "end": 174.267,
+   "text": "Let's simulate a simple case. With a ten times faster inner loop, the step is clean. With equal speeds, the overshoot grows from five to thirty nine percent.",
+   "tone": "normal",
+   "wav": "c199028e388f2dc3.wav"
+  },
+  {
+   "start": 174.8,
+   "end": 187.6,
+   "text": "Design and tune loop by loop, from the inside out. And give the position loop an integrator. Integral action removes a steady error, for example from a wrong mass. Derivation D three shows what happens without it.",
+   "tone": "normal",
+   "wav": "8572fce87c97f4de.wav"
+  },
+  {
+   "start": 188.583,
+   "end": 192.883,
+   "text": "Inner loops fast, outer loops slow. Tune from the inside out.",
+   "tone": "key",
+   "wav": "f65cd96dfc6d98f8.wav"
+  },
+  {
+   "start": 193.767,
+   "end": 206.777,
+   "text": "The position loop asks for an acceleration. But the rotors can only push along minus z of the body. Newton's law in N gives the force they must make. F is m times a command, minus m g e three.",
+   "tone": "normal",
+   "wav": "b232f76764ecec18.wav"
+  },
+  {
+   "start": 207.3,
+   "end": 221.13,
+   "text": "Let's compute one. The drone has a mass of one point two kilograms. It should accelerate three meters per second squared north, and one up. Then F is three point six, zero, and minus twelve point nine seven newtons.",
+   "tone": "normal",
+   "wav": "4b3a87ca7c399573.wav"
+  },
+  {
+   "start": 221.667,
+   "end": 234.427,
+   "text": "One vector now fixes two things. The thrust is its length, thirteen point four six newtons. And the body's z axis points exactly opposite to it. Here, that is a tilt of fifteen point five degrees.",
+   "tone": "normal",
+   "wav": "fe3738556bfdc949.wav"
+  },
+  {
+   "start": 234.967,
+   "end": 254.807,
+   "text": "The heading is still free. You set it with the yaw angle, as in three two one Euler angles. Stack the three body axes as the rows of A B N, and convert to a quaternion. One trap. A simple cross product construction gives a heading slightly off the yaw angle when the drone tilts. Finding the exact one is your job.",
+   "tone": "normal",
+   "wav": "d68c43bae5bf683a.wav"
+  },
+  {
+   "start": 255.333,
+   "end": 268.403,
+   "text": "The attitude loop compares the estimate with this command. It uses the error quaternion, q times the inverse of q command, and returns a rate command. Choose its sign so that the drone takes the short way round.",
+   "tone": "normal",
+   "wav": "6e2f1fd44ead2c13.wav"
+  },
+  {
+   "start": 269.133,
+   "end": 275.133,
+   "text": "Time for a quick check. The drone faces north and must speed up northward. Does the nose go up or down?",
+   "tone": "question",
+   "wav": "4c9ef55e1d1e37ee.wav"
+  },
+  {
+   "start": 278.867,
+   "end": 285.157,
+   "text": "Down. The thrust must lean forward, so the body's z axis leans back. The nose drops.",
+   "tone": "normal",
+   "wav": "677d2c4e4191c4ca.wav"
+  },
+  {
+   "start": 286.15,
+   "end": 290.7,
+   "text": "One force vector sets the thrust and the tilt. Only the heading is yours to choose.",
+   "tone": "key",
+   "wav": "44cad6bb76df285f.wav"
+  },
+  {
+   "start": 291.567,
+   "end": 301.297,
+   "text": "An accelerometer measures specific force. That is the sum of all external forces except gravity, per unit mass. In vector form, f equals a minus g.",
+   "tone": "normal",
+   "wav": "4acf42c0bce08db0.wav"
+  },
+  {
+   "start": 301.833,
+   "end": 309.173,
+   "text": "On a table, a is zero. So the sensor reads minus g along its down axis. In free fall, it reads zero.",
+   "tone": "normal",
+   "wav": "d4c73734218b3f27.wav"
+  },
+  {
+   "start": 309.7,
+   "end": 322.44,
+   "text": "Many control laws that use only inertial sensors assume something simple. The reading is gravity in body axes, so it points up and shows the tilt. In flight, researchers call that a rather poor approximation.",
+   "tone": "normal",
+   "wav": "cf19d71126dd3c65.wav"
+  },
+  {
+   "start": 323.167,
+   "end": 328.187,
+   "text": "Before I show it. Your drone tilts and speeds up toward the north. Where does the reading point?",
+   "tone": "question",
+   "wav": "367ddb499638387f.wav"
+  },
+  {
+   "start": 330.833,
+   "end": 345.713,
+   "text": "Along the body's z axis. In an ideal drone, the only force except gravity is the thrust. So the reading is zero, zero, minus T over m, at any tilt. In our example, that is minus eleven point two two.",
+   "tone": "normal",
+   "wav": "1f0e0066612a6db6.wav"
+  },
+  {
+   "start": 346.683,
+   "end": 358.943,
+   "text": "So the reading carries no tilt information. It points up only on average, because a drone that holds its position has zero mean acceleration. Real rotors add small drag forces, which we ignore here.",
+   "tone": "key",
+   "wav": "08d6e1e5e663d52a.wav"
+  },
+  {
+   "start": 359.833,
+   "end": 368.893,
+   "text": "So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the estimate with the gyro, by omega times delta t.",
+   "tone": "normal",
+   "wav": "86bc5a54c21eb536.wav"
+  },
+  {
+   "start": 369.433,
+   "end": 384.013,
+   "text": "Then, if the size of f is close to g, compare two down directions. The measured one, minus f over its length. And the predicted one, the third column of A of q. Rotate the estimate by a fraction k, toward the measurement.",
+   "tone": "normal",
+   "wav": "9dbb8ab850a32a99.wav"
+  },
+  {
+   "start": 384.533,
+   "end": 396.673,
+   "text": "Why the name? The integrated gyro drifts, so it goes through a high pass filter. The accelerometer is noisy, but it does not drift. It goes through a low pass. And the two filters add to one.",
+   "tone": "normal",
+   "wav": "2693ad043ecd1040.wav"
+  },
+  {
+   "start": 397.2,
+   "end": 407.46,
+   "text": "Let's compute how fast a tilt error dies. With a fraction k per step, it shrinks like one minus k, to the power n. A larger k forgets the error faster.",
+   "tone": "normal",
+   "wav": "a056ecb1ce877334.wav"
+  },
+  {
+   "start": 408.0,
+   "end": 420.16,
+   "text": "Here is the trade off, simulated in hover. A small k filters the accelerometer noise, and its false level hint. But it lets more gyro bias through. Derivation D four asks how much.",
+   "tone": "normal",
+   "wav": "abf033c6cd279875.wav"
+  },
+  {
+   "start": 421.15,
+   "end": 432.62,
+   "text": "The yaw gets no correction at all. Gravity is one direction, and a turn about it changes nothing. So the yaw drifts with the gyro bias. That is fine for a short hover, not for a long flight.",
+   "tone": "key",
+   "wav": "0c50a327602b1d87.wav"
+  },
+  {
+   "start": 433.5,
+   "end": 453.94,
+   "text": "A SIL run is useful only against requirements. Here are three. Hover within ten centimeters on each axis, after three seconds. A one meter step settles within fifteen centimeters in three seconds, with at most twenty five centimeters of overshoot. And in hover, the attitude estimate stays within two degrees of the truth.",
+   "tone": "normal",
+   "wav": "8fbf70efc0d38935.wav"
+  },
+  {
+   "start": 454.667,
+   "end": 459.487,
+   "text": "Time for a quick check. Here is one example step. Does it pass the step requirement?",
+   "tone": "question",
+   "wav": "179f98c5efe0af5c.wav"
+  },
+  {
+   "start": 463.233,
+   "end": 472.843,
+   "text": "No. The overshoot is fine, at zero point two one meters. But the peak comes after three seconds. So the run is still outside the band, and it fails.",
+   "tone": "normal",
+   "wav": "85016eeffc74c536.wav"
+  },
+  {
+   "start": 473.817,
+   "end": 476.727,
+   "text": "A requirement turns a plot into a pass or a fail.",
+   "tone": "key",
+   "wav": "1bb832801bd30a32.wav"
+  },
+  {
+   "start": 477.6,
+   "end": 480.4,
+   "text": "Here are the six ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "7f67cebc6de6874d.wav"
+  },
+  {
+   "start": 481.383,
+   "end": 502.523,
+   "text": "Flight software sees sensors, never the truth. Inner loops are faster, and you tune from the inside out. One force vector sets the thrust and the tilt. The accelerometer of a flying quadrotor carries no tilt information. The complementary filter adds a high pass and a low pass that sum to one. And a requirement turns a run into a pass or a fail.",
+   "tone": "key",
+   "wav": "149fc16cbe9f356d.wav"
+  },
+  {
+   "start": 503.4,
+   "end": 511.83,
+   "text": "Next, open the lesson notebook. Write the eight functions, tune your gains, and run the lesson check. Derive D three and D four on paper.",
+   "tone": "normal",
+   "wav": "f521413c447bb48c.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m10/L2.mp4",
+ "subtitles": "m10/L2.vtt",
+ "poster": "m10/L2.jpg",
+ "size_bytes": 13603929
+}
