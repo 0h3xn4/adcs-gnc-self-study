@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- Video lectures for Module 3 (L1 the two-body problem, L2 classical
+  orbital elements, L3 Kepler's equation and propagation, L4 frames and
+  time) and M04 L1 (Cowell's method and the J2 acceleration), each with a
+  sources file and a verification record.
+
+### Fixed
+
+- Narration respellings so the voice says precession, nutation, sidereal,
+  apoapsis, oblate and perifocal correctly (it said "procession",
+  "mutation", "side real", "apopesis", "ablate", "parafocal"). The M02 L3
+  video is re-rendered with them.
+- M04 L1 lesson: J2 is about 400 times J3 (Vallado's constants table), not
+  "almost 1000 times"; the along-track error cite now points to pp. 520
+  and 747. The same ratio is fixed in interview item m04.i01.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added
