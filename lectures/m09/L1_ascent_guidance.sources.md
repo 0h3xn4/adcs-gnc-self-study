@@ -201,3 +201,8 @@ Changes after the fast checks (Whisper or the signal checks found no clean take)
   clear of it; "γ = 85°, g = 1.62" moved up away from V̇; "stored pitch table" is two lines away from
   the PEG path; the u²/r plot has a dashed 1.7 km/s tick.
 - "costate" is now respelled by the framework (PHONON_RESPELL, "co state"); the text keeps "costate".
+- Re-render after the check: 8.9 min, 45 blocks, 1410 words, 0 VISUAL, 0 AUDIO, only the four think
+  pauses; audio audit 45 clips 0 problems, mp4 0 clipping/clicks/overlaps. Listen check (faster-whisper,
+  beam 5) of the changed blocks and of "costate" (#24, #25): heard as "co-state" in all; changed
+  blocks heard as written. In #31 the transcript drops the first word "In"; the take check and the
+  audit pass it.

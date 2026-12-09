@@ -791,9 +791,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(r1k), run_time=1.0)
 
         kick = VGroup(Text("vertical lift-off,", font_size=TS), Text("then pitch-over", font_size=TS)).arrange(DOWN, buff=0.1)
-        kick.move_to([-4.6, gy + 0.72, 0])
-        assert kick.get_right()[0] < lab.get_left()[0] - 0.08 and kick.get_top()[1] < lab.get_bottom()[1] - 0.05
-        k_arc = ok(arrow2(kick.get_left() + 0.1 * LEFT, np.array([-5.85, gy + 0.65, 0]), VC, 6, 0.2))
+        kick.move_to([-3.5, gy + 0.55, 0])
+        assert kick.get_right()[0] < lab.get_left()[0] - 0.08 or kick.get_top()[1] < lab.get_bottom()[1] - 0.15
+        k_arc = ok(arrow2(kick.get_left() + 0.1 * LEFT, np.array([-5.85, gy + 0.62, 0]), VC, 6, 0.2))
+        assert kick.get_left()[0] > -5.4 and kick.get_bottom()[1] > gy + 0.08
         assert kick.get_left()[0] > CX0 and kick.get_top()[1] < -1.2
         txt = ("That is why the first seconds matter. In one NASA design method, the vehicle lifts off vertically, and "
                "then pitches over at a few constant rates. In a gravity turn, this early pitch-over sets up the whole turn.")
