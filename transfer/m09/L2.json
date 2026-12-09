@@ -1,0 +1,526 @@
+{
+ "id": "m09.L2",
+ "title": "Powered descent: polynomial guidance",
+ "duration": 546.6,
+ "chapters": [
+  {
+   "title": "Powered descent: polynomial guidance",
+   "start": 0.0
+  },
+  {
+   "title": "1 · The miss: ZEM and ZEV",
+   "start": 83.5
+  },
+  {
+   "title": "2 · Minimum energy: a straight line",
+   "start": 176.8
+  },
+  {
+   "title": "3 · Feedback: plan again, every cycle",
+   "start": 276.7
+  },
+  {
+   "title": "4 · Apollo: aim the final acceleration",
+   "start": 359.0
+  },
+  {
+   "title": "5 · Choosing the time-to-go",
+   "start": 431.7
+  },
+  {
+   "title": "Recap",
+   "start": 503.5
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 115.7,
+   "length": 2.7
+  },
+  {
+   "start": 157.1,
+   "length": 3.7
+  },
+  {
+   "start": 195.1,
+   "length": 2.7
+  },
+  {
+   "start": 257.1,
+   "length": 3.8
+  },
+  {
+   "start": 295.2,
+   "length": 2.7
+  },
+  {
+   "start": 401.3,
+   "length": 3.7
+  },
+  {
+   "start": 465.2,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Kraft et al. 1970, NASA TM X-58038, p. 2",
+   "text": "Welcome to Module nine, lesson two. Picture the powered descent of Apollo eleven. Its plan had three phases. First came braking, for efficiency. Then approach, so the crew could see the landing area. Last came landing, with manual control down to touchdown."
+  },
+  {
+   "time": 17.4,
+   "cite": "Kraft et al. 1970, pp. 2–3; Malyuta Survey §3.1, p. 32",
+   "text": "In the first two phases, one guidance law flew the lander, with new targets for each phase. It shaped the acceleration as a quadratic in time. Today you build a simpler law of the same family, and you see why it works."
+  },
+  {
+   "time": 40.7,
+   "cite": "Han et al. 2024, §II.A, p. 4, Eq. (1b); Mahajan & Condon 2025, p. 6, Eq. (22); p. 2",
+   "text": "Let's look back at lesson one. In a gravity turn, the thrust points along the velocity, and gravity bends the path. In vacuum, over a flat planet, with the downrange distance free, the best steering angle has a tangent that changes linearly with time. And the Shuttle's guidance solved its problem again, about every two seconds."
+  },
+  {
+   "time": 83.5,
+   "cite": "Malyuta Survey §3.1, pp. 30–31, Eq. (59b); Han et al. 2024, p. 4",
+   "text": "Here is the setup. A lander flies the last few kilometers above an airless body. The ground is flat, and gravity is one constant vector. The motion is then simple. The second derivative of r equals a plus g."
+  },
+  {
+   "time": 97.4,
+   "cite": "Malyuta Survey p. 31; Vallado §6.7, p. 373, Eq. (6-42)",
+   "text": "Here, a means the thrust acceleration. That is the thrust divided by the mass. Gravity is not part of it. The mass drops out of the problem. The delta v you spend is the integral of the length of a, over time."
+  },
+  {
+   "time": 118.4,
+   "cite": "Malyuta Survey §3.1, pp. 31–32, Eqs. (61a)–(61b)",
+   "text": "You coast on a ballistic arc, and the arc misses the target. That miss is the zero effort miss, ZEM. The velocity error at the same moment is the zero effort velocity, ZEV."
+  },
+  {
+   "time": 160.8,
+   "cite": "Malyuta Survey §3.1, p. 31, Eqs. (60)–(61)",
+   "text": "No, it does not. ZEM and ZEV already contain the pull of gravity. So a law written in them commands the thrust alone."
+  },
+  {
+   "time": 170.2,
+   "cite": "Malyuta Survey §3.1, pp. 31–32",
+   "text": "ZEM and ZEV hold everything the guidance must correct, gravity included."
+  },
+  {
+   "time": 176.8,
+   "cite": "Malyuta Survey §3.1, p. 31, Problem (59); Everett & Iyer 2020, p. 3, Eq. (5)",
+   "text": "Now choose the command. You must reach the target position and velocity, exactly at the final time. Of all the commands that do it, take the one with the smallest integral of a squared. That is a minimum energy problem, with a fixed final time."
+  },
+  {
+   "time": 197.8,
+   "cite": "Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 2, Eq. (1)",
+   "text": "A straight line. Each axis gets an acceleration that changes linearly with time. Let's check it numerically, without any formula. Every sample is free to move, and still they all line up."
+  },
+  {
+   "time": 209.7,
+   "cite": "Malyuta Survey §3.1, p. 32 (affine acceleration)",
+   "text": "Integrate a straight line twice, and the position is a cubic in time. A cubic has four coefficients. Four conditions fix them. Position and velocity now, and position and velocity at the end."
+  },
+  {
+   "time": 222.8,
+   "cite": "Malyuta Survey §3.1, p. 31, Eq. (60) (gains not shown)",
+   "text": "Now solve for the acceleration right now, and write it with ZEM and ZEV. You get a gain times ZEM over time to go squared, plus a gain times ZEV over time to go. Finding the two gains is derivation D three."
+  },
+  {
+   "time": 239.7,
+   "cite": "Malyuta Survey §3.1, pp. 31–32; Everett & Iyer 2020, p. 3",
+   "text": "This law is called E guidance. It minimizes energy, not fuel. Energy adds up the square of the command. Fuel adds up its length. Lesson three treats minimum fuel."
+  },
+  {
+   "time": 269.7,
+   "cite": "Malyuta Survey §3.1, pp. 31–32, Eq. (60)",
+   "text": "The minimum energy command is a straight line in time, set by ZEM and ZEV."
+  },
+  {
+   "time": 276.7,
+   "cite": "Malyuta Survey §3.1, p. 31",
+   "text": "So far, this is a plan, computed once. Now run the law again at every guidance cycle, from the state you are in. Explicit guidance works this way. It looks at the targets directly, each time it computes a command."
+  },
+  {
+   "time": 297.9,
+   "cite": "lesson m09 L2 (objective 2); computed",
+   "text": "Let's fly it. The dots are the feedback commands, once per second. They sit right on the line of the plan. From a point on the plan, the rest of the flight is the tail of the same problem. Showing it is your notebook task."
+  },
+  {
+   "time": 325.5,
+   "cite": "Malyuta Survey §3.1, p. 31, Eq. (60); lesson m09 L2",
+   "text": "There is a price. Look at the ZEM part of the law. It is divided by the square of the time to go. Compare ten seconds to go with fifty. That factor grows twenty five times. So small errors give large commands."
+  },
+  {
+   "time": 339.4,
+   "cite": "Kraft et al. 1970, pp. 2–3",
+   "text": "Apollo, under automatic guidance, did not fly its law to touchdown. At ten seconds to go, a vertical descent began. Its rate of descent was normally three feet per second."
+  },
+  {
+   "time": 350.9,
+   "cite": "Malyuta Survey §3.1, p. 31; lesson m09 L2",
+   "text": "On the plan, feedback gives the same command as the plan. Off the plan, it makes a new plan from where you are."
+  },
+  {
+   "time": 359.0,
+   "cite": "Everett & Iyer 2020, p. 3",
+   "text": "The straight line law has a weakness that mattered to Apollo. You cannot choose the final acceleration. So the final thrust direction, and with it the lander's attitude, is left free. Apollo's engineers saw that as a setback. Their crews had to see out."
+  },
+  {
+   "time": 374.9,
+   "cite": "Malyuta Survey §3.1, p. 32, Eq. (62); Everett & Iyer 2020, p. 3, Eqs. (8)–(9)",
+   "text": "Apollo added one more target, the acceleration at the end. Allow one more coefficient, and the acceleration becomes a quadratic in time. The position becomes a quartic. The command of this law is derivation D four. In our example, the final target is a thrust acceleration, pointing straight up. Gravity stays separate."
+  },
+  {
+   "time": 415.6,
+   "cite": "Kraft et al. 1970, pp. 2–3; Everett & Iyer 2020, p. 3",
+   "text": "Apollo flew this law in its first two phases, each with its own targets. The price is small. A NASA study notes that it lands slightly less payload than the straight line law."
+  },
+  {
+   "time": 426.5,
+   "cite": "Everett & Iyer 2020, p. 3",
+   "text": "If you target the final acceleration, you choose the final attitude."
+  },
+  {
+   "time": 431.7,
+   "cite": "Everett & Iyer 2020, p. 4, Eq. (11)",
+   "text": "One number is still open, the final time. There are many ways to set it. One solves a quartic equation in the time to go once, and then counts it down. Another loads a value found in simulations before flight."
+  },
+  {
+   "time": 444.5,
+   "cite": "lesson m09 L2; Vallado §6.7, p. 373, Eq. (6-42)",
+   "text": "Here, you search it. Look at the trade. Too short, and the command grows like one over time to go squared, maybe beyond the engine. Too long, and you fight gravity longer. A pure hover needs a thrust acceleration of g, so it costs g times the hover time."
+  },
+  {
+   "time": 497.5,
+   "cite": "lesson m09 L2; Everett & Iyer 2020, p. 4",
+   "text": "Search the final time for the least delta v, and check the limit along the whole profile."
+  },
+  {
+   "time": 506.9,
+   "cite": "Malyuta Survey §3.1, pp. 31–32, Eqs. (60)–(61); Everett & Iyer 2020, pp. 3–4",
+   "text": "ZEM and ZEV are the misses of a coast, with gravity inside. The minimum energy command is a straight line in time. Flown as feedback, it repeats its plan, and corrects errors as they come. Apollo added a final acceleration target, for the final attitude. And the final time is a trade. Search it for the least delta v, within the engine limit."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 16.82,
+   "text": "Welcome to Module nine, lesson two. Picture the powered descent of Apollo eleven. Its plan had three phases. First came braking, for efficiency. Then approach, so the crew could see the landing area. Last came landing, with manual control down to touchdown.",
+   "tone": "normal",
+   "wav": "847c70dac1279a28.wav"
+  },
+  {
+   "start": 17.367,
+   "end": 30.297,
+   "text": "In the first two phases, one guidance law flew the lander, with new targets for each phase. It shaped the acceleration as a quadratic in time. Today you build a simpler law of the same family, and you see why it works.",
+   "tone": "normal",
+   "wav": "b9e0ec4140b5e85e.wav"
+  },
+  {
+   "start": 30.833,
+   "end": 40.133,
+   "text": "Here is where you are. Lesson one covered guidance on the way up. This lesson brings a lander down. Lesson three then adds hard limits, with convex optimization.",
+   "tone": "normal",
+   "wav": "1ea823f7faf2ddeb.wav"
+  },
+  {
+   "start": 40.667,
+   "end": 60.817,
+   "text": "Let's look back at lesson one. In a gravity turn, the thrust points along the velocity, and gravity bends the path. In vacuum, over a flat planet, with the downrange distance free, the best steering angle has a tangent that changes linearly with time. And the Shuttle's guidance solved its problem again, about every two seconds.",
+   "tone": "normal",
+   "wav": "182bda4b42806f03.wav"
+  },
+  {
+   "start": 61.817,
+   "end": 78.597,
+   "text": "By the end, you can do three things. First, compute ZEM and ZEV, and the minimum energy command. Second, explain why the feedback law repeats the open loop plan. Third, choose the time to go, with a delta v search under an acceleration limit.",
+   "tone": "key",
+   "wav": "2c6990df0cb1c19e.wav"
+  },
+  {
+   "start": 79.467,
+   "end": 82.917,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 83.467,
+   "end": 96.847,
+   "text": "Here is the setup. A lander flies the last few kilometers above an airless body. The ground is flat, and gravity is one constant vector. The motion is then simple. The second derivative of r equals a plus g.",
+   "tone": "normal",
+   "wav": "6759460f5877193f.wav"
+  },
+  {
+   "start": 97.367,
+   "end": 110.257,
+   "text": "Here, a means the thrust acceleration. That is the thrust divided by the mass. Gravity is not part of it. The mass drops out of the problem. The delta v you spend is the integral of the length of a, over time.",
+   "tone": "normal",
+   "wav": "413d29fd1a5dbc2c.wav"
+  },
+  {
+   "start": 111.0,
+   "end": 115.81,
+   "text": "Now a simple question. If you switch the engine off now, where are you at the final time?",
+   "tone": "question",
+   "wav": "f838622f7a7c7976.wav"
+  },
+  {
+   "start": 118.433,
+   "end": 130.993,
+   "text": "You coast on a ballistic arc, and the arc misses the target. That miss is the zero effort miss, ZEM. The velocity error at the same moment is the zero effort velocity, ZEV.",
+   "tone": "normal",
+   "wav": "fabf4e52d54a7533.wav"
+  },
+  {
+   "start": 131.533,
+   "end": 149.503,
+   "text": "Let's compute it for our example. The lander is two kilometers downrange and one and a half kilometers up. It moves toward the site at sixty meters per second, and sinks at forty. With fifty seconds to go, the arc ends one kilometer past the site, and more than two and a half kilometers below it.",
+   "tone": "normal",
+   "wav": "121a9c28d713cac9.wav"
+  },
+  {
+   "start": 150.233,
+   "end": 157.143,
+   "text": "Time for a quick check. Gravity sits inside ZEM and ZEV. Does the law need a separate gravity term?",
+   "tone": "question",
+   "wav": "68aa1f74286c1112.wav"
+  },
+  {
+   "start": 160.767,
+   "end": 169.617,
+   "text": "No, it does not. ZEM and ZEV already contain the pull of gravity. So a law written in them commands the thrust alone.",
+   "tone": "normal",
+   "wav": "e51033f3c87296a9.wav"
+  },
+  {
+   "start": 170.617,
+   "end": 175.907,
+   "text": "ZEM and ZEV hold everything the guidance must correct, gravity included.",
+   "tone": "key",
+   "wav": "c331abe8b3f31fba.wav"
+  },
+  {
+   "start": 176.8,
+   "end": 190.85,
+   "text": "Now choose the command. You must reach the target position and velocity, exactly at the final time. Of all the commands that do it, take the one with the smallest integral of a squared. That is a minimum energy problem, with a fixed final time.",
+   "tone": "normal",
+   "wav": "79c709d757c14bf4.wav"
+  },
+  {
+   "start": 191.6,
+   "end": 195.15,
+   "text": "Before I show it. What shape does the best command have over time?",
+   "tone": "question",
+   "wav": "cb6574a0fca769d6.wav"
+  },
+  {
+   "start": 197.767,
+   "end": 209.117,
+   "text": "A straight line. Each axis gets an acceleration that changes linearly with time. Let's check it numerically, without any formula. Every sample is free to move, and still they all line up.",
+   "tone": "normal",
+   "wav": "f772ee531a7a2bb8.wav"
+  },
+  {
+   "start": 209.917,
+   "end": 222.107,
+   "text": "Integrate a straight line twice, and the position is a cubic in time. A cubic has four coefficients. Four conditions fix them. Position and velocity now, and position and velocity at the end.",
+   "tone": "plain",
+   "wav": "6c2d0a2bc94bd1f8.wav"
+  },
+  {
+   "start": 222.833,
+   "end": 239.163,
+   "text": "Now solve for the acceleration right now, and write it with ZEM and ZEV. You get a gain times ZEM over time to go squared, plus a gain times ZEV over time to go. Finding the two gains is derivation D three.",
+   "tone": "normal",
+   "wav": "7ed8e3980888b6de.wav"
+  },
+  {
+   "start": 239.7,
+   "end": 250.7,
+   "text": "This law is called E guidance. It minimizes energy, not fuel. Energy adds up the square of the command. Fuel adds up its length. Lesson three treats minimum fuel.",
+   "tone": "normal",
+   "wav": "2490ad18f25eea09.wav"
+  },
+  {
+   "start": 251.433,
+   "end": 257.123,
+   "text": "Time for a quick check. You sit at rest on the target, with no gravity. What must the command be?",
+   "tone": "question",
+   "wav": "d8273a45397ff8dc.wav"
+  },
+  {
+   "start": 260.767,
+   "end": 269.177,
+   "text": "Zero. ZEM and ZEV are both zero, so the law asks for nothing. Use this case to test your own gains.",
+   "tone": "normal",
+   "wav": "bc6c90054f41d2af.wav"
+  },
+  {
+   "start": 270.15,
+   "end": 275.86,
+   "text": "The minimum energy command is a straight line in time, set by ZEM and ZEV.",
+   "tone": "key",
+   "wav": "518af14080321df7.wav"
+  },
+  {
+   "start": 276.733,
+   "end": 289.963,
+   "text": "So far, this is a plan, computed once. Now run the law again at every guidance cycle, from the state you are in. Explicit guidance works this way. It looks at the targets directly, each time it computes a command.",
+   "tone": "normal",
+   "wav": "025e145d016cd490.wav"
+  },
+  {
+   "start": 290.7,
+   "end": 295.28,
+   "text": "Before I show it. On the path of the plan, does the new command differ from the plan?",
+   "tone": "question",
+   "wav": "6086f0525ab361c0.wav"
+  },
+  {
+   "start": 297.9,
+   "end": 310.54,
+   "text": "Let's fly it. The dots are the feedback commands, once per second. They sit right on the line of the plan. From a point on the plan, the rest of the flight is the tail of the same problem. Showing it is your notebook task.",
+   "tone": "normal",
+   "wav": "7c0ce9402965289d.wav"
+  },
+  {
+   "start": 311.067,
+   "end": 324.977,
+   "text": "Now the real world. At twenty seconds, a velocity error of five meters per second appears. The old plan, flown blindly, misses by one hundred fifty meters. The feedback law plans again, and lands on the target.",
+   "tone": "normal",
+   "wav": "76299d1a38664b06.wav"
+  },
+  {
+   "start": 325.5,
+   "end": 338.86,
+   "text": "There is a price. Look at the ZEM part of the law. It is divided by the square of the time to go. Compare ten seconds to go with fifty. That factor grows twenty five times. So small errors give large commands.",
+   "tone": "normal",
+   "wav": "14119d7cc0101ed2.wav"
+  },
+  {
+   "start": 339.4,
+   "end": 350.37,
+   "text": "Apollo, under automatic guidance, did not fly its law to touchdown. At ten seconds to go, a vertical descent began. Its rate of descent was normally three feet per second.",
+   "tone": "normal",
+   "wav": "967d869caab63a70.wav"
+  },
+  {
+   "start": 351.35,
+   "end": 358.08,
+   "text": "On the plan, feedback gives the same command as the plan. Off the plan, it makes a new plan from where you are.",
+   "tone": "key",
+   "wav": "40a4bf92e64c7c4c.wav"
+  },
+  {
+   "start": 358.967,
+   "end": 374.327,
+   "text": "The straight line law has a weakness that mattered to Apollo. You cannot choose the final acceleration. So the final thrust direction, and with it the lander's attitude, is left free. Apollo's engineers saw that as a setback. Their crews had to see out.",
+   "tone": "normal",
+   "wav": "d283ec0f379bfa2e.wav"
+  },
+  {
+   "start": 374.867,
+   "end": 395.077,
+   "text": "Apollo added one more target, the acceleration at the end. Allow one more coefficient, and the acceleration becomes a quadratic in time. The position becomes a quartic. The command of this law is derivation D four. In our example, the final target is a thrust acceleration, pointing straight up. Gravity stays separate.",
+   "tone": "normal",
+   "wav": "487e38837658a673.wav"
+  },
+  {
+   "start": 395.8,
+   "end": 401.4,
+   "text": "Time for a quick check. With the final acceleration added, how many conditions fix each axis?",
+   "tone": "question",
+   "wav": "4a75f453787bc459.wav"
+  },
+  {
+   "start": 405.033,
+   "end": 415.023,
+   "text": "Five. Position and velocity now. Position, velocity and acceleration at the end. Five conditions fix the five coefficients of the position polynomial.",
+   "tone": "normal",
+   "wav": "7654684609b0411e.wav"
+  },
+  {
+   "start": 415.567,
+   "end": 426.257,
+   "text": "Apollo flew this law in its first two phases, each with its own targets. The price is small. A NASA study notes that it lands slightly less payload than the straight line law.",
+   "tone": "normal",
+   "wav": "bb9d24132f4f5139.wav"
+  },
+  {
+   "start": 426.95,
+   "end": 430.82,
+   "text": "If you target the final acceleration, you choose the final attitude.",
+   "tone": "key",
+   "wav": "03d0af55e9bf5ec9.wav"
+  },
+  {
+   "start": 431.7,
+   "end": 443.96,
+   "text": "One number is still open, the final time. There are many ways to set it. One solves a quartic equation in the time to go once, and then counts it down. Another loads a value found in simulations before flight.",
+   "tone": "normal",
+   "wav": "d40db416f5953cdf.wav"
+  },
+  {
+   "start": 444.5,
+   "end": 460.91,
+   "text": "Here, you search it. Look at the trade. Too short, and the command grows like one over time to go squared, maybe beyond the engine. Too long, and you fight gravity longer. A pure hover needs a thrust acceleration of g, so it costs g times the hover time.",
+   "tone": "normal",
+   "wav": "e55a908ab0469b28.wav"
+  },
+  {
+   "start": 461.633,
+   "end": 465.183,
+   "text": "Before I show it. Is there a cheapest final time, and where?",
+   "tone": "question",
+   "wav": "890a8a22a112f886.wav"
+  },
+  {
+   "start": 467.8,
+   "end": 482.65,
+   "text": "Let's compute the delta v of each plan for our example. The curve has a minimum near forty three seconds, at about one hundred thirty meters per second. Far to the right, it climbs by one point six two for every extra second. That is the rate of a hover.",
+   "tone": "normal",
+   "wav": "dec4eb5f91e838c6.wav"
+  },
+  {
+   "start": 483.167,
+   "end": 497.287,
+   "text": "Now add an engine limit. Say five meters per second squared, along the whole profile. The cheapest plan needs about six, so it is not allowed. The best allowed time is about forty seven seconds, for less than three meters per second more.",
+   "tone": "normal",
+   "wav": "770cd4519fd6c529.wav"
+  },
+  {
+   "start": 497.983,
+   "end": 502.653,
+   "text": "Search the final time for the least delta v, and check the limit along the whole profile.",
+   "tone": "key",
+   "wav": "50a6c378c2c20b3e.wav"
+  },
+  {
+   "start": 503.533,
+   "end": 506.373,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 507.35,
+   "end": 530.5,
+   "text": "ZEM and ZEV are the misses of a coast, with gravity inside. The minimum energy command is a straight line in time. Flown as feedback, it repeats its plan, and corrects errors as they come. Apollo added a final acceleration target, for the final attitude. And the final time is a trade. Search it for the least delta v, within the engine limit.",
+   "tone": "key",
+   "wav": "dcab1bbe52756cd7.wav"
+  },
+  {
+   "start": 531.4,
+   "end": 545.56,
+   "text": "Next, open the lesson notebook. Write the five functions, and run the lesson check. Then fly your law with a thrust bias. Before you run it, what do you expect near touchdown? Finally, derive D three and D four on paper.",
+   "tone": "normal",
+   "wav": "6594790b06c412b7.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m09/L2.mp4",
+ "subtitles": "m09/L2.vtt",
+ "poster": "m09/L2.jpg",
+ "size_bytes": 13994834
+}

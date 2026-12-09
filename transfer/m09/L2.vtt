@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:16.820
+Welcome to Module nine, lesson two. Picture the powered descent of Apollo eleven. Its plan had three phases. First came braking, for efficiency. Then approach, so the crew could see the landing area. Last came landing, with manual control down to touchdown.
+
+00:00:17.367 --> 00:00:30.297
+In the first two phases, one guidance law flew the lander, with new targets for each phase. It shaped the acceleration as a quadratic in time. Today you build a simpler law of the same family, and you see why it works.
+
+00:00:30.833 --> 00:00:40.133
+Here is where you are. Lesson one covered guidance on the way up. This lesson brings a lander down. Lesson three then adds hard limits, with convex optimization.
+
+00:00:40.667 --> 00:01:00.817
+Let's look back at lesson one. In a gravity turn, the thrust points along the velocity, and gravity bends the path. In vacuum, over a flat planet, with the downrange distance free, the best steering angle has a tangent that changes linearly with time. And the Shuttle's guidance solved its problem again, about every two seconds.
+
+00:01:01.817 --> 00:01:18.597
+By the end, you can do three things. First, compute ZEM and ZEV, and the minimum energy command. Second, explain why the feedback law repeats the open loop plan. Third, choose the time to go, with a delta v search under an acceleration limit.
+
+00:01:19.467 --> 00:01:22.917
+Here is the plan. Five ideas, then a short recap.
+
+00:01:23.467 --> 00:01:36.847
+Here is the setup. A lander flies the last few kilometers above an airless body. The ground is flat, and gravity is one constant vector. The motion is then simple. The second derivative of r equals a plus g.
+
+00:01:37.367 --> 00:01:50.257
+Here, a means the thrust acceleration. That is the thrust divided by the mass. Gravity is not part of it. The mass drops out of the problem. The delta v you spend is the integral of the length of a, over time.
+
+00:01:51.000 --> 00:01:55.810
+Now a simple question. If you switch the engine off now, where are you at the final time?
+
+00:01:58.433 --> 00:02:10.993
+You coast on a ballistic arc, and the arc misses the target. That miss is the zero effort miss, ZEM. The velocity error at the same moment is the zero effort velocity, ZEV.
+
+00:02:11.533 --> 00:02:29.503
+Let's compute it for our example. The lander is two kilometers downrange and one and a half kilometers up. It moves toward the site at sixty meters per second, and sinks at forty. With fifty seconds to go, the arc ends one kilometer past the site, and more than two and a half kilometers below it.
+
+00:02:30.233 --> 00:02:37.143
+Time for a quick check. Gravity sits inside ZEM and ZEV. Does the law need a separate gravity term?
+
+00:02:40.767 --> 00:02:49.617
+No, it does not. ZEM and ZEV already contain the pull of gravity. So a law written in them commands the thrust alone.
+
+00:02:50.617 --> 00:02:55.907
+ZEM and ZEV hold everything the guidance must correct, gravity included.
+
+00:02:56.800 --> 00:03:10.850
+Now choose the command. You must reach the target position and velocity, exactly at the final time. Of all the commands that do it, take the one with the smallest integral of a squared. That is a minimum energy problem, with a fixed final time.
+
+00:03:11.600 --> 00:03:15.150
+Before I show it. What shape does the best command have over time?
+
+00:03:17.767 --> 00:03:29.117
+A straight line. Each axis gets an acceleration that changes linearly with time. Let's check it numerically, without any formula. Every sample is free to move, and still they all line up.
+
+00:03:29.917 --> 00:03:42.107
+Integrate a straight line twice, and the position is a cubic in time. A cubic has four coefficients. Four conditions fix them. Position and velocity now, and position and velocity at the end.
+
+00:03:42.833 --> 00:03:59.163
+Now solve for the acceleration right now, and write it with ZEM and ZEV. You get a gain times ZEM over time to go squared, plus a gain times ZEV over time to go. Finding the two gains is derivation D three.
+
+00:03:59.700 --> 00:04:10.700
+This law is called E guidance. It minimizes energy, not fuel. Energy adds up the square of the command. Fuel adds up its length. Lesson three treats minimum fuel.
+
+00:04:11.433 --> 00:04:17.123
+Time for a quick check. You sit at rest on the target, with no gravity. What must the command be?
+
+00:04:20.767 --> 00:04:29.177
+Zero. ZEM and ZEV are both zero, so the law asks for nothing. Use this case to test your own gains.
+
+00:04:30.150 --> 00:04:35.860
+The minimum energy command is a straight line in time, set by ZEM and ZEV.
+
+00:04:36.733 --> 00:04:49.963
+So far, this is a plan, computed once. Now run the law again at every guidance cycle, from the state you are in. Explicit guidance works this way. It looks at the targets directly, each time it computes a command.
+
+00:04:50.700 --> 00:04:55.280
+Before I show it. On the path of the plan, does the new command differ from the plan?
+
+00:04:57.900 --> 00:05:10.540
+Let's fly it. The dots are the feedback commands, once per second. They sit right on the line of the plan. From a point on the plan, the rest of the flight is the tail of the same problem. Showing it is your notebook task.
+
+00:05:11.067 --> 00:05:24.977
+Now the real world. At twenty seconds, a velocity error of five meters per second appears. The old plan, flown blindly, misses by one hundred fifty meters. The feedback law plans again, and lands on the target.
+
+00:05:25.500 --> 00:05:38.860
+There is a price. Look at the ZEM part of the law. It is divided by the square of the time to go. Compare ten seconds to go with fifty. That factor grows twenty five times. So small errors give large commands.
+
+00:05:39.400 --> 00:05:50.370
+Apollo, under automatic guidance, did not fly its law to touchdown. At ten seconds to go, a vertical descent began. Its rate of descent was normally three feet per second.
+
+00:05:51.350 --> 00:05:58.080
+On the plan, feedback gives the same command as the plan. Off the plan, it makes a new plan from where you are.
+
+00:05:58.967 --> 00:06:14.327
+The straight line law has a weakness that mattered to Apollo. You cannot choose the final acceleration. So the final thrust direction, and with it the lander's attitude, is left free. Apollo's engineers saw that as a setback. Their crews had to see out.
+
+00:06:14.867 --> 00:06:35.077
+Apollo added one more target, the acceleration at the end. Allow one more coefficient, and the acceleration becomes a quadratic in time. The position becomes a quartic. The command of this law is derivation D four. In our example, the final target is a thrust acceleration, pointing straight up. Gravity stays separate.
+
+00:06:35.800 --> 00:06:41.400
+Time for a quick check. With the final acceleration added, how many conditions fix each axis?
+
+00:06:45.033 --> 00:06:55.023
+Five. Position and velocity now. Position, velocity and acceleration at the end. Five conditions fix the five coefficients of the position polynomial.
+
+00:06:55.567 --> 00:07:06.257
+Apollo flew this law in its first two phases, each with its own targets. The price is small. A NASA study notes that it lands slightly less payload than the straight line law.
+
+00:07:06.950 --> 00:07:10.820
+If you target the final acceleration, you choose the final attitude.
+
+00:07:11.700 --> 00:07:23.960
+One number is still open, the final time. There are many ways to set it. One solves a quartic equation in the time to go once, and then counts it down. Another loads a value found in simulations before flight.
+
+00:07:24.500 --> 00:07:40.910
+Here, you search it. Look at the trade. Too short, and the command grows like one over time to go squared, maybe beyond the engine. Too long, and you fight gravity longer. A pure hover needs a thrust acceleration of g, so it costs g times the hover time.
+
+00:07:41.633 --> 00:07:45.183
+Before I show it. Is there a cheapest final time, and where?
+
+00:07:47.800 --> 00:08:02.650
+Let's compute the delta v of each plan for our example. The curve has a minimum near forty three seconds, at about one hundred thirty meters per second. Far to the right, it climbs by one point six two for every extra second. That is the rate of a hover.
+
+00:08:03.167 --> 00:08:17.287
+Now add an engine limit. Say five meters per second squared, along the whole profile. The cheapest plan needs about six, so it is not allowed. The best allowed time is about forty seven seconds, for less than three meters per second more.
+
+00:08:17.983 --> 00:08:22.653
+Search the final time for the least delta v, and check the limit along the whole profile.
+
+00:08:23.533 --> 00:08:26.373
+Here are the five ideas again, one picture each.
+
+00:08:27.350 --> 00:08:50.500
+ZEM and ZEV are the misses of a coast, with gravity inside. The minimum energy command is a straight line in time. Flown as feedback, it repeats its plan, and corrects errors as they come. Apollo added a final acceleration target, for the final attitude. And the final time is a trade. Search it for the least delta v, within the engine limit.
+
+00:08:51.400 --> 00:09:05.560
+Next, open the lesson notebook. Write the five functions, and run the lesson check. Then fly your law with a thrust bias. Before you run it, what do you expect near touchdown? Finally, derive D three and D four on paper.
