@@ -1240,7 +1240,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(dhi), GrowArrow(up), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ans), run_time=0.9)
-            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, in step with the Sun.",
+            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, with the Sun.",
                                 cite="Vallado §11.4.1, p. 863") as t2:
                 self.seq(t2, [(Indicate(c3, color=NC, scale_factor=1.03), 1.5)])
 

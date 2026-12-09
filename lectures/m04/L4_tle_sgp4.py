@@ -1117,7 +1117,7 @@ class Lecture(LectureScene):
                      Text("+1 to 3 km per day", font_size=TS, color=KP),
                      Text("sketch: quoted rates", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT,
                                                                                       buff=0.25)
-        self.fitw(cap, 4.0)
+        self.fitw(cap, 4.6)
         cap.move_to([0, 0.85, 0]).align_to(P(0.25, 0), LEFT)
         for d_ in np.linspace(0, days, 50):                          # the fan stays right of the caption
             yy = P(d_, 1 + 3 * d_)[1]
@@ -1147,7 +1147,7 @@ class Lecture(LectureScene):
         earth, xax, xl = self.top_view(c, Rd)
         ra = np.arctan2(R0[1], R0[0]) / D2R
         sat = Dot(c + 2.55 * dirv(ra), radius=0.13, color=WHITE)
-        view = Text("seen from above the north pole", font_size=TS, color=GREY_B).move_to([LX, 2.4, 0])
+        view = Text("view from the north pole", font_size=TS, color=GREY_B).move_to([LX, 2.4, 0])
         self.fitw(view, 6.0)
         side = VGroup(Text("SGP4 output: TEME", font_size=TX, color=SG),
                       Text("true equator, mean equinox", font_size=TS),
@@ -1244,7 +1244,7 @@ class Lecture(LectureScene):
         gap = ok(DoubleArrow(tip_t, tip_j, buff=0.05, color=WHITE, stroke_width=5, tip_length=0.16))
         gl = MathTex(rf"\approx {TJ_GAP:.1f}\ \mathrm{{km}}", font_size=MT, color=WHITE).move_to([3.3, -0.2, 0])
         gsrc = Text("book example, April 2004", font_size=TS, color=GREY_B).next_to(gl, DOWN, buff=0.25)
-        grow = Text("grows with the years since 2000", font_size=TS, color=KP).next_to(gsrc, DOWN, buff=0.25)
+        grow = Text("grows away from 2000", font_size=TS, color=KP).next_to(gsrc, DOWN, buff=0.25)
         self.fitw(grow, 6.0)
         txt = ("No. In the book's example from April two thousand four, the two position vectors differ by about ten "
                "kilometers. And precession makes the gap larger, the further the date is from two thousand.")
@@ -1269,7 +1269,7 @@ class Lecture(LectureScene):
         tr1 = mp.track(0, i1, SG, 6)
         trk = ValueTracker(0)
         dot = always_redraw(lambda: Dot(mp.P(*GT[int(trk.get_value())]), radius=0.12, color=WHITE))
-        cap = Text("ISS, SGP4, from the TLE epoch · grid only, no coastlines", font_size=TS, color=GREY_B)
+        cap = Text("ISS via SGP4 · grid only, no coastlines", font_size=TS, color=GREY_B)
         self.fitw(cap, mp.x1 - mp.x0 - 0.3)
         cap.move_to([(mp.x0 + mp.x1) / 2, mp.P(-75, 0)[1], 0])
         txt = ("Now put the orbit on a map. The ground track is the path of the point right below the satellite. Here "

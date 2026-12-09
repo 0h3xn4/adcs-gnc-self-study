@@ -149,8 +149,8 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | r_PEF = R3(θ_GMST) r_TEME; "polar motion: left out" | Vallado p. 233, Eq. (3-90) (page image) |
 | θ_GMST = 67310.54841 s + (876600 h + 8640184.812866 s) T_UT1 + 0.093104 T² − 6.2 × 10⁻⁶ T³; T_UT1 = (JD_UT1 − 2451545.0)/36525; θ_GMST ≈ 327.8° at the epoch | Vallado p. 188, Eq. (3-47) (page image); computed |
 | |UT1 − UTC| ≤ 0.9 s; 0.9 s × ω⊕ R ≈ 420 m | Vallado p. 180; computed |
-| r_TEME, r_J2000, ≈ 9.8 km, "book example, April 2004", "grows with the years since 2000", "angle exaggerated" | Vallado p. 232, Table 3-6 and caption; p. 220 |
-| map grid; "ISS, SGP4, from the TLE epoch · grid only, no coastlines" | computed |
+| r_TEME, r_J2000, ≈ 9.8 km, "book example, April 2004", "grows away from 2000", "angle exaggerated" | Vallado p. 232, Table 3-6 and caption; p. 220 |
+| map grid; "ISS via SGP4 · grid only, no coastlines" | computed |
 | "each new track starts further west" | Vallado pp. 121–122 |
 | T ≈ 92.8 min: Earth turns 23.3°; SGP4 track: 23.6° west (+ node drift) | computed; Vallado p. 659 |
 | ellipse with normal, φ_gd, φ_gc; "up = the surface normal", "it misses the Earth's center", "geodetic latitude: its angle"; "flattening exaggerated" | Vallado pp. 135–136, Fig. 3-3 |
