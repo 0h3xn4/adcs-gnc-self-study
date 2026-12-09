@@ -87,8 +87,8 @@ pp. 328–330, after Escobal):
   a very large $r_b$. (15.58 is also where the Hohmann $\Delta v$, scaled by
   the initial circular speed, has its maximum, Eq. 6-6.)
 
-The cost is time: in Vallado's Example 6-2 the bi-elliptic transfer takes
-about 594 h, against 5.3 h for the Hohmann of Example 6-1. You will find
+The cost is time: in Vallado's Example 6-2 (from 1.03 to 60 Earth radii,
+through $r_b$ = 80 Earth radii) the bi-elliptic transfer takes about 594 h. You will find
 these crossings in the plot below.
 
 ### Plane changes
@@ -111,8 +111,8 @@ multiply $v$ by the cosine of the flight-path angle). At LEO speed
 
 The transfer from a 28.5 deg LEO to GEO is the classic case (Vallado
 Fig. 6-13): the burn at apogee circularises and removes most of the
-inclination. Vallado's optimum (Table 6-3) puts only a few percent of the
-plane change into the first burn. An inclination-only change must be at a
+inclination. Vallado's optimum (Table 6-3) puts only a small part (about 5 to 10 %)
+of the plane change into the first burn. An inclination-only change must be at a
 **node** (where the orbit crosses the equator), because the nodes are the
 only points common to the old and the new orbit (Vallado §6.4.2, p. 342).
 
@@ -203,6 +203,5 @@ derive("m08.D1", "...")   # symbols: mu, r1, r2
 
 ## Go deeper (optional)
 
-  (orbital manoeuvres).
 * Vallado, "Fundamentals of Astrodynamics and Applications", Chapter 6
   (orbital manoeuvring).
