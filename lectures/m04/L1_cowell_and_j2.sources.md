@@ -38,7 +38,7 @@ E = v²/2 − μ/r − U_J2 as in the lesson but never expands the J2 term (D2).
 gives no J2 acceleration in mm/s² and no radial component as a function of
 latitude (drills m04.j2-accel): only the equator/pole directions, the factor 2,
 and the lesson's own check value at 500 km (≈ 1.4 × 10⁻³ of point-mass gravity,
-with the lesson's formula 3/2 J2 (R/r)²). It gives no J2 energy term in kJ/kg
+the value only; the narration and the screen do not give its formula). It gives no J2 energy term in kJ/kg
 (drill m04.j2-energy; the energy plot has no numbers on its vertical axis). It
 gives no node rate (Lesson 2; the turning h is shown over "six days" without an
 angle). It recommends no rtol/atol values and shows no error-versus-rtol curve
@@ -62,20 +62,20 @@ asks the learner to sketch the expected result first. It does not pose the check
 | 11a | The extra factor (R/r)² makes the J2 term fade faster with height than point-mass gravity; screen: U_J2 ∝ 1/r³ versus U0 ∝ 1/r (at fixed latitude, read off Eq. 8-21). | Vallado §8.6.1, p. 545, Eq. (8-21) | page image |
 | 12 | Plain words: z/r = sin(latitude) (geocentric, Eq. 8-21 argument sin φ_gc); the zonal term depends on latitude, not on longitude (p. 547: for m = 0 the dependence on longitude vanishes); J2 ≈ 1.08 × 10⁻³ (spoken "about ten to the minus three"); more than four hundred times larger than the next coefficient (computed from the table: J2/|J3| = 427; p. 547 says "almost 1000 times", see below). | Vallado §8.6.1, pp. 545, 547; Constants & Conversions | page images; numeric (asserted) |
 | 13 | (Computed) the gradient of U_J2 on a ring at 500 km: inward over the equator, outward over the poles, twice as strong at the poles. | computed (complex-step gradient; asserted) | numeric |
-| 14 | (Computed) at 500 km over the equator |a_J2|/(μ/r²) ≈ 1.4 × 10⁻³ = 3/2 J2 (R/r)² (the lesson's check value); leaving it out spoils long predictions. | computed; Vallado §8.2, p. 519 | numeric (asserted); text (519) |
+| 14 | (Computed) at 500 km over the equator |a_J2|/(μ/r²) ≈ 1.4 × 10⁻³ (the lesson's check value); leaving it out spoils long predictions. | computed; Vallado §8.2, p. 519 | numeric (asserted); text (519) |
 | 15 | Key: the J2 pull is the gradient of one potential; D1 asks for its z component. | Vallado §8.2, p. 522; §8.6.1, p. 545, Eq. (8-21) | page images |
 | 16 | The z axis of the inertial frame (ECI) is the spin axis, fixed (the lesson's assumption); the zonal field is symmetric about the polar axis (the dependence on longitude vanishes for m = 0), so a turn of the Earth about z leaves it unchanged; in the inertial frame the J2 potential does not depend on time. | Vallado §8.6.1, p. 547 | page image |
-| 17 | Neglected motion of the axis: general precession about 50″ per year in longitude; nutation (narration: "a small periodic nod") with maximum amplitude about 17″ in longitude. | Vallado §3.7, pp. 206–207 | text |
+| 17 | Neglected motion of the axis: general precession about 50″ per year in longitude; nutation ("adds a small periodic nod") with maximum amplitude about 17″ in longitude. | Vallado §3.7, pp. 206–207 | text |
 | 18 | Terms that depend on longitude (sectoral: bands of longitude; tesseral: tiles) are tied to the rotating Earth (evaluated in the Earth-fixed frame, p. 549 footnote), so in the inertial frame their potential changes with time. | Vallado §8.6.1, pp. 548–549 | text; the time dependence in ECI is the lesson's conclusion from these pages |
 | 19 | Key: fix the spin axis and keep only J2; then the field does not change with time (in the inertial frame). | Vallado §8.6.1, p. 547 | page image |
 | 20 | Gravity (central body) is a conservative force; the total energy of a conservative system is constant; the energy includes the J2 potential (E = v²/2 − U0 − U_J2, lesson); D2 asks to show Ė = 0. | Vallado §8.2, pp. 521–522 | page images |
 | 21 | (Computed, after the prediction) example orbit 500 km, 55°: the two-body energy wiggles twice per orbit, E stays flat. | computed (DOP853, rtol 1e-11; asserted) | numeric |
-| 21a | Plain words: energy moves back and forth between the two-body part and the J2 part; their sum is constant. Screen: v²/2 − μ/r = E + U_J2 (the lesson's E rearranged). | lesson; computed (row 21) | numeric |
+| 21a | Plain words: energy moves back and forth between the two-body part and the J2 part; their sum is constant. Screen: ε = E + U_J2, with ε = v²/2 − μ/r introduced in the prediction question (the lesson's E rearranged). | lesson; computed (row 21) | numeric |
 | 22 | a computed from the two-body energy with ε = −μ/(2a) swings too: about 13 km (computed). | Vallado §1.3.3, p. 27, Eq. (1-21); computed | page image; numeric (asserted) |
 | 23 | The J2 field does not depend on longitude, so ∂U/∂λ = 0 (Eq. 8-25 carries the factor m, zero for zonal terms) and it exerts no torque about the spin axis (computed: (r × a_J2)_z = 0); h_z stays constant; h_x, h_y change: the orbit plane turns (computed over six days). | Vallado §8.6.1, pp. 547, 550, Eq. (8-25) | page images; numeric (asserted) |
 | 24 | (Quick-check answer) drag is non-conservative: total energy is not conserved (loss of energy); with ε = −μ/(2a), lower energy means a smaller a; lesson three. | Vallado §8.6.2, p. 551; §1.3.3, p. 27, Eq. (1-21) | page images |
 | 25 | Key: with J2 the total energy and h_z stay constant; any drift comes from the integrator (numerical solutions suffer from truncation and round-off errors that build up). | Vallado §8.2, pp. 520–521 | text (520); page image (521) |
-| 26 | The notebook's solver (solve_ivp) changes its step size and keeps the local error estimates below atol + rtol·|y|. | SciPy docs (rtol, atol) | text (docstring) |
+| 26 | In the notebook the solver (solve_ivp) chooses the step size and keeps the local error estimates below atol + rtol·|y|. | SciPy docs (rtol, atol) | text (docstring) |
 | 27 | The state mixes positions (≈ 7 × 10⁶ m) and velocities (≈ 7 km/s; computed); the documentation suggests separate atol values per component when the components have different scales. | SciPy docs (rtol, atol) | text (docstring); numeric |
 | 28 | Defaults rtol = 1e-3, atol = 1e-6 (method RK45 by default); 1e-3 × 6878 km ≈ 6.9 km per step (computed); the lesson check asks for a position error below 5 m after one day (lesson). | SciPy docs (rtol, atol; method) | text (docstring); numeric |
 | 29 | Variable step-size methods are better for eccentric orbits: more evaluations where the satellite moves fastest (periapsis/perigee), fewer where it is slowest; Runge-Kutta-Fehlberg adjusts h to keep local truncation errors within tolerances; especially nice on highly eccentric orbits; a fixed step either wastes time far out or is too coarse at perigee (paraphrase of the p. 530 comparison). Picture: computed DOP853 steps on an e = 0.7 example orbit. | Vallado §8.5, pp. 527, 530 | page image (530); text (527); numeric (asserted: short steps near perigee) |
@@ -101,19 +101,19 @@ asks the learner to sketch the expected result first. It does not pose the check
 | recap: r_ECEF = R3(θ_GMST) r_ECI; "geodetic latitude: the normal"; "RIC rides along" | M&C p. 32, Eq. (2.67); p. 34; Vallado p. 156 |
 | "Encke: integrate only the small difference from a Kepler orbit" | Vallado pp. 523–524 |
 | r̈ = −μ r/r³ + a_pert, "Cowell's formulation" | Vallado p. 525, Eq. (8-3); p. 526 |
-| y = [r; v], ẏ = [v; −μ r/r³ + a_J2 + a_drag + …], "in an inertial frame" | Vallado p. 526 (first-order system); p. 549 footnote |
+| d/dt [r; v] = [v; −μ r/r³ + a_pert], a_pert = a_J2 + a_drag + …, "in an inertial frame" | Vallado p. 526 (first-order system); p. 549 footnote |
 | "about 100 steps per revolution", "(fixed step, rule of thumb)" | Vallado p. 536 |
-| ranking "near Earth: 1 · the bulge (J2), 2 · air drag; farther out: Sun, Moon, sunlight pressure" | Vallado p. 551; p. 547 |
+| ranking "near Earth: 1 · the bulge (J2), 2 · air drag; farther out: Sun, Moon, solar pressure" | Vallado p. 551; p. 547 |
 | R − b ≈ 21 km; 6378 km, 6357 km | Vallado p. 135, Fig. 3-2; constants table |
 | a = +∇U, U0 = μ/r | Vallado p. 522 |
 | U_J2 = −(μ/r) J2 (R/r)² P2(z/r) | Vallado p. 545, Eqs. (8-20), (8-21) (ℓ = 2, m = 0 term) |
 | U_J2 ∝ 1/r³ vs. U0 ∝ 1/r | Vallado p. 545, Eq. (8-21) |
 | P2(x) = ½(3x² − 1) | Vallado p. 540 (list after Eq. 8-11) |
 | z/r = sin φ; J2 ≈ 1.08 × 10⁻³ ≈ 430 |J3| | Vallado p. 545 (argument sin φ_gc); constants table (J3 = −0.000 002 532 7; J2/|J3| = 427, shown rounded to 430) |
-| |a_J2|/(μ/r²) = 3/2 J2 (R/r)² ≈ 1.4 × 10⁻³ | lesson (check value); computed |
+| |a_J2|/(μ/r²) ≈ 1.4 × 10⁻³ | lesson (check value); computed |
 | "precession ≈ 50″/year", "nutation ≲ 17″" | Vallado pp. 206–207 |
 | E = v²/2 − μ/r − U_J2 | lesson; Vallado p. 521 (energy of conservative systems) |
-| v²/2 − μ/r = E + U_J2 | lesson (E rearranged) |
+| ε = v²/2 − μ/r : ?; ε = E + U_J2; label ε on the plot | lesson (E rearranged) |
 | a = −μ/(2ε): swings 13 km | Vallado p. 27, Eq. (1-21); computed |
 | ∂U_J2/∂λ = 0; computed (r × a_J2)_z = 0; h_z = const | Vallado p. 550, Eq. (8-25) (factor m); computed |
 | local error_k < atol + rtol·|y_k|; default rtol = 10⁻³ | SciPy docs |
@@ -160,9 +160,9 @@ p. 526; the sign convention on p. 522). Remarks, no disagreement in substance:
   on orbits"), "oblate"/"oblateness" (the narration says "the Earth's bulge" and
   "the Earth's flattening"), "separatrix".
 - "J2" is written "J two" in the narration; "h z" for h_z; "D one", "D two".
-- "precession" and "nutation" (heard as "procession", "mutation" in the fast
-  check) are only on screen; the narration says "the slow drift of the axis" and
-  "a small periodic nod". "Cowell's" is spoken once (block on the first-order
+- "precession" and "nutation" are spoken in their normal spelling: the
+  coordinator added respellings for them to PHONON_RESPELL during this work
+  (the first fast check heard "procession" and "mutation"). "Cowell's" is spoken once (block on the first-order
   system); key sentences say "this formulation". "ECI", "ECEF", "RIC" are
   spoken as "the inertial frame", "the Earth fixed frame", "a local orbit frame".
   Small numbers are spoken "ten to the minus three" (the transcriber writes

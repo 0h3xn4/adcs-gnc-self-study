@@ -835,7 +835,7 @@ class Lecture(LectureScene):
         rR = ok(Line(c, c + A_ * RIGHT, color=WHITE, stroke_width=5))
         rB = ok(Line(c, c + B_ * UP, color=WHITE, stroke_width=5))
         lR = MathTex(rf"{R_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([A_ / 2 + 0.1, -0.4, 0]))
-        lB = MathTex(rf"{B_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([0.95, B_ * 0.6, 0]))
+        lB = MathTex(rf"{B_E / 1e3:.0f}\ \mathrm{{km}}", font_size=MS).move_to(c + np.array([1.15, B_ * 0.45, 0]))
         diff = MathTex(rf"R - b \approx {(R_E - B_E) / 1e3:.0f}\ \mathrm{{km}}", font_size=MT, color=JC).move_to([RX, 1.9, 0])
         exa = Text("flattening exaggerated", font_size=TS, color=GREY_B).move_to([RX, 1.0, 0])
         self.fitw(exa, RW - 0.2)
@@ -1044,7 +1044,7 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_constant(self):
         hd = self.heading("4 · What stays constant")
-        ef = MathTex(r"E = \frac{v^2}{2}", r"- \frac{\mu}{r}", r"- U_{J_2}", font_size=MT).move_to([-1.6, 2.15, 0])
+        ef = MathTex(r"E = \frac{v^2}{2}", r"- \frac{\mu}{r}", r"- U_{J_2}", font_size=MT).move_to([-2.3, 2.15, 0])
         ef[2].set_color(JC)
         d2 = Text("D2: show that E is constant", font_size=TS, color=GREY_B)
         self.fitw(d2, 5.9)
@@ -1135,10 +1135,10 @@ class Lecture(LectureScene):
         side = VGroup(MathTex(r"\frac{\partial U_{J_2}}{\partial \lambda} = 0", font_size=MT, color=JC),
                       Text("no twist about z", font_size=TX, color=JC),
                       MathTex(rf"\text{{computed: }} (\mathbf r\times\mathbf a_{{J_2}})_z = 0", font_size=MS),
-                      MathTex(r"h_x,\ h_y\ \text{change: the plane turns}", font_size=MS, color=HC)
+                      MathTex(r"h_x,\ h_y\ \text{change: plane turns}", font_size=MS, color=HC)
                       ).arrange(DOWN, buff=0.4)
-        self.fitw(side, RW - 0.3)
-        side.move_to([RX + 0.1, 0.0, 0])
+        self.fitw(side, RW - 0.1)
+        side.move_to([RX, 0.0, 0])
         assert path.get_left()[0] > CX0 and path.get_right()[0] < RBOX[0] - 0.05
         txt = ("Now the angular momentum. The J two field does not depend on longitude, so it has no twist about the spin "
                "axis. Then h z, the part of h along that axis, stays constant. The other two parts change, and the orbit "
@@ -1188,12 +1188,12 @@ class Lecture(LectureScene):
         self.fitw(rule, CX1 - CX0 - 0.4)
         rule.move_to([0, 1.9, 0])
         doc = Text("SciPy solve_ivp: steps adapt to keep this", font_size=TS, color=GREY_B).move_to([0, 0.85, 0])
-        txt = ("Now the integrator itself. The solver in your notebook picks its own step size. It keeps each local "
-               "error estimate below an absolute tolerance, plus a relative tolerance times the size of that component.")
-        with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
-            T = self.sent_times(t, txt)
+        with self.S("Now the integrator itself. In your notebook, the solver chooses the step size for you.",
+                    cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             self.swap([FadeIn(hd), FadeIn(doc)], rt=0.8)
-            self.at(t, T[2][0])
+        txt = ("Each local error estimate must stay below an absolute tolerance, plus a relative tolerance times the size "
+               "of that component.")
+        with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             self.play(Write(rule), run_time=2.0)
 
         # two scales in one state
@@ -1259,7 +1259,7 @@ class Lecture(LectureScene):
         assert orb.get_left()[0] > CX0 + 0.05 and orb.get_right()[0] < RBOX[0] - 0.05
         info = VGroup(Text("example orbit, e = 0.7", font_size=TS, color=GREY_B),
                       Text("variable step (DOP853)", font_size=TS, color=GREY_B),
-                      Text("each dot: one step, computed", font_size=TS, color=VC)).arrange(DOWN, buff=0.3)
+                      Text("each dot: one step", font_size=TS, color=VC)).arrange(DOWN, buff=0.3)
         self.fitw(info, RW - 0.3)
         info.move_to([RX, 1.2, 0])
         lp = Text("perigee: fast, short steps", font_size=TS, color=VC)
@@ -1286,7 +1286,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.5)
         self.fitw(chk, CX1 - CX0 - 0.6)
         chk.move_to(center_of(CBOX))
-        txt = "Then check your choice. Halve both tolerances, and see if the answer changes. And watch the drift of E and h z."
+        txt = "Then check your choice. Cut both tolerances in half, and see if the answer changes. And watch the drift of E and h z."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(chk[0])], keep=[hd], rt=1.0)
@@ -1341,7 +1341,7 @@ class Lecture(LectureScene):
                    ok(Circle(radius=Rd * 0.82, color=JC, stroke_width=0, fill_color=JC, fill_opacity=0.35).move_to(c)),
                    ok(Circle(radius=Rd * 0.82, color=JC, stroke_width=4).move_to(c)), gw_line(c, Rd, 30),
                    ok(Arc(radius=Rd + 0.25, start_angle=10 * D2R, angle=100 * D2R, arc_center=c, color=YELLOW, stroke_width=5)))
-        out.append(VGroup(g, cap(2, Text("fixed axis: static field", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("static field", font_size=TS))))
         # 4: E flat, two-body energy wiggles
         c = mid(3)
         o = c + np.array([-1.5, -0.1, 0])
@@ -1356,7 +1356,7 @@ class Lecture(LectureScene):
         g = VGroup(earth_disc(F, max(0.08, R_E * s2)))
         for x, y in STEP_PTS:
             g.add(Dot(F + s2 * np.array([x, y, 0]), radius=0.05, color=VC))
-        out.append(VGroup(g, cap(4, Text("tolerances, then verify", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("verify tolerances", font_size=TS))))
         return out
 
     def ch_recap(self):

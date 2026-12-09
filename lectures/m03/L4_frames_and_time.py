@@ -990,8 +990,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(sid[1]), run_time=1.0)
 
         extra = always_redraw(lambda: angle_arc(sun_c + Ro * dirv(a1), 0.8, a0, spin.get_value() - 360, RED, 6))
-        ex_lab = VGroup(Text("extra turn: about 1° a day", font_size=TS, color=RED),
-                        Text("(drawn larger)", font_size=TS, color=RED)).arrange(DOWN, buff=0.2).move_to([3.2, -2.55, 0])
+        ex_lab = Text("extra turn: about 1° a day (drawn larger)", font_size=TS, color=RED)
+        ex_lab.align_to([CX1 - 0.1, 0, 0], RIGHT).move_to([ex_lab.get_center()[0], -2.75, 0])
         txt = ("Why the difference? In one day, the Earth also moves about one degree along its orbit. So it must turn "
                "almost one degree extra, to face away from the Sun again.")
         with self.S(txt, cite="Vallado §3.5, p. 176") as t:
@@ -1135,8 +1135,7 @@ class Lecture(LectureScene):
         sat = Dot(P, radius=0.13, color=WHITE)
         sat_l = MathTex(r"\mathbf r", font_size=MS, color=WHITE).next_to(P, DOWN, buff=0.25)
         fx = c + s * R_ECEF[0] * dirv(TH0)
-        fy = c + s * R_ECEF[1] * dirv(TH0 + 90)
-        proj = VGroup(dashed(P, fx, ECEF_C), dashed(P, fy, ECEF_C))
+        proj = VGroup(dashed(fx, P, ECEF_C))          # parallel to ECEF y, from the ECEF x component to r
         cv_i = MathTex(r"\mathbf r_{ECI} = \left[\begin{array}{r} 7000.0 \\ 0.0 \\ 0.0 \end{array}\right]", font_size=MS)
         cv_e = MathTex(r"\mathbf r_{ECEF} = \left[\begin{array}{r}" + r" \\ ".join(f"{v:.1f}" for v in R_ECEF + 0.0)
                        + r"\end{array}\right]", font_size=MS, color=YELLOW)
@@ -1491,7 +1490,7 @@ class Lecture(LectureScene):
                       Text("circular orbits,", font_size=TX, color=GREY_B),
                       Text("periapsis and apoapsis", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         self.fitw(rule, 5.4)
-        rule.move_to([3.7, -2.0, 0])
+        rule.move_to([3.95, -2.1, 0])
         txt = ("No. Only on a circular orbit, and at periapsis and apoapsis. Elsewhere, the velocity leans away from I.")
         with self.S(txt, cite="Vallado §3.3.3, p. 156") as t:
             T = self.sent_times(t, txt)
