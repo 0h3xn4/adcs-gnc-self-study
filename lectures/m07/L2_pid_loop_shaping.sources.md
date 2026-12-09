@@ -70,7 +70,7 @@ formula or value. It names D3, D4, the notebook and `gnclab check m07.L2` instea
 | 28 | A computer controller samples periodically: read the sensor, compute, send the output (held until the next sample by the D/A); the hold adds phase lag, the lag decreases as the sample rate increases. | FBS §11.5, p. 11-22; NTRS §1.0, p. 2 | text (FBS); page image (NTRS) |
 | 29 | Generalised substitution s = (1/T)(z−1)/(αz + 1 − α); α = 0 forward Euler (lesson; Eq. 7 at α = 0), α = 1 backward rectangle ("Euler" in Chen's Table I), α = 1/2 Tustin. | Chen §II-A, p. 2, Eq. (7); §II-C, Table I, p. 4 | page images (pp. 3–4; Eq. (7) re-derived) |
 | 30 | Image of the stable half-plane: disc with centre 1 − 1/(2α) and radius 1/(2α) (α = 1: centre ½, radius ½; α = ½: the unit disc); stable only for α ≥ ½. Forward Euler (α = 0): the half-plane Re z < 1 (computed from z = 1 + sT). | Chen §II-B, pp. 3–4, Eqs. (14)–(15), Fig. 3 | page images; numeric (circle points asserted) |
-| 31 | Quick check: s = −30, T = 0.1 s, forward Euler: z = 1 + sT = −2, outside the unit circle → unstable. | computed (asserted) | numeric |
+| 31 | Prediction: s = −30, T = 0.1 s, forward Euler: z = 1 + sT = 1 + (−30)(0.1) = −2, outside the unit circle → unstable (marker drawn at −2 to scale). | computed (asserted) | numeric |
 | 32 | Zero-order-hold sampling is exact at the sampling instants when u is constant over each interval: A_d = e^{AT}; an eigenvector of A with eigenvalue λ gives e^{AT}v = e^{λT}v, so each pole maps to z = e^{sT}. | FBS §6.3, pp. 6-27–6-28, Eq. (6.28); §6.2, p. 6-13 | page images |
 | 33 | Tustin keeps stability (unit disc) but introduces frequency warping, strongest near the Nyquist frequency / for a resonance near it; pre-warping corrects one chosen frequency. | Chen §I, pp. 1–2, Fig. 1; §II-C, p. 4, Eqs. (16), (19); lesson L2 | text; page image (p. 4) |
 | 34 | Back to the study: phase margin 27.4° (continuous) → 21.0° at T = 0.1 s; check the margin of the discrete loop. | NTRS Table 1.2, p. 13; §1.0, p. 2 | page images |
@@ -120,7 +120,8 @@ formula or value. It names D3, D4, the notebook and `gnclab check m07.L2` instea
 | "stuck ≈ 11 s", "stuck ≈ 0 s, settled after ≈ 6 s (not 18 s)" | computed |
 | `s = (1/T)(z−1)/(αz + 1 − α)`, α = 0, 1, ½ ↔ forward Euler, backward Euler, Tustin | Chen p. 2, Eq. (7); p. 4, Table I |
 | half-plane, disc (½, ½), unit disc | Chen pp. 3–4, Eq. (14); forward Euler computed |
-| `s = −30, T = 0.1 s`, `z = 1 + sT = −2` | computed |
+| `s = −30, T = 0.1 s`, `z = 1 + sT = 1 + (−30)(0.1) = −2` | computed |
+| s-plane pole p → z-plane `e^{pT}` sketch (unlabelled illustration, p = −1 + 2j, T = 0.5 in the code) | FBS p. 6-13 (e^{At}v = e^{λt}v) |
 | `A_d = e^{AT}, z = e^{sT}`, "exact if u is constant over each step" | FBS pp. 6-27–6-28, Eq. (6.28); p. 6-13 |
 | "Tustin bends the frequency axis; pre-warp …" | Chen pp. 1–2, 4 |
 | PM bars 27°, 27°, 27°, 24°, 21° for analog, 0.001, 0.01, 0.05, 0.1 s | NTRS Table 1.2, p. 13 (27.4, 27.4, 26.7, 24.3, 21.0) |
@@ -156,6 +157,27 @@ Checked `lessons/m07/L2_pid_loop_shaping.md` against the pages above. Symbols ag
 
 ## Narration changes for the voice (Phonon, Preston)
 
-- "Bode" is not spoken ("gain curves"); "FBS" is spoken "Feedback Systems".
-- "M s" is spoken once with "the sensitivity peak"; elsewhere "the sensitivity peak".
+- "Bode" is not spoken ("gain curves"); FBS is spoken "Feedback Systems".
+- "M s" is spoken once, after "the sensitivity peak"; elsewhere "the sensitivity peak".
 - The study year (1976) is on screen; the narration says "an old NASA study".
+- Changes after the take checks: "minus one eighty" → "minus one hundred eighty degrees"
+  (Whisper inserted "hundred"); "a hundredfold" → "one hundred times"; "eigenvalues of A" →
+  "of the matrix A"; "read the gain margin" ("game") → "read the two classic margins";
+  "suggests" (final -s dropped) → "A good choice for k a w is …"; "replace s by a function
+  of z" (s heard as z) → "rewrite it in terms of z"; "z is one plus s T" → "puts z at one,
+  minus thirty times a tenth"; "each pole s goes to e to the s T" ("pulse") → "every pole
+  lands exactly at e to the power of the pole times T"; "The filtered derivative" (-ed
+  dropped) → "With a filter, the derivative …"; "Pick tau d" ("pictile") → "For tau d, take
+  …"; "where the noise lives" ("lies") → "where the sensor noise is"; "a guess about the
+  future" (style warning on "guess") → "which anticipates the future"; hiccups reworded in
+  the loop-shaping, key and forward-Euler blocks.
+- "Tustin" at the start of a sentence was heard "Tusting" in every take (also before
+  "gives"); mid-sentence ("the Tustin method") it is heard correctly. Respelling requested.
+- Two recap key blocks were merged (a 1.4 s gap between them).
+
+## Audit result (final render)
+
+Rendered 8.8 min (525.7 s), 44 say blocks, 1,468 words, 32 citations. Clip audit: 0 of 44
+clips with problems. Video audit: 1 item, 0:44.4 "an" → "in" ("Near an equilibrium"):
+known recogniser ambiguity. Long silences: only the two quick-check pauses (2:30, 6:10) and
+the two prediction pauses (4:07, 7:19).
