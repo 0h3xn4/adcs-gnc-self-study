@@ -713,8 +713,8 @@ class Lecture(LectureScene):
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
         txt = ("This is Module eight, lesson three. Lesson two connected two positions in a given time. Today you "
-               "find a first orbit from a few observations. Lesson four then improves that orbit, with a least "
-               "squares fit.")
+               "find a first orbit from a few observations. Lesson four then improves that orbit with batch least "
+               "squares.")
         with self.S(txt, cite="Vallado §10.4, p. 766; lesson m08 L3") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
