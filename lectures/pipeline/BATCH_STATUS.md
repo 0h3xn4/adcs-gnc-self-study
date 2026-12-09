@@ -57,4 +57,4 @@ Module 10 SHIPPED: PR 57 -> 5f023ce (claude/ship-m10), L1 lesson hunk merged by 
 
 Hardware cost PR 55 (claude/hardware-cost) [MERGED 1af2cca; release 0.6.0 merged e3eb75d (PR 56); tag v0.6.0 must be made by hand]: new low-cost whoop kit; it also edits lessons/m10/L1_sixdof_model (md+ipynb, the "default vehicle" sentence). When shipping Module 10, do NOT overwrite that lesson file from claude/lectures-m10: merge the child's hunk (reaction-wheel remark) into main's version by hand.
 m01/L1_frames_and_dcms: re-render 1 (current voice) checked: "On n one" merges to "On one" (heard so even with a prompt); reworded to "Along n one/two" (4 places); re-render 2 queued after M01 L2/L3.
-Module 6 SHIP: PR 58 (claude/ship-m06), L1-L5 + lesson fixes L1, L2, L3, L5.
+Module 6 SHIPPED: PR 58 -> a604776; release PR 59 (0.7.0) open, L1-L5 + lesson fixes L1, L2, L3, L5.
