@@ -163,26 +163,35 @@ rate on p. 863, the critical inclinations on p. 660). Remarks:
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m04/L2.mp4`): 8.3 min (498 s), 51
-narration blocks, 1317 words, 33 citations, 0 visual findings, 0 style
-warnings. Long silences: the four prediction pauses (2.7–2.8 s), the three
-quick-check pauses (3.7–3.8 s), and 1.5 s between the two recap key sentences
-(key tone pause plus GAP). Frame review: a frame at the end of every block
-(first render), full 1920×1080 frames of the node sketch, the turning h, the
-08:00 node picture and the plots of chapter 5, and the changed spots again in
-the final render. Every `fitw` shrink was checked against the size minimums
-(Text 30, MathTex 44).
+Final render after verification v1 (scratchpad `lectures_v4/m04/L2.mp4`):
+8.4 min (502 s), 51 narration blocks, 1320 words, 33 citations, 0 visual
+findings, 0 style warnings. Long silences: the four prediction pauses
+(2.7–2.8 s), the three quick-check pauses (3.7–3.8 s), and 1.5 s between the
+two recap key sentences (key tone pause plus GAP). Frame review: a frame at the
+end of every block (first render); full-resolution frames of every changed block
+in the final render (hook, ISS cite, node sketch with the turning h and its
+label, polar and ISS dots, Sun-rate line label, unwrapped curve under the dashed
+fit, the "−5.0" and "−1.1 … −8.9" labels). Every `fitw` shrink was checked
+against the size minimums (Text 30, MathTex 44).
 
-Audio: the only take warnings are "osculating" heard as "oscillating" (three
-take warnings, four audit findings, similarity 0.97; the other blocks with the
-word pass; peak 0.87). The recognizer prefers the common word; a
-PHONON_RESPELL entry for "osculating" is requested. No clipping, clicks or
-overlaps.
+Audio (audit of the final render: peak 0.78, no clipping, clicks or overlaps):
+- "osculating" (PHONON_RESPELL "osk-you-lat*"): 4 of 7 clips are clean in the
+  listen check; in 3 the recognizer writes "osk u lating" / "oscu-lating", that is
+  the word split into its sounds (similarity 0.80–0.95). The audit marks two of
+  them CUT-START because the first word differs; the clip start is not cut.
+- Recap key: "A Sun synchronous orbit" heard as "Sun's synchronous" (the two
+  s sounds join; the same wording passes in other blocks). Recognizer ambiguity.
+- "five cosine squared i": cosine 0.74–0.81, squared 0.90–0.93 (clear).
 
-Changes after the first render: "The node is different. It drifts steadily"
-(the node shows no visible wiggle on screen); the chapter-3 key sentence was
-reworded twice ("Sun" was heard as "Sun's"); "Across this range of low orbits"
-replaces "between three hundred and twelve hundred kilometers" (the recognizer
-wrote 1200 as digits and heard "need" as "meet"); the labels "with bulge" and
-"round Earth" no longer touch; "node at 08:00", "sketch" and "days" moved off
-the lines next to them.
+Changes after verification v1: #2 "No engine drives that turn. The Earth's bulge
+turns the plane…"; #9 cite "Vallado §9.10, p. 726, Table 9-4"; #18 "the node of a
+prograde orbit like ours slides backward, to the west"; #21/#22 the polar and ISS
+dots fade in before the Indicate (two `play` calls); #22 "about seventy two
+days" (screen ≈ 72 days); #36/#38 "five cosine squared i"; #40 cite adds §9.6.1,
+p. 660; #42 "they wiggle" removed (no wiggle visible at that scale); the "h"
+label follows the arrow; the Sun-rate line is labelled "Sun"; the unwrapped curve
+is drawn wider under a dashed fit line; "{-}5.0" and the quarter-orbit range use
+a unary minus. Earlier audio fixes: the chapter-3 key is now "Sun synchronous
+orbits are retrograde. J two turns the node east, with the Sun." ("in step" was
+heard as "and step"); "Across this range of low orbits" replaces "twelve hundred
+kilometers"; chapter 1 says "The node is different. It drifts steadily".
