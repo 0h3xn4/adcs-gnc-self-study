@@ -954,12 +954,15 @@ class Lecture(LectureScene):
         hs.move_to([RX, 0.3, 0])
         lo_d, hi_d = dots[0], dots[-1]
         txt = ("Look at the scale heights. Near one hundred kilometers, H is only about six kilometers. At the top "
-               "of the table, it is two hundred sixty eight kilometers. Down low, the density falls fast. Higher up, it falls slowly.")
+               "of the table, it is two hundred sixty eight kilometers.")
         with self.S(txt, cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(hs[0]), Indicate(lo_d, color=WHITE, scale_factor=2.0), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(hs[1]), Indicate(hi_d, color=WHITE, scale_factor=2.0), run_time=1.2)
+        with self.S("So the density falls fast down low, and slowly higher up.",
+                    cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
+            self.play(Indicate(crv, color=WHITE, scale_factor=1.02), run_time=1.5)
 
         with self.S("Before I show it. From a thousand kilometers down to a hundred fifty, how much denser is the air?",
                     tone="question") as t:
