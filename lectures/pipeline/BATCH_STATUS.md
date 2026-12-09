@@ -9,7 +9,7 @@ m03/L1_two_body: DONE (2026-12-08): 8.6 min, verified (0 WRONG, 5 UNSUPPORTED + 
 m03/L2_orbital_elements: DONE (2026-12-09): 8.2 min, verified (0 WRONG, 3 UNSUPPORTED, ~10 layout fixed), clean render and audits, frames checked. media/M03_L2_Orbital_Elements.mp4.
 m03/L3_kepler_propagation: DONE (2026-12-08): 10.1 min, verified (1 WRONG, 4 UNSUPPORTED, small text, 6 overlaps fixed), clean render and audits ("nu"->"new" is a homophone), frames checked. media/M03_L3_Kepler_Propagation.mp4.
 m03/L4_frames_and_time: fixes applied (10.35 min, clean, 8 pronunciation clips fixed); re-render for "apoapsis" respelling queued
-m04/L1_cowell_and_j2: verified (1 WRONG, 5 UNSUPPORTED, layout); writer applying fixes. Lesson fixed: J2/J3 ratio (~427, not ~1000) and along-track cite (not p.772); interview m04.i01 fixed.
+m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORTED, layout fixed), clean render and audits, key words listen-checked, frames checked. media/M04_L1_Cowell_and_J2.mp4. Lesson fixed (J2/J3 ~427; along-track cite).
 m04/L2_secular_j2: writer running
 m04/L3_drag: writer running
 m04/L4_tle_sgp4: writer running
