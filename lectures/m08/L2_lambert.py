@@ -605,7 +605,6 @@ class Lecture(LectureScene):
         self.ch_lambert()
         self.ch_solve()
         self.ch_porkchop()
-        self.ch_recap()
 
     # ==================================================================
     # shared pictures
@@ -1119,7 +1118,8 @@ class Lecture(LectureScene):
     # 3 · Lambert: two points and a time
     # ==================================================================
     def lam_pic(self, c, s):
-        earth = earth_disc(c, 0.2)
+        earth = VGroup(earth_disc(c, 0.2),
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([c[0] - 0.3, CY0 + 0.3, 0]))
         p1 = c + s * np.array([L_R1[0], L_R1[1], 0])
         p2 = c + s * np.array([L_R2[0], L_R2[1], 0])
         a1 = ok(arrow2(c, p1, RC, 7, 0.24))
@@ -1351,9 +1351,9 @@ class Lecture(LectureScene):
 
         # bisection
         target = dashed(P(Z_Y0 - 2.5, 45), P(ZMAX_PLOT, 45), PC)
-        tlab = MathTex(r"\Delta t = 45\ \mathrm{min}", font_size=MS, color=PC).next_to(P(Z_Y0 - 2.5, 45), UP, buff=0.12)
+        tlab = MathTex(r"45\ \mathrm{min}", font_size=MS, color=PC).next_to(P(Z_Y0 - 2.5, 45), UP, buff=0.12)
         tlab.align_to(P(Z_Y0 - 2.5, 0) + 0.15 * RIGHT, LEFT)
-        self.req(tlab.get_bottom()[1] > P(0, 45)[1] and tlab.get_right()[0] < P(Z_EX, 0)[0] - 0.3, 25)
+        self.req(tlab.get_bottom()[1] > P(0, 45)[1] and tlab.get_right()[0] < P(0, 0)[0] - 0.15, 25)
         yb = P(0, 0)[1] - 0.5
 
         def bracket(lo, up):
@@ -1500,13 +1500,14 @@ class Lecture(LectureScene):
         s = 1.6e-7
         o1 = ok(Circle(radius=7000e3 * s, color=GREY_B, stroke_width=4).move_to(c))
         o2 = ok(Circle(radius=12000e3 * s, color=GREY_B, stroke_width=4).move_to(c))
-        earth = earth_disc(c, 0.18)
+        earth = VGroup(earth_disc(c, 0.18),
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([4.4, CY0 + 0.3, 0]))
         tp = to_scene(path(L_R1, B_V1, DT_EX, 160), c, s)
         self.req(in_box([c + 12000e3 * s * dirv(a) for a in range(0, 360, 5)], (gx1 + 0.2, 3.4, CY0, CY1)), 21)
         tr = polyline(tp, TC, 7)
         q1 = c + s * np.array([L_R1[0], 0, 0])
         q2 = c + s * np.array([L_R2[0], L_R2[1], 0])
-        b1 = VGroup(Dot(q1, radius=0.12, color=HYC), MathTex(r"\Delta v_1", font_size=MS, color=HYC).move_to(q1 + 0.62 * LEFT))
+        b1 = VGroup(Dot(q1, radius=0.12, color=HYC), MathTex(r"\Delta v_1", font_size=MS, color=HYC).move_to(q1 + 1.32 * RIGHT))
         b2 = VGroup(Dot(q2, radius=0.12, color=HYC), MathTex(r"\Delta v_2", font_size=MS, color=HYC).move_to(q2 + 0.6 * dirv(110)))
         txt = ("Now repeat this many times. Pick a departure time and a flight time. Solve Lambert's problem, and add "
                "up the two burns. That is one cell of a porkchop grid.")
@@ -1572,6 +1573,7 @@ class Lecture(LectureScene):
         with self.S("Each cell is one Lambert solution. The grid shows where a transfer is cheap.",
                     cite="Vallado §12.3, pp. 954–955", tone="key") as t:
             self.play(Circumscribe(cells2, color=PC, stroke_width=5, buff=0.1), run_time=1.5)
+            self.ch_recap(t)            # starts just before this key clip ends (no long gap between key blocks)
 
     # ==================================================================
     # Recap
@@ -1636,14 +1638,14 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(4, Text("Lambert per cell", font_size=TS))))
         return out
 
-    def ch_recap(self):
+    def ch_recap(self, t_prev):
         hd = self.heading("Recap")
         th = self.thumbs()
         txt = ("Here are the five ideas. C and S let one variable cover every orbit type, with a series near zero. "
                "Then f and g carry the old state to the new one. Lambert's problem takes two positions, a flight time "
                "and a direction. You solve it with a bisection on z. And a porkchop grid repeats it, cell by cell.")
-        with self.S(txt, cite="Vallado §2.2.4, pp. 62–63; §2.3, p. 94; §7.6, p. 468; §7.6.4, p. 491; §12.3, p. 954",
-                    tone="key") as t:
+        with self.key_after(t_prev, txt, cite="Vallado §2.2.4, pp. 62–63; §2.3, p. 94; §7.6, p. 468; §7.6.4, "
+                                              "p. 491; §12.3, p. 954") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(hd)], rt=0.8)
             for k in range(5):

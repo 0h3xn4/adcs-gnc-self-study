@@ -640,6 +640,7 @@ PHONON_RESPELL = {
     # M08 L1 (3 seeds x 2 sentences): "home in", "holman" and "bioliptic" without these
     r"Hohmann": "Hoe-man",                     # heard "Ho-Man" 6 of 6
     r"([Bb])i-elliptic": r"\1y-ee-liptic",     # heard "bi-eliptic" 6 of 6
+    r"chi": "kye", r"Chi": "Kye",            # M08 L2: "qi", "g", "she" without it; "kye" heard "chi"/"Kai" 6 of 6
 }
 
 

@@ -86,12 +86,11 @@ questions.
 | 36 | c3 = v∞² for hyperbolic trajectories, c3 = v² − 2μ/r in general (= twice the specific energy ξ = v²/2 − μ/r, p. 27; the lesson: twice the specific orbital energy); 2018 Mars: c3 about 7.7 km²/s² (p. 956); v∞ = √7.7 = 2.8 km/s (computed). | Vallado §1.3.3, p. 27; §12.3, p. 956; lesson | page images; numeric (asserted) |
 | 37 | The notebook builds a full grid for a LEO-to-LEO transfer and asks for a prediction of the cheap valleys first (lesson). | lesson | lesson text |
 | 38 | Key: each cell is one Lambert solution; the porkchop plot quickly identifies favorable transfers. | Vallado §12.3, pp. 954–955 | text |
-| 39 | Recap key 1: C and S let one variable cover every orbit type; near z = 0 use a series; f and g mix r0 and v0 into the new state. | Vallado §2.2.4, pp. 62–63; §2.3, p. 94 | as rows 7–17 |
-| 40 | Recap key 2: Lambert takes two positions, a time and a direction; bisection on z solves it; a porkchop grid repeats it cell by cell. | Vallado §7.6, p. 468; §7.6.4, p. 491; §12.3, p. 954 | as rows 21–38 |
+| 39 | Recap (one key block, five pictures): C and S let one variable cover every orbit type, with a series near zero; f and g carry the old state to the new one; Lambert takes two positions, a time and a direction; a bisection on z solves it; a porkchop grid repeats it cell by cell. | Vallado §2.2.4, pp. 62–63; §2.3, p. 94; §7.6, p. 468; §7.6.4, p. 491; §12.3, p. 954 | as rows 7–38 |
 
 ## Computed on screen (no citation needed)
 
-- Chapter 1: three starts from r0 = 7000 km with tangential speeds 9.0 km/s, escape speed √(2μ/r0) = 10.7 km/s and 12.0 km/s; α > 0, α = 0 (to rounding), α < 0 (asserted); all three paths are sampled with the same universal-variable propagator (Newton on χ, f and g).
+- Chapter 1: three starts from r0 = 7000 km with tangential speeds 8.4 km/s, escape speed √(2μ/r0) = 10.7 km/s and 12.0 km/s; α > 0, α = 0 (to rounding), α < 0 (asserted); all three paths are sampled with the same universal-variable propagator (Newton on χ, f and g).
 - Trap: C(10⁻¹²) closed form in double precision 0.500044; the same closed form at 50 digits 0.500000000000 (asserted; relative error > 5 × 10⁻⁵).
 - Chapter 2: r0 = (7000, 0, 0) km, v0 = (1.5, 8.6, 0) km/s, Δt = 40 min (ellipse): Newton from Vallado's guess χ0 = √μ α Δt; the iterates χ0…χ4 (3 decimals) as on screen; the slope of the time equation equals the radius r (central difference, asserted to 10⁻⁷); f = −0.51, g = 1419 s; f ġ − ḟ g = 1.000000000; the final position agrees with a 4000-step RK4 integration of the two-body equation within 1 m; Δt = 0 gives f = 1, g = 0 (asserted).
 - Chapter 3: Lambert by bisection (Algorithm 58 with the lesson's A, y, Δt(z)) for 20, 30, 45, 70, 120 min: each propagated v1 lands on r2 within 5 cm; z < 0 only for 20 min; transfer angles 110° (prograde) and 250° (retrograde); the long-way 120-min transfer is retrograde and elliptic (asserted). A → 0 as Δθ → 180°.
@@ -161,10 +160,39 @@ equations agree (Eqs. 2-49, 2-50, 2-63, 2-68, 7-33, 7-58 to 7-60; Algorithms 1,
 ## Narration choices for the voice (Phonon, Preston)
 
 - "Vallado" is never spoken ("the book"). "conic" is avoided ("orbit type").
-- "chi", "Stumpff", "porkchop", "prograde" were listen-checked (see Render).
+- Listen-checked (cached clips transcribed with faster-whisper small.en, no
+  prompt): "chi" is heard right once ("Chi") but as "g", "QI" or "she" in other
+  clips, so the narration says "chi" only once and "the universal variable" /
+  "that variable" elsewhere. "Stumpff" is heard "stump" (close to the German
+  name, but not right): respelling requested. "bisection" at the start of a
+  sentence is heard "but schench" / "but Shenan" in three clips; inside a
+  sentence it is heard right ("uses bisection", "with a bisection on z"), so it
+  never starts a sentence. "porkchop" is heard "pork chop" (fine). "g is zero"
+  was heard "D is zero" in three variants; "g equals zero" is heard right.
+  "hyperbolas" was heard "hyperbolus"; the narration uses the singular.
+- The trap demo does not read the number 0.500044 aloud (two wordings were
+  heard with an extra zero); it says "already goes wrong in the fifth digit".
 - "C three", "v infinity", "D two", "D three", "r one", "r two", "f dot",
   "g dot" are written as words.
 
 ## Render
 
-(filled in after the final render)
+Final render (scratchpad `lectures_v4/m08/L2.mp4`): 8.9 min (532 s), 46
+narration blocks, 1443 words, 33 citations, 0 visual findings, 0 style
+warnings. Long silences: the two prediction pauses (2.7 s, 2.8 s) and the two
+quick-check pauses (3.8 s, 4.2 s) only; the recap key block starts inside the
+last key clip of chapter 5 (no gap between the two key blocks). Frame review:
+a frame at the end of every block (four contact sheets), 1 frame/s over the
+bisection, full-size frames of the changed slides. Every `fitw` shrink was
+checked: none is left below the size minimums.
+
+Audio: four "no clean take" items and the full-track audit (5 cues, no clipping,
+clicks or overlaps, peak 0.877) list only recogniser ambiguities: "twenty
+eighteen" written 2018, "four thousand five hundred" 4500, "seven thousand"
+and "twelve thousand" as digits (each clip transcribed and checked), "short way"
+written "shortway", one dropped "the". Hiccups found in earlier takes were
+removed by rewording.
+
+Respelling requests for PHONON_RESPELL: "Stumpff" (heard "stump"), "chi"
+(heard "g", "QI", "she" in some clips), "bisection" at the start of a sentence
+(heard "but schench").

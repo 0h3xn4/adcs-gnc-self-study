@@ -208,8 +208,8 @@ assert 0 < np.linalg.norm(DV_NU) < np.linalg.norm(V_NU)                         
 # chapter 5: the budget, same Isp: mass ratios multiply, so add delta-v first
 RAT1, RAT2, RATT = np.exp(DV1 / VE), np.exp(DV2 / VE), np.exp(DVH / VE)
 assert abs(RAT1 * RAT2 - RATT) < 1e-12
-assert [f"{x:.3f}" for x in (RAT1, RAT2, RATT)] == ["1.780", "1.543", "2.747"]
-assert f"{float(f'{RAT1:.3f}') * float(f'{RAT2:.3f}'):.3f}" == "2.747"          # shown product rounds to the total
+assert [f"{x:.3f}" for x in (RAT1, RAT2, RATT)] == ["1.780", "1.543", "2.746"]
+assert abs(1.780 * 1.543 - 2.746) < 1e-3                                       # shown "≈" holds
 
 
 # ----------------------------------------------------------------------------
@@ -659,7 +659,7 @@ class Lecture(LectureScene):
         assert oL.get_bottom()[1] > rule.get_top()[1] + 0.05 and lab_f.get_bottom()[1] > oL.get_top()[1] + 0.05
         txt = ("Real burns are not instant. They can last several minutes. Yet if a burn takes only a small part of "
                "the orbital period, you can treat it as an instant kick. Same position, new velocity.")
-        with self.S(txt, cite="Vallado §6.1, p. 318; §7.7, p. 499") as t:
+        with self.S(txt, cite="Vallado §6.1, p. 318; §7.7, p. 499; §6.3, p. 321") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(eL), FadeIn(oL)], rt=1.0)
             self.play(Create(burn), FadeIn(lab_f), run_time=1.5)
@@ -741,20 +741,22 @@ class Lecture(LectureScene):
 
         fac = MathTex(rf"\text{{each km/s: }} \times {np.exp(1e3 / VE):.2f}", font_size=MS, color=PC).move_to([4.4, -0.4, 0])
         self.fitw(fac, 4.4)
-        txt = ("In plain words. Each extra kilometer per second multiplies the start mass by the same factor. So the "
-               "last kilometers per second are the most expensive ones.")
-        with self.S(txt, cite="Vallado §6.7.1, p. 373", tone="plain") as t:
-            self.swap([FadeIn(fac)], keep=[hd, axes, ticks, xl, yl, info, curve, dots, labs, comp], rt=0.8)
-            self.seq(t, [(Indicate(dots[2], color=WHITE, scale_factor=1.6), 1.4)])
-
         note = VGroup(Text("formula: derive it", font_size=TS, color=GREY_B),
                       Text("in the notebook", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(note, 4.4)
-        note.move_to([4.4, -0.4, 0])
-        with self.S("Because of the log, the propellant grows exponentially with delta v. Turn the equation around "
-                    "yourself, in the notebook.", cite="Vallado §6.7.1, p. 373", tone="key") as t:
-            self.swap([FadeIn(note)], keep=[hd, axes, ticks, xl, yl, info, curve, dots, labs, comp], rt=0.8)
-            self.play(Indicate(curve, color=WHITE, scale_factor=1.02), run_time=1.5)
+        note.move_to([4.4, -1.3, 0])
+        fac.move_to([4.4, -0.1, 0])
+        assert fac.get_bottom()[1] > note.get_top()[1] + 0.15 and note.get_bottom()[1] > comp.get_top()[1] + 0.1
+        txt = ("In plain words. Each extra kilometer per second multiplies the start mass by the same factor. So the "
+               "last kilometers per second are the most expensive ones. Because of the log, the propellant grows "
+               "exponentially with delta v. Turn the equation around yourself, in the notebook.")
+        with self.S(txt, cite="Vallado §6.7.1, p. 373", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.swap([FadeIn(fac)],
+                      keep=[hd, axes, ticks, xl, yl, info, curve, dots, labs, comp], rt=0.8)
+            self.play(Indicate(dots[2], color=WHITE, scale_factor=1.6), run_time=1.4)
+            self.at(t, T[3][0])
+            self.play(Indicate(curve, color=WHITE, scale_factor=1.02), FadeIn(note), run_time=1.5)
 
     # ==================================================================
     # 2 · Vis-viva and Hohmann
@@ -929,7 +931,7 @@ class Lecture(LectureScene):
         tsc = Text("sketch, not to scale", font_size=TS, color=GREY_B).move_to([4.1, -2.5, 0])
         assert t1.get_left()[0] > CX0 + 0.3 and lab.get_left()[0] > c[0] + r2 + 0.9 and n[1].get_left()[0] > CX0
         txt = ("Now a strange idea. Go out past the target, far beyond it. Raise the low point out there. Then fall "
-               "back and slow down onto the target circle. This is the bi-elliptic transfer, with three burns.")
+               "back and slow down onto the target circle. This is the bi-elliptic transfer. It uses three burns.")
         with self.S(txt, cite="Vallado §6.3.1, pp. 323–324, Fig. 6-5; Algorithm 37, p. 326") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(earth), FadeIn(o1), FadeIn(o2), FadeIn(sat), FadeIn(tsc)], rt=1.0)
@@ -959,7 +961,7 @@ class Lecture(LectureScene):
         comp = Text("computed", font_size=TS, color=GREY_B).move_to([4.2, 2.3, 0])
         txt = ("Let's compute the total cost of both, divided by the speed of the first circle, against the radius "
                "ratio R. The blue curve is Hohmann. The green curve is the bi-elliptic limit, with the far point at "
-               "infinity. They cross at R equal to eleven point nine four. And the Hohmann curve is highest at "
+               "infinity. They cross at R equal to eleven point nine four. The Hohmann curve has its top at "
                "fifteen point five eight.")
         with self.S(txt, cite="Vallado §6.3.2, pp. 328–330, Eqs. (6-4), (6-6), (6-7), (6-8), Fig. 6-6") as t:
             T = self.sent_times(t, txt)
@@ -1122,7 +1124,7 @@ class Lecture(LectureScene):
         e_in = polyline(pts_in, HC, 5)
         ln = Text("nodes: only shared points", font_size=TS).move_to([3.4, 1.9, 0])
         self.fitw(ln, RW - 0.4)
-        skn = Text("sketch", font_size=TS, color=GREY_B).move_to([3.4, -2.3, 0])
+        skn = Text("sketch · grey: equator plane", font_size=TS, color=GREY_B).move_to([3.4, -2.3, 0])
         txt = ("Where you are slow. The smaller the speed, the smaller the cost. And a pure inclination change must "
                "happen at a node, where the orbit crosses the equator. Only there do the old and the new orbit share "
                "a point.")
@@ -1180,8 +1182,8 @@ class Lecture(LectureScene):
         F = np.array([-1.6, -1.0, 0])
         rp, ra = R1 * k, R2 * k
         ell = polyline(conic_pts(F, rp, ra, 0, 360, 181), HC, 6)
-        earth = earth_disc(F, 6378137.0 * k)
-        kv = 0.2 / 1e3
+        earth = earth_disc(F, 0.55)            # Earth drawn smaller here (sketch)
+        kv = 0.25 / 1e3
         pp = F + rp * RIGHT
         vp = ok(arrow2(pp, pp + kv * VC1 * UP, VC, 7, 0.22))
         bp = ok(arrow2(pp + kv * VC1 * UP, pp + kv * VP * UP, BC, 8, 0.22))
@@ -1205,16 +1207,24 @@ class Lecture(LectureScene):
         Pn = F + R_NU * k * dirv(NU)
         sat = Dot(Pn, radius=0.12, color=WHITE)
         ra_ = ok(arrow2(F, Pn, WHITE, 5, 0.2))
-        lr = MathTex(r"\mathbf r", font_size=MS).move_to(F + 0.55 * R_NU * k * dirv(NU) + 0.4 * dirv(NU - 90))
-        kv2 = 0.38 / 1e3
-        vn = ok(arrow2(Pn, Pn + kv2 * V_NU, VC, 7, 0.22))
-        vt = ok(arrow2(Pn, Pn + kv2 * VT_NU, GREEN, 7, 0.22))
-        dvn = ok(arrow2(Pn + kv2 * V_NU, Pn + kv2 * VT_NU, BC, 7, 0.2))
+        lr = MathTex(r"\mathbf r", font_size=MS).move_to(F + 0.78 * R_NU * k * dirv(NU) + 0.3 * dirv(NU + 90))
+        assert np.linalg.norm(lr.get_center() - F) > 0.55 + 0.25
+        # the velocities at the dot, drawn from a copy of the point above the orbit (clear of the ellipse)
+        O2 = np.array([0.7, 0.55, 0])
+        kv2 = 0.33 / 1e3
+        link = dashed(Pn, O2, GREY_B)
+        rdir = dashed(O2, O2 + 0.9 * _ur, WHITE)
+        vn = ok(arrow2(O2, O2 + kv2 * V_NU, VC, 7, 0.22))
+        vt = ok(arrow2(O2, O2 + kv2 * VT_NU, GREEN, 7, 0.22))
+        dvn = ok(arrow2(O2 + kv2 * V_NU, O2 + kv2 * VT_NU, BC, 7, 0.2))
         rang = ok(VMobject(stroke_color=WHITE, stroke_width=4).set_points_as_corners(
-            [Pn - 0.3 * _ur, Pn - 0.3 * _ur + 0.3 * _ut, Pn + 0.3 * _ut]))
-        lvn = MathTex(r"\mathbf v", font_size=MS, color=VC).next_to(Pn + kv2 * V_NU, UP, buff=0.12)
-        lvt = MathTex(r"\mathbf v_{target}", font_size=MS, color=GREEN).next_to(Pn + kv2 * VT_NU, LEFT, buff=0.15)
-        assert lvt.get_left()[0] > CX0 and lvn.get_bottom()[1] > (Pn + kv2 * V_NU)[1] and lvt.get_top()[1] < lvn.get_bottom()[1]
+            [O2 + 0.3 * _ur, O2 + 0.3 * _ur + 0.3 * _ut, O2 + 0.3 * _ut]))
+        lvn = MathTex(r"\mathbf v", font_size=MS, color=VC).next_to(O2 + kv2 * V_NU, UP, buff=0.12)
+        lvt = MathTex(r"\mathbf v_{target}", font_size=MS, color=GREEN).next_to(O2 + kv2 * VT_NU, LEFT, buff=0.15)
+        lrd = MathTex(r"\parallel\mathbf r", font_size=MS).next_to(O2 + 0.9 * _ur, LEFT, buff=0.12)
+        _top = F[1] + np.sqrt(rp * ra)                        # top of the ellipse
+        assert lvt.get_left()[0] > CX0 and lvn.get_top()[1] < CY1 and lvt.get_bottom()[1] > _top + 0.2
+        assert (O2 + kv2 * VT_NU)[1] > _top + 0.3
         rules = VGroup(Text("target velocity:", font_size=TX, color=GREEN),
                        MathTex(r"\text{size } \sqrt{\mu/r}", font_size=MS),
                        Text("in the plane, at right", font_size=TS),
@@ -1223,24 +1233,26 @@ class Lecture(LectureScene):
                        ).arrange(DOWN, buff=0.22)
         self.fitw(rules, 5.0)
         rules.move_to([3.95, -0.15, 0])
-        for m in (lvn, lvt, lr):
+        for m in (lvn, lvt, lr, lrd):
             assert m.get_right()[0] < rules.get_left()[0] - 0.05 and m.get_top()[1] < CY1
         txt = ("Now circularize at any point of an ellipse. First decide the target velocity. Its size is the "
                "circular speed at that radius. It lies in the plane, at right angles to r, in the same sense of "
                "motion. The burn is the target minus the current velocity.")
         with self.S(txt, cite="Vallado §6.3, pp. 320–321, Eq. (6-2); lesson m08 L1") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(sat), GrowArrow(ra_), FadeIn(lr), GrowArrow(vn), FadeIn(lvn)], keep=[hd, earth, ell], rt=1.0)
+            self.swap([FadeIn(sat), GrowArrow(ra_), FadeIn(lr), Create(link), GrowArrow(vn), FadeIn(lvn)],
+                      keep=[hd, earth, ell], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(rules[0]), run_time=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(rules[1]), run_time=0.8)
             self.at(t, T[3][0])
-            self.play(GrowArrow(vt), FadeIn(lvt), Create(rang), FadeIn(rules[2]), FadeIn(rules[3]), run_time=1.2)
+            self.play(Create(rdir), FadeIn(lrd), GrowArrow(vt), FadeIn(lvt), Create(rang), FadeIn(rules[2]),
+                      FadeIn(rules[3]), run_time=1.2)
             self.at(t, T[4][0])
             self.play(GrowArrow(dvn), FadeIn(rules[4]), run_time=1.0)
 
-        pic = [hd, earth, ell, sat, ra_, lr, vn, vt, dvn, rang, lvn, lvt, rules]
+        pic = [hd, earth, ell, sat, ra_, lr, link, rdir, lrd, vn, vt, dvn, rang, lvn, lvt, rules]
         txt = ("This burn is not along the velocity. It also removes the motion along r. So work with "
                "vectors, not with speeds.")
         with self.S(txt, cite="Vallado §6.3, p. 321, Eq. (6-2)", tone="plain") as t:

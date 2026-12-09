@@ -40,7 +40,7 @@ the worked examples are fixed and different (7000 km → 21000 km radius; 10° a
 | 4a | Plain: each extra km/s multiplies the start mass by the same factor (×1.40 at I_sp = 300 s, computed); the last km/s are the most expensive. | Vallado §6.7.1, p. 373 (exponential form of the rocket equation); computed | page image; numeric (asserted) |
 | 5 | Key: because of the log, propellant grows exponentially with Δv (for a fixed dry mass). | Vallado §6.7.1, p. 373; computed curve | page image; numeric |
 | 6 | Vis-viva v² = μ(2/r − 1/a); circle a = r, v_c = √(μ/r). | Vallado §1.3.3, p. 27, Eq. (1-22); §6.3, p. 320 (v_circle) | page images |
-| 6a | Plain: close in fast, far out slow; at the same radius a larger a gives a higher speed. | Vallado §1.3.3, p. 27, Eq. (1-22) (read off the formula) | page image |
+| 6a | Plain: close in fast, far out slow; at the same radius a larger a gives a higher speed; "with a little geometry, that is all a transfer needs" (lesson: speed formulas plus geometry; Eq. 6-3). | Vallado §1.3.3, p. 27, Eq. (1-22) (read off the formula) | page image |
 | 7 | Hohmann: two tangential burns, transfer ellipse touching both circles, burn 1 along the velocity at the inner circle, half an ellipse, burn 2 at the outer circle. | Vallado §6.3.1, pp. 322–323, Fig. 6-4; §6.3, p. 320, Eq. (6-1) (tangential, parallel vectors) | page images |
 | 8 | a_t = (r₁ + r₂)/2; transfer time half the period, π√(a_t³/μ). | Vallado §6.3.1, p. 323, Eq. (6-3) | page image |
 | 9 | Key: Hohmann is the two-impulse minimum-Δv manoeuvre between coplanar circles. | Vallado §6.3.1, p. 322 (minimum change in velocity with two tangential burns); Fig. 6-4 caption, p. 323 | page images |
@@ -57,9 +57,9 @@ the worked examples are fixed and different (7000 km → 21000 km radius; 10° a
 | 19 | Selecting a motor needs only the size of Δv, but using it needs a direction; a tangential burn has Δv parallel to the velocity. | Vallado §6.3, p. 320 (text after Eq. 6-1; Eq. 6-1) | page image |
 | 20 | Circularise at any point: target velocity of size √(μ/r), in the plane, perpendicular to r, same sense; Δv = v_target − v (vector relation of Eq. 6-2). | Vallado §6.3, p. 320 (v_circle); p. 321, Eq. (6-2) (Δv vector = v_final − v_trans); lesson m08 L1 "Burns as vectors" (method) | page images; numeric (asserted ⊥ r, same sense) |
 | 20a | Plain: this circularising burn is not along the velocity; it also removes the radial motion. | Vallado §6.3, p. 321, Eq. (6-2) (vector relation); computed (radial part of Δv = −radial part of v, asserted) | page image; numeric |
-| 21 | A mission is designed with a fuel budget to do its task and keep the orbit for the design lifetime; in this course each manoeuvre has a nominal value plus a margin (Monte Carlo in lesson 5). | Vallado §11.2, p. 851; lesson m08 L1 "Delta-v budgets" (course method) | text; lesson text |
+| 21 | A mission can (may) be designed with a fuel budget to do its task and keep the orbit for the design lifetime; in this course each manoeuvre has a nominal value plus a margin (Monte Carlo in lesson 5). | Vallado §11.2, p. 851; lesson m08 L1 "Delta-v budgets" (course method) | text; lesson text |
 | 22 | Key: add Δv first and convert to mass once (mass ratios multiply). | Vallado §6.7.1, p. 373 (rocket equation); product of exponentials computed | page image; numeric (asserted) |
-| 23 | Recap (one key block, merged to avoid a pause between recap blocks): rows 5, 9, 12 (now said with 15.58, the limit above which the source says three burns can win), 18, 22. | as those rows | as those rows |
+| 23 | Recap ("A short burn is an instant kick"; one key block, merged to avoid a pause between recap blocks): rows 5, 9, 12 (now said with 15.58, the limit above which the source says three burns can win), 18, 22. | as those rows | as those rows |
 
 Uncited blocks: the course map, the goals, the plan, the questions to the viewer, the computed
 examples ("let's compute"), the cross-product question (an exercise), and the pointer to the
@@ -71,7 +71,8 @@ notebook.
 - Rocket equation, I_sp = 300 s, dry mass 1000 kg: v_e = 2942 m/s; propellant 405 kg (1 km/s),
   974 kg (2 km/s), 2895 kg (4 km/s); the curve from 0 to 4.1 km/s (asserted; Δv recovered from
   the rocket equation).
-- Hohmann 7000 km → 21000 km radius: v_c1 = 7.55, v_p = 9.24, v_a = 3.08, v_c2 = 4.36 km/s;
+- Hohmann 7000 km → 21000 km radius: v_c1 = 7.546, v_p = 9.242, v_a = 3.081, v_c2 = 4.357 km/s (screen
+  shows three decimals so the subtractions add up: 9.242 − 7.546 = 1.696, 4.357 − 3.081 = 1.276, total 2.972);
   Δv₁ = 1.70, Δv₂ = 1.28, total 2.97 km/s; t = 2.3 h (asserted; v_p r₁ = v_a r₂ checked).
 - Speed arrows of the vis-viva sketch (periapsis and apoapsis lengths from vis-viva).
 - Δv/v_c1 against R for Hohmann and for the bi-elliptic limit (vis-viva in canonical units;
@@ -84,9 +85,10 @@ notebook.
 - 10° plane change on the circles of the example: 1.32 km/s at 7000 km, 0.76 km/s at 21000 km.
 - Combined at the top: separate 1.28 + 0.76 = 2.04 km/s, combined 1.43 km/s (law of cosines =
   norm of the vector difference, asserted). The angle in the triangle is drawn 4× larger (caption).
-- Circularise example at true anomaly 70° of the transfer ellipse: v, v_target ⊥ r, Δv
+- Circularise example at true anomaly 70° of the transfer ellipse: v, v_target ⊥ r, Δv drawn from a copy of
+  the point above the orbit (dashed link; dashed line ∥ r for the right angle); Earth drawn smaller in this sketch;
   (vectors computed; no number shown).
-- Budget: mass ratios 1.78 × 1.54 = 2.75 = e^{(Δv₁+Δv₂)/v_e} (asserted).
+- Budget: mass ratios 1.780 × 1.543 ≈ 2.746 = ratio of the total (asserted; no formula shown: the exp form is the inverted rocket equation, left to the learner).
 
 ## On-screen formulas and where they were checked
 
@@ -97,14 +99,14 @@ notebook.
 | `v² = μ(2/r − 1/a)` | Vallado p. 27, Eq. (1-22) |
 | `a = r: v_c = √(μ/r)` | Vallado p. 320 (v_circle) |
 | `a_t = (r₁ + r₂)/2`, `t = π√(a_t³/μ)` | Vallado p. 323, Eq. (6-3) |
-| `Δv₁ = 9.24 − 7.55 = 1.70`, `Δv₂ = 4.36 − 3.08 = 1.28` | Algorithm 36, p. 325 (Δv_a = v_trans_a − v_initial, Δv_b = v_final − v_trans_b); values computed |
+| `Δv₁ = 9.242 − 7.546 = 1.696`, `Δv₂ = 4.357 − 3.081 = 1.276`, `total 2.972` | Algorithm 36, p. 325 (Δv_a = v_trans_a − v_initial, Δv_b = v_final − v_trans_b); values computed |
 | `R = r₂/r₁`, `Δv / v_c1`, 11.94, 15.58 | Vallado p. 329, Eqs. (6-4), (6-6), (6-8); p. 330 |
 | `Δv = √(v₁² + v₂² − 2v₁v₂ cos Δθ)` | Vallado p. 321, Eq. (6-2); p. 352, Eq. (6-31) |
 | `Δv = 2v sin(Δi/2)` (circular orbit) | Vallado p. 343, Eq. (6-19) with φ_fpa = 0 |
 | `Δi = 60°: Δv = v` | Vallado p. 343 (text after Eq. 6-19) |
 | `each km/s: × 1.40` | computed from p. 373 |
 | `size √(μ/r)`, `Δv = v_target − v` | Vallado p. 320 (v_circle); p. 321, Eq. (6-2), vector line |
-| `= e^{(Δv₁+Δv₂)/v_e}` | from the rocket equation, p. 373; computed |
+| `1.780 × 1.543 ≈ 2.746`, "ratio of the total" | computed from p. 373 |
 | recap `(T, τ) → T₁…T₄` | Lee et al. p. 2, Eq. (1) (thrust and moment from the four rotor thrusts) |
 
 ## Lesson text versus book
@@ -167,3 +169,17 @@ and transcribed with faster-whisper small.en, word timestamps):
   Respelling request: `r"Hohmann": "Hoe-man"`.
 - One "CUT-END" flag on the 1:35.7 clip: the full clip transcribes completely to its last word
   ("almost 3,000."); no audible cut.
+
+## Changes after the independent claim check (verification v1)
+
+- #18: screen shows three decimals (9.242 − 7.546 = 1.696; 4.357 − 3.081 = 1.276; total 2.972), asserted.
+- #38: the caption "= exp((Δv₁+Δv₂)/v_e)" is removed (it showed the inverted rocket equation, a drill
+  step); screen "1.780 × 1.543 ≈ 2.746", "ratio of the total"; "exactly" dropped from the narration.
+- #13: "With a little geometry, that is all a transfer needs." #37: "A mission can be designed with a
+  fuel budget…". #39: "A short burn is an instant kick…".
+- Layout: burn-2 arrow at the top now continues the v arrow (0.3 units per km/s), label "2" on the
+  free side; plot vmin 0.47 (curves clear of the x-axis, also in the recap thumbnail); "r" label off the
+  (smaller) Earth disc; v and v_target drawn from a copy of the point above the orbit; recap thumbnail 1
+  raised; "Δv ∥ v" arrow longer; node sketch labelled "grey: equator plane"; #6 cite adds §6.3, p. 321.
+- Audio: the plain block and the key block at 2:01 are merged into one plain block (no 1.3 s gap).
+
