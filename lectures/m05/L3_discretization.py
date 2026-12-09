@@ -500,7 +500,7 @@ class Lecture(LectureScene):
         sh = self.shuttle(c0, ang)
         tip0 = c0 + 1.4 * np.array([np.cos(ang), np.sin(ang), 0])
         dv = ok(arrow2(tip0, tip0 + 2.6 * np.array([np.cos(ang), np.sin(ang), 0]), WHITE, 7, 0.28))
-        cone = VGroup(*[dashed(tip0, tip0 + 2.6 * np.array([np.cos(ang + s * 0.22), np.sin(ang + s * 0.22), 0]), EC, 5)
+        cone = VGroup(*[dashed(tip0, tip0 + 2.1 * np.array([np.cos(ang + s * 0.22), np.sin(ang + s * 0.22), 0]), EC, 5)
                         for s in (-1, 1)])
         dvl = MathTex(r"\Delta\mathbf v", font_size=MT, color=WHITE).next_to(dv.get_end(), UP, buff=0.15)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([LX, -2.8, 0])
@@ -774,12 +774,14 @@ class Lecture(LectureScene):
         fo_d = cloud(O2, FIRST_O, ko, r=0.07, color=BAD, opacity=1.0)
         warn = VGroup(MathTex(r"\Phi \approx I + A\Delta t", font_size=MT, color=BAD),
                       Text("first order only", font_size=TX, color=BAD),
-                      Text("NFBP: “a poor choice", font_size=TS, color=GREY_B),
+                      VGroup(Text("NFBP: “appears to be", font_size=TS, color=GREY_B),
+                             Text("a poor choice", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12),
                       Text("for many applications”", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
+        warn[3].next_to(warn[2], DOWN, buff=0.12)
         self.fitw(warn, RW - 0.2)
         warn.move_to([RX, 0.9, 0])
-        txt = ("The trap is to keep only the first two terms, the identity plus A delta t. That is only a first order approximation. NASA's report calls it a poor "
-               "choice for many applications.")
+        txt = ("The trap is to keep only the first two terms, the identity plus A delta t. That is only a first order approximation. NASA's report says it "
+               "appears to be a poor choice for many applications.")
         with self.S(txt, cite="M&C §6.2.2, p. 251, Eq. (6.59a); NFBP §2.2.2, p. 16, Table 1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(warn[0]), FadeIn(warn[1])], keep=[hd], rt=1.0)
@@ -809,10 +811,12 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(grow), Indicate(fo_d[-1], color=BAD, scale_factor=1.6), run_time=1.2)
 
+        keq1 = MathTex(r"\Phi = e^{A\Delta t}", font_size=56, color=EC).move_to([RX, 0.55, 0])
+        assert keq1.get_top()[1] < warn[1].get_bottom()[1] - 0.15 and keq1.get_bottom()[1] > side.get_top()[1] + 0.15
         with self.S("One step of physics is one matrix exponential. Phi equals e to the A delta t.",
                     cite="M&C §12.1.3, p. 435, Eq. (12.47a)", tone="key") as t:
-            self.play(Indicate(ex_d, color=EC, scale_factor=1.05), Indicate(warn[0], color=BAD, scale_factor=1.0),
-                      run_time=1.5)
+            self.play(FadeIn(keq1, scale=0.9), Indicate(ex_d, color=EC, scale_factor=1.05), run_time=1.5)
+            self.play(Circumscribe(keq1, color=EC, stroke_width=5, buff=0.15), run_time=1.2)
 
     # ==================================================================
     # 2 · Hold the input: Gamma
@@ -1064,7 +1068,7 @@ class Lecture(LectureScene):
         ends = VGroup(MathTex(r"0", font_size=MS, color=NC).next_to([x0, yl, 0], DOWN, buff=0.2),
                       MathTex(r"\Delta t", font_size=MS, color=NC).next_to([x1, yl, 0], DOWN, buff=0.2))
         kt = [0.12, 0.33, 0.55, 0.78]
-        kh = [0.9, -0.7, 1.1, 0.8]
+        kh = [0.9, -0.7, 0.7, 0.8]
         kicks = VGroup(*[ok(arrow2([x0 + f * (x1 - x0), yl, 0], [x0 + f * (x1 - x0), yl + 0.9 * h, 0], BC, 6, 0.2))
                          for f, h in zip(kt, kh)])
         carry = VGroup(*[ok(CurvedArrow([x0 + f * (x1 - x0), yl + 0.9 * h + (0.15 if h > 0 else -0.15), 0],
@@ -1265,7 +1269,7 @@ class Lecture(LectureScene):
         gbot = min(gtr.get_bottom()[1], band.get_bottom()[1])           # below the lowest trace and the band
         tl = Text("time", font_size=TS, color=NC).next_to([0.6, gbot, 0], DOWN, buff=0.12).align_to([0.6, 0, 0], RIGHT)
         assert tl.get_bottom()[1] > CY0
-        txt = ("A first order Gauss Markov process also pulls back toward zero. Its equation is x dot equals minus x over tau, plus white noise. The "
+        txt = ("A first order Gauss Markov process adds a pull back toward zero. Its equation is x dot equals minus x over tau, plus white noise. The "
                "correlation fades to one over e, over the time constant tau.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45, Eq. (5.25)") as t:
             T = self.sent_times(t, txt)
@@ -1292,7 +1296,7 @@ class Lecture(LectureScene):
         self.fitw(a2, CX1 - 1.2)
         a1.move_to([(1.0 + CX1) / 2, 0.85, 0])
         a2.move_to([(1.0 + CX1) / 2, -1.75, 0])
-        txt = ("The Gauss Markov. The variance of a random walk grows without limit, and a long gap can overflow it. The "
+        txt = ("The Gauss Markov. The variance of a random walk grows without limit, and with a large noise density, a long gap can overflow it. The "
                "Gauss Markov variance levels off at a finite value.")
         with self.S(txt, cite="NFBP §5.2.1, p. 44; §5.2.4, p. 45") as t:
             T = self.sent_times(t, txt)
@@ -1304,12 +1308,12 @@ class Lecture(LectureScene):
 
         rec = VGroup(Text("NFBP best practice for biases", font_size=TX, color=WHITE),
                      Text("in sequential filters: Gauss–Markov", font_size=TX, color=OKC),
-                     Text("random walk: fine when frequent data", font_size=TS, color=BC),
+                     Text("random walk: often used when frequent data", font_size=TS, color=BC),
                      Text("(such as GPS) keep the bias observable", font_size=TS, color=BC)).arrange(DOWN, buff=0.28)
         self.fitw(rec, CX1 - CX0 - 0.6)
         rec.move_to([0, 0.3, 0])
-        txt = ("NASA's report recommends this model for biases in sequential navigation filters. The random walk works "
-               "well when frequent measurements, such as GPS, keep the bias observable.")
+        txt = ("NASA's report recommends this model for biases in sequential navigation filters. The random walk is "
+               "often used when frequent measurements, such as GPS, keep the bias observable.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45; §5.2.1, p. 44", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(rec[0]), FadeIn(rec[1])], keep=[hd], rt=1.0)

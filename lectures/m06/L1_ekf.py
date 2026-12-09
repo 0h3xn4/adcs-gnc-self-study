@@ -621,12 +621,14 @@ class Lecture(LectureScene):
         h_goal = band_title("After this lecture you can")
         goals = VGroup(
             Text("1 · derive measurement Jacobians", font_size=TX),
-            Text("     and test them with finite differences", font_size=TX),
+            Text("and test them with finite differences", font_size=TX),
             Text("2 · build a range and bearing EKF", font_size=TX),
-            Text("     with correct angle innovations", font_size=TX),
+            Text("with correct angle innovations", font_size=TX),
             Text("3 · explain linearization error", font_size=TX),
-            Text("     and test consistency with NEES", font_size=TX),
+            Text("and test consistency with NEES", font_size=TX),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
+        for i_ in (1, 3, 5):
+            goals[i_].shift(0.55 * RIGHT)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. You derive measurement Jacobians, and test them with finite "
@@ -732,7 +734,7 @@ class Lecture(LectureScene):
         xl = MathTex(r"\hat x", font_size=MS, color=EC).next_to(P(MU1, 0), DOWN, buff=0.15)
         tan = polyline([P(x, 2 * MU1 * x - MU1 ** 2) for x in (0.3, 2.15)], BC, 7)
         near = polyline([P(x, x ** 2) for x in np.linspace(0.8, 1.2, 20)], EC, 12)
-        tl = Text("tangent", font_size=TX, color=BC).move_to(P(2.2, 2.4))
+        tl = Text("tangent", font_size=TX, color=BC).move_to(P(2.45, 2.0))
         taylor = VGroup(Text("near the estimate:", font_size=TX, color=WHITE),
                         Text("almost a straight line", font_size=TX, color=EC),
                         Text("first-order Taylor series", font_size=TX, color=BC)).arrange(DOWN, buff=0.25)
@@ -848,7 +850,7 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(FadeIn(ans[0]), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(Transform(curve2, lin), FadeIn(ans[1]), run_time=2.0)
+            self.play(Transform(curve2, lin), FadeIn(ans[1:]), run_time=2.0)
 
         key = VGroup(Text("the linear filter,", font_size=TX, color=EC),
                      Text("on tangent lines that move", font_size=TX, color=EC),
@@ -864,7 +866,7 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_rb(self):
         hd = self.heading("2 · Range and bearing")
-        S2 = np.array([-1.5, -2.2, 0])
+        S2 = np.array([-1.3, -1.6, 0])
         k2 = 0.0065
         tgt = S2 + k2 * to3(X_NB[:2])
         assert tgt[0] > CX0 + 0.5 and tgt[1] < CY1 - 0.5
@@ -912,14 +914,14 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(nb), run_time=1.0)
 
-        along = dashed(tgt - 0.9 * u, tgt + 0.9 * u, BC, 5)
-        across = dashed(tgt - 0.9 * nrm, tgt + 0.9 * nrm, BC, 5)
+        along = dashed(tgt - 1.2 * u, tgt + 1.2 * u, BC, 5)
+        across = dashed(tgt - 1.2 * nrm, tgt + 1.2 * nrm, BC, 5)
         rows = VGroup(VGroup(Text("rows of H:", font_size=TX, color=BC),
                              Text("one along the line of sight", font_size=TX, color=BC)).arrange(DOWN, buff=0.15),
                       Text("one across it", font_size=TX, color=BC),
                       Text("which is which? D1", font_size=TX, color=EC)).arrange(DOWN, buff=0.2)
         self.fitw(rows, RW - 0.2)
-        rows.move_to([RX, -1.4, 0])
+        rows.move_to([RX, -1.85, 0])
         txt = ("The Jacobian H has one row for the range, and one for the bearing. Drawn on this picture, one row points "
                "along the line of sight, and the other across it. Find out which is which in derivation D one.")
         with self.S(txt) as t:
@@ -1118,7 +1120,7 @@ class Lecture(LectureScene):
         seg1 = polyline([Pb(a, b) for a, b in zip(T4[:_j + 1], BRG4[:_j + 1])], WHITE, 6)
         seg2 = polyline([Pb(a, b) for a, b in zip(T4[_j + 1:], BRG4[_j + 1:])], WHITE, 6)
         jump = dashed(Pb(T4[_j], BRG4[_j]), Pb(T4[_j + 1], BRG4[_j + 1]), BAD, 5)
-        jl = Text("jump", font_size=TX, color=BAD).next_to(Pb(T4[_j], 0), RIGHT, buff=0.25)
+        jl = Text("jump", font_size=TX, color=BAD).next_to(Pb(T4[_j], 1.0), RIGHT, buff=0.25)
         txt = ("Now a trap that looks harmless. The two-argument arc tangent returns angles between minus pi and pi. Let's "
                "fly a target across the negative x axis, and plot its bearing.")
         with self.S(txt, cite="NumPy 2.5 documentation, arctan2, Returns") as t:
@@ -1318,15 +1320,15 @@ class Lecture(LectureScene):
                    .move_to(Pn((LO5 + HI5) / 2)))
         nt = VGroup(*[MathTex(str(v), font_size=MS, color=NC).next_to(Pn(v), DOWN, buff=0.45) for v in (0, 2, 4)])
         d1 = Dot(Pn(NEES_S), radius=0.13, color=EC)
-        d1l = Text("1°: about 1.8", font_size=TX, color=EC).next_to(Pn(NEES_S), UP, buff=0.85)
+        d1l = Text("1°: about 1.8", font_size=TX, color=EC).next_to(Pn(NEES_S), UP, buff=1.05)
         far = ok(arrow2(Pn(3.0), Pn(4.9), BAD, 8, 0.3))
-        farl = Text("15°: about 120", font_size=TX, color=BAD).next_to(Pn(4.0), UP, buff=0.45)
+        farl = Text("15°: about 120", font_size=TX, color=BAD).next_to(Pn(4.0), UP, buff=0.4)
         farl.align_to([CX1 - 0.05, 0, 0], RIGHT)
         ntitle = VGroup(Text("average NEES, 300 samples", font_size=TS, color=WHITE),
                         Text("green: 99 % band", font_size=TS, color=OKC)).arrange(DOWN, buff=0.15)
         for m_ in ntitle:
             self.fitw(m_, RW - 0.2)
-        ntitle.move_to([RX, 1.6, 0])
+        ntitle.move_to([RX, 1.9, 0])
         assert f"{NEES_S:.1f}" == "1.8" and round(NEES_L, -1) == 120 and Pn(4.9)[0] < CX1
         txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. At one "
                "degree, the average is about one point eight, inside the band. At fifteen degrees, it is about one "
@@ -1411,8 +1413,8 @@ class Lecture(LectureScene):
                    ok(Arc(radius=1.7, start_angle=a0, angle=NU_WR[1], arc_center=c, color=OKC, stroke_width=6)))
         out.append(VGroup(g, cap(3, two("wrap every", "angle innovation"))))
         # 5: the banana and the straight ellipse
-        c = mid(4) + np.array([-1.5, -0.05, 0])
-        kb = 0.0028
+        c = mid(4) + np.array([-0.8, -0.05, 0])
+        kb = 0.0015
         vis = PTS_L[np.abs(PTS_L[:, 1]) * kb < 0.95]
         g = VGroup(cloud(c, vis, kb, r=0.025, color=WHITE, opacity=0.7),
                    ellipse(c, np.array([R5, 0.0]), PL_L, kb, color=BC, sw=4), Dot(c, radius=0.07, color=WHITE))

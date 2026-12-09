@@ -124,8 +124,9 @@ gyro model of M&C §4.7.1 uses the first two):
   navigation filters, because its variance stays finite.
 
 Each one is an instance of $\dot{\mathbf x} = A\mathbf x + G\mathbf w$, so
-Van Loan covers them all. The drone lab of this module builds a gyro
-model from these blocks and checks it with the Allan deviation.
+Van Loan covers them all. In Module 6 (L2 and the attitude-estimator
+project) you build a gyro model from these blocks and check it with the
+Allan deviation.
 
 ---
 
