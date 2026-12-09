@@ -902,12 +902,12 @@ class Lecture(LectureScene):
             self.play(FadeIn(o2), run_time=0.9)
 
         # the error plot (forward difference, sin at 1), computed
-        ep = Plot((-5.6, 5.4, -2.05, 2.0), (-1, -15), (-10, 0), logx=False, logy=False)
+        ep = Plot((-5.3, 5.4, -2.05, 2.0), (-1, -15), (-10, 0), logx=False, logy=False)
 
         def P(h, e):
             return ep.P(np.log10(h), np.log10(e))
-        axes = VGroup(ok(arrow2([-5.6, -2.05, 0], [5.75, -2.05, 0], GC, 5, 0.2)),
-                      ok(arrow2([-5.6, -2.05, 0], [-5.6, 2.35, 0], GC, 5, 0.2)))
+        axes = VGroup(ok(arrow2([-5.3, -2.05, 0], [5.75, -2.05, 0], GC, 5, 0.2)),
+                      ok(arrow2([-5.3, -2.05, 0], [-5.3, 2.35, 0], GC, 5, 0.2)))
         xt = VGroup()
         for e_ in (-1, -4, -8, -12, -15):
             xt.add(ok(line(ep.P(e_, -10) + 0.1 * DOWN, ep.P(e_, -10) + 0.1 * UP, GC)))
@@ -1263,10 +1263,10 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(pic[5:9]), FadeIn(cm), run_time=1.0)
 
-        gs = MathTex(r"G(s) = \frac{1}{s^2 + s + 4}", font_size=60, color=LC).move_to([RX + 0.1, -0.4, 0])
+        gs = MathTex(r"G(s) = \frac{1}{s^2 + s + 4}", font_size=60, color=LC).move_to([RX + 0.1, -0.5, 0])
         c = np.array([RX + 0.2, -2.25, 0])
         spg = VGroup(ok(arrow2(c + 2.3 * LEFT, c + 1.4 * RIGHT, GC, 5, 0.2)), ok(arrow2(c + 0.8 * DOWN, c + 0.85 * UP, GC, 5, 0.2)))
-        xs = VGroup(*[pole_x(c + np.array([0.9 * p.real, 0.33 * p.imag, 0]), HC, 0.13) for p in EIG_S])
+        xs = VGroup(*[pole_x(c + np.array([0.9 * p.real, 0.3 * p.imag, 0]), HC, 0.13) for p in EIG_S])
         pr = MathTex(rf"-\tfrac12 \pm {abs(EIG_S.imag).max():.2f}\,j", font_size=MS, color=HC).move_to(c + np.array([-3.2, 0.25, 0]))
         pr.next_to(xs[np.argmax(EIG_S.imag)], LEFT, buff=0.2)
         txt = ("Here is G. Its denominator is a quadratic, with coefficients one, one and four. Its two poles are a complex pair, with real part minus "
