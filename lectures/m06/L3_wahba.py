@@ -766,7 +766,8 @@ class Lecture(LectureScene):
         sc = self.craft(phi)
         sun_tip = P3(L * self.SUN_W, o)
         sun = arrow3(o, L * self.SUN_W, SUNC)
-        l_sun = Tex(r"Sun, $\mathbf b_1$", font_size=MS, color=SUNC).next_to(sun_tip, RIGHT, buff=0.15)
+        l_sun = Tex(r"Sun, $\mathbf b_1$", font_size=MS, color=SUNC)
+        l_sun.move_to([-1.0 + l_sun.width / 2, sun_tip[1] + 0.15, 0])     # clear of the cone drawn later
         eq = MathTex(r"\mathbf b_1", r"=", r"A", r"\,\mathbf r_1", font_size=60)
         eq[0].set_color(SUNC)
         eq.move_to([RX + 0.6, 2.0, 0])
@@ -809,7 +810,7 @@ class Lecture(LectureScene):
         phi.set_value(0.0)
         mag_tip = P3(L * self.MAG_W, o)
         field = arrow3(o, L * self.MAG_W, MAGC, sw=13, tip=0.32)
-        l_field = Text("field", font_size=TX, color=MAGC).next_to(mag_tip, UP, buff=0.2)
+        l_field = Text("field", font_size=TX, color=MAGC).next_to(mag_tip, LEFT, buff=0.25)
         meas = always_redraw(lambda: arrow3(o, L * (act(self.SUN_W, phi.get_value()) @ self.MAG_W), BODY, sw=5, tip=0.2))
         rim = ring3(o, self.SUN_W, L * self.MAG_W, color=BODY)
         l_meas = Text("magnetometer", font_size=TX, color=BODY)
