@@ -195,6 +195,11 @@ citations point to the right places. Remarks, no disagreement in substance:
   Joseph, innovation, covariance, positive definite, transpose, matrix
   inversion lemma, trace, symmetric, single precision, sigma, drone: all
   heard as written. "nu" is heard "new" in one cue and "nu" in another.
+- Clip pass of the audit: "batch least squares" at 0:51 and 7:06 is
+  transcribed "batchley's" / "bache lise". All four cues with "batch least
+  squares", cut from the mp4, read "batch least squares" at beam 1 and 5;
+  the voice joins the two words closely. Listen again if the voice or the
+  recogniser changes.
 - Products of single-letter matrices are spoken with "times" ("H, times P
   minus, times H transpose", "I minus K times H, all times P minus"): two
   spaced capitals would be read as an attitude-matrix symbol.

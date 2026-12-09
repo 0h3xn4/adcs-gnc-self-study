@@ -658,13 +658,13 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do four things. First, push a mean and a covariance through a linear map. Second, draw "
-               "correlated samples with a Cholesky factor. Third, solve weighted least squares, and give its covariance. "
+               "correlated samples. Cholesky factors make them. Third, solve weighted least squares, and give its covariance. "
                "Fourth, explain why the normal equations lose digits.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(4):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
+            for k, si in enumerate((1, 2, 4, 5)):     # sentence 3 continues goal 2
+                self.at(t, max(0.0, T[si][0] - 0.2))
                 self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
 
         h_route = band_title("The plan")
@@ -1150,8 +1150,8 @@ class Lecture(LectureScene):
                      Text("worse conditioning", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         self.fitw(ill, RW - 0.2)
         ill.move_to([RX, -1.6, 0])
-        txt = ("Long and thin. One direction is barely observed, and the matrix to invert gets worse conditioned. The "
-               "condition number of H is about eleven here. With only one degree between them, it is over a hundred.")
+        txt = ("Long and thin. One direction is barely observed, and the matrix to invert gets worse conditioned. Here, "
+               "the condition number of H is about eleven. With only one degree between them, it is over a hundred.")
         with self.S(txt, cite="M&C §12.3.6, p. 462; Ipsen 2025, §1.3, p. 4") as t:
             T = self.sent_times(t, txt)
             self.play(Create(e5), run_time=1.5)
