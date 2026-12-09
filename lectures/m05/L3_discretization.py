@@ -1100,7 +1100,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(sc), 1.2)])
 
         # the noisy cart after one step
-        kc = 1.25
+        kc = 0.72                                          # all 2000 carts fit inside the axes
         O = np.array([LX + 0.3, -0.3, 0])
         ax, axl = axes2(O, 2.9, 2.8, 2.75, 3.0, "position", "velocity")
         start = Dot(O, radius=0.12, color=WHITE)
@@ -1115,8 +1115,11 @@ class Lecture(LectureScene):
             self.swap([FadeIn(ax), FadeIn(axl), FadeIn(start), FadeIn(q), FadeIn(cart)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
 
-        pts = CLOUD4[(np.abs(CLOUD4[:, 0]) < 2.2) & (np.abs(CLOUD4[:, 1]) < 2.1)][:700]
-        dots = cloud(O, pts, kc, r=0.035, opacity=0.7)
+        pts = CLOUD4                                       # every simulated cart, no clipping
+        assert len(pts) == 2000
+        assert np.all(-2.75 < kc * pts[:, 1]) and np.all(kc * pts[:, 1] < 2.7)
+        assert np.all(-2.6 < kc * pts[:, 0]) and np.all(kc * pts[:, 0] < 2.6)
+        dots = cloud(O, pts, kc, r=0.025, opacity=0.6)
         ex = ellipse(O, np.zeros(2), QD4, kc, color=EC, sw=7)
         sd = 2 * np.sqrt(QS4[1, 1])
         short = ok(Line(O + kc * sd * DOWN, O + kc * sd * UP, color=BAD, stroke_width=10))
@@ -1417,22 +1420,20 @@ class Lecture(LectureScene):
             for k in range(1, 3):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("Q d is the noise integrated through the dynamics. And biases drift as random walks, or as Gauss Markov "
-               "processes.")
-        with self.S(txt, cite="NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
-
-        self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),
                      Text("four functions  ·  gnclab check m05.L3", font_size=TX, color=GREY_B),
                      Text("derive D5 and D6 on paper", font_size=TX, color=GREY_B)
                      ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        txt = ("Next, open the lesson notebook. Write the four functions, and run the lesson check. Then derive D five and "
-               "D six on paper.")
-        with self.S(txt) as t:
+        # one block: the last recap line runs straight into the next steps (no gap between blocks)
+        txt = ("Q d is the noise integrated through the dynamics. And biases drift as random walks, or as Gauss Markov "
+               "processes. Next, open the lesson notebook. Write the four functions, and run the lesson check. Then "
+               "derive D five and D six on paper.")
+        with self.S(txt, cite="NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45", tone="key") as t:
+            T = self.sent_times(t, txt, "key")
+            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
+            self.at(t, max(0.0, T[1][0] - 0.3))
+            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
+            self.at(t, max(0.0, T[2][0] - 0.2))
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
