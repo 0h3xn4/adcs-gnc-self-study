@@ -391,7 +391,7 @@ def act(e, phi):
     return A_axis(e, phi).T
 
 
-def spacecraft(o, C, s=1.0, h=0.32):
+def spacecraft(o, C, s=1.0, h=0.45):
     """A box with two solar panels; C maps body components to the drawing frame."""
     corners = np.array([[x, y, z] for x in (-h, h) for y in (-h, h) for z in (-h, h)])
     W = [C @ c for c in corners]
@@ -586,10 +586,10 @@ class Lecture(LectureScene):
     # ==================================================================
     # shared pictures
     # ==================================================================
-    O1 = np.array([-3.4, -1.1, 0.0])           # origin of the chapter 1 sketch
-    L1 = 2.5                                    # arrow length (scene units)
-    SUN_W = unit([0.0, 0.8, 0.6])               # Sun direction in the drawing frame
-    MAG_W = unit([0.8, -0.1, 0.6])              # field direction in the drawing frame
+    O1 = np.array([-3.5, -1.0, 0.0])           # origin of the chapter 1 sketch
+    L1 = 3.0                                    # arrow length (scene units)
+    SUN_W = unit([0.0, 0.6, 0.8])               # Sun direction in the drawing frame
+    MAG_W = unit([0.6, -0.1, 0.8])              # field direction in the drawing frame
     C0 = act([0, 0, 1], 20 * D2R)               # the drawn body at the start
 
     def craft(self, phi_tracker, axis=None, o=None, s=1.0):
@@ -808,9 +808,9 @@ class Lecture(LectureScene):
         # the second direction: the magnetometer arrow turns with the body
         phi.set_value(0.0)
         mag_tip = P3(L * self.MAG_W, o)
-        field = arrow3(o, L * self.MAG_W, MAGC)
+        field = arrow3(o, L * self.MAG_W, MAGC, sw=13, tip=0.32)
         l_field = Text("field", font_size=TX, color=MAGC).next_to(mag_tip, UP, buff=0.2)
-        meas = always_redraw(lambda: arrow3(o, L * (act(self.SUN_W, phi.get_value()) @ self.MAG_W), BODY, sw=6))
+        meas = always_redraw(lambda: arrow3(o, L * (act(self.SUN_W, phi.get_value()) @ self.MAG_W), BODY, sw=5, tip=0.2))
         rim = ring3(o, self.SUN_W, L * self.MAG_W, color=BODY)
         l_meas = Text("magnetometer", font_size=TX, color=BODY)
         l_meas.move_to([RX + 0.6, -0.2, 0])

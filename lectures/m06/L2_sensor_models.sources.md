@@ -66,13 +66,13 @@ points), not with the lesson's cluster-mean recipe.
 | 1 | Picture a 10-h flight over an ocean without satellite navigation; on many trans-oceanic routes the FAA requires RNP 10: a 95 % confidence interval below 10 nmi for the position error; for a 10-h flight this is 1 nmi/h. | Wheeler et al. 2022, §I, p. 1 | page image |
 | 2 | Without external fixes (GNSS-denied), the gyroscope errors set the limit for the long-term INS performance; the literature states that a gyro is navigation grade if its bias drift is below 0.01 deg/h ("by a common rule"). | Wheeler et al. 2022, §I, pp. 1–2 | page images |
 | 3 | Recap of L1: in the EKF the mean goes through the nonlinear functions and the covariance through the Jacobians ("mean rides the curve, covariance the tangent"); the EKF assumes the true state is sufficiently close to the estimate ("the tangent works only close to the estimate"). "Wrap every angle innovation" is the lesson-one rule (instruction). | M&C §12.3.7.2, p. 467, Table 12.3 | text; lesson m06 L1 |
-| 4 | A widely used rate-gyro model (ref. [20] = Farrenkopf 1978): ω = ω^true + β^true + η_v, β̇^true = η_u, independent zero-mean Gaussian white noises with E{η η^T} = σ² δ(t − τ) I. At rest the true rate is zero (picture: simulated). | M&C §4.7.1, p. 143, Eq. (4.31); p. 144, Eq. (4.32) | page images |
+| 4 | A widely used rate-gyro model (ref. [20] = Farrenkopf 1978): ω = ω^true + β^true + η_v, β̇^true = η_u, independent zero-mean Gaussian white noises with E{η η^T} = σ² δ(t − τ) I. A gyro senses rotation relative to inertial space, so a gyro on a table turns with the Earth (M&C p. 141; Earth rate p. 139); the lecture says "a gyro that does not turn at all, not even with the Earth", so the true rate is zero (picture: simulated, "no rotation"). | M&C §4.7, p. 141; §4.7.1, p. 143, Eq. (4.31); p. 144, Eq. (4.32) | page images |
 | 5 | Names: the white-noise amplitude gives the angle random walk (ARW N, read at τ = 1 s); each drift contribution is a rate random walk process; units σ_v rad/s^(1/2), σ_u rad/s^(3/2). | Wheeler et al. 2022, §II, pp. 3–4; M&C Example 6.2, p. 261 | page images |
 | 6 | (Computed after the prediction) 2000 simulated gyros, white noise only: the angle spread grows like the square root of time (variance N² t); four times longer → spread × 2.0. | Wheeler et al. 2022, §III.A, p. 4, Eq. (7); computed | page image; numeric (asserted) |
 | 7 | Key: white rate noise becomes a random walk in angle; its spread grows like σ_v √t. | Wheeler et al. 2022, Eq. (7) | page image |
 | 8 | E[w(t) wᵀ(τ)] = Q δ(t − τ): Q is a power spectral density, the δ is the Dirac delta ("a density, not a variance"); a digital sample is (roughly) the rate averaged over Δt (M&C divide Eq. 4.31a by Δt and integrate over the interval). | NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 144, Eqs. (4.32), (4.35) | page images |
 | 9 | Two questions (spread of the average; bias step over one interval) — questions only. | lesson ("From continuous to discrete") | none (questions) |
-| 10 | One spread scales like 1/√Δt, the other like √Δt; a wrong scaling makes the simulated sensor change with the sample rate; answer before writing the simulator. | lesson; M&C §4.7.1, pp. 144–147 (the answers are there; the lecture does not give them) | text |
+| 10 | One standard deviation scales like √Δt, the other like 1/√Δt (the variances scale with Δt and 1/Δt: M&C Eqs. 4.39, 4.50); screen order does not follow the std(average)/std(bias step) order; a wrong scaling makes the simulated sensor change with the sample rate; answer before writing the simulator. | lesson; M&C §4.7.1, pp. 144–147 (the answers are there; the lecture does not give them) | text |
 | 11 | M&C §4.7.1 derives the full discrete model, a little richer than the notebook's simple form (mean of two bias values, extra RRW term in the white-noise variance: lesson and workspace docstring). | M&C §4.7.1, pp. 146–147, Eqs. (4.53)–(4.54) | text |
 | 12 | To measure the noises, record the gyro output over an extended period (hours or days) without rotation and compute the Allan variance. | Wheeler et al. 2022, §II, p. 3 | page image |
 | 13 | Clusters of m samples, τ = m Δt; mean of each cluster; Allan variance = ½ ⟨(ȳ_i − ȳ_(i+1))²⟩ of neighboring means (screen in the lesson's form ½ E[(ȳ_(k+m) − ȳ_k)²]). | Malkin 2016, §2, p. 5, Eq. (6); lesson | page image |
@@ -82,27 +82,27 @@ points), not with the lesson's cluster-mean recipe.
 | 17 | Key: the Allan variance compares neighboring cluster means; the overlapping estimator uses every start index. | Malkin 2016, Eq. (6); Wheeler et al. 2022, Eq. (4) | page images |
 | 18 | White noise gives the line σ_N(τ) = N τ^(−1/2) (slope −1/2) at the left; the ordinate at τ = 1 s gives the ARW N (= σ_v, lesson). Malkin: white noise µ = −1 in log σ² = µ log τ. Computed: σ(1 s) = 1.01 µrad/s for σ_v = 1.00 µrad/s^(1/2). | Wheeler et al. 2022, §II, p. 4; Malkin 2016, §2, p. 5, Eq. (7) | page images; numeric (asserted) |
 | 19 | The drift appears at longer τ and makes the curve reach a minimum, then rise with slope +1/2; it is the rate random walk (the wandering bias); its coefficient K = σ_u (lesson); where to read it: D4. | Wheeler et al. 2022, §II, p. 4; lesson table | page image |
-| 20 | Malkin classifies a third type, flicker noise, with µ = 0 (flat Allan curve); the lesson's gyro model does not contain it (lesson). Screen: sketch with the three slopes, captioned "sketch". | Malkin 2016, §2, p. 5, Eq. (7), Fig. 4 (p. 6) | page image |
-| 21 | Filter tuning: the proper process and measurement covariances are not straightforward to choose; tuning adjusts them, most often using actual measured observations ("tune the process noise with real measured data"). | M&C §12.3.7.4, p. 469 | text |
+| 20 | Malkin's review (astrometry and geodesy, not gyros) classifies a third type, flicker noise, with µ = 0 (flat Allan curve); the lesson's gyro model does not contain it (lesson). Screen: sketch with the three slopes, captioned "sketch". | Malkin 2016, §2, p. 5, Eq. (7), Fig. 4 (p. 6) | page image |
+| 21 | The Allan numbers go into the filter's noise (lesson); the proper process and measurement covariances are not straightforward to choose; filters are then tuned, most often using actual measured observations. The earlier "only a starting point" is dropped (no source). | M&C §12.3.7.4, p. 469 | text |
 | 22 | Quick-check answer: slope +1/2 = rate random walk (wandering bias); white noise falls with slope −1/2. | Wheeler et al. 2022, §II, p. 4 | page image |
 | 23 | An accelerometer measures specific force: a_m = R_tᵀ(a_t − g_t) + bias + noise, in body frame; with R_tᵀ = A_BN: f_B = A_BN (a_N − g_N). | Solà 2017, §5.3.1, p. 55, Eq. (231) | page image |
 | 24 | Drone: N = NED, B = FRD, g_N = [0, 0, +g]; at rest and level f_B = [0, 0, −g] (computed with g = 9.81, the course value); "the floor pushes up" (lesson). | Solà 2017, Eq. (231); lesson frames; computed | page image; numeric |
-| 25 | (Computed) a quarter turn in yaw leaves f_B unchanged; each unit vector holds only two independent pieces of attitude information (three needed); the attitude about the vector is then free (p. 184: parallel vectors leave a rotation about them). | M&C §5.1, p. 184; computed | page image; numeric (asserted) |
+| 25 | (Computed) a quarter turn in yaw leaves f_B unchanged; each unit vector carries only two independent pieces of attitude information (three needed); the attitude about the vector is then free (p. 184: parallel vectors leave a rotation about them). | M&C §5.1, p. 184; computed | page image; numeric (asserted) |
 | 26 | Key: gravity fixes roll and pitch, but not yaw. | M&C §5.1, p. 184 | page image |
 | 27 | For low-cost attitude estimation, the platform's inertial accelerations are absorbed in the accelerometer noise term ("treated as noise"); course rule: check ‖f‖ ≈ g and trust it less otherwise (lesson's design choice). Computed: 3 m/s² gives ‖f‖ = 10.26 m/s². | De Silva & Mann 2016, §2.1, p. 3; lesson | page image; numeric |
-| 28 | Magnetometers measure the ambient field plus local fields of the vehicle, from ferromagnetic materials or current loops (e.g. electric motors); known local fields can be compensated; attitude use needs a field model; indoors the magnetometer gets less confidence (local disturbances). Screen m_B = A_BN m_N + b_hi + noise (lesson). | M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3 | page images (136, De Silva 3); text (135) |
-| 29 | A star tracker is basically a digital camera; it matches tracked stars with a catalog and computes its attitude; modern trackers have quaternion-out capability. | M&C §4.2.1, p. 125; §6.2.1, p. 242 | page images |
+| 28 | Magnetometers measure the ambient field plus local fields of the vehicle, from ferromagnetic materials or current loops (e.g. electric motors); known local fields can be compensated; attitude use needs a field model; indoors the magnetometer gets less confidence (local disturbances). Screen m_B = A_BN m_N + b_hi + noise (lesson). | M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3; PDF p. 10 (magnetometer mainly for yaw; hard-iron distortion calibrated first) | page images (136, De Silva 3); text (135; De Silva p. 10, verifier) |
+| 29 | A star tracker is basically a digital camera; many ("many of which", p. 125) match tracked stars with an internal catalog and compute the attitude; many modern devices such as star trackers have quaternion-out capability (p. 242). Screen: "many: match stars with a catalog", "often: the full attitude, as a quaternion". | M&C §4.2.1, p. 125; §6.2.1, p. 242 | page images |
 | 30 | Error as a small rotation on the left: q^true = δq(δϑ) ⊗ q̂ (6.11), "δq on the left means the error vector is in the body frame"; quaternion-out model q_k ⊗ q̂_k⁻¹ = δq(δϑ_k) (6.21). Screen: q_meas = δq(δθ) ⊗ q_true (lesson). | M&C §6.1.3, p. 239, Eq. (6.11); §6.2.1, p. 242, Eq. (6.21) | page images |
 | 31 | Larger errors for rotation about the boresight; z axis = boresight; tilt moves all stars alike; roll needs a lever arm (separation between stars). | M&C §4.2.1, p. 125; §4.2.3, p. 128 | page images |
 | 32 | Roll accuracy is reduced relative to cross-axis accuracy by the RMS star distance from the boresight (radians), β_RMS = 2β_max/√6 (Eq. 4.7); ratio of Eqs. (4.8)/(4.6) = 1/β_RMS. Computed for a 10° × 10° FOV: β_RMS = 4.1°, ratio ≈ 14 (own example; M&C's examples use 20° and 8°). | M&C §4.2.3, p. 128, Eqs. (4.6)–(4.8) | page image; numeric (asserted, also by sampling) |
 | 33 | Key: diagonal covariance in body axes with the largest entry about the boresight (lesson: δθ ~ N(0, diag(σ1², σ2², σ3²)) in body axes). | M&C §6.1.3, p. 239; §4.2.1, p. 125; lesson | page images |
-| 34 | Recap key 1: bias + white noise; √t spread; a sample is an average over Δt. | M&C Eqs. (4.31), (4.35); Wheeler et al. Eq. (7) | as rows 4, 7, 8 |
-| 35 | Recap key 2: the Allan plot sorts the noises by slope; gravity fixes roll and pitch, not yaw; a star tracker is worst about its boresight. | Wheeler et al. §II, p. 4; M&C p. 184; p. 128 | as rows 18–19, 26, 31 |
+| 34–35 | Recap (one key block): bias + white noise; √t spread; a sample is roughly an average over Δt (M&C Eqs. (4.31), (4.35); Wheeler et al. Eq. (7)); the Allan plot sorts the noises by slope; gravity fixes roll and pitch, not yaw; a star tracker is worst about its boresight. | Wheeler et al. §II, p. 4; M&C p. 184; p. 128 | as rows 4, 7, 8, 18–19, 26, 31 |
 
 ## Computed on screen (no citation needed)
 
+- Allan excerpt in chapter 3: samples 4907–4946 (K0 = 4907), chosen so that all four neighbouring cluster-mean differences exceed 1 µrad/s (asserted) and the difference arrows are visible.
 - Simulated gyro (σ_v = 1.0 µrad/s^(1/2), σ_u = 2 × 10⁻⁸ rad/s^(3/2), one sample per second, 6 h = 21 600 samples, true rate 0, seed 31): the bias wander exceeds twice the sample noise (asserted). The record is one realisation; at long τ the estimate scatters from record to record (few independent clusters), and this seed was chosen so that its long-τ slope (0.50) matches the expected +1/2 (checked: fitted slope over τ ≥ 1500 s within 0.15 of +0.5; over τ ≤ 20 s within 0.05 of −0.5).
-- Allan deviation of that record at 34 cluster sizes from 1 s to 5400 s, via second differences of the integrated angle (equal to ȳ_(k+m) − ȳ_k, asserted at four sample points): σ(1 s) = 1.006 µrad/s (screen "1.01"; within 3 % of σ_v, asserted); minimum at τ = 84 s; the end value is more than three times the minimum (asserted).
+- Allan deviation of that record at 32 cluster sizes (34 log-spaced values, 32 after rounding and np.unique) from 1 s to 5400 s, via second differences of the integrated angle (equal to ȳ_(k+m) − ȳ_k, asserted at four sample points): σ(1 s) = 1.006 µrad/s (screen "1.01"; within 3 % of σ_v, asserted); minimum at τ = 84 s; the end value is more than three times the minimum (asserted).
 - Counts for 6 h at 1 Hz and m = 3600: N − 2m + 1 = 14 401 (equals the array length used), N/m − 1 = 5 (asserted).
 - 2000 integrated white-noise runs, 400 s: std at 400 s / std at 100 s = 2.0 (asserted 1.9–2.1); std at 400 s within 5 % of σ_v √t (asserted). 28 runs drawn; envelope ± σ_v √t.
 - A 150-point illustration of white noise and its three window averages; a random-walk illustration (no scale, no numbers).
@@ -119,7 +119,7 @@ points), not with the lesson's cluster-mean recipe.
 | σ_v: angle random walk, rad/s^(1/2); σ_u: rate random walk, rad/s^(3/2) | M&C p. 261 (units); Wheeler et al. pp. 3–4 (names) |
 | ± σ_v √t; "4× longer: spread × 2.0" | Wheeler et al. p. 4, Eq. (7); computed |
 | E[η_v(t) η_v(s)] = σ_v² δ(t − s); "σ_v²: a density, not a variance"; "one sample = the average over Δt" | M&C p. 144, Eqs. (4.32a), (4.35); NFBP p. 2, Eq. (1.5) |
-| std(average) = ?, std(bias step) = ?; "one ∝ 1/√Δt, one ∝ √Δt, which is which?" | lesson (questions only) |
+| std(average) = ?, std(bias step) = ?; "one std ∝ √Δt, the other ∝ 1/√Δt, which is which?" (order not matched to the questions) | lesson (questions only) |
 | "then read §4.7.1 in Markley and Crassidis" (spoken: "the gyro section") | M&C pp. 144–147 |
 | τ = m Δt; σ²(τ) = ½ E[(ȳ_(k+m) − ȳ_k)²] | Malkin p. 5, Eq. (6); lesson |
 | "start at every sample k" | Wheeler et al. p. 3, Eq. (4) |
@@ -127,13 +127,13 @@ points), not with the lesson's cluster-mean recipe.
 | log-log axes τ (s), σ(τ) (µrad/s); "slope −1/2"; σ(1 s) = 1.01 µrad/s; N = σ_v = 1.00 µrad/s^(1/2) | Wheeler et al. p. 4; lesson table; computed |
 | "slope +1/2" (triangle, not anchored to K); "K = σ_u: where to read it? → D4" | Wheeler et al. p. 4; lesson table |
 | sketch: "white: −1/2", "flicker: 0", "rate random walk: +1/2"; "flicker: not in this lesson's gyro model" | Malkin p. 5, Eq. (7), Fig. 4; Wheeler et al. p. 4; lesson |
-| "Allan plot → starting values → tune with data" | M&C p. 469 |
+| "Allan plot → filter noise → tune with data" | M&C p. 469; lesson |
 | f_B = A_BN (a_N − g_N); "specific force, in body axes" | Solà p. 55, Eq. (231) with R_tᵀ = A_BN |
 | "N: north, east, down", "B: front, right, down"; g_N = [0, 0, 9.81]; f_B = [0, 0, −9.81]; "the floor pushes up" | lesson; computed |
-| "yaw 0°", "yaw 90°" with equal f_B; "the same: rotation about g"; "roll and pitch: yes · yaw: no" | M&C p. 184; computed |
+| "yaw 0°", "yaw 90°" with equal f_B (top view turns clockwise: +yaw about down, seen from above); "the same: rotation about g"; "roll and pitch: yes · yaw: no" | M&C p. 184; computed |
 | ‖f‖ = ‖a − g‖ = 10.26 m/s², g = 9.81 m/s²; "filters treat the extra part as noise"; "course: check ‖f‖ ≈ g, else trust it less" | De Silva & Mann p. 3; lesson; computed |
 | m_B = A_BN m_N + b_hi + noise; "Earth's field (from a model)", "the vehicle's own field", "magnetic parts, motor currents", "compensate it first", "indoors: trust it less" | lesson; M&C pp. 135–136; De Silva & Mann p. 3 |
-| "boresight", "matches stars with a catalog", "output: the full attitude, a quaternion" | M&C p. 125; p. 242 |
+| "boresight", "many: match stars with a catalog", "often: the full attitude, as a quaternion" | M&C p. 125 ("many of which"); p. 242 ("many modern-day devices") |
 | q_meas = δq(δθ) ⊗ q_true; "on the left: error in body axes" | M&C p. 239, Eq. (6.11); p. 242, Eq. (6.21); lesson |
 | "tilt: every star moves alike", "roll: stars near the centre barely move", "roll needs a lever arm" | M&C p. 128 |
 | β_RMS = 2β_max/√6 ≈ 4.1°; Δθ_roll/Δθ_cross = 1/β_RMS ≈ 14; "10° × 10° field of view" | M&C p. 128, Eqs. (4.6)–(4.8); computed |
@@ -141,7 +141,12 @@ points), not with the lesson's cluster-mean recipe.
 
 ## Lesson text versus sources
 
-Checked `lessons/m06/L2_sensor_models.md` against the pages above. Symbols and
+Checked `lessons/m06/L2_sensor_models.md` against the pages above. The verifier
+(v1) confirmed the four remarks below; the coordinator is changing the lesson to
+match (standard deviations scale; flicker noise from Malkin's astrometry and
+geodesy review, no "bias instability"; Wheeler's drift is first-order Markov,
++1/2 only for τ ≪ T_c; two independent pieces per unit vector). The lecture
+already states these points in the corrected form. Symbols and
 equations agree (M&C Eqs. 4.31–4.32, 4.35, 6.11, 6.21; Malkin Eq. 6; Wheeler et
 al. Eqs. 4, 7; Solà Eq. 231). Remarks:
 
@@ -187,6 +192,8 @@ al. Eqs. 4, 7; Solà Eq. 231). Remarks:
 - Symbols are spoken as words: "sigma v", "sigma u", "eta v", "eta u", "beta",
   "tau", "delta t", "D four". "A B N" is not spoken in this lecture.
 - "FAA" and "RMS" are written as acronyms (spelled by the framework).
+- "geodesy" was misread in all six takes ("godc"); the narration says "the
+  measurement of the Earth" instead (Malkin's field: astrometry and geodesy).
 - "Markley and Crassidis" is spoken by name; "Malkin's review" once. The section
   number 4.7.1 is shown on screen only ("four point seven point one" lost a
   "point" in the recogniser check).

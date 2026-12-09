@@ -1044,7 +1044,7 @@ class Lecture(LectureScene):
         sk = Text("sketch · log-log", font_size=TS, color=NC).move_to([0, 2.3, 0])
         notin = Text("flicker: not in this lesson's gyro model", font_size=TX, color=DIFF).move_to([0, -2.4, 0])
         self.fitw(notin, CX1 - CX0 - 0.6)
-        txt = ("Malkin's review, from astrometry and geodesy, adds a third type, flicker noise. Its Allan curve is flat, with a slope of zero. The "
+        txt = ("Malkin's review, from astrometry and the measurement of the Earth, adds a third type, flicker noise. Its Allan curve is flat, with a slope of zero. The "
                "gyro model of this lesson does not contain it.")
         with self.S(txt, cite="Malkin 2016, §2, p. 5, Eq. (7), Fig. 4") as t:
             T = self.sent_times(t, txt)
