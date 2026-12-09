@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- Video lectures for M04 L2 (secular J2 effects and Sun-synchronous
+  orbits), L3 (atmospheric drag and orbit lifetime) and L4 (TLEs, SGP4 and
+  ground tracks), each with a sources file and a verification record.
+- `lectures/pipeline/renderslot.sh`: runs at most two heavy render jobs at
+  a time.
+
+### Fixed
+
+- The lecture take check compared spelled acronyms ("TLE", "QR") with a
+  matrix-symbol reading ("matrix T, L E"), so every sentence with an
+  acronym got false warnings and a worse take could be kept.
+- Narration respelling so the voice says "osculating" (it said
+  "oscillating").
+- M04 L4 lesson: Vallado p. 170 is in section 3.4.4, not 3.4.3.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
