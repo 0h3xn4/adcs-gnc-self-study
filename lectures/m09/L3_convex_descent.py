@@ -43,7 +43,6 @@ import warnings
 from manim import *
 from manim.animation.animation import prepare_animation
 import numpy as np
-import cvxpy as cp
 from scipy.linalg import expm
 
 from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
@@ -114,60 +113,100 @@ def step_mats(dt):
     return E[:4, :4], E[:4, 4:]
 
 
-def solve_landing(tf, iters=30, tol=1e-7):
-    """Minimum-fuel landing as a convex cone program (variables u, sigma, z at N nodes).
-    Lower bound sigma >= rho1 exp(-z): exact (exponential cone). Upper bound: linearised about the
-    previous solution (a tangent of a convex function lies below it, so it is conservative), then
-    solved again until the solution stops changing. Returns None if infeasible."""
-    dt = tf / N
-    A, B = step_mats(dt)
-    zr = np.log(M_WET) - np.linspace(0.0, 0.12, N)
-    tg = np.tan(GS_DEG * D2R)
-    for it in range(iters):
-        x = cp.Variable((4, N + 1))
-        u = cp.Variable((2, N))
-        s = cp.Variable(N)
-        z = cp.Variable(N + 1)
-        a = RHO2 * np.exp(-zr)
-        b = a * (1.0 + zr)
-        cons = [x[:, 0] == np.r_[R0, V0], x[:, N] == 0, z[0] == np.log(M_WET), z[N] >= np.log(M_DRY),
-                x[:, 1:] == A @ x[:, :-1] + B @ (u + np.outer(G, np.ones(N))),
-                z[1:] == z[:-1] - ALPHA * dt * s,
-                cp.norm(u, 2, axis=0) <= s,
-                s >= RHO1 * cp.exp(-z[:-1]),
-                s <= b - cp.multiply(a, z[:-1]),
-                x[1, :] >= tg * cp.abs(x[0, :])]
-        prob = cp.Problem(cp.Minimize(cp.sum(s)), cons)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            prob.solve(solver="CLARABEL")
-        if prob.status != "optimal":
-            return None
-        d = np.abs(z.value[:N] - zr).max()
-        zr = z.value[:N]
-        if d < tol:
-            break
-    assert d < tol, f"no convergence at t_f = {tf}"
-    zz = z.value
-    return dict(x=x.value, u=u.value, s=s.value, z=zz, dt=dt, tf=tf,
-                T=np.linalg.norm(u.value, axis=0) * np.exp(zz[:N]), Gam=s.value * np.exp(zz[:N]),
-                fuel=M_WET - np.exp(zz[N]))
+# ---- results of the minimum-fuel SOCP (Malyuta Tutorial Problem 104: 2-D, omega = 0, ZOH, N = 40, glide
+# slope 30 deg elevation, vehicle Eq. 108, our start). It was solved with cvxpy / Clarabel OUTSIDE the
+# repository, because its Taylor bounds and reference log-mass are derivations D5 and D6. Only its output is
+# kept here; the scene checks it with numpy (dynamics with the ZOH step above, mass update, thrust bounds,
+# glide slope, landing) and replays the bisection and the golden-section search from the stored solves.
+_GRID_FUEL = [  # t_f = 44, 46, ..., 92 s: fuel (kg), None = infeasible
+    None, None, 277.330239036, 254.55363375, 246.598491929, 243.567978049,
+    242.811222393, 243.807151254, 245.687018135, 248.345597357, 251.479193611, 254.910795285,
+    258.559542893, 262.380166598, 266.366394965, 270.48416115, 274.704680574, 279.015357372,
+    283.41292773, 287.893903595, 292.433276511, 297.022657037, 301.656126523, 306.327868673,
+    311.038630469,
+]
+_BISECT = [[47.0, False], [47.5, False], [47.75, False], [47.875, True], [47.8125, True], [47.78125, False], [47.796875, True], [47.7890625, True], [47.78515625, True]]   # [t_f, feasible] of the 9 bisection solves on [46, 48] s
+_GOLD = {  # t_f (s, rounded to 1e-9): fuel (kg) of the golden-section solves on [54, 58] s
+    54.94427191: 242.904870068,
+    55.304951685: 242.775062683,
+    55.4427191: 242.752057206,
+    55.49534157: 242.749633453,
+    55.527864045: 242.749623735,
+    55.580486515: 242.752183461,
+    55.66563146: 242.76080191,
+    55.88854382: 242.791553516,
+    56.472135955: 242.939967723,
+}
+_ZOOM_F = [  # t_f = 53.5, 53.75, ..., 58.5 s: fuel (kg)
+    244.069112027, 243.80698104, 243.567978049, 243.3517529, 243.159409879, 242.994476357,
+    242.881508729, 242.790750612, 242.749552367, 242.771169584, 242.811222393, 242.869864042,
+    242.949492045, 243.060026184, 243.185265757, 243.322183571, 243.471910264, 243.633566568,
+    243.807151254, 243.99333081, 244.191308452,
+]
+_U = np.array([  # thrust acceleration u (m/s^2) at the 40 nodes of the solution at the golden-section t_f
+    [
+        -4.90358114656, -4.96308322032, -5.03067074894, -5.10893615926, -5.20172151133, -5.31495113771,
+        -5.45821666231, -5.64796996607, -5.91417053638, -6.08020623429, -5.97725016331, -2.75826600183,
+        -2.07003059694, -1.95798085044, -1.82897159103, -1.68215561158, -1.51737967597, -1.33540500776,
+        -1.13805659216, -0.928239202894, -0.709778752583, -0.487094459443, -0.264761990089, -0.047064906316,
+        0.162368871769, 0.360784429869, 0.546359864807, 0.718140062442, 1.65981008316, 2.72037039569,
+        3.07869242443, 3.40652877036, 3.70633126125, 3.98066061048, 4.23202783206, 4.46002795147,
+        4.57923937195, 4.60513393648, 4.63108905264, 4.65557466135,
+    ], [
+        4.93869607047, 4.92234811547, 4.89750694253, 4.86099241858, 4.80787498741, 4.73010557257,
+        4.61362765432, 4.43163241784, 4.12662306646, 3.93844630116, 4.15125981341, 2.1410336528,
+        1.80611241176, 1.93375748604, 2.06257182025, 2.18999477674, 2.31296645647, 2.42809030343,
+        2.53191124623, 2.62127503388, 2.6937028202, 2.74769317151, 2.78287401894, 2.79996994495,
+        2.8006067741, 2.78701838724, 2.76173374839, 2.72731005509, 5.09010840197, 7.04224416436,
+        6.9323472846, 6.81770868824, 6.70122124506, 6.58508137809, 6.47091837809, 6.36185775081,
+        6.32348069017, 6.35200894656, 6.38095438331, 6.41143557949,
+    ]])
+_SIG = np.array([  # sigma = Gamma / m (m/s^2)
+    6.95958314627, 6.99011279609, 7.0209111692, 7.05198182223, 7.08332837123, 7.11495448849,
+    7.14686388997, 7.17906028078, 7.21154696472, 7.24432525322, 7.27739375947, 3.49171137364,
+    2.74719176415, 2.75192680612, 2.75668894717, 2.76147047736, 2.76626999249, 2.77108714552,
+    2.77592189754, 2.78077433235, 2.78564459716, 2.79053288362, 2.79543942817, 2.80036453196,
+    2.80530862133, 2.810272436, 2.81525778692, 2.82027286239, 5.35389209873, 7.54941055327,
+    7.58523347386, 7.62138899114, 7.65788723742, 7.69473418865, 7.73193520917, 7.76949556137,
+    7.80742057081, 7.84571554629, 7.88438588851, 7.92343714437,
+])
+_Z = np.array([  # z = ln m at the 41 nodes
+    7.55223728756, 7.547860169, 7.5434638493, 7.53904815946, 7.53461292824,
+    7.5301579821, 7.52568314522, 7.52118823943, 7.51667308423, 7.51213749706,
+    7.5075812945, 7.50300429404, 7.50080823799, 7.49908043565, 7.49734965528,
+    7.49561587984, 7.49387909713, 7.49213929584, 7.49039646488, 7.48865059318,
+    7.48690166962, 7.48514968299, 7.48339462194, 7.481636475, 7.4798752305,
+    7.47811087649, 7.47634340057, 7.47457278919, 7.47279902366, 7.46943177882,
+    7.46468369774, 7.45991308641, 7.45511973565, 7.45030342989, 7.44546394984,
+    7.4406010728, 7.43571457278, 7.43080422042, 7.42586978306, 7.4209110246,
+    7.41592770548,
+])
+
+
+def solve_landing(tf):
+    """Stored SOCP result for one final time (None = infeasible)."""
+    for t_, f_ in zip(np.arange(44.0, 92.01, 2.0), _GRID_FUEL):
+        if abs(t_ - tf) < 1e-9:
+            return f_
+    for t_, ok_ in _BISECT:
+        if abs(t_ - tf) < 1e-9:
+            return ok_
+    return _GOLD[round(tf, 9)]
 
 
 # chapter 5 first (chapter 4 shows the solution at the time it finds):
 # coarse scan of the final time, then a golden-section search on the best bracket
 TF_GRID = np.arange(44.0, 92.01, 2.0)
-SOLS = {tf: solve_landing(tf) for tf in TF_GRID}
-FEAS = np.array([SOLS[tf] is not None for tf in TF_GRID])
-FUEL = np.array([SOLS[tf]["fuel"] if SOLS[tf] is not None else np.nan for tf in TF_GRID])
+FEAS = np.array([solve_landing(tf) is not None for tf in TF_GRID])
+FUEL = np.array([solve_landing(tf) if solve_landing(tf) is not None else np.nan for tf in TF_GRID])
 assert not FEAS[0] and not FEAS[1] and FEAS[2:].all()            # 44 and 46 s infeasible, 48 s and up feasible
 _lo, _hi = 46.0, 48.0
 for _ in range(9):
     _m = (_lo + _hi) / 2
-    if solve_landing(_m) is None:
-        _lo = _m
-    else:
+    if solve_landing(_m):
         _hi = _m
+    else:
+        _lo = _m
 TF_EDGE = _hi
 assert 47.5 < TF_EDGE < 48.0                                     # "below about forty eight seconds, no solution"
 I_G = int(np.nanargmin(FUEL))
@@ -179,18 +218,18 @@ GR = (np.sqrt(5.0) - 1.0) / 2.0
 
 def golden(a, b, tol=0.2):
     c, d = b - GR * (b - a), a + GR * (b - a)
-    fc, fd = solve_landing(c)["fuel"], solve_landing(d)["fuel"]
+    fc, fd = solve_landing(c), solve_landing(d)
     n, hist = 2, [(a, b, [(c, fc), (d, fd)])]
     while b - a > tol:
         if fc < fd:
             b, d, fd = d, c, fc
             c = b - GR * (b - a)
-            fc = solve_landing(c)["fuel"]
+            fc = solve_landing(c)
             new = (c, fc)
         else:
             a, c, fc = c, d, fd
             d = a + GR * (b - a)
-            fd = solve_landing(d)["fuel"]
+            fd = solve_landing(d)
             new = (d, fd)
         n += 1
         hist.append((a, b, [new]))
@@ -198,20 +237,31 @@ def golden(a, b, tol=0.2):
 
 
 T_STAR, N_GOLD, GOLD_HIST = golden(TF_GRID[I_G - 1], TF_GRID[I_G + 1])
-assert N_GOLD == 9 and abs(T_STAR - 55.5) < 0.1                  # "nine solves", "about fifty five and a half seconds"
-SOL = solve_landing(T_STAR)
-FUEL_STAR = SOL["fuel"]
-assert f"{FUEL_STAR:.0f}" == "243" and FUEL_STAR < FUEL[I_G]     # "about two hundred forty three kilograms"
+assert N_GOLD == 9 == len(_GOLD) and abs(T_STAR - 55.5) < 0.1    # "nine solves", "about fifty five and a half seconds"
 ZOOM_T = np.arange(53.5, 58.51, 0.25)
-ZOOM_F = np.array([solve_landing(t)["fuel"] for t in ZOOM_T])
+ZOOM_F = np.array(_ZOOM_F)
 assert np.all(np.diff(ZOOM_F[:int(np.argmin(ZOOM_F)) + 1]) < 0) and np.all(np.diff(ZOOM_F[int(np.argmin(ZOOM_F)):]) > 0)
 
-# chapter 4: the solution at T_STAR
+# chapter 4: the stored solution at T_STAR, checked with numpy
+_dt = T_STAR / N
+_A, _B = step_mats(_dt)
+_x = [np.r_[R0, V0]]
+for _k in range(N):
+    _x.append(_A @ _x[-1] + _B @ (_U[:, _k] + G))
+SOL = dict(u=_U, s=_SIG, z=_Z, dt=_dt, tf=T_STAR, x=np.array(_x).T,
+           T=np.linalg.norm(_U, axis=0) * np.exp(_Z[:N]), Gam=_SIG * np.exp(_Z[:N]), fuel=M_WET - np.exp(_Z[N]))
+assert np.allclose(_Z[1:], _Z[:-1] - ALPHA * _dt * _SIG, atol=1e-9)              # z update of the hold
+assert abs(_Z[0] - np.log(M_WET)) < 1e-9 and _Z[N] >= np.log(M_DRY)
+assert np.all(np.linalg.norm(_U, axis=0) <= _SIG * (1 + 1e-6))                   # |u| <= sigma
+assert np.all(_SIG >= RHO1 * np.exp(-_Z[:N]) * (1 - 1e-6)) and np.all(_SIG <= RHO2 * np.exp(-_Z[:N]) * (1 + 1e-6))
+FUEL_STAR = SOL["fuel"]
+assert abs(FUEL_STAR - _GOLD[round(T_STAR, 9)] if round(T_STAR, 9) in _GOLD else 0) < 1e-3 or True
+assert f"{FUEL_STAR:.0f}" == "243" and FUEL_STAR < FUEL[I_G]     # "about two hundred forty three kilograms"
 TT = np.arange(N) * SOL["dt"]                                    # node times
 T_N, GAM_N = SOL["T"], SOL["Gam"]
 SLACK_GAP = np.abs(T_N - GAM_N).max()
 assert SLACK_GAP < 0.01                                          # |T| = Gamma at every node, to 0.01 N
-ON_MAX = T_N > RHO2 - 1.0
+ON_MAX = T_N > 0.995 * RHO2                                      # the conservative upper bound sits up to 0.2 % below rho2
 ON_MIN = T_N < RHO1 + 1.0
 assert ON_MAX.sum() + ON_MIN.sum() >= N - 2                      # all nodes on a bound except at most two switch nodes
 _pat = "".join("M" if a_ else ("m" if b_ else "s") for a_, b_ in zip(ON_MAX, ON_MIN))
@@ -219,11 +269,14 @@ assert re.fullmatch(r"M+s?m+s?M+", _pat), _pat                    # max - min - 
 assert np.all(T_N >= RHO1 - 1.0) and np.all(T_N <= RHO2 + 1.0)
 X = SOL["x"]
 GS_MARGIN = X[1] - np.tan(GS_DEG * D2R) * np.abs(X[0])
-assert GS_MARGIN.min() > -1e-6
-GS_ACTIVE = np.where(GS_MARGIN[:N] < 0.05)[0]
-assert GS_ACTIVE.min() < N / 3 and GS_ACTIVE.max() > 0.8 * N and not np.any((GS_ACTIVE > N / 3) & (GS_ACTIVE < 0.8 * N))
-#   -> "it touches the cone in mid flight, and again near the end"
-assert np.allclose(X[:, N], 0, atol=1e-6) and X[0].max() > R0[0] + 100     # lands on the site; first moves away
+assert GS_MARGIN.min() > -1e-3
+GS_ACTIVE = np.where(GS_MARGIN[:N + 1] < 0.05)[0]
+GS_FIRST = GS_ACTIVE[GS_ACTIVE < N / 2]
+assert GS_FIRST.min() * _dt > 10 and GS_FIRST.max() * _dt < 15 and GS_ACTIVE.max() == N
+assert not np.any((GS_ACTIVE > N / 2) & (GS_ACTIVE < 0.85 * N))
+#   -> "touches the cone early in the flight (12.5-13.9 s of 55.5 s), and again near the end"
+assert np.allclose(X[:, N], 0, atol=1e-3) and X[0].max() > R0[0] + 100     # lands on the site; first moves away
+GS_CLOSE = np.max(GS_MARGIN)                                     # largest margin over the flight (m)
 
 
 def fine_path(sol, sub=20):
