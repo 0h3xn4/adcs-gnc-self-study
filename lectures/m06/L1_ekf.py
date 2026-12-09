@@ -632,7 +632,7 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, you derive measurement Jacobians, and test them with finite "
-               "differences. Second, you build an EKF for range and bearing, with correct angle innovations. Third, you "
+               "differences. Second, you build a range and bearing EKF with correct angle innovations. Third, you "
                "explain linearization error, and test consistency with NEES.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
