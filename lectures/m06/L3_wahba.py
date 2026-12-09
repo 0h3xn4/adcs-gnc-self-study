@@ -1605,8 +1605,8 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Two directions that are not parallel fix the attitude. Triad trusts its first vector, so put your best "
-               "sensor first. Wahba weights every vector by one over its noise variance. The q method takes the "
-               "eigenvector of K with the largest eigenvalue. And directions close together give a large error about "
+               "sensor first. Wahba weights every vector by one over its noise variance. The best quaternion is "
+               "the eigenvector of K with the largest eigenvalue. And directions close together give a large error about "
                "their common direction.")
         with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188; §5.5.2–5.5.3, pp. 206–208",
                     tone="key") as t:

@@ -1474,7 +1474,7 @@ class Lecture(LectureScene):
 
         txt = ("Approximate the distribution, not the function. Build two n plus one points from the Cholesky factor, with "
                "their weights. Push them through, and the points follow the bend. Linear maps are exact, and so is the mean "
-               "of a quadratic. The update keeps the Kalman form. And the filter still rests on a Gaussian.")
+               "of a quadratic. The update keeps the Kalman form. And the filter still rests on one Gaussian.")
         with self.S(txt, cite="Markley et al. 2005, §§I, VI; Vedvik & Karlgaard 2024, §2.1; Luo et al. 2010, Eq. (5); "
                               "Ebeigbe et al. 2021", tone="key") as t:
             T = self.sent_times(t, txt, "key")
