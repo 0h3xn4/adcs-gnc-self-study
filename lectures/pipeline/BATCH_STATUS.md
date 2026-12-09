@@ -13,7 +13,7 @@ m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORT
 m04/L2_secular_j2: DONE (8.3 min; v1 fixes applied, frames + osculating listen-check OK; media/M04_L2_Secular_J2.mp4)
 m04/L3_drag: DONE (2026-12-09): 8.8 min, verified (1 WRONG, 2 UNSUPPORTED, layout fixed), clean render and audits, frames checked. media/M04_L3_Drag.mp4.
 m04/L4_tle_sgp4: DONE (2026-12-09): 8.7 min, verified (1 WRONG, 3 UNSUPPORTED, layout fixed), acronym clips re-synthesized, recap wording fixed, frames checked. media/M04_L4_TLE_SGP4.mp4.
-m05/L1_least_squares: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying fixes
+m05/L1_least_squares: DONE (2026-12-09): 8.6 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, Cholesky and recap listen-checked, frames checked. media/M05_L1_Least_Squares.mp4.
 m05/L2_kalman_filter: verified (1 WRONG, 1 UNSUPPORTED, layout); writer applying fixes
 m05/L3_discretization: writer running
 m05/L4_consistency: writer running

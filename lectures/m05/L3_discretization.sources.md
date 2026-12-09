@@ -18,7 +18,7 @@ read: M&C pp. 144–147, 246, 250–251, 263, 434–437; NFBP pp. 2, 6–7, 15�
 **Notation (lesson versus sources).** The lecture follows the lesson:
 ẋ = A x + B u + G w, Φ = e^{AΔt}, x_{k+1} = Φ x_k + Γ u_k with
 Γ = (∫₀^Δt e^{As} ds) B, E[w(t) w(s)ᵀ] = Q_c δ(t − s), Q_d = ∫₀^Δt e^{As} G
-Q_c Gᵀ e^{Aᵀs} ds (s = time left in the step). M&C write F for the
+Q_c Gᵀ e^{Aᵀs} ds (s = time left in the step; on screen "s: time left"). M&C write F for the
 continuous system matrix A (Eqs. 12.44–12.51, 6.56–6.59), Q for Q_c and Q_k
 for Q_d, and 𝒜, ℬ for Van Loan's M and e^M (Eqs. 6.56–6.57). NFBP writes
 Φ(tᵢ, τ), B(τ) for G, Q(τ) for Q_c and Sᵢ for Q_d (Eqs. 1.42, 2.44), q for the
@@ -86,7 +86,7 @@ Loan block formula appears in the code. It names D5, D6, the notebook and
 | 28 | Random-walk variance becomes infinite with time and can overflow in a long gap between measurements; the FOGM variance approaches a finite steady-state value. | NFBP §5.2.1, p. 44; §5.2.4, p. 45 | page images |
 | 29 | The FOGM is recommended as a best practice for bias modelling in sequential navigation filters; the random walk finds frequent application when continuous measurements keep the bias observable, such as GPS data. | NFBP §5.2.4, p. 45; §5.2.1, p. 44 | page images |
 | 30 | Random walk and Gauss–Markov are linear systems ẋ = Ax + Gw, so Van Loan's method applies (constant matrices). | NFBP Eqs. (5.12), (5.18), (5.25), pp. 43–45; M&C §6.2.2, p. 251 | page images |
-| 31 | Recap (key): one step = one matrix exponential; hold the input and Γ joins Φ; Q_c is a density. | M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2 | as above |
+| 31 | Recap (key): one step = one matrix exponential; hold the input, and Φ and Γ give the next state exactly; Q_c is a density. | M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2 | as above |
 | 32 | Recap (key): Q_d is the noise integrated through the dynamics; biases as random walks or Gauss–Markov processes. | NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45 | as above |
 
 ## Computed on screen (no citation needed)
@@ -179,3 +179,22 @@ disagreement in substance. Remarks:
 - Products of single-letter matrices are spoken with commas or "times"
   ("G, times Q c, times G transpose"): two spaced capitals would be read as
   an attitude-matrix symbol.
+- "GPS" is written unspaced (spaced capitals would become a matrix symbol).
+- "Phi x" was heard as "the ax": now "Phi times x", "Gamma times u".
+- A sentence that ended in a single letter ("... plus w.") got a spoken
+  "dot" in one take: the Gauss–Markov block now says "plus white noise", and
+  the closing block says "x dot equals A x, plus G w, with constant matrices".
+- "Each kick, s seconds before ..." lost the "s": now "A kick that comes a
+  time s before the end of the step ...".
+- "Gamma joins Phi" ended on "Phi" and was heard as "by": now "Phi and Gamma
+  give the next state exactly".
+- "every delta t seconds" became "once per time step, delta t"; "NASA's
+  report calls Q c the power spectral density of the noise" (not "of w").
+- Listen-check (faster-whisper small.en on clips cut from the mp4): Phi is
+  spoken "fee" (an accepted reading; respelling to "fie" requested as
+  optional); "Gauss" is heard "Goss" in some takes (respelling to "Gowss"
+  requested); "Van Loan" is heard "Van Lohn"/"Van Loen" (the same sound as
+  "loan"; recogniser spelling of a name); "u" heard as "you" (homophone);
+  "two thousand" written "2000" by the recogniser. Short "hiccups" flagged by
+  the per-clip check are sentence-final plosives ("trap.", "delta t.",
+  "step,") after a closure; the full-mp4 audit reports none of them.

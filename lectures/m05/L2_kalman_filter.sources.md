@@ -53,7 +53,7 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | The Space Shuttle used Schmidt's "stable form" of the non-Joseph covariance update, which processes one scalar measurement at a time; it has an extensive and successful flight heritage, but it cannot guarantee numerical stability and positive definiteness of the covariance. | NFBP §2.3.1, p. 26 | page image |
+| 1 | The Space Shuttle used Schmidt's "stable form" of the non-Joseph covariance update, which processes one scalar measurement at a time; it has an extensive and successful flight heritage, but it cannot guarantee numerical stability and positive definiteness of the covariance. | NFBP §2.3.1, p. 26 | page image. NFBP describes this update inside the Shuttle's extended Kalman filter (Algorithm 2.1); the narration says "Today you build a Kalman filter", not "that filter". |
 | 2 | Recap of lesson 1: the covariance describes the cloud (variances on the diagonal); P_y = A P Aᵀ; information of independent measurements adds. | NFBP App. A, p. 105; M&C Example 12.4, p. 460; §12.3.3, p. 453, Eq. (12.86) | page image (M&C p. 453); M05 L1 sources (pp. 105, 460) |
 | 3 | A batch estimate needs storage for many observations; a sequential estimator keeps storage to a minimum; the Kalman filter is recursive, so old outputs need not be kept. | M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18 | text |
 | 4 | The batch problem can be run sequentially: add an observation and derive a new estimate from the previous estimate. | M&C §12.3.3, p. 453 | page image |
@@ -61,7 +61,7 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
 | 5a | Plain restatement: the prior and the new measurement are two pieces of information that least squares merges; the old measurements need not be stored. | M&C §12.3.6, p. 462 (sequential estimators keep storage to a minimum) | text |
 | 5b | The matrix inversion lemma gives the covariance recursion form, which inverts only the m × m matrix H P Hᵀ + R (the measurement's size). | M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90) | page image |
 | 6 | Key: the old estimate is one more measurement; information adds. | M&C §12.3.3, p. 453, Eq. (12.86) | page image |
-| 7 | Discrete linear model with process noise w ~ N(0, Q) and measurement noise v ~ N(0, R); both white; w, v and the initial state uncorrelated. | M&C Table 12.2, p. 467; NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16) | page image (M&C); text (NFBP) |
+| 7 | Discrete linear model with process noise w ~ N(0, Q) and measurement noise v ~ N(0, R); both white; w, v and the initial state uncorrelated. | M&C Table 12.2, p. 467 (model); p. 464 and p. 465, Eq. (12.128) (white noises); NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16) | page image (M&C); text (NFBP) |
 | 8 | Prediction: x̂⁻ₖ₊₁ = F x̂⁺ₖ, P⁻ₖ₊₁ = F P⁺ₖ Fᵀ + Q; superscripts − and + mean just before and just after a measurement update. | M&C §12.3.7.1, pp. 464–466, Eqs. (12.122) (text after it), (12.129), (12.131) | page images |
 | 9 | Key: predict pushes the cloud through F, and Q adds new uncertainty. | M&C Eqs. (12.129), (12.131), pp. 465–466 | page images |
 | 10 | The update uses the residual (innovation) between the measurement and the predicted measurement H x̂⁻. | M&C §12.3.7.1, p. 464, Eq. (12.122); NFBP §1.1.5, p. 5 (innovation defined) | page image (M&C); text (NFBP) |
@@ -81,8 +81,8 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
 | 21a | Plain restatement: the filter gives the same answer as least squares without storing the old data. | M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18 | text |
 | 22 | For a correct (consistent) filter the innovations have zero mean and covariance S and form a white sequence; for the Kalman filter the residual is white, with no dynamic information left. | Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15); Åström and Murray §8.4, p. 8-18 | page image (Chen); text (Åström and Murray) |
 | 23 | Key: with Q = 0 the Kalman filter is batch least squares, one measurement at a time. | M&C §12.3.7.1, p. 464; §12.3.3, p. 453 | page images |
-| 24 | Recap (key): information adds; predict F and Q; update K ν. | M&C Eqs. (12.86), (12.122), (12.129), (12.131) | as above |
-| 25 | Recap (key): Joseph holds for any gain; without process noise the filter is least squares. | M&C Eq. (12.124), p. 464; §12.3.7.1, p. 464; NFBP §1.1.5, p. 6 | as above |
+| 24 | Recap (key, one block): information adds; predict F and Q; update K ν; Joseph holds for any gain; without process noise the filter is least squares. | M&C Eqs. (12.86), (12.122), (12.124), (12.129), (12.131); NFBP §1.1.5, p. 6 | as above |
+| 25 | (merged into row 24: one key block, so no 1.4 s pause between two key blocks) | — | — |
 
 ## Computed on screen (no citation needed)
 
@@ -94,12 +94,16 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
   F P⁺ Fᵀ = [[5, 1], [1, 1]] with the same determinant as P⁺ (det F = 1: "the area stays the same"),
   P⁻ = [[5.25, 1.00], [1.00, 1.25]] (determinant larger: "it grows"), x̂⁻ = (2, 2) (all asserted). The cloud:
   220 samples from fixed normals (seeds 5, 6), moved by F and then by Q. For display only, samples that
-  would leave the plot area (velocity below 0.15 m/s or position above 6.9 m at any stage) are skipped.
-  In chapter 3 the very wide prior (4 P⁻) and its posterior are clipped to the plot area.
+  would leave the plot area (velocity below −1.15 m/s, beyond about 3σ, or position outside −4.5 … 8.4 m at
+  any stage) are skipped. The phase plane is an L-shaped frame (position axis at v = −1.3 m/s, velocity axis
+  at p = −4.8 m), so every 2σ ellipse of chapters 2–3, including the wide case, is drawn whole. The F step is
+  drawn as e0's points mapped through I + t(F − I), whose determinant is 1 for every t (asserted): the area
+  stays constant during the animation.
 - Chapter 3: H = [1, 0], R = 1 m², z = 4 m: ν = 2 m, S = 6.25 m², |ν| < √S (asserted). The update (computed
   with the information form) moves the position part of the way to z and the velocity from 2.00 to
-  2.32 m/s; with a diagonal P⁻ the velocity would not change (asserted). With 4 P⁻ the estimate lands
-  within 0.1 m of z (asserted). The code also asserts that x̂⁻ + Kν with K from M&C Eq. (12.126) gives the
+  2.32 m/s; with a diagonal P⁻ the velocity would not change (asserted). With 2 P⁻ (a very uncertain
+  prediction) the estimate lands at 3.83 m, within 0.2 m of z = 4 m (asserted): "almost all the way to the
+  measurement line". The code also asserts that x̂⁻ + Kν with K from M&C Eq. (12.126) gives the
   same update and that this K minimises the trace (internal; K is not shown).
 - Chapter 4: a gain K = (0.5, 0.5) (off): 10 000 simulated errors e⁺; their sample covariance matches the
   Joseph covariance within 0.1 (asserted; the plot shows 300 of them, inside the plot area); the short form (I − KH)P⁻ = [[2.62, 0.50], [−1.62, 0.75]] is not
@@ -120,7 +124,7 @@ D3, D4, the indexing convention, the notebook and `gnclab check m05.L2`.
 
 | on screen | checked against |
 |---|---|
-| recap: `P_y = A P Aᵀ`, `P⁻¹ = F₁ + F₂ + F₃` | M&C p. 460 (Example 12.4), p. 453 Eq. (12.86) |
+| recap: `P_y = A P Aᵀ`, caption "information adds" (no symbol: F is the transition matrix later) | M&C p. 460 (Example 12.4), p. 453 Eq. (12.86) |
 | `(P⁺)⁻¹ = (P⁻)⁻¹ + HᵀR⁻¹H` | M&C p. 453, Eq. (12.86) |
 | `(P⁺)⁻¹x̂⁺ = (P⁻)⁻¹x̂⁻ + HᵀR⁻¹z` | M&C p. 453, Eqs. (12.84)–(12.86) combined; lesson; numeric |
 | `x_{k+1} = F x_k + w_k`, `w_k ~ N(0, Q)`, `z_k = H x_k + v_k`, `v_k ~ N(0, R)`, "white, uncorrelated" | M&C p. 467, Table 12.2; NFBP pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16) |
@@ -171,6 +175,15 @@ citations point to the right places. Remarks, no disagreement in substance:
   it contains the scalar gain, so it is not shown.
 
 ## Narration changes for the voice (Phonon, Preston)
+
+- After the verification: "Today you build that filter" became "Today you
+  build a Kalman filter" (the Shuttle's filter was an EKF); "the estimate
+  jumps almost onto the strip" became "…almost all the way to the
+  measurement line" (the normal update already lies inside the strip);
+  goal 3 says "least squares on the whole batch" (the voice joined "batch
+  least"); the computation block before the key block of chapter 2 is now
+  normal tone, and the two recap key blocks are one block (removes the
+  1.3 s and 1.4 s tone pauses).
 
 - "In lesson one, batch least squares used…" (heard "batchley's") became
   "you solved least squares…" (heard "solve": the voice dropped the "-ed"),

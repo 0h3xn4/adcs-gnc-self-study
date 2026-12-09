@@ -590,8 +590,7 @@ class Lecture(LectureScene):
         goals = VGroup(
             Tex(r"1 $\,\cdot\,$ turn $A$ and $B$ into $\Phi$ and $\Gamma$ (matrix exponential)", font_size=MS),
             Tex(r"2 $\,\cdot\,$ compute $Q_d$ with Van Loan's method", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ model sensor errors: white noise, random walk,", font_size=MS),
-            Tex(r"\phantom{3 $\,\cdot\,$ }Gauss--Markov", font_size=MS),
+            Tex(r"3 $\,\cdot\,$ model white noise, random walk, Gauss--Markov", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
@@ -603,7 +602,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(h_goal)], rt=0.8)
             for k in range(3):
                 self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k] if k < 2 else VGroup(goals[2], goals[3]), shift=0.2 * RIGHT), run_time=0.9)
+                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
 
         h_route = band_title("The plan")
         route = agenda(["One step of physics: Φ", "Hold the input: Γ", "White noise is a density",
@@ -737,7 +736,8 @@ class Lecture(LectureScene):
         dots0 = cloud(O, SQ, kp, r=0.07)
         dots1 = cloud(O, SQ1, kp, r=0.07, color=EC)
         a2 = MathTex(r"A^2 = 0", font_size=MT, color=EC)
-        pm = VGroup(MathTex(r"\Phi = I + A\Delta t =", font_size=MS), matrix_tex(PHI1, decimals=1, font_size=MS)
+        pm = VGroup(MathTex(r"\Phi = I + A\Delta t =", font_size=MS), MathTex(r"\left[\,\begin{array}{cc}" + " \\\\ ".join(" & ".join(f"{v:g}" for v in r) for r in PHI1)
+                                + r"\end{array}\,\right]", font_size=MS)
                     ).arrange(RIGHT, buff=0.15)
         dtl = MathTex(r"\Delta t = 0.5\ \mathrm s", font_size=MS, color=GREY_B)
         right = VGroup(a2, pm, dtl).arrange(DOWN, buff=0.45)
@@ -910,7 +910,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), FadeIn(d1), run_time=0.8)
         self.wait(PAUSE)
 
-        tl = Text("true path", font_size=TS, color=EC).next_to(P(0.55, cart_path(0.55)), LEFT, buff=0.25)
+        tl = Text("true path", font_size=TS, color=EC).next_to(P(0.8, cart_path(0.8)), LEFT, buff=0.25)
         txt = "Yes, exactly. Nothing was approximated, as long as the input really is held."
         with self.S(txt, cite="M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46)") as t:
             self.play(FadeOut(q), Create(truth), FadeIn(tl), run_time=2.0)
@@ -1076,8 +1076,8 @@ class Lecture(LectureScene):
         self.fitw(qdf, RW - 0.2)
         qd = VGroup(qdf, Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         qd.move_to([RX, 1.2, 0])
-        txt = ("Now push the noise through the dynamics. Each kick, s seconds before the end of the step, is carried forward "
-               "by e to the A s. Add them all up, and their covariance is Q d.")
+        txt = ("Now push the noise through the dynamics. A kick that comes a time s before the end of the step is carried "
+               "forward by e to the A s. Add them all up, and their covariance is Q d.")
         with self.S(txt, cite="NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(tl), FadeIn(ends)], rt=1.0)
@@ -1180,7 +1180,7 @@ class Lecture(LectureScene):
         asum.move_to([RX, -2.4, 0])
         with self.S("The method assumes that A, G and Q c are constant over the step.",
                     cite="M&C §6.2.2, p. 251") as t:
-            self.swap([FadeIn(asum), tags[:2].animate.shift(0.6 * UP)], keep=[hd, vl, yr, tags[0], tags[1]], rt=1.0)
+            self.swap([FadeIn(asum)], keep=[hd, vl, yr, tags[0], tags[1]], rt=1.0)
             self.seq(t, [(Indicate(asum, color=WHITE, scale_factor=1.05), 1.2)])
 
         snc = VGroup(Text("white acceleration noise:", font_size=TX, color=WHITE),
@@ -1262,8 +1262,10 @@ class Lecture(LectureScene):
                      Text("to 1/e over τ", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.2)
         self.fitw(gmt, CX1 - 1.2)
         gmt.move_to([(1.0 + CX1) / 2, -1.75, 0])
-        tl = Text("time", font_size=TS, color=NC).next_to([0.6, gyc, 0], DOWN, buff=0.15).align_to([0.6, 0, 0], RIGHT)
-        txt = ("A first order Gauss Markov process also pulls back toward zero. x dot equals minus x over tau, plus w. Its "
+        gbot = min(gtr.get_bottom()[1], band.get_bottom()[1])           # below the lowest trace and the band
+        tl = Text("time", font_size=TS, color=NC).next_to([0.6, gbot, 0], DOWN, buff=0.12).align_to([0.6, 0, 0], RIGHT)
+        assert tl.get_bottom()[1] > CY0
+        txt = ("A first order Gauss Markov process also pulls back toward zero. x dot equals minus x over tau, plus white noise. Its "
                "correlation fades to one over e, over the time constant tau.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45, Eq. (5.25)") as t:
             T = self.sent_times(t, txt)
@@ -1330,7 +1332,8 @@ class Lecture(LectureScene):
                       Text("→ Van Loan covers both", font_size=TX, color=EC)).arrange(DOWN, buff=0.35)
         self.fitw(both, CX1 - CX0 - 0.6)
         both.move_to([0, 0.2, 0])
-        txt = "The random walk and the Gauss Markov are both x dot equals A x plus G w. So Van Loan covers them too."
+        txt = ("The random walk and the Gauss Markov both have the form x dot equals A x, plus G w, with constant matrices. "
+               "So Van Loan's method covers them too.")
         with self.S(txt, cite="NFBP §5.2.1–§5.2.4, pp. 43–45, Eqs. (5.12), (5.18), (5.25); M&C §6.2.2, p. 251",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1402,7 +1405,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("One step of physics is one matrix exponential. Hold the input, and Gamma joins Phi. And Q c is a density, "
+        txt = ("One step of physics is one matrix exponential. Hold the input, and Phi and Gamma give the next state exactly. And Q c is a density, "
                "not a covariance.")
         with self.S(txt, cite="M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2", tone="key") as t:
             T = self.sent_times(t, txt, "key")

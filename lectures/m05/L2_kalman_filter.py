@@ -157,9 +157,9 @@ assert X_MINUS[0] < X_UPD[0] < Z[0]                                             
 assert f"{X_UPD[1]:.2f}" == "2.32" and X_UPD[1] > X_MINUS[1]                     # the velocity changes too
 _xd, _ = info_update(X_MINUS, np.diag(np.diag(P_MINUS)), H, R, Z)
 assert abs(_xd[1] - X_MINUS[1]) < 1e-12                                          # no tilt: velocity would stay
-WIDE = 4.0                                                                       # a very uncertain prediction
+WIDE = 2.0                                                                       # a very uncertain prediction
 X_WIDE, P_WIDE = info_update(X_MINUS, WIDE * P_MINUS, H, R, Z)
-assert X_UPD[0] < X_WIDE[0] < Z[0] and Z[0] - X_WIDE[0] < 0.1                   # "almost onto the strip"
+assert X_UPD[0] < X_WIDE[0] < Z[0] and Z[0] - X_WIDE[0] < 0.2                   # "almost all the way to the line"
 # the gain the filter actually uses (internal; never shown): it minimises the trace of P+
 _K = P_MINUS @ H.T @ np.linalg.inv(S)
 _I2 = np.eye(2)
@@ -348,9 +348,12 @@ def clip_poly(poly, box):
     return out
 
 
-def ellipse(O, m, P, k, n_sig=2.0, color=EC, sw=6, box=None):
-    """The n_sig contour of N(m, P): x^T P^-1 x = n_sig^2; clipped to a scene box if given."""
-    Sq = sqrt_cov(P)
+def ellipse(O, m, P, k, n_sig=2.0, color=EC, sw=6, box=None, Sq=None):
+    """The n_sig contour of N(m, P): x^T P^-1 x = n_sig^2; clipped to a scene box if given.
+    Sq (with Sq Sq^T = P) fixes the parametrisation, so that a Transform between two ellipses is smooth."""
+    if Sq is None:
+        Sq = sqrt_cov(P)
+    assert np.allclose(Sq @ Sq.T, P)
     ts = np.linspace(0, 2 * np.pi, 121)
     pts = [O + k * to3(m + n_sig * Sq @ np.array([np.cos(t), np.sin(t)])) for t in ts]
     if box is not None:
@@ -380,9 +383,11 @@ def strip(O, k, u, y, sig, box, color=BC):
 
 
 # the phase plane of chapters 2-4: position (m) to the right, velocity (m/s) up
-KP = 0.48
+KP = 0.40
 PBOX = (LBOX[0] + 0.1, LBOX[1] - 0.1, CY0 + 0.1, CY1 - 0.1)
-P_ORG = np.array([PBOX[0] + 0.55 + KP * 4.6, PBOX[2] + 0.75 + KP * 2.6, 0.0])   # scene point of (0, 0)
+PL, VAX = -4.8, -1.3                                   # the frame: left axis at p = PL, position axis at v = VAX
+P_ORG = np.array([PBOX[0] + 0.55 - KP * PL, -0.1, 0.0])   # scene point of (0, 0); v = 5.3 stays below the labels
+YAX = P_ORG[1] + KP * VAX                              # scene height of the position axis
 
 
 def pp(p, v):
@@ -390,20 +395,21 @@ def pp(p, v):
 
 
 def phase_axes():
-    # an L-shaped frame (axes on the left and at v = 0) keeps the tick labels clear of the ellipses
-    xl = pp(-4.6, 0)[0]
-    ax = VGroup(ok(arrow2([xl, P_ORG[1], 0], [PBOX[1] - 0.1, P_ORG[1], 0], NC, 4, 0.18)),
-                ok(arrow2([xl, P_ORG[1], 0], [xl, PBOX[3] - 0.15, 0], NC, 4, 0.18)))
+    # an L-shaped frame below and left of every ellipse, so no ellipse crosses a tick label
+    xl = pp(PL, 0)[0]
+    ax = VGroup(ok(arrow2([xl, YAX, 0], [PBOX[1] - 0.1, YAX, 0], NC, 4, 0.18)),
+                ok(arrow2([xl, YAX, 0], [xl, PBOX[3] - 0.15, 0], NC, 4, 0.18)))
     lab = VGroup(Text("position (m)", font_size=TS, color=NC), Text("velocity (m/s)", font_size=TS, color=NC))
     lab[1].next_to([xl, PBOX[3] - 0.15, 0], RIGHT, buff=0.15).shift(0.2 * DOWN)
     ticks = VGroup()
-    for p in (0, 2, 4, 6):
-        ticks.add(ok(Line(pp(p, 0) + 0.1 * DOWN, pp(p, 0) + 0.1 * UP, color=NC, stroke_width=4)))
-        ticks.add(MathTex(str(p), font_size=MS, color=NC).next_to(pp(p, 0), DOWN, buff=0.15))
-    for v in (2, 4):
+    for p in (0, 2, 4, 6, 8):
+        ticks.add(ok(Line(pp(p, VAX) + 0.1 * DOWN, pp(p, VAX) + 0.1 * UP, color=NC, stroke_width=4)))
+        ticks.add(MathTex(str(p), font_size=MS, color=NC).next_to(pp(p, VAX), DOWN, buff=0.15))
+    last = ticks[-1]
+    for v in (0, 2, 4):
         ticks.add(ok(Line([xl - 0.1, pp(0, v)[1], 0], [xl + 0.1, pp(0, v)[1], 0], color=NC, stroke_width=4)))
         ticks.add(MathTex(str(v), font_size=MS, color=NC).next_to([xl, pp(0, v)[1], 0], LEFT, buff=0.15))
-    lab[0].next_to(ticks[-5], DOWN, buff=0.12).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
+    lab[0].next_to(last, DOWN, buff=0.12).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
     return ax, lab, ticks
 
 
@@ -612,7 +618,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(facts[4]), FadeIn(facts[5]), run_time=1.0)
 
-        txt = "Today you build that filter. And you will see why the form of one single line matters."
+        txt = "Today you build a Kalman filter. And you will see why the form of one single line matters."
         with self.S(txt) as t:
             self.play(Indicate(facts[4:], color=EC, scale_factor=1.06), run_time=1.5)
 
@@ -661,7 +667,7 @@ class Lecture(LectureScene):
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, you write the prediction and update steps from memory. Second, "
                "you use the Joseph form, and say when the short form is wrong. Third, you show that a filter without "
-               "process noise is batch least squares.")
+               "process noise is least squares on the whole batch.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -705,7 +711,7 @@ class Lecture(LectureScene):
         c = mid(2)
         bx = (c[0] - 1.9, c[0] + 1.9, c[1] - 1.4, c[1] + 1.4)
         g = VGroup(*[strip(c, 0.55, H3[i], Y3[i], SIGS[i], bx) for i in range(3)], ellipse(c, XH3, PH3, 0.55, sw=5))
-        out.append(VGroup(g, cap(2, MathTex(r"P^{-1} = F_1 + F_2 + F_3", font_size=MS))))
+        out.append(VGroup(g, cap(2, Text("information adds", font_size=TS))))
         return out
 
     # ==================================================================
@@ -741,7 +747,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(rec), run_time=1.0)
 
         pl = MathTex(r"\hat{\mathbf x}^-,\ P^-", font_size=MS, color=EC)
-        pl.move_to(O + k4 * to3(XH2) + np.array([-1.3, 1.1, 0]))
+        pl.move_to(O + k4 * to3(XH2) + np.array([-1.6, 1.35, 0]))
         lab2 = VGroup(Text("prior =", font_size=TS, color=EC), Text("one more measurement", font_size=TS, color=EC)
                       ).arrange(RIGHT, buff=0.2)
         self.fitw(lab2, RW - 0.2)
@@ -833,7 +839,7 @@ class Lecture(LectureScene):
         c = b + ww @ np.linalg.cholesky(Q).T
         keep = np.ones(len(a), bool)
         for s in (a, b, c):
-            keep &= (s[:, 0] > -4.3) & (s[:, 0] < 6.9) & (s[:, 1] > 0.15) & (s[:, 1] < 5.0)
+            keep &= (s[:, 0] > PL + 0.3) & (s[:, 0] < 8.4) & (s[:, 1] > VAX + 0.15) & (s[:, 1] < 5.3)
         keep &= np.cumsum(keep) <= 220
         return a[keep], b[keep], c[keep]
 
@@ -871,7 +877,7 @@ class Lecture(LectureScene):
         txt = ("The model has two lines. The next state is F times x, plus a process noise w. Its covariance is Q. The "
                "measurement z is H times x, plus a noise v, with covariance R. Both noises are white, and they are "
                "uncorrelated.")
-        with self.S(txt, cite="M&C Table 12.2, p. 467; NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16)") as t:
+        with self.S(txt, cite="M&C Table 12.2, p. 467; pp. 464–465, Eq. (12.128); NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16)") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(FadeIn(model[0]), FadeIn(model[1]), run_time=1.0)
@@ -892,8 +898,15 @@ class Lecture(LectureScene):
             self.swap([FadeIn(fm), FadeIn(q)], keep=[hd, ax, axl, ticks, dots, e0, xd, st0], rt=1.0)
         self.wait(PAUSE)
 
-        e1 = ellipse(P_ORG, X_MINUS, FPF, KP)
-        e2 = ellipse(P_ORG, X_MINUS, P_MINUS, KP)
+        # same parametrisation: e0's points mapped through F (the in-between maps I + t(F - I) have det 1,
+        # so the area stays the same during the Transform), then the square root of P- closest to F Sq0
+        Sq1 = F @ sqrt_cov(P_PLUS)
+        A = sqrt_cov(P_MINUS)
+        W_, _, Vt_ = np.linalg.svd(np.linalg.solve(A, Sq1))
+        Sq2 = A @ (W_ @ Vt_)
+        assert all(abs(np.linalg.det(np.eye(2) + t_ * (F - np.eye(2))) - 1) < 1e-12 for t_ in np.linspace(0, 1, 11))
+        e1 = ellipse(P_ORG, X_MINUS, FPF, KP, Sq=Sq1)
+        e2 = ellipse(P_ORG, X_MINUS, P_MINUS, KP, Sq=Sq2)
         d1 = cloud(P_ORG, cb, KP)
         d2 = cloud(P_ORG, cc, KP)
         lf = Text("F: tilts, same area", font_size=TS, color=EC)
@@ -936,8 +949,8 @@ class Lecture(LectureScene):
         pm.move_to([RX, -2.1, 0])
         txt = ("Let's compute it. The position variance grows from four to five point two five. And the corner terms "
                "become one. Position and velocity errors are now correlated.")
-        with self.S(txt, tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
+        with self.S(txt) as t:
+            T = self.sent_times(t, txt)
             self.play(FadeOut(st0), FadeIn(pm), run_time=1.0)
             self.at(t, T[1][0])
             self.play(Indicate(pm[1], color=EC, scale_factor=1.06), run_time=1.2)
@@ -956,11 +969,12 @@ class Lecture(LectureScene):
         ax, axl, ticks = phase_axes()
         e_m = ellipse(P_ORG, X_MINUS, P_MINUS, KP)
         xm = Dot(pp(*X_MINUS), radius=0.12, color=EC)
-        sbox = (PBOX[0], PBOX[1], P_ORG[1] + 0.03, PBOX[3] - 0.55)    # above the axis, below the z label
+        sbox = (PBOX[0], PBOX[1], YAX + 0.03, PBOX[3] - 0.55)    # above the axis, below the z label
         stp = strip(P_ORG, KP, [1.0, 0.0], Z[0], 1.0, sbox)
-        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, PBOX[3] - 0.25, 0])
+        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).next_to(axl[1], RIGHT, buff=0.45)
+        assert zl.get_right()[0] < PBOX[1] and zl.get_left()[0] < pp(Z[0], 0)[0] < zl.get_right()[0]
         # the innovation along the position axis
-        ya = P_ORG[1] - 1.2
+        ya = YAX - 1.2
         nu_ar = ok(arrow2([pp(X_MINUS[0], 0)[0], ya, 0], [pp(Z[0], 0)[0], ya, 0], WHITE, 6, 0.2))
         nu_l = MathTex(r"\nu", font_size=MT, color=WHITE).next_to(nu_ar, LEFT, buff=0.15)
         nu_eq = VGroup(MathTex(r"\nu = \mathbf z - H\hat{\mathbf x}^-", font_size=MS),
@@ -1047,15 +1061,14 @@ class Lecture(LectureScene):
                       rt=0.8)
         self.wait(PAUSE)
 
-        plot_area = (pp(-4.6, 0)[0] + 0.05, PBOX[1], P_ORG[1] + 0.05, PBOX[3] - 0.55)   # both clipped to the plot area
-        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, box=plot_area)
-        e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE, box=plot_area)
+        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, Sq=np.sqrt(WIDE) * sqrt_cov(P_MINUS))
+        e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE)
         xw = Dot(pp(*X_WIDE), radius=0.12, color=WHITE)
         mvw = ok(arrow2(pp(*X_MINUS), pp(*X_WIDE), WHITE, 6, 0.2))
         ans = Text("the measurement", font_size=TX, color=BC)
         self.fitw(ans, RW - 0.2)
         ans.move_to(q)
-        txt = ("The measurement. With a wide ellipse, the estimate jumps almost onto the strip. A large covariance puts "
+        txt = ("The measurement. With a wide ellipse, the estimate jumps almost all the way to the measurement line. A large covariance puts "
                "more weight on the residual. A small one trusts the old estimate more.")
         with self.S(txt, cite="M&C §12.3.3, pp. 453–454") as t:
             T = self.sent_times(t, txt)
@@ -1284,7 +1297,7 @@ class Lecture(LectureScene):
         for v in (0, 1, 2, 3):
             p = Pt(0, v)
             ticks.add(ok(Line(p + 0.12 * LEFT, p + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
-            ticks.add(MathTex(str(v), font_size=MS, color=GREY_B).next_to(p, LEFT, buff=0.2))
+            ticks.add(MathTex(str(v), font_size=MS, color=GREY_B).next_to(p, LEFT, buff=0.38))
         xl = Text("step k", font_size=TS, color=GREY_B).move_to(Pt(15, vmin) + 0.45 * DOWN)
         zd = VGroup(*[ok(Dot(Pt(k + 1, Z5[k]), radius=0.07, color=GREY_B)) for k in range(N5)])
         kfl = polyline([Pt(k, KF5[k]) for k in range(N5 + 1)], EC, 7)
@@ -1420,19 +1433,16 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Information adds, so your old estimate is one more measurement. The prediction step pushes the cloud through "
-               "F, and adds Q. And the update adds K times the surprise.")
-        with self.S(txt, cite="M&C Eqs. (12.86), (12.122), (12.129), (12.131)", tone="key") as t:
+               "F, and adds Q. And the update adds K times the surprise. The Joseph form holds for any gain. And without "
+               "process noise, the filter is least squares.")
+        with self.S(txt, cite="M&C Eqs. (12.86), (12.122), (12.124), (12.129), (12.131); NFBP §1.1.5, p. 6",
+                    tone="key") as t:
             T = self.sent_times(t, txt, "key")
+            assert len(T) == 5
             self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = "The Joseph form holds for any gain. And without process noise, the filter is least squares."
-        with self.S(txt, cite="M&C Eq. (12.124), p. 464; §12.3.7.1, p. 464; NFBP §1.1.5, p. 6", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),

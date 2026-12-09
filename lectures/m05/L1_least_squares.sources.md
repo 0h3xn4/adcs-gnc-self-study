@@ -209,30 +209,34 @@ The verifier's report (`L1_least_squares.verification.md`) found 2 WRONG,
 
 ## Render, audio audit and listen-check (final render)
 
-- Render: 8.4 min (503 s), 44 narration blocks, 1263 words, 26 citations,
+- Render: 8.6 min (516 s), 44 narration blocks, 1294 words, 26 citations,
   0 visual findings, 0 narration style warnings, peak 0.906, no clipping,
-  no clicks, no overlaps. The title card says "about 8 minutes".
+  no clicks, no overlaps. The title card says "about 9 minutes".
 - Silences longer than 1.2 s: six 2.7–2.8 s pauses are the intended
-  prediction/question pauses (2.23, 3.34, 4.09, 4.34, 5.90, 6.46 min);
-  1.2 s at 6.35 min is the chapter change to "Keep your digits: QR"; 1.4 s
-  at 8.01 min is the gap before the recap's key sentence.
-- Take checker ("no clean take", 6 blocks): "delete 'matrix'" on every block
-  that says QR or JPL. This is a checker artifact: the reference text turns
-  the spaced acronym "Q R" into "matrix Q, R", and the voice does not say
-  "matrix". The full-block transcripts read "QR" and "JPL".
-- Audio audit on the mp4 (2 items): "over a hundred" heard as "over one
-  hundred" (number normalisation of the recogniser); "Bierman" heard as
-  "Beerman" (recogniser spelling; the name is pronounced "BEER-man").
-  Audit on the clips (4 more items, all clean in the mp4 transcript):
-  "a Gaussian" → "agossian", "axes" → "axis" (the phrase after it is
-  present in the mp4), "A m plus b" → "am plus b", "adds" → "ads".
+  prediction/question pauses (2.29, 3.41, 4.16, 4.40, 5.96, 6.52 min);
+  1.2 s at 6.41 min is the chapter change to "Keep your digits: QR"; 1.4 s
+  at 8.21 min is the gap before the recap's key sentence.
+- The QR/JPL "matrix" take warnings were a checker bug (fixed by the
+  coordinator); those six clips and the goals clip were synthesized again.
+- Take checker and audio audit on the mp4 (2 items, both recogniser
+  ambiguities): "over a hundred" heard as "over one hundred" (number
+  normalisation; beam 5 gives "a hundred"); "Bierman" heard as "Beerman" /
+  "Biermann" (spelling of the name; it is pronounced "BEER-man"). The take
+  checker also reports a 30 ms hiccup at 17.5 s of the Bierman block, on
+  "is" in "The cure is a stable algorithm"; the transcript of that sentence
+  is exact and the gap is not audible as a break.
+  Audit on the clips only (4 more items, all clean in the mp4 transcript):
+  "a Gaussian" → "agossian", "axes" → "axis spaces", "A m plus b" → "am
+  plus b", "adds" → "ads".
+- "Cholesky" in the goals block: heard as "Tolesky" in three checks of the
+  old take. With "Cholesky factor" inside a long sentence, the re-synthesized
+  take still gave "Tolesky". The goal now reads "Second, draw correlated
+  samples. Cholesky factors make them." and is heard correctly (beam 1 and
+  beam 5, from the cache clip and from the mp4).
 - Listen-check of the technical words (blocks cut from the mp4 with ffmpeg,
   faster-whisper small.en): Gemini, Kalman, TLE, SGP four, sidereal, TEME,
-  covariance, rho, sigma, Cholesky, semi definite, eigenvalue, eigen
-  decomposition, Legendre, Cramer Rao, ill conditioned, QR, orthonormal,
-  upper triangular, Thornton, JPL: all heard correctly. One borderline item:
-  "Cholesky" in block 5 (goals) was heard as "Tolesky" in the full block,
-  but as "Cholesky" in a 1.5 s word clip; that take says the word faster
-  (0.34 s against 0.44–0.50 s in blocks 20 and 24, which are clean).
-- Respelling requests: none required. Optional: "Bierman" → "Beerman" if
-  the learner prefers the recogniser to match the text.
+  local horizon, covariance, rho, sigma, Cholesky, semi definite,
+  eigenvalue, eigen decomposition, Legendre, Cramer Rao, worse conditioned,
+  condition number, QR, orthonormal, upper triangular, Thornton, JPL, ten to
+  the seventh: all heard correctly.
+- Respelling requests: none.
