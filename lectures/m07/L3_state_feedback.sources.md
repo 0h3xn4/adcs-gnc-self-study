@@ -48,8 +48,8 @@ as a ratio only (×8.5), not as peak values that would expose K.
 | 7 | Key: state feedback moves the eigenvalues; K chosen, A − BK decides the motion. | FBS §7.2, pp. 7-10–7-11 | as row 5 |
 | 8 | Two identical systems with the same input cannot be made to do different things; such a system is not reachable. | FBS §7.1, p. 7-6, Fig. 7.3 | page image |
 | 9 | Reachability (controllability) matrix W = [B AB … A^{n−1}B]; the system is reachable iff it has full rank (n). FBS calls it reachability. | FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1 | page image |
-| 10 | If the unreachable part is unstable, the system cannot be stabilised by state feedback (stabilisable iff the unreachable part is stable). | FBS §14.1, pp. 14-2–14-3, Eq. (14.1) | page images; example computed (one pole stays at +1 for three gains) |
-| 11 | With full rank (reachable), the closed-loop characteristic polynomial can be chosen arbitrarily (real coefficients, so complex roots in conjugate pairs). | FBS §7.2, p. 7-15, Theorem 7.3 | page image |
+| 10 | If the unreachable part is unstable, the system cannot be stabilised by state feedback (stabilisable iff the unreachable part is stable). With full rank (reachable), the closed-loop characteristic polynomial can be chosen arbitrarily (real coefficients, so complex roots in conjugate pairs). (One key block.) | FBS §14.1, pp. 14-2–14-3, Eq. (14.1); §7.2, p. 7-15, Theorem 7.3 | page images; example computed (one pole stays at +1 for three gains) |
+| 11 | (merged into row 10) | — | — |
 | 12 | One input: K is given by Ackermann's formula K = e_nᵀ W_c⁻¹ α_c(A), with α_c the desired characteristic polynomial (FBS: the same result as Eq. 7.21); for one input it is unique. | Müllhaupt §3, p. 15, Theorem 2, Eq. (2); FBS §7.2, p. 7-15, Theorem 7.3, Eq. (7.21) | page images. Uniqueness: Theorem 7.3 gives K in closed form for the SISO case (lesson cites it); not stated in other words by FBS |
 | 13 | Ackermann's formula is fine for numeric use; MATLAB `place` is preferable for high order because it is better conditioned. | FBS §7.2, p. 7-15 | page image |
 | 14 | Large eigenvalues in general need large control signals. | FBS §7.3, p. 7-22 | page image; numeric (4× faster poles: settle 4.0× sooner, peak command ×8.5, asserted) |
@@ -151,3 +151,35 @@ Q, R, P ↔ FBS Q_x, Q_u, S; W_c ↔ W_r). Remarks:
   "matrix B, K"); the narration says "B times K", "L times C".
 - "gimballed nozzle" (final -ed risk) → "a swiveling nozzle".
 - FBS is spoken "Feedback Systems".
+- Changes after the take checks: "calls this a balance system" → "calls these balance
+  systems"; "the pole at plus one" (heard "pull") → "the eigenvalue at plus one"; "turn the
+  gains up" (heard "games") → "slowly turn up the feedback"; the controllability block was
+  reworded three times for a 70 ms hiccup (final: "Put B first, then A times B, then A squared
+  times B, and so on, n columns in all"); "better conditioned" (-ed dropped) → "better
+  numerical conditioning"; "Feedback Systems shows the same" ("system") → "The book shows the
+  same"; "y minus r" (heard "yr") → "the output minus the reference" (twice); "Faster. Effort
+  is …" (heard "f four") → "Faster. Now effort is …"; "pole placement" in the last block
+  (heard "pull") → "the placement of the poles"; "Try any gain" ("game") → "Try any K"; "times
+  P. P solves" → "times P. And P solves".
+- Two consecutive key blocks in chapter 2 were merged (a 1.4 s gap between them).
+
+## Audit result (final render)
+
+Rendered 8.6 min (516.6 s), 48 say blocks, 1,335 words, 30 citations; title card "about
+8 minutes". Visual findings: 0. Narration style warnings: 0. Take check: one block without
+a clean take, "Ackermann's" → "Ackerman's" (spelling of the name by the recogniser, heard
+correctly in the listen check). Clip audit: 2 items, both recogniser ambiguities ("balance
+systems" → "balanced", "Ackermann's" → "Ackerman's"). Full-track audit: peak 0.867, no
+clipping, clicks or overlaps; 2 items, "balance" → "balanced" and "its" → "it's" (recogniser
+ambiguities). Long silences: only the three prediction pauses (1:50, 3:41, 4:44) and the
+three quick-check pauses (2:52, 6:19, 7:24).
+
+Listen check (faster-whisper small.en on clips cut from the mp4): Riccati, Bryson's,
+reachability, controllability, observable, duality, separation principle, LQR, LQG,
+swiveling, eigenvalues, integrator, inverted pendulum, double integrator, Ackermann's: all
+transcribed as written. "n columns" is heard "and columns" (single letter n; known
+ambiguity). No new PHONON_RESPELL entry needed.
+
+Frame review: a frame at the end of every block (renders 1 and 3, 4 contact sheets each),
+1 frame/s over the pole path (chapter 1) and the moving pole (chapter 2), and the three
+slides changed afterwards again in render 5 (visuals of render 6 are unchanged).

@@ -584,9 +584,10 @@ class Lecture(LectureScene):
         ball = ok(Circle(radius=0.2, color=color, stroke_width=5, fill_color="#2a3f5f", fill_opacity=1).move_to(tip))
         piv = ok(Dot(base, radius=0.1, color=color))
         g = VGroup(up, rod, ball, piv)
-        arc = ok(Arc(radius=0.9, start_angle=PI / 2, angle=-th, arc_center=base, color=KC, stroke_width=5))
-        thl = MathTex(r"\theta", font_size=MS, color=KC).move_to(base + 1.25 * np.array([np.sin(-th / 2) * 1, np.cos(th / 2), 0])
-                                                                  + 0.35 * UP + 0.05 * RIGHT)
+        arc = ok(Arc(radius=1.0, start_angle=PI / 2, angle=th, arc_center=base, color=KC, stroke_width=5))
+        mid = PI / 2 + th / 2
+        thl = MathTex(r"\theta", font_size=MS, color=KC).move_to(base + 1.0 * np.array([np.cos(mid), np.sin(mid), 0])
+                                                                  + 0.38 * RIGHT + 0.1 * UP)
         g.add(arc, thl)
         if u_arrow:
             ua = ok(arrow2(base + 1.3 * LEFT, base + 0.2 * LEFT, UC, 6, 0.22))
@@ -833,7 +834,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(sign), run_time=0.9)
 
         q = Text("gains up: where does +1 go?", font_size=TS, color=KC).move_to(P3(LX, 0.9))
-        with self.S("Before I show it. You turn the gains up slowly. Where does the eigenvalue at plus one go?", tone="question") as t:
+        with self.S("Before I show it. You slowly turn up the feedback. Where does the eigenvalue at plus one go?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
@@ -869,8 +870,8 @@ class Lecture(LectureScene):
 
         key = VGroup(Text("You choose K.", font_size=TX, color=WHITE),
                      Text("A − BK decides the motion.", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.12)
-        self.fitw(key, RW - 0.1)
-        key.move_to(P3(RX, -2.45))
+        self.fitw(key, LW)
+        key.move_to(P3(LX, 1.7))
         with self.S("So state feedback moves the eigenvalues. You choose K, and the matrix A minus B times K decides the motion.",
                     cite="FBS §7.2, pp. 7-10–7-11", tone="key") as t:
             self.play(FadeIn(key), FadeOut(t1), FadeOut(tm1), run_time=1.0)
@@ -896,8 +897,8 @@ class Lecture(LectureScene):
         rk = MathTex(r"\mathrm{rank}\,W_c = n \;\Leftrightarrow\; \text{controllable}", font_size=MS, color=GOOD)
         grp = VGroup(wc, rk).arrange(DOWN, buff=0.35).move_to(P3(0, 1.4))
         reach = Text("(FBS: reachability)", font_size=TS, color=GREY_B).next_to(rk, DOWN, buff=0.25)
-        txt = ("The test uses the controllability matrix. Its columns are B, then A times B, and so on, up to A to the power n "
-               "minus one, times B. The pair is controllable when this matrix has full rank. Feedback Systems calls this "
+        txt = ("To test it, build the controllability matrix. Put B first, then A times B, then A squared times B, "
+               "and so on, n columns in all. When this matrix has full rank, the pair is controllable. Feedback Systems calls this "
                "reachability.")
         with self.S(txt, cite="FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1") as t:
             T = self.sent_times(t, txt)
@@ -921,7 +922,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(r1), run_time=0.9)
 
-        sp = SPlane(P3(2.6, 0.4), 0.78, -4.8, 2.4, -1.6, 1.6)
+        sp = SPlane(P3(3.3, 0.4), 0.72, -4.8, 2.4, -1.6, 1.6)
         sax = sp.axes()
         lhp = sp.lhp()
         q = Text("can any K fix both?", font_size=TS, color=KC)
@@ -933,33 +934,32 @@ class Lecture(LectureScene):
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(sax), FadeIn(lhp), FadeIn(q), FadeIn(one), FadeIn(pk[0]), FadeIn(pk[1])],
                       keep=[hd, wex, r1], rt=1.0)
-            self.play(VGroup(wex, r1).animate.arrange(RIGHT, buff=0.5).move_to(P3(LX, -0.4)), run_time=0.9)
+            self.play(VGroup(wex, r1).animate.arrange(DOWN, buff=0.3).move_to(P3(LX - 0.3, -0.2)), run_time=0.9)
         self.wait(QPAUSE)
 
         klab = VGroup()
         movers = []
         for kk, ev in zip(K2S, MOV2):
             movers.append(xmark(sp.p(ev), KC))
-        kts = [MathTex(rf"K = [\,{k[0, 0]:g},\ {k[0, 1]:g}\,]", font_size=MS, color=KC).move_to(P3(LX, -1.75)) for k in K2S]
-        stuck = Text("stays at +1", font_size=TS, color=BAD).next_to(sp.p(1.0), DOWN, buff=0.75)
-        txt = ("No. Try any gain you like. One pole moves, but the other stays at plus one. If an unreachable mode is "
-               "unstable, no state feedback can fix it.")
-        with self.S(txt, cite="FBS §14.1, pp. 14-2–14-3, Eq. (14.1)", tone="key") as t:
-            T = self.sent_times(t, txt)
+        kts = [MathTex(rf"K = [\,{k[0, 0]:g},\ {k[0, 1]:g}\,]", font_size=MS, color=KC).move_to(P3(LX - 0.3, -1.95)) for k in K2S]
+        stuck = Text("stays at +1", font_size=TS, color=BAD).move_to(sp.p(1.0) + np.array([0.75, -1.35, 0]))
+        key = MathTex(r"\mathrm{rank}\,W_c = n:\ \text{poles of } A - BK \text{ anywhere}", font_size=MS, color=GOOD)
+        self.fitw(key, CX1 - CX0 - 0.4)
+        key.move_to(P3(0, -2.6))
+        txt = ("No. Try any K you like. One pole moves, but the other stays at plus one. If an unreachable mode is "
+               "unstable, no state feedback can fix it. With full rank, though, the poles of A minus B times K can go "
+               "anywhere you like. Complex ones come in pairs.")
+        with self.S(txt, cite="FBS §14.1, pp. 14-2–14-3, Eq. (14.1); §7.2, p. 7-15, Theorem 7.3", tone="key") as t:
+            T = self.sent_times(t, txt, "key")
             self.play(FadeOut(q), run_time=0.5)
             self.at(t, T[1][0])
             cur = pk[1]
             self.play(Transform(cur, movers[0]), FadeIn(kts[0]), run_time=1.3)
-            self.play(Transform(cur, movers[1]), Transform(kts[0], kts[1]), run_time=1.3)
-            self.play(Transform(cur, movers[2]), Transform(kts[0], kts[2]), run_time=1.3)
+            self.play(Transform(cur, movers[1]), FadeOut(kts[0]), FadeIn(kts[1]), run_time=1.3)
+            self.play(Transform(cur, movers[2]), FadeOut(kts[1]), FadeIn(kts[2]), run_time=1.3)
             self.at(t, T[2][0] + 0.3)
             self.play(FadeIn(stuck), Indicate(pk[0], color=BAD, scale_factor=1.6), run_time=1.2)
-
-        key = MathTex(r"\mathrm{rank}\,W_c = n:\ \text{poles of } A - BK \text{ anywhere}", font_size=MS, color=GOOD)
-        self.fitw(key, CX1 - CX0 - 0.4)
-        key.move_to(P3(0, -2.6))
-        txt = ("With full rank, the poles of A minus B times K can go anywhere you like. Complex ones come in pairs.")
-        with self.S(txt, cite="FBS §7.2, p. 7-15, Theorem 7.3", tone="key") as t:
+            self.at(t, T[4][0])
             self.play(FadeIn(key), run_time=1.0)
 
     # ==================================================================
@@ -1029,7 +1029,7 @@ class Lecture(LectureScene):
                     Text("≈ 3 × gravity", font_size=TS, color=BAD),
                     Text("slower poles: OK", font_size=TS, color=GOOD)).arrange(DOWN, aligned_edge=LEFT, buff=0.14)
         self.fitw(bx, 3.7)
-        bx.move_to(P3(4.8, 0.35))
+        bx.move_to(P3(4.8, 1.45))
         txt = ("The book shows the same on a balance cart. The fast design needed a peak force almost three "
                "times gravity. Slower poles made it reasonable.")
         with self.S(txt, cite="FBS §7.3, Example 7.7, pp. 7-23–7-24, Fig. 7.11") as t:
@@ -1041,7 +1041,7 @@ class Lecture(LectureScene):
         with self.S("Pole placement tells you where the poles go. It does not tell you what that costs.",
                     cite="FBS §7.3, pp. 7-22–7-24", tone="key") as t:
             self.swap([FadeIn(key)], keep=[hd, frs, lt, lu, ltt, cs_t, cs_u, cf_t, cf_u, r2, bx], rt=0.8)
-            self.play(key.animate.move_to(P3(-1.4, 0.45)), FadeOut(cs_t), FadeOut(cf_t), FadeOut(frs[0]), FadeOut(lt),
+            self.play(key.animate.move_to(P3(-1.9, 1.6)), FadeOut(cs_t), FadeOut(cf_t), FadeOut(frs[0]), FadeOut(lt),
                       run_time=1.0)
 
     # ==================================================================
@@ -1070,7 +1070,7 @@ class Lecture(LectureScene):
         kp = MathTex(r"u = -K\mathbf x,\qquad K = R^{-1}B^T P", font_size=MT, color=GOOD).move_to(P3(0, -0.3))
         care = MathTex(r"A^TP + PA - PBR^{-1}B^TP + Q = 0", font_size=MT).move_to(P3(0, -1.5))
         stab = Text("reachable: one stabilizing P > 0", font_size=TS, color=GREY_B).move_to(P3(0, -2.55))
-        txt = ("The best law is again u equals minus K x. The gain is R inverse, times B transpose, times P. P solves the "
+        txt = ("The best law is again u equals minus K x. The gain is R inverse, times B transpose, times P. And P solves the "
                "algebraic Riccati equation. For a reachable system, there is one positive definite solution that makes the "
                "loop stable.")
         with self.S(txt, cite="FBS §7.5, pp. 7-28–7-29, Eqs. (7.30), (7.33)") as t:
@@ -1105,7 +1105,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
-        txt = ("Faster. Effort is cheaper now, so the controller uses more of it. Each smaller R gives a faster motion and "
+        txt = ("Faster. Now effort is cheaper, so the controller uses more of it. Each smaller R gives a faster motion and "
                "a bigger command.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1172,10 +1172,10 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_integral(self):
         hd = self.heading("5 · Integral action")
-        pl = Plot(-5.6, 3.0, -2.75, 0.75, 0, T5, -0.15, 1.15)
+        pl = Plot(-5.6, 2.6, -2.75, 0.75, 0, T5, -0.15, 1.15)
         fr = pl.frame(zero=0.0)
         ly = MathTex("y", font_size=MS, color=GREY_B).move_to(P3(-6.05, 0.1))
-        ltt = MathTex("t", font_size=MS, color=GREY_B).move_to(P3(3.45, pl.Y(0.0) - 0.35))
+        ltt = MathTex("t", font_size=MS, color=GREY_B).move_to(P3(3.05, pl.Y(0.0) - 0.35))
         ref = pl.hline(0.0, AX)
         push = dashed(pl.p(T_D, -0.15), pl.p(T_D, 1.15), UC)
         pl_ = Text("push d starts", font_size=TS, color=UC).next_to(pl.p(T_D, 1.15), UP, buff=0.12)
@@ -1208,7 +1208,7 @@ class Lecture(LectureScene):
             self.play(Create(ci1), run_time=1.6)
 
         why = MathTex(r"\dot z = 0 \;\Rightarrow\; y = r", font_size=MT, color=WHITE).move_to(P3(4.65, -0.6))
-        txt = ("Why does it work? In any stable steady state, z stops changing. So its rate, y minus r, is zero. The "
+        txt = ("Why does it work? In any stable steady state, z stops changing. So its rate, the output minus the reference, is zero. The "
                "output sits exactly on the reference.")
         with self.S(txt, cite="FBS §7.4, p. 7-25", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
@@ -1225,8 +1225,8 @@ class Lecture(LectureScene):
 
         ans = VGroup(MathTex(rf"\text{{no }} z:\ {XN1[-1, 0]:.1f} \to {XN2[-1, 0]:.1f}", font_size=MS, color=BAD),
                      MathTex(r"\text{with } z:\ 0 \to 0", font_size=MS, color=GOOD)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(ans, 3.6)
-        ans.move_to(P3(4.65, -1.9))
+        self.fitw(ans, 3.5)
+        ans.move_to(P3(4.8, -1.9))
         txt = ("Without the integrator, it doubles, from zero point five to one. With it, the error still goes to zero. "
                "That holds for any constant disturbance.")
         assert f"{XN1[-1, 0]:.1f}" == "0.5" and f"{XN2[-1, 0]:.1f}" == "1.0"
@@ -1299,7 +1299,7 @@ class Lecture(LectureScene):
         sax = sp.axes(labels=False)
         pcs = VGroup(*[xmark(sp.p(z), KC) for z in P_CTRL])
         pos = VGroup(*[xmark(sp.p(z), OC) for z in P_OBS])
-        lk = Text("A − BK", font_size=TS, color=KC).move_to(sp.p(P_CTRL[0]) + np.array([1.2, 0.3, 0]))
+        lk = Text("A − BK", font_size=TS, color=KC).move_to(sp.p(P_CTRL[0]) + np.array([1.55, 0.3, 0]))
         ll = Text("A − LC", font_size=TS, color=OC).move_to(sp.p(P_OBS[0]) + np.array([-0.3, 0.55, 0]))
         sep = Text("design K and L separately", font_size=TS, color=WHITE).move_to(P3(LX, -1.7))
         txt = ("Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the "
@@ -1402,7 +1402,7 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(4, Text("integrator: y = r", font_size=TS))))
         # 6: separation
         c = mid(5)
-        sp = SPlane(c + np.array([0.9, 0.0, 0]), 0.42, -3.0, 0.8, -1.4, 1.4)
+        sp = SPlane(c + np.array([0.9, 0.0, 0]), 0.36, -3.0, 0.8, -2.5, 2.5)
         g = VGroup(sp.axes(labels=False), *[xmark(sp.p(z), KC, 0.11, 6) for z in P_CTRL],
                    *[xmark(sp.p(z), OC, 0.11, 6) for z in P_OBS])
         out.append(VGroup(g, cap(5, Text("poles: K and L", font_size=TS))))
@@ -1432,7 +1432,7 @@ class Lecture(LectureScene):
                      Text("on paper: D5, the scalar LQR", font_size=TX, color=GREY_B)
                      ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        with self.S("Next, open the lesson notebook. Build the controllability test, pole placement, the LQR, integral "
-                    "action and the observer, and run the lesson check. Then derive D five on paper.") as t:
+        with self.S("Next, open the lesson notebook. Build the controllability test, the placement of the poles, the LQR, "
+                    "integral action and the observer, and run the lesson check. Then derive D five on paper.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
