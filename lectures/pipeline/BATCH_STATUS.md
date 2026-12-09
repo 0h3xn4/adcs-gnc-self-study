@@ -10,12 +10,16 @@ m03/L2_orbital_elements: DONE (2026-12-09): 8.2 min, verified (0 WRONG, 3 UNSUPP
 m03/L3_kepler_propagation: DONE (2026-12-08): 10.1 min, verified (1 WRONG, 4 UNSUPPORTED, small text, 6 overlaps fixed), clean render and audits ("nu"->"new" is a homophone), frames checked. media/M03_L3_Kepler_Propagation.mp4.
 m03/L4_frames_and_time: DONE (2026-12-09): 10.3 min, verified (1 WRONG, 4 UNSUPPORTED, layout, 8 pronunciation clips fixed), clean render, respelled words listen-checked, frames checked. media/M03_L4_Frames_and_Time.mp4.
 m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORTED, layout fixed), clean render and audits, key words listen-checked, frames checked. media/M04_L1_Cowell_and_J2.mp4. Lesson fixed (J2/J3 ~427; along-track cite).
+<<<<<<< HEAD
 m04/L2_secular_j2: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying fixes (with osculating respelling)
+=======
+m04/L2_secular_j2: writer running
+>>>>>>> 07d69abf25512e5dd62ee7a816546dadf2572551
 m04/L3_drag: writer running
 m04/L4_tle_sgp4: writer running
 Next: m05 after Module 3 ships; ship Module 3 when M03 L1 and L4 re-renders (apoapsis) are checked.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
-Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
+Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab.
 PHONON_RESPELL (2026-12-08): added precess*, nutation, sidereal. M02 L3 (already shipped) says "procession"/"mutation": re-render it (cached clips without these words stay as they are) and ship the fix with Module 3.
 PHONON_RESPELL (2026-12-09): added apoapsis, oblate, perifocal (3 of 3 seeds each). Tested and NOT added: conic and equinoctial (already said right; Whisper only spells them differently), Vallado (no respelling clean; writers say "the book"). Re-render queue after this: M02 L3 (oblate x4), M03 L1 (apoapsis 368.7 s), M03 L4 (apoapsis 544.8 s).
 PHONON_RESPELL (2026-12-09, later): nutation is now "noo-tation" ("new-tation" gave "mutation" in 2 M02 L3 clips; "noo-tation" 6/6 clean in context). M03 L1 done. Re-render M02 L3 and M03 L4 again.
