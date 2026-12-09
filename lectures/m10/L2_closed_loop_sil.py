@@ -792,14 +792,14 @@ class Lecture(LectureScene):
             self.play(Create(cs), FadeIn(ls), run_time=2.0)
 
         chips2, arrs2, labs2 = self.chain(-4.15, 2.35, labels=False)
-        order = ok(arrow2([0.9, -2.6, 0], [0.9, 2.4, 0], THR, 8, 0.3))
-        tune = Text("tune from the inside out", font_size=TX, color=THR).next_to([1.2, 0.7, 0], RIGHT, buff=0)
+        order = ok(arrow2([-1.5, -2.6, 0], [-1.5, 2.4, 0], THR, 8, 0.3))
+        tune = Text("tune from the inside out", font_size=TX, color=THR).next_to([-1.1, 0.7, 0], RIGHT, buff=0)
         integ = VGroup(Text("position: add an integrator", font_size=TS, color=WHITE),
                        Text("removes a steady error,", font_size=TS, color=NC),
                        Text("for example a wrong mass", font_size=TS, color=NC),
                        Text("without it: derivation D3", font_size=TS, color=EST)).arrange(DOWN, aligned_edge=LEFT,
                                                                                            buff=0.16)
-        integ.next_to([1.2, -1.15, 0], RIGHT, buff=0)
+        integ.next_to([-1.1, -1.15, 0], RIGHT, buff=0)
         txt = ("Design and tune loop by loop, from the inside out. And give the position loop an integrator. "
                "Integral action removes a steady error, for example from a wrong mass. Derivation D three shows what "
                "happens without it.")
@@ -815,7 +815,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(integ[3]), run_time=0.8)
 
         key = VGroup(Text("inner loops fast,", font_size=TX, color=THR), Text("outer loops slow", font_size=TX, color=THR)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).next_to([1.2, 2.05, 0], RIGHT, buff=0)
+                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).next_to([-1.1, 2.05, 0], RIGHT, buff=0)
         with self.S("Inner loops fast, outer loops slow. Tune from the inside out.",
                     cite="FBS §15.4, p. 15-19; Example 12.9, p. 12-28", tone="key") as t:
             self.play(FadeIn(key), run_time=0.8)
@@ -1068,7 +1068,7 @@ class Lecture(LectureScene):
     def ch_filter(self):
         hd = self.heading("5 · The complementary filter")
         # step 1: rotate with the gyro; step 2: nudge toward the measured down
-        c = np.array([-3.4, 1.4, 0])
+        c = np.array([-4.0, 1.4, 0])
         rad = 3.2
         ang_est = ValueTracker(-25.0)
         meas_ang = 0.0
@@ -1077,16 +1077,16 @@ class Lecture(LectureScene):
             return ok(arrow2(c, c + rad * dirv(-90 + a), col, sw, 0.24))
         est = always_redraw(lambda: ray(ang_est.get_value(), EST))
         meas = ray(meas_ang, THR)
-        le = Text("predicted", font_size=TS, color=EST).next_to(c + rad * dirv(-110), LEFT, buff=0.15)
+        le = Text("predicted", font_size=TS, color=EST).next_to(c + rad * dirv(-105), DOWN, buff=0.2).shift(0.4 * LEFT)
         lm = MathTex(r"-\mathbf f/|\mathbf f|", font_size=MS, color=THR).next_to(meas.get_end(), RIGHT, buff=0.3)
         hub = ok(Dot(c, radius=0.09, color=WHITE))
         s1 = Text("1 · gyro: rotate by ω Δt", font_size=TX, color=WHITE)
-        s1.next_to([0.3, 2.0, 0], RIGHT, buff=0)
-        s2 = VGroup(Text("2 · if |f| ≈ g: compare downs", font_size=TX, color=WHITE),
-                    Tex(r"predicted: third column of $A(q)$", font_size=MS, color=EST),
-                    Text("rotate a fraction k toward f", font_size=TX, color=THR)).arrange(DOWN, aligned_edge=LEFT,
+        s1.next_to([0.0, 2.0, 0], RIGHT, buff=0)
+        s2 = VGroup(Text("2 · if |f| ≈ g: compare downs", font_size=TS, color=WHITE),
+                    Tex(r"predicted: column 3 of $A(q)$", font_size=MS, color=EST),
+                    Text("rotate a fraction k toward f", font_size=TS, color=THR)).arrange(DOWN, aligned_edge=LEFT,
                                                                                          buff=0.3)
-        s2.next_to([0.3, -0.5, 0], RIGHT, buff=0)
+        s2.next_to([0.0, -0.5, 0], RIGHT, buff=0)
         txt = ("So how do you estimate the attitude? With a complementary filter. Each step, you first rotate the "
                "estimate with the gyro, by omega times delta t.")
         with self.S(txt, cite="M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61); FBS §15.4, p. 15-23") as t:
@@ -1239,11 +1239,11 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         pk = ok(Dot(P(T_PK, Y_ST.max()), radius=0.11, color=GRV))
-        r1 = Text(f"overshoot {OS_ST:.2f} m ≤ 0.25 m: ok", font_size=TS, color=TRU)
-        r2 = Text(f"peak at {T_PK:.1f} s: {LATE:.2f} m > 0.15 m", font_size=TS, color=GRV)
+        r1 = Text(f"overshoot {OS_ST:.2f} m ≤ 0.25: ok", font_size=TS, color=TRU)
+        r2 = Text(f"peak at {T_PK:.1f} s: {LATE:.2f} > 0.15 m", font_size=TS, color=GRV)
         r3 = Text("fails R-STEP", font_size=TX, color=GRV, weight="BOLD")
         res = VGroup(r1, r2, r3).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        res.next_to([0.25, -1.3, 0], RIGHT, buff=0)
+        res.next_to([0.35, -1.3, 0], RIGHT, buff=0)
         txt = ("No. The overshoot is fine, at zero point two one meters. But the peak comes after three seconds. So the "
                "run is still outside the band, and it fails.")
         with self.S(txt) as t:

@@ -546,7 +546,7 @@ class Lecture(LectureScene):
         self.fitw(flights, LBOX[1] - LBOX[0] - 0.2)
 
         txt = ("Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. "
-               "Later, this kind of guidance flew on board a test rocket. It came from Masten Space Systems, and it made seven test flights.")
+               "Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems. It flew seven test flights.")
         with self.S(txt, cite="Malyuta et al. 2021 (survey, arXiv:2108.02335), p. 34") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -832,7 +832,7 @@ class Lecture(LectureScene):
                      Text("the wrong direction", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(dec, RW - 0.2)
         dec.move_to([RX + 0.2, -1.8, 0])
-        txt = ("Each rotor pushes along minus z of the body. In body components, the thrust vector is zero, zero, minus T. "
+        txt = ("Each rotor pushes along minus z of the body. So the thrust, in body components, is zero, zero, minus T. "
                "Newton's law needs it in N. Choose the direction of that rotation yourself. The grader has a test for "
                "the wrong one.")
         with self.S(txt, cite="lesson m10 L1, The state and the equations") as t:
@@ -1149,7 +1149,7 @@ class Lecture(LectureScene):
                      Text("simulation", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.6, 0.0, 0])
         arrows = VGroup(*[ok(arrow2([-3.2, 0.0, 0], b.get_left() + 0.1 * LEFT, GREY_B, 5, 0.2)) for b in boxes])
         nod = Text("no flight data yet: use exact answers", font_size=TX, color=TC).move_to([0, -2.5, 0])
-        txt = ("You have no flight data yet. But physics gives exact answers in special cases. NASA's Ladee "
+        txt = ("There is no flight data yet. But physics gives exact answers in special cases. NASA's Ladee "
                "mission checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
                "analysis, ran refinement studies, or used other recognized tools.")
         with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), §II, pp. 2–3; §VI, p. 5") as t:
@@ -1275,7 +1275,7 @@ class Lecture(LectureScene):
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
         self.fitw(integ, CX1 - CX0 - 0.6)
         integ.move_to(center_of(CBOX))
-        txt = ("Your step function uses RK4, with the rotor thrusts held constant over the step. After each step, "
+        txt = ("Your step function uses RK4, with each rotor's thrust held constant over the step. After each step, "
                "normalize q. The lesson check makes sure that a four millisecond step is accurate enough.")
         with self.S(txt, cite="lesson m10 L1, Integration") as t:
             T = self.sent_times(t, txt)

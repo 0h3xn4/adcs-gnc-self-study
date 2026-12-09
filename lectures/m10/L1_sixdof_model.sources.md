@@ -54,7 +54,7 @@ products are rotor 1's sign check and the equal-thrust sum.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | A Masten Space Systems test rocket (Xombie, not named in the narration) ran onboard real-time optimization of this kind (G-FOLD solves a tailored Problem 63) in a 3-year, 7-flight test campaign. | Survey p. 34 | text + page image |
+| 1 | Later (after the 2005/2007 lossless-convexification papers), this kind of guidance flew on board a test rocket built by Masten Space Systems (Xombie, not named) in a 3-year, 7-flight test campaign (onboard real-time optimization; G-FOLD solves a tailored Problem 63). | Survey p. 34 | text + page image |
 | 2 | Limit of 3-DoF powered-descent guidance: the trajectory cannot include attitude constraints other than those on the thrust vector, which serves as an attitude proxy; an extensive simulation campaign is required to validate that a fundamentally 6-DoF lander can execute it. | Survey p. 34 | text + page image |
 | 3 | Recap of M09 L3: the thrust bound ρ1 ≤ ‖T‖ ≤ ρ2 is non-convex; with a slack (Survey σ, lesson Γ) ‖T‖ ≤ Γ, ρ1 ≤ Γ ≤ ρ2 is a lossless convexification; the optimal 3-DoF thrust has a max–min–max profile. | Survey p. 20, Eqs. (37)–(38), Fig. 4; pp. 33–34, Fig. 11 (b) | page images |
 | 4 | Authors use different conventions; the reader consulting any source should understand the conventions it follows. | M&C §2.9.6, p. 55 | page image |
@@ -65,12 +65,12 @@ products are rotor 1's sign check and the equal-thrust sum.
 | 9 | State of 13 numbers: p_N, v_N (CoM, in N), q_BN scalar last, ω_B = rate of B relative to N, in B. | lesson m10 L1, "The state and the equations"; M&C §3.2, p. 71 (ω^{GF}_G), Eq. (3.18) | lesson text; page image |
 | 10 | Newton's law F = M v̇ holds in an inertial frame; N is treated as inertial (Earth's rotation ignored), so the centripetal and Coriolis terms of a rotating frame are not in the model. | M&C §3.3.1, p. 79 (text before Eq. 3.58); §3.1.3, p. 70, Eq. (3.15) and the text after it; lesson m10 L1 | page images |
 | 11 | Rotors push along −z_B: F_B = [0, 0, −T]ᵀ; it must be rotated into N; the direction is the learner's decision and the grader tests the wrong one. | lesson m10 L1, "The state and the equations" | lesson text |
-| 12a | Plain words: the drone's only forces are thrust (along −z_B) and gravity, so a sideways push needs the thrust, and with it the body, to lean. | lesson m10 L1, "The state and the equations" (F_B = [0, 0, −T]ᵀ; no drag in the model) | lesson text |
-| 12 | Coupling: translation and rotation are coupled; to move sideways the drone must tilt first (screen: computed slide). | lesson m10 L1, "Why one more simulator" | lesson text; computed |
 | 13 | Rotation in the body frame: external torques are often more easily computed in B; Euler's rotational equation J ω̇ = τ − ω × Jω; quaternion kinematics q̇ = ½ [ω; 0] ⊗ q. J constant in B (lesson). | M&C §3.3.2, p. 84, Eqs. (3.79d), (3.80), (3.81); §3.2.1, p. 71, Eq. (3.18); lesson m10 L1 | page images |
 | 13a | Plain words: translation in N, rotation in B, the quaternion links them (restatement of rows 10 and 13). | lesson m10 L1 | lesson text |
 | 14 | The model leaves out air drag, motor dynamics, rotor gyroscopic torques and ground effect; the Zurich paper models rotor drag and the propellers' gyroscopic torques. | lesson m10 L1; Faessler §III, p. 2, Eqs. (2), (4) and text after them | lesson text; page image |
-| 15 | Quad X, course numbering: 1 front right, 2 rear left, 3 front left, 4 rear right; positions (±a, ±a), a = l/√2. | lesson m10 L1, "Rotors and the mixer" (table) | lesson text |
+| 14a | Plain words: the drone's only forces are thrust (along −z_B) and gravity, so a sideways push needs the thrust, and with it the body, to lean. | lesson m10 L1, "The state and the equations" (F_B = [0, 0, −T]ᵀ; no drag in the model) | lesson text |
+| 14b | Coupling: translation and rotation are coupled; to move sideways the drone must tilt first (screen: computed slide). | lesson m10 L1, "Why one more simulator" | lesson text; computed |
+| 15 | Quad X, course numbering: 1 front right, 2 rear left, 3 front left, 4 rear right; in body coordinates each rotor is at plus or minus the arm length over √2, forward and sideways (screen: (±a, ±a), a = l/√2). | lesson m10 L1, "Rotors and the mixer" (table) | lesson text |
 | 16 | Rotors 1 and 2 counter-clockwise seen from above, 3 and 4 clockwise; thrust f_i ≥ 0 along −z_B. | lesson m10 L1, "Rotors and the mixer" | lesson text |
 | 17 | Two torque parts per rotor: lever r_i × [0, 0, −f_i]ᵀ and reaction s_i c_τ f_i about +z_B; the motor turns the propeller against the air drag; the reaction is an internal (momentum-exchange) torque as for a reaction wheel, so the body is pushed the other way. | lesson m10 L1, "Rotors and the mixer"; M&C §3.3.5, p. 99 (internal torques = momentum exchange, no change of net system momentum) | lesson text; page image |
 | 18 | Rotor 1 counter-clockwise → body feels a clockwise torque seen from above → positive yaw torque with z down. | lesson m10 L1, "Rotors and the mixer" | lesson text; right-hand rule about +z_B (looking along +z_B, positive turns appear clockwise) |
@@ -78,17 +78,17 @@ products are rotor 1's sign check and the equal-thrust sum.
 | 20 | [T, L, M, N] = B f, B ∈ R⁴ˣ⁴, linear; build it column by column; D1 asks for one row. | lesson m10 L1, "Rotors and the mixer" | lesson text |
 | 21 | B is invertible; going backwards is the allocation of Lesson 2. | lesson m10 L1, "Rotors and the mixer" | lesson text |
 | 22 | Quick check: equal thrusts give zero torque (levers of opposite rotors cancel; reactions of 1, 2 cancel 3, 4). | lesson m10 L1, "How to trust a simulator" (test 3: "Equal thrusts give zero torque") | lesson text; computed (asserted) |
-| 23 | No flight data yet; exact answers in special cases. LADEE: the spacecraft simulation (GSSE) was developed to test the flight software; depending on the type of model, its requirements documented comparison with analysis, refinement studies, sensitivity analyses or outside recognized tools. | lesson m10 L1; Gundy-Burlet §II, pp. 2–3; §VI, p. 5 | text |
+| 23 | There is no flight data yet; exact answers in special cases. LADEE: the spacecraft simulation (GSSE) was developed to test the flight software; depending on the type of model, its requirements documented comparison with analysis, refinement studies, sensitivity analyses or outside recognized tools. | lesson m10 L1; Gundy-Burlet §II, pp. 2–3; §VI, p. 5 | text |
 | 24 | Test 1: level, f_i = mg/4, every derivative zero, at any yaw (example 0.8 kg → 1.96 N computed). | lesson m10 L1, "How to trust a simulator" (1) | lesson text; computed |
 | 25 | Test 2: rotors off, v̇ = g e3 at every attitude. | lesson m10 L1, (2) | lesson text |
 | 25a | With rotors off the total energy ½ m‖v‖² + ½ ωᵀJω − m g z is constant. | lesson m10 L1, "How to trust a simulator" (3) | lesson text |
 | 25b | Quick check: the minus sign because z points down; falling increases z, so −m g z (stored energy) drops. | lesson m10 L1, "Frames" (z down) and (3) | lesson text; arithmetic |
 | 26 | Test 3: zero torque → angular momentum in the inertial frame constant (Euler's equation Ḣ_I = L_I) and rotational energy constant (Ė_k = ω·L = 0), even while the body tumbles. | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eqs. (3.76)–(3.77); §3.3.3.1, p. 84 (H_I constant without external torques) | page images; computed tumble |
-| 26a | Integration: one RK4 step with rotor thrusts held constant over the step, normalise q after the step; the grader checks that a 4 ms step is accurate enough. | lesson m10 L1, "Integration" | lesson text |
+| 26a | Integration: one RK4 step with each rotor's thrust held constant over the step (zero-order hold), normalize q after the step; the lesson check makes sure that a 4 ms step is accurate enough. | lesson m10 L1, "Integration" | lesson text |
 | 27 | Test 4: RK4 has fourth-order global error, so halving the step cuts the error about 2⁴ = 16 times (screen: computed ratios). | Vallado §8.5, p. 529 | page image; computed |
 | 28 | Test 5: an independent formulation (rotation matrix instead of the quaternion). Verification = how well the computational model reflects the governing equations; validation = how well it reflects reality; validation needs data from the real vehicle. | lesson m10 L1 (test 5; drone lab); Gundy-Burlet §III, p. 3 | lesson text; text |
-| 29 | Recap (key): frames first, up = −z, 13 numbers, tilt to move. | as rows 4, 5, 9, 12 | — |
-| 30 | Recap (key): lever + reaction torque, the mixer, exact answers verify. | as rows 17, 20, 23–28 | — |
+| 29 | Recap (key): frames first, up = −z, 13 numbers, tilt to move. Cited on screen: lesson m10 L1; M&C §2.9.6, p. 55. | as rows 4, 5, 9, 14b | — |
+| 30 | Recap (key): lever + reaction torque, the mixer, exact answers verify. Cited on screen: lesson m10 L1; M&C §3.3.5, p. 99; Vallado §8.5, p. 529. | as rows 17, 20, 23–28 | — |
 
 ## Computed on screen (no citation needed)
 
@@ -133,5 +133,9 @@ products are rotor 1's sign check and the equal-thrust sum.
 
 ## Lesson vs. book
 
-No disagreement found. Note: the lesson's citation "Malyuta Survey, p. 33 and
-Fig. 11" (M09 L3) is right for the sentence; Fig. 11 itself is printed on p. 34.
+No disagreement with the books found.
+
+Citation slip in a lesson (report, not fixed here): lessons/m09/L3_convex_descent.md
+cites "Malyuta Survey, p. 33 and Fig. 11" for the max–min–max profile. The
+sentence is on p. 33, but Fig. 11 is printed on p. 34 (page image read). The
+lecture cites "pp. 33–34, Fig. 11".
