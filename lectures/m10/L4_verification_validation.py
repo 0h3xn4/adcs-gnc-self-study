@@ -940,7 +940,7 @@ class Lecture(LectureScene):
         self.fitw(mp, 4.2)
         dl = Text("dispersed", font_size=TS, color=TRU).move_to([-3.2, -2.0, 0])
         nl = Text("nominal, always", font_size=TS, color=EST).move_to([3.2, -2.0, 0])
-        txt = ("In this module, the plant gets the dispersed values. But the controller always keeps the nominal "
+        txt = ("Here is the rule for this module. The plant gets the dispersed values, but the controller always keeps the nominal "
                "ones, just as in the two worlds of lesson two.")
         with self.S(txt, cite="course rule, lessons m10 L2 and L4") as t:
             T = self.sent_times(t, txt)
@@ -1230,7 +1230,7 @@ class Lecture(LectureScene):
         rule = MathTex(r"R^{\,n} \le 1 - C", font_size=60, color=THR).move_to([0, -2.1, 0])
         box = ok(SurroundingRectangle(rule, color=THR, buff=0.2, stroke_width=5))
         cl = Text("then: p ≥ R, with confidence C", font_size=TS, color=WHITE).next_to(box, UP, buff=0.25)
-        txt = ("If that chance is at most one minus C, then a clean campaign of n runs supports the claim. The pass "
+        txt = ("If that chance is at most one minus C, then a clean campaign supports the claim. The pass "
                "probability is at least R, with confidence C.")
         with self.S(txt, cite="lesson m10 L4 (success run); Thulin 2013, §2.1, p. 4, Eq. (5)") as t:
             T = self.sent_times(t, txt)
@@ -1465,7 +1465,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("Verification checks the requirements, validation checks reality. Every requirement needs a test, and "
+        txt = ("Verification checks against requirements, and validation against reality. Every requirement needs a test, and "
                "every test a requirement. A campaign is only as honest as its inputs. Never report a pass "
                "fraction without its bound. With zero failures, R to the n must be at most one minus C. And run the "
                "same tests at every level, from SIL to flight.")
