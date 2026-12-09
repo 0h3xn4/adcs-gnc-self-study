@@ -68,7 +68,7 @@ for f in LECTURE_BRIEF.md WRITER_PROMPT.md VERIFIER_PROMPT.md CONTINUE_NOTE.md; 
 done
 cp "$P/vcollect.py" "$SC/audio_audit/vcollect.py"
 cp "$P/renderslot.sh" "$SC/renderslot.sh" && chmod +x "$SC/renderslot.sh"
-cp "$P/clipchk.py" "$SC/resp/clipchk.py"
+cp "$P/clipchk.py" "$P/respell_test.py" "$SC/resp/"
 
 echo "== 7. Smoke test"
 cd "$REPO"
