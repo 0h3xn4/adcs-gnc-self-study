@@ -912,7 +912,7 @@ class Lecture(LectureScene):
 
         # the computed field
         cf = np.array([LX + 0.1, -0.2, 0])
-        earth, ring, axis_, arrows = self.field_picture(cf, 1.05, 1.6, amax=1.25)
+        earth, ring, axis_, arrows = self.field_picture(cf, 0.88, 1.6, amax=1.25)
         note = Text("ring at 500 km, not to scale", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
         self.fitw(note, RW - 0.2)
         q = Text("equator: more pull or less?", font_size=TX, color=VC).move_to([RX, 2.3, 0])

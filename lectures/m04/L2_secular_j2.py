@@ -547,7 +547,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 4 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 4 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -619,7 +619,7 @@ class Lecture(LectureScene):
         # recap of M04 L1 -------------------------------------------------------
         h_back = band_title("From lesson 1")
         th3 = self.l1_thumbs()
-        txt = ("First, a short look back. The J two pull points inward over the equator, and outward over the poles. "
+        txt = ("First, a short look back. J two pulls inward over the equator, and outward over the poles. "
                "The full energy stays constant, while the two body energy wiggles. And h z stays constant, so the "
                "orbit plane can only turn about the spin axis.")
         with self.S(txt, cite="Vallado §8.2, p. 521; §8.6.1, p. 547; §9.6.1, p. 655, Eq. (9-43)") as t:
@@ -750,8 +750,8 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(defn[1:]), FadeIn(lab), run_time=1.0)
 
-        txt = ("The word comes from the Latin for kiss. The ellipse touches the true path at this one point, with "
-               "the same velocity. A moment later, you get a slightly different ellipse.")
+        txt = ("The name comes from the Latin word for kiss. The ellipse touches the true path at this one point, "
+               "with the same velocity. A moment later, you get a slightly different ellipse.")
         with self.S(txt, cite="Vallado §9.2, p. 616", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(FadeIn(kiss), run_time=0.8)
@@ -770,8 +770,8 @@ class Lecture(LectureScene):
         hl = Text("hours", font_size=TS, color=GREY_B).move_to([3.4, -2.55, 0])
         ex = Text("400 km, 51.6°, integrated with J2", font_size=TS, color=GREY_B).move_to([-1.1, 2.5, 0])
         self.fitw(ex, 7.0)
-        txt = ("Let's integrate a real case. Four hundred kilometers up, inclined fifty one point six degrees, like the "
-               "space station. Watch two osculating elements over one day. The semi-major axis and the node.")
+        txt = ("Let's integrate a real case. Four hundred kilometers up, at fifty one point six degrees inclination, like "
+               "the space station. Watch two osculating elements over one day. The semi-major axis and the node.")
         with self.S(txt, cite="Vallado §9.9.3, p. 726, Table 9-4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ex), FadeIn(top.axes), FadeIn(bot.axes), FadeIn(la), FadeIn(lo), FadeIn(hl)],
@@ -878,7 +878,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Create(bulge_path), run_time=1.5)
 
-        q = Text("where does it cross the equator?", font_size=TS, color=VC).move_to([RX, 2.2, 0])
+        q = Text("where does it cross?", font_size=TS, color=VC).move_to([RX, 2.2, 0])
         self.fitw(q, RW - 0.3)
         with self.S("Before I show it. Where does it cross the equator now?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
@@ -956,10 +956,10 @@ class Lecture(LectureScene):
         drift = VGroup(Text("drift:", font_size=TX, color=WHITE),
                        MathTex(r"\Omega,\ \omega,\ M", font_size=MT, color=NC)).arrange(RIGHT, buff=0.3)
         drift.move_to([3.4, -0.6, 0])
-        d3 = Text("D3: derive the node rate yourself", font_size=TS, color=GREY_B).move_to([3.4, -1.9, 0])
+        d3 = Text("D3: derive the rate", font_size=TS, color=GREY_B).move_to([3.4, -1.9, 0])
         self.fitw(d3, RW - 0.4)
         txt = ("Three angles do drift. The node, the argument of perigee, and the mean anomaly. For the node, a "
-               "Lagrange equation turns the averaged potential into a rate. Work it out yourself, in derivation D "
+               "Lagrange equation turns that average into a rate. Work it out yourself, in derivation D "
                "three.")
         with self.S(txt, cite="Vallado §9.6.1, pp. 647, 649") as t:
             T = self.sent_times(t, txt)
@@ -1037,9 +1037,9 @@ class Lecture(LectureScene):
         rate = VGroup(MathTex(r"\dot\Omega_\odot = \frac{360^\circ}{365.2422\ \text{days}}", font_size=MT, color=SUNC),
                       MathTex(rf"= {SUN * DD:.4f}^\circ/\text{{day}}", font_size=MT, color=SUNC)).arrange(DOWN, buff=0.3)
         self.fitw(rate, RW - 0.4)
-        rate.move_to([RX + 0.6, 1.6, 0])
+        rate.move_to([RX + 0.3, 1.6, 0])
         txt = ("Now use this drift on purpose. The Earth goes once around the Sun in a year. So the mean Sun moves "
-               "east by about one degree per day. To be precise, zero point nine eight five six degrees.")
+               "east by just under one degree per day.")
         with self.S(txt, cite="Vallado §11.4.1, p. 863") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(sun), FadeIn(ring), FadeIn(se)], rt=1.0)
@@ -1047,12 +1047,11 @@ class Lecture(LectureScene):
             self.play(th.animate.set_value(30), run_time=1.5)
             self.at(t, T[2][0])
             self.play(FadeIn(rate[0]), run_time=1.0)
-            self.at(t, T[3][0])
             self.play(FadeIn(rate[1]), run_time=0.8)
 
-        fixed = Text("plane fixed in space", font_size=TS, color=GREY_B).move_to([RX + 0.6, -0.3, 0])
-        chg = Text("angle to the Sun changes", font_size=TS, color=VC).move_to([RX + 0.6, -1.0, 0])
-        self.fitw(chg, RW - 0.4)
+        fixed = Text("plane fixed in space", font_size=TS, color=GREY_B).move_to([RX + 0.3, -0.3, 0])
+        chg = Text("angle to the Sun changes", font_size=TS, color=VC).move_to([RX + 0.3, -1.0, 0])
+        self.fitw(chg, RW - 0.8)
         txt = ("A plane that stays fixed in space meets the Sun at a different angle each season. Three months later, "
                "the angle has changed by ninety degrees.")
         with self.S(txt) as t:
@@ -1061,9 +1060,10 @@ class Lecture(LectureScene):
             self.play(th.animate.set_value(120), FadeIn(chg), run_time=max(1.5, T[1][1] - (self.renderer.time - t.start)),
                       rate_func=linear)
 
-        turn = Text("node turns with the Sun", font_size=TS, color=NC).move_to([RX + 0.6, -0.3, 0])
-        same = Text("angle to the Sun stays", font_size=TS, color=VC).move_to([RX + 0.6, -1.0, 0])
-        self.fitw(same, RW - 0.4)
+        turn = Text("node turns with the Sun", font_size=TS, color=NC).move_to([RX + 0.3, -0.3, 0])
+        same = Text("angle to the Sun stays", font_size=TS, color=VC).move_to([RX + 0.3, -1.0, 0])
+        self.fitw(turn, RW - 0.8)
+        self.fitw(same, RW - 0.8)
         txt = ("Now match the node rate to the Sun's rate. The line of nodes then keeps a constant angle to the Sun. "
                "That is a Sun synchronous orbit.")
         with self.S(txt, cite="Vallado §11.4.1, pp. 862–863") as t:
@@ -1136,12 +1136,13 @@ class Lecture(LectureScene):
         names = VGroup(Text("named by the local time", font_size=TS, color=WHITE),
                        Text("of the ascending node", font_size=TS, color=WHITE),
                        Text("e.g. an 0800 orbit", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(names, RW - 0.4)
-        names.move_to([RX + 0.4, 1.4, 0])
-        uses = VGroup(Text("same sunlight on the solar cells", font_size=TS, color=SUNC),
-                      Text("same viewing conditions", font_size=TS, color=SUNC)).arrange(DOWN, buff=0.25)
-        self.fitw(uses, RW - 0.4)
-        uses.move_to([RX + 0.4, -1.4, 0])
+        self.fitw(names, RW - 0.8)
+        names.move_to([RX + 0.2, 1.4, 0])
+        uses = VGroup(VGroup(Text("steady sunlight", font_size=TS, color=SUNC),
+                             Text("for the solar cells", font_size=TS, color=SUNC)).arrange(DOWN, buff=0.15),
+                      Text("same viewing conditions", font_size=TS, color=SUNC)).arrange(DOWN, buff=0.35)
+        self.fitw(uses, RW - 0.8)
+        uses.move_to([RX + 0.2, -1.6, 0])
         txt = ("Then the satellite crosses the equator at the same local time, day after day. Such orbits are named by "
                "the local time of the ascending node. An eight o'clock orbit reaches its ascending node at eight in "
                "the morning.")
@@ -1160,7 +1161,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(uses[0]), 1.0), (FadeIn(uses[1]), 1.0)])
 
         # keeping it: the window (sketch of the drift profile)
-        pw = Plot((-5.6, 1.4, -2.2, 1.6), (0, 10), (-1.25, 1.25))
+        pw = Plot((-5.6, -0.4, -2.2, 1.6), (0, 10), (-1.25, 1.25))
         win = VGroup(dashed(pw.P(0, 1), pw.P(10, 1), GREY_B), dashed(pw.P(0, -1), pw.P(10, -1), GREY_B))
         ts_ = np.linspace(0, 5, 100)
         arc1 = [(t_, 1 - 2 * 4 * (t_ / 5) * (1 - t_ / 5)) for t_ in ts_]
@@ -1171,14 +1172,14 @@ class Lecture(LectureScene):
         nl = MathTex(r"\Delta\Omega", font_size=MS, color=NC).move_to([-4.9, 2.25, 0])
         tl = Text("time", font_size=TS, color=GREY_B).move_to(pw.P(9.0, -1.25) + 0.45 * DOWN)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to(pw.P(2.5, -1.0) + 0.45 * DOWN)
-        keep = VGroup(Text("node rate: most sensitive to i", font_size=TS, color=WHITE),
+        keep = VGroup(Text("rate: most sensitive to i", font_size=TS, color=WHITE),
                       Text("the Sun's pull drifts i", font_size=TS, color=SUNC),
-                      Text("burns change i, with overshoot", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT,
-                                                                                             buff=0.4)
-        self.fitw(keep, 4.6)
-        keep.move_to([4.25, 0.0, 0])
+                      Text("burns change i, overshoot", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT,
+                                                                                        buff=0.4)
+        self.fitw(keep, 5.9)
+        keep.move_to([3.45, 0.0, 0])
         txt = ("The match does not hold by itself. The node rate is most sensitive to the inclination. And the Sun's "
-               "own pull slowly drifts the inclination. So operators burn out of plane, to change i. They overshoot on "
+               "own pull slowly drifts the inclination. So operators burn out of plane, to change the inclination. They overshoot on "
                "purpose, so the node drifts back through its window.")
         with self.S(txt, cite="Vallado §11.4.1, pp. 865–867, Eq. (11-17), Fig. 11-13") as t:
             T = self.sent_times(t, txt)
@@ -1194,7 +1195,7 @@ class Lecture(LectureScene):
             self.play(Create(drift[1]), FadeIn(burns[2]), run_time=1.2)
 
         # quick check: inclination a little too high (zoomed computed curve)
-        p3 = Plot((-4.4, 3.0, -2.2, 1.9), (I_SS400 - 2, I_SS400 + 2), (SUN * DD - 0.45, SUN * DD + 0.45))
+        p3 = Plot((-4.4, 1.4, -2.2, 1.9), (I_SS400 - 2, I_SS400 + 2), (SUN * DD - 0.45, SUN * DD + 0.45))
         i3 = np.linspace(I_SS400 - 2, I_SS400 + 2, 81)
         c3 = p3.curve(i3, [node_rate(A0, 0.0, x * D2R) * DD for x in i3], NC, 7)
         s3 = polyline([p3.P(I_SS400 - 2, SUN * DD), p3.P(I_SS400 + 2, SUN * DD)], SUNC, 5)
@@ -1204,9 +1205,10 @@ class Lecture(LectureScene):
         z3 = Text("400 km · computed, zoomed", font_size=TS, color=GREY_B).move_to([-0.7, 2.5, 0])
         nom = Dot(p3.P(I_SS400, SUN * DD), radius=0.12, color=WHITE)
         q = VGroup(Text("i a little too high:", font_size=TS, color=VC),
-                   Text("node east or west of the Sun?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(q, 3.2)
-        q.move_to([4.85, 1.2, 0])
+                   Text("node east or west", font_size=TS, color=VC),
+                   Text("of the Sun?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
+        self.fitw(q, 4.4)
+        q.move_to([4.3, 1.3, 0])
         with self.S("Time for a quick check. Your inclination is a little too high. Does the node run east or west of "
                     "the Sun?", tone="question") as t:
             self.swap([FadeIn(p3.axes), FadeIn(c3), FadeIn(s3), FadeIn(s3l), FadeIn(x3), FadeIn(y3), FadeIn(z3),
@@ -1218,15 +1220,15 @@ class Lecture(LectureScene):
         up = ok(arrow2(p3.P(ihi, SUN * DD), p3.P(ihi, node_rate(A0, 0.0, ihi * D2R) * DD) + 0.12 * DOWN, VC, 5, 0.18))
         ans = VGroup(Text("faster than the Sun:", font_size=TS, color=VC),
                      Text("the node runs east", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(ans, 3.2)
-        ans.move_to([4.85, -0.6, 0])
+        self.fitw(ans, 4.4)
+        ans.move_to([4.3, -0.9, 0])
         txt = ("East. A higher inclination gives a faster eastward node. So the node runs ahead of the Sun.")
         with self.S(txt, cite="Vallado §11.4.1, pp. 865–866, Eq. (11-17)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(dhi), GrowArrow(up), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ans), run_time=0.9)
-            with self.key_after(t, "A Sun synchronous orbit is retrograde. J two turns its node eastward, with the Sun.",
+            with self.key_after(t, "A Sun synchronous orbit is retrograde. J two turns its node east, at the same rate as the Sun.",
                                 cite="Vallado §11.4.1, p. 863") as t2:
                 self.seq(t2, [(Indicate(c3, color=NC, scale_factor=1.03), 1.5)])
 
@@ -1307,7 +1309,7 @@ class Lecture(LectureScene):
         c2 = MathTex(rf"i = {I_CRIT:.1f}^\circ", font_size=MS, color=VC).move_to([F2[0], 2.45, 0])
         sk = Text("line of apsides · sketch, rate exaggerated", font_size=TS, color=GREY_B).move_to([0, -2.75, 0])
         self.fitw(sk, CX1 - CX0 - 0.6)
-        txt = ("Here is what that means. At forty five degrees, the line of apsides turns, orbit after orbit. At the "
+        txt = ("Here is what that means. At forty five degrees, the long axis of the orbit turns, orbit after orbit. At the "
                "critical inclination, J two leaves it in place.")
         with self.S(txt, cite="Vallado §9.6.1, pp. 660–661, Fig. 9-5") as t:
             T = self.sent_times(t, txt)
@@ -1327,9 +1329,9 @@ class Lecture(LectureScene):
         info = VGroup(Text("Molniya orbits", font_size=TX, color=WHITE),
                       Text("Soviet communications", font_size=TS, color=GREY_B),
                       MathTex(rf"i \approx {I_CRIT:.1f}^\circ", font_size=MS, color=VC)).arrange(DOWN, buff=0.3)
-        self.fitw(info, RW - 0.6)
-        info.move_to([RX + 0.8, 0.6, 0])
-        sk2 = Text("side view · sketch", font_size=TS, color=GREY_B).move_to([RX + 0.8, -2.2, 0])
+        self.fitw(info, RW - 0.8)
+        info.move_to([RX + 0.4, 0.6, 0])
+        sk2 = Text("side view · sketch", font_size=TS, color=GREY_B).move_to([RX + 0.4, -2.2, 0])
         assert apo[1] < CY1 - 0.1
         txt = ("The Soviet Union used this for its Molniya communication orbits. They are very eccentric, with the "
                "apogee high over the northern latitudes. Near the critical inclination, it can stay there for a long "
@@ -1342,7 +1344,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(mol_apo), FadeIn(apl), run_time=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(info[2]), run_time=0.8)
-            with self.key_after(t, "At the critical inclination, J two does not turn the line of apsides.",
+            with self.key_after(t, "At the critical inclination, J two does not turn the perigee.",
                                 cite="Vallado §9.6.1, p. 660") as t2:
                 self.seq(t2, [(Indicate(info[2], color=VC, scale_factor=1.1), 1.5)])
 
@@ -1407,7 +1409,7 @@ class Lecture(LectureScene):
                       VC, 5)
         zy = MathTex(r"\Omega", font_size=MS, color=NC).move_to([-5.1, 2.4, 0])
         zx = Text("first 1.5 orbits", font_size=TS, color=GREY_B).move_to([-1.5, -2.65, 0])
-        q2 = VGroup(Text("fit over a quarter orbit:", font_size=TS, color=VC),
+        q2 = VGroup(Text("quarter orbit only:", font_size=TS, color=VC),
                     Text("the right rate?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
         self.fitw(q2, 4.4)
         q2.move_to([4.2, 1.5, 0])
@@ -1430,8 +1432,8 @@ class Lecture(LectureScene):
         self.fitw(rng, 4.4)
         rng.move_to([4.2, -1.0, 0])
         lo_w, hi_w = words(Q_LO), words(Q_HI)
-        txt = (f"No. The wiggle has not averaged out yet. Depending on where you start, you get anything from about "
-               f"minus {lo_w} to minus {hi_w} degrees per day. Over twenty days, the fit gives minus five.")
+        txt = (f"No. The wiggle has not averaged out yet. Depending on the start, the rate comes out between minus "
+               f"{lo_w} and minus {hi_w} degrees per day. Over twenty days, the fit gives minus five.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(q2), Create(segs[0]), Create(segs[1]), run_time=1.2)
@@ -1478,7 +1480,7 @@ class Lecture(LectureScene):
         c = np.array([(x0 + x1) / 2 - 0.4, (y0 + y1) / 2, 0])
         gg, E = self.sun_earth(c, 1.0, 20, 70, re=0.2, ll=0.6)
         g = VGroup(sun_disc(c, 0.25), gg)
-        out.append(VGroup(g, cap(2, Text("node turns with the Sun", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("turns with the Sun", font_size=TS))))
         # 4: critical inclination: fixed line of apsides
         x0, x1, y0, y1 = box(3)
         F = np.array([(x0 + x1) / 2 + 0.25, (y0 + y1) / 2 - 0.2, 0])

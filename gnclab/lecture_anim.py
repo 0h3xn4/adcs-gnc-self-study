@@ -620,7 +620,7 @@ PHONON_RESPELL = {
     r"([Cc])oning": r"\1one-ing",          # M01 L4: "coning" needs the long o
     # M03 L4 (3 of 3 seeds each): "procession", "mutation", "side real" without these
     r"([Pp])recess(\w*)": r"\1re-sess\2",  # precess, precesses, precession, precessing
-    r"([Nn])utation(s?)": r"\1ew-tation\2",
+    r"([Nn])utation(s?)": r"\1oo-tation\2",   # "new-tation" was still "mutation" in 2 M02 L3 clips
     r"([Ss])idereal": r"\1igh-deerial",
     # M03 L1/L4, M04 (3 of 3 seeds each): "apopesis", "ablate", "parafocal" without these
     r"([Aa])poaps(is|es)": r"\1po-aps\2",
