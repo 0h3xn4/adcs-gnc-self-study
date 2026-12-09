@@ -618,7 +618,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 5 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 5 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -1057,12 +1057,12 @@ class Lecture(LectureScene):
             self.play(FadeIn(eqs[1]), run_time=1.0)
 
         props = VGroup(VGroup(Tex(r"$\chi^2$ with $m$", font_size=MS, color=WHITE),
-                              Text("degrees of freedom", font_size=TS, color=WHITE)).arrange(RIGHT, buff=0.2),
+                              Text("degrees of freedom", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.12),
                        Text("no truth needed: flight data", font_size=TS, color=EC),
                        Text("one run: average over time", font_size=TS, color=GREY_B),
                        VGroup(Text("600 steps:", font_size=TS, color=GREY_B),
                               MathTex(r"%.2f\ \ (m = 1)" % NIS_OK, font_size=MS, color=GREY_B)).arrange(RIGHT, buff=0.2)
-                       ).arrange(DOWN, buff=0.3)
+                       ).arrange(DOWN, buff=0.22)
         for w_ in props:
             self.fitw(w_, RW - 0.2)
         props.move_to([RX, -1.35, 0])
@@ -1170,10 +1170,10 @@ class Lecture(LectureScene):
             return base, bars, tt
         wa = wpanel(0.55, W_OK, EC, "right Q")
         wb = wpanel(-2.3, W_SMALL, BAD, "Q far too small")
-        cap = VGroup(Text("weights of past measurements", font_size=TS, color=NC), Text("(sketch scale)", font_size=TS, color=NC)
-                     ).arrange(DOWN, buff=0.1)
+        cap = VGroup(Text("weights of past", font_size=TS, color=NC),
+                     Text("measurements (sketch)", font_size=TS, color=NC)).arrange(DOWN, buff=0.1)
         self.fitw(cap, CX1 - 1.5 - 0.1)
-        cap.move_to([(1.5 + CX1) / 2, 2.35, 0])
+        cap.move_to([(1.5 + CX1) / 2, 2.3, 0])
         tl = VGroup(Text("old", font_size=TS, color=NC).move_to([CX0 + 0.9, -2.75, 0]),
                     Text("new", font_size=TS, color=NC).move_to([CX0 + 7.5, -2.75, 0]))
         txt = ("Why does a small Q hurt so much? Process noise gives the filter a fading memory. Old measurements count "
@@ -1520,7 +1520,7 @@ class Lecture(LectureScene):
                   .move_to([c[0], yb + ky * (LO + HI) / 2, 0]))
         g = VGroup(band, *[polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(ANEES[r])], col, 4)
                            for r, col in ((1.0, EC), (0.25, BAD), (4.0, BC))])
-        out.append(VGroup(g, cap(1, Text("above · inside · below", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("the 95 % band", font_size=TS))))
         # 3: autocorrelation bars
         c = mid(2)
         bx = c[0] - 1.6

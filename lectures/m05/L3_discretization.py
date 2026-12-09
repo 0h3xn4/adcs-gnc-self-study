@@ -892,7 +892,7 @@ class Lecture(LectureScene):
         self.fitw(rcol, RW - 0.2)
         assert rcol.height < CY1 - CY0 - 0.3, rcol.height
         rcol.move_to([RX, -0.15, 0])
-        txt = ("Let's compute it. The cart starts at zero, moving at one meter per second. A thrust of two meters per "
+        txt = ("Let's compute it. The cart moves at one meter per second, from position zero. A thrust of two meters per "
                "second squared is held for one second. Phi times x moves it by one meter. Gamma times u adds one more meter, and two "
                "meters per second.")
         with self.S(txt) as t:
@@ -937,7 +937,7 @@ class Lecture(LectureScene):
                      Text("build it yourself: notebook", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         self.fitw(aug, RW - 0.2)
         aug.move_to([RX, 0.2, 0])
-        txt = ("A cleaner way treats the input as a state that never changes. Then one bigger matrix exponential holds Phi and "
+        txt = ("One cleaner way treats the input as a state that never changes. Then one bigger matrix exponential holds Phi and "
                "Gamma together. You build that matrix yourself, in the notebook.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1076,8 +1076,8 @@ class Lecture(LectureScene):
         self.fitw(qdf, RW - 0.2)
         qd = VGroup(qdf, Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         qd.move_to([RX, 1.2, 0])
-        txt = ("Now push the noise through the dynamics. Each kick is carried forward by e to the A s, where s is the time "
-               "left in the step. Add them all up, and their covariance is Q d.")
+        txt = ("Now push the noise through the dynamics. Each kick is carried forward by e to the A s, where the letter s "
+               "is the time left in the step. Add them all up, and their covariance is Q d.")
         with self.S(txt, cite="NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(tl), FadeIn(ends)], rt=1.0)

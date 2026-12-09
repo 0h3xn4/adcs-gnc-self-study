@@ -103,7 +103,7 @@ SV = 1.0e-6                       # sigma_v, rad/s^(1/2)
 SU = 2.0e-8                       # sigma_u, rad/s^(3/2) (never shown as a number)
 N6 = int(6 * 3600 / DT)
 assert N6 == 21600
-_rng = np.random.default_rng(11)
+_rng = np.random.default_rng(31)                          # one record; see sources.md
 ETA_V = SV * _rng.standard_normal(N6)                     # white-noise samples (DT = 1 s)
 BETA = 4.0e-6 + np.cumsum(SU * _rng.standard_normal(N6))  # wandering bias (DT = 1 s)
 Y6 = BETA + ETA_V                                         # gyro output at rest
@@ -630,10 +630,13 @@ class Lecture(LectureScene):
 
         def cap(i, mob):
             self.fitw(mob, cw - 0.15)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.3, 0])
+            return mob.move_to([CX0 + cw * i + cw / 2, -2.45, 0])
 
         def mid(i):
             return np.array([CX0 + cw * i + cw / 2, 0.45, 0])
+
+        def two(a, b):
+            return VGroup(Text(a, font_size=TS), Text(b, font_size=TS)).arrange(DOWN, buff=0.12)
         # 1: curve and tangent
         c = mid(0) + np.array([-1.3, -0.95, 0])
         kx, ky = 1.1, 0.34
@@ -641,7 +644,7 @@ class Lecture(LectureScene):
         g = VGroup(polyline([c + np.array([kx * x, ky * x * x, 0]) for x in xs], WHITE, 6),
                    polyline([c + np.array([kx * x, ky * (2 * x - 1), 0]) for x in (0.35, 2.1)], NV, 5),
                    Dot(c + np.array([kx, ky, 0]), radius=0.08, color=BU))
-        out.append(VGroup(g, cap(0, Text("mean: curve · P: tangent", font_size=TS))))
+        out.append(VGroup(g, cap(0, two("mean: curve", "P: tangent"))))
         # 2: wrapped versus raw angle difference
         c = mid(1) + np.array([0.9, -0.1, 0])
         a0 = 170 * D2R
@@ -650,7 +653,7 @@ class Lecture(LectureScene):
                    ok(Line(c, c + 2.0 * np.array([np.cos(-a0), np.sin(-a0), 0]), color=WHITE, stroke_width=5)),
                    ok(Arc(radius=0.5, start_angle=a0, angle=-2 * a0, arc_center=c, color=DIFF, stroke_width=5)),
                    ok(Arc(radius=1.7, start_angle=a0, angle=2 * (np.pi - a0), arc_center=c, color=FC, stroke_width=6)))
-        out.append(VGroup(g, cap(1, Text("wrap angle innovations", font_size=TS))))
+        out.append(VGroup(g, cap(1, two("wrap angle", "innovations"))))
         # 3: the tangent leaves the curve far from the estimate
         c = mid(2) + np.array([-1.3, -0.95, 0])
         g = VGroup(polyline([c + np.array([kx * x, ky * x * x, 0]) for x in xs], WHITE, 6),
@@ -658,7 +661,7 @@ class Lecture(LectureScene):
                    Dot(c + np.array([kx, ky, 0]), radius=0.08, color=BU),
                    ok(Line(c + np.array([kx * 2.4, ky * 3.8, 0]), c + np.array([kx * 2.4, ky * 5.76, 0]),
                            color=DIFF, stroke_width=6)))
-        out.append(VGroup(g, cap(2, Text("good only near the estimate", font_size=TS))))
+        out.append(VGroup(g, cap(2, two("good only near", "the estimate"))))
         return out
 
     # ==================================================================
@@ -724,7 +727,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         x1f = CX1 - 0.6
-        ky = 2.2 / (2.6 * SV * np.sqrt(T1))
+        ky = 2.15 / np.abs(SHOW1).max()
         runs, env, kx = self.fan(ox, x1f, oy, ky)
         sig_l = MathTex(r"\pm\,\sigma_v\sqrt{t}", font_size=MS, color=BU).move_to([x1f - 1.0, oy + ky * SV * 20 + 0.45, 0])
         xa, xb = ox + kx * 100, ox + kx * 400
@@ -732,23 +735,23 @@ class Lecture(LectureScene):
                             tip_length=0.18))
         bb = ok(DoubleArrow([xb, oy - ky * S400, 0], [xb, oy + ky * S400, 0], buff=0, color=WHITE, stroke_width=6,
                             tip_length=0.18))
-        l100 = MathTex(r"t", font_size=MS).next_to([xa, oy - ky * S100, 0], DOWN, buff=0.15)
-        l400 = MathTex(r"4t", font_size=MS).next_to([xb, oy - ky * S400, 0], DOWN, buff=0.15)
+        l100 = MathTex(r"t", font_size=MS).move_to([xa, -2.55, 0])
+        l400 = MathTex(r"4t", font_size=MS).move_to([xb, -2.55, 0])
         res = MathTex(rf"4\times\ \text{{longer}}:\ \text{{spread}}\times {RATIO4:.1f}", font_size=MS, color=WHITE)
         self.fitw(res, 6.0)
-        res.move_to([1.0, -2.6, 0])
+        res.move_to([2.6, 2.3, 0])
         assert ox + kx * 400 <= x1f + 1e-9
         txt = ("Let's simulate two thousand gyros at rest, with white noise only. The angles spread out, but slower "
                "than time. The spread grows with the square root of time. Wait four times longer, and the spread only "
                "doubles.")
         with self.S(txt, cite="Wheeler et al. 2022, §III.A, p. 4, Eq. (7)") as t:
             T = self.sent_times(t, txt)
-            self.swap([Create(runs)], keep=[hd, ax, tl, yl], rt=2.2)
+            self.swap([Create(runs)], keep=[hd, ax, tl, yl, q], rt=2.2)
             self.at(t, T[2][0])
             self.play(Create(env), FadeIn(sig_l), run_time=1.6)
             self.at(t, T[3][0])
             self.play(GrowFromCenter(ba), FadeIn(l100), run_time=0.9)
-            self.play(GrowFromCenter(bb), FadeIn(l400), FadeIn(res), run_time=1.0)
+            self.play(GrowFromCenter(bb), FadeIn(l400), FadeOut(q), FadeIn(res), run_time=1.0)
 
         with self.S("White rate noise becomes a random walk in angle. Its spread grows like sigma v, times root t.",
                     cite="Wheeler et al. 2022, §III.A, p. 4, Eq. (7)", tone="key") as t:
@@ -773,7 +776,7 @@ class Lecture(LectureScene):
         delta = MathTex(r"E[\eta_v(t)\,\eta_v(s)] = \sigma_v^2\,\delta(t-s)", font_size=MS, color=NV)
         self.fitw(delta, RW - 0.2)
         delta.move_to([RX, 2.1, 0])
-        dens = Text("σ_v²: a density, not a variance", font_size=TS, color=WHITE)
+        dens = Tex(r"$\sigma_v^2$: a density, not a variance", font_size=MS, color=WHITE)
         self.fitw(dens, RW - 0.2)
         dens.move_to([RX, 1.2, 0])
         avg = VGroup(Text("one sample =", font_size=TS, color=BU),
@@ -832,8 +835,8 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(hint[2]), run_time=0.9)
 
-        mc = VGroup(Text("then read: Markley and Crassidis §4.7.1", font_size=TS, color=NC),
-                    Text("(a richer discrete model)", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
+        mc = VGroup(Text("then read §4.7.1 in", font_size=TS, color=NC),
+                    Text("Markley and Crassidis", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
         self.fitw(mc, RW - 0.2)
         mc.move_to([RX, 2.2, 0])
         txt = ("Then read section four point seven point one of Markley and Crassidis. It derives the full discrete "
@@ -971,13 +974,13 @@ class Lecture(LectureScene):
         l_end = 2.0
         wline = ok(DashedLine(P(1, SV), P(10 ** l_end, SV / 10 ** (l_end / 2)), color=NV, stroke_width=6,
                               dash_length=0.15))
-        wl = Text("slope −1/2", font_size=TX, color=NV).move_to(P(10 ** 0.9, SV / 10 ** 0.45) + np.array([0.55, -0.75, 0]))
+        wl = Text("slope −1/2", font_size=TX, color=NV).move_to([-2.2, 0.55, 0])
         mark = Dot(P(1, SIG1), radius=0.12, color=BU)
         rd = VGroup(MathTex(rf"\sigma(1\,\mathrm{{s}}) = {SIG1 * 1e6:.2f}\ \mu\mathrm{{rad/s}}", font_size=MS, color=BU),
                     MathTex(rf"N = \sigma_v = {SV * 1e6:.2f}\ \mu\mathrm{{rad/s^{{1/2}}}}", font_size=MS, color=WHITE)
-                    ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
-        rd.move_to([2.6, 1.25, 0])
-        assert rd.get_bottom()[1] > P(TAU6[-1], AD6[-1])[1] + 0.15 or rd.get_right()[0] < P(TAU6[-1], AD6[-1])[0] - 0.3
+                    ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
+        rd.move_to([2.3, 1.7, 0])
+        assert all(P(tt, s)[1] < rd.get_bottom()[1] - 0.15 for tt, s in zip(TAU6, AD6))
         txt = ("On the left, white noise dominates. The curve falls with a slope of minus one half. Its value at tau of "
                "one second gives the angle random walk N, which is sigma v. Our curve reads almost exactly the value we "
                "put in.")
@@ -990,7 +993,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(rd[1]), run_time=1.0)
 
-        q = Text("long τ: still falling?", font_size=TX, color=BU).move_to([2.6, -0.35, 0])
+        q = Text("long τ: still falling?", font_size=TX, color=BU).move_to([1.8, 2.56, 0])
         with self.S("Before I show it. At long tau, does the curve keep falling?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
@@ -1004,9 +1007,10 @@ class Lecture(LectureScene):
                      ok(Line(p0, p0 + np.array([2.75 * (x_b - x_a), 2.75 * (x_b - x_a) / 2, 0]), color=BU,
                              stroke_width=6)))
         tl = Text("slope +1/2", font_size=TX, color=BU).next_to(tri, DOWN, buff=0.15)
-        k4 = Text("K = σ_u: where to read it? → D4", font_size=TX, color=BU)
-        self.fitw(k4, 6.0)
-        k4.move_to([2.6, -0.35, 0])
+        k4 = Tex(r"$K = \sigma_u$: where to read it? $\to$ D4", font_size=MS, color=BU)
+        self.fitw(k4, 7.0)
+        k4.move_to([1.8, 2.56, 0])
+        assert k4.get_bottom()[1] > rd.get_top()[1] + 0.03 and k4.get_top()[1] < CY1
         txt = ("No. It turns, and rises with a slope of plus one half. That is the rate random walk, the wandering "
                "bias. Its coefficient K is sigma u. Where to read it, you find out in derivation D four.")
         with self.S(txt, cite="Wheeler et al. 2022, §II, p. 4") as t:
@@ -1057,7 +1061,7 @@ class Lecture(LectureScene):
         axes2, dots2, curve2, P2 = self.allan_axes()
         qq = Text("rising, slope +1/2: which noise?", font_size=TX, color=BU)
         self.fitw(qq, 6.4)
-        qq.move_to([2.4, 1.6, 0])
+        qq.move_to([2.4, 2.35, 0])
         with self.S("Time for a quick check. A curve rises with a slope of plus one half. Which noise is that?",
                     tone="question") as t:
             self.swap([FadeIn(axes2), FadeIn(dots2), FadeIn(qq)], keep=[hd], rt=1.0)
@@ -1065,11 +1069,11 @@ class Lecture(LectureScene):
         right = [d_ for d_, tt in zip(dots2, TAU6) if tt >= TAU6[I_MIN]]
         ans = Text("the wandering bias (rate random walk)", font_size=TX, color=BU)
         self.fitw(ans, 6.4)
-        ans.move_to([2.4, -0.4, 0])
+        ans.move_to([2.4, 1.6, 0])
         with self.S("The wandering bias, the rate random walk. White noise falls, with a slope of minus one half.",
                     cite="Wheeler et al. 2022, §II, p. 4", tone="key") as t:
-            T = self.sent_times(t, txt="The wandering bias, the rate random walk. White noise falls, with a slope of "
-                                       "minus one half.", tone="key")
+            T = self.sent_times(t, "The wandering bias, the rate random walk. White noise falls, with a slope of "
+                                   "minus one half.", "key")
             self.play(*[d_.animate.set_color(BU).scale(1.4) for d_ in right], FadeIn(ans), run_time=1.2)
             self.at(t, T[1][0])
             left = [d_ for d_, tt in zip(dots2, TAU6) if tt <= 20]
@@ -1108,7 +1112,6 @@ class Lecture(LectureScene):
         gN.arrange(RIGHT, buff=0.2).move_to([RX - 1.45, -0.35, 0])
         fB = VGroup(MathTex(r"\mathbf f_B =", font_size=MS, color=FC), col_vector(F_LEVEL, 2, font_size=MS))
         fB.arrange(RIGHT, buff=0.2).move_to([RX + 1.55, -0.35, 0])
-        gN[1][0][2:4].set_color(DIFF) if False else None
         push = Text("the floor pushes up", font_size=TS, color=FC).move_to([RX, -2.3, 0])
         txt = ("Take a drone. N points north, east and down. B points front, right and down. Gravity in N is plus g, "
                "along down. At rest and level, the sensor reads minus g on its third axis. It feels the floor push up.")
@@ -1136,7 +1139,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, buff=0.2).move_to([RX - 1.4, 0.1, 0])
         fB9 = VGroup(Text("yaw 90°", font_size=TS, color=NC), col_vector(F_YAW, 2, font_size=MS, color=FC)
                      ).arrange(DOWN, buff=0.2).move_to([RX + 1.4, 0.1, 0])
-        fBl = MathTex(r"\mathbf f_B", font_size=MT, color=FC).move_to([RX, 1.95, 0])
+        fBl = MathTex(r"\mathbf f_B", font_size=MT, color=FC).move_to([RX, 1.6, 0])
         q = Text("a quarter turn: what changes?", font_size=TX, color=BU).move_to([RX, -2.3, 0])
         self.fitw(q, RW - 0.2)
         with self.S("Before I show it. Yaw the drone by a quarter turn. What changes in the reading?",
@@ -1158,7 +1161,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(same), run_time=1.0)
 
         key = VGroup(Text("roll and pitch: yes", font_size=TX, color=FC),
-                     Text("yaw: no", font_size=TX, color=DIFF)).arrange(RIGHT, buff=0.8).move_to([0, 2.3, 0])
+                     Text("yaw: no", font_size=TX, color=DIFF)).arrange(RIGHT, buff=0.8).move_to([0, 2.42, 0])
         with self.S("Gravity fixes roll and pitch, but not yaw.", cite="M&C §5.1, p. 184", tone="key") as t:
             self.swap([FadeIn(key)], keep=[hd, top, gin, gin_l, view, fBl, fB0, fB9, same], rt=0.6)
 
@@ -1349,11 +1352,11 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: the gyro output and its bias
         c = mid(0)
-        o, b, z = self.gyro_trace(c[0] - 1.9, c[0] + 1.9, c[1], k=0.17, step=40)
+        o, b, z = self.gyro_trace(c[0] - 1.9, c[0] + 1.9, c[1], k=0.12, step=40)
         out.append(VGroup(VGroup(o, b), cap(0, MathTex(r"\tilde\omega = \omega + \beta + \eta_v", font_size=MS))))
         # 2: the angle fan
         c = mid(1)
-        runs, env, _ = self.fan(c[0] - 1.9, c[0] + 1.9, c[1], 0.75 / (2.6 * SV * np.sqrt(T1)) * 1.6, n=14)
+        runs, env, _ = self.fan(c[0] - 1.9, c[0] + 1.9, c[1], 0.85 / np.abs(SHOW1[:14]).max(), n=14)
         out.append(VGroup(VGroup(runs, env), cap(1, Text("spread ∝ √t", font_size=TS))))
         # 3: a sample is an average
         c = mid(2)

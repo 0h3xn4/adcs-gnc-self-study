@@ -671,9 +671,11 @@ class Lecture(LectureScene):
                       .move_to([c[0], yb + ky * (LO_R + HI_R) / 2, 0]))
             base = ok(Line([x0, yb, 0], [x0 + 3.6, yb, 0], color=NC, stroke_width=4))
             return VGroup(base, band, polyline([[x0 + kx * i, yb + ky * v, 0] for i, v in enumerate(vals)], col, 5))
-        out.append(VGroup(band_plot(mid(1), AVG_OK, EC), cap(1, Text("average NEES: in the band", font_size=TS))))
-        out.append(VGroup(band_plot(mid(2), AVG_OVER, BAD), cap(2, Text("above it: overconfident", font_size=TS,
-                                                                         color=BAD))))
+        out.append(VGroup(band_plot(mid(1), AVG_OK, EC), cap(1, VGroup(
+            Text("average NEES", font_size=TS), Text("inside the band", font_size=TS)).arrange(DOWN, buff=0.12))))
+        out.append(VGroup(band_plot(mid(2), AVG_OVER, BAD), cap(2, VGroup(
+            Text("above the band", font_size=TS, color=BAD), Text("overconfident", font_size=TS, color=BAD)
+        ).arrange(DOWN, buff=0.12))))
         return out
 
     # ==================================================================
@@ -735,7 +737,7 @@ class Lecture(LectureScene):
                         Text("almost a straight line", font_size=TX, color=EC),
                         Text("first-order Taylor series", font_size=TX, color=BC)).arrange(DOWN, buff=0.25)
         self.fitw(taylor, RW - 0.2)
-        taylor.move_to([RX, 1.5, 0])
+        taylor.move_to([RX, 1.35, 0])
         txt = ("The extended Kalman filter makes one bet. Close to the current estimate, the curve is nearly a straight "
                "line. That line is the first order Taylor series.")
         with self.S(txt, cite="M&C §12.3.7.2, p. 467") as t:
@@ -757,7 +759,7 @@ class Lecture(LectureScene):
                "derivative of the measurement model h, at the predicted state.")
         with self.S(txt, cite="M&C §12.3.7.2, p. 467, Table 12.3") as t:
             T = self.sent_times(t, txt)
-            self.play(taylor.animate.shift(0.5 * UP), FadeIn(jac[0]), run_time=1.0)
+            self.play(taylor.animate.shift(0.25 * UP), FadeIn(jac[0]), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(jac[1]), run_time=1.0)
             self.at(t, T[2][0])
@@ -834,10 +836,11 @@ class Lecture(LectureScene):
         lin = self.parabola_plot(O2, kx, ky, x0=0.25, x1=2.15, straight=True)
         lin.set_stroke(WHITE, 6)
         ans = VGroup(Text("the Kalman filter of Module 5", font_size=TX, color=WHITE),
-                     MathTex(r"\frac{\partial (\Phi\mathbf x)}{\partial \mathbf x} = \Phi,\quad "
-                             r"\frac{\partial (H\mathbf x)}{\partial \mathbf x} = H", font_size=MS, color=BC)
-                     ).arrange(DOWN, buff=0.35)
-        self.fitw(ans, RW - 0.2)
+                     MathTex(r"f = \Phi\mathbf x\ \Rightarrow\ F = \Phi", font_size=MS, color=BC),
+                     MathTex(r"h = H\mathbf x\ \Rightarrow\ \text{Jacobian} = H", font_size=MS,
+                             color=BC)).arrange(DOWN, buff=0.3)
+        for m_ in ans:
+            self.fitw(m_, RW - 0.2)
         ans.move_to([RX, -1.0, 0])
         txt = ("The Kalman filter of Module five. Each Jacobian is then just the model matrix, so the tangent line and the "
                "curve are the same.")
@@ -847,8 +850,9 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Transform(curve2, lin), FadeIn(ans[1]), run_time=2.0)
 
-        key = VGroup(Text("the linear filter, on tangent", font_size=TX, color=EC),
-                     Text("lines that move with the estimate", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
+        key = VGroup(Text("the linear filter,", font_size=TX, color=EC),
+                     Text("on tangent lines that move", font_size=TX, color=EC),
+                     Text("with the estimate", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
         self.fitw(key, RW - 0.2)
         key.move_to([RX, -1.5, 0])
         txt = "The EKF is the linear filter, run on tangent lines that move with every new estimate."
@@ -910,9 +914,10 @@ class Lecture(LectureScene):
 
         along = dashed(tgt - 0.9 * u, tgt + 0.9 * u, BC, 5)
         across = dashed(tgt - 0.9 * nrm, tgt + 0.9 * nrm, BC, 5)
-        rows = VGroup(Text("H: one row along the line of sight,", font_size=TX, color=BC),
-                      Text("one row across it", font_size=TX, color=BC),
-                      Text("which is which? derivation D1", font_size=TX, color=EC)).arrange(DOWN, buff=0.25)
+        rows = VGroup(VGroup(Text("rows of H:", font_size=TX, color=BC),
+                             Text("one along the line of sight", font_size=TX, color=BC)).arrange(DOWN, buff=0.15),
+                      Text("one across it", font_size=TX, color=BC),
+                      Text("which is which? D1", font_size=TX, color=EC)).arrange(DOWN, buff=0.2)
         self.fitw(rows, RW - 0.2)
         rows.move_to([RX, -1.4, 0])
         txt = ("The Jacobian H has one row for the range, and one for the bearing. Drawn on this picture, one row points "
@@ -926,17 +931,19 @@ class Lecture(LectureScene):
             self.play(FadeIn(rows[2]), run_time=1.0)
 
         # the constant-velocity model: one step, many times
-        Oq = np.array([LX + 0.2, -0.25, 0])
+        Oq = np.array([-3.9, -0.25, 0])
         kq = 0.78
-        axq = VGroup(ok(arrow2(Oq + 2.7 * LEFT, Oq + 2.8 * RIGHT, NC, 4, 0.18)),
+        axq = VGroup(ok(arrow2(Oq + 2.3 * LEFT, Oq + 2.4 * RIGHT, NC, 4, 0.18)),
                      ok(arrow2(Oq + 2.65 * DOWN, Oq + 2.85 * UP, NC, 4, 0.18)))
-        axl = VGroup(Text("position", font_size=TS, color=NC).next_to(Oq + 2.8 * RIGHT, DOWN, buff=0.15).align_to(
-            Oq + 2.8 * RIGHT, RIGHT), Text("velocity", font_size=TS, color=NC).next_to(Oq + 2.85 * UP, RIGHT, buff=0.15))
+        axl = VGroup(Text("position", font_size=TS, color=NC).next_to(Oq + 2.4 * RIGHT, DOWN, buff=0.15).align_to(
+            Oq + 2.4 * RIGHT, RIGHT), Text("velocity", font_size=TS, color=NC).next_to(Oq + 2.85 * UP, RIGHT, buff=0.15))
+        XR = 2.6                                          # centre of the wider right column in this picture
+        WR = CX1 - (Oq[0] + 2.7) - 0.2
         cvt = VGroup(Text("nearly constant velocity", font_size=TX, color=WHITE),
                      Text("noise: random acceleration", font_size=TX, color=WHITE),
                      Text("linear model: F is exact", font_size=TX, color=BC)).arrange(DOWN, buff=0.3)
-        self.fitw(cvt, RW - 0.2)
-        cvt.move_to([RX, 1.4, 0])
+        self.fitw(cvt, WR)
+        cvt.move_to([XR, 1.4, 0])
         assert np.allclose(jac_cd(lambda x: PHI2 @ x, np.array([3.0, -1.0]), 1e-3), PHI2)   # F = Phi exactly
         txt = ("The target flies at nearly constant velocity. Random acceleration nudges only its velocity. This model is "
                "linear, so its F is exact.")
@@ -951,7 +958,7 @@ class Lecture(LectureScene):
         vseg = dashed(Oq + kq * 2.0 * DOWN, Oq + kq * 2.0 * UP, BAD, 6)
         qq = VGroup(Text("after one step:", font_size=TX, color=EC),
                     Text("noise in the position?", font_size=TX, color=EC)).arrange(DOWN, buff=0.2)
-        qq.move_to([RX, -1.0, 0])
+        qq.move_to([XR, -1.0, 0])
         with self.S("Before I show it. Does the position get any noise during one step?", tone="question") as t:
             self.seq(t, [([Create(vseg), FadeIn(qq)], 1.2)])
         self.wait(PAUSE)
@@ -959,10 +966,10 @@ class Lecture(LectureScene):
         pts = cloud(Oq, CLOUD2, kq, r=0.035, opacity=0.7)
         ell = ellipse(Oq, np.zeros(2), QD2, kq, color=BC, sw=6)
         assert np.abs(CLOUD2[:, 1]).max() * kq < 2.6 and np.abs(CLOUD2[:, 0]).max() * kq < 2.6
-        integ = VGroup(MathTex(r"Q = \int_0^{\Delta t} \Phi(s)\, G\, q\, G^T\, \Phi(s)^T\, ds", font_size=MS, color=BC),
+        integ = VGroup(MathTex(r"Q = \int_0^{\Delta t}\Phi(s)\,G q G^T\Phi(s)^T ds", font_size=MS, color=BC),
                        Text("position entry: derivation D2", font_size=TX, color=EC)).arrange(DOWN, buff=0.35)
-        self.fitw(integ, RW - 0.2)
-        integ.move_to([RX, -1.2, 0])
+        self.fitw(integ, WR)
+        integ.move_to([XR, -1.2, 0])
         txt = ("Yes. Let's simulate one step many times. The velocity carries the noise into the position, so the cloud "
                "tilts. The integral from Module five gives exactly this ellipse, so Q is not zero in the position rows. "
                "Derive that entry yourself, in D two.")
@@ -1043,7 +1050,7 @@ class Lecture(LectureScene):
         xt = VGroup(*[MathTex(r"10^{%d}" % v, font_size=MS, color=NC).next_to(Pp(v, -12), DOWN, buff=0.12)
                       for v in (-12, -8, -4, 0)])
         yt = VGroup(*[MathTex(r"10^{%d}" % v, font_size=MS, color=NC).next_to(Pp(-12, v), LEFT, buff=0.12)
-                      for v in (-12, -8, -4)])
+                      for v in (-8, -4, 0)])
         xlab = Text("step ε (m)", font_size=TS, color=NC).next_to(Pp(2.4, -12), UP, buff=0.15).align_to(Pp(2.4, -12), RIGHT)
         ylab = Text("Jacobian error", font_size=TS, color=NC).next_to(Pp(-12, 0.6), RIGHT, buff=0.15)
         le = np.log10(EPS3)
@@ -1078,7 +1085,7 @@ class Lecture(LectureScene):
         key.move_to([0, 2.45, 0])
         txt = "Trust a hand derived Jacobian only when central differences agree with it, over several step sizes."
         with self.S(txt, cite="Vallado §10.4.1, p. 764, Eq. (10-17)", tone="key") as t:
-            self.seq(t, [(FadeIn(key), 1.0), (Indicate(cen, color=EC, scale_factor=1.0), 1.3)])
+            self.seq(t, [([FadeOut(ylab), FadeIn(key)], 1.0), (Indicate(cen, color=EC, scale_factor=1.0), 1.3)])
 
     # ==================================================================
     # 4 · Wrap the angle
@@ -1178,7 +1185,9 @@ class Lecture(LectureScene):
         small = ok(Arc(radius=3.2, start_angle=a0, angle=NU_WR[1], arc_center=S5, color=OKC, stroke_width=7))
         dnew = Dot(Pq(X4_WR[:2]), radius=0.1, color=OKC)
         fix = VGroup(Text("wrap into [−π, π)", font_size=TX, color=OKC),
-                     Text("the update lands next to the truth", font_size=TX, color=OKC)).arrange(DOWN, buff=0.2)
+                     VGroup(Text("the update lands", font_size=TX, color=OKC),
+                            Text("next to the truth", font_size=TX, color=OKC)).arrange(DOWN, buff=0.15)
+                     ).arrange(DOWN, buff=0.2)
         self.fitw(fix, 6.0)
         fix.move_to([2.9, 2.0, 0])
         txt = ("The fix is one line of code. Wrap every angle innovation back into the range from minus pi to pi. Now the "
@@ -1200,7 +1209,7 @@ class Lecture(LectureScene):
     def ch_banana(self):
         hd = self.heading("5 · When the line bends")
         S6 = np.array([-6.2, -0.15, 0])
-        k6 = 0.0045
+        k6 = 0.0043
         sen = Dot(S6, radius=0.13, color=WHITE)
         sl = MathTex(r"\mathbf s", font_size=MS, color=WHITE).next_to(sen, DOWN, buff=0.15)
         los = dashed(S6, S6 + (R5 * k6 + 0.5) * RIGHT, NC, 4)
@@ -1208,11 +1217,12 @@ class Lecture(LectureScene):
         cen = S6 + R5 * k6 * RIGHT
         assert cen[0] + 0.5 < SPLIT - 0.3
 
+        vis = np.abs(PTS_L[:, 1]) * k6 < 2.65            # the same samples in both clouds (a few far ones cropped)
+        assert np.sum(~vis) <= 8
+
         def pts_mob(pts):
-            vis = pts[np.abs(pts[:, 1]) * k6 < 2.7]
-            return cloud(S6, vis, k6, r=0.035, color=WHITE, opacity=0.75)
+            return cloud(S6, pts[vis], k6, r=0.035, color=WHITE, opacity=0.75)
         cs, cl_ = pts_mob(PTS_S), pts_mob(PTS_L)
-        assert np.sum(np.abs(PTS_L[:, 1]) * k6 >= 2.7) <= 6
         es = ellipse(S6, np.array([R5, 0.0]), PL_S, k6, color=BC, sw=6)
         el = ellipse(S6, np.array([R5, 0.0]), PL_L, k6, color=BC, sw=6)
         lab = VGroup(Text("samples: possible positions", font_size=TS, color=WHITE),
@@ -1259,23 +1269,23 @@ class Lecture(LectureScene):
                                    fill_opacity=0.7).move_to(Ph(e0 + HB5 / 2, kyh * hh / 2)))
                       for e0, hh in zip(HE5[:-1], HIST5)])
         hbase = ok(Line(Ph(HE5[0], 0), Ph(HE5[-1], 0), color=NC, stroke_width=4))
-        hx = Text("← sensor side   along the line of sight", font_size=TS, color=NC)
-        self.fitw(hx, RW - 0.2)
-        hx.next_to(hbase, DOWN, buff=0.2)
+        hx = Text("← toward the sensor", font_size=TS, color=NC).next_to(hbase, DOWN, buff=0.2).align_to(hbase, LEFT)
+        htitle = Text("along the line of sight", font_size=TS, color=WHITE).move_to([RX, 2.4, 0])
+        self.fitw(htitle, RW - 0.2)
         mline = dashed(Ph(MEAN_L[0], 0), Ph(MEAN_L[0], 2.5), EC, 5)
         cline = dashed(Ph(R5, 0), Ph(R5, 2.5), BC, 5)
         cll = Text("ellipse centre", font_size=TS, color=BC).next_to(Ph(R5, 2.5), UP, buff=0.12)
         cll.align_to([CX1 - 0.05, 0, 0], RIGHT)
         ml = Text("cloud mean", font_size=TS, color=EC).next_to(Ph(MEAN_L[0], 2.5), UP, buff=0.6)
         ml.align_to(Ph(MEAN_L[0], 0) + 0.25 * RIGHT, RIGHT)
-        assert Ph(HE5[-1], 0)[0] < CX1 and Ph(R5, 0)[0] + 1.2 < CX1 + 0.3
+        assert Ph(HE5[-1], 0)[0] < CX1
         mdot = Dot(S6 + k6 * to3(MEAN_L), radius=0.09, color=EC)
         txt = ("Now look at the middle. The mean of the cloud sits inside the arc, closer to the sensor than the ellipse's "
                "centre. Converting range and bearing to x and y is biased. A first order expansion cannot see that bias. "
                "It only appears at second order.")
         with self.S(txt, cite="Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(s1), FadeOut(lab), FadeIn(hbase), FadeIn(hx),
+            self.play(FadeOut(s1), FadeOut(lab), FadeIn(hbase), FadeIn(hx), FadeIn(htitle),
                       LaggedStart(*[GrowFromEdge(b, DOWN) for b in hb], lag_ratio=0.03), run_time=1.8)
             self.at(t, T[1][0])
             self.play(Create(mline), FadeIn(ml), FadeIn(mdot), Create(cline), FadeIn(cll), run_time=1.5)
@@ -1283,11 +1293,11 @@ class Lecture(LectureScene):
         xg = np.linspace(R5 - 4 * SR5, R5 + 4 * SR5, 60)
         yg = np.exp(-0.5 * ((xg - R5) / SR5) ** 2)
         gauss = polyline([Ph(x, 3.9 * y) for x, y in zip(xg, yg)], BC, 6)
-        oc = VGroup(Text("EKF's P along the line:", font_size=TX, color=BC),
+        oc = VGroup(Text("the EKF's P here:", font_size=TX, color=BC),
                     Text("far too small", font_size=TX, color=BAD),
                     Text("→ overconfident", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
-        self.fitw(oc, 3.4)
-        oc.move_to([2.3, 1.5, 0])
+        self.fitw(oc, 4.4)
+        oc.move_to([2.6, 1.05, 0])
         assert 2 * SR5 * 2 == 20.0
         txt = ("Now look along the line of sight. There, the ellipse is only twenty meters thick. The real cloud spreads "
                "far toward the sensor. So the EKF's P is too small in that direction. The filter is overconfident.")
@@ -1300,7 +1310,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(oc), run_time=1.2)
 
         # the NEES test on both clouds (computed)
-        Ln = np.array([0.9, -0.6, 0])
+        Ln = np.array([0.9, -0.2, 0])
         kn = 1.15
         Pn = lambda v: Ln + kn * v * RIGHT
         nl = ok(arrow2(Pn(0), Pn(4.8), NC, 4, 0.18))
@@ -1312,9 +1322,10 @@ class Lecture(LectureScene):
         far = ok(arrow2(Pn(3.0), Pn(4.9), BAD, 8, 0.3))
         farl = Text("15°: about 120", font_size=TX, color=BAD).next_to(Pn(4.0), UP, buff=0.45)
         farl.align_to([CX1 - 0.05, 0, 0], RIGHT)
-        ntitle = VGroup(Text("average NEES of 300 samples", font_size=TX, color=WHITE),
+        ntitle = VGroup(Text("average NEES, 300 samples", font_size=TS, color=WHITE),
                         Text("green: 99 % band", font_size=TS, color=OKC)).arrange(DOWN, buff=0.15)
-        self.fitw(ntitle, RW - 0.2)
+        for m_ in ntitle:
+            self.fitw(m_, RW - 0.2)
         ntitle.move_to([RX, 1.6, 0])
         assert f"{NEES_S:.1f}" == "1.8" and round(NEES_L, -1) == 120 and Pn(4.9)[0] < CX1
         txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. At one "
@@ -1329,17 +1340,18 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(GrowArrow(far), FadeIn(farl), run_time=1.2)
 
-        key = VGroup(Text("a straight ellipse cannot follow a curved cloud", font_size=TX, color=EC),
-                     Text("mean off, P too small", font_size=TX, color=BAD)).arrange(DOWN, buff=0.2)
+        key = VGroup(Text("a straight ellipse cannot", font_size=TX, color=EC),
+                     Text("follow a curved cloud", font_size=TX, color=EC),
+                     Text("mean off, P too small", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
         self.fitw(key, RW - 0.2)
-        key.move_to([RX, -2.45, 0])
+        key.move_to([RX, -2.25, 0])
         txt = ("A straight ellipse cannot follow a curved cloud. Its mean is off, and its P is too small. So always ask "
                "how accurate the linearization is.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469", tone="key") as t:
             T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(key[0]), run_time=1.0)
+            self.play(FadeIn(key[0:2]), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(key[1]), run_time=1.0)
+            self.play(FadeIn(key[2]), run_time=1.0)
 
         with self.S("Lesson five comes back to this picture, with the unscented transform.") as t:
             self.seq(t, [(Indicate(cs, color=WHITE, scale_factor=1.03), 1.4)])
@@ -1362,21 +1374,24 @@ class Lecture(LectureScene):
         def cap(i, mob):
             x0, y0 = cells[i]
             self.fitw(mob, cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
+            return mob.move_to([x0 + cw / 2, y0 + 0.47, 0])
+
+        def two(a, b, col=WHITE):
+            return VGroup(Text(a, font_size=TS, color=col), Text(b, font_size=TS, color=col)).arrange(DOWN, buff=0.1)
         # 1: curve and tangent
         c = mid(0) + np.array([-1.3, -0.95, 0])
         kx, ky = 1.1, 0.34
         g = VGroup(self.parabola_plot(c, kx, ky, x0=0.0, x1=2.4),
                    polyline([c + np.array([kx * x, ky * (2 * x - 1), 0]) for x in (0.35, 2.1)], BC, 5),
                    Dot(c + np.array([kx, ky, 0]), radius=0.08, color=EC))
-        out.append(VGroup(g, cap(0, Text("mean: curve · P: tangent", font_size=TS))))
+        out.append(VGroup(g, cap(0, two("mean: the curve", "P: the tangent"))))
         # 2: range and bearing
         c = mid(1) + np.array([1.2, -0.7, 0])
         tg = c + np.array([-2.2, 1.1, 0])
         g = VGroup(Dot(c, radius=0.08, color=WHITE), ok(Line(c, tg, color=WHITE, stroke_width=5)),
                    Dot(tg, radius=0.09, color=EC), dashed(c, c + 0.8 * RIGHT, NC, 4),
                    ok(Arc(radius=0.45, start_angle=0, angle=np.arctan2(1.1, -2.2), arc_center=c, color=EC, stroke_width=5)))
-        out.append(VGroup(g, cap(1, Text("range and bearing: nonlinear h", font_size=TS))))
+        out.append(VGroup(g, cap(1, two("range and bearing:", "h is nonlinear"))))
         # 3: the error curves
         c = mid(2)
         x0, y0 = c[0] - 1.7, c[1] - 0.85
@@ -1385,7 +1400,7 @@ class Lecture(LectureScene):
         g = VGroup(ok(Line([x0, y0, 0], [x0 + 3.5, y0, 0], color=NC, stroke_width=4)),
                    polyline([[x0 + kx3 * (a + 12), y0 + ky3 * (b + 12), 0] for a, b in zip(le, LOGF)], WHITE, 4),
                    polyline([[x0 + kx3 * (a + 12), y0 + ky3 * (b + 12), 0] for a, b in zip(le, LOGE)], EC, 5))
-        out.append(VGroup(g, cap(2, Text("test H: central differences", font_size=TS))))
+        out.append(VGroup(g, cap(2, two("test H with", "central differences"))))
         # 4: wrapped versus raw innovation
         c = mid(3) + np.array([0.9, -0.1, 0])
         a0 = np.arctan2(X4_PRED[1], X4_PRED[0])
@@ -1394,14 +1409,14 @@ class Lecture(LectureScene):
                    ok(Line(c, c + 2.0 * np.array([np.cos(-a0), np.sin(-a0), 0]), color=WHITE, stroke_width=5)),
                    ok(Arc(radius=0.5, start_angle=a0, angle=NU_RAW[1], arc_center=c, color=BAD, stroke_width=5)),
                    ok(Arc(radius=1.7, start_angle=a0, angle=NU_WR[1], arc_center=c, color=OKC, stroke_width=6)))
-        out.append(VGroup(g, cap(3, Text("wrap angle innovations", font_size=TS))))
+        out.append(VGroup(g, cap(3, two("wrap every", "angle innovation"))))
         # 5: the banana and the straight ellipse
         c = mid(4) + np.array([-1.5, -0.05, 0])
         kb = 0.0028
         vis = PTS_L[np.abs(PTS_L[:, 1]) * kb < 0.95]
         g = VGroup(cloud(c, vis, kb, r=0.025, color=WHITE, opacity=0.7),
                    ellipse(c, np.array([R5, 0.0]), PL_L, kb, color=BC, sw=4), Dot(c, radius=0.07, color=WHITE))
-        out.append(VGroup(g, cap(4, Text("curved cloud: biased, overconfident", font_size=TS))))
+        out.append(VGroup(g, cap(4, two("bent cloud: biased", "and overconfident"))))
         return out
 
     def ch_recap(self):

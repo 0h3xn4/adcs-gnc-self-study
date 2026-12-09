@@ -15,7 +15,7 @@ m04/L3_drag: DONE (2026-12-09): 8.8 min, verified (1 WRONG, 2 UNSUPPORTED, layou
 m04/L4_tle_sgp4: DONE (2026-12-09): 8.7 min, verified (1 WRONG, 3 UNSUPPORTED, layout fixed), acronym clips re-synthesized, recap wording fixed, frames checked. media/M04_L4_TLE_SGP4.mp4.
 m05/L1_least_squares: DONE (2026-12-09): 8.6 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, Cholesky and recap listen-checked, frames checked. media/M05_L1_Least_Squares.mp4.
 m05/L2_kalman_filter: DONE (2026-12-09): 8.3 min, verified (1 WRONG, 1 UNSUPPORTED, layout fixed), clean render, flagged clips listen-checked, frames checked. media/M05_L2_Kalman_Filter.mp4.
-m05/L3_discretization: writer running
+m05/L3_discretization: writer done (8.7 min, 0 visual); verifier running
 m05/L4_consistency: writer running
 m06/L1_ekf: writer running
 m06/L2_sensor_models: writer running
@@ -29,3 +29,4 @@ Take checker note: it accepts one-letter slips ("mutation" for "nutation"); list
 Container restarts (3 on 2026-12-08/09) kill all running renders; files on disk and the scratchpad survive. Since restart 3: at most 2 heavy jobs (full renders, audio audits) at a time, through lectures/pipeline/renderslot.sh (copy in the scratchpad). After a restart: commit WIP, then tell every running agent to restart its last render through the slot script.
 Tool fix (2026-12-09): take_reference() joins spelled acronyms before the take check; before, 'T L E' was expected as 'matrix T, L E' and every acronym sentence got false take warnings.
 Note: Cholesky needs no respelling (clean in 4 of 6 seeds; 'Ko-lesky' is heard as 'Kolesky'). Elevation is the angle above the horizon, not 'measured from up' (M05 L1 verifier).
+Respelling tests (M05 L3): 'Gauss' needs none (6 of 6 clean). 'Phi' is said 'fee' (valid); 'fie'/'Fye' are heard as 'five', so no respelling.

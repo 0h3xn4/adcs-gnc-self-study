@@ -3,6 +3,10 @@
 Lecture source: `lectures/m05/L3_discretization.py` (five ideas, each with a
 prediction pause or a quick check; recap as a picture montage; layout,
 helpers and colours from the approved M01 lectures and M05 L1/L2).
+Rendered length 8.7 min (521.6 s), 1,394 words of narration, 50 say blocks;
+final render: 0 visual findings, 0 style warnings; audio audit of the mp4: no
+clipping, clicks or overlaps; remaining speech items are listed below
+(recogniser spellings and two respelling requests).
 
 Keys: **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
 Determination and Control*, Springer 2014. **NFBP** = J. R. Carpenter,
@@ -181,20 +185,37 @@ disagreement in substance. Remarks:
   an attitude-matrix symbol.
 - "GPS" is written unspaced (spaced capitals would become a matrix symbol).
 - "Phi x" was heard as "the ax": now "Phi times x", "Gamma times u".
-- A sentence that ended in a single letter ("... plus w.") got a spoken
-  "dot" in one take: the Gauss–Markov block now says "plus white noise", and
-  the closing block says "x dot equals A x, plus G w, with constant matrices".
-- "Each kick, s seconds before ..." lost the "s": now "A kick that comes a
-  time s before the end of the step ...".
-- "Gamma joins Phi" ended on "Phi" and was heard as "by": now "Phi and Gamma
-  give the next state exactly".
+- A sentence that ended on a single letter ("... plus w.", "... joins Phi.")
+  got a spoken "dot" or was misheard: the Gauss–Markov block says "plus white
+  noise"; the closing block says "x dot equals A x, plus G w, and their
+  matrices are constant. So one matrix exponential gives their Q d as well";
+  the recap says "Phi and Gamma give the next state exactly".
+- "Each kick, s seconds before ..." lost the "s": now "Each kick is carried
+  forward by e to the A s, where the letter s is the time left in the step".
+- Detached final consonants ("trap.", "delta t.", "shortcut,", "second.")
+  and a detached first word ("A cleaner", "Its units") were flagged as
+  hiccups: reworded ("The trap is to keep only the first two terms, the
+  identity plus A delta t", "a window, delta t long", "a shortcut
+  approximation", "The cart moves at one meter per second, from position
+  zero", "One cleaner way treats the input as a state", "And the units of
+  Q c are ...").
+- "u" was heard as "you": "treats the input as a state".
+- "NASA's report recommends this model ..." (the name Gauss–Markov is in the
+  sentence before and on screen; see the respelling request below).
 - "every delta t seconds" became "once per time step, delta t"; "NASA's
   report calls Q c the power spectral density of the noise" (not "of w").
-- Listen-check (faster-whisper small.en on clips cut from the mp4): Phi is
-  spoken "fee" (an accepted reading; respelling to "fie" requested as
-  optional); "Gauss" is heard "Goss" in some takes (respelling to "Gowss"
-  requested); "Van Loan" is heard "Van Lohn"/"Van Loen" (the same sound as
-  "loan"; recogniser spelling of a name); "u" heard as "you" (homophone);
-  "two thousand" written "2000" by the recogniser. Short "hiccups" flagged by
-  the per-clip check are sentence-final plosives ("trap.", "delta t.",
-  "step,") after a closure; the full-mp4 audit reports none of them.
+
+### Listen-check and respelling requests
+
+Clips cut from the mp4 and transcribed with faster-whisper small.en:
+- "Phi" is spoken "fee" and then heard as "V" ("V times x", "fee carries").
+  Respelling requested: "fie".
+- "Gauss" is heard "Goss" in some takes. Respelling requested: "Gowss".
+- "Van Loan" is heard "Van Lohn" / "Van Loen" (same sound as "loan"; a
+  recogniser spelling of a name). No respelling needed.
+- "two thousand" is written "2000" by the recogniser (number format).
+- "the cart's" is heard "kartz" (recogniser).
+- "where the letter s" / "where s" may be heard "whereas" (recogniser).
+- Heard correctly: Gamma, tau, Dirac delta, x dot, A squared, e to the A,
+  digital to analog, zero order hold, spectral density, sigma v squared,
+  K squared, state noise compensation, transpose, GPS, shears.
