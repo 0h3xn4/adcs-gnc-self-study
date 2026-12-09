@@ -626,6 +626,7 @@ PHONON_RESPELL = {
     r"([Aa])poaps(is|es)": r"\1po-aps\2",
     r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
     r"([Pp])erifocal": r"\1erry-focal",
+    r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
 }
 
 

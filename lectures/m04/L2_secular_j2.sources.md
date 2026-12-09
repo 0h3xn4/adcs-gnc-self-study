@@ -174,8 +174,8 @@ the final render. Every `fitw` shrink was checked against the size minimums
 (Text 30, MathTex 44).
 
 Audio: the only take warnings are "osculating" heard as "oscillating" (three
-blocks in the render, a fourth in the audit of the first render; the other
-blocks with the word pass). The recognizer prefers the common word; a
+take warnings, four audit findings, similarity 0.97; the other blocks with the
+word pass; peak 0.87). The recognizer prefers the common word; a
 PHONON_RESPELL entry for "osculating" is requested. No clipping, clicks or
 overlaps.
 

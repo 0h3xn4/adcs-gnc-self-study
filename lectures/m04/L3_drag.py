@@ -561,7 +561,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 4 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 4 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -582,8 +582,8 @@ class Lecture(LectureScene):
         self.fitw(info, 7.2)
         info.move_to([2.85, 0.6, 0])
         txt = ("Welcome to lesson three of Module four. More than forty years ago, the space station Skylab reentered the "
-               "atmosphere. The course textbook says that its last few orbits could not be predicted accurately. It fell "
-               "in a remote part of Australia, and that was luck.")
+               "atmosphere. The course textbook says that its last few orbits could not be predicted accurately. It came "
+               "down in a remote part of Australia. That was luck.")
         with self.S(txt, cite="Vallado §10.10.2, p. 833; §9.6.2, p. 678") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -647,12 +647,12 @@ class Lecture(LectureScene):
         goals = VGroup(
             Tex(r"1 $\,\cdot\,$ compute drag with an exponential atmosphere", font_size=MS),
             Tex(r"2 $\,\cdot\,$ explain why drag shrinks an orbit and speeds it up", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ estimate an orbit lifetime, as a range", font_size=MS),
+            Tex(r"3 $\,\cdot\,$ estimate the orbit lifetime, as a range", font_size=MS),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, compute the drag force, using the course atmosphere. Second, explain "
-               "why drag shrinks an orbit, and speeds the satellite up. Third, estimate the lifetime of an orbit, as a range.")
+               "why drag shrinks an orbit, and speeds the satellite up. Third, estimate the orbit lifetime, as a range.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -867,10 +867,9 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(nums[2]), run_time=0.9)
 
-        q = VGroup(Text("prograde orbit:", font_size=TS, color=VC),
-                   Text("more drag, or less?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
+        q = Text("prograde: drag up or down?", font_size=TS, color=VC)
         self.fitw(q, RW - 0.3)
-        q.move_to([RX, -2.45, 0])
+        q.move_to([RX, -2.6, 0])
         with self.S("Before I show it. Your orbit is prograde. Does the turning air raise drag, or lower it?",
                     tone="question") as t:
             self.play(FadeIn(q), run_time=0.9)
@@ -955,7 +954,7 @@ class Lecture(LectureScene):
         hs.move_to([RX, 0.3, 0])
         lo_d, hi_d = dots[0], dots[-1]
         txt = ("Look at the scale heights. Near one hundred kilometers, H is only about six kilometers. At the top "
-               "of the table, it is two hundred sixty eight kilometers. Down low, the air thins out fast. High up, it thins out slowly.")
+               "of the table, it is two hundred sixty eight kilometers. Down low, the air thins out fast. Higher up, it thins out slowly.")
         with self.S(txt, cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(hs[0]), Indicate(lo_d, color=WHITE, scale_factor=2.0), run_time=1.2)
