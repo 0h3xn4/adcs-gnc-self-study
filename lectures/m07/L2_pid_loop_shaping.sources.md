@@ -73,7 +73,7 @@ formula or value. It names D3, D4, the notebook and `gnclab check m07.L2` instea
 | 31 | Prediction: s = −30, T = 0.1 s, forward Euler: z = 1 + sT = 1 + (−30)(0.1) = −2, outside the unit circle → unstable (marker drawn at −2 to scale). | computed (asserted) | numeric |
 | 32 | Zero-order-hold sampling is exact at the sampling instants when u is constant over each interval: A_d = e^{AT}; an eigenvector of A with eigenvalue λ gives e^{AT}v = e^{λT}v, so each pole maps to z = e^{sT}. | FBS §6.3, pp. 6-27–6-28, Eq. (6.28); §6.2, p. 6-13 | page images |
 | 33 | Tustin keeps stability (unit disc) but introduces frequency warping, strongest near the Nyquist frequency / for a resonance near it; pre-warping corrects one chosen frequency. | Chen §I, pp. 1–2, Fig. 1; §II-C, p. 4, Eqs. (16), (19); lesson L2 | text; page image (p. 4) |
-| 34 | Back to the study: phase margin 27.4° (continuous) → 21.0° at T = 0.1 s; check the margin of the discrete loop. | NTRS Table 1.2, p. 13; §1.0, p. 2 | page images |
+| 34 | Back to the study: phase margin 27.4° (continuous) → 21.0° at T = 0.1 s; check the margin of the discrete loop, hold and delay included (a pure delay adds phase −ωτ without changing the gain). | NTRS Table 1.2, p. 13; §1.0, p. 2; FBS §9.6, p. 9-35 | page images (NTRS); text (FBS) |
 | 35 | Recap (key): the five takeaways. | as rows 7, 16, 22, 25–27, 30–34 | as above |
 
 ## Computed on screen (no citation needed)
@@ -175,9 +175,31 @@ Checked `lessons/m07/L2_pid_loop_shaping.md` against the pages above. Symbols ag
   "gives"); mid-sentence ("the Tustin method") it is heard correctly. Respelling requested.
 - Two recap key blocks were merged (a 1.4 s gap between them).
 
+## Changes after the independent claim check (verification.md)
+
+- Windup (#29, WRONG): the limit and the "stuck" bar were drawn on the y plot without a u
+  curve. The chapter now has three panels (y, u, integral); the command u (with and without
+  back-calculation) is drawn on the u panel with the "u limit" line and "stuck ≈ 11 s".
+- Margin key and recap (#21, #43): "Every margin measures how far the curve stays from minus
+  one"; on screen "A margin measures how far the curve is from −1."
+- Windup intro (#28): "Every actuator saturates" → "Real actuators have limits."
+- Back-calculation (#30): "the output turns" → "the command leaves the limit as soon as the
+  error changes sign".
+- Tustin warping (#40): "a notch or the crossover" → "a resonance" (Chen's example); cite now
+  "§I, pp. 1–2, Fig. 1; §II-C, p. 4, Eqs. (16), (19)".
+- Back to the jet (#41): cite adds FBS §9.6, p. 9-35 (a pure delay adds phase −ωτ, gain
+  unchanged; text read) for "with the hold and the delay included".
+- "a tenth (of a second)" (#38, heard "a 10") → "zero point one (seconds)" in three blocks.
+- Layout: "−1/GM" written inline and placed clear of the imaginary axis and the unit
+  circle; the "−1" label moves outside (left of) the M_s circle while it is shown;
+  α = 1/2 written inline; recap caption of the z-plane picture → "choose the map".
+- Listen-check of the changed blocks (faster-whisper small.en on the clips): all heard as
+  written ("Real actuators have limits", "the command leaves the limit", "like a resonance",
+  "0.1 seconds", "measures how far the curve stays from minus 1").
+
 ## Audit result (final render)
 
-Rendered 8.8 min (525.7 s), 44 say blocks, 1,468 words, 32 citations. Clip audit: 0 of 44
+Rendered 8.8 min (528.2 s), 44 say blocks, 1,474 words, 32 citations. Clip audit: 0 of 44
 clips with problems. Video audit: 1 item, 0:44.4 "an" → "in" ("Near an equilibrium"):
-known recogniser ambiguity. Long silences: only the two quick-check pauses (2:30, 6:10) and
-the two prediction pauses (4:07, 7:19).
+known recogniser ambiguity. Long silences: only the two quick-check pauses (2:30, 6:11) and
+the two prediction pauses (4:07, 7:20).

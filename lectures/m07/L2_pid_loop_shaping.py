@@ -906,7 +906,7 @@ class Lecture(LectureScene):
         uc = ok(DashedVMobject(Circle(radius=k, color=WHITE, stroke_width=4).move_to(o), num_dashes=48))
         m1 = o + k * LEFT
         crit = VGroup(Dot(m1, radius=0.13, color=CRIT))
-        crit_l = MathTex("-1", font_size=MS, color=CRIT).move_to(m1 + np.array([-0.35, 0.55, 0]))
+        crit_l = MathTex("-1", font_size=MS, color=CRIT).move_to(m1 + np.array([-0.5, 0.55, 0]))
         ny = self.nyq_curve()
         cap = Text("L(jω), ω > 0", font_size=TS, color=LC).move_to(P3(1.75, 2.4))
         txt = ("Now the danger. The closed loop is in trouble when L comes close to minus one. Draw L of j omega for all "
@@ -929,7 +929,7 @@ class Lecture(LectureScene):
         ggc = MathTex(r"\omega_{gc}", font_size=MS, color=TC).next_to(pg.p(WGC, 1.0), UP, buff=0.2).shift(0.2 * LEFT)
         # Nyquist: 1/GM point and PM angle
         pgm = Dot(o + k * np.array([-1 / GM, 0, 0]), radius=0.1, color=CRIT)
-        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.4, 1.0, 0]))
+        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.445, 0.42, 0]))
         zg = L(WGC)
         ang0 = np.pi
         ang1 = np.angle(zg)
@@ -1013,7 +1013,7 @@ class Lecture(LectureScene):
 
         q = MathTex(r"C \to 2\,C\ ?", font_size=MT, color=LC).move_to(P3(LX, 0.6))
         with self.S("Before I show it. You double the controller gain. What happens to the curve?", tone="question") as t:
-            self.swap([FadeIn(q), crit_l.animate.move_to(m1 + np.array([-0.35, 0.55, 0]))],
+            self.swap([FadeIn(q), crit_l.animate.move_to(m1 + np.array([-0.5, 0.55, 0]))],
                       keep=[hd, ax, uc, crit, crit_l, ny, cap], rt=1.0)
         self.wait(PAUSE)
 
