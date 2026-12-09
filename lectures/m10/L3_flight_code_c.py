@@ -1275,7 +1275,7 @@ class Lecture(LectureScene):
         l1 = VGroup(Text("order changed", font_size=TS, color=EST),
                     MathTex(rf"{m1}\times10^{{{int(e1)}}}", font_size=MS, color=EST)).arrange(DOWN, buff=0.12)
         l1.next_to(d1, UP, buff=0.35)
-        l2 = VGroup(Text("float version", font_size=TS, color=GRV),
+        l2 = VGroup(Text("float", font_size=TS, color=GRV),
                     MathTex(rf"{m2}\times10^{{{int(e2)}}}", font_size=MS, color=GRV)).arrange(DOWN, buff=0.12)
         l2.next_to(d2, UP, buff=0.35)
         l2.set_x((X(TOL) + X(TOL_LOOSE)) / 2 + 0.05)

@@ -1320,8 +1320,9 @@ class Lecture(LectureScene):
         hil = VGroup(Text("HIL: integrated performance,", font_size=TS, color=THR),
                      Text("resource use", font_size=TS, color=THR)).arrange(DOWN, aligned_edge=LEFT, buff=0.1)
         pil.move_to([-3.2, 2.35, 0])
-        hil.move_to([-3.2, 1.45, 0])
+        hil.move_to([-3.2, 1.2, 0])
         self.fitw(pil, 6.8)
+        hil.align_to(pil, LEFT)
         txt = ("Processor in the loop tested software integration, timing, and the effect of communication delay on "
                "control. Hardware in the loop gave definitive answers on integrated performance and resource use.")
         with self.S(txt, cite="Gundy-Burlet 2013, §V, p. 5") as t:

@@ -162,13 +162,13 @@ levels points to its cause" (lesson reasoning); the notebook pointer.
 
 ## Render and audit (final)
 
-Final render: 8:55 (534.6 s), 51 say blocks, 1,367 words, 31 citations, 0 visual
+Final render (after the claim-check fixes): 9:01 (540.7 s), 51 say blocks, 1,377 words, 31 citations, 0 visual
 findings, 6 long silences (the 4 quick-check pauses and 2 prediction pauses,
 all intended). Frames reviewed at the end of every block and at 1 frame/s over
 the Clopper–Pearson slide; the slide ends at p = 0.796, P(X ≥ 37) = 0.025.
 Audio audit (whisper small.en): no clipping, clicks or overlaps; 5 speech items,
 all recogniser ambiguities on names ("Ladee" → "ladi/ledie", "Clopper" →
-"clauper/kloper", "its" → "it's"; the "CUT-START" marks fall on these name
+"clauper/kloper", "its" → "it's", and "Ares one" → "Ares I", which is the correct name; the "CUT-START" marks fall on these name
 starts and the clip transcripts begin with the full first word). Two blocks
 keep a 60–70 ms "hiccup" flag in every take (zero-failure rule at 6.94 s inside
 "confidence"; recap at 9.6 s, in the pause before "A campaign"); their
