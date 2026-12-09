@@ -71,7 +71,7 @@ site is stated as the lesson's Read section states it.
 | 22 | L̂ = [cos δ cos α, cos δ sin α, sin δ]ᵀ. | Vallado §7.3, p. 434, Eq. (7-4) | page image |
 | 23 | r = R + ρ L̂ with unknown slant range ρ (Eq. 7-5); a common inertial frame for all processing (p. 434); site vectors in ECI (p. 442); the site moves with the Earth's rotation (lesson; Vallado p. 436: ṙ_site = ω × r_site). Screen: sketch. | Vallado §7.3, p. 434, Eq. (7-5); §7.3.2, p. 442; lesson | page image (434); text |
 | 24 | (Quick-check answer, key) the state requires six independent quantities (p. 433); three sets of angular measurements give the six (p. 435); the three ranges are unknown (lesson). | Vallado §7.3, p. 433; §7.3.1, p. 435 | text |
-| 25 | Gauss assumes the three positions lie in one plane: c1 r1 + c2 r2 + c3 r3 = 0 (Eq. 7-14); with c2 = −1, r2 = c1 r1 + c3 r3. | Vallado §7.3.2, p. 439, Eq. (7-14) | page image |
+| 25 | Gauss assumes the three positions lie in one plane: c1 r1 + c2 r2 + c3 r3 = 0 (Eq. 7-14); with c2 = −1, r2 = c1 r1 + c3 r3 (narration: "a weighted sum of r one and r three"). Screen: the Gibbs-example positions, c1, c3 solved exactly in the plane (computed). | Vallado §7.3.2, p. 439, Eq. (7-14) | page image |
 | 26 | c1 = g3/(f1 g3 − f3 g1), c3 = −g1/(f1 g3 − f3 g1) from r_i = f_i r2 + g_i v2; the velocity is unknown, so f and g are not known yet (series form, p. 440). | Vallado §7.3.2, pp. 439–440; lesson | page image (439); text (440) |
 | 27 | Substitute r_i = R_i + ρ_i L̂_i into c1 r1 − r2 + c3 r3 = 0; the dot product with L̂2 × L̂3 removes the ρ2 and ρ3 terms (L̂2 × L̂3 is perpendicular to L̂2 and L̂3), leaving ρ1. | lesson (step 3); Vallado §7.3.2, p. 440 | lesson text; text; vector identity (numeric in code) |
 | 28 | The other two products work the same way; the algebra is the learner's (lesson: "work this out on paper"). | lesson | lesson text |
@@ -80,16 +80,16 @@ site is stated as the lesson's Read section states it.
 | 31 | (Computed) one site at 30-odd degrees latitude turning with the Earth, three sightings 2 min apart (about 7° of orbit, elevations above 30°): the series range curve and the geometry range curve cross at the one positive real root, r2 ≈ 7171 km. | computed | numeric (asserted) |
 | 32 | Choosing between several positive real roots is a difficulty (p. 441; p. 438 "can be very difficult"); the grader avoids that case (lesson). | Vallado §7.3.2, p. 441; §7.3.1, p. 438; lesson | page image (441); text |
 | 33 | (Computed, after the prediction) the first estimate is off by 4.3 km (true radius 7175 km). | computed | numeric (asserted) |
-| 34 | Refine: use the f and g functions instead of the series on the iterations (Prussing and Conway, p. 441); solve again and repeat until the slant ranges converge (p. 442); lesson: exact f, g from the current r2, v2 with the universal variable. Computed: 20 passes, position error < 1 mm. | Vallado §7.3.2, pp. 441–442; lesson (step 7); computed | page image (441); text (442); numeric (asserted) |
+| 34 | Refine: use the f and g functions instead of the series on the iterations (Prussing and Conway, p. 441); solve again and repeat until the slant ranges converge (p. 442); lesson: exact f, g from the current r2, v2 with the universal variable. Computed: 19 passes, position error < 1 mm. | Vallado §7.3.2, pp. 441–442; lesson (step 7); computed | page image (441); text (442); numeric (asserted) |
 | 35 | Key: Long et al. (1989) suggest Gauss works best below about 60° separation, remarkably well at 10° or less (p. 439); it seldom finds an exact answer and is best suited for use with differential correction (Chap. 10) (p. 442). | Vallado §7.3.2, p. 439; p. 442 | page image (439); text (442) |
 | 36 | Recap (one key block, five pictures) of rows 6, 9, 16/20, 23, 30/34. | Vallado §10.3, p. 756; §7.5.1, p. 459; §7.5.2, p. 467; §7.3, p. 434; §7.3.2, pp. 441–442 | as above |
 
 ## Computed on screen (no citation needed)
 
 - Chapter 1: a sketch misfit function (x² − 1)² − 0.3x; gradient descent from x = −1.75 ends in the left (wrong, higher) valley, from x = 0.55 in the right (lower) one (asserted).
-- Chapter 2: orbit a = 9000 km, e = 0.1, planar; positions at 0, 15, 30 min (universal-variable propagator of lesson 2): separations 46.2° and 45.6°; Gibbs v2 error < 10⁻⁹ m/s, |v2| = 7.354 km/s; reversed order gives exactly −v2 (asserted).
+- Chapter 2: orbit a = 9000 km, e = 0.1, planar (the Earth is drawn small and captioned so); positions at 0, 15, 30 min (universal-variable propagator of lesson 2): separations 46.2° and 45.6°; Gibbs v2 error < 10⁻⁹ m/s, |v2| = 7.354 km/s; reversed order gives exactly −v2 (asserted).
 - Chapter 3: the same orbit, 0, 60, 120 s (3.0°): Herrick–Gibbs error 1.7 mm/s, with μ = 0 3.1 m/s (asserted). Pass dots: 4 min of the orbit.
-- Chapters 4–5: satellite a = 7200 km, e = 0.01, i = 40°, Ω = 20°, ν = 70° at t2; site on the sphere R_E, 2° south and 3° east of the sub-satellite point at t2, rotated with ω_E = 7.292115 × 10⁻⁵ rad/s; sightings at −120, 0, +120 s (orbit separations about 7°, elevations above 30°). Gauss: one positive real root 7171 km (true 7175 km); the series and geometry range curves cross there; first-estimate position error 4.3 km; refinement with exact f, g (universal variable) until the ranges change < 0.1 mm: 20 passes, position error < 1 mm, velocity error < 1 mm/s (asserted).
+- Chapters 4–5: satellite a = 7200 km, e = 0.01, i = 40°, Ω = 20°, ν = 70° at t2; site on the sphere R_E, 2° south and 3° east of the sub-satellite point at t2, rotated with ω_E = 7.292115 × 10⁻⁵ rad/s; sightings at −120, 0, +120 s (orbit separations about 7°, elevations above 30°). Gauss: one positive real root 7171 km (true 7175 km); the series and geometry range curves cross there; first-estimate position error 4.3 km; refinement with exact f, g (universal variable) until the ranges change < 0.1 mm: 19 passes, position error < 1 mm, velocity error < 1 mm/s (asserted).
 - Recap of L2: Lambert arcs 7000 km → 12000 km, 110°, for 30, 45, 70 min (same solver as the L2 lecture, propagation check < 1 m).
 
 ## On-screen formulas and where they were checked
@@ -143,7 +143,21 @@ c1 and c3). Remarks, no disagreement in substance:
 - "Vallado" is never spoken ("the book"); "Piazzi" is avoided ("an astronomer
   in Palermo"); "Long et al." is not spoken ("according to the book").
 - "Herrick–Gibbs" is written "Herrick Gibbs" in the narration; "two body" without
-  a hyphen; "mu", "rho", "L hat", "D four" as words.
+  a hyphen; "mu", "rho", "L hat", "D four" as words. The narration avoids the
+  word "guess" (the style checker reads it as a prompt) and says "first orbit".
+- Listen check of the first render (faster-whisper small.en, whole track):
+  "Herrick Gibbs uses the times too" at the start of a sentence was heard
+  "Herrick gives uses the times two"; reworded to "The Herrick Gibbs method also
+  uses the times" (mid-sentence "Herrick Gibbs" is heard right). "site" was heard
+  "sight", which clashes with "sightings"; the narration says "station" instead
+  (the screen too). "a polynomial of degree eight in r two" was heard "degree A in
+  R2"; reworded ("a polynomial in r two, of degree eight"). "rho" is heard "row"
+  (the correct sound). Ceres, Palermo, obscured, declination, right ascension,
+  Taylor, perpendicular, tolerably, erroneous were heard right.
+- "Gauss" (PHONON_RESPELL "Gowss") was transcribed "Goss" in 3 of 6 places
+  (sentence-initial "Gauss predicted", "Gauss used", "with Gauss's method") and
+  "Gauss" in the others. Reported for a respelling review; not reworded (the
+  name is the topic).
 
 ## Render
 

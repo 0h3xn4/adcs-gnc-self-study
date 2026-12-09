@@ -625,7 +625,7 @@ class Lecture(LectureScene):
         """Orbit, Earth and r1, r2, r3 of the Gibbs example (scene centre c, scale s)."""
         orb = polyline(to_scene(G_ELL, c, s), GREY_B, 5)
         earth = VGroup(earth_disc(c, 0.25),
-                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]))
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
         pts = [c + s * np.array([r[0], r[1], 0]) for r in G_R]
         arrs = [ok(arrow2(c, p, RC, 7, 0.24)) for p in pts]
         labs = []
@@ -1056,7 +1056,7 @@ class Lecture(LectureScene):
         arc_all = path(G_R0, G_V0, 50 * 60.0, 120)
         orb = polyline(to_scene(arc_all, c, s), GREY_B, 5)
         earth = VGroup(earth_disc(c, 0.25),
-                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]))
+                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
         pass_pts = path(G_R0, G_V0, 4 * 60.0, 40)
         dots = VGroup(polyline(to_scene(pass_pts, c, s), HC, 9),
                       *[Dot(p, radius=0.07, color=WHITE) for p in to_scene(pass_pts, c, s)[::4]])
@@ -1274,7 +1274,7 @@ class Lecture(LectureScene):
         self.req(allr.get_left()[0] > CX0 and allr.get_right()[0] < -0.3 and allr.get_top()[1] < CY1, 12)
         eqr = VGroup(MathTex(r"\mathbf r_i = \mathbf R_i + \rho_i\,\hat{\mathbf L}_i", font_size=MT, color=WHITE),
                      Text("ρ: unknown slant range", font_size=TS, color=MC),
-                     Text("R: the station, inertial frame,", font_size=TS, color=GREY_B),
+                     Text("R: station, inertial frame,", font_size=TS, color=GREY_B),
                      Text("turns with the Earth", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
         self.fitw(eqr, RW - 0.4)
         eqr.move_to([RX, 0.3, 0])
@@ -1442,7 +1442,7 @@ class Lecture(LectureScene):
                               font_size=MS, color=GC)).arrange(RIGHT, buff=0.25)
         rlab.move_to([1.2, 1.1, 0], aligned_edge=LEFT)
         drop = dashed(P(GA["r2"], rho_geom(GA["r2"])), P(GA["r2"], 0), GC)
-        ex = VGroup(Text("one station, three sightings", font_size=TS, color=WHITE),
+        ex = VGroup(Text("one station, 3 sightings", font_size=TS, color=WHITE),
                     Text("2 min apart", font_size=TS, color=WHITE),
                     Text("one positive root here", font_size=TS, color=GC),
                     Text("several: hard to choose", font_size=TS, color=GREY_B),
