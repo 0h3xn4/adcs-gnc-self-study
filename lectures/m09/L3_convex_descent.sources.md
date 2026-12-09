@@ -1,0 +1,160 @@
+# m09.L3 — Convex powered-descent guidance: claims table
+
+Lecture source: `lectures/m09/L3_convex_descent.py` (five ideas, each with a
+prediction pause or a quick check; recap as a picture montage; layout, helpers
+and colours from the approved M01 lectures, M04 L1 and M09 L2).
+
+Keys (open sources only; all downloaded in this session into the scratchpad
+`src/open/<short-name>/` and read as page IMAGES, pdftoppm at 110 dpi):
+
+- **Malyuta Tutorial**: D. Malyuta, T. P. Reynolds, M. Szmuk, T. Lew,
+  R. Bonalli, M. Pavone, B. Açıkmeşe, "Convex Optimization for Trajectory
+  Generation", arXiv:2106.09125v1, 2021. Printed preprint pages (= PDF pages).
+  Page images read: pp. 3, 5, 6, 8, 10, 30, 44, 45, 46, 47, 52.
+- **Malyuta Survey**: D. Malyuta, Y. Yu, P. Elango, B. Açıkmeşe, "Advances in
+  Trajectory Optimization for Space Vehicle Control", arXiv:2108.02335v2, 2021.
+  Printed preprint pages (= PDF pages). Page images read: pp. 20, 21, 31, 32,
+  33, 34.
+
+The lesson cites Vallado only for constants of other lessons; this lecture
+needs no book page. The lesson's sources map (`sources/m09.md`, claims 47–80)
+was used as a map only; every row below was checked again on the page images.
+
+**Notation.** The lecture follows the lesson: slack Γ, u = T/m, σ = Γ/m,
+z = ln m. The Malyuta Tutorial calls the slack σ and the scaled slack ξ = σ/m
+(Eq. 98); the Malyuta Survey calls the slack σ (Eq. 38). The glide slope is
+given, as in the lesson, by its minimum elevation above the horizontal (30°);
+the sources measure the cone angle from the vertical (Tutorial Eq. S9,
+Survey Eq. 63e).
+
+**Examiner rule.** The lecture does not show or say the Taylor polynomial of
+the lower bound (derivation D5), the reference log-mass z₀(t) (derivation D6),
+the zero-order-hold matrices A and B (the lesson asks the learner to find
+them; on screen only `x_{k+1} = A x_k + B w_k` and "find A and B yourself"),
+the one-step update of drill `g_zoh_pos`, the mass after a constant σ (drill
+`g_mass_final`), a σ-bound exercise (drill `g_sigma_bounds`) or a glide-slope
+altitude (drill `g_glide_slope`). It does not use the lesson's notebook case
+(the grader's MARS case: start (2000, 500, 1500) m, (−75, 40, −10) m/s); the
+example has its own start in a vertical plane, and its fuel numbers are not
+the grader's. The lesson's "fuel versus polynomial guidance" comparison is the
+module project: the lecture shows only that the minimum-energy thrust leaves
+the thrust band, with no fuel number for it. The scene code does not contain
+D5 or D6 either: the lower bound ρ₁e^(−z) stays exact (exponential cone, solver
+Clarabel), the upper bound is linearised about the previous solution and the
+problem is solved again until z changes by less than 1e-7; the step matrices
+come from a matrix exponential.
+
+| # | say block (first words) | claim (paraphrase) | source + location | how checked |
+|---|---|---|---|---|
+| 1 | "Welcome to Module nine, lesson three" | Flight tests by NASA JPL, Masten Space Systems and university partners; a 3-year, 7-flight test campaign of the Masten Xombie sounding rocket; figure of Xombie near the end of a 750 m divert maneuver. The picture is a sketch, captioned "sketch, not to scale". | Malyuta Survey §3.1, p. 34; Malyuta Tutorial p. 44, Fig. 18 | page images |
+| 2 | "The campaign showed that real time optimization" | The campaign demonstrated that robust onboard real-time optimization is feasible on spaceflight processors; the resulting algorithm (G-FOLD) computes rocket landing trajectories in 100 ms on a 1.4 GHz Intel Pentium M; it solves a tailored version of Problem 63 ("the basic problem behind it"). | Malyuta Survey §3.1, pp. 33–34 | page images |
+| 3 | "Here is where you are" | Course map: L2 polynomial guidance (no engine limits), L3 this lesson; the module project compares fuel and margin (lesson text). | lessons/m09/L3_convex_descent.md, "What the answer looks like" | — (no citation on screen) |
+| 4 | "Let's look back at lesson two" | ZEM: miss of a coast, gravity inside (Eqs. 61a–b); minimum-energy command affine in time (Eq. 60 gives an affine acceleration profile); the t_f search for the least Δv (lesson L2). | Malyuta Survey §3.1, pp. 31–32, Eqs. (60)–(61); lesson m09 L2 | page images |
+| 5 | "By the end, you can do three things" (key) | Goals = the three lesson objectives, in words. | lessons/m09/L3_convex_descent.md | — |
+| 6 | "Here is the plan" | Agenda. | — | — |
+| 7 | "Lesson two ignored the engine" | Thrust upper bounded by engine performance, lower bounded by combustion instability for small thrust: ρ_min ≤ ‖T‖ ≤ ρ_max (S1, Eq. 37); in 2-D the set is an annulus (Fig. S1). | Malyuta Survey §2.3, p. 20, Eq. (37); Malyuta Tutorial p. 8, Eq. (S1), Fig. S1 | page images |
+| 8 | "Here is the full problem" | min ∫‖T‖ dt; r̈ = g + T/m; ṁ = −α‖T‖; ρ_min ≤ ‖T‖ ≤ ρ_max; glide slope; r(t_f) = 0, ṙ(t_f) = 0 (Problem 63a–f); α = 1/(I_sp g_e) (Eq. 96). The lecture writes g₀ for the tutorial's g_e (lesson notation). | Malyuta Survey §3.1, pp. 32–33, Problem (63); Malyuta Tutorial p. 45, Eqs. (95), (96) | page images |
+| 9 | "Here is a question for you. Take two allowed thrust vectors" (question) | — | — | — |
+| 10 | "No. The average lands in the hole" | Convex set: contains the segment between any two of its points (Eq. 2); the annulus is non-convex (Fig. S1). Average of the two example vectors: |mean| = 0.53 < inner radius 0.84 (computed). | Malyuta Tutorial p. 5, Eq. (2); p. 8, Fig. S1 | page images; numeric (asserted) |
+| 11 | "Why care? In a convex problem" | Any local minimum of a convex function is a global minimum (p. 6); IPMs: iterations grow polynomially with problem size, bounded work (pp. 3, 6); "This makes convex programming safer than other optimization methods for autonomous applications" (p. 5). The curves are sketches. | Malyuta Tutorial pp. 3, 5–6 | page images |
+| 12 | "The ring of allowed thrust is not convex" (key) | As 7 and 10. | Malyuta Tutorial p. 8, Fig. S1 | page image |
+| 13 | "Here is the trick" | Slack σ (lesson: Γ): ρ_min ≤ σ ≤ ρ_max, ‖T‖ ≤ σ (Eq. 38; S2); the relaxation lifts the input space into one more dimension (Fig. 4, Fig. S1). On screen a slice: one thrust component across, Γ up, one scale (kN). | Malyuta Survey §2.3, p. 20, Eq. (38), Fig. 4; Malyuta Tutorial p. 8, Eq. (S2) | page images |
+| 14 | "The new set is a solid wedge" | Lifted set convex (Survey p. 20–21 "clearly convex"); on the boundary ‖u‖ = σ the input is feasible for the original set (S4); inputs with ‖u‖ < ρ_min become feasible in the relaxation (p. 8). Wasted fuel: the mass flow uses the slack, ṁ = −ασ (Tutorial Eq. 97d), so ‖T‖ < Γ burns for Γ (lesson wording "wasted propellant"). | Malyuta Tutorial p. 8, Eqs. (S2)–(S4); p. 45, Eq. (97d); Malyuta Survey pp. 20–21 | page images |
+| 15 | "Before I show it. Where on the wedge" (question) | — | — | — |
+| 16 | "On the edge. A paper from two thousand seven" | Lossless convexification of the thrust lower bound (Açıkmeşe and Ploen, 2007, Eq. 38); backbone: proof via the maximum principle that the optimum lies on the boundary (Fig. 4: "optimal solution lies on boundary"); the relaxed solution is optimal for the original problem. Name "lossless convexification" (Tutorial p. 3). | Malyuta Survey §2.3, pp. 20–21, Eq. (38), Fig. 4; Malyuta Tutorial pp. 3, 8 | page images |
+| 17 | "The proof needs conditions on the problem" | Conditions must be checked to ascertain lossless convexification; the tutorial checks Conditions 1–5 for its Mars example (controllability, transversality, glide slope instantaneous, velocity bound). | Malyuta Tutorial pp. 46–47 | page images |
+| 18 | "Fill the hole with a slack" (key) | As 13–16. | Malyuta Survey §2.3, pp. 20–21 | page images |
+| 19 | "One problem is left" | The nonlinearity T_c/m in (97c) ("Next, we approximate the nonlinearity"); mass is a state, ṁ = −α‖T‖. | Malyuta Tutorial p. 45, Eq. (97c) | page image |
+| 20 | "So change variables" | ξ = σ/m (lesson σ = Γ/m), u = T_c/m, z = ln m (Eq. 98); ż = −αξ (Eq. 99); new dynamics v̇ = g + u (Eq. 104c, ω = 0 in the lesson's flat, non-rotating frame); ‖u‖ ≤ ξ (Eq. 104g). | Malyuta Tutorial p. 45, Eqs. (98)–(99); p. 46, Eqs. (104c), (104g) | page images |
+| 21 | "Here is a question for you. You want the least fuel" (question) | — | — | — |
+| 22 | "The largest one" | z(t) = z(0) − α∫ξ dτ (Eq. 99); since the cost maximises m(t_f) and α > 0, an equivalent cost is to minimise ∫ξ dt (text after Eq. 99). | Malyuta Tutorial p. 45, Eq. (99) and text after it | page image |
+| 23 | "One catch remains" | Bounds ρ_min e^(−z) ≤ ξ ≤ ρ_max e^(−z) (Eq. 100); Taylor approximations about a reference profile z₀ (Eqs. 101–102, shown only as "Taylor polynomials about a reference mass, derivations D5 and D6"); (101) with (103) are conservative w.r.t. the original constraint, "will not generate solutions that are infeasible for the original problem" (Lemma 2 of Açıkmeşe & Ploen, as cited). | Malyuta Tutorial pp. 45–46, Eqs. (100)–(103) | page images |
+| 24 | "Thrust and slack per unit mass" (key) | As 20 ("the new variables linearize ..."; dynamics linear). | Malyuta Tutorial p. 45, Eqs. (98)–(99) | page image |
+| 25 | "Now make it finite" | N equal intervals, u and σ held constant (ZOH) — lesson; interpolating-polynomial discretization (a ZOH is the constant case) gives an exact discrete representation: continuous and discrete states match at the nodes. Shown numerically: the fine path of the held inputs passes through all 41 solver nodes (to 1e-5 m). | lesson m09 L3; Malyuta Tutorial p. 30 | page image; numeric (asserted) |
+| 26 | "Find the two matrices of each step yourself" | Lesson instruction; constraints imposed only at the nodes cause clipping between nodes; more discretization points mitigate it. | lesson m09 L3; Malyuta Tutorial p. 52 | page image |
+| 27 | "Now everything is a second order cone program" | Problem 104 is an SOCP relaxation ("To keep the optimization problem an SOCP", p. 45; Problem 104, p. 46); vehicle: m_wet 1905 kg, m_dry 1505 kg, I_sp 225 s, ρ_min 4.971 kN, ρ_max 13.258 kN, g 3.71 m/s² (Eq. 108). Narration: "between about five and thirteen kilonewtons". Start (2000, 1500) m, (40, −30) m/s, glide slope 30° elevation: our own. | Malyuta Tutorial pp. 45–47, Problem (104), Eq. (108) | page images |
+| 28 | "Before I show it. What shape" (question) | — | — | — |
+| 29 | "Max, min, max" | Optimal thrust has a max–min–max profile (Açıkmeşe & Ploen numerical simulations; Fig. 11 (b) 3-DoF translation-only); proven optimal for 3-DoF PDG (Lawden 1963; Topcu et al. 2007) — narration "Researchers proved this shape optimal for point mass landing" (3-DoF = point mass, Tutorial p. 44). Computed profile: 11 nodes at ρ₂, 16 at ρ₁, 11 at ρ₂, one switch node between each (asserted). Tutorial p. 47: the optimal thrust profile is bang-bang. | Malyuta Survey §3.1, p. 33, Fig. 11 (p. 34); Malyuta Tutorial pp. 44, 47 | page images; numeric (asserted) |
+| 30 | "Now the slack check" | Computed: max |‖T‖ − Γ| over the nodes = 0.0014 N (< 0.01 N, "to a hundredth of a newton"); glide-slope margin zero at nodes 9–10 and 35–39 of 40 (mid flight and near the end). | computed | numeric (asserted) |
+| 31 | "Time for a quick check. Does the minimum energy law" (question) | — | — | — |
+| 32 | "No. With the same flight time" | Computed: the minimum-energy thrust (lesson 2 plan, same start and t_f, mass integrated) starts at 14.1 kN > ρ₂ = 13.258 kN (first 7.7 % of the flight). "Closed-form polynomial guidance is unable to handle many operational constraints" (p. 32); Problem 63 handles thrust bounds and glide slope, unlike Problem 59 (p. 33). | Malyuta Survey §3.1, pp. 32–33; computed | page images; numeric (asserted) |
+| 33 | "Hold the inputs, impose the cones" (key) | As 25–29 (one SOCP solve per t_f; the tutorial solves Problem 104 with a ZOH, Δt = 1 s). | Malyuta Tutorial pp. 45–47 | page images |
+| 34 | "One number is still fixed" | t_f fixed inside the SOCP; too short a t_f can make it infeasible (lesson; grader case). | lesson m09 L3 | — |
+| 35 | "Here is a question for you. How does the fuel change" (question) | — | — | — |
+| 36 | "Let's compute it, one solve every two seconds" | Computed (2-s grid, 44–92 s): infeasible at 44 and 46 s, boundary 47.8 s by bisection ("below about forty eight seconds"); grid minimum 56 s, 242.8 kg ("about 243"); fuel rises on both sides (asserted). | computed | numeric (asserted) |
+| 37 | "Malyuta and coauthors note that the fuel is unimodal" | Golden search is used to find the optimal t_f; valid because the cost is unimodal in t_f (citing [85], Blackmore et al. 2010); coarse grid then golden-section search on the bracket (lesson). Computed: bracket [54, 58] s, 9 solves, t_f ≈ 55.5 s (242.7 kg); zoom curve on 0.25-s grid unimodal (asserted). | Malyuta Tutorial p. 47; lesson m09 L3; computed | page image; numeric (asserted) |
+| 38 | "Search the final time outside the solver" (key) | As 34–37; "every evaluation is a full solve" (lesson). | lesson m09 L3; Malyuta Tutorial p. 47 | page image |
+| 39 | "Here are the five ideas again" | — | — | — |
+| 40 | "The thrust ring has a hole" (key) | Recap of 7–37. | Malyuta Survey §2.3, pp. 20–21; §3.1, p. 33; Malyuta Tutorial pp. 45–47 | page images |
+| 41 | "Next, open the lesson notebook" | Pointer: three functions, `gnclab check m09.L3`, D5 and D6. | — | — |
+
+## Computed on screen (no citation needed)
+
+All in the scene code with asserts (numpy, scipy `expm`, cvxpy with Clarabel).
+Vehicle and g from Malyuta Tutorial Eq. (108); g_e = 9.807 m/s² (p. 45);
+start r = (2000, 1500) m, v = (40, −30) m/s, glide slope 30° above the
+horizontal, N = 40 intervals.
+
+- Ring: radii in the ratio ρ₁/ρ₂ = 0.375; two allowed vectors of length 1.55
+  at 160° and 20°: their mean has length 0.53, inside the hole (radius 0.84).
+- Final-time scan (2-s grid 44–92 s): infeasible at 44, 46 s; feasibility
+  boundary 47.8 s (bisection); fuel 277.3 kg at 48 s, minimum 242.8 kg at 56 s,
+  311.0 kg at 92 s; one minimum.
+- Golden-section search on [54, 58] s: 9 solves, t_f = 55.5 s, 242.7 kg.
+- Solution at 55.5 s: thrust max–min–max (11 nodes at ρ₂, 16 at ρ₁, 11 at ρ₂,
+  two switch nodes); |‖T‖ − Γ| ≤ 0.0014 N at all nodes; glide-slope margin 0 at
+  nodes 9–10 and 35–39; the lander first moves away (max downrange 2160 m),
+  then lands on the site; the exact path of the held inputs passes through all
+  nodes (1e-5 m).
+- Minimum-energy plan of lesson 2 (min-norm on 2000 samples, same start and
+  t_f, mass integrated with ṁ = −α‖T‖): thrust starts at 14.1 kN > 13.258 kN.
+- Intro recap thumbnails: the L2 lecture's Moon example (coast arc, affine
+  command, Δv versus t_f), recomputed numerically.
+
+## On-screen formulas and where they were checked
+
+| on screen | checked against |
+|---|---|
+| `ρ₁ ≤ ‖T‖ ≤ ρ₂` | Survey p. 20, Eq. (37); Tutorial p. 8, Eq. (S1); Survey Eq. (63d) |
+| `min ∫₀^{t_f} ‖T‖ dt`, `r̈ = T/m + g`, `ṁ = −α‖T‖`, `α = 1/(I_sp g₀)` | Survey pp. 32–33, Eqs. (63a)–(63d); Tutorial p. 45, Eqs. (95a)–(95d), (96) (g_e there) |
+| `x, y ∈ C ⇒ θx + (1−θ)y ∈ C`, `θ ∈ [0, 1]` | Tutorial p. 5, Eq. (2) |
+| `ρ₁ ≤ Γ ≤ ρ₂`, `‖T‖ ≤ Γ`, `ρ₁ ≤ |T₁| ≤ ρ₂` (1-D slice) | Survey p. 20, Eq. (38); Tutorial p. 8, Eq. (S2) |
+| "edge: |T| = Γ" | Tutorial p. 8, Eq. (S4); Survey Fig. 4 |
+| `r̈ = T/m + g` (boxed T/m) | Tutorial p. 45, Eq. (97c) (ω = 0) |
+| `u = T/m, σ = Γ/m, z = ln m`; `r̈ = u + g`; `ż = −ασ`; `‖u‖ ≤ σ` | Tutorial p. 45, Eqs. (98)–(99); p. 46, Eqs. (104c), (104d), (104g) |
+| `z(t_f) = z(0) − α∫₀^{t_f} σ dt ⇒ min ∫₀^{t_f} σ dt` | Tutorial p. 45, Eq. (99) and text after it |
+| `ρ₁e^{−z} ≤ σ ≤ ρ₂e^{−z}` | Tutorial p. 45, Eq. (100) |
+| `x_{k+1} = A x_k + B w_k` | lesson m09 L3 (Step 3); form of Survey Eq. (36b) |
+| `m_wet = 1905 kg, m_dry = 1505 kg, I_sp = 225 s, g = 3.71 m/s², ρ₁ = 4.971 kN, ρ₂ = 13.258 kN` | Tutorial p. 47, Eqs. (108a)–(108d) |
+| `‖T‖ = Γ at every node` | computed |
+| L2 thumbnails `ZEM, ZEV`, straight line, Δv search | Survey pp. 31–32, Eqs. (60)–(61); computed |
+
+## Lesson text versus sources
+
+Checked `lessons/m09/L3_convex_descent.md` against the pages above; symbols
+and conventions agree after the renaming noted above (lesson Γ = tutorial σ,
+lesson σ = tutorial ξ). Remarks, no disagreement:
+
+- The lesson's glide-slope angle is an elevation above the horizontal; the
+  tutorial (Eq. S9) and the survey (Eq. 63e) measure the cone angle from the
+  vertical. The lesson says so.
+- The tutorial's Mars example (Eq. 108) uses g = 3.71 m/s²; the lesson's
+  notebook uses 3.7114 m/s² (a course value, as the lesson says). The lecture
+  uses the tutorial's 3.71 m/s².
+
+## Left out (no source read, or a spoiler)
+
+- The Taylor polynomials (D5), z₀(t) and the z bounds of Eq. (103) (D6), the
+  ZOH matrices, the closed-form one-step and mass updates (drills).
+- Pointing (tilt) and velocity constraints of Problem 95: not in the lesson.
+- How the golden-section search places its points (no source read for the
+  method itself): the lecture only shows the computed search.
+- The fuel of the minimum-energy law and the fuel margin versus polynomial
+  guidance: the subject of the module project.
+- The tutorial's Mars example result (t_f* = 75 s): not needed.
+
+## Narration changes for the voice (Phonon, Preston)
+
+- The rocket's name (Xombie) and the authors' name (Açıkmeşe) are not spoken:
+  "a test rocket from Masten Space Systems", "a paper from two thousand seven";
+  both names are on screen.
