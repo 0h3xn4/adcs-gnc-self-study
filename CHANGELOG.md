@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-09
+
+### Added
+
+- Video lectures for Module 6: L1 (extended Kalman filter), L2 (sensor
+  models and Allan variance), L3 (static attitude determination), L4
+  (multiplicative EKF) and L5 (unscented Kalman filter).
+- Video lectures for Module 10: L1 (6-DOF model), L2 (closed-loop SIL),
+  L3 (flight code in C) and L4 (verification and validation).
+- Each lecture has a sources file and a verification record.
+
+### Fixed
+
+- Module 6 lessons: the EKF gain also uses the Jacobians (L1); noise
+  scaling, flicker noise, Markov drift and star-tracker wording (L2);
+  static methods typically need no a priori estimate (L3); one Cholesky
+  factor per update (L5).
+- Module 10 lessons: rotor reaction torque wording (L1); absorption
+  citation (L3).
+
 ## [0.6.0] - 2026-12-09
 
 ### Changed
