@@ -159,8 +159,10 @@ c1 and c3). Remarks, no disagreement in substance:
   method", "the book, Gauss works"). After the verifier's advice these read
   "Then Gauss predicted", "the mathematician Gauss used", "with the method of
   Gauss", "the method of Gauss works best"; all four are heard "Gauss" now.
-- "batch least squares" was heard "Batch-Lease squares"; the sentence now ends
-  "with a least squares fit" (normal spelling, no respelling).
+- "batch least squares" was heard "Batch-Lease squares" once and "a least
+  squares fit" was heard "a least square's fifth"; the final wording
+  "Lesson four then improves that orbit with batch least squares." (no comma)
+  is heard right.
 - Changes after the independent claim check (verification v1): "from cross
   products and lengths" (S has no cross product); the Taylor line stops after
   the ṙ2 term (D4 spoiler); "position off by 4.3 km" with "true radius" (the
@@ -174,7 +176,7 @@ c1 and c3). Remarks, no disagreement in substance:
 ## Render
 
 Final render after the claim check (scratchpad `lectures_v4/m08/L3.mp4`):
-8.1 min (487 s), 44 narration blocks, 1309 words, 31 citations, 0 visual
+8.1 min (486 s), 44 narration blocks, 1308 words, 31 citations, 0 visual
 findings, 0 style warnings. Long silences: only the five intended pauses
 (2.7 s prediction pauses in chapters 1, 3 and 5; 3.7 s and 4.2 s quick-check
 pauses in chapters 2 and 4). Frame review: a frame at the end of every block
@@ -183,14 +185,13 @@ changed slides (Ceres arc, coplanarity sketch, spacing axis, angle sketch,
 station picture, root plot, refinement plot, recap).
 
 Audio audit (`gnclab.audio_audit`, 44 cues): no clipping, clicks or overlaps,
-peak 0.828; remaining items are recogniser ambiguities only ("first" /
+peak 0.821; remaining items are recogniser ambiguities only ("first" /
 "eighteen oh one" written 1st / 1801; "root" written "route"). Listen check of
 the changed blocks (cut clips, faster-whisper small.en): "Then Gauss
 predicted", "the mathematician Gauss used", "with the method of Gauss", "the
 method of Gauss works best", "from cross products and lengths", "may be
 acceptable", "The position is off by about four kilometers", "Every orbit
-needs six numbers" and "with a least squares fit" (heard "least square's
-fifth" in the cut clip, clean in the per-clip audit) are heard right.
+needs six numbers" and "with batch least squares" are heard right.
 
 Respelling requests for PHONON_RESPELL: none needed for this lecture after
 rewording (see "Narration choices").
