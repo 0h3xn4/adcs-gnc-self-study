@@ -263,7 +263,8 @@ assert K_NEWTON[0].startswith("4529") and K_NEWTON[3].startswith("5104")
 _h = 1e-3
 _slope = (kepler_F(K_D["chi"] + _h, 7000e3, K_R0 @ K_V0 / 7000e3, K_ALPHA, 0) -
           kepler_F(K_D["chi"] - _h, 7000e3, K_R0 @ K_V0 / 7000e3, K_ALPHA, 0)) / (2 * _h)
-assert abs(_slope / K_D["rn"] - 1) < 1e-7
+assert abs(_slope / K_D["rn"] - 1) < 1e-7                        # d(sqrt(mu) dt)/dchi = r
+assert abs((_slope / SMU) / (K_D["rn"] / SMU) - 1) < 1e-7          # so the plotted dt(chi) has slope r / sqrt(mu)
 K_F, K_G = K_D["f"], K_D["g"]
 assert f"{K_F:.2f}" == "-0.51" and f"{K_G:.0f}" == "1419"
 K_WRONSK = K_F * K_D["gd"] - K_D["fd"] * K_G
@@ -1000,11 +1001,11 @@ class Lecture(LectureScene):
             steps.add(dashed(P(a, 0), P(a, tm(a)), GREY_B))
             steps.add(ok(Line(P(a, tm(a)), P(b, 40), color=PC, stroke_width=5)))
         g0 = MathTex(r"\chi_0 = \sqrt\mu\,\alpha\,\Delta t", font_size=MS, color=PC)
-        slope = Text("slope = radius r", font_size=TS, color=WHITE)
+        slope = MathTex(r"\text{slope} = r/\sqrt\mu", font_size=MS, color=WHITE)
         side = VGroup(g0, slope).arrange(DOWN, buff=0.45)
         self.fitw(side, RW - 0.4)
         side.move_to([RX, 0.0, 0])
-        txt = ("You solve it with Newton's method. The slope of this curve is simply the radius, r. For an ellipse, "
+        txt = ("You solve it with Newton's method. The slope of this curve is the radius divided by root mu. For an ellipse, "
                "Newton starts from root mu, times alpha, times the time step.")
         with self.S(txt, cite="Vallado §2.3, pp. 93–94 (Algorithm 8)") as t:
             T = self.sent_times(t, txt)

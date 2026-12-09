@@ -59,7 +59,7 @@ questions.
 | 9 | (Computed, after the prediction) at z = 10⁻¹², the closed form in double precision gives C = 0.500044; the same formula at 50 digits gives 0.500000000000; the lesson: near z = 0 the closed forms subtract two nearly equal numbers and lose digits. | computed; lesson | numeric (asserted) |
 | 10 | Key: near zero use a series (lesson; Vallado's Algorithm 1 treats |ψ| < 10⁻⁶ as a special case); its terms are derivation D3; the lesson check asks for 10⁻¹² relative accuracy everywhere. | Vallado §2.2.4, p. 63 (Algorithm 1); lesson | page image; lesson text |
 | 11 | Universal Kepler equation (lesson form of Eq. 2-50) links Δt and χ for known r0, v0. | Vallado §2.2.4, p. 62, Eq. (2-50); lesson | page image |
-| 12 | Newton (Newton-Raphson) iteration on χ; the step divides by r (the derivative of the right-hand side is r: lesson; Algorithm 8 divides by r; computed check below); first guess for an ellipse χ0 ≈ √μ (Δt) α. | Vallado §2.3, pp. 93–94 (Algorithm 8) | page images; numeric (slope = r asserted) |
+| 12 | Newton (Newton-Raphson) iteration on χ; the step divides by r (the derivative of the right-hand side is r: lesson; Algorithm 8 divides by r; computed check below); the plotted curve is Δt(χ), so its slope is r/√μ (narration: "the radius divided by root mu"; screen "slope = r/√μ", asserted); first guess for an ellipse χ0 ≈ √μ (Δt) α. | Vallado §2.3, pp. 93–94 (Algorithm 8) | page images; numeric (slope = r asserted) |
 | 13 | (Computed) 40-minute step on the example ellipse: χ0 = 4529.031, χ1 = 5120.881, χ2 = 5104.458, χ3 = 5104.446 = χ4 (√m): after three steps χ stops changing in the third decimal. | computed | numeric (asserted) |
 | 14 | r = f r0 + g v0, v = ḟ r0 + ġ v0; f = 1 − χ²C/r0, g = Δt − χ³S/√μ (ḟ, ġ named, not shown). | Vallado §2.3, p. 94 (Algorithm 8), Eq. (2-68); lesson | page image |
 | 15 | Plain words: the new position is a mix of r0 and v0; computed f = −0.51 ("about minus one half"), g = 1419 s. | computed | numeric (asserted) |
@@ -92,7 +92,7 @@ questions.
 
 - Chapter 1: three starts from r0 = 7000 km with tangential speeds 8.4 km/s, escape speed √(2μ/r0) = 10.7 km/s and 12.0 km/s; α > 0, α = 0 (to rounding), α < 0 (asserted); all three paths are sampled with the same universal-variable propagator (Newton on χ, f and g).
 - Trap: C(10⁻¹²) closed form in double precision 0.500044; the same closed form at 50 digits 0.500000000000 (asserted; relative error > 5 × 10⁻⁵).
-- Chapter 2: r0 = (7000, 0, 0) km, v0 = (1.5, 8.6, 0) km/s, Δt = 40 min (ellipse): Newton from Vallado's guess χ0 = √μ α Δt; the iterates χ0…χ4 (3 decimals) as on screen; the slope of the time equation equals the radius r (central difference, asserted to 10⁻⁷); f = −0.51, g = 1419 s; f ġ − ḟ g = 1.000000000; the final position agrees with a 4000-step RK4 integration of the two-body equation within 1 m; Δt = 0 gives f = 1, g = 0 (asserted).
+- Chapter 2: r0 = (7000, 0, 0) km, v0 = (1.5, 8.6, 0) km/s, Δt = 40 min (ellipse): Newton from Vallado's guess χ0 = √μ α Δt; the iterates χ0…χ4 (3 decimals) as on screen; the slope of √μ Δt(χ) equals the radius r, so the plotted Δt(χ) has slope r/√μ (central difference, asserted to 10⁻⁷); f = −0.51, g = 1419 s; f ġ − ḟ g = 1.000000000; the final position agrees with a 4000-step RK4 integration of the two-body equation within 1 m; Δt = 0 gives f = 1, g = 0 (asserted).
 - Chapter 3: Lambert by bisection (Algorithm 58 with the lesson's A, y, Δt(z)) for 25, 30, 45, 70, 120 min: each propagated v1 lands on r2 within 5 cm; z < 0 only for 25 min; transfer angles 110° (prograde) and 250° (retrograde); the long-way 120-min transfer is retrograde and elliptic (asserted). A → 0 as Δθ → 180°.
 - Chapter 4: Δt(z) for the example is finite and strictly increasing from the y = 0 point (z = −5.74) to z = 12 (137 min); y < 0 at −4π, so the lower bound must move (asserted); parabola at 27.8 min; bisection on [−4, 12]: 29 halvings, z = 3.37; propagation miss 0.96 mm (asserted < 1 cm).
 - Chapter 5: one cell, circular 7000 km → circular 12000 km (target at 110° on arrival), 45 min: Δv1 = 1.50 km/s, Δv2 = 1.56 km/s, total 3.07 km/s; v∞ = √7.7 = 2.8 km/s (asserted).
@@ -111,7 +111,7 @@ questions.
 | C(0) = 1/2, S(0) = 1/6 | Vallado p. 63 (Algorithm 1) |
 | "check: rel. error < 10⁻¹²", "its terms: derivation D3" | lesson |
 | √μ Δt = (r0 v_r0/√μ) χ² C(z) + (1 − α r0) χ³ S(z) + r0 χ | lesson; Vallado p. 62, Eq. (2-50) (same expression) |
-| χ0 = √μ α Δt; "slope = radius r" | Vallado pp. 93–94 (Algorithm 8) |
+| χ0 = √μ α Δt; "slope = r/√μ" (the plotted Δt(χ); d(√μ Δt)/dχ = r) | Vallado pp. 93–94 (Algorithm 8) |
 | r = f r0 + g v0; f = 1 − χ²C/r0; g = Δt − χ³S/√μ; v = ḟ r0 + ġ v0 | Vallado p. 94 (Algorithm 8), Eq. (2-68) |
 | f ġ − ḟ g = 1 | Vallado p. 84, Eq. (2-63) |
 | given r1, r2, Δt; find v1, v2 | Vallado p. 467; p. 492 (Algorithm 58 inputs/outputs) |
