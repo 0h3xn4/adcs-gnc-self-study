@@ -80,7 +80,7 @@ so). It names the notebook, the nine functions, "gnclab check m04.L4" and D8.
 | 13 | SGP4: general perturbation = analytical solution, very fast to evaluate (Acciarini p. 2); analytical theories designed to operate efficiently, no numerical integration; gravity truncated to a few zonal terms; static density field with exponential decay (p. 698); for periods of 225 minutes or longer the library uses SDP4, selected automatically (sgp4 docs; Acciarini: SGP4 originally for periods below 225 min, SDP4 the extension). | Vallado §9.7.4, pp. 696–698; Acciarini et al. 2024, §1, p. 2; sgp4 2.27 documentation (introduction) | text |
 | 14 | (Computed, after the prediction) The TLE numbers converted with two-body Kepler formulas as if they were osculating (WGS-72 μ, a from the mean motion) give a position 7.6 km from the SGP4 position at the epoch (6.8 km radial, −2.5 km along-track, 2.3 km cross-track); the picture shows radial and along-track. | computed (sgp4 2.27 + numpy; asserted) | numeric |
 | 15 | Plain words: osculating = mean + short-periodic J2 terms (Kozai: a = ā + Δa_SP, …, with J2 short-periodic variations); in a low orbit the difference is kilometers (computed, row 14). | Vallado §9.7.2, pp. 692–693 | text; numeric |
-| 16 | Accuracy of theories of this type: at best about 1 km in total position error at epoch, with significant growth (p. 692, Knowles 1995); satellites deviate from the ideal TLE orbits by 1–3 km/day (sgp4 docs); Levit & Marshall: typical SGP4 error growth about 1.5 km/day for their four laser-ranging satellites, instantaneous bias 0.8 ± 0.3 km. Screen: a fan from 1 km + 1 km/day to 1 km + 3 km/day, captioned "sketch from the quoted rates". | Vallado §9.7.2, p. 692; sgp4 2.27 documentation (introduction); Levit & Marshall 2010, pp. 5–6 | text |
+| 16 | Accuracy of theories of this type: at best about 1 km in total position error at epoch, with significant growth (p. 692, Knowles 1995); satellites deviate from the ideal TLE orbits by 1–3 km/day (sgp4 docs); Levit & Marshall: typical SGP4 error growth about 1.5 km/day for their four laser-ranging satellites, instantaneous bias 0.8 ± 0.3 km. Screen: a fan from 1 km + 1 km/day to 1 km + 3 km/day, captioned "sketch: quoted rates". | Vallado §9.7.2, p. 692; sgp4 2.27 documentation (introduction); Levit & Marshall 2010, pp. 5–6 | text |
 | 17 | Key: TLE elements are mean elements; use them only with SGP4; expect kilometers of error. | Acciarini et al. 2024, §1, p. 2; Vallado §9.7.4, p. 698; §9.7.2, p. 692 | text |
 | 18 | SGP4 gives position and velocity in TEME ("true equator, mean equinox"), km and km/s (sgp4 docs); the frame is centered on the Earth but does not rotate with it (sgp4 docs); the result of SGP4 propagations is in TEME (Vallado p. 231). | Vallado §3.7.4, p. 231; sgp4 2.27 documentation (introduction, "Usage") | text |
 | 19 | To reach Earth-fixed coordinates, rotate about Z by θ_GMST1982 (using UT1): r_PEF = ROT3(θ_GMST1982) r_TEME, the pseudo Earth-fixed frame; polar motion has been historically neglected for general-perturbation work. | Vallado §3.7.4, p. 233, Eq. (3-90) | page image |
@@ -142,9 +142,9 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | "a TLE is a fitted product: implied formats · checksum" | Acciarini et al. 2024, p. 2; Vallado p. 107; sgp4/io.py |
 | TLE → SGP4 → r, v; "mean elements", "not osculating" | Vallado p. 106; p. 698; Acciarini et al. 2024, p. 2 |
 | SGP4 list: analytic, a few zonal terms, static exponential density, 225 min → SDP4 | Vallado pp. 696–698; Acciarini et al. 2024, p. 2; sgp4 2.27 documentation |
-| |Δr| ≈ 7.6 km, "at t = 0, computed"; "radial", "along-track" | computed |
+| |Δr| ≈ 7.6 km, "at t = 0, computed"; "radial", "along-track"; "as osculating" (red dot) versus SGP4 | computed |
 | "osculating = mean + short-periodic J2 terms" | Vallado pp. 692–693 |
-| error fan: "about 1 km at epoch", "then about 1–3 km per day", "sketch from the quoted rates" | Vallado p. 692; sgp4 2.27 documentation |
+| error fan: "1 km at epoch", "+1 to 3 km per day", "sketch: quoted rates" | Vallado p. 692; sgp4 2.27 documentation |
 | "SGP4 output: TEME", "true equator, mean equinox", "km and km/s", "does not turn with the Earth" | Vallado p. 231; sgp4 2.27 documentation |
 | r_PEF = R3(θ_GMST) r_TEME; "polar motion: left out" | Vallado p. 233, Eq. (3-90) (page image) |
 | θ_GMST = 67310.54841 s + (876600 h + 8640184.812866 s) T_UT1 + 0.093104 T² − 6.2 × 10⁻⁶ T³; T_UT1 = (JD_UT1 − 2451545.0)/36525; θ_GMST ≈ 327.8° at the epoch | Vallado p. 188, Eq. (3-47) (page image); computed |
@@ -154,13 +154,13 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | "each new track starts further west" | Vallado pp. 121–122 |
 | T ≈ 92.8 min: Earth turns 23.3°; SGP4 track: 23.6° west (+ node drift) | computed; Vallado p. 659 |
 | ellipse with normal, φ_gd, φ_gc; "up = the surface normal", "it misses the Earth's center", "geodetic latitude: its angle"; "flattening exaggerated" | Vallado pp. 135–136, Fig. 3-3 |
-| φ_gd − φ_gc ≤ 0.19°, "on the real ellipsoid (computed)", "mixed up: errors up to about 20 km" | Vallado p. 140, Eq. (3-11); p. 132; p. 170 |
+| φ_gd − φ_gc ≤ 0.19°, "real ellipsoid, computed", "mix them up:", "errors up to about 20 km" | Vallado p. 140, Eq. (3-11); p. 132; p. 170 |
 | d = r_sat − r_station, "both Earth-fixed", sin(el) = û·d/|d|; "local horizon" | Vallado p. 262, Eq. (4-6); p. 263 (page images) |
 | elevation plot, "station 48° N, 11° E · ISS from SGP4", ≈ 52° | computed |
 | "mask 15°" | Vallado p. 247 |
 | ≈ 5 min above the mask | computed |
 | "spherical Earth version: derivation D8" | pointer (gnclab/content/m04.py, D8 named only) |
-| recap captions: "decode · check the sum", "mean elements: SGP4 only", R3(θ_GMST) r_TEME, "moves west each orbit", "elevation from the geodetic up" | rows 11, 12, 19, 25, 28–30 |
+| recap captions: "decode · check the sum", "SGP4 only", R3(θ_GMST) r_TEME, "west each orbit", "el from the geodetic up" | rows 11, 12, 19, 25, 28–30 |
 | "nine functions · gnclab check m04.L4", "predict the J2 versus SGP4 plot first · D8" | lesson |
 
 ## Lesson text versus book

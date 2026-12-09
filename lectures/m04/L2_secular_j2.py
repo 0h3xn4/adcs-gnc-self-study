@@ -1110,7 +1110,7 @@ class Lecture(LectureScene):
         d8 = Dot(p2.P(800, I_SS800), radius=0.13, color=VC)
         l8 = MathTex(rf"800\ \mathrm{{km}}:\ {I_SS800:.1f}^\circ", font_size=MS, color=VC).move_to(p2.P(560, 99.7))
         d4 = Text("D4: solve for i yourself", font_size=TS, color=GREY_B).move_to([2.6, -1.3, 0])
-        txt = ("Between three hundred and twelve hundred kilometers, you need about ninety seven to one hundred "
+        txt = ("Across this range of low orbits, the inclination is about ninety seven to one hundred "
                "degrees. At eight hundred kilometers, it is ninety eight point six. Solve for the inclination yourself, "
                "in derivation D four.")
         with self.S(txt, cite="Vallado §11.4.1, pp. 863, 865 (Eq. 11-14, Example 11-2)") as t:

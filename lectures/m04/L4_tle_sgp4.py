@@ -661,7 +661,7 @@ class Lecture(LectureScene):
         stn = ok(Triangle(color=GR, fill_color=GR, fill_opacity=1, stroke_width=4).scale(0.16).move_to(st + 0.1 * DOWN))
         return hor, up, los, arc, dot, stn
 
-    def el_plot(self, x0=-5.0, x1=5.6, y0=-2.35, y1=1.85):
+    def el_plot(self, x0=-5.0, x1=5.6, y0=-1.95, y1=1.85):
         """Elevation over time for the pass at the TLE epoch (computed)."""
         tmin, tmax, emin, emax = -4.0, 10.0, -20.0, 60.0
 
@@ -677,7 +677,7 @@ class Lecture(LectureScene):
         for ek in (0, 30, 60):
             ticks.add(ok(Line(P(tmin, ek) + 0.12 * LEFT, P(tmin, ek) + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
             ticks.add(MathTex(rf"{ek}^\circ", font_size=MS, color=GREY_B).next_to(P(tmin, ek), LEFT, buff=0.22))
-        xl = Text("minutes after the TLE epoch", font_size=TS, color=GREY_B).move_to(P(1.0, emin) + 0.45 * DOWN)
+        xl = Text("minutes after the TLE epoch", font_size=TS, color=GREY_B).move_to(P(1.0, emin) + 0.95 * DOWN)
         xl.align_to(P(9.6, emin), RIGHT)
         pts = [P(t, e) for t, e in zip(TE, EL)]
         curve = polyline(pts, HL, 7)
@@ -745,6 +745,8 @@ class Lecture(LectureScene):
         a1 = ok(arrow2(k_tle.get_right() + 0.08 * RIGHT, k_sgp.get_left() + 0.08 * LEFT, SG, 6, 0.22))
         a2 = ok(arrow2(k_tle.get_bottom() + 0.08 * DOWN, k_oth.get_left() + 0.1 * LEFT, KP, 6, 0.22))
         cross = ok(Cross(k_oth, stroke_color=KP, stroke_width=6, scale_factor=0.75))
+        for x_ in cross.get_family():
+            x_.audit_ok = True
         txt = ("For most other objects, these element sets are the only data an operator has. But they belong to one "
                "propagator, SGP four. Use them any other way, and you start with an error.")
         with self.S(txt, cite="Levit & Marshall 2010, §1, p. 2; Acciarini et al. 2024, arXiv:2402.04830, §1, p. 2") as t:
@@ -1002,9 +1004,9 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_mean(self):
         hd = self.heading("2 · Mean elements need SGP4")
-        k_tle = chip("TLE", WHITE, 1.9).move_to([-4.3, 1.6, 0])
-        k_sgp = chip("SGP4", SG, 1.9).move_to([0.0, 1.6, 0])
-        rv = MathTex(r"\mathbf r,\ \mathbf v", font_size=MT, color=SG).move_to([4.3, 1.6, 0])
+        k_tle = chip("TLE", WHITE, 1.9).move_to([-4.3, 1.95, 0])
+        k_sgp = chip("SGP4", SG, 1.9).move_to([0.0, 1.95, 0])
+        rv = MathTex(r"\mathbf r,\ \mathbf v", font_size=MT, color=SG).move_to([4.3, 1.95, 0])
         a1 = ok(arrow2(k_tle.get_right() + 0.1 * RIGHT, k_sgp.get_left() + 0.1 * LEFT, SG, 6, 0.22))
         a2 = ok(arrow2(k_sgp.get_right() + 0.1 * RIGHT, rv.get_left() + 0.2 * LEFT, SG, 6, 0.22))
         mean = Text("mean elements", font_size=TS, color=WHITE).next_to(k_tle, DOWN, buff=0.3)
@@ -1027,8 +1029,8 @@ class Lecture(LectureScene):
                      Text("period 225 min or more: deep-space branch SDP4", font_size=TS, color=GREY_B)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.32)
         self.fitw(ing, CX1 - CX0 - 0.6)
-        ing.move_to([0, -1.25, 0])
-        print("ING", ing.get_top()[1], nosc.get_bottom()[1])
+        ing.move_to([0, -1.75, 0])
+        assert ing.get_top()[1] < nosc.get_bottom()[1] - 0.1 and ing.get_bottom()[1] > CY0
         txt = ("SGP four is an analytic theory. It needs no step by step integration, so it is fast. Its gravity keeps "
                "only a few zonal terms. Its air is a static density that decays exponentially. For orbits of two "
                "hundred twenty five minutes or more, the library switches to a deep space branch, SDP four.")
@@ -1047,7 +1049,7 @@ class Lecture(LectureScene):
         p_s = Dot(o, radius=0.14, color=SG)
         p_k = Dot(o + km * np.array([DR_I, DR_R, 0]), radius=0.14, color=KP)
         l_s = Text("SGP4", font_size=TX, color=SG).next_to(p_s, DOWN, buff=0.3)
-        l_k = Text("Kepler from the TLE numbers", font_size=TS, color=KP).next_to(p_k, UP, buff=0.25)
+        l_k = Text("as osculating", font_size=TS, color=KP).next_to(p_k, UP, buff=0.25)
         q = Text("mean elements as osculating?", font_size=TX, color=HL).move_to([3.3, 2.3, 0])
         self.fitw(q, 6.2)
         dirs = VGroup(ok(arrow2(np.array([4.0, -2.65, 0]), np.array([5.5, -2.65, 0]), GREY_B, 5, 0.2)),
@@ -1104,19 +1106,23 @@ class Lecture(LectureScene):
             tk.add(ok(Line(P(0, e) + 0.12 * LEFT, P(0, e) + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
             tk.add(MathTex(str(e), font_size=MS, color=GREY_B).next_to(P(0, e), LEFT, buff=0.22))
         xl = Text("days", font_size=TS, color=GREY_B).next_to(P(days, 0), RIGHT, buff=0.5).shift(0.05 * DOWN)
-        yl = Text("km", font_size=TS, color=GREY_B).next_to(P(0, kmax), RIGHT, buff=0.3)
+        yl = Text("km", font_size=TS, color=GREY_B).move_to(P(0, kmax) + 0.75 * UP)
         ds = np.linspace(0, days, 30)
         fan = ok(Polygon(*([P(d, 1 + 1 * d) for d in ds] + [P(d, 1 + 3 * d) for d in ds[::-1]]),
                          stroke_width=0, fill_color=KP, fill_opacity=0.45))
         lo = polyline([P(d, 1 + 1 * d) for d in ds], KP, 5)
         hi = polyline([P(d, 1 + 3 * d) for d in ds], KP, 5)
         e0 = Dot(P(0, 1), radius=0.12, color=WHITE)
-        cap = VGroup(Text("about 1 km at epoch", font_size=TS, color=WHITE),
-                     Text("then about 1–3 km per day", font_size=TS, color=KP),
-                     Text("sketch from the quoted rates", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT,
-                                                                                            buff=0.25)
-        self.fitw(cap, 5.0)
-        cap.move_to([-1.9, 1.35, 0]).align_to(P(0.4, 0), LEFT)
+        cap = VGroup(Text("1 km at epoch", font_size=TS, color=WHITE),
+                     Text("+1 to 3 km per day", font_size=TS, color=KP),
+                     Text("sketch: quoted rates", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT,
+                                                                                      buff=0.25)
+        self.fitw(cap, 4.0)
+        cap.move_to([0, 0.85, 0]).align_to(P(0.25, 0), LEFT)
+        for d_ in np.linspace(0, days, 50):                          # the fan stays right of the caption
+            yy = P(d_, 1 + 3 * d_)[1]
+            xx = P(d_, 0)[0]
+            assert not (cap.get_left()[0] - 0.1 < xx < cap.get_right()[0] + 0.1 and yy > cap.get_bottom()[1] - 0.1)
         txt = ("Even used correctly, SGP four is not precise. Theories of this kind reach about one kilometer at epoch, "
                "at best. Then the error grows, by about one to three kilometers per day.")
         with self.S(txt, cite="Vallado §9.7.2, p. 692; sgp4 2.27 documentation; Levit & Marshall 2010, pp. 5–6") as t:
@@ -1164,8 +1170,8 @@ class Lecture(LectureScene):
         gtr = ValueTracker(0.0)
         gw = always_redraw(lambda: gw_line(c, Rd, gtr.get_value()))
         arc = always_redraw(lambda: angle_arc(c, 0.75, min(0, gtr.get_value()), max(0, gtr.get_value()) + 1e-3, GR, 5))
-        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + np.array([1.55, -1.25, 0]))
-        gwl = Text("Greenwich", font_size=TS, color=GR).move_to(c + Rd * dirv(th) + np.array([0.15, -0.45, 0]))
+        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + 1.25 * dirv(-16) + 0.05 * DOWN)
+        gwl = Text("Greenwich", font_size=TS, color=GR).move_to(c + np.array([0.6, -2.05, 0]))
         eq = MathTex(r"\mathbf r_{PEF} = R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MT, color=GR)
         self.fitw(eq, RW - 0.2)
         eq.move_to([RX + 0.1, -1.1, 0])
@@ -1369,8 +1375,9 @@ class Lecture(LectureScene):
             self.play(Create(a_gd), FadeIn(l_gd), FadeIn(side[2]), run_time=1.0)
 
         dl = VGroup(MathTex(rf"\varphi_{{gd}} - \varphi_{{gc}} \le {DLAT:.2f}^\circ", font_size=MT, color=WHITE),
-                    Text("on the real ellipsoid (computed)", font_size=TS, color=GREY_B),
-                    Text("mixed up: errors up to about 20 km", font_size=TS, color=KP)).arrange(DOWN, buff=0.3)
+                    Text("real ellipsoid, computed", font_size=TS, color=GREY_B),
+                    Text("mix them up:", font_size=TS, color=KP),
+                    Text("errors up to about 20 km", font_size=TS, color=KP)).arrange(DOWN, buff=0.25)
         self.fitw(dl, RW - 0.3)
         dl.move_to([RX + 0.1, -1.2, 0])
         assert dl.get_top()[1] < side.get_bottom()[1] - 0.2
@@ -1382,7 +1389,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(FadeIn(dl[0]), FadeIn(dl[1]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(FadeIn(dl[2]), run_time=0.9)
+            self.play(FadeIn(dl[2]), FadeIn(dl[3]), run_time=0.9)
 
         st = np.array([-5.0, -1.9, 0])
         hor, upa, los, arc, sdot, stri = self.horizon_scene(st, (-1.4, 5.6), 38, 5.2)
@@ -1434,7 +1441,7 @@ class Lecture(LectureScene):
         pdot.clear_updaters()
 
         mline = dashed(P(-4, MASK), P(10, MASK), KP, 5)
-        ml = Text("mask 15°", font_size=TS, color=KP).next_to(P(10, MASK), UP, buff=0.12).shift(0.75 * LEFT)
+        ml = Text("mask 15°", font_size=TS, color=KP).next_to(P(10, MASK), UP, buff=0.12).shift(1.3 * LEFT)
         txt = ("The lower atmosphere delays radio signals. A simple fix is an elevation mask, for "
                "example fifteen degrees.")
         with self.S(txt, cite="Vallado §4.2.1, p. 247") as t:
@@ -1455,12 +1462,12 @@ class Lecture(LectureScene):
             self.play(Create(seg), run_time=1.2)
             self.play(GrowFromCenter(span), FadeIn(sl), run_time=1.0)
 
-        d8 = Text("spherical Earth version: derivation D8", font_size=TS, color=GREY_B).move_to([0.6, -2.85, 0])
+        d8 = Text("spherical Earth version: derivation D8", font_size=TS, color=HL).move_to(info)
         self.fitw(d8, 10.0)
         txt = ("Elevation is the angle of the line of sight above the local horizon. Derive the spherical Earth version "
                "yourself, in derivation D eight.")
         with self.S(txt, cite="Vallado §4.4.3, pp. 262–263", tone="key") as t:
-            self.seq(t, [(FadeIn(d8), 1.0), (Indicate(seg, color=GR, scale_factor=1.03), 1.5)])
+            self.seq(t, [([FadeOut(info), FadeIn(d8)], 1.0), (Indicate(seg, color=GR, scale_factor=1.03), 1.5)])
 
     # ==================================================================
     # Recap
@@ -1497,7 +1504,7 @@ class Lecture(LectureScene):
         a.move_to(c + 1.05 * LEFT)
         b.move_to(c + 1.05 * RIGHT)
         g = VGroup(a, b, ok(arrow2(a.get_right() + 0.05 * RIGHT, b.get_left() + 0.05 * LEFT, SG, 6, 0.18)))
-        out.append(VGroup(g, cap(1, Text("mean elements: SGP4 only", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("SGP4 only", font_size=TS))))
         # 3: GMST turn
         c = mid(2)
         g = VGroup(earth_disc(c, 0.75), ok(arrow2(c, c + 1.35 * RIGHT, GREY_B, 5, 0.18)), gw_line(c, 0.75, -32),
@@ -1510,13 +1517,13 @@ class Lecture(LectureScene):
         g.add(polyline([c + np.array([0.45 + 0.55 * x, 0.6 * np.sin(np.pi * x), 0]) for x in xs], SG, 5))
         g.add(polyline([c + np.array([-0.55 + 0.55 * x, 0.6 * np.sin(np.pi * x), 0]) for x in xs], HL, 5))
         g.add(ok(arrow2(c + 0.45 * RIGHT + 0.0 * UP, c + 0.5 * LEFT, WHITE, 5, 0.16)))
-        out.append(VGroup(g, cap(3, Text("moves west each orbit", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("west each orbit", font_size=TS))))
         # 5: elevation
         c = mid(4)
         s0 = c + np.array([-1.3, -0.55, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.1 * UP, GR, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.3 * dirv(35), HL, 6, 0.18)), angle_arc(s0, 0.6, 0, 35, HL, 5))
-        out.append(VGroup(g, cap(4, Text("elevation from the geodetic up", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("el from the geodetic up", font_size=TS))))
         return out
 
     def ch_recap(self):
@@ -1551,6 +1558,6 @@ class Lecture(LectureScene):
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
         self.fitw(nxt[2], CX1 - CX0 - 0.3)
         with self.S("Next, open the lesson notebook. Write the nine functions, and run the lesson check. Before the J two "
-                    "versus SGP four plot, predict its shape. Then derive D eight on paper.") as t:
+                    "versus SGP four plot, sketch the shape you expect. Then derive D eight on paper.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
