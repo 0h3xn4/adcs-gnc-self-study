@@ -12,7 +12,8 @@ m03/L4_frames_and_time: fixes applied (10.35 min, clean, 8 pronunciation clips f
 m04/L1_cowell_and_j2: verified (1 WRONG, 5 UNSUPPORTED, layout); writer applying fixes. Lesson fixed: J2/J3 ratio (~427, not ~1000) and along-track cite (not p.772); interview m04.i01 fixed.
 m04/L2_secular_j2: writer running
 m04/L3_drag: writer running
-Next: m04 L4; ship Module 3 as one PR + release PR when L1-L4 are DONE.
+m04/L4_tle_sgp4: writer running
+Next: m05 after Module 3 ships; ship Module 3 when M03 L1 and L4 re-renders (apoapsis) are checked.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Release 0.2.0: PR 47 merged (47e84e4). Creating the GitHub release via REST is refused for this session type (HTTP 403); the learner creates tag v0.2.0 on 47e84e4 in the GitHub UI. Do not try another route.
 PHONON_RESPELL (2026-12-08): added precess*, nutation, sidereal. M02 L3 (already shipped) says "procession"/"mutation": re-render it (cached clips without these words stay as they are) and ship the fix with Module 3.
