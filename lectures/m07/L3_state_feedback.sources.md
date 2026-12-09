@@ -41,7 +41,7 @@ as a ratio only (×8.5), not as peak values that would expose K.
 |---|---|---|---|
 | 1 | A rocket is a balance system: a gimballed nozzle at the bottom stabilises the body above it; FBS models this class with an inverted pendulum ("a simplified version of the problem of stabilizing a rocket"). | FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6; §5.2, Example 5.4, p. 5-6, Fig. 5.4 | page images |
 | 2 | The state variables are the angle θ and the angular velocity dθ/dt. | FBS Example 5.4, p. 5-6 | page image |
-| 3 | Recap of L2: loop gain large at low frequency, small at high frequency (loop shaping); stability margin s_m = shortest distance from the Nyquist curve to −1 (s_m = 1/M_s); an ideal derivative amplifies high-frequency noise, so it is replaced by a low-pass filtered derivative. | FBS §12.3, p. 12-14; §10.3, pp. 10-15–10-16; §11.5, p. 11-19 | page images (12-14, 10-16, 11-19); text (10-15, Fig. 10.11 caption) |
+| 3 | Recap of L2: loop gain large at low frequency, small at high frequency (loop shaping); stability margin s_m = shortest distance from the Nyquist curve to −1 (s_m = 1/M_s); an ideal derivative amplifies high-frequency noise, so it is replaced by a low-pass filtered derivative; spoken: "so high frequency sensor noise is amplified much less". | FBS §12.3, p. 12-14; §10.3, pp. 10-15–10-16; §11.5, p. 11-19 | page images (12-14, 10-16, 11-19); text (10-15, Fig. 10.11 caption) |
 | 4 | Balance model: ẋ = Ax + Bu, input = pivot acceleration; Eq. (5.5) with mgl/J_t = 1, l/J_t = 1, c = 0, linearised at upright: A = [[0,1],[1,0]], B = [0;1]. | FBS Example 5.4, p. 5-6, Eq. (5.5) | page image; linearisation computed (sin x₁ ≈ x₁, cos x₁ ≈ 1) |
 | 5 | u = −Kx gives ẋ = (A − BK)x; the closed-loop eigenvalues are those of A − BK; the minus sign is a convention for negative feedback. | FBS §7.2, p. 7-10, Eqs. (7.10)–(7.11); p. 7-11 | page image |
 | 6 | Sign: FBS writes −Kx; Kashyap writes u = Fx (F = −R⁻¹BᵀX). | FBS p. 7-10; Kashyap §2, p. 2, Proposition 1 | page images |
@@ -56,11 +56,11 @@ as a ratio only (×8.5), not as peak values that would expose K.
 | 15 | FBS balance system: the fast design needed an input "almost three times the force of gravity at its peak"; a redesign with slower dynamics gave a reasonable input. | FBS §7.3, Example 7.7, pp. 7-23–7-24, Fig. 7.11 | page image (7-23); text (7-24) |
 | 16 | Key: pole placement fixes where, not the effort. | FBS §7.3, pp. 7-22–7-24 | as rows 14–15 |
 | 17 | LQR minimises J = ∫(xᵀQx + uᵀRu)dt: a trade-off between state deviation and input cost. | FBS §7.5, p. 7-28, Eq. (7.29) | page image |
-| 18 | Optimal law u = −Kx, K = R⁻¹BᵀP; P from the algebraic Riccati equation; if reachable, a unique positive definite solution that makes the closed loop stable. | FBS §7.5, pp. 7-28–7-29, Eqs. (7.30), (7.33) | page image |
+| 18 | Optimal law u = −Kx, K = R⁻¹BᵀP; P from the algebraic Riccati equation; if reachable (and Q_x ≻ 0, assumed on p. 7-29), a unique positive definite solution that makes the closed loop stable. | FBS §7.5, pp. 7-28–7-29, Eqs. (7.30), (7.33) | page image |
 | 19 | Double integrator, Q = diag(1, 0), R = 0.01, 0.1, 1, 10: smaller R → faster x, larger u. | lesson "See it"; computed | numeric (peaks and settling order asserted) |
 | 20 | Bryson's rule: diagonal Q, R with inverse squares of the largest acceptable values; then adjust for response time, damping and effort. | FBS Exercise 7.16, p. 7-36 | page image |
 | 21 | Single input, full state: LQR loop gain stays outside the unit disc around −1 (Kalman inequality), so gain margin ½ … ∞ and phase margin ≥ 60°. | Kashyap §2, p. 2, Eq. (2) and text; FBS §13.4, p. 13-23 (PM ≥ 60°, infinite GM) | page images; numeric (min \|1 + L\| ≥ 1 for all four R, PM = 65.5°, asserted) |
-| 22 | The slow pole-placement design of chapter 3 cuts into the circle (min \|1+L\| = 0.70) and has PM ≈ 42°. | computed | numeric (asserted) |
+| 22 | Pole placement gives no such promise (designs that ignore robustness can be poorly robust); the slow pole-placement design of chapter 3 cuts into the circle (min \|1+L\| = 0.70) and has PM ≈ 42°. | FBS §14.5, pp. 14-20–14-21; values computed | text (FBS); numeric (asserted) |
 | 23 | Key: LQR chooses the trade-off; with one input the margins come with it. | FBS §7.5, p. 7-28; Kashyap §2, p. 2 | as rows 17, 21 |
 | 24 | Without integral action the correct steady state needs an exact model (calibration); a constant disturbance (FBS: a hill) changes the steady output. | FBS §7.4, p. 7-24; p. 7-26, Fig. 7.12 | text (7-24); page image (7-26); numeric (offset 0.50) |
 | 25 | Integral action: augmented state z with ż = y − r; control u = −Kx − k_i z. | FBS §7.4, p. 7-25, Eqs. (7.26)–(7.27) | page image |
@@ -108,7 +108,7 @@ as a ratio only (×8.5), not as peak values that would expose K.
 | FBS balance cart: force ≈ 3 × gravity; slower poles OK | FBS p. 7-23, p. 7-24 |
 | J = ∫(xᵀQx + uᵀRu)dt | FBS p. 7-28, Eq. (7.29) (Q_x, Q_u, no terminal term for t_f = ∞, p. 7-30) |
 | u = −Kx, K = R⁻¹BᵀP; AᵀP + PA − PBR⁻¹BᵀP + Q = 0 | FBS p. 7-28, Eqs. (7.30), (7.33); Kashyap p. 2 |
-| "reachable: one stabilizing P > 0" | FBS pp. 7-28–7-29 |
+| "reachable, Q > 0: one stabilizing P > 0" | FBS pp. 7-28–7-29 |
 | ẍ = u, x(0) = 1, R = 0.01 … 10 | lesson "See it"; computed |
 | Q_ii = 1/x²_{i,max}, R_jj = 1/u²_{j,max}; "then adjust" | FBS p. 7-36, Ex. 7.16 |
 | L = K(sI − A)⁻¹B, circle around −1, GM ½ … ∞, PM ≥ 60° | Kashyap p. 2 (sign converted); FBS p. 13-23 |
@@ -163,23 +163,35 @@ Q, R, P ↔ FBS Q_x, Q_u, S; W_c ↔ W_r). Remarks:
   P. P solves" → "times P. And P solves".
 - Two consecutive key blocks in chapter 2 were merged (a 1.4 s gap between them).
 
+## Changes after the independent claim check (L3_state_feedback.verification.md)
+
+- #4: "so sensor noise is not amplified" → "so high frequency sensor noise is amplified much less".
+- #15: "n columns in all" → "and so on. With one input, that is one column per state." The block
+  opening is now "Here is the test. Build the controllability matrix." (a 30 ms hiccup with
+  "To test it").
+- #26: "For a reachable system with Q positive definite, …"; screen "reachable, Q > 0: one
+  stabilizing P > 0" (FBS pp. 7-28–7-29).
+- #32: cite FBS §14.5, pp. 14-20–14-21 added to "Pole placement gives no such promise".
+- #47 (WRONG): recap thumbnail 2 caption "rank W_c < n: stuck" (matches the stuck pole); recap
+  sentence "at least sixty degrees".
+- Layout: "peak u: ×8.5" moved below the t label; "A − LC" now sits beside its pole on the
+  s-plane; the R = 1 curves are drawn from the start of their block.
+
 ## Audit result (final render)
 
-Rendered 8.6 min (516.6 s), 48 say blocks, 1,335 words, 30 citations; title card "about
+Rendered 8.7 min (521.8 s), 48 say blocks, 1,350 words, 31 citations; title card "about
 8 minutes". Visual findings: 0. Narration style warnings: 0. Take check: one block without
-a clean take, "Ackermann's" → "Ackerman's" (spelling of the name by the recogniser, heard
-correctly in the listen check). Clip audit: 2 items, both recogniser ambiguities ("balance
-systems" → "balanced", "Ackermann's" → "Ackerman's"). Full-track audit: peak 0.867, no
-clipping, clicks or overlaps; 2 items, "balance" → "balanced" and "its" → "it's" (recogniser
-ambiguities). Long silences: only the three prediction pauses (1:50, 3:41, 4:44) and the
-three quick-check pauses (2:52, 6:19, 7:24).
+a clean take, "Ackermann's" → "Ackerman's" (the recogniser's spelling of the name; heard
+correctly in the listen check). Clip audit and full-track audit: 2 items each, "balance
+systems" → "balanced" and "Ackermann's" → "Ackerman's" (recogniser ambiguities); peak 0.864,
+no clipping, clicks or overlaps. Long silences: only the three prediction pauses (1:51,
+3:44, 4:49) and the three quick-check pauses (2:55, 6:23, 7:29).
 
-Listen check (faster-whisper small.en on clips cut from the mp4): Riccati, Bryson's,
-reachability, controllability, observable, duality, separation principle, LQR, LQG,
-swiveling, eigenvalues, integrator, inverted pendulum, double integrator, Ackermann's: all
-transcribed as written. "n columns" is heard "and columns" (single letter n; known
-ambiguity). No new PHONON_RESPELL entry needed.
+Listen check of the changed blocks (faster-whisper small.en): all transcribed as written
+("amplified much less", "one column per state", "Q positive definite", "no such promise",
+"at least sixty degrees"). Earlier listen check: Riccati, Bryson's, reachability,
+controllability, observable, duality, separation principle, LQR, LQG, swiveling: correct.
+No new PHONON_RESPELL entry needed.
 
-Frame review: a frame at the end of every block (renders 1 and 3, 4 contact sheets each),
-1 frame/s over the pole path (chapter 1) and the moving pole (chapter 2), and the three
-slides changed afterwards again in render 5 (visuals of render 6 are unchanged).
+Frame review: a frame at the end of every block (renders 1 and 3), 1 frame/s over the pole
+path and the moving pole, and the changed slides again in the final render.

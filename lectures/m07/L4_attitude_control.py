@@ -680,7 +680,7 @@ class Lecture(LectureScene):
         earc = always_redraw(lambda: arc_path(c, R + 0.32, 0.0, phi.get_value(), ERR, 7))
         phl = always_redraw(lambda: MathTex(r"\varphi", font_size=MT, color=ERR).move_to(
             c + (R + 0.75) * np.array([np.cos(max(phi.get_value(), 16) / 2 * D2R), np.sin(max(phi.get_value(), 16) / 2 * D2R), 0])))
-        tl = Text("target", font_size=TS, color=TGT).move_to(c + np.array([R + 0.65, -0.6, 0]))
+        tl = Text("target", font_size=TS, color=TGT).move_to(c + np.array([R + 0.95, -0.6, 0]))
         ax_l = VGroup(MathTex(r"\mathbf e\ \odot", font_size=MS, color=ERR), Text("axis out of page", font_size=TS, color=GREY_B)
                       ).arrange(RIGHT, buff=0.25).move_to(P3(-3.5, -2.75))
         f1 = MathTex(r"\delta q = q \otimes q_{ref}^{-1}", font_size=MT, color=WHITE).move_to(P3(3.2, 2.0))
@@ -783,8 +783,8 @@ class Lecture(LectureScene):
         law[1].set_color(ERR)
         law[2].set_color(DMP)
         law.move_to(P3(2.6, 0.5))
-        sp = Text("spring", font_size=TS, color=ERR).move_to(P3(law[1].get_center()[0], law.get_bottom()[1] - 0.45))
-        dp = Text("damper", font_size=TS, color=DMP).move_to(P3(law[2].get_center()[0], law.get_bottom()[1] - 0.45))
+        sp = Text("spring", font_size=TS, color=ERR).move_to(P3(law[1].get_center()[0] - 0.3, law.get_bottom()[1] - 0.45))
+        dp = Text("damper", font_size=TS, color=DMP).move_to(P3(law[2].get_center()[0] + 0.35, law.get_bottom()[1] - 0.45))
         gp = MathTex(r"k_p,\ k_d > 0", font_size=MS, color=GREY_B).move_to(P3(2.6, -1.6))
         tq = ok(Arc(radius=R + 0.35, start_angle=(th - 6) * D2R, angle=-34 * D2R, arc_center=c, color=ERR,
                     stroke_width=7).add_tip(tip_length=0.24))
@@ -923,7 +923,7 @@ class Lecture(LectureScene):
         body = always_redraw(lambda: VGroup(sat_sketch(c, th.get_value() * D2R, 0.8),
                                             pointer(c, R, th.get_value() * D2R)))
         same = MathTex(r"A(-q) = A(q)", font_size=MT, color=WHITE).move_to(P3(3.3, 1.9))
-        l300 = MathTex(r"300^\circ", font_size=MS, color=BODY).move_to(c + (R + 0.6) * np.array([np.cos(300 * D2R), np.sin(300 * D2R), 0]))
+        l300 = MathTex(r"300^\circ", font_size=MS, color=BODY).move_to(c + (R + 0.95) * np.array([np.cos(308 * D2R), np.sin(308 * D2R), 0]))
         txt = ("Now a trap. q and minus q describe the same attitude. One full turn changes the sign of q, but not "
                "the attitude.")
         with self.S(txt, cite="M&C §2.9.3, p. 47") as t:
@@ -995,7 +995,10 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             th.set_value(TH0)
             pt.set_value(TH0)
-            self.swap([FadeIn(law)], keep=[hd, dl, body, l300, shade, shl, hax, hst, hsd, hdot], rt=1.4)
+            hsd_g = VGroup(ok(Circle(radius=0.15, color=TGT, stroke_width=6).move_to(hc + hR * LEFT)),
+                           VGroup(MathTex("-1", font_size=MS, color=TGT), Text(": same attitude", font_size=TS, color=TGT)
+                                  ).arrange(RIGHT, buff=0.08).move_to(hc + np.array([-hR + 1.25, -0.6, 0])))
+            self.swap([FadeIn(law), Transform(hsd, hsd_g)], keep=[hd, dl, body, l300, shade, shl, hax, hst, hsd, hdot], rt=1.4)
             trailB.update()
             htrB.update()
             self.add(trailB, htrB)
@@ -1082,13 +1085,13 @@ class Lecture(LectureScene):
                      Text("simple switch: small noise can fool it", font_size=TS, color=CRIT)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(P3(-0.7, -2.3))
         self.fitw(why, 11.0)
-        txt = ("This is not a tuning problem. No continuous law can make one attitude globally stable. And a simple "
+        txt = ("This is not a tuning problem. No law that is continuous in the attitude can pull every starting attitude to the target. There is always a second balance point. And a simple "
                "switch cannot be both global and robust to small noise.")
         with self.S(txt, cite="Su & Zhang, arXiv:2206.15077, §I, p. 2") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(FadeIn(why[0]), run_time=0.9)
-            self.at(t, T[2][0])
+            self.at(t, T[3][0])
             self.play(FadeIn(why[1]), run_time=0.9)
 
         rule = MathTex(r"h^+ = \begin{cases} h & h\,\delta q_4 \ge -\delta \\ \mathrm{sign}(\delta q_4) & \text{otherwise} \end{cases}",
@@ -1129,8 +1132,8 @@ class Lecture(LectureScene):
 
         txt = ("In plain words, h remembers which way the body was told to turn. It changes its mind only when delta "
                "q four is clearly past the band.")
-        with self.S(txt, cite="Su & Zhang, arXiv:2206.15077, §III-A, p. 9", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
+        with self.S(txt, cite="Su & Zhang, arXiv:2206.15077, §III-A, p. 9") as t:
+            T = self.sent_times(t, txt)
             self.play(Indicate(chh, color=TGT, scale_factor=1.05), run_time=1.2)
             self.at(t, T[1][0])
             self.play(Indicate(band, color=TGT, scale_factor=1.03), run_time=1.2)
@@ -1211,7 +1214,7 @@ class Lecture(LectureScene):
         jl = Text("only as good as your J", font_size=TS, color=CRIT).move_to(P3(2.6, -1.4))
         txt = ("So the book's exercises add this term to the law, which cancels it. The cancellation is only as good "
                "as your inertia matrix.")
-        with self.S(txt, cite="M&C Problems 7.1–7.2, pp. 337–338; §7.3, p. 294") as t:
+        with self.S(txt, cite="lesson L4 form; M&C Problems 7.1–7.2, pp. 337–338 (gains × J); §7.3, p. 294") as t:
             T = self.sent_times(t, txt)
             self.play(Write(law), run_time=1.6)
             self.play(FadeIn(sl), run_time=0.8)
@@ -1258,12 +1261,12 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         ans = VGroup(Text("No: it assumes no limits.", font_size=TS, color=CRIT),
-                     Text("Simulate large turns", font_size=TS, color=WHITE),
-                     Text("with the real limits.", font_size=TS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+                     Text("Test large turns in the", font_size=TS, color=WHITE),
+                     Text("notebook simulation.", font_size=TS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         self.fitw(ans, 6.0)
         ans.move_to(P3(3.3, -2.25))
-        txt = ("No. The proof assumes the exact law, without any limits. So check every large turn in a nonlinear "
-               "simulation, with the real limits.")
+        txt = ("No. The proof assumes the exact law, without any limits. So the proof cannot vouch for that loop. In "
+               "the notebook, you test large turns in a simulation with the real limits.")
         with self.S(txt, cite="M&C §7.2, pp. 290–291, Eqs. (7.7)–(7.11)", tone="key") as t:
             self.play(FadeOut(q), FadeIn(ans), run_time=1.0)
 
@@ -1304,7 +1307,7 @@ class Lecture(LectureScene):
         R = 0.9
         g = VGroup(ok(Arc(radius=R, start_angle=0, angle=PI, arc_center=c, color=WHITE, stroke_width=4)),
                    arc_path(c, R, 150, 0, CRIT, 6), arc_path(c, R, 150, 180, TGT, 7),
-                   Dot(c + R * RIGHT, radius=0.08, color=TGT), ok(Circle(radius=0.1, color=CRIT, stroke_width=5).move_to(c + R * LEFT)))
+                   Dot(c + R * RIGHT, radius=0.08, color=TGT), ok(Circle(radius=0.1, color=TGT, stroke_width=5).move_to(c + R * LEFT)))
         out.append(VGroup(g, cap(2, MathTex(r"\mathrm{sign}(\delta q_4)", font_size=MS))))
         # 4: hysteresis band with flat h
         c = mid(3)
@@ -1331,7 +1334,7 @@ class Lecture(LectureScene):
         txt = ("The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, "
                "and its energy never grows. Use the sign of delta q four, or the body may unwind the long way. "
                "Hysteresis keeps noise near one hundred eighty degrees from flipping it. And treat the gyroscopic term and "
-               "the torque limits with care. Then simulate every large turn.")
+               "the torque limits with care, and test large turns in the notebook simulation.")
         with self.S(txt, cite="M&C §7.2, pp. 289–291; Su & Zhang §I, §III-A; M&C §7.1, p. 287", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=ERR, scale_factor=1.1), run_time=0.9)

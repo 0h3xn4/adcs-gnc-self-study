@@ -59,7 +59,7 @@ are not the notebook's D6 values.
 | 17 | Quick-check answer: sign(−δq4)(−δq_v) = sign(δq4)δq_v; the signed law gives the same torque for q and −q (both signs give the same attitude). | M&C §7.2, p. 291, Eq. (7.12) and "both signs produce the same attitude"; algebra checked numerically | page image; numeric |
 | 18 | At δq4 = 0 (180°) the sign switches; noise in the measurement of the scalar part causes chattering at the discontinuity. M&C note δq4 = 0 exactly is not a concern in practice (noise-free statement). | Su & Zhang §III-A, p. 9 (item 2, discrete control); M&C §7.2, p. 291 | page image |
 | 18a | M&C: Eq. (7.12) is preferred unless δq4 = 0 exactly, "which is not a concern for practical applications"; the trouble is measurement noise near it (chattering). | M&C §7.2, p. 291; Su & Zhang §III-A, p. 9 | page images |
-| 19 | No continuous feedback can make an attitude globally asymptotically stable (there is always another equilibrium); no discontinuous feedback can stabilise an attitude both robustly and globally (small measurement noise can exploit the decision boundary). | Su & Zhang §I, p. 2 | text |
+| 19 | No feedback continuous in the attitude makes an attitude globally asymptotically stable (there is always another equilibrium; narration: "can pull every starting attitude to the target"); no discontinuous feedback can stabilise an attitude both robustly and globally (small measurement noise can exploit the decision boundary). | Su & Zhang §I, p. 2 | text |
 | 20 | Hysteresis: a logic variable h ∈ {−1, 1}, reset only at hη = −δ, 0 < δ < 1, used in place of sign(η); robust to noise and global. Lesson form: h⁺ = h if h δq4 ≥ −δ, else sign(δq4). | Su & Zhang §III-A, p. 9 (item 3, hybrid control); lesson L4 | page image |
 | 21 | Demonstration: measured δq4 near 180° with noise; plain sign flips 95 times in 20 s, h (δ = 0.05) never flips. | computed | numeric (asserted) |
 | 21a | Plain words: h keeps the last decision and switches only when h·δq4 is below −δ (clearly past the band). | Su & Zhang §III-A, p. 9; lesson L4 | page image |
@@ -68,7 +68,7 @@ are not the notebook's D6 values.
 | 24 | The term is quadratic in the rate; for J = diag(10, 12, 8) and a rate about (1, 1, 1)/√3 it equals 0.05 N m at about 10°/s. | computed | numeric (asserted) |
 | 25 | M&C's end-of-chapter problems for §7.2 add [ω×]Jω to the PD law (cancelling the gyroscopic term; their gains are multiplied by J); such controllers are model based and need the inertia matrix. | M&C Problems 7.1–7.2, pp. 337–338; §7.3, p. 294 | page image (p. 337); text (p. 338, p. 294) |
 | 26 | Actuators have saturation limits (large slews); a big error with stiff gains asks for more torque than available. Per-axis clipping turns the torque direction (18° → 39°), scaling the vector keeps it (18°). | M&C §7.1, p. 287 (limits); angles computed | text; numeric (asserted) |
-| 27 | Quick check: the Lyapunov proof is made for the law as written (no saturation), so it does not cover the saturated loop; check large slews in a nonlinear simulation with the real limits. | M&C §7.2, pp. 290–291, Eqs. (7.7)–(7.11); lesson L4 | page images |
+| 27 | Quick check: the Lyapunov proof is made for the law as written (no saturation), so it does not cover the saturated loop; the notebook tests large turns in a simulation with the limits (instruction, not a practice claim). | M&C §7.2, pp. 290–291, Eqs. (7.7)–(7.11); lesson L4 | page images |
 | 28 | Recap (key): the five takeaways. | as rows 5–7, 11–12, 14–17, 18–22, 23–27 | as above |
 
 ## Computed on screen (no citation needed)
@@ -110,7 +110,7 @@ are not the notebook's D6 values.
 | "95 flips", "0 flips", `δ = 0.05` | computed |
 | `ωᵀ(ω × Jω) = 0`, "out of the page" | vector identity (checked numerically); M&C pp. 289–290 |
 | `|ω × Jω|` versus rate, `0.05 N m` line, crossing near 10°/s | computed |
-| `τ = ω × (Jω) − k_p s δq_v − k_d ω`, `s = sign(δq_4) or h` | lesson L4 (gyroscopic compensation); M&C p. 337 Problems 7.1–7.2 (with J-weighted gains) |
+| `τ = ω × (Jω) − k_p s δq_v − k_d ω`, `s = sign(δq_4) or h` | lesson L4 form (cite on screen says so); M&C p. 337 Problems 7.1–7.2 (gains × J) |
 | torque plane: box (per-axis), circle (norm), `18° → 39°`, `18° → 18°` | computed |
 
 ## Lesson text versus sources
@@ -146,6 +146,24 @@ M&C (q_c ↔ q_ref, L ↔ τ, δq_{1:3} ↔ δq_v). Remarks, none changes the le
   hysteresis, chattering, unwinding, gyroscopic, Euler, damper, delta q four, k p, k d,
   D six, LQR, PD all heard correctly. "Crassidis" is transcribed "Crassity's" /
   "Crassides" (recogniser spelling of the name; same as in earlier lectures).
+
+## Changes after the independent claim check (verification v1)
+
+- #31: "No continuous law can make one attitude globally stable" → "No law that is continuous
+  in the attitude can pull every starting attitude to the target. There is always a second
+  balance point." (Su & Zhang p. 2; no longer conflicts with M&C p. 291 for law 7.7).
+- #39: the screen keeps the lesson's law (plain gains); the cite now says "lesson L4 form; M&C
+  Problems 7.1–7.2, pp. 337–338 (gains × J); §7.3, p. 294".
+- #42, #44: the unsourced practice claim "check / simulate every large turn" is removed.
+  Now: "So the proof cannot vouch for that loop. In the notebook, you test large turns in a
+  simulation with the real limits." Screen: "Test large turns in the / notebook simulation."
+  Recap: "…with care, and test large turns in the notebook simulation."
+- Layout: with the sign, the −1 marker of the half-angle circle turns green and reads
+  "−1: same attitude" (signed-law block, quick check, recap thumbnail); "300°" label moved
+  off the trail arcs; "target" label moved off the dial; "spring" and "damper" labels
+  separated.
+- Audio: the 1.3 s silence between the "In plain words, h remembers…" block and the key
+  block is removed (the first block now uses the normal tone).
 
 ## Left out (no source read, or a spoiler)
 
