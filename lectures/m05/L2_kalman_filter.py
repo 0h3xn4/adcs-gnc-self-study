@@ -566,7 +566,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 5 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 5 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)

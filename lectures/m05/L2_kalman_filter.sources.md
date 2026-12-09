@@ -171,14 +171,20 @@ citations point to the right places. Remarks, no disagreement in substance:
 ## Narration changes for the voice (Phonon, Preston)
 
 - "In lesson one, batch least squares used…" (heard "batchley's") became
-  "In lesson one, you solved least squares with all three measurements at
+  "you solved least squares…" (heard "solve": the voice dropped the "-ed"),
+  then "In lesson one, the least squares fit used all three measurements at
   once".
+- "predict" in a sentence without a question mark triggers the style check
+  ("prompt to the viewer"); "the predict and update steps" and "the
+  predict step" became "the prediction … step(s)".
 - Hiccups: the model sentence now has "plus a process noise w. Its
   covariance is Q."; "with ten thousand simulated errors, and a gain that
   is off" became "with a gain that is off, and simulate ten thousand
   errors"; "The prior is a hundred meters, the sensor one centimeter"
   became two sentences with "sigma".
-- "nu" is heard "new" by Whisper: a homophone, the take sounds right.
+- Left as is, explained: "nu" is heard "new" by Whisper (a homophone, the
+  take sounds right); "ten thousand" is transcribed as digits, and the take
+  checker's number format reports it (checker false positive).
 - Products of single-letter matrices are spoken with "times" ("H, times P
   minus, times H transpose", "I minus K times H, all times P minus"): two
   spaced capitals would be read as an attitude-matrix symbol.

@@ -1563,7 +1563,7 @@ class Lecture(LectureScene):
 
         txt = ("A TLE is a fitted product. Decode it field by field, and check the sum. Its mean elements belong to SGP "
                "four, with kilometers of error. SGP four speaks TEME, and GMST turns it to the Earth. The ISS track "
-               "moves west each orbit. And elevation is measured from the geodetic up.")
+               "moves west each orbit. And elevation is measured from the geodetic up direction.")
         with self.S(txt, cite="Acciarini et al. 2024, §1, p. 2; sgp4/io.py; Vallado §9.7.2, p. 692; §3.7.4, p. 233; "
                               "§2.7, p. 122; §4.4.3, p. 263", tone="key") as t:
             T = self.sent_times(t, txt, "key")
