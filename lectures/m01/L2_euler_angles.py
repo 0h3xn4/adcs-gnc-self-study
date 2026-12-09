@@ -1174,7 +1174,7 @@ class Lecture(LectureScene):
         wtxt = MathTex(r"\boldsymbol\omega_B = (0.3,\ 0.4,\ 0.5)\ ^\circ\!/\mathrm s", font_size=MS, color=GREY_B)
         wtxt.move_to(axp.c2p(32, 34))
         txt = ("Let's compute it. Keep a small, fixed body rate, and raise the pitch. At sixty degrees, the yaw rate "
-               "is one point two degrees per second. At eighty, three point five. At eighty nine, about thirty "
+               "is one point two degrees per second. At eighty degrees, it is three point five. At eighty nine degrees, about thirty "
                "five. It grows like one over the cosine of pitch, without bound.")
         with self.S(txt, cite="M&C §3.2.5, p. 75") as t:
             T = self.sent_times(t, txt)

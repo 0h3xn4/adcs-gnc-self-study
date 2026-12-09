@@ -1319,8 +1319,8 @@ class Lecture(LectureScene):
         t1y = MathTex(r"\sin a", font_size=MS, color=C1).move_to(o + np.array([0.75, L * s - 0.55, 0]))
         row1 = MathTex(r"\cos a", r"\quad", r"\sin a", r"\quad", "0", font_size=MT, color=C1)
         row1.move_to([RX, 1.6, 0])
-        txt = ("Row one is b one, written in N. So drop b one's shadows. On n one, the shadow is cosine a. "
-               "On n two, it is sine a. Row one reads cosine a, sine a, zero.")
+        txt = ("Row one is b one, written in N. So drop b one's shadows. On the first axis of N, the shadow is cosine a. "
+               "On the second, it is sine a. Row one reads cosine a, sine a, zero.")
         with self.S(txt, cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeOut(n3t)], keep=[h, axes, b1, b2, lb1, lb2, arc, la, n3t], rt=0.8)
@@ -1435,8 +1435,8 @@ class Lecture(LectureScene):
         row = np.round(R3(PI / 2)[0]) + 0.0
         ans = VGroup(MathTex(r"\text{row 1} =", font_size=56), matrix_tex([row], decimals=0, font_size=56)
                      ).arrange(RIGHT, buff=0.25).move_to([RX, -0.5, 0])
-        with self.S("Row one is zero, one, zero. b one now lies along n two. Its shadow on n one is zero, and its "
-                    "shadow on n two is one.",
+        with self.S("Row one is zero, one, zero. b one now lies along n two. Its shadow on the first axis of N is zero, and its "
+                    "shadow on the second is one.",
                     cite="M&C §2.4, pp. 25–26, Eq. (2.43b)") as t:
             self.add(sx, sy)
             self.seq(t, [(FadeIn(ans), 1.2), (q.animate(rate_func=smooth).set_value(PI / 2), 3.0),
