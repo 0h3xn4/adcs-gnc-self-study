@@ -681,7 +681,7 @@ class Lecture(LectureScene):
         arc = polyline([c + s * np.array([p[0], p[1], 0]) for p in HELIO], TC, 7)
         pe = Dot(c + s * RIGHT, radius=0.12, color=VC)
         pm = Dot(c + s * np.array([HELIO_R2[0], HELIO_R2[1], 0]), radius=0.12, color=RED)
-        le = Text("Earth", font_size=TS, color=VC).next_to(pe, LEFT, buff=0.12)
+        le = Text("Earth", font_size=TS, color=VC).move_to(c + np.array([0.66, -0.45, 0]))
         lm = Text("Mars", font_size=TS, color=RED).next_to(pm, UL, buff=0.08)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
         self.req(in_box([c + 1.524 * s * dirv(a) for a in range(0, 360, 10)], LBOX), 1)
@@ -1221,10 +1221,10 @@ class Lecture(LectureScene):
                 m_.set_stroke(width=6)
         pics.move_to([-2.3, 0, 0]).align_to([0, CY0 + 0.6, 0], DOWN)
         rl = VGroup()
-        for pic in pics:
+        for pic, (d1_, d2_) in zip(pics, ((DOWN, LEFT), (UP + 0.4 * LEFT, RIGHT))):
             e_, a1_, a2_ = pic[0], pic[1], pic[2]
-            rl.add(MathTex(r"\mathbf r_1", font_size=MS, color=RC).next_to(a1_.get_end(), DOWN, buff=0.15))
-            rl.add(MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to(a2_.get_end(), LEFT, buff=0.15))
+            rl.add(MathTex(r"\mathbf r_1", font_size=MS, color=RC).next_to(a1_.get_end(), d1_, buff=0.15))
+            rl.add(MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to(a2_.get_end(), d2_, buff=0.15))
         for pic, lb in zip(pics, labs):
             lb.next_to(pic, UP, buff=0.3)
             if lb.get_left()[0] < CX0 + 0.1:

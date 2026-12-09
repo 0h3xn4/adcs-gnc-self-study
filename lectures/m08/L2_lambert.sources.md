@@ -48,11 +48,11 @@ questions.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Real case: porkchop plots map departure date against arrival date for Earth–Mars; each pair of dates gives a new trajectory (new departure c3 and arrival v∞); in the 2018 opportunity the best Type I (short-way) transfers need a departure c3 of 7.7 km²/s². Screen: heliocentric sketch (captioned "sketch"; the arc is a computed Lambert arc at scaled geometry), "best short-way trip: C3 ≈ 7.7 km²/s²", "one point on the map = one transfer orbit". | Vallado §12.3, pp. 954–956 | text (954–955); page image (956) |
+| 1 | Real case: porkchop plots map departure date against arrival date for Earth–Mars; each pair of dates gives a new trajectory (new departure c3 and arrival v∞); in the 2018 opportunity the best Type I (short-way) transfers need a departure c3 of 7.7 km²/s². Screen: heliocentric sketch (captioned "sketch"; the arc is a computed Lambert arc at scaled geometry), "best short-way transfer: C3 ≈ 7.7 km²/s²" (narration: "the best short way transfer needed a C three of about seven point seven"; the book describes the design space, not a flown trip), "one point on the map = one transfer orbit". | Vallado §12.3, pp. 954–956 | text (954–955); page image (956) |
 | 2 | Each such trajectory solves Lambert's problem for a departure and an arrival date (p. 954); Lambert's problem: two positions and the time of flight known, the orbit between them unknown (p. 467). | Vallado §12.3, p. 954; §7.6, p. 467 | text |
-| 3 | Where you are: lesson 1 burns and transfers; lesson 3 (initial orbit determination) uses the same tool: Lambert's problem is also an initial orbit-determination technique. | Vallado §7.6, p. 467 | text |
+| 3 | Where you are: lesson 1 burns and transfers; lesson 3 (initial orbit determination: Gibbs, Herrick–Gibbs, Gauss) uses f and g again. | lessons/m08/L3_initial_od.md; Vallado §7.6, p. 467 | lesson text |
 | 4 | Recap of M08 L1: ideal rocket equation Δv = g Isp ln(m_init/(m_init − m_prop)) (lesson: Isp g0 ln(m0/mf)); Hohmann = the two-impulse minimum change in velocity maneuver (Fig. 6-4), transfer time = half the period of the transfer orbit (Eq. 6-3); Δv of a plane change = 2 v cos φ_fpa sin(Δi/2) (Eq. 6-19): the smaller the velocity, the less Δv. Screen: Δv = Isp g0 ln(m0/mf); "half an ellipse"; 2 v sin(Δi/2) (circular orbit, φ_fpa = 0). | Vallado §6.7.1, p. 373; §6.3.1, p. 323, Fig. 6-4, Eq. (6-3); §6.4.2, p. 343, Eq. (6-19) | page images |
-| 5 | Kepler's equation has separate solutions for ellipse (KepEqtnE, eccentric anomaly E), parabola (KepEqtnP, B) and hyperbola (KepEqtnH, H). Screen: "ellipse · solve for E", "parabola · solve for B", "hyperbola · solve for H"; the three paths are computed with the universal propagator. | Vallado §2.2.5, p. 65 (Alg. 2), p. 69 (Alg. 3), p. 71 (Alg. 4) | text |
+| 5 | Module 3 solved Kepler's equation for the ellipse and the hyperbola (lessons/m03/L3); a parabola needs a third equation. Kepler's equation has separate solutions for ellipse (KepEqtnE, eccentric anomaly E), parabola (KepEqtnP, B) and hyperbola (KepEqtnH, H). Screen: "ellipse · solve for E", "parabola · solve for B", "hyperbola · solve for H"; the three paths are computed with the universal propagator. | Vallado §2.2.5, p. 65 (Alg. 2), p. 69 (Alg. 3), p. 71 (Alg. 4) | text |
 | 6 | The universal variable gives one formulation for all orbit types (an orbit-determination system for all orbit types needs a universal approach; Algorithm 8 uses universal variables and one formulation for all orbit types). α = 1/a = −v0²/μ + 2/r0 is valid for all orbits; Algorithm 8 uses its sign (α > 0 circle or ellipse, |α| ≈ 0 parabola, α < 0 hyperbola). | Vallado §2.2.4, p. 58; §2.3, pp. 92–93 (Algorithm 8) | text (58, 92); page image (93) |
 | 7 | Stumpff functions c2 = (1 − cos √ψ)/ψ, c3 = (√ψ − sin √ψ)/√ψ³ (Eq. 2-49); hyperbolic forms for ψ < 0 (cosh, sinh); lesson: C = c2, S = c3, z = ψ = α χ² (Eq. 2-48: ψ = χ²/a). | Vallado §2.2.4, pp. 61–62, Eqs. (2-48), (2-49) | page image (62); text (61) |
 | 8 | At z = 0: C = 1/2, S = 1/6 (Algorithm 1); the formulation allows a smooth transition over all ranges of ψ (p. 63); the lesson: both are smooth through z = 0. Plain words: the same code serves all three types. | Vallado §2.2.4, p. 63 (Algorithm 1); lesson | page image |
@@ -66,24 +66,24 @@ questions.
 | 16 | (Quick-check answer) Δt = 0 gives χ = 0, so f = 1, g = 0: r = r0. | lesson (the f, g formulas with χ = 0); computed | numeric (asserted) |
 | 17 | Key: f ġ − ḟ g = 1 for every step; it follows from the constant angular momentum (h = (f ġ − ḟ g) h). Computed for this step: 1.000000000. | Vallado §2.3.1, pp. 83–84, Eq. (2-63) | text; numeric (asserted) |
 | 18 | Lambert's problem: two position vectors and the time of flight known, find the orbit; an initial orbit-determination technique and a transfer problem (rendezvous and intercept); the two-positions-and-time solution applies to intercept, rendezvous and ballistic-missile targeting. Screen: "orbit determination · intercept · rendezvous". | Vallado §7.6, p. 467; §7.1, p. 425 | text |
-| 19 | (Computed, after the prediction) the five transfers from r1 = 7000 km to r2 = 12000 km, 110° apart: 20 min is a hyperbola (z < 0), 30–120 min are ellipses. Fig. 7-13: shorter times give hyperbolic transfers. | computed; Vallado §7.6.4, p. 492, Fig. 7-13 | numeric (asserted); page image |
-| 20 | Lambert's original formulation provides a way to determine the minimum-energy transfer between the two endpoints (among the ellipses, the one with the smallest a: lesson); its size is D2. | Vallado §7.6.1, p. 470; lesson | text |
+| 19 | (Computed, after the prediction) the five transfers from r1 = 7000 km to r2 = 12000 km, 110° apart: 25 min is a hyperbola (z < 0), 30–120 min are ellipses. Fig. 7-13: shorter times give hyperbolic transfers. | computed; Vallado §7.6.4, p. 492, Fig. 7-13 | numeric (asserted); page image |
+| 20 | Among all ellipses through the two points, one has the smallest a: the minimum-energy transfer (smaller a gives no solution, Eq. 7-37); its size is D2 (value not shown). | Vallado §7.6.1, pp. 470, 472–473; lesson | text |
 | 21 | Short way (Δν < 180°) and long way (Δν > 180°); two paths satisfy the requirement; if the transfer method t_m is specified, the problem has one unique solution. Screen: computed short-way (45 min) and long-way (retrograde, 120 min) transfers, Δθ = 110° and 250°. | Vallado §7.6, p. 468, Fig. 7-8; p. 469, Eq. (7-33) | page image (468); text (469); numeric |
-| 22 | The trap: cos Δθ = r1·r2/(r1 r2) gives Δθ only in [0°, 180°]; compare the sign of (r1 × r2)_z with the wanted sense (lesson); Vallado selects the branch with t_m in sin Δν (Eq. 7-33). | lesson; Vallado §7.6, p. 469, Eq. (7-33) | lesson text; text |
-| 23 | At Δν = 180° most techniques cannot determine a solution and the plane of the transfer orbit is not uniquely determined (p. 468); "If A = 0.0, we can't calculate the orbit" (Algorithm 58). Screen sketch: several arcs through the two points, captioned "sketch". | Vallado §7.6, p. 468; p. 492 (Algorithm 58) | page images |
+| 22 | The trap: cos Δθ = r1·r2/(r1 r2) gives Δθ only in [0°, 180°]; check whether (r1 × r2)_z is positive or negative and compare with the wanted sense (lesson; narration avoids "sign", heard "sine"); Vallado selects the branch with t_m in sin Δν (Eq. 7-33). | lesson; Vallado §7.6, p. 469, Eq. (7-33) | lesson text; text |
+| 23 | "One case breaks the method": at Δν = 180° most techniques cannot determine a solution and the plane of the transfer orbit is not uniquely determined (p. 468); "If A = 0.0, we can't calculate the orbit" (Algorithm 58). Screen sketch: several arcs through the two points, captioned "sketch". | Vallado §7.6, p. 468; p. 492 (Algorithm 58) | page images |
 | 24 | Key: two positions, a time and the transfer method (direction) give one orbit; avoid exactly 180°. | Vallado §7.6, p. 468 | page image |
 | 25 | Universal-variable Lambert: A (Eq. 7-60), y(z) = r1 + r2 + A(zS − 1)/√C, √μ Δt = (y/C)^{3/2} S + A√y (lesson forms of pp. 490–491 with χ = √(y/c2)). | Vallado §7.6.4, pp. 489–491, Eqs. (7-59), (7-60); lesson | page images |
 | 26 | Time against z: hyperbolic transfers have negative ψ, elliptical positive, parabolic ψ = 0 (Fig. 7-13); Δt grows with z (lesson, Fig. 7-13); y must stay positive (Algorithm 58: readjust ψ_low until y > 0). Screen: the computed curve for the example (monotonic, asserted), starting where y = 0. | Vallado §7.6.4, p. 492, Fig. 7-13; p. 493 (Algorithm 58); lesson | page images; numeric |
 | 27 | (Quick-check answer, key) short flights: hyperbolas, negative z (computed: 20 min lies left of z = 0, the parabola takes 27.8 min). | Vallado §7.6.4, p. 492, Fig. 7-13; computed | page image; numeric |
 | 28 | Bisection: bound the value of ψ, pick a trial value halfway, readjust the bounds (p. 489); Algorithm 58: if Δt_n ≤ Δt reset ψ_low, else reset ψ_up. | Vallado §7.6.4, pp. 489, 491; p. 493 (Algorithm 58) | text (489); page images (491, 493) |
 | 29 | (Computed) 45 min: 29 halvings from the bracket [−4, 12] to |Δt_n − Δt| < 10⁻⁶ s (Algorithm 58's stop rule, "to a microsecond"), z = 3.37 > 0: an ellipse. The full Algorithm 58 bracket [−4π, 4π²] with the lower bound readjusted gives the same z. | computed | numeric (asserted) |
-| 30 | Newtonian iteration works fine on most problems but fails to converge on many difficult (hyperbolic) orbits; bisection works well on all orbit types and is only about 5 % slower. | Vallado §7.6.4, p. 491 | page image |
+| 30 | Newtonian iteration works fine on most problems but fails to converge on many difficult (hyperbolic) orbits; bisection works well on all orbit types (narration: "works on all orbit types") and is only about 5 % slower. | Vallado §7.6.4, p. 491 | page image |
 | 31 | f = 1 − y/r1, g = A√(y/μ), ġ = 1 − y/r2; r2 = f r1 + g v1; v1, v2 left to the notebook (lesson). | Vallado §7.6.4, p. 491; p. 493 (Algorithm 58); lesson | page images |
 | 32 | Test: propagate v1 for 45 min with the Kepler solver: lands on r2 within 1 cm (computed 0.96 mm); the lesson: the grader propagates v1 and checks that r2 is reached. | lesson; computed | numeric (asserted) |
 | 33 | Key: bisection on z gives the orbit, propagation proves it. | Vallado §7.6.4, p. 491; lesson | as rows 28–32 |
 | 34 | Porkchop: changing the departure and/or arrival date gives a new trajectory (p. 954); each cell is one Lambert solution (lesson); the cell's cost = departure burn + arrival burn (lesson's notebook definition). Screen: an empty grid "departure time" × "flight time", one cell highlighted, its transfer. | Vallado §12.3, p. 954; lesson | text |
-| 35 | (Computed) one cell: circular 7000 km to circular 12000 km, 45 min: Δv1 ≈ 1.50 km/s, Δv2 ≈ 1.56 km/s, cell 3.07 km/s ("about three point one"). | computed | numeric (asserted) |
-| 36 | c3 = v∞² for hyperbolic trajectories, c3 = v² − 2μ/r in general (= twice the specific energy ξ = v²/2 − μ/r, p. 27; the lesson: twice the specific orbital energy); 2018 Mars: c3 about 7.7 km²/s² (p. 956); v∞ = √7.7 = 2.8 km/s (computed). | Vallado §1.3.3, p. 27; §12.3, p. 956; lesson | page images; numeric (asserted) |
+| 35 | (Computed) one cell: circular orbit of radius 7000 km to circular 12000 km, 45 min: Δv1 ≈ 1.50 km/s, Δv2 ≈ 1.56 km/s, cell 3.07 km/s ("about three point one"). | computed | numeric (asserted) |
+| 36 | departure v∞; c3 = 2ξ = v∞² (p. 950); c3 = v∞² for hyperbolic trajectories, c3 = v² − 2μ/r in general (= twice the specific energy ξ = v²/2 − μ/r, p. 27; the lesson: twice the specific orbital energy); 2018 Mars: c3 about 7.7 km²/s² (p. 956); v∞ = √7.7 = 2.8 km/s (computed). | Vallado §1.3.3, p. 27; §12.2, p. 950; §12.3, p. 956; lesson | page images; text (950); numeric (asserted) |
 | 37 | The notebook builds a full grid for a LEO-to-LEO transfer and asks for a prediction of the cheap valleys first (lesson). | lesson | lesson text |
 | 38 | Key: each cell is one Lambert solution; the porkchop plot quickly identifies favorable transfers. | Vallado §12.3, pp. 954–955 | text |
 | 39 | Recap (one key block, five pictures): C and S let one variable cover every orbit type, with a series near zero; f and g carry the old state to the new one; Lambert takes two positions, a time and a direction; a bisection on z solves it; a porkchop grid repeats it cell by cell. | Vallado §2.2.4, pp. 62–63; §2.3, p. 94; §7.6, p. 468; §7.6.4, p. 491; §12.3, p. 954 | as rows 7–38 |
@@ -93,7 +93,7 @@ questions.
 - Chapter 1: three starts from r0 = 7000 km with tangential speeds 8.4 km/s, escape speed √(2μ/r0) = 10.7 km/s and 12.0 km/s; α > 0, α = 0 (to rounding), α < 0 (asserted); all three paths are sampled with the same universal-variable propagator (Newton on χ, f and g).
 - Trap: C(10⁻¹²) closed form in double precision 0.500044; the same closed form at 50 digits 0.500000000000 (asserted; relative error > 5 × 10⁻⁵).
 - Chapter 2: r0 = (7000, 0, 0) km, v0 = (1.5, 8.6, 0) km/s, Δt = 40 min (ellipse): Newton from Vallado's guess χ0 = √μ α Δt; the iterates χ0…χ4 (3 decimals) as on screen; the slope of the time equation equals the radius r (central difference, asserted to 10⁻⁷); f = −0.51, g = 1419 s; f ġ − ḟ g = 1.000000000; the final position agrees with a 4000-step RK4 integration of the two-body equation within 1 m; Δt = 0 gives f = 1, g = 0 (asserted).
-- Chapter 3: Lambert by bisection (Algorithm 58 with the lesson's A, y, Δt(z)) for 20, 30, 45, 70, 120 min: each propagated v1 lands on r2 within 5 cm; z < 0 only for 20 min; transfer angles 110° (prograde) and 250° (retrograde); the long-way 120-min transfer is retrograde and elliptic (asserted). A → 0 as Δθ → 180°.
+- Chapter 3: Lambert by bisection (Algorithm 58 with the lesson's A, y, Δt(z)) for 25, 30, 45, 70, 120 min: each propagated v1 lands on r2 within 5 cm; z < 0 only for 25 min; transfer angles 110° (prograde) and 250° (retrograde); the long-way 120-min transfer is retrograde and elliptic (asserted). A → 0 as Δθ → 180°.
 - Chapter 4: Δt(z) for the example is finite and strictly increasing from the y = 0 point (z = −5.74) to z = 12 (137 min); y < 0 at −4π, so the lower bound must move (asserted); parabola at 27.8 min; bisection on [−4, 12]: 29 halvings, z = 3.37; propagation miss 0.96 mm (asserted < 1 cm).
 - Chapter 5: one cell, circular 7000 km → circular 12000 km (target at 110° on arrival), 45 min: Δv1 = 1.50 km/s, Δv2 = 1.56 km/s, total 3.07 km/s; v∞ = √7.7 = 2.8 km/s (asserted).
 - Intro sketch: a Lambert arc with the same solver at a scaled geometry (Earth orbit radius 1, Mars 1.524, 150°), drawn as a "sketch".
@@ -102,7 +102,7 @@ questions.
 
 | on screen | checked against |
 |---|---|
-| "Earth to Mars, 2018", "best short-way trip: C3 ≈ 7.7 km²/s²", "one point on the map = one transfer orbit" | Vallado pp. 954 (text), 956 (page image) |
+| "Earth to Mars, 2018", "best short-way transfer: C3 ≈ 7.7 km²/s²", "one point on the map = one transfer orbit" | Vallado pp. 954 (text), 956 (page image) |
 | r1, r2, Δt ⇒ which orbit? | Vallado p. 467 |
 | recap: Δv = Isp g0 ln(m0/mf); "half an ellipse"; 2v sin(Δi/2) | Vallado p. 373; p. 323, Eq. (6-3); p. 343, Eq. (6-19) (φ_fpa = 0) |
 | "ellipse · solve for E", "parabola · solve for B", "hyperbola · solve for H" | Vallado pp. 65, 69, 71 (Algorithms 2–4) |
@@ -162,9 +162,11 @@ equations agree (Eqs. 2-49, 2-50, 2-63, 2-68, 7-33, 7-58 to 7-60; Algorithms 1,
 - "Vallado" is never spoken ("the book"). "conic" is avoided ("orbit type").
 - Listen-checked (cached clips transcribed with faster-whisper small.en, no
   prompt): "chi" is heard right once ("Chi") but as "g", "QI" or "she" in other
-  clips, so the narration says "chi" only once and "the universal variable" /
-  "that variable" elsewhere. "Stumpff" is heard "stump" (close to the German
-  name, but not right): respelling requested. "bisection" at the start of a
+  clips; the coordinator added the respelling chi -> "kye" (heard "chi" in the
+  final listen check). The narration says "chi" once and "the universal
+  variable" / "that variable" elsewhere. "Stumpff" is heard "stump" (close to the German
+  name, but not right); no respelling helps (coordinator), so the name is said
+  once only. "bisection" at the start of a
   sentence is heard "but schench" / "but Shenan" in three clips; inside a
   sentence it is heard right ("uses bisection", "with a bisection on z"), so it
   never starts a sentence. "porkchop" is heard "pork chop" (fine). "g is zero"
@@ -177,22 +179,26 @@ equations agree (Eqs. 2-49, 2-50, 2-63, 2-68, 7-33, 7-58 to 7-60; Algorithms 1,
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m08/L2.mp4`): 8.9 min (532 s), 46
-narration blocks, 1443 words, 33 citations, 0 visual findings, 0 style
-warnings. Long silences: the two prediction pauses (2.7 s, 2.8 s) and the two
-quick-check pauses (3.8 s, 4.2 s) only; the recap key block starts inside the
-last key clip of chapter 5 (no gap between the two key blocks). Frame review:
-a frame at the end of every block (four contact sheets), 1 frame/s over the
-bisection, full-size frames of the changed slides. Every `fitw` shrink was
-checked: none is left below the size minimums.
+Final render after the verifier findings (scratchpad `lectures_v4/m08/L2.mp4`):
+9.0 min, 46 narration blocks, 1459 words, 33 citations, 0 visual findings,
+0 style warnings. Long silences: the two prediction pauses (2.7 s, 2.8 s) and
+the two quick-check pauses (3.8 s, 4.2 s) only.
 
-Audio: four "no clean take" items and the full-track audit (5 cues, no clipping,
-clicks or overlaps, peak 0.877) list only recogniser ambiguities: "twenty
-eighteen" written 2018, "four thousand five hundred" 4500, "seven thousand"
-and "twelve thousand" as digits (each clip transcribed and checked), "short way"
-written "shortway", one dropped "the". Hiccups found in earlier takes were
-removed by rewording.
+Changes after verification v1: #1 "best short way transfer needed" (screen
+"best short-way transfer:"); #3 lesson three "uses f and g again"; #7 Module 3
+covered the ellipse and the hyperbola; #25 "among all ellipses through these
+two points", cite pp. 470, 472–473; #28 "One case breaks the method"; "sign"
+reworded to "positive or negative" (heard "sine"); optional: "works on all
+orbit types", "at a radius of seven thousand kilometers", "departure v
+infinity" with p. 950. Layout: Earth label off the Mars orbit; "45 min" label
+under the line at its right end; larger short/long panels with r1, r2 labels
+and the rule in the right column; Stumpff plot ends at z = 30; longer v0 arrow
+set off the arc; the family's hyperbola is now 25 min (curved, away from the
+r2 arrow); larger recap f, g thumbnail.
 
-Respelling requests for PHONON_RESPELL: "Stumpff" (heard "stump"), "chi"
-(heard "g", "QI", "she" in some clips), "bisection" at the start of a sentence
-(heard "but schench").
+Audio: four "no clean take" items and the full-track audit (5 cues, peak 0.889,
+no clipping, clicks or overlaps) list only recogniser number normalisation
+("twenty eighteen", "four thousand five hundred", "seven thousand", "twelve
+thousand"), "way" -> "wave" in the full track (the cut clip is heard "short
+way"), and one dropped "the". Listen check of the 12 changed blocks (cut clips,
+faster-whisper small.en): every changed sentence heard as written.
