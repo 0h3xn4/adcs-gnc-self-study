@@ -21,7 +21,7 @@ m05/L4_consistency: DONE (2026-12-09): 8.3 min, verified (0 WRONG, 4 UNSUPPORTED
 m06/L1_ekf: DONE (2026-12-09): 8.3 min, verified (0 WRONG, 3 UNSUPPORTED, layout fixed), clean render (0/0/0), changed blocks listen-checked, frames incl. the 1° inset checked. media/M06_L1_EKF.mp4. Lesson fixed (gain also uses the Jacobians).
 m06/L2_sensor_models: DONE (2026-12-09): 8.3 min, verified (2 WRONG, 2 UNSUPPORTED, layout fixed), clean render, changed blocks listen-checked, frames checked. media/M06_L2_Sensor_Models.mp4. Lesson fixed (std vs variance scaling, flicker noise, Wheeler Markov drift, M&C p.184 wording, star tracker "many").
 m06/L3_wahba: writer running
-m06/L4_mekf: writer running
+m06/L4_mekf: writer DONE (8.8 min, 0 visual findings); verifier running
 m06/L5_ukf: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
