@@ -721,7 +721,7 @@ class Lecture(LectureScene):
         g = VGroup(earth_disc(c, 0.3), polyline(arc_pts(c, 2.0, 150, 30), GREY_B, 4))
         for a in (98, 90, 82):
             g.add(ok(arrow2(c, c + 2.0 * dirv(a), RC, 5, 0.16)))
-        out.append(VGroup(g, cap(1, Text("close: Herrick-Gibbs", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("Herrick-Gibbs", font_size=TS))))
         # 3: Gauss: three lines of sight from a station, ranges unknown
         m = mid(2)
         c = m + np.array([-0.4, -1.4, 0])
@@ -731,7 +731,7 @@ class Lecture(LectureScene):
             g.add(dashed(st, st + 2.0 * dirv(a), DC, 5))
         g.add(ok(Square(side_length=0.18, color=WHITE, fill_color=WHITE, fill_opacity=1).move_to(st)))
         g.add(MathTex(r"\rho\,?", font_size=MS, color=DC).move_to(st + 1.5 * dirv(30) + 0.3 * UP))
-        out.append(VGroup(g, cap(2, Text("Gauss: three directions", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("Gauss: 3 directions", font_size=TS))))
         return out
 
     # ==================================================================
@@ -739,6 +739,40 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_measure(self):
         hd = self.heading("1 · What a station measures")
+        # batch versus sequential: the six passes on a 12 h time line (computed)
+        tx0, tx1, ty = -5.6, 5.6, 1.2
+
+        def TLX(t):
+            return tx0 + (tx1 - tx0) * t / SPAN
+        tl = ok(arrow2([tx0, ty, 0], [tx1 + 0.4, ty, 0], GREY_B, 5, 0.2))
+        tlab = VGroup(MathTex("0", font_size=MS, color=GREY_B).move_to([tx0, ty - 0.45, 0]),
+                      MathTex(r"12\ \mathrm h", font_size=MS, color=GREY_B).move_to([tx1, ty - 0.45, 0]))
+        pdots = VGroup(*[ok(Rectangle(width=max(0.12, TLX(TG[p_[-1]]) - TLX(TG[p_[0]])), height=0.4, stroke_width=0,
+                                      fill_color=VC, fill_opacity=0.9).move_to([(TLX(TG[p_[0]]) + TLX(TG[p_[-1]])) / 2,
+                                                                                ty, 0])) for p_ in PASSES])
+        brace = ok(BraceBetweenPoints([tx0, ty + 0.35, 0], [tx1, ty + 0.35, 0], UP, color=DC))
+        btxt = Text("all passes at once → one state at epoch", font_size=TS, color=DC)
+        self.fitw(btxt, CX1 - CX0 - 0.4)
+        btxt.next_to(brace, UP, buff=0.12)
+        e0 = MathTex(r"\hat{\mathbf x}_0", font_size=MT, color=DC).move_to([tx0, ty - 1.2, 0])
+        kf = VGroup(Text("Kalman filter (Module 5):", font_size=TS, color=GREY_B),
+                    Text("one measurement after another", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
+        self.fitw(kf, CX1 - CX0 - 0.4)
+        kf.move_to([0.6, -1.9, 0])
+        steps_ = VGroup(*[ok(arrow2([TLX(TG[PASSES[k][0]]), ty - 0.9, 0], [TLX(TG[PASSES[k + 1][0]]), ty - 0.9, 0],
+                                    GREY_B, 5, 0.18)) for k in range(NPASS - 1)])
+        self.req(btxt.get_top()[1] < CY1 and kf.get_top()[1] < ty - 1.2, 24)
+        txt = ("Batch means all the data at once. The fit uses every pass together, and it gives one state, at one "
+               "epoch. The Kalman filter of Module five works through the data one step at a time instead.")
+        with self.S(txt, cite="Vallado §10.1, p. 734; lesson m08 L4") as t:
+            T = self.sent_times(t, txt)
+            self.swap([FadeIn(hd), FadeIn(tl), FadeIn(tlab), LaggedStart(*[FadeIn(d) for d in pdots],
+                                                                          lag_ratio=0.2)], rt=1.5)
+            self.at(t, T[1][0])
+            self.play(FadeIn(brace), FadeIn(btxt), FadeIn(e0), run_time=1.2)
+            self.at(t, T[2][0])
+            self.play(FadeIn(kf), LaggedStart(*[GrowArrow(a_) for a_ in steps_], lag_ratio=0.3), run_time=1.8)
+
         P = self.station_pic()
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
         self.req(in_box(np.array(arc_pts(P["c"], 2.45, 150, 30)), LBOX), 3)
@@ -753,8 +787,8 @@ class Lecture(LectureScene):
                "the satellite is rho. It is the satellite's position, minus the station's position.")
         with self.S(txt, cite="Vallado §4.4, p. 260 (Algorithm 26); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(P["earth"]), FadeIn(sk), Create(P["orbit"]), FadeIn(P["st"]),
-                       GrowArrow(P["aR"]), FadeIn(lR), FadeIn(spin)], rt=1.2)
+            self.swap([FadeIn(P["earth"]), FadeIn(sk), Create(P["orbit"]), FadeIn(P["st"]),
+                       GrowArrow(P["aR"]), FadeIn(lR), FadeIn(spin)], keep=[hd], rt=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(P["sat"]), GrowArrow(P["ar"]), FadeIn(lr), GrowArrow(P["arho"]), FadeIn(lrho),
                       run_time=1.5)
@@ -780,6 +814,17 @@ class Lecture(LectureScene):
             self.play(FadeIn(meas[1]), Indicate(P["arho"], color=VC, scale_factor=1.05), run_time=1.5)
             self.at(t, T[3][0])
             self.play(FadeOut(spin), FadeIn(meas[2]), run_time=1.0)
+
+        real = VGroup(Text("left out: signal delays,", font_size=TS, color=GREY_B),
+                      Text("sensor biases, site errors", font_size=TS, color=GREY_B)
+                      ).arrange(DOWN, buff=0.2)
+        self.fitw(real, RW - 0.3)
+        real.move_to([RX, 1.0, 0])
+        self.req(real.get_bottom()[1] > meas.get_top()[1] + 0.1 and real.get_top()[1] < eq1.get_bottom()[1] - 0.05, 25)
+        txt = ("A real system also models signal delays in the atmosphere, sensor biases, and errors in the station "
+               "position. This lesson leaves them out.")
+        with self.S(txt, cite="Vallado §4.2.1, p. 246; §10.8.5, p. 827; §10.8.6, p. 828; lesson m08 L4") as t:
+            self.play(FadeIn(real), run_time=1.0)
 
         # one pass: range (km) and range rate (km/s) over time (min)
         tm = (P3_TD - P3_TS[0]) / 60
@@ -863,7 +908,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, buff=0.45)
         self.fitw(eqs, RW - 0.3)
         eqs.move_to([RX, 1.5, 0])
-        txt = ("Your guess at epoch is a little off. Write the true state as the reference, plus a small deviation, "
+        txt = ("Your first orbit at epoch is a little off. Write the true state as the reference, plus a small deviation, "
                "delta x. To first order, one matrix carries that deviation from the epoch to any later time. It is "
                "the state transition matrix, Phi.")
         with self.S(txt, cite="Vallado §10.6, p. 779, Eqs. (10-23), (10-26); lesson m08 L4") as t:
@@ -875,6 +920,20 @@ class Lecture(LectureScene):
             self.play(Create(dev), GrowArrow(d1), FadeIn(l1), run_time=1.8)
             self.at(t, T[3][0])
             self.play(FadeIn(eqs[1]), run_time=1.0)
+
+        grid = VGroup(*[ok(Square(side_length=0.3, stroke_color=DC, stroke_width=4))
+                        .move_to([RX - 0.9 + 0.32 * i, -1.0 - 0.32 * j, 0]) for i in range(6) for j in range(6)])
+        gl = MathTex(r"\frac{\partial\mathbf x(t)}{\partial\mathbf x_0}", font_size=MS, color=DC)
+        gl.next_to(grid, RIGHT, buff=0.35)
+        self.req(gl.get_right()[0] < CX1 and grid.get_top()[1] < eqs.get_bottom()[1] - 0.2
+                 and grid.get_bottom()[1] > CY0, 26)
+        txt = ("In plain words, Phi is a table of sensitivities. Each entry says how much one part of the state at "
+               "time t moves, when one part of the epoch state changes.")
+        with self.S(txt, cite="Vallado §10.6, p. 779", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(FadeIn(grid), FadeIn(gl), run_time=1.2)
+            self.at(t, T[1][0])
+            self.play(Indicate(grid[14], color=WHITE, scale_factor=1.6), run_time=1.5)
 
         var = VGroup(MathTex(r"\dot\Phi(t, t_0) = A(t)\,\Phi(t, t_0)", font_size=MS, color=DC),
                      MathTex(r"\Phi(t_0, t_0) = I", font_size=MS),
@@ -888,6 +947,7 @@ class Lecture(LectureScene):
                "derivatives of the dynamics, taken along the reference orbit.")
         with self.S(txt, cite="Vallado §10.6, pp. 779–780, Eqs. (10-25), (10-27); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
+            self.play(FadeOut(grid), FadeOut(gl), run_time=0.6)
             self.at(t, T[1][0])
             self.play(FadeIn(var[0]), run_time=1.0)
             self.play(FadeIn(var[1]), run_time=0.8)
@@ -913,7 +973,8 @@ class Lecture(LectureScene):
         VGroup(side[0], side[1]).arrange(DOWN, buff=0.15)
         side.arrange(DOWN, buff=0.3)
         self.fitw(side, RW - 0.3)
-        side.move_to([RX + 0.4, 0.3, 0])
+        side.move_to([RX + 0.3, 0.3, 0])
+        self.req(side.get_right()[0] < CX1 - 0.05, 27)
         txt = ("For two body motion, A has a simple block shape. The top right block is the identity, because the "
                "position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements "
                "are your derivation, D five.")
@@ -934,10 +995,10 @@ class Lecture(LectureScene):
         cnt.next_to(stack, RIGHT, buff=0.4)
         tot = MathTex(r"6 + 36 = 42\ \text{equations}", font_size=MT, color=DC).move_to([RX, 0.9, 0])
         one = Text("one integration, together", font_size=TX, color=WHITE).move_to([RX, -0.3, 0])
-        why = Text("A needs the state at every step", font_size=TS, color=GREY_B).move_to([RX, -1.3, 0])
+        why = Text("A needs the state", font_size=TS, color=GREY_B).move_to([RX, -1.3, 0])
         self.fitw(tot, RW - 0.3)
         self.fitw(why, RW - 0.3)
-        txt = ("Here is the trap. A depends on the reference orbit itself. So you integrate the six state equations "
+        txt = ("Here is the trap. The matrix A depends on the reference orbit itself. So you integrate the six state equations "
                "and the thirty six matrix equations together. That is forty two equations, in one integration.")
         with self.S(txt, cite="Vallado §10.6, p. 780; lesson m08 L4") as t:
             T = self.sent_times(t, txt)
@@ -948,7 +1009,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(tot), FadeIn(one), run_time=1.0)
 
         # the nudge test
-        x0, x1, y0, y1 = -5.2, 1.6, -2.4, 1.6
+        x0, x1, y0, y1 = -5.2, 1.0, -2.4, 1.6
         gmax = 2.0
 
         def G(tmin, km):
@@ -963,7 +1024,8 @@ class Lecture(LectureScene):
         self.req(in_box(line.points, CBOX), 9)
         q = VGroup(Text("nudge: 100 m outward", font_size=TS, color=DC),
                    Text("after one orbit: gap?", font_size=TS, color=DC)).arrange(DOWN, buff=0.25)
-        q.move_to([4.4, 1.2, 0])
+        self.fitw(q, 4.4)
+        q.move_to([4.3, 1.2, 0])
         with self.S("Let's test it. Nudge the start one hundred meters outward. After one orbit, how far off is the "
                     "satellite?", tone="question") as t:
             self.swap([FadeIn(fr), FadeIn(q)], keep=[hd], rt=1.0)
@@ -973,8 +1035,8 @@ class Lecture(LectureScene):
                      MathTex(r"\text{line: } \Phi\,\delta\mathbf x_0", font_size=MS, color=DC),
                      MathTex(r"%.2f\ \mathrm{km}" % (GAP_LIN[-1] / 1e3), font_size=MT, color=DC)
                      ).arrange(DOWN, buff=0.35)
-        self.fitw(leg, 3.6)
-        leg.move_to([4.6, -1.0, 0])
+        self.fitw(leg, 4.3)
+        leg.move_to([4.3, -1.0, 0])
         self.req(leg.get_left()[0] > x1 + 0.6 and leg.get_top()[1] < q.get_bottom()[1] - 0.2, 10)
         txt = ("Let's compute it. The dots are two full nonlinear runs. The line is Phi times the nudge. After one "
                "orbit, the gap has grown to about one point nine kilometers, and the two agree to a few centimeters.")
@@ -998,8 +1060,8 @@ class Lecture(LectureScene):
         self.fitw(aa, x1 - x0 + 0.6)
         aa.move_to([(x0 + x1) / 2, 2.45, 0])
         self.req(aa.get_bottom()[1] > y1 + 0.35 and aa.get_right()[0] < q.get_left()[0] - 0.1, 11)
-        txt = ("It is one, to ten decimals. Two body motion is a Hamiltonian flow, so Phi is symplectic, and its "
-               "determinant stays one. That is a free test for your code.")
+        txt = ("It is one, to ten decimals. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its "
+               "determinant stays one. That gives you a free test for your code.")
         with self.S(txt, cite="Cunningham, Margolis & Woffinden, AAS 26-795 (NTRS 20260005716), p. 4, Eqs. (9)–(11); "
                               "lesson m08 L4", tone="key") as t:
             self.swap([ReplacementTransform(qq, aa)], keep=pic + [qq], rt=1.0)
@@ -1025,7 +1087,7 @@ class Lecture(LectureScene):
         hint.move_to([0, -1.0, 0])
         self.req(hint.get_top()[1] < row.get_bottom()[1] - 0.3, 12)
         txt = ("Now link each measurement to the epoch. The model h predicts the range and range rate from a state. "
-               "Its partials, H tilde, form a two by six matrix. One of its elements is your derivation, D six.")
+               "Its partials, H tilde, form a matrix with two rows and six columns. One of its elements is your derivation, D six.")
         with self.S(txt, cite="lesson m08 L4; Vallado §10.4.1, pp. 762–763") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(b0), GrowArrow(a01), FadeIn(l01), FadeIn(b1)], rt=1.0)
@@ -1061,7 +1123,7 @@ class Lecture(LectureScene):
         self.fitw(neq, CX1 - CX0 - 0.6)
         neq.move_to([0, 0.1, 0])
         txt = ("Stack the residuals, y k, the measured minus the predicted values. Weight each one by its inverse "
-               "variance. The correction that minimizes the weighted sum of squares solves the normal equations.")
+               "variance, so a precise measurement counts more than a noisy one. The correction that minimizes the weighted sum of squares solves the normal equations.")
         with self.S(txt, cite="Vallado §10.3, p. 757, Eq. (10-14); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(neq[0])], keep=[hd], rt=1.0)
@@ -1104,8 +1166,8 @@ class Lecture(LectureScene):
                              Text("position sigma (m)", font_size=TS, color=OKC),
                              xticks=[(xs[i], str(i + 1)) for i in range(NPASS)],
                              yticks=[(Y(1), "1"), (Y(10), "10"), (Y(100), "100"), (Y(1000), "1000")])
-        top1 = Text("≈ 47,000 km", font_size=TS, color=BAD).next_to([xs[0], y1, 0], RIGHT, buff=0.35)
-        self.req(top1.get_left()[0] > xs[0] and top1.get_right()[0] < xs[3], 14)
+        top1 = Text("≈ 47,000 km", font_size=TS, color=BAD).next_to([xs[0] + 0.3, y1 - 0.45, 0], RIGHT, buff=0.1)
+        self.req(top1.get_left()[0] > xs[0] and top1.get_right()[0] < x1, 14)
         vals = VGroup(MathTex(f"{SIGPOS_K[1]:.0f}", font_size=MS, color=OKC).next_to(bars[1], UP, buff=0.12),
                       MathTex(f"{SIGPOS_K[-1]:.0f}", font_size=MS, color=OKC).next_to(bars[-1], UP, buff=0.12))
         ans = VGroup(Text("No.", font_size=TX, color=OKC),
@@ -1153,7 +1215,7 @@ class Lecture(LectureScene):
                       ok(arrow2(boxes[2].get_left() + 0.1 * LEFT, boxes[3].get_right() + 0.1 * RIGHT, DC, 6, 0.22)),
                       ok(arrow2(boxes[3].get_top() + 0.1 * UP, boxes[0].get_bottom() + 0.1 * DOWN, DC, 6, 0.22)))
         self.req(in_box(np.vstack([b.get_critical_point(d) for b in boxes for d in (UL, DR)]), CBOX), 16)
-        txt = ("The problem is not linear, so you iterate. Solve for the correction, add it to the guess, and "
+        txt = ("The problem is not linear, so you iterate. Solve for the correction, add it to the reference, and "
                "integrate again. Then recompute the residuals and the partials, and solve again. This is "
                "differential correction.")
         with self.S(txt, cite="Vallado §10.3, p. 756; lesson m08 L4") as t:
@@ -1167,6 +1229,14 @@ class Lecture(LectureScene):
             self.play(GrowArrow(arrs[1]), run_time=0.8)
             self.at(t, T[3][0])
             self.play(Indicate(arrs, color=WHITE, scale_factor=1.05), run_time=1.5)
+
+        txt = ("In plain words, each loop asks one question. Which small change at epoch explains all the residuals "
+               "best? You apply it, and ask again.")
+        with self.S(txt, tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(boxes[2], color=DC, scale_factor=1.06), run_time=1.5)
+            self.at(t, T[2][0])
+            self.play(Indicate(boxes[3], color=DC, scale_factor=1.06), run_time=1.5)
 
         st = VGroup(MathTex(r"\text{rms} = \sqrt{\frac{1}{2m}\sum_k \mathbf y_k^T W_k\,\mathbf y_k}", font_size=MS),
                     MathTex(r"\left|\frac{\text{rms}_{old} - \text{rms}_{new}}{\text{rms}_{old}}\right| \le \epsilon",
@@ -1211,11 +1281,11 @@ class Lecture(LectureScene):
                      MathTex(RMS_S[5], font_size=MS, color=OKC).next_to(bars[5], UP, buff=0.12))
         self.req(lab[0].get_top()[1] < CY1, 18)
         note = VGroup(Text("5 corrections → ≈ 1", font_size=TS, color=OKC),
-                      Text("6th: no change → stop", font_size=TS, color=OKC)).arrange(DOWN, buff=0.25)
+                      Text("next: no change → stop", font_size=TS, color=OKC)).arrange(DOWN, buff=0.25)
         self.fitw(note, 4.6)
         note.move_to([4.0, -1.5, 0])
         txt = ("Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The "
-               "sixth changes nothing. The book seldom needs more than six or seven iterations, from a good start.")
+               "next one changes nothing. The book seldom needs more than six or seven iterations, from a good start.")
         with self.S(txt, cite="Vallado §10.3, p. 757") as t:
             T = self.sent_times(t, txt)
             self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars[:6]], lag_ratio=0.35), FadeIn(lab[0]),
@@ -1228,10 +1298,11 @@ class Lecture(LectureScene):
         assert clipf == [False, True, True, True]
         base = ok(Line([1.3, y0, 0], [3.9, y0, 0], color=GREY_B, stroke_width=4))
         topf = Text("diverges", font_size=TX, color=BAD).move_to([5.3, 1.0, 0])
-        g5 = Text("start 5× farther", font_size=TS, color=BAD).move_to([5.0, -1.2, 0])
+        g5 = VGroup(Text("start", font_size=TS, color=BAD), Text("5× farther", font_size=TS, color=BAD)
+                    ).arrange(DOWN, buff=0.15).move_to([5.3, -1.2, 0])
         self.req(g5.get_right()[0] < CX1, 19)
         txt = ("Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every "
-               "step. A guess close to the truth is why lesson three exists.")
+               "step. A start close to the truth is why lesson three exists.")
         with self.S(txt, cite="Vallado §10.3, p. 756", tone="key") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(g5)], keep=[hd, fr, bars, lab, one], rt=0.8)
@@ -1336,7 +1407,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(nees[2]), run_time=1.0)
 
-        hx0, hx1, hy0, hy1 = -5.6, 1.6, -2.4, 1.6
+        hx0, hx1, hy0, hy1 = -5.6, 1.6, -2.4, 1.2
         cmax = 160.0
         assert HIST_NEES.max() < cmax and CHI6.max() < cmax
 
@@ -1371,17 +1442,21 @@ class Lecture(LectureScene):
             self.play(Create(mline), FadeIn(res[2]), Create(curve), FadeIn(res[3]), run_time=1.5)
 
         lim = VGroup(Text("P knows only your models", font_size=TX, color=BAD),
-                     Text("force-model errors grow with time", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.25)
+                     Text("station off by 500 m → orbit off by ≥ 500 m", font_size=TS, color=WHITE),
+                     Text("force-model errors grow with time", font_size=TS, color=WHITE))
+        lim.arrange(DOWN, buff=0.5)
         self.fitw(lim, CX1 - CX0 - 0.6)
-        lim.move_to([0, 2.35, 0])
-        self.req(lim.get_bottom()[1] > hy1 + 0.3, 23)
-        txt = ("One limit remains. P knows only the models you gave it. Even a perfect epoch state degrades over time, "
-               "through force model errors.")
-        with self.S(txt, cite="Vallado §10.8.4, p. 825; §10.3, p. 757", tone="key") as t:
+        lim.move_to([0, 0.2, 0])
+        txt = ("One limit remains. P knows only the models you gave it. A station position that is off by five hundred "
+               "meters puts at least that error into the orbit, unless the fit estimates it. And even a perfect epoch "
+               "state degrades over time, through force model errors.")
+        with self.S(txt, cite="Vallado §10.8.5, p. 827; §10.8.4, p. 825; §10.3, p. 757", tone="key") as t:
             T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(lim[0]), run_time=1.0)
-            self.at(t, T[2][0])
+            self.swap([FadeIn(lim[0])], keep=[hd], rt=1.0)
+            self.at(t, T[1][0])
             self.play(FadeIn(lim[1]), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(FadeIn(lim[2]), run_time=1.0)
             self.ch_recap(t)
 
     # ==================================================================
@@ -1446,7 +1521,7 @@ class Lecture(LectureScene):
     def ch_recap(self, t_prev):
         hd = self.heading("Recap")
         th = self.thumbs()
-        txt = ("Here are the five ideas. A station measures range and range rate. Phi carries a small error from the "
+        txt = ("Here are the five ideas. A station measures range and range rate. The transition matrix carries a small error from the "
                "epoch to any time. The normal equations collect every measurement into one six by six system. You "
                "iterate until the weighted RMS stops changing. And you trust P only after the residuals and the NEES "
                "agree with it.")
@@ -1466,7 +1541,7 @@ class Lecture(LectureScene):
         self.fitw(nxt[1], CX1 - CX0 - 0.3)
         self.fitw(nxt[2], CX1 - CX0 - 0.3)
         with self.S("Next, open the lesson notebook. Write the five functions, and run the lesson check. Before the "
-                    "project, predict which direction one station sees worst. Then derive D five and D six on "
+                    "project, decide which direction one station sees worst. Then derive D five and D six on "
                     "paper.") as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)

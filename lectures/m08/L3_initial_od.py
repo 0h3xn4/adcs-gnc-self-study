@@ -625,7 +625,8 @@ class Lecture(LectureScene):
         """Orbit, Earth and r1, r2, r3 of the Gibbs example (scene centre c, scale s)."""
         orb = polyline(to_scene(G_ELL, c, s), GREY_B, 5)
         earth = VGroup(earth_disc(c, 0.25),
-                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
+                       VGroup(Text("Earth", font_size=TS, color=GREY_B), Text("drawn small", font_size=TS, color=GREY_B))
+                       .arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([0, -2.7, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
         pts = [c + s * np.array([r[0], r[1], 0]) for r in G_R]
         arrs = [ok(arrow2(c, p, RC, 7, 0.24)) for p in pts]
         labs = []
@@ -696,8 +697,8 @@ class Lecture(LectureScene):
                    Text("an orbit", font_size=TX, color=GC)).arrange(DOWN, buff=0.3)
         self.fitw(q, RW - 0.4)
         q.move_to([RX, 0.2, 0])
-        txt = ("Gauss used two angles, right ascension and declination, at three times. From those alone, he found "
-               "the orbit. Today you learn his method, and two simpler ones.")
+        txt = ("To find the orbit, Gauss used just two angles at three times, right ascension and declination. That "
+               "was enough. Today you learn his method, and two simpler ones.")
         with self.S(txt, cite="Vallado §7.1, p. 425") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(q[0]), FadeIn(q[1])], keep=[sun, orb, seen, gap, found, sk], rt=1.0)
@@ -1056,10 +1057,12 @@ class Lecture(LectureScene):
         arc_all = path(G_R0, G_V0, 50 * 60.0, 120)
         orb = polyline(to_scene(arc_all, c, s), GREY_B, 5)
         earth = VGroup(earth_disc(c, 0.25),
-                       Text("Earth drawn small", font_size=TS, color=GREY_B).move_to([-4.7, 2.55, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
+                       VGroup(Text("Earth", font_size=TS, color=GREY_B), Text("drawn small", font_size=TS, color=GREY_B))
+                       .arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([0, -2.7, 0]).align_to([CX0 + 0.15, 0, 0], LEFT))
         pass_pts = path(G_R0, G_V0, 4 * 60.0, 40)
-        dots = VGroup(polyline(to_scene(pass_pts, c, s), HC, 9),
-                      *[Dot(p, radius=0.07, color=WHITE) for p in to_scene(pass_pts, c, s)[::4]])
+        _pp = to_scene(pass_pts, c, s)
+        dots = VGroup(polyline(_pp, HC, 14),
+                      Text("one pass", font_size=TS, color=HC).next_to(_pp[-1], LEFT, buff=0.3))
         ok(dots)
         info = VGroup(Text("one radar pass:", font_size=TX, color=WHITE),
                       Text("hundreds of observations,", font_size=TS, color=HC),
@@ -1296,7 +1299,7 @@ class Lecture(LectureScene):
                     Text("how many sightings?", font_size=TX, color=MC)).arrange(DOWN, buff=0.35)
         self.fitw(qq, RW - 0.4)
         qq.move_to([RX, 0.3, 0])
-        with self.S("Time for a quick check. An orbit needs six numbers. How many sightings do you need?",
+        with self.S("Time for a quick check. Every orbit needs six numbers. How many sightings do you need?",
                     tone="question") as t:
             self.swap([FadeIn(qq)], keep=pic, rt=0.8)
         self.wait(QPAUSE)
@@ -1328,7 +1331,7 @@ class Lecture(LectureScene):
         u1 = (p1 - c) / np.linalg.norm(p1 - c)
         u3 = (pts[1] - p1) / np.linalg.norm(pts[1] - p1)
         l1s = MathTex(r"c_1\mathbf r_1", font_size=MS, color=MC).move_to((c + p1) / 2 + 0.55 * np.array([u1[1], -u1[0], 0]))
-        l3s = MathTex(r"c_3\mathbf r_3", font_size=MS, color=MC).move_to((p1 + pts[1]) / 2 + 0.6 * np.array([u3[1], -u3[0], 0]))
+        l3s = MathTex(r"c_3\mathbf r_3", font_size=MS, color=MC).move_to(p1 + 0.3 * (pts[1] - p1) + 0.45 * np.array([-u3[1], u3[0], 0]) + np.array([-0.08, 0, 0]))
         eq = VGroup(MathTex(r"\mathbf r_2 = c_1\mathbf r_1 + c_3\mathbf r_3", font_size=MT, color=MC),
                     MathTex(r"c_1 = \frac{g_3}{f_1g_3 - f_3g_1}", font_size=MS),
                     MathTex(r"c_3 = \frac{-g_1}{f_1g_3 - f_3g_1}", font_size=MS),

@@ -161,4 +161,24 @@ c1 and c3). Remarks, no disagreement in substance:
 
 ## Render
 
-(filled in after the final render)
+Final render (scratchpad `lectures_v4/m08/L3.mp4`): 8.0 min (482 s), 44
+narration blocks, 1289 words, 31 citations, 0 visual findings, 0 style
+warnings. Long silences: only the intended pauses (2.7 s prediction pauses in
+chapters 1, 3 and 5; 3.7 s and 4.2 s quick-check pauses in chapters 2 and 4).
+Frame review: a frame at the end of every block (four contact sheets, after
+two rounds of fixes: Earth drawn small and captioned in the Gibbs/Gauss
+pictures, the misfit sketch kept inside the grid, the angle sketch enlarged,
+the root plot labelled by a legend, the c1 r1 / c3 r3 labels moved off the
+arrows), 1 frame/s over the moving passages (the misfit descent, the Gibbs
+build-up, the radar pass, the c1 r1 + c3 r3 construction, the refinement
+loop), full-size crops of the angle sketch and the Gauss plane picture.
+
+Audio audit (`gnclab.audio_audit`, 44 cues): no clipping, clicks or overlaps,
+peak 0.817. Remaining items are recogniser ambiguities only: "first" /
+"eighteen oh one" written 1st / 1801; "Gauss" written "Goss" (see above);
+"root" written "route"; "it" written "its". Hiccups and dropped words found
+in earlier takes ("Herrick gives", "degree A", "site" heard "sight", hiccups
+in two Gauss blocks) were removed by rewording.
+
+Respelling request for PHONON_RESPELL: "Gauss" ("Gowss" is transcribed
+"Goss" in about half the places in this lecture; a listener check is needed).
