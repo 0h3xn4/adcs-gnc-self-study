@@ -844,16 +844,16 @@ class Lecture(LectureScene):
         self.fitw(rows, RW - 0.4)
         rows.move_to([RX, 0.6, 0])
         three = Text("three separate solvers", font_size=TS, color=GREY_B).move_to([RX, -1.3, 0])
-        txt = ("In Module three, you solved Kepler's equation for the ellipse and the hyperbola, with two different "
-               "equations. A parabola needs a third one. Three orbit types, three separate solvers.")
+        txt = ("In Module three, you solved Kepler's equation for the ellipse and the hyperbola. Those were two "
+               "different equations. A parabola needs a third one. Three orbit types, three separate solvers.")
         with self.S(txt, cite="Vallado §2.2.5, pp. 65, 69, 71 (Algorithms 2–4)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(earth), FadeIn(start), FadeIn(lab0)], rt=1.0)
             self.play(Create(paths[0]), FadeIn(rows[0]), run_time=1.5)
             self.play(Create(paths[2]), FadeIn(rows[2]), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Create(paths[1]), FadeIn(rows[1]), run_time=1.2)
             self.at(t, T[2][0])
+            self.play(Create(paths[1]), FadeIn(rows[1]), run_time=1.2)
+            self.at(t, T[3][0])
             self.play(FadeIn(three), run_time=0.8)
 
         al = MathTex(r"\alpha = \frac{1}{a} = \frac{2}{r_0} - \frac{v_0^2}{\mu}", font_size=MT)
@@ -1168,8 +1168,8 @@ class Lecture(LectureScene):
                      Text("ellipses", font_size=TS, color=EC)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         leg.move_to([RX, -1.35, 0])
         cm = Text("computed", font_size=TS, color=GREY_B).move_to([RX, -2.7, 0])
-        txt = ("Let's compute five of them. A short flight needs a fast, flat path. At twenty five minutes, it is "
-               "a hyperbola, in red. Longer flights swing higher, on ellipses, in green.")
+        txt = ("Let's compute five of them. A short flight needs a fast and flat path. The twenty five minute "
+               "path is a hyperbola, in red. Longer flights swing higher, on ellipses, in green.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(cm)], keep=[hd, earth, a1, a2, l1, l2, prob, uses], rt=0.8)
@@ -1213,12 +1213,13 @@ class Lecture(LectureScene):
             labs.add(MathTex(lab, font_size=MS, color=col))
         pics.arrange(RIGHT, buff=1.3, aligned_edge=DOWN)
         room_h = (CY1 - 0.05) - (CY0 + 0.15) - labs[0].height - 0.3
-        k_ = min(room_h / pics.height, 8.3 / pics.width)
+        room_h -= 0.45
+        k_ = min(room_h / pics.height, 7.6 / pics.width)
         pics.scale(k_)
         for m_ in pics.get_family():
             if isinstance(m_, Arrow):
                 m_.set_stroke(width=6)
-        pics.move_to([-2.1, 0, 0]).align_to([0, CY0 + 0.15, 0], DOWN)
+        pics.move_to([-2.3, 0, 0]).align_to([0, CY0 + 0.6, 0], DOWN)
         rl = VGroup()
         for pic in pics:
             e_, a1_, a2_ = pic[0], pic[1], pic[2]
@@ -1226,6 +1227,8 @@ class Lecture(LectureScene):
             rl.add(MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to(a2_.get_end(), LEFT, buff=0.15))
         for pic, lb in zip(pics, labs):
             lb.next_to(pic, UP, buff=0.3)
+            if lb.get_left()[0] < CX0 + 0.1:
+                lb.shift((CX0 + 0.1 - lb.get_left()[0]) * RIGHT)
         top_ = max(lb.get_top()[1] for lb in labs)
         for lb in labs:
             lb.align_to([0, top_, 0], UP)
