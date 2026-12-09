@@ -195,3 +195,25 @@ image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
   "D seven". Model names (NRLMSIS-00, JB-08, DTM, F10.7, Ap) are on screen only.
 - "rho over B" and "you subtract omega cross r from v" (the full audit dropped the spoken "minus" in "v minus omega cross r") for the symbols being built on screen.
 - "Minotaur" and "Skylab" are spoken as written (check in the clip audit).
+
+## Render
+
+Final render (scratchpad `lectures_v4/m04/L3.mp4`): 8.7 min (525 s), 52
+narration blocks, 1396 words, 38 citations, 0 visual findings, 0 style
+warnings, 0 take warnings. Long silences: the four prediction pauses
+(2.7–2.8 s), the two quick-check pauses (3.7 s), and 1.5 s between the two
+recap key sentences. Frame review: a frame at the end of every block and
+1 frame/s over the whole video (contact sheets); no overlap, clipping or
+leftover object was found.
+
+Audio audit: 52 clips, 0 with problems; no clipping, clicks or overlaps (peak
+0.89). One full-track finding is from the recognizer writing numbers as digits:
+"a thousand kilometers" is transcribed as 1000 (cue similarity 0.80). Accepted.
+
+Changes after the first full render: the prograde question is one line
+("prograde: drag up or down?", it overlapped the speed line); "shrinks the
+orbit", "the orbit lifetime" (the recognizer heard "an" as "in"); "you subtract
+omega cross r from v" (the spoken "minus" was dropped); "It came down in a
+remote part of Australia. That was luck." and a separate one-sentence block
+"So the density falls fast down low, and slowly higher up." (both had a short
+voice hiccup at the end of a long clip); the title card says "about 9 minutes".

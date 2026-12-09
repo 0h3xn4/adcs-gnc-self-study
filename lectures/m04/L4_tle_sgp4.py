@@ -1052,10 +1052,12 @@ class Lecture(LectureScene):
         l_k = Text("as osculating", font_size=TS, color=KP).next_to(p_k, UP, buff=0.25)
         q = Text("mean elements as osculating?", font_size=TX, color=HL).move_to([3.3, 2.3, 0])
         self.fitw(q, 6.2)
-        dirs = VGroup(ok(arrow2(np.array([4.0, -2.65, 0]), np.array([5.5, -2.65, 0]), GREY_B, 5, 0.2)),
-                      Text("along-track", font_size=TS, color=GREY_B).move_to([4.75, -2.25, 0]),
-                      ok(arrow2(np.array([2.6, -2.65, 0]), np.array([2.6, -1.35, 0]), GREY_B, 5, 0.2)),
-                      Text("radial", font_size=TS, color=GREY_B).move_to([2.0, -1.6, 0]))
+        dirs = VGroup(ok(arrow2(np.array([3.4, -2.75, 0]), np.array([4.8, -2.75, 0]), GREY_B, 5, 0.2)),
+                      Text("along-track", font_size=TS, color=GREY_B).move_to([4.8, -2.38, 0]),
+                      ok(arrow2(np.array([3.4, -2.75, 0]), np.array([3.4, -1.6, 0]), GREY_B, 5, 0.2)),
+                      Text("radial", font_size=TS, color=GREY_B).move_to([2.75, -2.05, 0]))
+        assert dirs[1].get_left()[0] > 3.5 and dirs[3].get_right()[0] < 3.3 and dirs[3].get_top()[1] < -1.7
+        assert arc.get_right()[0] < 3.2                               # the orbit arc ends left of the legend
         with self.S("Before I show it. You load the TLE numbers into a Kepler conversion, as if they were osculating. "
                     "Where does the ISS end up?", tone="question") as t:
             self.swap([FadeIn(arc), FadeIn(p_s), FadeIn(l_s), FadeIn(q), FadeIn(dirs)], keep=[hd], rt=1.0)
@@ -1169,8 +1171,8 @@ class Lecture(LectureScene):
         th = TH0 / D2R - 360                                          # drawn clockwise: -32.2 deg
         gtr = ValueTracker(0.0)
         gw = always_redraw(lambda: gw_line(c, Rd, gtr.get_value()))
-        arc = always_redraw(lambda: angle_arc(c, 0.75, min(0, gtr.get_value()), max(0, gtr.get_value()) + 1e-3, GR, 5))
-        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + 1.25 * dirv(-16) + 0.05 * DOWN)
+        arc = always_redraw(lambda: angle_arc(c, 1.45, min(0, gtr.get_value()), max(0, gtr.get_value()) + 1e-3, GR, 5))
+        thl = MathTex(r"\theta_{GMST}", font_size=MS, color=GR).move_to(c + 2.3 * dirv(-13))
         gwl = Text("Greenwich", font_size=TS, color=GR).move_to(c + np.array([0.6, -2.05, 0]))
         eq = MathTex(r"\mathbf r_{PEF} = R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MT, color=GR)
         self.fitw(eq, RW - 0.2)
@@ -1454,8 +1456,8 @@ class Lecture(LectureScene):
         k0, k1 = int(np.searchsorted(TE, M_UP)), int(np.searchsorted(TE, M_DOWN))
         seg = polyline([P(t_, e_) for t_, e_ in zip(TE[k0:k1], EL[k0:k1])], GR, 11)
         span = ok(DoubleArrow(P(M_UP, -10), P(M_DOWN, -10), buff=0, color=GR, stroke_width=6, tip_length=0.2))
-        sl = MathTex(rf"\approx {ABOVE:.0f}\ \mathrm{{min}}", font_size=MS, color=GR).move_to(
-            (P(M_UP, -10) + P(M_DOWN, -10)) / 2 + 0.42 * DOWN + 0.9 * RIGHT)
+        sl = MathTex(rf"\approx {ABOVE:.0f}\ \mathrm{{min}}", font_size=MS, color=GR).next_to(span, RIGHT, buff=0.2)
+        assert P(0, -20.0)[1] + 0.1 < sl.get_bottom()[1] and sl.get_top()[1] < P(0, 0)[1] - 0.1
         txt = ("About five minutes. Only the part of the curve above the line counts. The rest of the pass is lost.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)

@@ -577,7 +577,7 @@ class Lecture(LectureScene):
         sc = path_pts[22]
         craft = Dot(sc, radius=0.11, color=WHITE)
         unc = ok(Ellipse(width=1.3, height=0.6, color=EC, stroke_width=6).rotate(30 * D2R).move_to(sc))
-        sk = Text("sketch: a best guess, and how sure it is", font_size=TS, color=GREY_B).move_to([LX, -2.85, 0])
+        sk = Text("sketch, not to scale", font_size=TS, color=GREY_B).move_to([LX, -2.85, 0])
         self.fitw(sk, LBOX[1] - LBOX[0] - 0.2)
         facts = VGroup(Text("NASA navigation filters:", font_size=TX, color=WHITE),
                        Text("Gemini, Apollo: dozens", font_size=TS, color=GREY_B),
@@ -691,19 +691,19 @@ class Lecture(LectureScene):
         a.move_to(c + 1.05 * LEFT)
         b.move_to(c + 1.05 * RIGHT)
         g = VGroup(a, b, ok(arrow2(a.get_right() + 0.05 * RIGHT, b.get_left() + 0.05 * LEFT, BC, 6, 0.18)))
-        out.append(VGroup(g, cap(0, Text("mean elements: SGP4 only", font_size=TS))))
+        out.append(VGroup(g, cap(0, Text("SGP4 only", font_size=TS))))
         # 2: GMST turn (top view)
         c = mid(1)
         R = 1.0
         g = VGroup(earth_disc(c, R), gw_line(c, R, 50), ok(arrow2(c, c + (R + 0.8) * RIGHT, GREY_B, 6, 0.22)),
                    angle_arc(c, 0.5, 0, 50, YELLOW))
-        out.append(VGroup(g, cap(1, MathTex(r"\mathbf r_{PEF} = R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MS))))
+        out.append(VGroup(g, cap(1, MathTex(r"R_3(\theta_{GMST})\,\mathbf r_{TEME}", font_size=MS))))
         # 3: elevation from the local up
         c = mid(2)
         s0 = c + np.array([-1.3, -0.65, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.2 * UP, GREEN, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.4 * dirv(35), YELLOW, 6, 0.18)), angle_arc(s0, 0.65, 0, 35, YELLOW, 5))
-        out.append(VGroup(g, cap(2, Text("elevation: from local up", font_size=TS))))
+        out.append(VGroup(g, cap(2, Text("el: from local up", font_size=TS))))
         return out
 
     # ==================================================================
@@ -748,7 +748,8 @@ class Lecture(LectureScene):
             self.at(t, T[5][0])
             self.play(FadeIn(gauss), run_time=1.0)
 
-        num = VGroup(MathTex(r"\sigma_1 = 2\ \mathrm m,\quad \sigma_2 = 1\ \mathrm m,\quad \rho = 0.6", font_size=MS),
+        num = VGroup(VGroup(MathTex(r"\sigma_1 = 2\ \mathrm m,\quad \sigma_2 = 1\ \mathrm m", font_size=MS),
+                            MathTex(r"\rho = 0.6", font_size=MS)).arrange(DOWN, buff=0.25),
                      VGroup(MathTex(r"P =", font_size=MT),
                             matrix_tex(P0, decimals=1, font_size=MT),
                             MathTex(r"\mathrm{m^2}", font_size=MS)).arrange(RIGHT, buff=0.2)).arrange(DOWN, buff=0.5)
@@ -907,7 +908,7 @@ class Lecture(LectureScene):
                       VGroup(MathTex(r"L =", font_size=MT),
                              MathTex(r"\begin{bmatrix} * & 0\\ * & * \end{bmatrix}", font_size=MT)).arrange(RIGHT, buff=0.2),
                       Text("lower triangular", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.35)
-        top = VGroup(zl, chol).arrange(DOWN, buff=0.55).move_to([RX, 0.55, 0])
+        top = VGroup(zl, chol).arrange(DOWN, buff=0.4).move_to([RX, 0, 0]).align_to([0, CY1 - 0.1, 0], UP)
         txt = ("To simulate measurement noise, you draw random samples with a given covariance. Your generator gives "
                "independent standard normals, z. Their cloud is round. So factor P first. The Cholesky factor L is lower "
                "triangular, and L times L transpose gives P.")
@@ -926,7 +927,7 @@ class Lecture(LectureScene):
         tdot = Dot(O + K * to3(M3), radius=0.11, color=EC)
         q = VGroup(MathTex(r"\mathbf x = \;?\;(\mathbf z)", font_size=MT, color=EC),
                    Text("mean m, covariance P", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
-        q.move_to([RX, -2.0, 0])
+        q.move_to([RX, CY0 + 0.15 + q.height / 2, 0])
         assert q.get_top()[1] < top.get_bottom()[1] - 0.1
         txt = "Here is a question for you. Which affine map of z gives mean m and covariance P?"
         with self.S(txt, tone="question") as t:
