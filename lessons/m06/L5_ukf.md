@@ -97,7 +97,9 @@ a reference angle, and wrap each residual.
 
 ### Cost and limits
 
-The UKF needs $2n+1$ evaluations of $h$ and one Cholesky factor per step.
+Each measurement update needs $2n+1$ evaluations of $h$ and one Cholesky factor;
+a nonlinear time update needs a second set of sigma points (Vedvik & Karlgaard
+2024, §2.1, Eq. 4 and p. 6).
 It needs no Jacobians and can be applied to non-differentiable functions
 (Markley et al. 2005, §I). It still rests on the Gaussian assumption: when
 the posterior is multi-peaked, heavy-tailed or skewed, particle filters

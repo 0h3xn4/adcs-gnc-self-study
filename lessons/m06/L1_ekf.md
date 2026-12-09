@@ -27,8 +27,8 @@ Jacobians
 
 $$ F = \frac{\partial f}{\partial \mathbf x}\Big|_{\hat{\mathbf x}^+}, \qquad H = \frac{\partial h}{\partial \mathbf x}\Big|_{\hat{\mathbf x}^-} $$
 
-The **mean** goes through the nonlinear functions. Only the **covariance**
-uses the Jacobians (M&C Table 12.3; discrete form Eqs. 12.129–12.131):
+The **mean** goes through the nonlinear functions. The **covariance** and
+the **gain** use the Jacobians (M&C Table 12.3; discrete form Eqs. 12.129–12.131):
 
 | Step | Mean | Covariance |
 | --- | --- | --- |
