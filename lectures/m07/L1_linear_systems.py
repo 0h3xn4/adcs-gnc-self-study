@@ -547,7 +547,7 @@ class Lecture(LectureScene):
         cp2, _ = cartpole(np.array([3.3, -1.55, 0]), 24.0, 1.05, labels=False)
         lin = Text("design tools of this module: linear models", font_size=TS, color=LC)
         self.fitw(lin, CX1 - CX0 - 0.4)
-        lin.move_to(top)
+        lin.move_to([1.6, 2.45, 0])
         txt = ("Left alone, the upright position is unstable. The body tips over. To design the controller that "
                "catches it, you start from an approximate linear model.")
         with self.S(txt, cite="FBS §3.2, Example 3.3, p. 3-14; §5.3, Example 5.7, p. 5-14; §6.4, p. 6-29") as t:
@@ -813,7 +813,7 @@ class Lecture(LectureScene):
         st = MathTex(r"\mathbf x = \begin{bmatrix} p & \theta & \dot p & \dot\theta \end{bmatrix}^T", font_size=MS)
         self.fitw(st, RW - 0.2)
         st.move_to([RX, 1.6, 0])
-        eqp = VGroup(Text("upright, at rest, u = 0:", font_size=TS, color=GC),
+        eqp = VGroup(Text("θ = 0, at rest, u = 0:", font_size=TS, color=GC),
                      Text("an equilibrium", font_size=TS, color=HC)).arrange(DOWN, buff=0.15).move_to([RX, 0.3, 0])
         d1 = VGroup(MathTex(r"A,\ B\ \text{about upright} = \;?", font_size=MS, color=LC),
                     Text("your derivation D1", font_size=TX, color=LC)).arrange(DOWN, buff=0.3).move_to([RX, -1.5, 0])
@@ -879,7 +879,7 @@ class Lecture(LectureScene):
         txt = ("You can derive A by hand. You can also let the computer nudge each state. A forward difference takes one "
                "small step ahead, and divides the change by the step. A central difference steps both ways, and divides "
                "by twice the step.")
-        with self.S(txt, cite="Shi et al., arXiv:2110.06380, §1, p. 2, Eq. (1.2); §3, p. 8, Eq. (3.11)") as t:
+        with self.S(txt, cite="Shi et al., arXiv:2110.06380, §1, p. 2, Eq. (1.2); §3, p. 9, Eq. (3.11)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(ax), Create(cur), FadeIn(dots[0]), FadeIn(sk)], rt=1.0)
             self.play(Create(tan), run_time=1.0)
@@ -893,7 +893,7 @@ class Lecture(LectureScene):
         o2 = MathTex(r"\text{error} \propto h^2", font_size=MS, color=SC).next_to(g2, DOWN, buff=0.25)
         txt = ("Both have a truncation error from the Taylor series. For the forward difference, it shrinks like the "
                "step. For the central difference, it shrinks like the step squared.")
-        with self.S(txt, cite="Shi et al., §2, p. 4, Eq. (2.1); §3, p. 8, Example 1; NASA TM-86382, p. 2, Eq. (2)") as t:
+        with self.S(txt, cite="Shi et al., §2, p. 4, Eq. (2.1); §3, p. 9, Example 1; NASA TM-86382, p. 2, Eq. (2)") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(tan, color=LC), run_time=1.2)
             self.at(t, T[1][0])
@@ -918,7 +918,7 @@ class Lecture(LectureScene):
             if e_ == -10:
                 continue
             yt.add(ok(line(ep.P(-1, e_) + 0.1 * LEFT, ep.P(-1, e_) + 0.1 * RIGHT, GC)))
-            yt.add(MathTex(rf"10^{{{e_}}}", font_size=MS, color=GC).next_to(ep.P(-1, e_), LEFT, buff=0.12))
+            yt.add(MathTex(rf"10^{{{e_}}}", font_size=MS, color=GC).next_to(ep.P(-1, e_), LEFT, buff=0.28))
         elab = Text("error", font_size=TS, color=GC).next_to(ep.P(-1, 0), RIGHT, buff=0.5)
         k = int(np.argmin(FD_E))
         left_pts = [P(h, e) for h, e in zip(FD_H[:k + 1], FD_E[:k + 1])]
@@ -937,10 +937,10 @@ class Lecture(LectureScene):
             self.seq(t, [(Create(c_left), 1.6), (FadeIn(dl), 0.6)])
         self.wait(PAUSE)
 
-        trl = polyline([P(h, e) for h, e in zip(FD_H, TR_LINE) if e > 1e-11], LC, 4)
+        trl = polyline([P(h, e) for h, e in zip(FD_H, TR_LINE) if e >= 1e-10], LC, 4)
         trl = DashedVMobject(trl, num_dashes=40)
         trl.audit_ok = True
-        rol = polyline([P(h, e) for h, e in zip(FD_H, RO_LINE) if e > 1e-11 and e < 1e-2], HC, 4)
+        rol = polyline([P(h, e) for h, e in zip(FD_H, RO_LINE) if e >= 1e-10 and e < 1e-2], HC, 4)
         rol = DashedVMobject(rol, num_dashes=40)
         rol.audit_ok = True
         ltr = Text("truncation", font_size=TS, color=LC).move_to(P(1e-4, TR_LINE[np.argmin(abs(FD_H - 1e-4))]) + np.array([-0.9, -0.6, 0]))
@@ -972,7 +972,7 @@ class Lecture(LectureScene):
                     Text("find it in the notebook", font_size=TS, color=GC),
                     Text("goal: 1e-8 accuracy", font_size=TS, color=GC)).arrange(DOWN, buff=0.12)
         self.fitw(cq, 7.4)
-        cq.move_to([-0.2, 1.6, 0])
+        cq.move_to([0.9, 1.6, 0])
         txt = ("Where is the sweet spot for the central difference? Find it yourself, in the notebook. The lesson "
                "check wants an accuracy of ten to the minus eight.")
         with self.S(txt) as t:
@@ -1022,7 +1022,7 @@ class Lecture(LectureScene):
         ld = always_redraw(lam_dots)
         ml = MathTex(r"e^{\lambda t}", font_size=MT, color=WHITE).move_to(mp.P(4, 2.7) + 0.25 * UP)
         txt = ("Now the big question. Does the linear system return to its equilibrium, or run away? Its free motion "
-               "is a sum of modes, e to the lambda t, one for each eigenvalue lambda of A.")
+               "is a sum of modes, e to the lambda t, one for each eigenvalue lambda of A, when the eigenvalues are distinct.")
         with self.S(txt, cite="FBS §5.3, p. 5-12; §9.5, p. 9-23") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(sp), FadeIn(lre), FadeIn(lim), FadeIn(max_), FadeIn(tl)], rt=1.0)
@@ -1104,7 +1104,7 @@ class Lecture(LectureScene):
         rec.move_to([0, 2.45, 0])
         mk = MathTex(r"\lambda^k", font_size=MT).move_to(sp2.P(4, 2.7) + 0.25 * UP)
         txt = ("Discrete time is different. The state is multiplied by A d at every step. So the test is the size of "
-               "each eigenvalue. It must lie inside the unit circle.")
+               "each eigenvalue. If every eigenvalue lies inside the unit circle, the system is stable.")
         with self.S(txt, cite="M&C §12.1.3, p. 436, Eq. (12.49a); FBS §3.2, p. 3-14") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(dax), FadeIn(rec), FadeIn(sax), FadeIn(kl)], keep=[hd], rt=1.0)
@@ -1168,7 +1168,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(dL, scale=1.5), FadeIn(aL), Create(cL_), FadeIn(tipL), FadeIn(labL), run_time=1.6)
             self.at(t, T[2][0])
             self.play(FadeIn(dR, scale=1.5), FadeIn(aR), FadeIn(stR), FadeIn(labR), run_time=1.6)
-        with self.S("Continuous time needs a negative real part. Discrete time needs a magnitude below one.",
+        with self.S("Continuous time needs a negative real part. Discrete time is stable when every magnitude is below one.",
                     cite="FBS §5.3, p. 5-13, Theorem 5.1; M&C §12.1.3, p. 436", tone="key") as t:
             self.play(Indicate(spL[0], color=SC, scale_factor=1.0), run_time=1.2)
             self.play(Indicate(ucR[1], color=SC, scale_factor=1.1), run_time=1.2)
@@ -1235,7 +1235,7 @@ class Lecture(LectureScene):
         self.fitw(pe, 6.4)
         pe.move_to([2.9, -2.45, 0])
         txt = ("G blows up where the matrix in brackets cannot be inverted. That happens exactly at the eigenvalues "
-               "of A. So the poles of G are the eigenvalues of A.")
+               "of A, the system matrix. So these eigenvalues are the poles of G.")
         with self.S(txt, cite="FBS §9.5, p. 9-24") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(z0), FadeIn(dt), run_time=1.0)
@@ -1263,12 +1263,12 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(pic[5:9]), FadeIn(cm), run_time=1.0)
 
-        gs = MathTex(r"G(s) = \frac{1}{s^2 + s + 4}", font_size=60, color=LC).move_to([RX + 0.1, -0.6, 0])
+        gs = MathTex(r"G(s) = \frac{1}{s^2 + s + 4}", font_size=60, color=LC).move_to([RX + 0.1, -0.4, 0])
         c = np.array([RX + 0.2, -2.25, 0])
         spg = VGroup(ok(arrow2(c + 2.3 * LEFT, c + 1.4 * RIGHT, GC, 5, 0.2)), ok(arrow2(c + 0.8 * DOWN, c + 0.85 * UP, GC, 5, 0.2)))
         xs = VGroup(*[pole_x(c + np.array([0.9 * p.real, 0.33 * p.imag, 0]), HC, 0.13) for p in EIG_S])
         pr = MathTex(rf"-\tfrac12 \pm {abs(EIG_S.imag).max():.2f}\,j", font_size=MS, color=HC).move_to(c + np.array([-3.2, 0.25, 0]))
-        pr.move_to([CX0 + 2.6, -2.25, 0])
+        pr.next_to(xs[np.argmax(EIG_S.imag)], LEFT, buff=0.2)
         txt = ("Here is G. Its denominator is a quadratic, with coefficients one, one and four. Its two poles are a complex pair, with real part minus "
                "one half. They match the eigenvalues of A.")
         with self.S(txt) as t:
@@ -1300,6 +1300,7 @@ class Lecture(LectureScene):
         g0 = MathTex(rf"G(0) = -C A^{{-1}} B + D = {G0:.2f}", font_size=MS, color=HC)
         self.fitw(g0, CX1 - CX0 - 0.6)
         g0.move_to([0.4, 2.45, 0])
+        stab = Text("stable system: final value of a unit step", font_size=TS, color=HC).move_to([1.6, 1.85, 0])
         txt = ("At G of zero, which is one quarter. For a state space model, G of zero is minus C A inverse B, plus D. "
                "It is the final value of a unit step, if the system is stable.")
         with self.S(txt, cite="FBS §6.3, pp. 6-20, 6-24, Eq. (6.22); §9.5, p. 9-23") as t:
@@ -1308,9 +1309,9 @@ class Lecture(LectureScene):
             self.play(Create(fin), run_time=0.8)
             self.at(t, T[1][0])
             self.swap([FadeIn(g0)], keep=[hd, axs, tk, tsl, ql, stp, fin], rt=1.0)
-        with self.S("Two facts to keep. The poles of G are the eigenvalues of A. And G of zero is the final value of a step.",
+        with self.S("Two facts to keep. The poles of G are the eigenvalues of A. And for a stable system, G of zero is the final value of a unit step.",
                     cite="FBS §9.5, pp. 9-23 to 9-24", tone="key") as t:
-            self.play(Indicate(fin, color=HC, scale_factor=1.0), run_time=1.3)
+            self.play(FadeIn(stab), Indicate(fin, color=HC, scale_factor=1.0), run_time=1.3)
             self.play(Indicate(g0, color=HC, scale_factor=1.05), run_time=1.2)
 
     # ==================================================================
@@ -1453,13 +1454,13 @@ class Lecture(LectureScene):
         rule = VGroup(MathTex(r"T_s \approx \frac{4}{\zeta\,\omega_n} = 8\ \mathrm{s}", font_size=MS, color=SC),
                       MathTex(rf"\text{{measured: }} {TSET:.1f}\ \mathrm{{s}}", font_size=MS, color=WHITE),
                       Text("(ζ = 1/4, ωn = 2)", font_size=TS, color=GC)).arrange(DOWN, buff=0.3)
-        self.fitw(rule, CX1 - CX0 - 0.6)
-        rule.move_to([0, 0.6, 0])
+        self.fitw(rule, 4.9)
+        rule.move_to([-3.75, -0.4, 0])
         txt = ("A rule of thumb gives the settling time as four over zeta omega n. For our spring, that is eight "
                "seconds. We measured about seven. It is an approximation, so measure on the response itself.")
         with self.S(txt, cite="FBS §7.3, p. 7-20, Table 7.1") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(rule[0]), FadeIn(rule[2])], keep=[hd], rt=1.0)
+            self.swap([FadeIn(rule[0]), FadeIn(rule[2])], keep=[hd, axs2, tk2, st2, st3, one2, pkl], rt=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(rule[1]), run_time=0.9)
         with self.S("Zeta sets the shape, and omega n sets the speed. Measure the metrics on the response itself.",
@@ -1524,7 +1525,7 @@ class Lecture(LectureScene):
         hd = self.heading("Recap")
         th = self.thumbs()
         txt = ("A linear model is the tangent at an equilibrium. For the finite difference step, balance truncation "
-               "against round off. Stable means negative real parts, or in discrete time, magnitudes below one. "
+               "against round off. Stable means negative real parts. In discrete time, magnitudes below one are enough. "
                "The eigenvalues of A are the poles of the transfer function. And zeta sets the shape of the step "
                "response, while omega n sets its speed.")
         with self.S("Here are the five ideas again, one picture each.") as t0:

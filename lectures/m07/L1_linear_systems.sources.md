@@ -19,7 +19,7 @@ for Trajectory Reconstruction", NASA/TM-20240001235, 2024 (recap only).
 "Page image" means that I read the passage or equation from a rendered image of
 the page, not from the text layer. Page images read in this session: FBS
 pp. 3-12, 4-3, 5-12, 5-13, 6-11, 6-20, 6-21, 6-24, 6-30, 7-18, 7-19, 7-20, 7-21,
-9-2, 9-4, 9-23, 9-24 (pp. 3-11, 3-13, 3-14, 5-14, 6-23, 6-29: text layer only); M&C p. 436; Shi et al. pp. 2, 3, 4, 8; TM-86382 pp. 2, 3;
+9-2, 9-4, 9-23, 9-24 (pp. 3-11, 3-13, 3-14, 5-14, 6-23, 6-29: text layer only); M&C p. 436; Shi et al. pp. 2, 3, 4, 8, 9; TM-86382 pp. 2, 3;
 V&K pp. 5, 6. Text layer read: FBS pp. 3-11 to 3-14, 5-11 to 5-14, 6-10, 6-11,
 6-20 to 6-24, 6-29 to 6-33, 7-17 to 7-21, 9-2 to 9-4, 9-23 to 9-24, 9-27, 9-13;
 Shi et al. §§1–3; TM-86382 pp. 1–3; V&K §2.1.
@@ -58,13 +58,13 @@ check-yourself questions.
 | 9 | Plain words: column j of A = how all the rates change when state j is nudged (column j = ∂f/∂x_j; lesson). | FBS Eq. (6.35) (definition of the Jacobian); lesson | page image |
 | 10 | The notebook's cart with a pendulum: angle from straight up; upright at rest with u = 0 is an equilibrium (lesson; sin 0 = 0, θ̇ = 0 make the lesson's equations hold with p̈ = θ̈ = 0); its A and B are derivation D1. State [p, θ, ṗ, θ̇]. | lesson m07 L1 (cart-pole, FBS Eq. (3.9) without friction, J = 0, opposite sign of θ); FBS p. 3-13 | lesson text; FBS text |
 | 11 | Key: a linear model is the tangent at an equilibrium; it holds near that point; far away, check it against the nonlinear model (FBS: the linearization approximates the system near the equilibrium; Fig. 6.14 compares nonlinear and linear simulations; the drag example above shows the failure far away). | FBS §6.4, p. 6-30 | page image |
-| 12 | Forward difference: one small step ahead, divide the change by the step, (f(x+h) − f(x))/h; central difference: step both ways, divide by twice the step, (f(x+h) − f(x−h))/(2h). | Shi et al. §1, p. 2, Eq. (1.2); §3, p. 8, Eq. (3.11) | page images |
-| 13 | Truncation error from the Taylor series: forward ∝ h (|φ''|h/2), central ∝ h² (φ'''h²/6); TM-86382: truncation error proportional to the step, T(h) = (h/2) f''. | Shi et al. §2, p. 4, Eq. (2.1); §3, p. 8, Example 1; TM-86382 p. 2, Eq. (2) | page images |
+| 12 | Forward difference: one small step ahead, divide the change by the step, (f(x+h) − f(x))/h; central difference: step both ways, divide by twice the step, (f(x+h) − f(x−h))/(2h). | Shi et al. §1, p. 2, Eq. (1.2); §3, p. 9, Eq. (3.11) | page images |
+| 13 | Truncation error from the Taylor series: forward ∝ h (|φ''|h/2), central ∝ h² (φ'''h²/6); TM-86382: truncation error proportional to the step, T(h) = (h/2) f''. | Shi et al. §2, p. 4, Eq. (2.1); §3, p. 9, Example 1; TM-86382 p. 2, Eq. (2) | page images |
 | 14 | Each computed f value carries a small error (round-off; "condition error", loss of precision, subtracting nearly equal numbers); divided by h it grows like ε/h as h shrinks. | TM-86382 pp. 1–2, Eq. (3); Shi et al. §1, p. 2, Eq. (1.3); §2, p. 4, Eq. (2.1) | page images (pp. 2, 4); text (TM p. 1) |
 | 15 | (Computed) forward difference of sin at x = 1, h = 10⁻¹ … 10⁻¹⁵: falls with h like the truncation line, rises again for small h; best step on the grid 5.6 × 10⁻⁹ ("near ten to the minus eight"). | computed | numeric (asserted) |
 | 16 | The central difference's sweet spot is left to the notebook; the grader asks for 10⁻⁸ accuracy. | lesson m07 L1 | lesson text |
 | 17 | Key: the best step balances truncation and round-off (condition) errors. | TM-86382 p. 3, Eq. (8) and the sentence after it; Shi et al. §1, p. 2 | page image |
-| 18 | The free (unforced) motion is a weighted sum of modes e^{λt}, one per eigenvalue (diagonal case x_j = e^{λ_j t} x_j(0); a pole p gives the mode e^{pt}). | FBS §5.3, p. 5-12; §9.5, p. 9-23 | page images |
+| 18 | The free (unforced) motion is a weighted sum of modes e^{λt}, one per eigenvalue when the eigenvalues are distinct (narration says so; FBS p. 5-13: distinct eigenvalues allow the diagonal form; repeated ones bring polynomial factors, p. 6-10, Eq. 6.11) (diagonal case x_j = e^{λ_j t} x_j(0); a pole p gives the mode e^{pt}). | FBS §5.3, p. 5-12; §9.5, p. 9-23 | page images |
 | 19 | A mode decays when the real part of λ is negative and grows when it is positive; an imaginary part adds an oscillation (e^{(σ+iω)t} = e^{σt}(cos ωt + i sin ωt)). | FBS §9.2, p. 9-4, Fig. 9.2 caption; §6.2, p. 6-10 | page image (9-4); text (6-10) |
 | 20 | Theorem 5.1: asymptotically stable iff all eigenvalues of A have strictly negative real part. Screen "asympt. stable ⟺ Re λ_i < 0 for all i". | FBS §5.3, p. 5-13, Theorem 5.1 | page image |
 | 21 | Re λ ≤ 0 is not enough: right on the imaginary axis a mode at best keeps oscillating (Prop. 6.3: stable in the sense of Lyapunov only with scalar Jordan blocks); the double integrator q̈ = 0 has λ = 0 (twice) and x1 = x1,0 + x2,0 t grows linearly. | FBS §5.3, p. 5-13; §6.2, p. 6-11, Proposition 6.3 | page images |
@@ -72,11 +72,11 @@ check-yourself questions.
 | 23 | (Quick-check answer, computed) λ = +½: continuous e^{t/2} grows ("the exponential grows"), discrete (½)^k shrinks ("the powers of one half"). | computed | numeric (asserted) |
 | 24 | Key: continuous time needs a negative real part; discrete time a magnitude below one. | FBS §5.3, p. 5-13, Theorem 5.1; M&C §12.1.3, p. 436 | page images |
 | 25 | Transfer function = ratio of the Laplace transforms of output and input with zero initial state; G(s) = C(sI − A)⁻¹B + D (narration: "on screen, you see how to build it from A, B, C and D"). | FBS §9.1, p. 9-2; §9.2, p. 9-4, Eq. (9.4); §6.3, p. 6-23, Eq. (6.24); §9.5, p. 9-24 | page images |
-| 26 | G(s) is unbounded where sI − A cannot be inverted (det(sI − A) = 0, on screen), which is precisely the set of eigenvalues; the poles of G are the eigenvalues of A. | FBS §9.5, p. 9-24 | page image |
+| 26 | G(s) is unbounded where sI − A cannot be inverted (det(sI − A) = 0, on screen), which is precisely the set of eigenvalues of A, the system matrix; so these eigenvalues are the poles of G. | FBS §9.5, p. 9-24 | page image |
 | 27 | Example: spring–mass system with viscous friction, state x = (q̇, q), A = [−c/m −k/m; 1 0], B = [1/m; 0], output y = q; values m = 1, c = 1, k = 4 are the lecture's choice. | FBS §3.2, Example 3.1, pp. 3-11 to 3-12 | page image (3-12); text (3-11) |
 | 28 | (Computed) G(s) = 1/(s² + s + 4) (narration: "its denominator is a quadratic, with coefficients one, one and four"); poles −½ ± 1.94j = eig(A). | computed (scipy ss2tf, numpy) | numeric (asserted) |
 | 29 | G(0) = −CA⁻¹B + D (zero-frequency gain); the ratio of the steady-state output to a step input; the transient decays when all eigenvalues have negative real parts, so G(0) is the final value of a unit step if the system is stable. Computed G(0) = 0.25. | FBS §6.3, p. 6-20, Eq. (6.22); p. 6-24; §9.5, p. 9-23 | page images; numeric (asserted) |
-| 30 | Key ("two facts to keep"): poles of G = eigenvalues of A; G(0) = final value of a step (of a stable system, row 29). | FBS §9.5, pp. 9-23 to 9-24 | page images |
+| 30 | Key ("two facts to keep"): poles of G = eigenvalues of A; for a stable system, G(0) = final value of a unit step (screen: "stable system: final value of a unit step"). | FBS §9.5, pp. 9-23 to 9-24 | page images |
 | 31 | Rise time 10 % → 90 % of the final value; overshoot: how far the signal first rises above the final value; settling time: stays within 2 % of the final value. (FBS lists these with the steady-state value as the key properties.) | FBS §6.3, p. 6-21, Fig. 6.9 | page image |
 | 32 | (Computed) normalized spring step response: T_r ≈ 0.63 s ("about six tenths"), T_s ≈ 7.06 s ("about seven seconds"). | computed | numeric (asserted) |
 | 33 | Divided by its final value the spring is the standard second-order system ωn²/(s² + 2ζωn s + ωn²) (lesson form; FBS Eq. 7.22 with k = 1); poles −ζωn ± jωn√(1−ζ²) (lesson; FBS p. 7-18: λ = −ζω0 ± ω0√(ζ²−1)); they lie at distance ωn from the origin (computed), and ζ = −Re λ/|λ| sets their angle. | lesson; FBS §7.3, p. 7-18, Eq. (7.22); p. 7-21 | page images; numeric (asserted) |
@@ -85,7 +85,7 @@ check-yourself questions.
 | 36 | The overshoot depends only on ζ (Table 7.1 / p. 7-19 give it as a function of ζ alone; the formula is not shown); derivation D2. | lesson; FBS §7.3, p. 7-19 | page image |
 | 37 | Settling time (2 %) T_s ≈ 4/(ζω0) (Table 7.1, an approximation: "≈"); 8 s for the spring vs 7.1 s measured (computed). | FBS §7.3, p. 7-20, Table 7.1 | page image; numeric (asserted) |
 | 38 | Key: ζ sets the shape, ωn the speed; measure the metrics on the response itself (lesson's advice; the table value is approximate, as row 37 shows). | FBS §7.3, p. 7-19 | page image |
-| 39 | Recap (one key block, started inside the transition block to avoid a pause): rows 11, 17, 24, 26, 35. | FBS §6.4, p. 6-30; TM-86382, p. 3; FBS Thm. 5.1, p. 5-13; M&C p. 436; FBS pp. 9-24, 7-19 | as those rows |
+| 39 | Recap (one key block, started inside the transition block to avoid a pause): rows 11, 17, 24, 26, 35; discrete half worded as a sufficient condition ("magnitudes below one are enough"). | FBS §6.4, p. 6-30; TM-86382, p. 3; FBS Thm. 5.1, p. 5-13; M&C p. 436; FBS pp. 9-24, 7-19 | as those rows |
 
 ## Computed on screen (no citation needed)
 
@@ -108,7 +108,7 @@ check-yourself questions.
 | slope dF/dv ≈ 20 N/(m/s); v = 21: off by 0.5 N; line 599 N, true 799 N, 25 % too low | computed |
 | ẋ = f(x, u), f(x*, u*) = 0; δẋ = A δx + B δu; A = ∂f/∂x|*, B = ∂f/∂u|* | FBS p. 6-30, Eqs. (6.33)–(6.35) |
 | x = [p θ ṗ θ̇]ᵀ; "θ from straight up"; "upright, at rest, u = 0: an equilibrium" | lesson m07 L1 |
-| forward (f(x+h) − f(x))/h, error ∝ h; central (f(x+h) − f(x−h))/(2h), error ∝ h² | Shi et al. pp. 2, 4, 8, Eqs. (1.2), (2.1), (3.11) |
+| forward (f(x+h) − f(x))/h, error ∝ h; central (f(x+h) − f(x−h))/(2h), error ∝ h² | Shi et al. pp. 2, 4, 9, Eqs. (1.2), (2.1), (3.11) |
 | "truncation", "round-off" guide lines; h ≈ 10⁻⁸ | Shi et al. Eq. (2.1); computed |
 | "best step: truncation = round-off" | TM-86382 p. 3, Eq. (8) |
 | e^{λt}; Re λ, Im λ; Theorem 5.1: asympt. stable ⟺ Re λ_i < 0 for all i | FBS pp. 5-12, 5-13 |
