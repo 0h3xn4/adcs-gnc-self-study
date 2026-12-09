@@ -13,6 +13,7 @@ m04/L1_cowell_and_j2: DONE (2026-12-09): 8.4 min, verified (1 WRONG, 5 UNSUPPORT
 m04/L2_secular_j2: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying fixes (with osculating respelling)
 m04/L3_drag: writer running
 m04/L4_tle_sgp4: writer running
+m05/L1_least_squares: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0). Next: finish M04 L2-L4, ship Module 4 rest; then m05.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab.
