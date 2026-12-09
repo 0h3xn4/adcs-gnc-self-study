@@ -291,14 +291,14 @@ def cloud(O, pts, k, r=0.04, color=DOT_C, opacity=0.8):
     return g
 
 
-def axes2(O, xl, xr, yd, yu, xlab=None, ylab=None, col=NC):
+def axes2(O, xl, xr, yd, yu, xlab=None, ylab=None, col=NC, xlab_up=False):
     """Two axis arrows through O (scene coords), lengths in scene units, optional Text labels."""
     ax = VGroup(ok(arrow2(O + xl * LEFT, O + xr * RIGHT, col, 4, 0.18)),
                 ok(arrow2(O + yd * DOWN, O + yu * UP, col, 4, 0.18)))
     labs = VGroup()
     if xlab:
         t = Text(xlab, font_size=TS, color=col)
-        t.next_to(O + xr * RIGHT, DOWN, buff=0.15).align_to(O + xr * RIGHT, RIGHT)
+        t.next_to(O + xr * RIGHT, UP if xlab_up else DOWN, buff=0.15).align_to(O + xr * RIGHT, RIGHT)
         labs.add(t)
     if ylab:
         t = Text(ylab, font_size=TS, color=col)
@@ -708,7 +708,7 @@ class Lecture(LectureScene):
         self.fitw(phi, RW - 0.2)
         phi.move_to([RX, -1.9, 0])
         nxt = MathTex(r"\mathbf x_{k+1} = \Phi\,\mathbf x_k", font_size=MT, color=EC).move_to([LX, 1.6, 0])
-        txt = ("Your filter sees the state only every delta t seconds. Over one step, the state is multiplied by Phi, the "
+        txt = ("Your filter sees the state only once per time step, delta t. Over one step, the state is multiplied by Phi, the "
                "matrix exponential of A delta t. As a series, that is I, plus A delta t, plus one half A squared delta t "
                "squared, and so on.")
         with self.S(txt, cite="M&C §12.1.3, pp. 435–436, Eqs. (12.46), (12.47a), (12.50)") as t:
@@ -743,7 +743,7 @@ class Lecture(LectureScene):
         right = VGroup(a2, pm, dtl).arrange(DOWN, buff=0.45)
         self.fitw(right, RW - 0.2)
         right.move_to([RX, 0.2, 0])
-        txt = ("Only two. A squared is zero, so the series stops. Let's compute it for half a second. Phi adds half the "
+        txt = ("Only two. A squared is zero, so the series stops. Let's compute it for half a second. So Phi adds half the "
                "velocity to the position. Every state shears sideways.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -862,10 +862,10 @@ class Lecture(LectureScene):
             self.play(FadeIn(zeq[1]), run_time=1.2)
 
         # worked example: position against time over one held step
-        px0, py0 = CX0 + 0.8, -2.4
-        kt_, kp_ = 4.6, 1.95
+        px0, py0 = CX0 + 1.4, -2.4
+        kt_, kp_ = 4.1, 1.95
         P = lambda t_, p_: np.array([px0 + kt_ * t_, py0 + kp_ * p_, 0])
-        ax3, axl3 = axes2(P(0, 0), 0.1, kt_ * 1.15, 0.2, kp_ * 2.55, "time", "position")
+        ax3, axl3 = axes2(P(0, 0), 0.1, kt_ * 1.15, 0.2, kp_ * 2.55, "time", "position", xlab_up=True)
         tk = VGroup()
         for tv, lab in ((1.0, "1 s"),):
             tk.add(ok(Line(P(tv, 0) + 0.1 * DOWN, P(tv, 0) + 0.1 * UP, color=NC, stroke_width=4)))
@@ -885,15 +885,15 @@ class Lecture(LectureScene):
                    ).arrange(RIGHT, buff=0.15),
             VGroup(MathTex(r"\mathbf x_1 =", font_size=MS), matrix_tex([[X21[0]], [X21[1]]], decimals=0, font_size=MS)
                    ).arrange(RIGHT, buff=0.15)).arrange(DOWN, aligned_edge=RIGHT, buff=0.3)
-        units = Text("m, m/s", font_size=TS, color=GREY_B)
         given = VGroup(MathTex(r"\mathbf x_0 = (0\ \mathrm m,\ 1\ \mathrm{m/s})", font_size=MS, color=GREY_B),
                        MathTex(r"u_0 = 2\ \mathrm{m/s^2},\ \Delta t = 1\ \mathrm s", font_size=MS, color=GREY_B)
                        ).arrange(DOWN, buff=0.2)
-        rcol = VGroup(given, vals, units).arrange(DOWN, buff=0.35)
+        rcol = VGroup(given, vals).arrange(DOWN, buff=0.4)
         self.fitw(rcol, RW - 0.2)
-        rcol.move_to([RX, 0.0, 0])
+        assert rcol.height < CY1 - CY0 - 0.3, rcol.height
+        rcol.move_to([RX, -0.15, 0])
         txt = ("Let's compute it. The cart starts at zero, moving at one meter per second. The thrust gives two meters per "
-               "second squared, held for one second. Phi x moves it by one meter. Gamma u adds one more meter, and two "
+               "second squared, held for one second. Phi times x moves it by one meter. Gamma times u adds one more meter, and two "
                "meters per second.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -903,9 +903,9 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(Create(free), FadeIn(vals[0]), run_time=1.5)
             self.at(t, T[4][0])
-            self.play(FadeIn(vals[1]), FadeIn(vals[2]), FadeIn(units), run_time=1.2)
+            self.play(FadeIn(vals[1]), FadeIn(vals[2]), run_time=1.2)
 
-        q = Text("on the true path?", font_size=TX, color=EC).move_to([LX + 0.3, 2.4, 0])
+        q = Text("?", font_size=56, color=EC).next_to(d1, UL, buff=0.1)
         with self.S("Before I show it. Does the sample land exactly on the true path?", tone="question") as t:
             self.play(FadeIn(q), FadeIn(d1), run_time=0.8)
         self.wait(PAUSE)
@@ -921,7 +921,8 @@ class Lecture(LectureScene):
                      Text("A has no inverse", font_size=TX, color=BAD)).arrange(DOWN, buff=0.35)
         self.fitw(bad, RW - 0.2)
         bad.move_to([RX, 0.6, 0])
-        cross = ok(Cross(bad[0], stroke_color=BAD, stroke_width=6, scale_factor=0.9))
+        cross = Cross(bad[0], stroke_color=BAD, stroke_width=6, scale_factor=0.9)
+        ok(cross, *cross.get_family())
         txt = ("Here is a trap. You may want to write Gamma as A inverse, times Phi minus I, times B. But the cart's A has no "
                "inverse. Its determinant is zero.")
         with self.S(txt) as t:
@@ -965,9 +966,10 @@ class Lecture(LectureScene):
         ky = 1.0 / np.max(np.abs(AVG_A))                  # the largest short-window average fills +-1.0
         assert sig_a * ky > 0.3
         # the white noise itself (fine steps), shown as a sketch only
-        sk_vals = W_FINE[::3][:300] / np.sqrt(QC3 / (3 * DTF))
+        sk_vals = W_FINE[::3][:300] / np.sqrt(QC3 / DTF)
         kxs = (x1 - x0) / len(sk_vals)
-        noise = polyline([[x0 + kxs * i, 0.4 + 0.42 * v, 0] for i, v in enumerate(sk_vals)], BC, 4)
+        assert np.max(np.abs(sk_vals)) * 0.32 < 1.15
+        noise = polyline([[x0 + kxs * i, 0.6 + 0.32 * v, 0] for i, v in enumerate(sk_vals)], BC, 4)
         nl = Text("white noise w(t) (sketch)", font_size=TS, color=BC).move_to([-3.4, 2.4, 0])
         eqs = VGroup(MathTex(r"E[\mathbf w(t)] = \mathbf 0", font_size=MT),
                      MathTex(r"E[\mathbf w(t)\,\mathbf w(s)^T] = Q_c\,\delta(t - s)", font_size=MT),
@@ -975,7 +977,7 @@ class Lecture(LectureScene):
         self.fitw(eqs, CX1 - CX0 - 0.6)
         eqs.move_to([0, -1.75, 0])
         txt = ("Now the noise. Continuous white noise has zero mean. Its correlation is Q c, times a Dirac delta of the "
-               "time difference. NASA's report calls Q c the power spectral density of w.")
+               "time difference. NASA's report calls Q c the power spectral density of the noise.")
         with self.S(txt, cite="NFBP §1.1.1, p. 2, Eq. (1.5)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(nl), Create(noise)], rt=1.5)
@@ -1071,7 +1073,7 @@ class Lecture(LectureScene):
                          for f, h in zip(kt[:2], kh[:2])])
         cl = MathTex(r"e^{A s}", font_size=MT, color=EC).move_to([x0 + 0.45 * (x1 - x0), yl + 2.4, 0])
         qd = VGroup(MathTex(r"Q_d = \int_0^{\Delta t} e^{A s}\,G\,Q_c\,G^T e^{A^T s}\,ds", font_size=MT, color=EC),
-                    Text("s: time left in the step", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
+                    Text("s: time left", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         self.fitw(qd, RW - 0.2)
         qd.move_to([RX, 1.2, 0])
         txt = ("Now push the noise through the dynamics. Each kick, s seconds before the end of the step, is carried forward "
@@ -1210,7 +1212,7 @@ class Lecture(LectureScene):
     # ==================================================================
     def trace_rows(self):
         """Two plot rows sharing one time axis: random walk (top) and Gauss-Markov (bottom)."""
-        x0, x1 = CX0 + 0.5, 2.0
+        x0, x1 = CX0 + 0.5, 0.4
         kx = (x1 - x0) / T5
         rows = {}
         for name, yc, data, col in (("rw", 1.2, RW5, BC), ("gm", -1.75, GM5, OKC)):
@@ -1225,7 +1227,7 @@ class Lecture(LectureScene):
         hd = self.heading("5 · Three sensor error models")
         rows = self.trace_rows()
         base, tr, x0, kx, yc, ky = rows["rw"]
-        bias = Text("gyro bias: it drifts", font_size=TX, color=WHITE).move_to([4.3, 2.3, 0])
+        bias = Text("gyro bias: it drifts", font_size=TX, color=WHITE).move_to([3.8, 1.2, 0])
         txt = ("Last idea. A gyro's bias is not really constant. Markley and Crassidis say that it drifts, and that it is "
                "typically modeled with a random walk.")
         with self.S(txt, cite="M&C §6.2.2, p. 246") as t:
@@ -1240,9 +1242,9 @@ class Lecture(LectureScene):
                      MathTex(r"\mathrm{var}\,(b(t) - b(0)) = K^2 t", font_size=MS, color=WHITE),
                      MathTex(r"b_{k+1} = b_k + w_k", font_size=MS, color=BC),
                      MathTex(r"\mathrm{var}(w_k) = K^2\Delta t", font_size=MS, color=WHITE)).arrange(DOWN, buff=0.22)
-        self.fitw(rwt, CX1 - 2.6)
-        rwt.move_to([(2.4 + CX1) / 2, 0.85, 0])
-        txt = ("A random walk is integrated white noise. b dot equals w, with density K squared. Its variance grows in "
+        self.fitw(rwt, CX1 - 1.2)
+        rwt.move_to([(1.0 + CX1) / 2, 0.85, 0])
+        txt = ("A random walk is integrated white noise. The rate of b is white noise with density K squared. Its variance grows in "
                "proportion to time, K squared times t. In discrete steps, you add a noise of variance K squared delta t.")
         with self.S(txt, cite="M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40); NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15)") as t:
             T = self.sent_times(t, txt)
@@ -1256,11 +1258,11 @@ class Lecture(LectureScene):
         band = VGroup(*[polyline([[gx0 + gkx * t_, gyc + s * gky * 2 * np.sqrt(p_), 0] for t_, p_ in zip(T5S, P_GM)],
                                  WHITE, 4) for s in (-1, 1)])
         gmt = VGroup(MathTex(r"\dot x = -x/\tau + w", font_size=MS, color=OKC),
-                     Text("correlation fades to 1/e", font_size=TS, color=WHITE),
-                     Text("over the time constant τ", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.2)
-        self.fitw(gmt, CX1 - 2.6)
-        gmt.move_to([(2.4 + CX1) / 2, -1.75, 0])
-        tl = Text("time", font_size=TS, color=NC).next_to([2.2, gyc, 0], DOWN, buff=0.15).align_to([2.2, 0, 0], RIGHT)
+                     Text("correlation fades", font_size=TS, color=WHITE),
+                     Text("to 1/e over τ", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.2)
+        self.fitw(gmt, CX1 - 1.2)
+        gmt.move_to([(1.0 + CX1) / 2, -1.75, 0])
+        tl = Text("time", font_size=TS, color=NC).next_to([0.6, gyc, 0], DOWN, buff=0.15).align_to([0.6, 0, 0], RIGHT)
         txt = ("A first order Gauss Markov process also pulls back toward zero. x dot equals minus x over tau, plus w. Its "
                "correlation fades to one over e, over the time constant tau.")
         with self.S(txt, cite="NFBP §5.2.4, p. 45, Eq. (5.25)") as t:
@@ -1271,10 +1273,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(gmt[1]), FadeIn(gmt[2]), run_time=1.0)
 
-        q = VGroup(Text("unobserved for a long time:", font_size=TX, color=EC),
-                   Text("which variance stays finite?", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
-        self.fitw(q, CX1 - 2.6)
-        q.move_to([(2.4 + CX1) / 2, 0.85, 0])
+        q = VGroup(Text("unobserved for long:", font_size=TX, color=EC),
+                   Text("which stays finite?", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
+        self.fitw(q, CX1 - 1.2)
+        q.move_to([(1.0 + CX1) / 2, 0.85, 0])
         with self.S("Time for a quick check. Your bias goes unobserved for a long time. Which model keeps a finite "
                     "variance?", tone="question") as t:
             self.swap([FadeIn(q)], keep=[hd, base, tr, env, gbase, gtr, tl, gmt], rt=1.0)
@@ -1284,10 +1286,10 @@ class Lecture(LectureScene):
                     ).arrange(DOWN, buff=0.12)
         a2 = VGroup(Text("Gauss–Markov:", font_size=TX, color=OKC), Text("levels off", font_size=TX, color=OKC)
                     ).arrange(DOWN, buff=0.12)
-        self.fitw(a1, CX1 - 2.6)
-        self.fitw(a2, CX1 - 2.6)
-        a1.move_to([(2.4 + CX1) / 2, 0.85, 0])
-        a2.move_to([(2.4 + CX1) / 2, -1.75, 0])
+        self.fitw(a1, CX1 - 1.2)
+        self.fitw(a2, CX1 - 1.2)
+        a1.move_to([(1.0 + CX1) / 2, 0.85, 0])
+        a2.move_to([(1.0 + CX1) / 2, -1.75, 0])
         txt = ("The Gauss Markov. The variance of a random walk grows without limit, and a long gap can overflow it. The "
                "Gauss Markov variance levels off at a finite value.")
         with self.S(txt, cite="NFBP §5.2.1, p. 44; §5.2.4, p. 45") as t:
@@ -1373,9 +1375,9 @@ class Lecture(LectureScene):
         # 3: window averages
         c = mid(2)
         x0 = c[0] - 1.7
-        ky = 0.38 / np.sqrt(QC3 / DTA)
+        ky = 0.42 / np.max(np.abs(AVG_A))
         g = VGroup(stairs(x0, 3.4 / 90, AVG_A, c[1] + 0.45, ky * 0.9, BC, 4),
-                   stairs(x0, 3.4 / 10, AVG_B, c[1] - 0.65, ky * 0.9, BC, 5))
+                   stairs(x0, 3.4 / 10, AVG_B, c[1] - 0.55, ky * 0.9, BC, 5))
         out.append(VGroup(g, cap(2, MathTex(r"\mathrm{var} = Q_c/\Delta t", font_size=MS))))
         # 4: the cloud, the ellipse, the shortcut
         c = mid(3)
@@ -1390,7 +1392,7 @@ class Lecture(LectureScene):
         ky = 0.55 / (2 * np.sqrt(K5 ** 2 * T5))
         g = VGroup(polyline([[x0 + kx * t_, c[1] + 0.35 + ky * v, 0] for t_, v in zip(T5S, RW5[0])], BC, 4),
                    polyline([[x0 + kx * t_, c[1] - 0.55 + ky * v, 0] for t_, v in zip(T5S, GM5[0])], OKC, 4))
-        out.append(VGroup(g, cap(4, Text("random walk · Gauss–Markov", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("two bias models", font_size=TS))))
         return out
 
     def ch_recap(self):
