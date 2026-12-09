@@ -1,0 +1,537 @@
+{
+ "id": "m08.L1",
+ "title": "Impulsive manoeuvres and delta-v budgets",
+ "duration": 484.1,
+ "chapters": [
+  {
+   "title": "Impulsive manoeuvres and delta-v budgets",
+   "start": 0.0
+  },
+  {
+   "title": "1 · One kick, one log",
+   "start": 62.2
+  },
+  {
+   "title": "2 · Vis-viva and Hohmann",
+   "start": 129.7
+  },
+  {
+   "title": "3 · Three burns can win",
+   "start": 226.6
+  },
+  {
+   "title": "4 · Turning the plane",
+   "start": 293.4
+  },
+  {
+   "title": "5 · Burns as vectors, and the budget",
+   "start": 377.3
+  },
+  {
+   "title": "Recap",
+   "start": 451.4
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 93.5,
+   "length": 2.7
+  },
+  {
+   "start": 189.8,
+   "length": 2.8
+  },
+  {
+   "start": 264.7,
+   "length": 4.2
+  },
+  {
+   "start": 327.5,
+   "length": 4.2
+  },
+  {
+   "start": 342.4,
+   "length": 2.7
+  },
+  {
+   "start": 422.4,
+   "length": 1.2
+  },
+  {
+   "start": 450.5,
+   "length": 1.4
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Vallado §6.1, p. 318",
+   "text": "Welcome to Module eight. On Gemini three, its crew flew the first actual maneuver of a crewed spacecraft. Historically, maneuvers like this are treated as instant changes of velocity. That is the model for this whole lesson."
+  },
+  {
+   "time": 27.9,
+   "cite": "FBS §12.6, pp. 12-27–12-28; Lee et al. 2010, §II, p. 2, Eq. (1); lesson m07 L5",
+   "text": "First, a short look back at the last lesson. A fast rate loop runs inside a slower attitude loop. A mixer maps total thrust and torque to the four motor thrusts. And at the motor limits, your allocator gave up yaw first."
+  },
+  {
+   "time": 62.2,
+   "cite": "Vallado §6.1, p. 318; §7.7, p. 499; §6.3, p. 321",
+   "text": "Real burns are not instant. They can last several minutes. Yet if a burn takes only a small part of the orbital period, you can treat it as an instant kick. Same position, new velocity."
+  },
+  {
+   "time": 73.7,
+   "cite": "Vallado §6.7.1, p. 373; Ex. 6-13, p. 388",
+   "text": "What does a kick cost? The ideal rocket equation answers it. Delta v equals the specific impulse, times g zero, times the log of the start mass over the final mass. Specific impulse times g zero is the effective exhaust speed."
+  },
+  {
+   "time": 112.4,
+   "cite": "Vallado §6.7.1, p. 373",
+   "text": "In plain words. Each extra kilometer per second multiplies the start mass by the same factor. So the last kilometers per second are the most expensive ones. Because of the log, the propellant grows exponentially with delta v. Turn the equation around yourself, in the notebook."
+  },
+  {
+   "time": 129.7,
+   "cite": "Vallado §1.3.3, p. 27, Eq. (1-22); §6.3, p. 320",
+   "text": "To size each kick, you need the speed at every point of an orbit. The vis-viva equation gives it. Speed squared equals mu, times two over r, minus one over a. On a circle, a equals r, so the speed is the square root of mu over r."
+  },
+  {
+   "time": 145.6,
+   "cite": "Vallado §1.3.3, p. 27, Eq. (1-22)",
+   "text": "In plain words. Close in, you move fast. Far out, you move slowly. And at the same radius, a bigger orbit means a higher speed. With a little geometry, that is all a transfer needs."
+  },
+  {
+   "time": 159.5,
+   "cite": "Vallado §6.3.1, pp. 322–323, Fig. 6-4",
+   "text": "Now move from a small circle to a big one, in the same plane. The Hohmann transfer uses an ellipse that touches both circles. Burn one along the velocity, on the inner circle. Coast half an ellipse. Then burn two, on the outer circle."
+  },
+  {
+   "time": 174.2,
+   "cite": "Vallado §6.3.1, p. 323, Eq. (6-3)",
+   "text": "The transfer ellipse has a semi-major axis equal to the mean of the two radii. The coast takes half its period, pi times the square root of a cubed over mu."
+  },
+  {
+   "time": 216.6,
+   "cite": "Vallado §6.3.1, p. 322; Fig. 6-4, p. 323",
+   "text": "Between two circles in one plane, the Hohmann transfer is the cheapest one with two burns. Put burn one into symbols yourself, in derivation D one."
+  },
+  {
+   "time": 226.6,
+   "cite": "Vallado §6.3.1, pp. 323–324, Fig. 6-5; Algorithm 37, p. 326",
+   "text": "Now a strange idea. Go out past the target, far beyond it. Raise the low point out there. Then fall back and slow down onto the target circle. This is the bi-elliptic transfer. It uses three burns."
+  },
+  {
+   "time": 239.6,
+   "cite": "Vallado §6.3.2, pp. 328–330, Eqs. (6-4), (6-6), (6-7), (6-8), Fig. 6-6",
+   "text": "Let's compute the total cost of both, divided by the speed of the first circle, against the radius ratio R. The blue curve is Hohmann. The green curve is the bi-elliptic limit, with the far point at infinity. They cross at R equal to eleven point nine four. The Hohmann curve has its top at fifteen point five eight."
+  },
+  {
+   "time": 268.4,
+   "cite": "Vallado §6.3.2, p. 330",
+   "text": "Below eleven point nine four, Hohmann is better. Above fifteen point five eight, the bi-elliptic transfer can be better, but it may need a very large intermediate orbit."
+  },
+  {
+   "time": 280.2,
+   "cite": "Vallado §6.3.2, p. 330; §6.3.1, p. 323, Eq. (6-3)",
+   "text": "But it costs time. Let's compute one case, R equal to twenty, with the far point at sixty times r one. The three burns save under three percent of delta v. The trip takes about twelve times longer."
+  },
+  {
+   "time": 293.4,
+   "cite": "Vallado §6.3, p. 321, Eq. (6-2); §6.5.1, p. 352, Eq. (6-31)",
+   "text": "A burn changes the velocity vector, not only its size. Draw the old velocity and the new one, with the angle between them. The burn closes the triangle. The law of cosines gives its size."
+  },
+  {
+   "time": 306.1,
+   "cite": "Vallado §6.4.2, p. 343, Eq. (6-19)",
+   "text": "Keep the speed, and only turn the plane. The triangle has two equal sides. The cost is two v, times the sine of half the angle. At seven point seven kilometers per second, one degree already costs about one hundred thirty four meters per second."
+  },
+  {
+   "time": 331.2,
+   "cite": "Vallado §6.4.2, p. 343",
+   "text": "The triangle is equilateral. The burn equals the whole orbital speed. Plane changes are expensive."
+  },
+  {
+   "time": 345.0,
+   "cite": "Vallado §6.4.2, pp. 342–343, Fig. 6-10",
+   "text": "Where you are slow. The smaller the speed, the smaller the cost. And a pure inclination change must happen at a node, where the orbit crosses the equator. Only there do the old and the new orbit share a point."
+  },
+  {
+   "time": 357.8,
+   "cite": "Vallado §6.5, p. 350; §6.5.1, p. 352, Eq. (6-31)",
+   "text": "Better still, combine it with a speed change. Take our transfer, with a ten degree plane change at the top. Separate burns cost two point zero four kilometers per second. One combined burn costs one point four three."
+  },
+  {
+   "time": 371.6,
+   "cite": "Vallado §6.4.2, p. 343; §6.5, p. 350",
+   "text": "Turn the plane where you are slow, and do it in the same burn as a speed change."
+  },
+  {
+   "time": 377.3,
+   "cite": "Vallado §6.3, p. 320, Eq. (6-1)",
+   "text": "A size alone cannot fire an engine. Using the motor needs a direction too. Here, each burn is a vector in the inertial frame. The first burn of our transfer points along the velocity."
+  },
+  {
+   "time": 389.0,
+   "cite": "Vallado §6.3, pp. 320–321, Eq. (6-2); lesson m08 L1",
+   "text": "Now circularize at any point of an ellipse. First decide the target velocity. Its size is the circular speed at that radius. It lies in the plane, at right angles to r, in the same sense of motion. The burn is the target minus the current velocity."
+  },
+  {
+   "time": 404.9,
+   "cite": "Vallado §6.3, p. 321, Eq. (6-2)",
+   "text": "This burn is not along the velocity. It also removes the motion along r. So work with vectors, not with speeds."
+  },
+  {
+   "time": 423.6,
+   "cite": "Vallado §11.2, p. 851; lesson m08 L1",
+   "text": "Last, the budget. A mission can be designed with a fuel budget for its task, and to keep its orbit for the design lifetime. In this course, each maneuver gets a nominal value and a margin. Lesson five gives you a Monte Carlo for that margin."
+  },
+  {
+   "time": 439.5,
+   "cite": "Vallado §6.7.1, p. 373",
+   "text": "Because of the log, add the delta v first, and convert to mass once. Let's check it on our transfer. The mass ratios of the two burns multiply to the ratio of the total."
+  },
+  {
+   "time": 451.4,
+   "cite": "Vallado §6.7.1, p. 373; §6.3.1, p. 322; §6.3.2, p. 330; §6.4.2, p. 343; §6.5, p. 350",
+   "text": "Here are the five ideas again, one picture each. A short burn is an instant kick, and its cost in mass is a log. The Hohmann transfer is the cheapest with two burns between circles. Past fifteen point five eight, three burns can win, but they take much longer. Turn the plane where you are slow, together with a speed change. And add delta v first, then convert once."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 13.43,
+   "text": "Welcome to Module eight. On Gemini three, its crew flew the first actual maneuver of a crewed spacecraft. Historically, maneuvers like this are treated as instant changes of velocity. That is the model for this whole lesson.",
+   "tone": "normal",
+   "wav": "d52b6cf99a9bfdb9.wav"
+  },
+  {
+   "start": 13.967,
+   "end": 27.377,
+   "text": "This is Module eight, lesson one. Module seven closed the loops that point and steer a vehicle. Now you move the orbit itself. Lambert's problem comes next, and relative motion closes the module in lesson five.",
+   "tone": "normal",
+   "wav": "95a6ff67ee42f007.wav"
+  },
+  {
+   "start": 27.9,
+   "end": 41.76,
+   "text": "First, a short look back at the last lesson. A fast rate loop runs inside a slower attitude loop. A mixer maps total thrust and torque to the four motor thrusts. And at the motor limits, your allocator gave up yaw first.",
+   "tone": "normal",
+   "wav": "09aab0b04c2631f2.wav"
+  },
+  {
+   "start": 42.75,
+   "end": 57.29,
+   "text": "By the end, you can do three things. Go between delta v and propellant, with the rocket equation. Compute Hohmann and bi-elliptic transfers, and say when each one wins. And combine a plane change with a speed change, in one burn vector.",
+   "tone": "key",
+   "wav": "5b4605cb7906fff5.wav"
+  },
+  {
+   "start": 58.167,
+   "end": 61.617,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 62.167,
+   "end": 73.197,
+   "text": "Real burns are not instant. They can last several minutes. Yet if a burn takes only a small part of the orbital period, you can treat it as an instant kick. Same position, new velocity.",
+   "tone": "normal",
+   "wav": "54fd92d085e7f57e.wav"
+  },
+  {
+   "start": 73.733,
+   "end": 88.603,
+   "text": "What does a kick cost? The ideal rocket equation answers it. Delta v equals the specific impulse, times g zero, times the log of the start mass over the final mass. Specific impulse times g zero is the effective exhaust speed.",
+   "tone": "normal",
+   "wav": "e23330852988498d.wav"
+  },
+  {
+   "start": 89.333,
+   "end": 93.583,
+   "text": "Before I show it. You double the delta v. Does the propellant double too?",
+   "tone": "question",
+   "wav": "12c621c517763c06.wav"
+  },
+  {
+   "start": 96.2,
+   "end": 111.85,
+   "text": "Let's compute it, for a specific impulse of three hundred seconds and a dry mass of one thousand kilograms. One kilometer per second needs about four hundred kilograms of propellant. Two kilometers per second need almost a thousand. Four need almost three thousand.",
+   "tone": "normal",
+   "wav": "cf58b0c9546659fc.wav"
+  },
+  {
+   "start": 112.65,
+   "end": 128.95,
+   "text": "In plain words. Each extra kilometer per second multiplies the start mass by the same factor. So the last kilometers per second are the most expensive ones. Because of the log, the propellant grows exponentially with delta v. Turn the equation around yourself, in the notebook.",
+   "tone": "plain",
+   "wav": "a3a2639fa1715cbd.wav"
+  },
+  {
+   "start": 129.7,
+   "end": 145.11,
+   "text": "To size each kick, you need the speed at every point of an orbit. The vis-viva equation gives it. Speed squared equals mu, times two over r, minus one over a. On a circle, a equals r, so the speed is the square root of mu over r.",
+   "tone": "normal",
+   "wav": "4e5f09b627f4c453.wav"
+  },
+  {
+   "start": 145.883,
+   "end": 158.813,
+   "text": "In plain words. Close in, you move fast. Far out, you move slowly. And at the same radius, a bigger orbit means a higher speed. With a little geometry, that is all a transfer needs.",
+   "tone": "plain",
+   "wav": "604378ad64cae8da.wav"
+  },
+  {
+   "start": 159.533,
+   "end": 173.663,
+   "text": "Now move from a small circle to a big one, in the same plane. The Hohmann transfer uses an ellipse that touches both circles. Burn one along the velocity, on the inner circle. Coast half an ellipse. Then burn two, on the outer circle.",
+   "tone": "normal",
+   "wav": "e5d6228cbc3d6a47.wav"
+  },
+  {
+   "start": 174.2,
+   "end": 183.63,
+   "text": "The transfer ellipse has a semi-major axis equal to the mean of the two radii. The coast takes half its period, pi times the square root of a cubed over mu.",
+   "tone": "normal",
+   "wav": "f472f667c36013a2.wav"
+  },
+  {
+   "start": 184.367,
+   "end": 189.857,
+   "text": "Here is a question for you. At the top of the ellipse, are you faster or slower than the outer circle?",
+   "tone": "question",
+   "wav": "9ba89be485e344c7.wav"
+  },
+  {
+   "start": 192.5,
+   "end": 207.58,
+   "text": "Let's compute it, from a radius of seven thousand kilometers to three times that. At the top, you move at three point zero eight kilometers per second. The outer circle needs four point three six. So you are slower, and burn two adds the rest.",
+   "tone": "normal",
+   "wav": "32dde696ca726db1.wav"
+  },
+  {
+   "start": 208.1,
+   "end": 216.09,
+   "text": "Burn one adds one point seven zero kilometers per second. Burn two adds one point two eight. The coast takes about two point three hours.",
+   "tone": "normal",
+   "wav": "57af1b52de4a26fa.wav"
+  },
+  {
+   "start": 217.083,
+   "end": 225.683,
+   "text": "Between two circles in one plane, the Hohmann transfer is the cheapest one with two burns. Put burn one into symbols yourself, in derivation D one.",
+   "tone": "key",
+   "wav": "4c1e7d5e4488daa5.wav"
+  },
+  {
+   "start": 226.567,
+   "end": 239.107,
+   "text": "Now a strange idea. Go out past the target, far beyond it. Raise the low point out there. Then fall back and slow down onto the target circle. This is the bi-elliptic transfer. It uses three burns.",
+   "tone": "normal",
+   "wav": "152ec592cdd8c31a.wav"
+  },
+  {
+   "start": 239.633,
+   "end": 259.663,
+   "text": "Let's compute the total cost of both, divided by the speed of the first circle, against the radius ratio R. The blue curve is Hohmann. The green curve is the bi-elliptic limit, with the far point at infinity. They cross at R equal to eleven point nine four. The Hohmann curve has its top at fifteen point five eight.",
+   "tone": "normal",
+   "wav": "82076eafc8340d82.wav"
+  },
+  {
+   "start": 260.4,
+   "end": 264.73,
+   "text": "Time for a quick check. Your ratio is ten. Which transfer wins?",
+   "tone": "question",
+   "wav": "e291ca6cfeea4beb.wav"
+  },
+  {
+   "start": 268.817,
+   "end": 279.307,
+   "text": "Below eleven point nine four, Hohmann is better. Above fifteen point five eight, the bi-elliptic transfer can be better, but it may need a very large intermediate orbit.",
+   "tone": "key",
+   "wav": "dc703b85eab9b6c6.wav"
+  },
+  {
+   "start": 280.2,
+   "end": 292.84,
+   "text": "But it costs time. Let's compute one case, R equal to twenty, with the far point at sixty times r one. The three burns save under three percent of delta v. The trip takes about twelve times longer.",
+   "tone": "normal",
+   "wav": "81a71daf9a099e1d.wav"
+  },
+  {
+   "start": 293.367,
+   "end": 305.617,
+   "text": "A burn changes the velocity vector, not only its size. Draw the old velocity and the new one, with the angle between them. The burn closes the triangle. The law of cosines gives its size.",
+   "tone": "normal",
+   "wav": "bf46c28290abab62.wav"
+  },
+  {
+   "start": 306.133,
+   "end": 321.523,
+   "text": "Keep the speed, and only turn the plane. The triangle has two equal sides. The cost is two v, times the sine of half the angle. At seven point seven kilometers per second, one degree already costs about one hundred thirty four meters per second.",
+   "tone": "normal",
+   "wav": "a24d3708c0a54827.wav"
+  },
+  {
+   "start": 322.267,
+   "end": 327.597,
+   "text": "Time for a quick check. You turn a circular orbit by sixty degrees. How big is the burn?",
+   "tone": "question",
+   "wav": "6816388cbd34fd9e.wav"
+  },
+  {
+   "start": 331.683,
+   "end": 337.833,
+   "text": "The triangle is equilateral. The burn equals the whole orbital speed. Plane changes are expensive.",
+   "tone": "key",
+   "wav": "3fcf0103662261a3.wav"
+  },
+  {
+   "start": 338.9,
+   "end": 342.38,
+   "text": "Before I show it. Where in the orbit is a plane change cheapest?",
+   "tone": "question",
+   "wav": "c14cc974f6953f14.wav"
+  },
+  {
+   "start": 345.0,
+   "end": 357.25,
+   "text": "Where you are slow. The smaller the speed, the smaller the cost. And a pure inclination change must happen at a node, where the orbit crosses the equator. Only there do the old and the new orbit share a point.",
+   "tone": "normal",
+   "wav": "41fc27a795b63232.wav"
+  },
+  {
+   "start": 357.767,
+   "end": 371.047,
+   "text": "Better still, combine it with a speed change. Take our transfer, with a ten degree plane change at the top. Separate burns cost two point zero four kilometers per second. One combined burn costs one point four three.",
+   "tone": "normal",
+   "wav": "d4dc6129b27586c1.wav"
+  },
+  {
+   "start": 372.017,
+   "end": 376.397,
+   "text": "Turn the plane where you are slow, and do it in the same burn as a speed change.",
+   "tone": "key",
+   "wav": "f401916f30c8c8fa.wav"
+  },
+  {
+   "start": 377.267,
+   "end": 388.517,
+   "text": "A size alone cannot fire an engine. Using the motor needs a direction too. Here, each burn is a vector in the inertial frame. The first burn of our transfer points along the velocity.",
+   "tone": "normal",
+   "wav": "ff364115ff25e233.wav"
+  },
+  {
+   "start": 389.033,
+   "end": 404.353,
+   "text": "Now circularize at any point of an ellipse. First decide the target velocity. Its size is the circular speed at that radius. It lies in the plane, at right angles to r, in the same sense of motion. The burn is the target minus the current velocity.",
+   "tone": "normal",
+   "wav": "fd1dec9f1f93c2b8.wav"
+  },
+  {
+   "start": 405.15,
+   "end": 412.42,
+   "text": "This burn is not along the velocity. It also removes the motion along r. So work with vectors, not with speeds.",
+   "tone": "plain",
+   "wav": "24b8321d8ac42f6c.wav"
+  },
+  {
+   "start": 413.367,
+   "end": 422.437,
+   "text": "Here is a question for you. Which cross product gives that direction? Work it out in the notebook. The lesson check applies your burn, and integrates the orbit.",
+   "tone": "question",
+   "wav": "f244ed6470cbabac.wav"
+  },
+  {
+   "start": 423.567,
+   "end": 438.987,
+   "text": "Last, the budget. A mission can be designed with a fuel budget for its task, and to keep its orbit for the design lifetime. In this course, each maneuver gets a nominal value and a margin. Lesson five gives you a Monte Carlo for that margin.",
+   "tone": "normal",
+   "wav": "c254711dee062fb0.wav"
+  },
+  {
+   "start": 439.983,
+   "end": 450.543,
+   "text": "Because of the log, add the delta v first, and convert to mass once. Let's check it on our transfer. The mass ratios of the two burns multiply to the ratio of the total.",
+   "tone": "key",
+   "wav": "f4a38eae41fbad82.wav"
+  },
+  {
+   "start": 451.883,
+   "end": 475.223,
+   "text": "Here are the five ideas again, one picture each. A short burn is an instant kick, and its cost in mass is a log. The Hohmann transfer is the cheapest with two burns between circles. Past fifteen point five eight, three burns can win, but they take much longer. Turn the plane where you are slow, together with a speed change. And add delta v first, then convert once.",
+   "tone": "key",
+   "wav": "c5f6560ebfb82fc8.wav"
+  },
+  {
+   "start": 476.1,
+   "end": 483.02,
+   "text": "Next, open the lesson notebook. Write the eight functions, and run the lesson check. Then derive D one on paper.",
+   "tone": "normal",
+   "wav": "4e235076bd0b0c72.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 42.3,
+   "sentence": "By the end, you can do three things. Go between delta v and propellant, with the rocket equation. Compute Hohmann and bi-elliptic transfers, and say when each one wins. And combine a plane change with a speed change, in one burn vector.",
+   "problems": [
+    "replace: 'bi' -> 'buy'"
+   ]
+  },
+  {
+   "time": 96.2,
+   "sentence": "Let's compute it, for a specific impulse of three hundred seconds and a dry mass of one thousand kilograms. One kilometer per second needs about four hundred kilograms of propellant. Two kilometers per second need almost a thousand. Four need almost three thousand.",
+   "problems": [
+    "replace: 'thousand' -> 'zero zero zero'",
+    "replace: 'thousand' -> 'zero zero zero'"
+   ]
+  },
+  {
+   "time": 159.5,
+   "sentence": "Now move from a small circle to a big one, in the same plane. The Hohmann transfer uses an ellipse that touches both circles. Burn one along the velocity, on the inner circle. Coast half an ellipse. Then burn two, on the outer circle.",
+   "problems": [
+    "replace: 'hohmann' -> 'hoeman'"
+   ]
+  },
+  {
+   "time": 192.5,
+   "sentence": "Let's compute it, from a radius of seven thousand kilometers to three times that. At the top, you move at three point zero eight kilometers per second. The outer circle needs four point three six. So you are slower, and burn two adds the rest.",
+   "problems": [
+    "replace: 'thousand' -> 'zero zero zero'"
+   ]
+  },
+  {
+   "time": 216.6,
+   "sentence": "Between two circles in one plane, the Hohmann transfer is the cheapest one with two burns. Put burn one into symbols yourself, in derivation D one.",
+   "problems": [
+    "replace: 'hohmann' -> 'hoeman'"
+   ]
+  },
+  {
+   "time": 239.6,
+   "sentence": "Let's compute the total cost of both, divided by the speed of the first circle, against the radius ratio R. The blue curve is Hohmann. The green curve is the bi-elliptic limit, with the far point at infinity. They cross at R equal to eleven point nine four. The Hohmann curve has its top at fifteen point five eight.",
+   "problems": [
+    "hiccup at 19.02s (80 ms)"
+   ]
+  },
+  {
+   "time": 268.4,
+   "sentence": "Below eleven point nine four, Hohmann is better. Above fifteen point five eight, the bi-elliptic transfer can be better, but it may need a very large intermediate orbit.",
+   "problems": [
+    "replace: 'hohmann' -> 'hoeman'"
+   ]
+  },
+  {
+   "time": 451.4,
+   "sentence": "Here are the five ideas again, one picture each. A short burn is an instant kick, and its cost in mass is a log. The Hohmann transfer is the cheapest with two burns between circles. Past fifteen point five eight, three burns can win, but they take much longer. Turn the plane where you are slow, together with a speed change. And add delta v first, then convert once.",
+   "problems": [
+    "replace: 'hohmann' -> 'homan'"
+   ]
+  }
+ ],
+ "video": "m08/L1.mp4",
+ "subtitles": "m08/L1.vtt",
+ "poster": "m08/L1.jpg",
+ "size_bytes": 12359281
+}
