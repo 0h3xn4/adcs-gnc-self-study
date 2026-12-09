@@ -172,3 +172,16 @@ Changes after the fast checks (Whisper or the signal checks found no clean take)
   Hamiltonian, bilinear, centrifugal, Q alpha, IGM, PEG, Saturn, Hill, Monte Carlo heard
   correctly. "costate" was heard as "cost state" in one block (the voice stresses "cost") and as
   "kostate" in another: respelling requested (PHONON_RESPELL: costate → "co-state").
+
+## Final render and audits (2026-12-09)
+
+- Render: 8.7 min, 45 say blocks, 1385 words, 26 citations, 0 VISUAL, 0 AUDIO, 0 style warnings;
+  silences > 1.2 s only at the four intended think pauses (2.93, 3.47, 5.86, 7.45 min).
+- Frame review: a frame at the end of every say block, and 1 frame/s over the moving passages
+  (intro sketch, a(t) curve, gravity-turn fan, round planet, sliding point, θ(t) plot,
+  targeting, centrifugal plot); no overlaps or clipping left.
+- Audio audit (`gnclab.audio_audit`): 0 clipping, 0 clicks, 0 overlaps; two recogniser
+  items, both checked by transcribing the clip with faster-whisper small.en (beam 5):
+  "costate" written "kostate" (same sound; spelling only) and "nearly" written "merely" in the
+  recap (heard as "nearly" on re-transcription). Open: "costate" is heard as "cost state" in
+  the "Three facts" block — respelling requested.
