@@ -929,7 +929,7 @@ class Lecture(LectureScene):
         ggc = MathTex(r"\omega_{gc}", font_size=MS, color=TC).next_to(pg.p(WGC, 1.0), UP, buff=0.2).shift(0.2 * LEFT)
         # Nyquist: 1/GM point and PM angle
         pgm = Dot(o + k * np.array([-1 / GM, 0, 0]), radius=0.1, color=CRIT)
-        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.5, 0.6, 0]))
+        gml = MathTex(r"-1/GM", font_size=MS, color=CRIT).move_to(pgm.get_center() + np.array([-0.4, 1.0, 0]))
         zg = L(WGC)
         ang0 = np.pi
         ang1 = np.angle(zg)
