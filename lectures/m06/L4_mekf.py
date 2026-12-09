@@ -778,7 +778,7 @@ class Lecture(LectureScene):
         self.fitw(illc, RW - 0.2)
         illc.move_to([RX, -1.2, 0])
         txt = ("There is a deeper trap. Say you keep the norm at one anyway. Then the cloud of estimates hugs the "
-               "sphere, and its four by four covariance is flat in one direction. The smaller the errors, the flatter "
+               "sphere, and its covariance matrix is flat in one direction. The smaller the errors, the flatter "
                "it gets. The book calls this ill conditioned, though not singular.")
         with self.S(txt, cite="M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2") as t:
             T = self.sent_times(t, txt)
@@ -973,7 +973,7 @@ class Lecture(LectureScene):
                       Text("gyro noise", font_size=TX, color=NC))
         for tg, part in zip(tags, eq1[2:5]):
             tg.next_to(part, DOWN, buff=0.35)
-        tags[1].shift(0.25 * RIGHT)
+        tags[1].shift(0.5 * DOWN)
         txt = ("To first order, the error obeys these two equations. The first term turns delta theta with omega hat. "
                "The second lets a bias error leak straight into the attitude error. The third is the gyro noise.")
         with self.S(txt, cite="M&C §6.2.1.3, p. 245, Eq. (6.35); §6.2.4, p. 258, Eq. (6.82)") as t:
@@ -988,12 +988,13 @@ class Lecture(LectureScene):
 
         pp = MathTex(r"P^- = \Phi P^+ \Phi^T + Q_d", font_size=MT, color=ERR).move_to([0, -1.25, 0])
         d6 = chip("Q_d: derivation D6", EST, 5.2, 0.9).move_to([0, -2.45, 0])
-        txt = ("Read off F and G from them, and propagate P with Phi, P, Phi transpose, plus Q d. The exact Q d for one "
-               "axis is your derivation D six.")
+        txt = ("Read off F and G from them. Then propagate P through the transition matrix Phi, and add Q d. The exact "
+               "Q d for one axis is your derivation D six.")
         with self.S(txt, cite="M&C §12.3.7.1, p. 466, Eq. (12.131); §6.2.4, p. 258, Eq. (6.84)") as t:
             T = self.sent_times(t, txt)
-            self.swap([Write(pp)], keep=[hd, eqs, tags], rt=1.4)
             self.at(t, T[1][0])
+            self.swap([Write(pp)], keep=[hd, eqs, tags], rt=1.4)
+            self.at(t, T[2][0])
             self.play(FadeIn(d6), run_time=1.0)
 
         # prediction: a positive bias error, held for a while
@@ -1022,7 +1023,7 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         neg = MathTex(r"P_{\theta\beta} < 0", font_size=MT, color=BAD).move_to([RX, -0.6, 0])
-        txt = ("Let's watch a cloud of possible errors. Every point with a positive bias error slides toward negative "
+        txt = ("Watch a cloud of possible errors. Each point with a positive bias error slides toward negative "
                "attitude error. The cloud tilts. So after propagation, P theta beta is negative.")
         with self.S(txt, cite="M&C §6.2.4, p. 258, Eq. (6.83c)") as t:
             T = self.sent_times(t, txt)
@@ -1032,8 +1033,8 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(neg), run_time=1.0)
 
-        key = VGroup(Text("the bias error grows the attitude error", font_size=TX, color=BAD),
-                     Text("and ties the two together", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
+        key = VGroup(Text("bias term: grows the error", font_size=TX, color=BAD),
+                     Text("and ties attitude to bias", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
         self.fitw(key, RW - 0.2)
         key.move_to([RX, -1.9, 0])
         txt = ("The turning term only rotates the error. It never stretches it. The bias term grows it, and ties "
@@ -1107,7 +1108,7 @@ class Lecture(LectureScene):
         self.fitw(ups, RW - 0.2)
         ups.move_to([RX, 0.9, 0])
         prior = MathTex(r"\Delta\hat{\mathbf x}^- = 0", font_size=MT, color=NC).move_to([RX, -1.0, 0])
-        txt = ("Then the update is the familiar one. The prior error state is zero, so the correction is simply K, "
+        txt = ("The update itself is the familiar one. The prior error state is zero, so the correction is just K "
                "times the residual.")
         with self.S(txt, cite="M&C §6.2.1.2, p. 243, Eq. (6.24); §6.2.4, p. 257, Table 6.3") as t:
             T = self.sent_times(t, txt)
@@ -1121,9 +1122,10 @@ class Lecture(LectureScene):
         disc = ok(Ellipse(width=1.0, height=0.36, color=MEAS, stroke_width=6).rotate((a_b + d_draw - 90) * D2R)
                   .move_to(tip))
         rr = MathTex(r"R = \sigma^2 I_3", font_size=MT, color=WHITE).move_to([RX, 2.0, 0])
-        two = Text("a unit vector: 2 degrees of freedom", font_size=TX, color=MEAS).move_to([RX, 1.0, 0])
+        two = VGroup(Text("a unit vector:", font_size=TX, color=MEAS),
+                     Text("2 degrees of freedom", font_size=TX, color=MEAS)).arrange(DOWN, buff=0.12).move_to([RX, 0.95, 0])
         self.fitw(two, RW - 0.2)
-        qmm = Text("the exact model is singular", font_size=TX, color=BAD).move_to([RX, 0.1, 0])
+        qmm = Text("the exact model is singular", font_size=TX, color=BAD).move_to([RX, -0.15, 0])
         self.fitw(qmm, RW - 0.2)
         txt = ("Here is a trap. The noise model R is sigma squared times the identity, in three dimensions. But a unit "
                "vector has only two degrees of freedom. The physically correct model is singular, and the filter "
@@ -1148,7 +1150,8 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Indicate(disc, color=MEAS, scale_factor=1.2), run_time=1.2)
 
-        qq = Text("one vector: how many components?", font_size=TX, color=EST)
+        qq = VGroup(Text("one vector:", font_size=TX, color=EST),
+                    Text("how many components?", font_size=TX, color=EST)).arrange(DOWN, buff=0.12)
         self.fitw(qq, RW - 0.2)
         qq.move_to([RX, 1.3, 0])
         txt = "Time for a quick check. One vector arrives. How many components of information does it bring?"
@@ -1235,7 +1238,7 @@ class Lecture(LectureScene):
         nrm = MathTex(r"\delta q = \begin{bmatrix} \delta\hat{\boldsymbol\theta}^+/2 \\ 1 \end{bmatrix}"
                       r"\ \to\ \text{normalise}", font_size=MT, color=ERR).move_to([0, -1.55, 0])
         self.fitw(nrm, CX1 - CX0 - 0.6)
-        txt = ("Build delta q from delta theta over two and a one, then normalise. That keeps the estimate a unit "
+        txt = ("Build delta q from delta theta over two and a one, then normalize. That keeps the estimate a unit "
                "quaternion.")
         with self.S(txt, cite="M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)") as t:
             self.play(Write(nrm), run_time=1.6)
@@ -1311,7 +1314,8 @@ class Lecture(LectureScene):
     def ch_check(self):
         hd = self.heading("5 · Is it working?")
         p = self.sim_plots()
-        setup = Text("simulated · 2 vectors at 1 Hz · biased gyro at 10 Hz · start 5° off", font_size=TS, color=NC)
+        setup = VGroup(Text("simulated · 2 vectors at 1 Hz", font_size=TS, color=NC),
+                       Text("biased gyro at 10 Hz · start 5° off", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
         self.fitw(setup, CX1 - CX0 - 0.3)
         setup.move_to([0, -1.6, 0])
         txt = ("Does it work? Let's simulate one run. Two vector sensors once per second, a biased gyro ten times per "
@@ -1338,8 +1342,8 @@ class Lecture(LectureScene):
             self.swap([FadeIn(qq)], keep=[hd, p["ax_t"], p["lab_t"], p["env"], p["err"], p["lab_s"]], rt=1.0)
         self.wait(PAUSE)
 
-        txt = ("It can. The three bias estimates start at zero, and settle on the true values in less than twenty "
-               "seconds.")
+        txt = ("The filter finds it. The three bias estimates start at zero, and settle on the true values in less "
+               "than twenty seconds.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(p["ax_b"]), FadeIn(p["lab_b"]), FadeIn(p["truth"]), FadeIn(p["tl"])],
@@ -1443,7 +1447,7 @@ class Lecture(LectureScene):
                                   fill_color=ERR if i < 3 else EST, fill_opacity=0.75)
                         .move_to(c + np.array([-1.0 + 0.4 * i, h / 2, 0]))) for i, h in
                      enumerate([0.9, 0.6, 0.75, 0.5, 0.8, 0.4])])
-        out.append(VGroup(g, cap(3, Text("reset: fold in, then zero", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("fold in, then zero", font_size=TS))))
         # 5: the NEES band
         c = mid(4) + np.array([-1.6, -0.75, 0])
         kx5, ky5 = 3.2 / TT[-1], 0.16
@@ -1462,7 +1466,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("A full quaternion carries the estimate, and three small angles carry the error. A bias error drags "
+        txt = ("The estimate is a full unit quaternion, and three small angles carry the error. A bias error drags "
                "the attitude error, so the two become correlated. And a vector measurement sees only delta theta.")
         with self.S(txt, cite="M&C §6.1.3, p. 239, Eq. (6.11); §6.2.4, p. 258, Eq. (6.82); §6.2.2, p. 249",
                     tone="key") as t:
@@ -1489,7 +1493,7 @@ class Lecture(LectureScene):
         for k in (1, 2, 3):
             self.fitw(nxt[k], CX1 - CX0 - 0.3)
         txt = ("Next, open the lesson notebook. Derive D six and D seven on paper first. Then write the three "
-               "functions, and run the lesson check. Before you run the one sensor experiment, predict what happens.")
+               "functions, and run the lesson check. Before you run the one sensor experiment, write down what you expect first.")
         with self.S(txt) as t:
             self.swap([FadeIn(nxt)], rt=1.2)
         self.play(FadeOut(nxt), run_time=0.5)
