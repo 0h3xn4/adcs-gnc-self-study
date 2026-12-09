@@ -529,7 +529,7 @@ class Lecture(LectureScene):
         mp = pc + np.array([-1.05, 0.95, 0])
         mass = Dot(mp, radius=0.16, color=WHITE)
         th = ok(arrow2(mp, mp + np.array([0.45, 0.95, 0]), TC, 7))
-        lab_l = Text("Module 9: a point", font_size=TS, color=GREY_B).move_to([pc[0], 2.35, 0])
+        lab_l = Text("Module 9: a point (sketch)", font_size=TS, color=GREY_B).move_to([pc[0], 2.35, 0])
         bc = np.array([3.3, 0.1, 0])
         body = quad_side(bc, 2.4, tilt_deg=-15, thrust=1.1)
         bx = ok(arrow2(bc, bc + 1.5 * dirv(15), XB, 6))
@@ -542,8 +542,9 @@ class Lecture(LectureScene):
         camp = VGroup(Text("so: a 6-DOF", font_size=TS, color=TC), Text("simulation campaign", font_size=TS, color=TC)
                      ).arrange(DOWN, buff=0.12).move_to([bc[0], -2.45, 0])
         self.fitw(camp, RW - 0.2)
-        flights = Text("Masten test rocket · 7 flights", font_size=TS, color=GREY_B).move_to([pc[0], -2.55, 0])
-        self.fitw(flights, LBOX[1] - LBOX[0] - 0.2)
+        flights = Text("later flown on: Masten test rocket · 7 flights", font_size=TS, color=TC).move_to([0, 1.8, 0])
+        self.fitw(flights, CX1 - CX0 - 0.4)
+        assert flights.get_bottom()[1] > path.get_top()[1] + 0.1
 
         txt = ("Welcome to Module ten. In Module nine, a convex solver planned a landing for a point mass. "
                "Later, this kind of guidance flew on board a test rocket. The rocket was built by Masten Space Systems, and made seven test flights.")
@@ -584,7 +585,7 @@ class Lecture(LectureScene):
             self.play(Indicate(lessons[0], color=YELLOW, scale_factor=1.08), run_time=1.5)
             self.at(t, T[1][0])
             for k in (1, 6, 8):
-                self.play(Circumscribe(mods[k], color=GREY_B, stroke_width=5, buff=0.08), run_time=0.8)
+                self.play(Indicate(mods[k], color=GREY_B, scale_factor=1.06), run_time=0.8)
             self.at(t, T[3][0])
             self.play(Indicate(lessons[1], color=YELLOW, scale_factor=1.08), run_time=1.5)
 
@@ -766,7 +767,7 @@ class Lecture(LectureScene):
         with self.S("It shrinks. z goes from zero to minus two.") as t:
             T = self.sent_times(t, "It shrinks. z goes from zero to minus two.")
             self.play(drone.animate.shift(2.0 * UP), z0.animate.shift(2.0 * UP), run_time=1.8)
-            z2_.move_to(z0.get_center())
+            z2_.next_to(drone, RIGHT, buff=0.35)
             self.play(ReplacementTransform(z0, z2_), FadeIn(ans), run_time=1.0)
             with self.key_after(t, "In north, east, down, up is minus z.", cite=None) as t2:
                 self.seq(t2, [(Circumscribe(z2_, color=TC, stroke_width=5, buff=0.12), 1.5)])
@@ -848,8 +849,8 @@ class Lecture(LectureScene):
         # rotation in B
         qc = np.array([-3.5, -0.3, 0])
         qt, _, _ = quad_top(qc, 1.5, numbers=False)
-        wl = spin_arrow(qc, 1.9, True, TC, 6, start=20)
-        wlab = MathTex(r"\boldsymbol\omega", font_size=MS, color=TC).move_to(qc + 2.1 * dirv(10) + 0.35 * UP)
+        wl = spin_arrow(qc, 2.3, True, TC, 6, start=20)
+        wlab = MathTex(r"\boldsymbol\omega", font_size=MS, color=TC).move_to(qc + 2.5 * dirv(10) + 0.35 * UP)
         eu = MathTex(r"J\dot{\boldsymbol\omega} = \boldsymbol\tau - \boldsymbol\omega\times J\boldsymbol\omega",
                      font_size=MT).move_to([RX + 0.2, 1.5, 0])
         qk = MathTex(r"\dot q = \tfrac12\begin{bmatrix}\boldsymbol\omega\\ 0\end{bmatrix}\otimes q",
@@ -891,8 +892,8 @@ class Lecture(LectureScene):
         self.fitw(real, RW - 0.2)
         real.move_to([RX, 0.6, 0])
         rq = Text("Eqs. (2) and (4)", font_size=TS, color=GREY_B).next_to(real, DOWN, buff=0.4)
-        txt = ("This model leaves out air drag, motor dynamics, rotor gyroscopic torques and ground effect. They are "
-               "real. The Zurich paper models rotor drag, and the gyroscopic torques of the propellers.")
+        txt = ("This model leaves out air drag, motor dynamics, rotor gyroscopic torques and ground effect. Two of "
+               "them are real effects in a Zurich paper. It models rotor drag, and the gyroscopic torques of the propellers.")
         with self.S(txt, cite="lesson m10 L1; Faessler et al. 2018, §III, p. 2, Eqs. (2), (4)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(lt)], keep=[hd], rt=1.0)
@@ -911,7 +912,7 @@ class Lecture(LectureScene):
         k = (x1 - x0) / EAST[3]
         ghosts = VGroup()
         labs = VGroup()
-        for s in (0, 1, 2, 3):
+        for s in (0, 2, 3):
             px = x0 + k * EAST[s]
             g = quad_side([px, y0, 0], 1.0, tilt_deg=12, thrust=0.9 if s in (0, 3) else 0.0)
             if s not in (0, 3):
@@ -946,17 +947,17 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.play(Indicate(ghosts[0], color=TC, scale_factor=1.08), run_time=1.0)
             self.at(t, T[2][0])
-            for s in (1, 2, 3):
-                self.play(FadeIn(ghosts[s]), FadeIn(labs[s]), run_time=0.8)
+            for s in (1, 2):
+                self.play(FadeIn(ghosts[s]), FadeIn(labs[s]), run_time=0.9)
             self.at(t, T[3][0])
             self.play(FadeOut(q), FadeIn(meas), FadeIn(ml), run_time=1.2)
 
         # the leaning thrust: its sideways part (sketch)
-        g3 = ghosts[3]
+        g3 = ghosts[2]
         nowing = VGroup(Text("no wing: only thrust and gravity", font_size=TS, color=GREY_B))
         self.fitw(nowing, CX1 - CX0 - 0.4)
         nowing.move_to([0, -1.55, 0])
-        txt = ("In plain words, a drone has no wing to push it sideways. Its only forces are the thrust and gravity. So "
+        txt = ("In plain words, a drone has no wing to push it sideways. In this model, its only forces are the thrust and gravity. So "
                "to push sideways, the thrust must lean, and the whole body leans with it.")
         with self.S(txt, cite="lesson m10 L1, The state and the equations", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
@@ -978,7 +979,8 @@ class Lecture(LectureScene):
         qt, cen, rotors = quad_top(qc, S_)
         fwd = ok(arrow2(qc + 0.3 * UP, qc + 1.05 * UP, XB, 7))
         fl = MathTex(r"\mathbf x_B", font_size=MS, color=XB).move_to(qc + 1.0 * UP + 0.42 * RIGHT)
-        arm = ok(Line(qc, cen[1], color=TC, stroke_width=8))
+        _u = (cen[1] - qc) / np.linalg.norm(cen[1] - qc)
+        arm = ok(Line(qc + 0.27 * S_ * _u, cen[1] - 0.36 * S_ * _u, color=TC, stroke_width=8))
         lab_l = MathTex(r"l", font_size=MS, color=TC).move_to((qc + cen[1]) / 2 + 0.3 * np.array([1, -1, 0]))
         tab = VGroup(*[MathTex(s, font_size=MS) for s in (
             r"1\ \text{front right}\ (+a,+a)", r"2\ \text{rear left}\ (-a,-a)",
@@ -1026,22 +1028,16 @@ class Lecture(LectureScene):
         tq[2].set_color(CCW_C)
         lev = Text("lever", font_size=TS, color=TC).next_to(tq[1], DOWN, buff=0.12)
         rea = Text("reaction", font_size=TS, color=CCW_C).next_to(tq[2], DOWN, buff=0.12)
-        rw = VGroup(Text("internal torque,", font_size=TX, color=GREY_B),
-                    Text("as for a reaction wheel", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2)
-        self.fitw(rw, RW - 0.2)
-        rw.move_to([RX + 0.1, -1.2, 0])
         txt = ("Each rotor makes two torques. The first is the lever, the arm crossed with the thrust. The second is a "
-               "reaction. The motor drives the propeller against the air. Like a reaction wheel, this is an internal "
-               "torque, so the body is pushed the other way.")
-        with self.S(txt, cite="lesson m10 L1, Rotors and the mixer; M&C §3.3.5, p. 99") as t:
+               "reaction. The motor drives the propeller against the air drag, and the motor pushes back on the body. "
+               "So the body is turned the other way.")
+        with self.S(txt, cite="lesson m10 L1, Rotors and the mixer") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(tq[0])], keep=[hd, qt, fwd, fl, spins], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(tq[1]), FadeIn(lev), Create(arm), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(tq[2]), FadeIn(rea), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(rw), run_time=1.0)
 
         body_cw = spin_arrow(qc, 0.75, False, WHITE, 7, start=60)
         yaw = VGroup(Text("rotor 1: counter-clockwise", font_size=TX, color=CCW_C),
@@ -1150,9 +1146,9 @@ class Lecture(LectureScene):
                      Text("simulation", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.2).move_to([-4.6, 0.0, 0])
         arrows = VGroup(*[ok(arrow2([-3.2, 0.0, 0], b.get_left() + 0.1 * LEFT, GREY_B, 5, 0.2)) for b in boxes])
         nod = Text("no flight data yet: use exact answers", font_size=TX, color=TC).move_to([0, -2.5, 0])
-        txt = ("You do not have flight data yet. But physics gives exact answers in special cases. A NASA moon "
-               "mission that studied lunar dust checked its spacecraft simulation in a similar way. Depending on the model, they compared it with "
-               "analysis, ran refinement studies, or used other recognized tools.")
+        txt = ("You cannot compare with flight data yet. But physics gives exact answers in special cases. A NASA moon "
+               "mission, built to study lunar dust, documented how it checked its spacecraft simulation. Depending on the model, "
+               "they compared it with analysis, ran refinement studies, or used other recognized tools.")
         with self.S(txt, cite="Gundy-Burlet 2013 (NTRS 20130011682), abstract and §I, p. 1; §II, pp. 2–3; §VI, p. 5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(nod)], rt=1.0)
@@ -1167,16 +1163,16 @@ class Lecture(LectureScene):
         hov = quad_side(hc, 3.0)
         fa = VGroup(*[ok(arrow2(hc + x * RIGHT + 0.35 * UP, hc + x * RIGHT + 1.15 * UP, TC, 6, 0.2)) for x in (-1.2, 1.2)])
         t1 = Text("1 · equilibrium", font_size=TX, color=TC).move_to([LX, 2.3, 0])
-        h1 = MathTex(r"f_i = \tfrac{mg}{4}", font_size=MT).move_to([LX, -1.0, 0])
+        h1 = MathTex(r"f_i = mg/4", font_size=MT).move_to([LX, -1.0, 0])
         h2 = MathTex(rf"m = {M_EX}\ \mathrm{{kg}}:\ \ f_i \approx {F_HOV:.2f}\ \mathrm{{N}}", font_size=MS, color=TC)
         self.fitw(h2, LBOX[1] - LBOX[0] - 0.2)
         h2.move_to([LX, -2.1, 0])
-        fc = np.array([3.3, 0.6, 0])
+        fc = np.array([3.3, 0.0, 0])
         ff = quad_side(fc, 2.6, tilt_deg=30)
         ga = ok(arrow2(fc + 0.3 * DOWN, fc + 1.6 * DOWN, GC, 7))
         t2 = Text("2 · free fall", font_size=TX, color=TC).move_to([RX, 2.3, 0])
-        f1 = MathTex(r"\dot{\mathbf v} = g\,\mathbf e_3", font_size=MT, color=GC).move_to([RX, -1.6, 0])
-        f2 = Text("rotors off, any attitude", font_size=TS, color=GREY_B).move_to([RX, -2.5, 0])
+        f1 = MathTex(r"\dot{\mathbf v} = g\,\mathbf e_3", font_size=MT, color=GC).move_to([RX, -2.0, 0])
+        f2 = Text("rotors off, any attitude", font_size=TS, color=GREY_B).move_to([RX, -2.75, 0])
         txt = ("Test one is equilibrium. Level, with every rotor at m g over four, every derivative is zero, at any "
                "yaw. For a zero point eight kilogram drone, that is about two newtons per rotor.")
         with self.S(txt, cite="lesson m10 L1, How to trust a simulator (test 1)") as t:
@@ -1298,9 +1294,11 @@ class Lecture(LectureScene):
         bx0, bw, gap = -4.6, 1.6, 1.5
         ybase, yscale = -2.2, 3.4 / (lg.max() - lo_)
         bars, blabs, rlabs = VGroup(), VGroup(), VGroup()
+        hts = []
         for i, (h, e) in enumerate(zip(STEPS_MS, ERRS)):
             xm = bx0 + i * (bw + gap)
             ht = (np.log10(e) - lo_) * yscale
+            hts.append(ht)
             r = Rectangle(width=bw, height=ht, color=TC, fill_color=TC, fill_opacity=0.5, stroke_width=4)
             r.move_to([xm, ybase + ht / 2, 0])
             r.audit_ok = True
@@ -1308,7 +1306,7 @@ class Lecture(LectureScene):
             blabs.add(MathTex(rf"{h}\ \mathrm{{ms}}", font_size=MS).move_to([xm, ybase - 0.45, 0]))
             if i:
                 rlabs.add(MathTex(rf"\div {RAT_TXT[i - 1]}", font_size=MT, color=TC)
-                          .move_to([xm - (bw + gap) / 2, ybase + ht + 0.75, 0]))
+                          .move_to([xm - (bw + gap) / 2, ybase + max(hts[-2], ht) + 0.5, 0]))
         logn = VGroup(Text("error in ω after 2 s", font_size=TS, color=GREY_B),
                       Text("(log scale)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
         logn.move_to([CX1 - logn.width / 2 - 0.1, 1.4, 0])
@@ -1330,7 +1328,7 @@ class Lecture(LectureScene):
                      Text("code ↔ equations", font_size=TX)).arrange(DOWN, buff=0.3).move_to([-3.3, 0.2, 0])
         val = VGroup(Text("validation", font_size=40, weight="BOLD", color=GREY_B),
                      Text("model ↔ reality", font_size=TX)).arrange(DOWN, buff=0.3).move_to([3.3, 0.2, 0])
-        need = Text("needs real flight data", font_size=TS, color=GREY_B).move_to([3.3, -1.3, 0])
+        need = Text("needs data from the real vehicle", font_size=TS, color=GREY_B).move_to([3.3, -1.3, 0])
         self.fitw(need, RW - 0.2)
         txt = ("Test five compares with an independent model, for example a rotation matrix instead of the quaternion. All five "
                "tests are verification. They show how well the code solves its equations. Validation asks how well "
@@ -1386,8 +1384,8 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(2, Text("tilt to move", font_size=TS, color=TC))))
         # 4: mixer top view
         c = mid(3)
-        qt, cen, _ = quad_top(c, 0.95, numbers=False)
-        sp = VGroup(*[rotor_spin(i, cen[i], 0.34 * 0.95 + 0.12, 5) for i in (1, 2, 3, 4)])
+        qt, cen, _ = quad_top(c + 0.1 * UP, 0.78, numbers=False)
+        sp = VGroup(*[rotor_spin(i, cen[i], 0.34 * 0.78 + 0.1, 5) for i in (1, 2, 3, 4)])
         out.append(VGroup(VGroup(qt, sp), cap(3, Text("mixer B", font_size=TS))))
         # 5: convergence bars
         c = mid(4)
@@ -1410,7 +1408,7 @@ class Lecture(LectureScene):
         txt = ("Write the frames down first. In north, east, down, up is minus z. The state has thirteen numbers. "
                "And to move, the drone must tilt. Each rotor adds a lever torque and a reaction torque. The mixer "
                "stacks them. And cases with exact answers verify your simulator.")
-        with self.S(txt, cite="lesson m10 L1; M&C §2.9.6, p. 55; §3.3.5, p. 99; Vallado §8.5, p. 529", tone="key") as t:
+        with self.S(txt, cite="lesson m10 L1; M&C §2.9.6, p. 55; Vallado §8.5, p. 529", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=TC, scale_factor=1.1), run_time=0.9)
             for k, si in ((1, 2), (2, 3), (3, 4), (4, 6)):
