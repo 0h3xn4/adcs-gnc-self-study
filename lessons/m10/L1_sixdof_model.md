@@ -94,8 +94,7 @@ the CoM has two parts: the lever $\mathbf r_i \times [0,0,-f_i]^T$, and
 the reaction (drag) torque of the spinning propeller, modelled as
 $s_i\,c_\tau f_i$ about $+\mathbf z_B$. In this course, rotors 1 and 2
 spin counter-clockwise seen from above. The motor turns the propeller
-against the air drag. The motor's reaction torque on the body is opposite
-(an internal torque, as for a reaction wheel: M&C §3.3.5). So the body
+against the air drag, and the motor pushes back on the body. So the body
 feels a clockwise torque seen from above. With $z$ down, that is a
 positive yaw torque. This explains the signs.
 

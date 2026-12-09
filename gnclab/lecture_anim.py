@@ -637,6 +637,7 @@ PHONON_RESPELL = {
     r"([Pp])erifocal": r"\1erry-focal",
     r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
     r"Gauss": "Gowss",   # M05 L3: "Goss Markov" in 2 clips; "Gowss" heard as "Gauss" 6 of 6 ("Gaussian" is not touched)
+    r"\bAres\b": "Airies",   # M10 L4: "RS-1", "a Res1" without it; "Airies" heard as "Ares I" 6 of 6
 }
 
 
