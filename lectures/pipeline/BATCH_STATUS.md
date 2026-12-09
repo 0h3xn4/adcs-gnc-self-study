@@ -17,6 +17,7 @@ m05/L1_least_squares: DONE (2026-12-09): 8.6 min, verified (2 WRONG, 2 UNSUPPORT
 m05/L2_kalman_filter: verified (1 WRONG, 1 UNSUPPORTED, layout); writer applying fixes
 m05/L3_discretization: writer running
 m05/L4_consistency: writer running
+m06/L1_ekf: writer running
 Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
 Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab, v0.4.0 on f41b2cb.
