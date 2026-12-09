@@ -483,7 +483,8 @@ class Lecture(LectureScene):
         lab43 = VGroup(Text("boosters off", font_size=TS, color=WHITE),
                        MathTex(r"\approx 43\ \mathrm{km}", font_size=MS)).arrange(DOWN, buff=0.12)
         lab43.next_to(pts[k43], RIGHT, buff=0.35).shift(0.8 * DOWN)
-        tab = Text("stored pitch table", font_size=TS, color=HZ).move_to([-4.6, -0.1, 0])
+        tab = VGroup(Text("stored", font_size=TS, color=HZ), Text("pitch table", font_size=TS, color=HZ)
+                     ).arrange(DOWN, buff=0.1).move_to([-5.2, 0.05, 0])
         peg = Text("PEG: closed loop", font_size=TX, color=VC).move_to([2.2, 2.35, 0])
         ticks = VGroup(*[Dot(pts[k], radius=0.07, color=VC) for k in range(k43 + 8, 121, 8)])
         rerun = MathTex(r"\text{re-run every } 1.94\ \mathrm{s}", font_size=MS, color=VC).move_to([3.4, -0.6, 0])
@@ -706,7 +707,8 @@ class Lecture(LectureScene):
         gy = -2.4
         gnd = ground(CX0 + 0.2, -0.4, gy)
         # a sketch of a turning path, with the thrust along the velocity
-        pts = [np.array([-6.0 + 5.2 * s, gy + 0.05 + 3.9 * (1 - (1 - s) ** 2.2), 0]) for s in np.linspace(0, 1, 80)]
+        pts = [np.array([-6.0, gy + 0.05 + 0.6 * s, 0]) for s in np.linspace(0, 1, 6)][:-1] + \
+              [np.array([-6.0 + 5.2 * s, gy + 0.65 + 3.3 * (1 - (1 - s) ** 2.2), 0]) for s in np.linspace(0, 1, 80)]
         path = polyline(pts, HZ, 5)
         k = 30
         P = pts[k]
@@ -778,8 +780,8 @@ class Lecture(LectureScene):
         r1k = MathTex(rf"V = 1000:\ \ |\dot\gamma| \approx {-GDOT1000:.3f}\,^\circ/\mathrm s", font_size=MS, color=HZ)
         rr = VGroup(r30, r1k).arrange(DOWN, buff=0.3)
         self.fitw(rr, RW - 0.2)
-        rr.move_to([RX, 1.6, 0])
-        at85 = MathTex(r"\gamma = 85^\circ,\ \ g = 1.62", font_size=MS, color=HZ).move_to([RX, 0.45, 0])
+        rr.move_to([RX, 1.85, 0])
+        at85 = MathTex(r"\gamma = 85^\circ,\ \ g = 1.62", font_size=MS, color=HZ).move_to([RX, 0.8, 0])
         txt = ("Fast. At thirty meters per second, and gamma eighty five degrees, the path turns about a quarter of a degree "
                "per second. At a thousand meters per second, it turns more than thirty times slower.")
         with self.S(txt) as t:
@@ -789,11 +791,11 @@ class Lecture(LectureScene):
             self.play(FadeIn(r1k), run_time=1.0)
 
         kick = VGroup(Text("vertical lift-off,", font_size=TS), Text("then pitch-over", font_size=TS)).arrange(DOWN, buff=0.1)
-        kick.move_to([-4.95, 1.25, 0])
-        k_arc = ok(CurvedArrow(np.array([-5.75, gy + 1.1, 0]), np.array([-5.3, gy + 1.55, 0]), color=VC,
-                               stroke_width=6, angle=-PI / 3))
+        kick.move_to([-4.3, gy + 0.85, 0])
+        k_arc = ok(arrow2(kick.get_left() + 0.1 * LEFT, np.array([-5.85, gy + 0.65, 0]), VC, 6, 0.2))
+        assert kick.get_left()[0] > CX0 and kick.get_top()[1] < -1.2
         txt = ("That is why the first seconds matter. In one NASA design method, the vehicle lifts off vertically, and "
-               "then pitches over. That small pitch kick sets up the whole turn.")
+               "then pitches over at a few constant rates. In a gravity turn, this early pitch-over sets up the whole turn.")
         with self.S(txt, cite="Hanson et al. 1995, p. 314; Fig. 4, p. 315") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -882,7 +884,7 @@ class Lecture(LectureScene):
                     Text("after the bulk of the atmosphere", font_size=TS, color=HZ)).arrange(DOWN, buff=0.35)
         self.fitw(ex, CX1 - CX0 - 0.4)
         ex.move_to([0, 0.4, 0])
-        txt = ("Now leave the air behind. Above the bulk of the atmosphere, launchers switch to closed loop vacuum "
+        txt = ("Now leave the air behind. Above the bulk of the atmosphere, launchers typically switch to closed loop vacuum "
                "guidance. Examples are IGM on the Saturn rockets, and PEG on the Shuttle.")
         with self.S(txt, cite="Hanson et al. 1995, p. 310") as t:
             T = self.sent_times(t, txt)
@@ -1057,7 +1059,8 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Create(chord), FadeIn(bends), run_time=1.2)
 
-        with self.S("In vacuum, and over a flat planet, steering with a linearly falling tangent is optimal.", cite="Hanson et al. 1995, p. 319; Mahajan & Condon 2025, Eq. (22), p. 6",
+        with self.S("In vacuum, over a flat planet, with the downrange free, steering with a tangent that is linear in "
+                    "time is optimal.", cite="Hanson et al. 1995, p. 319; Mahajan & Condon 2025, Eq. (22), p. 6",
                     tone="key") as t:
             self.play(Indicate(ca, color=WHITE, scale_factor=1.03), run_time=1.5)
 
@@ -1157,7 +1160,7 @@ class Lecture(LectureScene):
         ce = MathTex(r"-\dot v_h = g", r"- \frac{u^2}{r}", font_size=MT).move_to([RX, 1.7, 0])
         ce[1].set_color(OC)
         lab = VGroup(Text("u: horizontal speed", font_size=TS, color=HZ),
-                     Text("no lift, no drag", font_size=TS, color=HZ),
+                     Text("coasting: no thrust, lift or drag", font_size=TS, color=HZ),
                      Text("flat model: no u²/r term", font_size=TS, color=OC)).arrange(DOWN, buff=0.15)
         self.fitw(lab, RW - 0.2)
         lab.move_to([RX, 0.4, 0])
@@ -1169,8 +1172,8 @@ class Lecture(LectureScene):
         gl = polyline([pl.P(0, G_SURF), pl.P(1.85, G_SURF)], GC, 6)
         gtx = MathTex(r"g", font_size=MS, color=GC).next_to(pl.P(1.85, G_SURF), RIGHT, buff=0.15)
         ctx = MathTex(r"u^2/r", font_size=MS, color=OC).next_to(pl.P(1.85, 1850.0 ** 2 / R_MOON), RIGHT, buff=0.15)
-        txt = ("A real planet is round. Its vertical acceleration holds gravity, minus the horizontal speed squared over "
-               "r. We call this second part the centrifugal term. The flat model leaves it out.")
+        txt = ("A real planet is round. When you coast, the vertical acceleration holds gravity, minus the horizontal "
+               "speed squared over r. We call this second part the centrifugal term. The flat model leaves it out.")
         with self.S(txt, cite="Chapman 1958, Eq. (6), p. 11; pp. 1, 15 (centrifugal term)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(ax), FadeIn(labs)], rt=1.0)
@@ -1188,6 +1191,8 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         dv = Dot(pl.P(V17 / 1e3, CENT17), radius=0.11, color=WHITE)
+        dv17 = VGroup(dashed(pl.P(V17 / 1e3, 0), pl.P(V17 / 1e3, CENT17), HZ),
+                      MathTex(r"1.7", font_size=MS, color=HZ).next_to(pl.P(V17 / 1e3, 0.25), LEFT, buff=0.12))
         ans = VGroup(MathTex(rf"\frac{{u^2}}{{R}} \approx {CENT17:.2f}", font_size=MS, color=OC),
                      MathTex(rf"g \approx {G_SURF:.2f}\ \mathrm{{m/s^2}}", font_size=MS, color=GC)).arrange(RIGHT, buff=0.6)
         self.fitw(ans, RW - 0.2)
@@ -1201,7 +1206,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(moon)], keep=[hd, ax, labs, ce, lab, q], rt=0.6)
             self.play(Create(cur), Create(gl), FadeIn(gtx), FadeIn(ctx), run_time=1.8)
             self.at(t, T[1][0])
-            self.play(FadeOut(q), FadeIn(ans[0]), FadeIn(dv), run_time=1.0)
+            self.play(FadeOut(q), FadeIn(ans[0]), FadeIn(dv), FadeIn(dv17), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(ans[1]), run_time=0.8)
             self.at(t, T[3][0])
@@ -1217,12 +1222,12 @@ class Lecture(LectureScene):
                "predicts the final state with a better method, and it runs again every cycle.")
         with self.S(txt, cite="Chapman 1958, Eq. (6), p. 11; Mahajan & Condon 2025, p. 2") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(peg[0])], keep=[hd, ax, labs, ce, lab, cur, gl, gtx, ctx, dv], rt=0.8)
+            self.swap([FadeIn(peg[0])], keep=[hd, ax, labs, ce, lab, cur, gl, gtx, ctx, dv, dv17], rt=0.8)
             self.at(t, T[2][0])
             self.play(FadeIn(peg[1]), run_time=0.8)
             self.play(FadeIn(peg[2]), run_time=0.8)
 
-        with self.S("So the flat model gives the exact structure of the optimal law. But near orbital speed, the loop "
+        with self.S("So the flat model gives the structure of the steering law. But near orbital speed, the loop "
                     "has to correct it again and again.", cite="Mahajan & Condon 2025, p. 2", tone="key") as t:
             self.play(Circumscribe(peg[2], color=VC, stroke_width=5, buff=0.12), run_time=1.6)
 
@@ -1285,8 +1290,8 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Everything rests on one model, with a flat planet, full thrust, and angles from the horizontal. A gravity "
-               "turn keeps the thrust on the velocity, so the first kick shapes the whole turn. In vacuum, the pitch "
-               "tangent drops linearly in time. You find the three unknowns by flying and correcting. Near orbital speed, "
+               "turn keeps the thrust on the velocity, so the first kick shapes the whole turn. In vacuum, over a flat "
+               "planet, with the downrange free, the pitch tangent drops linearly in time. You find the three unknowns by flying and correcting. Near orbital speed, "
                "the centrifugal term nearly cancels gravity, so the loop must keep correcting.")
         with self.S(txt, cite="Mahajan & Condon 2025, pp. 2, 5, 6, Eq. (22); Han et al. 2024, Eqs. (1a)–(1b); "
                               "Chapman 1958, p. 11", tone="key") as t:
