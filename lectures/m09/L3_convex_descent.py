@@ -593,7 +593,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 9 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 9 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -624,8 +624,8 @@ class Lecture(LectureScene):
             _in = _ap[(_ap[:, 0] > lab.get_left()[0] - 0.2) & (_ap[:, 0] < lab.get_right()[0] + 0.2)]
             assert _in[:, 1].max() < lab.get_bottom()[1] - 0.2
         assert dl.get_right()[0] < camp.get_left()[0] - 0.2 and camp.get_top()[1] < top.get_bottom()[1] - 0.1
-        txt = ("Welcome to Module nine, lesson three. Picture a test rocket from Masten Space Systems. Over three years and "
-               "seven flights, it flew tests with NASA's Jet Propulsion Laboratory. In one of them, it flew a divert of "
+        txt = ("Welcome to Module nine, lesson three. Picture a test rocket built by Masten Space Systems. Over three years, it made "
+               "seven test flights with NASA's Jet Propulsion Laboratory. One flight included a divert of "
                "seven hundred fifty meters.")
         with self.S(txt, cite="Malyuta Survey §3.1, p. 34; Malyuta Tutorial p. 44, Fig. 18") as t:
             T = self.sent_times(t, txt)
@@ -657,7 +657,7 @@ class Lecture(LectureScene):
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
         txt = ("Here is where you are. Lesson two gave you polynomial guidance, with no engine limits. This lesson adds "
-               "those limits, with convex optimization. The module project then compares the two.")
+               "those limits, using convex optimization. The module project then compares the two.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
@@ -670,7 +670,7 @@ class Lecture(LectureScene):
         h_back = band_title("From lesson 2")
         th = self.l2_thumbs()
         txt = ("Let's look back at lesson two. ZEM is the miss of a coast, with gravity inside. The minimum energy command "
-               "is a straight line in time. And you searched the final time for the least delta v.")
+               "is a straight line in time. And the final time came from a search for the least delta v.")
         with self.S(txt, cite="Malyuta Survey §3.1, pp. 31–32, Eqs. (60)–(61); lesson m09 L2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -883,7 +883,7 @@ class Lecture(LectureScene):
         g2 = dashed(P(-RHO2, RHO2), P(RHO2, RHO2), GREY_B, 4)
         assert rel.get_left()[0] > P(RHO2, 0)[0] + 0.3 and l_old.get_left()[0] > P(RHO2 + 1500, 0)[0] + 0.1
         assert l_g.get_top()[1] < CY1
-        txt = ("Here is the trick. Look at one thrust component, across, the old allowed set, with its hole. Now add one "
+        txt = ("Now here is the trick. Across, you see one thrust component, and the old allowed set with its hole. Now add one "
                "more number, a slack called gamma, going up. Bound gamma between the minimum and the maximum thrust. "
                "Then ask only that the thrust magnitude is at most gamma.")
         with self.S(txt, cite="Malyuta Survey §2.3, p. 20, Eq. (38), Fig. 4; Malyuta Tutorial p. 8, Eq. (S2)") as t:
@@ -902,8 +902,10 @@ class Lecture(LectureScene):
         ins = Text("inside: wastes fuel", font_size=TX, color=GC)
         cap = VGroup(ed, ins).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(cap, CX1 - P(RHO2, 0)[0] - 0.45)
-        cap.move_to([(CX1 + P(RHO2, 0)[0]) / 2 + 0.1, 1.2, 0])
-        conv = Text("no hole: convex", font_size=TX, color=SET).move_to(P(0, (RHO1 + RHO2) / 2) + 0.15 * UP)
+        cap.move_to([(CX1 + P(RHO2, 0)[0]) / 2 + 0.1, 1.45, 0])
+        conv = Text("no hole: convex", font_size=TX, color=SET)
+        conv.move_to([P(-RHO2, 0)[0] + conv.width / 2 - 0.05, P(0, RHO2)[1] + 0.45, 0])
+        assert conv.get_right()[0] < P(0, 0)[0] - 0.4 and conv.get_top()[1] < CY1
         txt = ("The new set is a solid wedge, with no hole, so it is convex. Points on its slanted edges, where the thrust "
                "equals gamma, were allowed before. Points inside are new. There, the engine burns for gamma but "
                "delivers less, so it wastes fuel.")
@@ -931,7 +933,7 @@ class Lecture(LectureScene):
                      Text("maximum principle", font_size=TS, color=GREY_B),
                      Text("lossless", font_size=TX, color=SLK)).arrange(DOWN, buff=0.15)
         self.fitw(who, CX1 - P(RHO2, 0)[0] - 0.4)
-        who.move_to([(CX1 + P(RHO2, 0)[0]) / 2 + 0.1, -0.4, 0])
+        who.move_to([(CX1 + P(RHO2, 0)[0]) / 2 + 0.1, -0.5, 0])
         assert who.get_top()[1] < cap.get_bottom()[1] - 0.15 and who.get_bottom()[1] > l_old.get_top()[1] + 0.1
         txt = ("On the edge. A paper from two thousand seven proved it, with the maximum principle. At the "
                "optimum, the thrust magnitude equals gamma. So the relaxed problem solves the original one. That is "
@@ -944,13 +946,17 @@ class Lecture(LectureScene):
             self.at(t, T[4][0])
             self.play(FadeIn(who[3]), Indicate(edges, color=SLK, scale_factor=1.05), run_time=1.2)
 
+        with self.S("In plain words, the relaxed engine may claim more thrust than it delivers. At the optimum, it "
+                    "never does.", cite="Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial p. 8", tone="plain") as t:
+            self.seq(t, [(Indicate(wed, color=SET, scale_factor=1.0), 1.5), (Indicate(sd, color=WHITE, scale_factor=1.5), 1.2)])
+
         cond = VGroup(Text("the proof needs", font_size=TX, color=AC),
                       Text("conditions", font_size=TX, color=AC),
                       Text("checked for a", font_size=TS, color=GREY_B),
                       Text("Mars example", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(cond, CX1 - P(RHO2, 0)[0] - 0.4)
         cond.move_to(who.get_center())
-        txt = ("The proof needs conditions on the problem. Malyuta and coauthors check them, one by one, for a Mars "
+        txt = ("This proof needs conditions on the problem. Malyuta and coauthors check each of them for a Mars "
                "landing example.")
         with self.S(txt, cite="Malyuta Tutorial pp. 46–47") as t:
             self.swap([FadeIn(cond)], keep=keep2 + [sd], rt=0.8)
@@ -1014,6 +1020,11 @@ class Lecture(LectureScene):
             self.play(FadeIn(dyn[1]), run_time=0.8)
             self.at(t, T[4][0])
             self.play(FadeIn(dyn[2]), run_time=0.8)
+
+        with self.S("So the hard part, the division by the mass, is gone. The mass now lives only in z. And while sigma is "
+                    "constant, z falls along a straight line.", cite="Malyuta Tutorial p. 45, Eqs. (98)–(99)",
+                    tone="plain") as t:
+            self.seq(t, [(Indicate(dyn[0], color=AC, scale_factor=1.1), 1.5), (Indicate(dyn[1], color=SET, scale_factor=1.1), 1.5)])
 
         q = Text("least fuel: which final z?", font_size=TX, color=AC).move_to([2.2, -2.5, 0])
         with self.S("Here is a question for you. You want the least fuel. Which final z do you want?",
@@ -1117,6 +1128,12 @@ class Lecture(LectureScene):
             self.play(FadeIn(nodes[0]), run_time=0.8)
             self.at(t, T[3][0])
             self.play(FadeIn(nodes[1]), run_time=0.8)
+        tut = Text("Mars example of Malyuta et al.: ZOH, Δt = 1 s", font_size=TS, color=SET)
+        self.fitw(tut, CX1 - CX0 - 0.4)
+        tut.move_to([0, -0.5, 0])
+        with self.S("Malyuta and coauthors use this same method for their own Mars example, with a zero order hold and "
+                    "one second steps.", cite="Malyuta Tutorial p. 47") as t:
+            self.seq(t, [(FadeIn(tut), 1.0)])
 
         # the example: trajectory (left) and the vehicle (right)
         s = 5.4 / 2300.0
@@ -1135,15 +1152,18 @@ class Lecture(LectureScene):
             if 0 <= _wx <= xm:
                 assert cl.get_top()[1] < W([_wx, np.tan(GS_DEG * D2R) * _wx])[1] - 0.1
         assert cl.get_bottom()[1] > W([0, 0])[1] + 0.15
+        def pair(a_, b_, col=WHITE):
+            return VGroup(MathTex(a_, font_size=MS, color=col), MathTex(b_, font_size=MS, color=col)).arrange(RIGHT, buff=0.3)
         veh = VGroup(Text("Mars lander (Malyuta et al.)", font_size=TS, color=GREY_B),
-                     MathTex(r"m_{wet} = 1905\ \mathrm{kg},\ \ m_{dry} = 1505\ \mathrm{kg}", font_size=MS),
-                     MathTex(r"I_{sp} = 225\ \mathrm{s},\ \ g = 3.71\ \mathrm{m/s^2}", font_size=MS),
-                     MathTex(r"\rho_1 = 4.971\ \mathrm{kN},\ \ \rho_2 = 13.258\ \mathrm{kN}", font_size=MS, color=SET),
+                     pair(r"m_{wet} = 1905\ \mathrm{kg}", r"m_{dry} = 1505\ \mathrm{kg}"),
+                     pair(r"I_{sp} = 225\ \mathrm{s}", r"g = 3.71\ \mathrm{m/s^2}"),
+                     pair(r"\rho_1 = 4.971\ \mathrm{kN}", r"\rho_2 = 13.258\ \mathrm{kN}", SET),
                      Text("start (ours):", font_size=TS, color=GREY_B),
                      MathTex(r"\mathbf r = (2000,\ 1500)\ \mathrm{m}", font_size=MS),
-                     MathTex(r"\mathbf v = (40,\ -30)\ \mathrm{m/s}", font_size=MS)).arrange(DOWN, buff=0.16)
-        self.fitw(veh, RW - 0.15)
-        veh.move_to([RX, 0.0, 0])
+                     MathTex(r"\mathbf v = (40,\ -30)\ \mathrm{m/s}", font_size=MS)).arrange(DOWN, buff=0.18)
+        self.fitw(veh, CX1 - 0.0 - 0.05)
+        veh.move_to([CX1 - 0.05 - veh.width / 2, 0.0, 0])
+        assert veh.get_left()[0] > cl.get_right()[0] + 0.15 and veh.get_left()[0] > W([xm, 0])[0] + 0.15
         assert f"{RHO1 / 1000:.3f}" == "4.971" and f"{RHO2 / 1000:.3f}" == "13.258"
         txt = ("Now everything is a second order cone program. Let's solve one. The vehicle is the Mars lander from "
                "Malyuta and coauthors, with a thrust between about five and thirteen kilonewtons. The start is our own. "
@@ -1157,7 +1177,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(veh[4:]), FadeIn(ldr), run_time=1.0)
         keep4 = [hd, gnd, tgt, cone, cl, ldr]
 
-        q = Text("the thrust magnitude: what shape?", font_size=TX, color=AC)
+        q = Text("thrust magnitude: shape?", font_size=TX, color=AC)
         self.fitw(q, RW - 0.2)
         q.move_to([RX, 0.3, 0])
         with self.S("Before I show it. What shape will the thrust magnitude have?", tone="question") as t:
@@ -1176,9 +1196,9 @@ class Lecture(LectureScene):
         l1 = MathTex(r"\rho_1", font_size=MS, color=GREY_B).next_to(Pt(0, RHO1), LEFT, buff=0.15)
         lt = MathTex(r"\|\mathbf T\|", font_size=MS, color=AC).move_to([RX - 1.3, 2.45, 0])
         mmm = Text("max · min · max", font_size=TX, color=AC).move_to([RX + 1.0, 2.45, 0])
-        txt = ("Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust sits on its bounds, "
-               "apart from short switches. Researchers proved this shape optimal for point mass landing.")
-        with self.S(txt, cite="Malyuta Survey §3.1, p. 33, Fig. 11; Malyuta Tutorial p. 47 (bang-bang)") as t:
+        txt = ("Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust stays on its bounds, "
+               "except for brief switches. Researchers proved this shape optimal for point mass landing.")
+        with self.S(txt, cite="Malyuta Survey §3.1, p. 33, Fig. 11 (p. 34); Malyuta Tutorial p. 47") as t:
             T = self.sent_times(t, txt)
             self.swap([Create(path), FadeIn(axt), FadeIn(b1), FadeIn(b2), FadeIn(l1), FadeIn(l2), FadeIn(lt)],
                       keep=keep4, rt=1.5)
@@ -1209,8 +1229,7 @@ class Lecture(LectureScene):
                     tone="question") as t:
             self.swap([Create(egc), FadeIn(lab_e)], keep=keep5 + [touch], rt=1.5)
         self.wait(QPAUSE)
-        nob = ok(SurroundingRectangle(VGroup(*[Dot(Pt(E_T[i], E_THR[i]), radius=0.01) for i in I_EOUT]),
-                                      color=GC, stroke_width=5, buff=0.12))
+        nob = polyline([Pt(E_T[i_], E_THR[i_]) for i_ in I_EOUT], GC, 11)
         txt = ("No. With the same flight time, its smooth thrust starts above the maximum. Closed form polynomial guidance "
                "cannot handle many such constraints.")
         with self.S(txt, cite="Malyuta Survey §3.1, pp. 32–33; computed") as t:
@@ -1267,23 +1286,46 @@ class Lecture(LectureScene):
         TG, FG = TF_GRID[I_G], FUEL[I_G]
         dmin = Dot(P(TG, FG), radius=0.12, color=WHITE)
         lmin = MathTex(rf"{TG:.0f}\ \mathrm{{s}}:\ {FG:.0f}\ \mathrm{{kg}}", font_size=MS).move_to(
-            [P(TG, 0)[0] + 2.0, -1.75, 0])
+            [P(TG, 0)[0] + 0.6, 0.0, 0])
+        lml = dashed(P(TG, FG) + 0.15 * UP, lmin.get_bottom() + 0.1 * DOWN, GREY_B, 4)
         assert f"{FG:.0f}" == "243" and f"{TG:.0f}" == "56"
         _cv = np.array(pts)
         _cv = _cv[(_cv[:, 0] > lmin.get_left()[0] - 0.3) & (_cv[:, 0] < lmin.get_right()[0] + 0.3)]
-        assert lmin.get_bottom()[1] > P(42, 230)[1] + 0.2 and _cv[:, 1].min() > lmin.get_top()[1] + 0.15
+        assert _cv[:, 1].max() < lmin.get_bottom()[1] - 0.15 and lmin.get_top()[1] < yl.get_bottom()[1] - 0.1
         assert yl.get_top()[1] < CY1 and nb.height < bad.height - 0.3
-        txt = ("Let's compute it, one solve every two seconds of final time. Below about forty eight seconds, there is no "
-               "solution. The fuel falls to a minimum near fifty six seconds, about two hundred forty three kilograms. "
-               "Then it climbs again.")
+        txt = "Let's compute it, solving once every two seconds. Below about forty eight seconds, the problem has no solution."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(axes), FadeIn(ticks), FadeIn(xl), FadeIn(yl)], keep=[hd], rt=1.0)
             self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.1), run_time=2.0)
             self.at(t, T[1][0])
             self.play(FadeIn(bad), FadeIn(nb), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Create(curve), FadeIn(dmin), FadeIn(lmin), run_time=1.5)
+        txt = "The fuel falls to a minimum near fifty six seconds, about two hundred forty three kilograms. Then it rises again."
+        with self.S(txt) as t:
+            self.play(Create(curve), FadeIn(dmin), Create(lml), FadeIn(lmin), run_time=1.5)
+
+        ta_, tb_ = 76.0, 86.0
+        fa_, fb_ = FUEL[TF_GRID == ta_][0], FUEL[TF_GRID == tb_][0]
+        slope = (fb_ - fa_) / (tb_ - ta_)
+        burn = ALPHA * RHO1
+        assert abs(slope - burn) / burn < 0.03 and f"{slope:.1f}" == "2.2" and f"{burn:.2f}" == "2.25"
+        tri = VGroup(dashed(P(ta_, fa_), P(tb_, fa_), GREY_B), dashed(P(tb_, fa_), P(tb_, fb_), GREY_B))
+        sl = VGroup(MathTex(rf"+{slope:.1f}\ \mathrm{{kg/s}}", font_size=MS, color=AC),
+                    MathTex(rf"\alpha\rho_1 = {burn:.2f}\ \mathrm{{kg/s}}", font_size=MS, color=SET)).arrange(DOWN, buff=0.2)
+        sl.move_to([3.4, -0.68, 0])
+        assert sl.get_bottom()[1] > xl.get_top()[1] + 0.15 or sl.get_right()[0] < xl.get_left()[0] - 0.15
+        _cv2 = np.array(pts)
+        _cv2 = _cv2[(_cv2[:, 0] > sl.get_left()[0] - 0.2) & (_cv2[:, 0] < sl.get_right()[0] + 0.2)]
+        assert _cv2[:, 1].min() > sl.get_top()[1] + 0.1 and sl.get_bottom()[1] > P(42, 230)[1] + 0.15
+        txt = ("Why does it climb for long flights? The engine can never switch off. So every extra second burns at least "
+               "the minimum thrust. Here the fuel grows by about two point two kilograms per second, close to that "
+               "minimum burn rate.")
+        with self.S(txt, cite="Malyuta Survey §3.1, p. 33, Eqs. (63c)–(63d); computed", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.at(t, T[1][0])
+            self.play(Create(tri), run_time=1.0)
+            self.at(t, T[3][0])
+            self.play(FadeIn(sl), run_time=1.0)
 
         # golden-section search on the best bracket (zoom)
         Pz = Plot(-5.0, 5.2, -2.3, 1.7, 53.5, 58.5, ZOOM_F.min() - 0.35, ZOOM_F.max() + 0.1)
@@ -1391,7 +1433,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("The thrust ring has a hole, so it is not convex. A slack fills the hole, and the optimum stays on the edge. "
+        txt = ("First, the thrust ring has a hole, so it is not convex. A slack fills the hole, and the optimum stays on the edge. "
                "New variables make the dynamics linear. A zero order hold and one cone program give a max, min, max "
                "thrust. And the final time is a search outside the solver.")
         with self.S(txt, cite="Malyuta Survey §2.3, pp. 20–21; §3.1, p. 33; Malyuta Tutorial pp. 45–47",
