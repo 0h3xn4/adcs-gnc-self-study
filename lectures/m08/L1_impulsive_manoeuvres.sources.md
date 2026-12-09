@@ -46,7 +46,7 @@ the worked examples are fixed and different (7000 km → 21000 km radius; 10° a
 | 9 | Key: Hohmann is the two-impulse minimum-Δv manoeuvre between coplanar circles. | Vallado §6.3.1, p. 322 (minimum change in velocity with two tangential burns); Fig. 6-4 caption, p. 323 | page images |
 | 10 | Bi-elliptic: out to r_b beyond the final radius, second burn at r_b, third burn onto the final circle (slow down, negative Δv); three burns. | Vallado §6.3.1, pp. 323–324, Fig. 6-5; Algorithm 37, p. 326; Example 6-2, p. 328 (final burn negative) | page image (p. 323); text (pp. 324, 326, 328) |
 | 11 | Comparison scaled by the initial circular speed against R = r₂/r₁; bi-elliptic limit with r_b → ∞; crossing at R = 11.94; Hohmann maximum at R = 15.58. | Vallado §6.3.2, pp. 328–330, Eqs. (6-4), (6-6), (6-7), (6-8), Fig. 6-6 | page images; numeric (root and maximum computed and asserted against 11.93876 and 15.58176) |
-| 12 | Key: below 11.94 Hohmann is better; above 15.58 bi-elliptic can be better but may need a very large intermediate orbit. | Vallado §6.3.2, p. 330 (conclusions 1 and 3) | page image |
+| 12 | Key: below 11.94 Hohmann is better; above 15.58 bi-elliptic can be better but may need a very large intermediate orbit (narration uses this wording). | Vallado §6.3.2, p. 330 (conclusions 1 and 3) | page image |
 | 13 | The bi-elliptic transfer costs time (very large intermediate orbit increases the transfer time); transfer times are sums of half-periods. | Vallado §6.3.2, p. 330; §6.3.1, p. 323, Eq. (6-3); Algorithm 37, p. 326 | page images; numeric example computed |
 | 14 | A burn changes the velocity vector; two sides and the included angle give the third side by the law of cosines. | Vallado §6.3, p. 321, Eq. (6-2); §6.5.1, p. 352, Eq. (6-31) | page images |
 | 15 | Pure inclination change at constant speed: isosceles triangle, Δv = 2v sin(Δi/2) on a circular orbit (Eq. 6-19 with φ_fpa = 0). | Vallado §6.4.2, p. 343, Eq. (6-19) | page image |
@@ -59,7 +59,7 @@ the worked examples are fixed and different (7000 km → 21000 km radius; 10° a
 | 20a | Plain: this circularising burn is not along the velocity; it also removes the radial motion. | Vallado §6.3, p. 321, Eq. (6-2) (vector relation); computed (radial part of Δv = −radial part of v, asserted) | page image; numeric |
 | 21 | A mission can (may) be designed with a fuel budget to do its task and keep the orbit for the design lifetime; in this course each manoeuvre has a nominal value plus a margin (Monte Carlo in lesson 5). | Vallado §11.2, p. 851; lesson m08 L1 "Delta-v budgets" (course method) | text; lesson text |
 | 22 | Key: add Δv first and convert to mass once (mass ratios multiply). | Vallado §6.7.1, p. 373 (rocket equation); product of exponentials computed | page image; numeric (asserted) |
-| 23 | Recap ("A short burn is an instant kick"; one key block, merged to avoid a pause between recap blocks): rows 5, 9, 12 (now said with 15.58, the limit above which the source says three burns can win), 18, 22. | as those rows | as those rows |
+| 23 | Recap ("A short burn is an instant kick"; "three burns can win, but they take much longer" = p. 330 "significantly increasing the transfer time"; one key block, merged to avoid a pause between recap blocks): rows 5, 9, 12 (now said with 15.58, the limit above which the source says three burns can win), 18, 22. | as those rows | as those rows |
 
 Uncited blocks: the course map, the goals, the plan, the questions to the viewer, the computed
 examples ("let's compute"), the cross-product question (an exercise), and the pointer to the
@@ -177,4 +177,7 @@ their last word.
   (smaller) Earth disc; v and v_target drawn from a copy of the point above the orbit; recap thumbnail 1
   raised; "Δv ∥ v" arrow longer; node sketch labelled "grey: equator plane"; #6 cite adds §6.3, p. 321.
 - Audio: the plain block and the key block at 2:01 are merged into one plain block (no 1.3 s gap).
+- Conductor check: "very large far point" → "very large intermediate orbit" (p. 330 wording; "far
+  point" was heard "bar point"); recap "at a price in time" → "but they take much longer" (heard
+  "at a price and time").
 
