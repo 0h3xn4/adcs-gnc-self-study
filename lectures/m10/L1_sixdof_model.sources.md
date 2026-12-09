@@ -145,8 +145,8 @@ Verifier report: `L1_sixdof_model.verification.md` (51 blocks: 27 confirmed, 2 w
 19 OK-uncited). Changes made:
 
 - #1 (WRONG, screen): the Masten fact was the caption of the generic point-mass sketch. The sketch is now
-  captioned "Module 9: a point (sketch)", and the fact has its own line: "later flown on: Masten test
-  rocket · 7 flights".
+  captioned "Module 9: a point (sketch)". The fact has its own line, centred at the bottom of the slide:
+  "later flown on: Masten test rocket · 7 flights". It fades out when block 2 starts.
 - #26 (WRONG): "Like a reaction wheel, this is an internal torque" and the screen label "internal torque,
   as for a reaction wheel" are removed. M&C p. 99 defines internal torques as momentum exchange with no
   change of the net system momentum, while the model counts this term in τ. New narration: "The motor
@@ -165,7 +165,8 @@ Verifier report: `L1_sixdof_model.verification.md` (51 blocks: 27 confirmed, 2 w
   - "z = −2 m" is placed next to the climbed drone.
   - The ω arc radius is now 2.3, clear of the rotor discs.
   - The arm line runs from the hub edge to the disc edge, so it no longer crosses the "1".
-  - The free-fall drone was moved down so it no longer covers its title.
+  - The free-fall drone was moved down so it no longer covers its title. It now turns from +30° to −30°
+    instead of to vertical, so no rotor disc lies on the gravity arrow.
   - Each "÷16.0" is centred over the gap above both bars.
   - The recap mixer thumbnail is smaller, so it no longer touches its caption or the thumbnail above.
   - mg/4 is written inline (no \tfrac).
@@ -174,3 +175,13 @@ Verifier report: `L1_sixdof_model.verification.md` (51 blocks: 27 confirmed, 2 w
     box 02 at the start of its animation. Module highlights now use Indicate.
 - Lesson vs. book (from the verifier): the lesson's "internal torque, as for a reaction wheel: M&C §3.3.5"
   disagreed with M&C p. 99. The coordinator has fixed the lesson.
+
+Final render (after these changes): 8.8 min, 0 VISUAL, 6 silences, all of them the planned question
+pauses (2.7–3.8 s), 0 style warnings. Audio audit of the clips and of the mp4: 0 clipping, 0 clicks,
+0 overlaps. Items left, all recogniser ambiguities confirmed by a separate transcription:
+- "Masten" is transcribed "Mastin" (same sound; the verifier agrees).
+- "plus g" is transcribed "plus three" with beam 5, but "plus g" with beam 1.
+- "a" is transcribed "the" in the goals block; the block transcribes correctly as a whole.
+- "kilogram", "newtons" and "millisecond" are written as kg, N and ms.
+- The take check reports a 70 ms "hiccup" in the block "You cannot compare with flight data yet…",
+  between "physics" and "gives". All words are transcribed intact; the verifier did not hear it in r2.
