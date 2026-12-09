@@ -75,8 +75,13 @@ lesson's Read section states it.
 | 18 | Step 2 (course algorithm, gnc.h, lesson): if ‖f‖ ≈ g, compare measured down −f/‖f‖ with predicted down = third column of A(q), rotate a fraction k toward it. Third column of A_BN = n3 (down) in B. | M&C §2.4, p. 27; course algorithm (lesson m10 L2) | page image |
 | 19 | The drifting sensor goes through a high-pass, the zero-mean-noise sensor through a low-pass; G1 + G2 = 1 explains the name. | FBS §15.4, pp. 15-23–15-24, Eq. (15.9) | text + page image (p. 15-24) |
 | 20 | Key: yaw gets no correction: one unit vector carries only two independent pieces of attitude information; a rotation about it is not determined. Yaw drifts with the gyro bias (lesson). | M&C §5.1, p. 184 | page image |
-| 21 | Recap (key): rows 3, 7, 11. | NPO-30689; FBS pp. 15-19, 12-28; M&C p. 79 | as above |
-| 22 | Recap (key): rows 15/16, 19, requirement check (computed). | Martin & Sarras p. 2; FBS p. 15-24, Eq. (15.9) | as above |
+| 21 | Recap (key, one block): rows 3, 7, 11, 15/16, 19 and the requirement check (computed). | NPO-30689; FBS pp. 15-19, 12-28, 15-24; M&C p. 79; Martin & Sarras 2016, p. 2 | as above |
+
+Notes: the mission is written "Ladee" in the narration so that the voice says it
+as a word (all-capital words are spelled letter by letter); the screen shows
+"LADEE (NASA)". The intro recap uses the previous lesson in course order,
+M10 L1 (lesson Markdown). The lecture says "the Feedback Systems book" instead
+of the authors' names (pronunciation).
 
 Uncited blocks: course map, goals, agenda; the two-worlds picture and the rules
 "sensors only, nominal parameters, keep the worlds apart" (course rules from the
