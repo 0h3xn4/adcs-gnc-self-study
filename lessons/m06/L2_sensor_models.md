@@ -33,9 +33,10 @@ Gyro specifications quote ARW in units such as deg/$\sqrt{\text{h}}$ or
 (deg/h)/$\sqrt{\text{Hz}}$ (Wheeler et al. use the second). Convert
 carefully: $\sqrt{\text{h}} = 60\sqrt{\text{s}}$.
 
-Real gyros also show a flat part in the Allan plot (see below). It comes
-from flicker noise (Malkin 2016, §2), and gyro specifications call its
-level **bias instability**. This model does not contain it. In practice,
+Many noise processes also show a flat part in the Allan plot (see below):
+flicker noise, with slope 0 (Malkin 2016, §2, Eq. 7, Fig. 4; Malkin's
+review covers astrometry and geodesy, not gyros). This model does not
+contain it. In practice,
 filters are tuned: M&C describe adjusting the process noise until the
 performance is acceptable (§12.3.7.4, p. 469).
 
@@ -46,8 +47,8 @@ gyro sample is (roughly) the average rate over one sample interval
 $\Delta t$ (M&C Eq. 4.35). So ask: what is the variance of the
 **average** of white noise over $\Delta t$? And what is the variance of
 the **integral** of $\eta_u$ over $\Delta t$ (one bias step)? Answer both
-before you write `simulate_gyro`. One scales with $1/\sqrt{\Delta t}$, the
-other with $\sqrt{\Delta t}$. A wrong scaling makes your simulated sensor
+before you write `simulate_gyro`. One **standard deviation** scales with
+$1/\sqrt{\Delta t}$, the other with $\sqrt{\Delta t}$. A wrong scaling makes your simulated sensor
 wrong by a factor that changes with the sample rate. The grader runs your
 simulator at three rates.
 
@@ -79,8 +80,13 @@ On a log-log plot, each noise type has its own slope (Wheeler et al.
 | Noise | Slope of $\sigma(\tau)$ | Coefficient |
 | --- | --- | --- |
 | White rate noise (ARW) | $-1/2$ | $N = \sigma_v$, read at $\tau = 1$ s |
-| Flicker noise ("bias instability") | $0$ | flat minimum |
+| Flicker noise | $0$ | flat minimum |
 | Rate random walk (RRW) | $+1/2$ | $K = \sigma_u$, read at $\tau = ?$ (D4) |
+
+Wheeler et al. model the drift as a first-order Markov process with time
+constant $T_c$ (p. 3, Eq. 3). Its $+1/2$ slope holds for $\tau$ well below
+$T_c$; the pure random walk of this lesson is the limit of a very long
+$T_c$.
 
 Derive both laws yourself (D3, D4). They tell you where to read each
 coefficient. The grader feeds your function white noise and a random walk
@@ -98,8 +104,9 @@ $$ \mathbf f_B = A_{BN}\,(\mathbf a_N - \mathbf g_N) . $$
 For a drone, N is NED and B is FRD, so $\mathbf g_N = [0, 0, +g]$. At rest
 ($\mathbf a_N = 0$) a level drone reads $\mathbf f_B = [0, 0, -g]$: the
 sensor "feels" the floor push up. So at rest $\mathbf f_B$ gives the
-direction of gravity in B. One vector leaves the rotation about itself
-free (M&C §5.1, p. 184): gravity fixes roll and pitch but **not** yaw.
+direction of gravity in B. Each unit vector carries only two
+independent pieces of attitude information (M&C §5.1, p. 184), so one
+vector leaves the rotation about itself free: gravity fixes roll and pitch but **not** yaw.
 When the drone accelerates, the accelerometer is no longer a pure gravity
 sensor. Low-cost attitude filters treat the linear acceleration as part of
 the accelerometer noise (De Silva & Mann 2016, §2.1). In this course you
@@ -116,7 +123,7 @@ parts and current loops such as motors (M&C §4.5). Calibrate it first
 
 ### Star tracker
 
-A star tracker gives a full attitude quaternion. Model its error as a small
+Many modern star trackers give a full attitude quaternion (M&C p. 242). Model its error as a small
 rotation in **body** (sensor) axes:
 
 $$ q_{meas} = \delta q(\delta\boldsymbol\theta) \otimes q_{true}, \qquad \delta\boldsymbol\theta \sim N(0, \operatorname{diag}(\sigma_1^2, \sigma_2^2, \sigma_3^2)) . $$
@@ -206,11 +213,11 @@ derive("m06.D4", "...")   # symbols: K, tau
 * J. M. Wheeler, J. N. Chamoun, V. Dangui, M. J. F. Digonnet, "Analytic
   Method for Estimating Aircraft Fix Displacement from Gyroscope's
   Allan-Deviation Parameters", arXiv:2202.09360 — Allan plot of white
-  noise and rate random walk.
+  noise and a first-order Markov drift.
 * Z. Malkin, "Application of the Allan Variance to Time Series Analysis in
   Astrometry and Geodesy: A Review", arXiv:1607.04712 — definition and
   noise slopes.
-* Your drone IMU datasheet: find ARW and bias instability, and compare them
+* Your drone IMU datasheet: find the ARW and the flicker (flat) level, and compare them
   with your Module 4 Allan plot.
 
 Sources for this lesson: `sources/m06.md`.

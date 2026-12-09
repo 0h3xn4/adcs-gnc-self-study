@@ -24,7 +24,7 @@ $$ \mathbf b_i \approx A\,\mathbf r_i, \qquad i = 1, \dots, n $$
 One pair is not enough: it leaves the rotation about $\mathbf b_1$ free.
 Two non-parallel pairs fix all three degrees of freedom (M&C §5.1,
 p. 184). This is **static** attitude determination: no dynamics, no
-memory, one snapshot. It needs no a priori attitude estimate (M&C Ch. 5
+memory, one snapshot. It typically needs no a priori attitude estimate (M&C Ch. 5
 introduction, p. 183), so it can start a filter.
 
 ### TRIAD
