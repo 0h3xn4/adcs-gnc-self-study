@@ -330,6 +330,15 @@ def band_title(text):
     return t
 
 
+def rclamp(m, x0=RBOX[0] + 0.05, x1=CX1 - 0.1):
+    """Keep a right-column group inside the content area (shift only)."""
+    if m.get_right()[0] > x1:
+        m.shift((m.get_right()[0] - x1) * LEFT)
+    if m.get_left()[0] < x0:
+        m.shift((x0 - m.get_left()[0]) * RIGHT)
+    return m
+
+
 def ok(*mobs):
     for m in mobs:
         m.audit_ok = True
@@ -638,9 +647,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(msg), run_time=1.0)
 
         tl = VGroup(
-            VGroup(Text("1978", font_size=TX, color=GREY_B), Text("HEAO-B: Davenport's q method", font_size=TX)),
-            VGroup(Text("1979", font_size=TX, color=GREY_B), Text("MAGSAT: needs faster answers", font_size=TX)),
-            VGroup(Text("→", font_size=TX, color=SUNC), Text("Shuster's QUEST", font_size=TX, color=SUNC)),
+            VGroup(Text("1978", font_size=TX, color=GREY_B), Text("HEAO-B: q method", font_size=TX)),
+            VGroup(Text("1979", font_size=TX, color=GREY_B), Text("MAGSAT: needs speed", font_size=TX)),
+            VGroup(Text("→", font_size=TX, color=SUNC), Text("QUEST (Shuster)", font_size=TX, color=SUNC)),
         )
         for row in tl:
             row.arrange(RIGHT, buff=0.3)
@@ -696,13 +705,13 @@ class Lecture(LectureScene):
             Text("     when it is good enough", font_size=TX),
             Text("2 · solve Wahba's problem", font_size=TX),
             Text("     with Davenport's q method", font_size=TX),
-            Text("3 · predict the attitude accuracy", font_size=TX),
+            Text("3 · estimate the attitude accuracy", font_size=TX),
             Text("     from the geometry", font_size=TX),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. You build Triad, and you know when it is good enough. You solve "
-               "Wahba's problem with Davenport's q method. And you predict the attitude accuracy from the geometry.")
+               "Wahba's problem with Davenport's q method. And you estimate the attitude accuracy from the geometry.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -771,12 +780,14 @@ class Lecture(LectureScene):
         eq = MathTex(r"\mathbf b_1", r"=", r"A", r"\,\mathbf r_1", font_size=60)
         eq[0].set_color(SUNC)
         eq.move_to([RX + 0.6, 2.0, 0])
+        rclamp(eq)
         exp = VGroup(Tex(r"$\mathbf b_1$: measured, in B", font_size=MS, color=SUNC),
                      Tex(r"$\mathbf r_1$: from a model, in N", font_size=MS, color=REF)).arrange(
             DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(exp, RW - 0.6)
         exp.move_to([RX + 0.6, 0.6, 0])
-        txt = ("Your Sun sensor reports a direction in body axes. Call it b one. A model gives the same direction in "
+        rclamp(exp)
+        txt = ("Your Sun sensor reports a direction in the body frame. Call it b one. A model gives the same direction in "
                "the reference frame. Call it r one. The attitude matrix maps r one onto b one.")
         with self.S(txt, cite="M&C §5.1, pp. 184–185, Eq. (5.1)") as t:
             T = self.sent_times(t, txt)
@@ -797,7 +808,8 @@ class Lecture(LectureScene):
                           Text("the sensor sees no change", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
         self.fitw(spin_lab, RW - 0.4)
         spin_lab.move_to([RX + 0.6, -1.4, 0])
-        txt = ("Watch. Spin the spacecraft about the Sun line. The Sun stays at the same place in body axes, so the "
+        rclamp(spin_lab)
+        txt = ("Watch. Spin the spacecraft about the Sun line. The Sun stays at the same place in the body frame, so the "
                "sensor sees no change. One direction leaves this spin free.")
         with self.S(txt, cite="M&C §5.1, p. 184") as t:
             T = self.sent_times(t, txt)
@@ -815,20 +827,22 @@ class Lecture(LectureScene):
         rim = ring3(o, self.SUN_W, L * self.MAG_W, color=BODY)
         l_meas = Text("magnetometer", font_size=TX, color=BODY)
         l_meas.move_to([RX + 0.6, -0.2, 0])
+        rclamp(l_meas)
         two = VGroup(Text("only one angle fits", font_size=TX, color=MAGC),
                      Text("two directions fix A", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
         two.move_to([RX + 0.6, -1.5, 0])
-        txt = ("Now add the magnetometer. Its arrow is fixed to the body, so during the spin it sweeps a cone. It "
+        rclamp(two)
+        txt = ("Now add the magnetometer. Its arrow is fixed to the body. As the body spins, this arrow sweeps a cone. It "
                "points along the real field at only one angle. Two directions fix the attitude.")
         with self.S(txt, cite="M&C §5.1, p. 184") as t:
             T = self.sent_times(t, txt)
             self.swap([GrowArrow(field), FadeIn(l_field)], keep=[hd, sc, sun, l_sun, eq], rt=1.0)
             self.play(FadeIn(meas), FadeIn(l_meas), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(phi.animate.set_value(2 * PI), Create(rim), run_time=4.0, rate_func=linear)
             self.at(t, T[2][0])
-            self.play(Indicate(field, color=MAGC, scale_factor=1.1), FadeIn(two[0]), run_time=1.2)
+            self.play(phi.animate.set_value(2 * PI), Create(rim), run_time=3.2, rate_func=linear)
             self.at(t, T[3][0])
+            self.play(Indicate(field, color=MAGC, scale_factor=1.1), FadeIn(two[0]), run_time=1.2)
+            self.at(t, T[4][0])
             self.play(FadeIn(two[1]), run_time=1.0)
 
         cnt = VGroup(Tex(r"1 unit vector: 2 numbers", font_size=MS, color=SUNC),
@@ -836,6 +850,7 @@ class Lecture(LectureScene):
                      Tex(r"2 unit vectors: 4 numbers", font_size=MS, color=MAGC)).arrange(DOWN, buff=0.45)
         self.fitw(cnt, RW - 0.4)
         cnt.move_to([RX + 0.6, 0.0, 0])
+        rclamp(cnt)
         txt = ("Count the numbers. A unit vector carries only two numbers of attitude information, because its length "
                "is fixed. The attitude needs three. So two vectors give four, one more than you need.")
         with self.S(txt, cite="M&C §5.1, p. 184; Ch. 5, pp. 183–184") as t:
@@ -846,12 +861,15 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(cnt[2]), run_time=0.9)
 
-        stat = VGroup(Text("static attitude determination", font_size=TX, color=SUNC),
+        stat = VGroup(Text("static attitude", font_size=TX, color=SUNC),
+                      Text("determination", font_size=TX, color=SUNC),
                       Text("one snapshot", font_size=TX),
                       Text("no dynamics, no memory", font_size=TX),
                       Text("no earlier estimate needed", font_size=TX)).arrange(DOWN, buff=0.35)
+        stat[1].next_to(stat[0], DOWN, buff=0.15)
         self.fitw(stat, RW - 0.2)
-        stat.move_to([RX + 0.5, 0.0, 0])
+        stat.move_to([RX + 0.6, 0.0, 0])
+        rclamp(stat)
         txt = ("This is static attitude determination. It uses one snapshot, with no dynamics and no memory. And it "
                "needs no earlier estimate of the attitude.")
         with self.S(txt, cite="M&C Ch. 5, p. 183") as t:
@@ -867,6 +885,7 @@ class Lecture(LectureScene):
         qq = VGroup(Text("both directions parallel:", font_size=TX, color=WHITE),
                     Text("is A fixed?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
         qq.move_to([RX + 0.6, 0.6, 0])
+        rclamp(qq)
         with self.S("Time for a quick check. Your two directions are parallel. Is the attitude fixed?",
                     tone="question") as t:
             self.swap([FadeIn(par), FadeIn(qq)], keep=[hd, sc, sun, l_sun], rt=1.0)
@@ -876,6 +895,7 @@ class Lecture(LectureScene):
                      Text("that are not parallel", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
         self.fitw(ans, RW - 0.4)
         ans.move_to([RX + 0.6, -1.4, 0])
+        rclamp(ans)
         phi.set_value(0.0)
         txt = "No. Parallel directions act like one, and leave the spin free. You need two directions that are not parallel."
         with self.S(txt, cite="M&C §5.1, p. 184", tone="key") as t:
@@ -918,6 +938,7 @@ class Lecture(LectureScene):
                       Text("first published method", font_size=TX),
                       Text("exactly two vectors", font_size=TX)).arrange(DOWN, buff=0.3)
         info.move_to([RX + 0.5, 0.6, 0])
+        rclamp(info)
         txt = "Triad was the first published method of its kind. It uses exactly two vectors."
         with self.S(txt, cite="M&C Ch. 5, p. 183; §5.1, p. 184") as t:
             T = self.sent_times(t, txt)
@@ -935,9 +956,10 @@ class Lecture(LectureScene):
             DOWN, aligned_edge=LEFT, buff=0.35)
         self.fitw(f, RW - 0.2)
         f.move_to([RX + 0.4, 0.3, 0])
+        rclamp(f)
         t1lab = self.vec_label(r"\mathbf v_1 = \mathbf t_1", P3(V1, o, s), SUNC, np.array([0.75, 0.3, 0]))
-        txt = ("It builds three axes from the two vectors. The first axis is the first vector. The second is "
-               "perpendicular to both, from their cross product. The third completes a right handed set.")
+        txt = ("It builds a new frame from the two vectors. The first axis is the first vector. The second axis "
+               "lies along their cross product. The third completes a right handed set.")
         with self.S(txt, cite="M&C §5.1, p. 185, Eq. (5.5)") as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=[hd, base], rt=0.6)
@@ -980,19 +1002,21 @@ class Lecture(LectureScene):
             arrow3(o, triad_frame(V1, v2now())[:, 2], WHITE, s)))
         a_v1 = arrow3(o, V1, SUNC, s)
         l_v1 = self.vec_label(r"\mathbf t_1 = \mathbf b_1", P3(V1, o, s), SUNC, np.array([0.95, 0.25, 0]))
-        q = VGroup(Text("the field reading has an error:", font_size=TX),
+        q = VGroup(Text("the field has an error", font_size=TX),
                    Text("where does it go?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
         self.fitw(q, RW - 0.2)
         q.move_to([RX + 0.5, 1.6, 0])
+        rclamp(q)
         txt = "Before I show it. The field reading has an error. Where does that error go?"
         with self.S(txt, tone="question") as t:
             self.swap([FadeIn(a_v1), FadeIn(l_v1), FadeIn(live), FadeIn(q)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
         res = VGroup(MathTex(r"A\,\mathbf r_1 = \mathbf b_1\ \ \text{exactly}", font_size=MS, color=SUNC),
-                     Text("field error: a turn about b₁", font_size=TX, color=WHITE),
+                     Text("a turn about b₁", font_size=TX, color=WHITE),
                      Text("(error exaggerated)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
         self.fitw(res, RW - 0.2)
         res.move_to([RX + 0.5, -0.9, 0])
+        rclamp(res)
         txt = ("The first axis is the Sun vector, exactly. So the field error can only turn the triad about the Sun "
                "line. Triad trusts its first vector completely.")
         with self.S(txt, cite="M&C §5.1, p. 185") as t:
@@ -1018,7 +1042,7 @@ class Lecture(LectureScene):
         self.fitw(top, CX1 - CX0 - 0.6)
         top.move_to([0, 2.1, 0])
         rule = Text("put the more accurate sensor first", font_size=TX, color=SUNC).move_to([0, -2.4, 0])
-        txt = ("Let's test the order with two thousand simulated snapshots. The Sun sensor has an error of zero point "
+        txt = ("Let's test the order with many simulated snapshots. The Sun sensor has an error of zero point "
                "one degrees, the magnetometer one degree. With the Sun first, the typical error is one point zero "
                "degrees. With the field first, it is one point five.")
         with self.S(txt) as t:
@@ -1045,6 +1069,7 @@ class Lecture(LectureScene):
                     Text("how many can TRIAD use?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
         self.fitw(qq, RW - 0.2)
         qq.move_to([RX + 0.5, 1.4, 0])
+        rclamp(qq)
         with self.S("Time for a quick check. A star tracker sees ten stars. How many can Triad use?",
                     tone="question") as t:
             self.swap([FadeIn(fov), FadeIn(stars), FadeIn(qq)], keep=[hd], rt=1.0)
@@ -1054,6 +1079,7 @@ class Lecture(LectureScene):
                      Text("best sensor first", font_size=TX)).arrange(DOWN, buff=0.25)
         self.fitw(ans, RW - 0.2)
         ans.move_to([RX + 0.5, -1.1, 0])
+        rclamp(ans)
         rings = VGroup(*[ok(Circle(radius=0.3, color=SUNC, stroke_width=6).move_to(stars[i])) for i in (1, 4)])
         txt = ("Only two. Triad uses exactly two vectors, and gives them no weights. It trusts the first one "
                "completely, so put your best sensor first.")
@@ -1091,6 +1117,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
         self.fitw(leg, RW - 0.4)
         leg.move_to([RX + 0.3, 1.55, 0])
+        rclamp(leg)
         sk = Text("sketch: turns in a plane", font_size=TS, color=GREY_B).move_to([c[0], -2.85, 0])
         txt = ("Now you have many vectors, and some are better than others. Picture it in a plane. Blue arrows are the "
                "measurements. Grey arrows are the reference vectors, turned by a candidate attitude. The red gaps are "
@@ -1138,8 +1165,9 @@ class Lecture(LectureScene):
                    MathTex(r"A^TA = I,\quad \det A = +1", font_size=MS, color=GREY_B)).arrange(DOWN, buff=0.4)
         self.fitw(f, RW - 0.2)
         f.move_to([RX + 0.3, 0.9, 0])
+        rclamp(f)
         who = Text("Grace Wahba, 1965", font_size=TX, color=SUNC).move_to([RX + 0.3, -1.0, 0])
-        txt = ("This is Wahba's problem, posed one year after Triad. Find the rotation that minimises the weighted "
+        txt = ("This is Wahba's problem, posed one year after Triad. Find the rotation that minimizes the weighted "
                "squared misfits. And A must stay a rotation, with its transpose as its inverse and a determinant of "
                "plus one.")
         with self.S(txt, cite="M&C Ch. 5, p. 183; §5.2, p. 186, Eq. (5.7)") as t:
@@ -1154,12 +1182,13 @@ class Lecture(LectureScene):
         qw = VGroup(MathTex(r"\sigma_2 = 3\,\sigma_1", font_size=MS, color=MAGC),
                     Text("how much less weight?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.3)
         qw.move_to([RX + 0.3, -1.4, 0])
+        rclamp(qw)
         with self.S("Before I show it. One sensor has three times the noise. How much less weight should it get?",
                     tone="question") as t:
             self.swap([FadeIn(qw)], keep=[hd, circ, meas, cand_m, gaps_m, sk, f], rt=1.0)
         self.wait(PAUSE)
-        wf = MathTex(r"w_i = \frac{1}{\sigma_i^2}", font_size=60, color=SUNC).move_to([RX - 1.3, -1.3, 0])
-        wr = MathTex(rf"w_1 : w_2 = {W_RATIO:.0f} : 1", font_size=MS).move_to([RX + 1.9, -1.3, 0])
+        wf = MathTex(r"w_i = \frac{1}{\sigma_i^2}", font_size=60, color=SUNC).move_to([RX - 1.5, -1.3, 0])
+        wr = MathTex(rf"w_1 : w_2 = {W_RATIO:.0f} : 1", font_size=MS).move_to([RX + 1.5, -1.3, 0])
         txt = ("Nine times less. The weight is one over the noise variance. With these weights, the answer is also "
                "the best estimate.")
         with self.S(txt, cite="M&C §5.5.2, pp. 206–207, Eq. (5.112)") as t:
@@ -1173,7 +1202,7 @@ class Lecture(LectureScene):
                    Text("attitude profile matrix · 3×3", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.4)
         self.fitw(g, CX1 - CX0 - 0.6)
         g.move_to([0, 0.2, 0])
-        txt = ("For unit vectors, expand the square. Then minimising the loss is the same as maximising one number, the "
+        txt = ("For unit vectors, expand the square. Then minimizing the loss is the same as maximizing one number, the "
                "trace of A times B transpose. B is the attitude profile matrix. It packs every vector and weight into "
                "one three by three matrix.")
         with self.S(txt, cite="M&C §5.2, p. 186, Eqs. (5.8)–(5.11)") as t:
@@ -1254,6 +1283,7 @@ class Lecture(LectureScene):
         sk = VGroup(Text("2-D sketch", font_size=TS, color=GREY_B),
                     MathTex(r"\max_{\|\mathbf x\| = 1}\ \mathbf x^T K_2\, \mathbf x", font_size=MS)).arrange(DOWN, buff=0.3)
         sk.move_to([RX + 0.3, 1.7, 0])
+        rclamp(sk)
         with self.S("Before I show it. Which unit q makes q transpose K q largest?", tone="question") as t:
             self.swap([FadeIn(circ), FadeIn(xv), FadeIn(sk)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
@@ -1276,6 +1306,7 @@ class Lecture(LectureScene):
                      Tex(r"for its largest eigenvalue", font_size=MS, color=SUNC)).arrange(DOWN, buff=0.2)
         self.fitw(res, RW - 0.2)
         res.move_to([RX + 0.3, -1.9, 0])
+        rclamp(res)
         txt = ("The same holds in four dimensions. The optimal quaternion is the eigenvector of K for its largest "
                "eigenvalue.")
         with self.S(txt, cite="M&C §5.3.1, p. 188, Eq. (5.23)") as t:
@@ -1291,7 +1322,7 @@ class Lecture(LectureScene):
         qt = VGroup(MathTex(r"q_{\text{true}}", font_size=MS, color=GREY_B), col_vector(QTS)).arrange(DOWN, buff=0.2)
         cols = VGroup(qh, qt).arrange(RIGHT, buff=0.8).move_to([2.6, 0.0, 0])
         err = Text(f"attitude error {ERR4:.1f}°", font_size=TX, color=SUNC).move_to([2.6, -2.45, 0])
-        txt = ("Let's run it on one snapshot with three vectors, the Sun, the field and one star. Numpy's eigh returns "
+        txt = ("Let's run it on one snapshot with three vectors, the Sun, the field and one star. Numpy's eigenvalue solver returns "
                "four eigenvalues. Take the eigenvector of the largest. Its attitude is just zero point one degrees "
                "from the truth.")
         with self.S(txt) as t:
@@ -1329,7 +1360,7 @@ class Lecture(LectureScene):
         hist = VGroup(
             VGroup(Text("1979 · MAGSAT", font_size=TX, color=GREY_B),
                    Text("4×4 eigenproblem: too slow", font_size=TX)).arrange(DOWN, buff=0.15),
-            VGroup(Text("Shuster's QUEST", font_size=TX, color=SUNC),
+            VGroup(Text("QUEST (Shuster)", font_size=TX, color=SUNC),
                    Text("Newton–Raphson on the", font_size=TX),
                    Text("characteristic equation of K", font_size=TX)).arrange(DOWN, buff=0.15),
             VGroup(Text("today: robust eigen solvers", font_size=TX, color=GREY_B),
@@ -1337,7 +1368,7 @@ class Lecture(LectureScene):
         ).arrange(DOWN, buff=0.5)
         self.fitw(hist, CX1 - CX0 - 0.6)
         hist.move_to([0, -0.15, 0])
-        txt = ("On the computers of that time, the q method could not run often enough for Magsat. So Shuster's Quest "
+        txt = ("On early computers, the q method could not run often enough for Magsat. So Quest "
                "finds the largest eigenvalue by Newton Raphson iteration on the characteristic equation. Today, the "
                "book still calls Davenport's method the best choice, when a robust eigenvalue solver is available.")
         with self.S(txt, cite="M&C §5.3.2, pp. 189–191; §5.3.1, p. 189; Ch. 1, p. 2") as t:
@@ -1383,6 +1414,7 @@ class Lecture(LectureScene):
         info[3].shift(0.25 * DOWN)
         self.fitw(info, RW - 0.2)
         info.move_to([RX + 0.4, 0.2, 0])
+        rclamp(info)
         txt = ("How good is the answer? Start with one vector. It tells you nothing about a rotation about itself. Its "
                "information lies only in the plane perpendicular to it.")
         with self.S(txt, cite="M&C §5.5.2, pp. 206–207, Eq. (5.114)") as t:
@@ -1400,14 +1432,14 @@ class Lecture(LectureScene):
         Pf.move_to([0, 1.2, 0])
         br = ok(Brace(Pf[1], DOWN, color=BODY))
         brl = Text("information of one vector", font_size=TX, color=BODY).next_to(br, DOWN, buff=0.15)
-        notes = VGroup(Text("attitude error covariance, body axes", font_size=TX, color=WHITE),
-                       Text("small noise, the same in every direction across each b", font_size=TS, color=GREY_B)
+        notes = VGroup(Text("attitude error covariance, body frame", font_size=TX, color=WHITE),
+                       Text("small noise, symmetric about each b", font_size=TS, color=GREY_B)
                        ).arrange(DOWN, buff=0.3)
         self.fitw(notes, CX1 - CX0 - 0.6)
         notes.move_to([0, -1.9, 0])
         txt = ("Add up the information of all the vectors, each weighted by one over its noise variance. The inverse of "
-               "the sum is the covariance of the attitude error, in body axes. This assumes small noise, the same in "
-               "every direction across each vector.")
+               "the sum is the covariance of the attitude error, in the body frame. This assumes small noise that is "
+               "symmetric about each vector.")
         with self.S(txt, cite="M&C §5.5.2, pp. 205–206, Eqs. (5.107), (5.112)–(5.114)") as t:
             T = self.sent_times(t, txt)
             self.swap([Write(Pf)], keep=[hd], rt=1.5)
@@ -1474,7 +1506,7 @@ class Lecture(LectureScene):
                       ).arrange(DOWN, buff=0.2)
         self.fitw(txtm, CX1 - CX0 - 0.6)
         txtm.move_to([0, 2.2, 0])
-        txt = ("Let's check it. Two thousand simulated snapshots, each solved with the q method. The ratio comes out at "
+        txt = ("Let's check it. We simulate many snapshots and solve each with the q method. The ratio comes out at "
                "five point four, close to the prediction.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1496,6 +1528,7 @@ class Lecture(LectureScene):
                     Text("which axis is it blind about?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
         self.fitw(qq, RW - 0.2)
         qq.move_to([RX + 0.4, 1.4, 0])
+        rclamp(qq)
         with self.S("Time for a quick check. A vector points along b three. About which axis is it blind?",
                     tone="question") as t:
             self.swap([FadeIn(ax3), FadeIn(l3), FadeIn(qq)], keep=[hd], rt=1.0)
@@ -1512,6 +1545,7 @@ class Lecture(LectureScene):
                       Text("common direction", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
         self.fitw(rule, RW - 0.2)
         rule.move_to([RX + 0.4, -1.9, 0])
+        rclamp(rule)
         with self.S("And directions close together give a large error about their common direction.",
                     cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)", tone="key") as t:
             self.play(FadeIn(rule), run_time=1.2)
@@ -1543,7 +1577,7 @@ class Lecture(LectureScene):
         Tm = triad_frame(self.SUN_W, self.MAG_W)
         g = VGroup(arrow3(c, self.SUN_W, SUNC, 1.3, sw=6), arrow3(c, self.MAG_W, MAGC, 1.3, sw=6),
                    arrow3(c, Tm[:, 1], WHITE, 1.3, sw=5), arrow3(c, Tm[:, 2], WHITE, 1.3, sw=5))
-        out.append(VGroup(g, cap(1, Text("TRIAD: best sensor first", font_size=TS))))
+        out.append(VGroup(g, cap(1, Text("best sensor first", font_size=TS))))
         # 3: Wahba's loss curve
         c = mid(2)
         kx, ky = 3.6 / 80.0, 1.6 / LOSS.max()
@@ -1554,13 +1588,13 @@ class Lecture(LectureScene):
         # 4: eigenvalue bars
         c = mid(3)
         g = self.eig_bars(LAM4, c[0] - 1.5, c[1] - 0.05, w=0.5, gap=0.3, k=0.75)
-        out.append(VGroup(g, cap(3, MathTex(r"\hat q:\ \text{top eigenvector of } K", font_size=MS))))
+        out.append(VGroup(g, cap(3, MathTex(r"\hat q \leftrightarrow \lambda_{\max}", font_size=MS))))
         # 5: the stretched error ellipse
         c = mid(4) + np.array([0, -0.1, 0])
         a, b = ellipse_axes(TH_CLOSE)
         g = VGroup(arrow2(c, c + 1.8 * dirv(10), SUNC, 5), arrow2(c, c + 1.8 * dirv(-10), MAGC, 5),
                    ellipse2(c, 0.42 * a, 0.42 * b, ERR, 5))
-        out.append(VGroup(g, cap(4, Text("close: weak about the middle", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("close → weak axis", font_size=TS))))
         return out
 
     def ch_recap(self):

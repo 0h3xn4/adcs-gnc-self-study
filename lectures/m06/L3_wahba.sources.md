@@ -47,7 +47,7 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | 1 | Intro: from two measured directions (Sun and Earth's magnetic field) a spacecraft can find its full attitude. | M&C §5.1, p. 184 (two vectors, typically Sun and magnetic field; two unit-vector measurements determine A) | page image |
 | 2 | Davenport's method computed the attitude of an astronomy observatory satellite (HEAO-B, 1978); one year later MAGSAT needed more frequent attitude computations than the computers of the time could give; QUEST was devised for this (Shuster, Magsat launched late 1979). | M&C §5.3.2, p. 189; Ch. 1, p. 2 | page images |
 | 3 | Recap of L2: gyro = true rate + bias + white noise, bias driven by white noise; one vector (gravity) leaves the rotation about itself (yaw) free; star tracker roll (about the boresight) is less accurate. | M&C §4.7.1, p. 143, Eq. (4.31); §5.1, p. 184; §4.2.3, p. 128 | page images |
-| 4 | The Sun sensor gives b_1 in body axes, the reference direction r_1 is known in the reference frame; the attitude matrix maps r_1 onto b_1. | M&C §5.1, pp. 184–185, Eq. (5.1); lesson ("from a model or a catalogue") | page images |
+| 4 | The Sun sensor gives b_1 in the body frame, the reference direction r_1 is known in the reference frame; the attitude matrix maps r_1 onto b_1. | M&C §5.1, pp. 184–185, Eq. (5.1); lesson ("from a model or a catalogue") | page images |
 | 5 | One direction leaves the rotation about it free. | M&C §5.1, p. 184 (a unit vector has two pieces of attitude information; with parallel vectors the attitude is determined only up to a rotation about them) | page image |
 | 6 | With a second direction only one rotation angle about the first fits; two directions fix the attitude. | M&C §5.1, p. 184 ("two unit vector measurements are required"; non-parallel) | page image; drawing computed (cone of the body-fixed field arrow) |
 | 7 | A unit vector carries two independent pieces of attitude information (norm constraint); the attitude needs three; two vectors give four, one more than needed (TRIAD uses three of the four). | M&C §5.1, p. 184; Ch. 5, pp. 183–184 | page images |
@@ -67,10 +67,10 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | 21 | K is a symmetric 4×4 matrix built from B; z comes from the antisymmetric part of B (signs: lesson exercise). | M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18) | page images; numeric (upper block B + Bᵀ − tr(B) I₃ asserted) |
 | 22 | The optimal quaternion is the eigenvector of K for its largest eigenvalue. | M&C §5.3.1, p. 188, Eq. (5.23) (also by a Lagrange multiplier) | page image |
 | 23 | The solution is not unique only if the two largest eigenvalues are equal; then the data do not fix the attitude. | M&C §5.3.1, p. 189 | page image; numeric (parallel vectors: tie asserted) |
-| 24 | On the computers of that time the q method could not run often enough for MAGSAT; QUEST finds λ_max by Newton–Raphson iteration on the characteristic equation of K; Davenport's method remains the best choice when a robust eigenvalue solver is available. | M&C §5.3.2, pp. 189–191; §5.3.1, p. 189; Ch. 1, p. 2 | page images |
+| 24 | On early computers the q method could not run often enough for MAGSAT; QUEST finds λ_max by Newton–Raphson iteration on the characteristic equation of K; Davenport's method remains the best choice when a robust eigenvalue solver is available. | M&C §5.3.2, pp. 189–191; §5.3.1, p. 189; Ch. 1, p. 2 | page images |
 | 25 | Key: the best quaternion is the eigenvector of K with the largest eigenvalue. | M&C §5.3.1, p. 188, Eq. (5.23) | page image |
 | 26 | One vector gives no information about a rotation about itself; its information σ⁻²(I − b bᵀ) lies in the plane perpendicular to it. | M&C §5.5.2, pp. 206–207, Eq. (5.114) and its interpretation on p. 207 | page images |
-| 27 | Sum the information of all vectors, each weighted by 1/σ_i²; the inverse is the attitude error covariance (body axes); QUEST measurement model: small noise, axially symmetric about each vector. | M&C §5.5.2, pp. 205–206, Eqs. (5.107), (5.112)–(5.114); p. 207 | page images |
+| 27 | Sum the information of all vectors, each weighted by 1/σ_i²; the inverse is the attitude error covariance (body frame); QUEST measurement model: small noise, symmetric about each vector. | M&C §5.5.2, pp. 205–206, Eqs. (5.107), (5.112)–(5.114); p. 207 | page images |
 | 28 | Two vectors close together: the error about their common direction grows (20° apart, equal noise: 5.7 × the error across, computed). | M&C §5.5.3, pp. 207–208, Eq. (5.120) (the term divided by ‖b1 × b2‖²); lesson | page images; numeric |
 | 29 | Quick check: a vector along b3 carries no information about a rotation about b3. | M&C §5.5.2, p. 207, Eq. (5.114) | page images |
 | 30 | Key: directions close together give a large error about their common direction. | M&C §5.5.3, pp. 207–208, Eq. (5.120) | page images |
@@ -115,6 +115,29 @@ qᵀKq = tr(A(q)Bᵀ) by polarization, so the file contains neither recipe.
 | `q̂ = eigenvector of K for λ_max` | M&C p. 188, Eq. (5.23) |
 | `P_θθ = [Σ σ_i⁻² (I − b_i b_iᵀ)]⁻¹` | M&C p. 206, Eqs. (5.113)–(5.114) (δϑ → δθ) |
 | `I − b bᵀ` (information of one vector) | M&C p. 207 (each term of Eq. 5.114 is the information of one vector) |
+| recap `q̂ ↔ λ_max` (q̂ belongs to the largest eigenvalue) | M&C p. 188, Eq. (5.23) |
+
+## Narration changes for the voice (Phonon, Preston)
+
+- "TRIAD", "QUEST", "MAGSAT" are written "Triad", "Quest", "Magsat" in the
+  narration (the framework spells all-capital words letter by letter); the
+  screen shows the capitals.
+- "axes" is avoided in the narration ("in the body frame", "a new frame"):
+  Whisper heard "axis" in a take of "in body axes".
+- The snapshot count is not spoken ("many simulated snapshots"); the screen
+  shows "2000". Whisper writes "2000" as digits, so the take check cannot
+  match "two thousand".
+- "Numpy's eigh" became "Numpy's eigenvalue solver" (Whisper heard "eye").
+- "Shuster's Quest" became "Quest" in the narration (Whisper writes
+  "Schuster"); the screen keeps "QUEST (Shuster)".
+- American spelling "minimizes", "maximizing" (Whisper output spelling).
+- Sentences with a detached sound in every take were reworded: the
+  magnetometer cone, the triad construction, the computer history and the
+  noise assumption of the covariance.
+- "Wahba" stays: Whisper writes "Waba" (the name is not in the recogniser's
+  names prompt). The listen-check result is in the final report.
+- Goals: "predict" became "estimate" on screen and in the narration (the
+  framework's style check reads "predict" in a statement as a prompt).
 
 ## Left out
 

@@ -632,7 +632,7 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, you derive measurement Jacobians, and test them with finite "
-               "differences. Second, you build a range and bearing EKF with correct angle innovations. Third, you "
+               "differences. Second, you build a range and bearing filter, and you handle its angles correctly. Third, you "
                "explain linearization error, and test consistency with NEES.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
@@ -1227,7 +1227,7 @@ class Lecture(LectureScene):
         sen = Dot(S6, radius=0.13, color=WHITE)
         sl = MathTex(r"\mathbf s", font_size=MS, color=WHITE).next_to(sen, DOWN, buff=0.15)
         los = dashed(S6, S6 + (R5 * k6 + 0.5) * RIGHT, NC, 4)
-        rl = Text("range 1000 m ± 5 m", font_size=TS, color=WHITE).move_to(S6 + np.array([2.7, -0.4, 0]))
+        rl = Text("range 1000 m ± 5 m", font_size=TS, color=WHITE).move_to(S6 + np.array([1.85, 0.45, 0]))
         cen = S6 + R5 * k6 * RIGHT
         assert cen[0] + 0.5 < SPLIT - 0.3
 
@@ -1370,7 +1370,7 @@ class Lecture(LectureScene):
                      Text("mean off, P too small", font_size=TX, color=BAD),
                      Text("along the line of sight", font_size=TX, color=BAD)).arrange(DOWN, buff=0.12)
         self.fitw(key, RW - 0.2)
-        key.move_to([RX, -2.2, 0])
+        key.move_to([RX, -2.1, 0])
         txt = ("A straight ellipse cannot follow a curved cloud. Its mean is off, and along the line of sight its P is too small. So always ask "
                "how accurate the linearization is.")
         with self.S(txt, cite="M&C §12.3.7.4, p. 469", tone="key") as t:

@@ -310,17 +310,21 @@ def dashed(a, b, color, sw=4):
 
 
 def chip(text, color, w=2.2, h=0.95, fs=TX):
+    lab = Text(text, font_size=fs, color=color)
+    w = max(w, lab.width + 0.5)  # never let the label overflow the box
     box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
                            fill_color="#13253d", fill_opacity=1)
     box.audit_ok = True
-    return VGroup(box, Text(text, font_size=fs, color=color).move_to(box))
+    return VGroup(box, lab.move_to(box))
 
 
 def mchip(tex, color, w=2.2, h=0.95, fs=MS):
+    lab = MathTex(tex, font_size=fs, color=color)
+    w = max(w, lab.width + 0.5)  # never let the label overflow the box
     box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
                            fill_color="#13253d", fill_opacity=1)
     box.audit_ok = True
-    return VGroup(box, MathTex(tex, font_size=fs, color=color).move_to(box))
+    return VGroup(box, lab.move_to(box))
 
 
 def cov_ellipse(C, center, k=2.0, color=ERR, sw=6):
@@ -570,7 +574,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 6 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -987,7 +991,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(tags[2]), Indicate(eq1[4], color=NC, scale_factor=1.15), run_time=1.0)
 
         pp = MathTex(r"P^- = \Phi P^+ \Phi^T + Q_d", font_size=MT, color=ERR).move_to([0, -1.25, 0])
-        d6 = chip("Q_d: derivation D6", EST, 5.2, 0.9).move_to([0, -2.45, 0])
+        d6 = mchip(r"Q_d\text{: derivation D6}", EST, 5.2, 0.95).move_to([0, -2.45, 0])
         txt = ("Read off F and G from them. Then propagate P through the transition matrix Phi, and add Q d. The exact "
                "Q d for one axis is your derivation D six.")
         with self.S(txt, cite="M&C §12.3.7.1, p. 466, Eq. (12.131); §6.2.4, p. 258, Eq. (6.84)") as t:
@@ -1058,7 +1062,7 @@ class Lecture(LectureScene):
                                                                      np.array([-0.35, 0.3, 0]))
         e1 = MathTex(r"\mathbf b = A(q_{\mathrm{true}})\,\mathbf r + \mathbf v", font_size=MT).move_to([RX, 2.0, 0])
         sens = Text("sun sensor, magnetometer", font_size=TS, color=NC).move_to([RX, 1.15, 0])
-        txt = ("Now a measurement arrives. A sun sensor or a magnetometer gives a unit vector b, in body axes. Its "
+        txt = ("Now a measurement arrives. A sun sensor or a magnetometer gives a unit vector b, in the body frame. Its "
                "model is the true attitude matrix times the reference vector r, plus noise.")
         with self.S(txt, cite="M&C §6.2.2, p. 249, Eqs. (6.48a), (6.51a); §5.1, p. 184") as t:
             T = self.sent_times(t, txt)
@@ -1088,7 +1092,7 @@ class Lecture(LectureScene):
 
         lin = MathTex(r"\mathbf b - \hat{\mathbf b} \approx H_\theta\,\delta\boldsymbol\theta", font_size=MT,
                       color=ERR).move_to([RX, 2.0, 0])
-        d7 = chip("H_θ: derivation D7", EST, 4.9, 0.9).move_to([RX, 0.85, 0])
+        d7 = mchip(r"H_\theta\text{: derivation D7}", EST, 4.9, 0.95).move_to([RX, 0.85, 0])
         hrow = MathTex(r"H = [\,H_\theta\ \ 0_{3\times3}\,]", font_size=MT).move_to([RX, -0.35, 0])
         nob = Text("the bias does not enter", font_size=TX, color=EST).move_to([RX, -1.35, 0])
         self.fitw(nob, RW - 0.2)
@@ -1108,8 +1112,8 @@ class Lecture(LectureScene):
         self.fitw(ups, RW - 0.2)
         ups.move_to([RX, 0.9, 0])
         prior = MathTex(r"\Delta\hat{\mathbf x}^- = 0", font_size=MT, color=NC).move_to([RX, -1.0, 0])
-        txt = ("The update itself is the familiar one. The prior error state is zero, so the correction is just K "
-               "times the residual.")
+        txt = ("The update is the one you know from lesson one. With a zero prior error state, the correction is just "
+               "K times the residual.")
         with self.S(txt, cite="M&C §6.2.1.2, p. 243, Eq. (6.24); §6.2.4, p. 257, Table 6.3") as t:
             T = self.sent_times(t, txt)
             self.swap([Write(u2)], keep=[hd, circ, cl, bm, bm_l, bh, bh_l, res], rt=1.2)
@@ -1138,8 +1142,11 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(qmm), run_time=1.0)
 
+        acr = Text("2 components across", font_size=TX, color=MEAS)
+        bh = MathTex(r"\hat{\mathbf b}", font_size=MS, color=MEAS).next_to(acr, RIGHT, buff=0.15)
+        bh.align_to(acr[-1], DOWN)
         shu = VGroup(Text("Shuster: same filter as", font_size=TX, color=WHITE),
-                     Text("2 components across b̂", font_size=TX, color=MEAS)).arrange(DOWN, buff=0.15)
+                     VGroup(acr, bh)).arrange(DOWN, buff=0.15)
         self.fitw(shu, RW - 0.2)
         shu.move_to([RX, -1.35, 0])
         txt = ("Shuster found a way out. With sigma squared times the identity, you get the same filter as one that "
@@ -1236,7 +1243,7 @@ class Lecture(LectureScene):
             self.play(Write(r3), run_time=1.0)
 
         nrm = MathTex(r"\delta q = \begin{bmatrix} \delta\hat{\boldsymbol\theta}^+/2 \\ 1 \end{bmatrix}"
-                      r"\ \to\ \text{normalise}", font_size=MT, color=ERR).move_to([0, -1.55, 0])
+                      r"\ \to\ \text{normalize}", font_size=MT, color=ERR).move_to([0, -1.55, 0])
         self.fitw(nrm, CX1 - CX0 - 0.6)
         txt = ("Build delta q from delta theta over two and a one, then normalize. That keeps the estimate a unit "
                "quaternion.")
@@ -1361,7 +1368,7 @@ class Lecture(LectureScene):
         VGroup(box, grp).move_to([0.6, 0.6, 0])
         txt = ("The path is the correlation from chapter two. The bias rows of K are P beta theta, times H theta "
                "transpose, times the same inverse as before. Propagation built that link, and the update uses it.")
-        with self.S(txt, cite="M&C §6.2.4, p. 257, Table 6.3 (gain with H = [H_θ 0])", tone="plain") as t:
+        with self.S(txt, cite="M&C §6.2.4, p. 257, Table 6.3 (gain with H = [Hθ 0])", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(FadeIn(box), run_time=0.6)
             self.at(t, T[1][0])
@@ -1467,22 +1474,16 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The estimate is a full unit quaternion, and three small angles carry the error. A bias error drags "
-               "the attitude error, so the two become correlated. And a vector measurement sees only delta theta.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239, Eq. (6.11); §6.2.4, p. 258, Eq. (6.82); §6.2.2, p. 249",
+               "the attitude error, so the two become correlated. And a vector measurement sees only delta theta. "
+               "The reset folds the correction into the estimate, and sets the error state to zero. And with truth in "
+               "a simulation, an average NEES near six is the sign of a consistent filter.")
+        with self.S(txt, cite="M&C Eqs. (6.11), (6.82), (6.23), p. 249; Chen et al. 2023, Eq. (11)",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EST, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 5):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("The reset folds the correction into the estimate, and sets the error state to zero. And with truth in "
-               "a simulation, an average NEES near six is the sign of a consistent filter.")
-        with self.S(txt, cite="M&C §6.2.1.2, pp. 242–243, Eq. (6.23); Chen et al. 2023, §III.A, p. 6, Eq. (11)",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            for k in range(2):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EST),

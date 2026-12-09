@@ -85,8 +85,7 @@ Markley et al. 2005 p. 6: the choices differ only at third order).
 | 32 | The bias rows of the gain are P_βθ H_θᵀ (HP⁻Hᵀ + R)⁻¹ (read off K = P⁻Hᵀ(…)⁻¹ with H = [H_θ 0]); the correlation built in propagation lets the update correct the bias. | M&C §6.2.4, p. 257, Table 6.3 | page image; algebra (block product) |
 | 33 | NEES ε = eᵀP⁻¹e; for a tuned filter χ² with n_x DOF, mean n_x (= 6); average over Monte Carlo runs. | Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12) | page image (p. 6); text (p. 7) |
 | 34 | The average NEES inside the band [l, u] at each time is the consistency test. | Chen et al. 2023, §III.B, p. 7, Eq. (14) | text |
-| 35 | Recap (key): estimate = full quaternion, error = three angles; a bias error drags the attitude error (correlation); a vector measurement sees only δθ. | M&C §6.1.3, p. 239, Eq. (6.11); §6.2.4, p. 258, Eq. (6.82); §6.2.2, p. 249 | as rows 7, 15–18, 21 |
-| 36 | Recap (key): reset folds the correction in and zeroes the error state; average NEES near six is the sign of a consistent filter. | M&C §6.2.1.2, pp. 242–243, Eq. (6.23); Chen et al. 2023, §III.A, p. 6, Eq. (11) | as rows 26–27, 33 |
+| 35 | Recap (key, one block): estimate = full quaternion, error = three angles; a bias error drags the attitude error (correlation); a vector measurement sees only δθ; the reset folds the correction in and zeroes the error state; average NEES near six is the sign of a consistent filter. | M&C §6.1.3, p. 239, Eq. (6.11); §6.2.4, p. 258, Eq. (6.82); §6.2.2, p. 249; §6.2.1.2, pp. 242–243, Eq. (6.23); Chen et al. 2023, §III.A, p. 6, Eq. (11) | as rows 7, 15–18, 21, 26–27, 33 |
 
 ## Computed on screen (no citation needed)
 

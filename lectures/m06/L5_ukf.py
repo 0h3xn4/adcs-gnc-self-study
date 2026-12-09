@@ -529,7 +529,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 6 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(card, CX1 - CX0 - 0.6)
@@ -929,7 +929,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(notes[2:]), run_time=1.0)
 
         key = VGroup(Text("small α: points close,", font_size=TX, color=EC),
-                     Text("centre weight ≪ 0", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
+                     Text("centre weight far below 0", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
         self.fitw(key, RW - 0.2)
         key.move_to([RX, -2.35, 0])
         txt = "Small alpha keeps the points close, and makes the centre weight large and negative."
@@ -1020,18 +1020,19 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(good, scale=0.5), FadeIn(goodl), run_time=1.0)
 
-        hw = VGroup(Text("mean, covariance, and", font_size=TX, color=WHITE),
-                    Text("cross covariance: weighted sums", font_size=TX, color=WHITE),
+        hw = VGroup(Text("mean, covariance and", font_size=TX, color=WHITE),
+                    Text("cross covariance:", font_size=TX, color=WHITE),
+                    Text("all weighted sums", font_size=TX, color=WHITE),
                     Text("write them yourself", font_size=TX, color=EC)).arrange(DOWN, buff=0.2)
         self.fitw(hw, RW - 0.2)
-        hw.move_to([RX, 1.25, 0])
+        hw.move_to([RX, 1.3, 0])
         txt = ("The mean, the covariance, and the cross covariance are all weighted sums over the points. Write the three "
                "formulas yourself, in the notebook. Watch which deviations enter the cross covariance, and its shape.")
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)") as t:
             T = self.sent_times(t, txt)
-            self.play(FadeOut(sp_l), FadeOut(lab[2]), FadeIn(hw[0:2]), run_time=1.0)
+            self.play(FadeOut(sp_l), FadeOut(lab[2]), FadeIn(hw[0:3]), run_time=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(hw[2]), run_time=1.0)
+            self.play(FadeIn(hw[3]), run_time=1.0)
 
         with self.S("The points follow the bend, so the mean and the ellipse follow it too.", tone="key") as t:
             self.seq(t, [(Indicate(ue, color=EC, scale_factor=1.03), 1.4)])
@@ -1173,7 +1174,7 @@ class Lecture(LectureScene):
         hzl = MathTex(r"h", font_size=MS, color=WHITE).next_to(hz, DOWN, buff=0.1)
         zs = VGroup(*[sdot(pz(z)) for z in Zp6])
         zh = sdot(pz(ZH6), EC, 0.14)
-        zhl = MathTex(r"\hat{\mathbf z}", font_size=MS, color=EC).next_to(pz(ZH6), RIGHT, buff=0.25).shift(0.3 * DOWN)
+        zhl = MathTex(r"\hat{\mathbf z}", font_size=MS, color=EC).next_to(pz(ZH6), UP, buff=0.12).shift(0.25 * RIGHT)
         ezz = ellz(ZH6, PZZ6, EC, 6)
         es = ellz(ZH6, S6, WHITE, 5)
         for e_ in (ezz, es, ex0):
@@ -1307,9 +1308,10 @@ class Lecture(LectureScene):
         mix = polyline([Pg(x, y) for x, y in zip(XG8, MIX8)], WHITE, 6)
         gau = polyline([Pg(x, y) for x, y in zip(XG8, GAU8)], EC, 6)
         gl = VGroup(Text("true: two peaks", font_size=TS, color=WHITE),
-                    Text("one Gaussian, same mean and P", font_size=TS, color=EC)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+                    Text("one Gaussian,", font_size=TS, color=EC),
+                    Text("same mean and P", font_size=TS, color=EC)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         self.fitw(gl, RW - 0.2)
-        gl.move_to([RX, 0.4, 0])
+        gl.move_to([RX, 0.6, 0])
         nxt = VGroup(Text("next steps: particle filters,", font_size=TS, color=WHITE),
                      Text("Gaussian sum filters", font_size=TS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         self.fitw(nxt, RW - 0.2)
@@ -1336,9 +1338,10 @@ class Lecture(LectureScene):
         ql = VGroup(Text("two unit quaternions", font_size=TX, color=WHITE),
                     Text("(± 50° about one axis)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([RX, 2.1, 0])
         fix = VGroup(Text("fix: a 3-component attitude", font_size=TX, color=OKC),
-                     Text("error and a reset, as in the MEKF", font_size=TX, color=OKC)).arrange(DOWN, buff=0.15)
+                     Text("error and a reset,", font_size=TX, color=OKC),
+                     Text("as in the MEKF", font_size=TX, color=OKC)).arrange(DOWN, buff=0.15)
         self.fitw(fix, RW - 0.2)
-        fix.move_to([RX, -0.75, 0])
+        fix.move_to([RX, -1.0, 0])
         assert Oq[1] - rq > CY0 and Oq[1] + rq < CY1 and Oq[0] - rq > CX0
         txt = ("Attitude needs one more idea. A plain unscented filter averages quaternions. Here, the average of two unit "
                "quaternions has length zero point nine one, not one.")
@@ -1356,7 +1359,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(fix), 1.2)])
 
         # quick check: large initial errors
-        Ob = np.array([-5.6, 0.0, 0])
+        Ob = np.array([-5.6, -0.15, 0])
         kh = 1.25
         bar_e = ok(Rectangle(width=kh * 8.0 * 0.97, height=0.7, stroke_width=0, fill_color=BC, fill_opacity=0.85))
         bar_e.move_to(Ob + np.array([kh * 8.0 * 0.97 / 2, 0.7, 0]))
@@ -1396,11 +1399,11 @@ class Lecture(LectureScene):
         key = VGroup(Text("helps with a bending model and a poor start;", font_size=TX, color=EC),
                      Text("still one Gaussian", font_size=TX, color=EC)).arrange(DOWN, buff=0.15)
         self.fitw(key, CX1 - CX0 - 0.6)
-        key.move_to([0, 1.9, 0])
+        key.move_to([0, 0.4, 0])
         txt = "It helps with a bending model, and with a poor start. But it still rests on one Gaussian."
         with self.S(txt, cite="Vedvik & Karlgaard 2024, §1, p. 3; §4, p. 26; Markley et al. 2005, §I, p. 2; §VI, p. 19",
                     tone="key") as t:
-            self.seq(t, [([FadeOut(qq), FadeIn(key)], 1.0)])
+            self.swap([FadeIn(key)], keep=[hd], rt=1.0)
 
     # ==================================================================
     # Recap
@@ -1452,14 +1455,14 @@ class Lecture(LectureScene):
         c = mid(4)
         g = VGroup(MathTex(r"K = P_{xz} S^{-1}", font_size=MS, color=WHITE)).move_to(c)
         self.fitw(g, cw - 0.3)
-        out.append(VGroup(g, cap(4, two("the Kalman form,", "moments from points"))))
+        out.append(VGroup(g, cap(4, two("the Kalman form,", "moments by points"))))
         # 6: quaternion average inside the circle
         c = mid(5) + np.array([0, -0.15, 0])
         rr = 0.7
         g = VGroup(ok(Circle(radius=rr, color=NC, stroke_width=4).move_to(c)),
                    ok(arrow2(c, c + rr * to3(Q9A), WHITE, 5, 0.18)), ok(arrow2(c, c + rr * to3(Q9B), WHITE, 5, 0.18)),
                    ok(arrow2(c, c + rr * to3(Q9M), BAD, 6, 0.18)))
-        out.append(VGroup(g, cap(5, two("still Gaussian;", "attitude needs a reset"))))
+        out.append(VGroup(g, cap(5, two("still Gaussian;", "attitude: a reset"))))
         return out
 
     def ch_recap(self):
@@ -1470,22 +1473,15 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("Approximate the distribution, not the function. Build two n plus one points from the Cholesky factor, with "
-               "their weights. Push them through, and the points follow the bend.")
-        with self.S(txt, cite="Markley et al. 2005, §VI, p. 17; Vedvik & Karlgaard 2024, §2.1, p. 5, Eqs. (4), (7)",
-                    tone="key") as t:
+               "their weights. Push them through, and the points follow the bend. Linear maps are exact, and so is the mean "
+               "of a quadratic. The update keeps the Kalman form. And the filter still rests on a Gaussian.")
+        with self.S(txt, cite="Markley et al. 2005, §§I, VI; Vedvik & Karlgaard 2024, §2.1; Luo et al. 2010, Eq. (5); "
+                              "Ebeigbe et al. 2021", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
+            for k in range(1, 6):
                 self.at(t, max(0.0, T[k][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("Linear maps are exact, and so is the mean of a quadratic. The update keeps the Kalman form. And the filter "
-               "still rests on a Gaussian.")
-        with self.S(txt, cite="Luo et al. 2010, §3.1, Eq. (5); Ebeigbe et al. 2021, §II.A; Markley et al. 2005, §I, "
-                              "p. 2; §VI, p. 17", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            for k in range(3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k + 3], scale=0.9), run_time=0.9)
 
         self.clear_cite()
         nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),
