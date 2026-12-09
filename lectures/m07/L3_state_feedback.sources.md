@@ -177,9 +177,13 @@ Q, R, P ↔ FBS Q_x, Q_u, S; W_c ↔ W_r). Remarks:
 - Layout: "peak u: ×8.5" moved below the t label; "A − LC" now sits beside its pole on the
   s-plane; the R = 1 curves are drawn from the start of their block.
 
+- Coordinator frame check: s-plane tick labels "−1"/"+1" moved clear of their markers; the two
+  red disturbance curves are labelled "push d" and "push 2d", with the legend "red: state
+  feedback, no z" above the plot; "A − LC" has a clear gap to its marker. No narration change.
+
 ## Audit result (final render)
 
-Rendered 8.7 min (521.8 s), 48 say blocks, 1,350 words, 31 citations; title card "about
+Rendered 8.7 min (521.8 s, final render after the label fixes), 48 say blocks, 1,350 words, 31 citations; title card "about
 8 minutes". Visual findings: 0. Narration style warnings: 0. Take check: one block without
 a clean take, "Ackermann's" → "Ackerman's" (the recogniser's spelling of the name; heard
 correctly in the listen check). Clip audit and full-track audit: 2 items each, "balance

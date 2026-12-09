@@ -407,7 +407,7 @@ class SPlane:
     def tick(self, x, lab, color=AX, up=False):
         q = self.p(x)
         g = VGroup(ok(Line(q + 0.1 * DOWN, q + 0.1 * UP, color=color, stroke_width=4)),
-                   MathTex(lab, font_size=MS, color=color).next_to(q, UP if up else DOWN, buff=0.2))
+                   MathTex(lab, font_size=MS, color=color).next_to(q, UP if up else DOWN, buff=0.38))
         return g
 
 
@@ -1182,7 +1182,11 @@ class Lecture(LectureScene):
         ci1 = pl.curve(_t5, XI1[:, 0], GOOD, 7)
         cn2 = pl.curve(_t5, XN2[:, 0], BAD, 5)
         ci2 = pl.curve(_t5, XI2[:, 0], GOOD, 5)
-        ln = Text("state feedback", font_size=TS, color=BAD).move_to(pl.p(14.0, XN1[-1, 0]) + 0.35 * UP)
+        ln = Text("push d", font_size=TS, color=BAD).move_to(pl.p(14.0, XN1[-1, 0]) + 0.42 * UP)
+        ln2 = Text("push 2d", font_size=TS, color=BAD).move_to(pl.p(14.0, XN2[-1, 0]) + 0.42 * UP)
+        leg = Text("red: state feedback, no z", font_size=TS, color=BAD)
+        leg.move_to(P3(-0.6, 1.35))
+        assert leg.get_right()[0] < 2.7
         txt = ("State feedback hits the target only through an exact model. Now push the double integrator with a constant "
                "force. The output settles away from zero.")
         with self.S(txt, cite="FBS §7.4, p. 7-24; p. 7-26, Fig. 7.12") as t:
@@ -1191,7 +1195,7 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(Create(push), FadeIn(pl_), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(Create(cn1), FadeIn(ln), run_time=1.8)
+            self.play(Create(cn1), FadeIn(ln), FadeIn(leg), run_time=1.8)
 
         eqs = VGroup(MathTex(r"\dot z = y - r", font_size=MT, color=GOOD),
                      MathTex(r"u = -K_x\mathbf x - K_i z", font_size=MT, color=GOOD)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
@@ -1231,7 +1235,7 @@ class Lecture(LectureScene):
         assert f"{XN1[-1, 0]:.1f}" == "0.5" and f"{XN2[-1, 0]:.1f}" == "1.0"
         with self.S(txt, cite="FBS §7.4, p. 7-26", tone="key") as t:
             T = self.sent_times(t, txt, "key")
-            self.play(FadeOut(q), Create(cn2), run_time=1.4)
+            self.play(FadeOut(q), Create(cn2), FadeIn(ln2), run_time=1.4)
             self.play(FadeIn(ans[0]), run_time=0.8)
             self.at(t, T[1][0])
             self.play(Create(ci2), FadeIn(ans[1]), run_time=1.4)
@@ -1300,7 +1304,7 @@ class Lecture(LectureScene):
         pos = VGroup(*[xmark(sp.p(z), OC) for z in P_OBS])
         lk = Text("A − BK", font_size=TS, color=KC).move_to(sp.p(P_CTRL[0]) + np.array([1.55, 0.3, 0]))
         _pu = [z for z in P_OBS if z.imag > 0][0]
-        ll = Text("A − LC", font_size=TS, color=OC).next_to(sp.p(_pu), LEFT, buff=0.3)
+        ll = Text("A − LC", font_size=TS, color=OC).next_to(sp.p(_pu), LEFT, buff=0.38)
         sep = Text("design K and L separately", font_size=TS, color=WHITE).move_to(P3(LX, -1.7))
         txt = ("Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the "
                "controller poles together with the observer poles. You design K and L separately. This is the separation "
