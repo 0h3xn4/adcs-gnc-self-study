@@ -1333,8 +1333,8 @@ class Lecture(LectureScene):
 
         txt = ("The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, "
                "and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. "
-               "With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, handle the gyroscopic term "
-               "and the actuator limits with care.")
+               "With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, take care with the gyroscopic "
+               "term, and with the torque limits.")
         with self.S(txt, cite="M&C §7.2, pp. 289–291; Su & Zhang §I, §III-A; M&C §7.1, p. 287", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=ERR, scale_factor=1.1), run_time=0.9)

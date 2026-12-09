@@ -157,7 +157,7 @@ M&C (q_c ↔ q_ref, L ↔ τ, δq_{1:3} ↔ δq_v). Remarks, none changes the le
 - #42, #44: the unsourced practice claim "check / simulate every large turn" is removed.
   Now: "So the proof cannot vouch for that loop. In the notebook, you test large turns in a
   simulation with the real limits." Screen: "Test large turns in the / notebook simulation."
-  Recap: "Finally, handle the gyroscopic term and the actuator limits with care." (shorter
+  Recap: "Finally, take care with the gyroscopic term, and with the torque limits." (shorter
   clip: the longer versions had a detached sound in every take); the notebook pointer adds
   "Test large turns there, with the torque limits."
 - Layout: with the sign, the −1 marker of the half-angle circle turns green and reads

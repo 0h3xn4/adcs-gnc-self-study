@@ -655,9 +655,9 @@ class Lecture(LectureScene):
         # recap of m07 L4 -------------------------------------------------------
         h_back = band_title("From lesson 4")
         th4 = self.l4_thumbs()
-        txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of "
-               "delta q four makes the body take the short way. And with torque limits, the proof no longer covers "
-               "the loop. Lesson four named a limit on the commanded rate as one option.")
+        txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. With the sign "
+               "of delta q four, the body takes the short way. With torque limits, the proof no longer covers the "
+               "loop. Lesson four named one option, a limit on the commanded rate.")
         with self.S(txt, cite="M&C §7.2, pp. 290–291, Eqs. (7.7), (7.12); lesson L4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -821,13 +821,13 @@ class Lecture(LectureScene):
         pl = Plot(-5.6, 1.6, -2.3, 1.7, 0, 2.0, -60, 60)
         fr = VGroup(pl.frame(), pl.hline(0))
         idx = np.arange(0, len(W1D))
-        noisy = pl.curve(T1S[1:][idx], W1D[idx], CRIT, 3.5)
+        noisy = pl.curve(T1S[1:][idx], W1D[idx], CRIT, 4)
         true = pl.curve(T1S, W1, TGT, 7)
         lt = Text("true rate", font_size=TS, color=TGT).move_to(P3(3.9, 1.2))
         ld = Text("differenced attitude", font_size=TS, color=CRIT).move_to(P3(3.9, 0.45))
         yl = Text("rate (°/s)", font_size=TS, color=GREY_B).move_to(P3(-4.6, 2.3))
         tl = MathTex(r"2\ \mathrm s", font_size=MS, color=GREY_B).move_to(P3(pl.box[1], pl.box[2] - 0.45))
-        txt = ("Why two loops? First, a gyro measures the rate directly. You could also difference the attitude, but "
+        txt = ("Why use two loops? First, a gyro measures the rate directly. You could also difference the attitude, but "
                "that amplifies noise.")
         with self.S(txt, cite="M&C §12.2.1.1, p. 440") as t:
             T = self.sent_times(t, txt)
@@ -841,8 +841,8 @@ class Lecture(LectureScene):
                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(P3(4.2, -1.3))
         self.fitw(noise, 4.6)
         txt = ("Let's compute it. The attitude has only zero point zero five degrees of noise, sampled two hundred "
-               "times a second. The differenced rate gets about fourteen degrees per second of noise. The true rate "
-               "peaks at sixteen.")
+               "times a second. The rate from those differences gets about fourteen degrees per second of noise. The "
+               "true rate peaks at sixteen.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -851,6 +851,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(noise[1]), run_time=0.9)
             self.at(t, T[3][0])
             self.play(FadeIn(noise[2]), run_time=0.9)
+
+        txt = ("In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it "
+               "fakes. A gyro skips that step, so the inner loop gets a clean rate.")
+        with self.S(txt, cite="M&C §12.2.1.1, p. 440", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(noisy, color=CRIT, scale_factor=1.03), run_time=1.2)
+            self.at(t, T[2][0])
+            self.play(Indicate(true, color=TGT, scale_factor=1.03), run_time=1.2)
 
         # why 2: the outer loop sees an almost ideal rate actuator and one integrator
         p = self.cascade_parts()
@@ -940,8 +948,8 @@ class Lecture(LectureScene):
         f2 = MathTex(r"|L_{in}| \gg 1:\ \ T_{in} \approx 1", font_size=MT, color=BODY).move_to(P3(3.6, 0.5))
         vwi = VGroup(dashed(P3(pb.X(WI2), pb.box[2]), P3(pb.X(WI2), pb.box[3]), BODY, 4),
                      MathTex(r"\omega_i", font_size=MS, color=BODY).move_to(P3(pb.X(WI2) + 0.4, pb.box[3] - 0.3)))
-        txt = ("Where the loop gain is large, T in is close to one. The inner loop tracks its command. Above its "
-               "crossover, it falls away.")
+        txt = ("When the loop gain is large, the closed inner loop is almost exactly one. The inner loop tracks its "
+               "command. Above its crossover, it falls away.")
         with self.S(txt, cite="FBS §12.1, p. 12-4; §12.3, p. 12-13, Fig. 12.8") as t:
             T = self.sent_times(t, txt)
             self.play(Write(f2), run_time=1.4)
@@ -956,8 +964,8 @@ class Lecture(LectureScene):
         f4 = MathTex(rf"k = {K2:.0f},\ \omega_i = {WI2:.0f}:\ \ \omega_c = {WC2:.2f}", font_size=MS, color=OUT
                      ).move_to(P3(3.6, -2.2))
         self.fitw(f4, 5.8)
-        txt = ("Now close the outer loop with a gain k. If T in were exactly one, the outer loop would see k over s. "
-               "Its gain is one at omega equals k. That is the outer crossover.")
+        txt = ("Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see k "
+               "over s. That gain is one at omega equals k, which is the outer crossover.")
         with self.S(txt, cite="lesson L5; FBS §1.5, p. 1-17") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -966,14 +974,22 @@ class Lecture(LectureScene):
             self.play(Create(cL), FadeIn(lL), run_time=1.6)
             self.play(FadeIn(dot, scale=0.5), run_time=0.6)
 
-        txt = ("Let's compute it with the real lag. With k equal to four, and the inner loop at forty, the crossover "
-               "is three point nine eight. Almost exactly k.")
+        txt = ("Let's compute it with the real lag. Take k equal to four, and the inner loop at forty. The crossover "
+               "is three point nine eight, almost exactly k.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(FadeIn(f4), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Indicate(dot, color=OUT, scale_factor=1.8), run_time=1.2)
+
+        txt = ("Put simply, a fast inner loop leaves the outer design with one gain on an integrator. The outer "
+               "speed is simply k. That picture only holds while k stays well below omega i.")
+        with self.S(txt, cite="lesson L5", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(f3, color=OUT, scale_factor=1.06), run_time=1.2)
+            self.at(t, T[2][0])
+            self.play(Indicate(vwi, color=BODY, scale_factor=1.06), run_time=1.2)
 
         q = MathTex(r"\omega_i \to k\ \ ?", font_size=60, color=CRIT).move_to(P3(0, 0.3))
         with self.S("Before I show it. What happens when the inner loop is barely faster?", tone="question") as t:
@@ -1043,8 +1059,8 @@ class Lecture(LectureScene):
                       for m in ins])
         wr = VGroup(*[wire([P3(1.2, -0.2 + (m.get_center()[1] + 0.2) * 0.6), P3(4.05, m.get_center()[1])], GREY_B, 4)
                       for m in outs])
-        txt = ("Now the output side. Your controllers ask for a total thrust and three body torques. The drone has "
-               "four motor thrusts. The mixer is the linear map between them.")
+        txt = ("Now for the output side. Your controllers ask for a total thrust and three body torques. The drone "
+               "has four motor thrusts. The mixer is the linear map that connects them.")
         with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1); lesson L5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd)], rt=0.8)
@@ -1093,8 +1109,8 @@ class Lecture(LectureScene):
         f_tau = MathTex(r"\boldsymbol\tau_i = \mathbf r_i \times (0,\,0,\,-T_i)", font_size=MT, color=TGT
                         ).move_to(P3(3.0, -2.4))
         self.fitw(f_tau, 6.6)
-        txt = ("Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, r cross "
-               "the thrust. That gives roll and pitch. Expand the cross product yourself.")
+        txt = ("Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, the arm "
+               "vector crossed with the thrust. That gives roll and pitch. Expand this product yourself.")
         with self.S(txt, cite="Lee et al. §II, p. 2; lesson L5") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(thr), FadeIn(thl), run_time=1.0)
@@ -1161,7 +1177,7 @@ class Lecture(LectureScene):
 
         key = Text("four thrusts ↔ thrust and three torques", font_size=TX, color=OUT).move_to(P3(0, -2.75))
         self.fitw(key, 12.4)
-        txt = "Four thrusts go in. Total thrust and three torques come out. One linear map."
+        txt = "Four thrusts go in. Total thrust and three torques come out. It is a single linear map."
         with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)", tone="key") as t:
             self.play(FadeOut(ans), FadeIn(key), run_time=1.0)
 
@@ -1186,7 +1202,7 @@ class Lecture(LectureScene):
         ld = MathTex(rf"d = {D_LEE:.3f}\ \mathrm m", font_size=MS, color=BODY).move_to(P3(x0 + 1.6, y0 + 0.65))
         lc = MathTex(rf"k_{{yaw}} = {C_LEE * 1e3:.0f}\ \mathrm{{mm}}", font_size=MS, color=DMP).move_to(P3(x0 + 2.1, y0 - 1.85))
         src = Text("Lee et al.: one quadrotor, drawn to scale", font_size=TS, color=GREY_B).move_to(P3(0, 2.3))
-        txt = ("The answer is yaw. Let's check it on one real design. Lee and co-authors give a quadrotor whose rotors sit zero point "
+        txt = ("The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point "
                "three one five meters from the center. Its yaw coefficient is only eight millimeters.")
         with self.S(txt, cite="Lee et al. §VII, p. 7") as t:
             T = self.sent_times(t, txt)
@@ -1208,6 +1224,14 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(Write(rt), run_time=1.5)
 
+        txt = ("In plain words, roll and pitch use the long arms as levers. Yaw only uses the small drag of the "
+               "rotors.")
+        with self.S(txt, cite="lesson L5", tone="plain") as t:
+            T = self.sent_times(t, txt, "plain")
+            self.play(Indicate(bd, color=BODY, scale_factor=1.04), run_time=1.0)
+            self.at(t, T[1][0])
+            self.play(Indicate(VGroup(bc, lc), color=DMP, scale_factor=1.2), run_time=1.0)
+
         key = Text("yaw has the least authority", font_size=TX, color=DMP).move_to(P3(-2.6, -2.75))
         txt = ("Yaw has the least authority, by far. The same thrust change buys you about thirty nine times less "
                "torque.")
@@ -1222,8 +1246,8 @@ class Lecture(LectureScene):
         B = Bars()
         axes = B.axes()
         lab = Text("motor thrusts", font_size=TS, color=GREY_B).move_to(P3(B.xc(1.5), 2.5))
-        txt = ("Motors can only push, and only up to a maximum. So every thrust must stay inside a box, between t min "
-               "and t max.")
+        txt = ("Motors can only push, and only up to a maximum. So every thrust must stay inside a box, between a "
+               "minimum and a maximum thrust.")
         with self.S(txt, cite="lesson L5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(axes[0]), FadeIn(lab)], rt=1.0)
@@ -1263,7 +1287,7 @@ class Lecture(LectureScene):
         yaw = ok(Arc(radius=0.55, start_angle=-20 * D2R, angle=300 * D2R, arc_center=cd + 1.45 * UP, color=DMP,
                      stroke_width=6).add_tip(tip_length=0.2))
         yaw.stretch(0.35, 1).move_to(cd + 1.3 * UP)
-        txt = ("You give up the yaw. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw "
+        txt = ("Give up the yaw first. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw "
                "only turns the body about that axis, so the thrust direction stays the same.")
         with self.S(txt, cite="Lee et al. §II, pp. 1–2; lesson L5") as t:
             T = self.sent_times(t, txt)
@@ -1276,8 +1300,8 @@ class Lecture(LectureScene):
 
         al = MathTex(r"\tau_z \to \alpha\,\tau_z,\ \ \alpha \in [0, 1]", font_size=MS, color=DMP).move_to(P3(3.75, 0.55))
         self.fitw(al, 5.4)
-        txt = ("Keep the thrust, roll and pitch. Scale only the yaw, by the largest factor alpha that fits. Each motor "
-               "thrust is linear in alpha, so the limit is the smallest of four.")
+        txt = ("Keep the thrust, the roll and the pitch. Scale only the yaw, by the largest factor alpha that fits. "
+               "Every motor thrust is linear in alpha, so the limit is the smallest of four.")
         with self.S(txt, cite="lesson L5") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(side0), FadeOut(yaw), FadeIn(al), run_time=1.0)
@@ -1294,6 +1318,12 @@ class Lecture(LectureScene):
             self.play(FadeIn(kept[1]), run_time=0.9)
             self.at(t, T[1][0])
             self.play(FadeIn(kept[0]), run_time=0.9)
+
+        txt = ("In plain words, the drone still goes where you steer it. Only its heading turns more slowly for a "
+               "moment.")
+        with self.S(txt, cite="lesson L5", tone="plain") as t:
+            self.play(Indicate(kept[0], color=TGT, scale_factor=1.06), run_time=1.0)
+            self.play(Indicate(kept[1], color=DMP, scale_factor=1.06), run_time=1.0)
 
         q = MathTex(r"\tau_z = 0\ \text{does not fit?}", font_size=60, color=OUT).move_to(P3(0, 0.3))
         with self.S("Time for a quick check. Even zero yaw does not fit. What goes next?", tone="question") as t:
@@ -1317,7 +1347,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(steps[1]), run_time=0.7)
             self.play(FadeIn(steps[2]), run_time=0.7)
 
-        txt = "Yaw gives way first. Roll and pitch give way together, and only when they must."
+        txt = "The yaw gives way first. Roll and pitch give way together, and only when they must."
         with self.S(txt, cite="lesson L5", tone="key") as t:
             self.play(Indicate(steps[2], color=DMP, scale_factor=1.05), run_time=1.0)
             self.play(Indicate(steps[3], color=OUT, scale_factor=1.05), run_time=1.0)
