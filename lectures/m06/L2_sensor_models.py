@@ -996,7 +996,7 @@ class Lecture(LectureScene):
 
         q = Text("long τ: still falling?", font_size=TX, color=BU).move_to([1.8, 2.56, 0])
         with self.S("Before I show it. At long tau, does the curve keep falling?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
+            self.play(FadeOut(rd[0]), FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
         x_a, x_b = 2.6, 3.3
@@ -1046,7 +1046,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(notin), run_time=1.0)
 
         flow = VGroup(chip("Allan plot", NV, w=3.3), chip("starting values", WHITE, w=3.8),
-                      chip("tune with real data", BU, w=4.4)).arrange(RIGHT, buff=0.75)
+                      chip("tune with data", BU, w=3.9)).arrange(RIGHT, buff=0.75)
         self.fitw(flow, CX1 - CX0 - 0.4)
         flow.move_to([0, 0.4, 0])
         arr = VGroup(ok(arrow2(flow[0].get_right() + 0.08 * RIGHT, flow[1].get_left() - 0.08 * RIGHT, NC, 6, 0.2)),
@@ -1207,8 +1207,11 @@ class Lecture(LectureScene):
         meq[0].set_color(NV)
         meq[4].set_color(DIFF)
         meq.move_to([0, 1.8, 0])
-        l1 = Text("Earth's field (from a model)", font_size=TS, color=WHITE).move_to([-2.6, 0.75, 0])
-        l2 = Text("the vehicle's own field", font_size=TS, color=DIFF).move_to([3.0, 0.75, 0])
+        l1 = Text("Earth's field (from a model)", font_size=TS, color=WHITE)
+        l1.move_to([meq[2].get_center()[0], 0.95, 0])
+        l2 = Text("the vehicle's own field", font_size=TS, color=DIFF)
+        l2.move_to([meq[4].get_center()[0] + 0.6, 0.4, 0])
+        assert l1.get_left()[0] > CX0 and l2.get_right()[0] < CX1 and l2.get_top()[1] < l1.get_bottom()[1] - 0.08
         md = drone_top(np.array([-3.6, -1.5, 0]), r=0.95, motor=DIFF)
         notes = VGroup(Text("magnetic parts, motor currents", font_size=TS, color=DIFF),
                        Text("compensate it first", font_size=TS, color=WHITE),
@@ -1243,7 +1246,7 @@ class Lecture(LectureScene):
         bs = ok(arrow2(c + np.array([1.3, 0, 0]), c + np.array([3.6, 0, 0]), BU, 7, 0.26))
         bsl = Text("boresight", font_size=TS, color=BU).next_to(bs, UP, buff=0.15)
         stars = VGroup(*[Star(n=5, outer_radius=0.13, color=WHITE, fill_opacity=1, stroke_width=4).move_to(p)
-                         for p in ([-1.3, 1.9, 0], [-0.6, 1.2, 0], [-1.1, -1.4, 0], [-0.4, 2.3, 0])])
+                         for p in ([-1.3, 1.9, 0], [-1.1, 1.2, 0], [-1.1, -1.4, 0], [-0.4, 2.3, 0])])
         for s_ in stars:
             s_.audit_ok = True
         cat = Text("matches stars with a catalog", font_size=TS, color=NC).move_to([2.9, 1.3, 0])

@@ -3,8 +3,9 @@
 Lecture source: `lectures/m05/L3_discretization.py` (five ideas, each with a
 prediction pause or a quick check; recap as a picture montage; layout,
 helpers and colours from the approved M01 lectures and M05 L1/L2).
-Rendered length 8.7 min (521.6 s), 1,394 words of narration, 50 say blocks;
-final render: 0 visual findings, 0 style warnings; audio audit of the mp4: no
+Rendered length 8.7 min (524.3 s), 1,406 words of narration, 48 say blocks;
+final render (after the independent claim check): 0 visual findings, 0 style
+warnings, only the five intended think pauses; audio audit of the mp4: no
 clipping, clicks or overlaps; remaining speech items are listed below
 (recogniser spellings and two respelling requests).
 

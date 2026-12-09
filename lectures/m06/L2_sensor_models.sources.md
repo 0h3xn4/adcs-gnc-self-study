@@ -127,7 +127,7 @@ points), not with the lesson's cluster-mean recipe.
 | log-log axes τ (s), σ(τ) (µrad/s); "slope −1/2"; σ(1 s) = 1.01 µrad/s; N = σ_v = 1.00 µrad/s^(1/2) | Wheeler et al. p. 4; lesson table; computed |
 | "slope +1/2" (triangle, not anchored to K); "K = σ_u: where to read it? → D4" | Wheeler et al. p. 4; lesson table |
 | sketch: "white: −1/2", "flicker: 0", "rate random walk: +1/2"; "flicker: not in this lesson's gyro model" | Malkin p. 5, Eq. (7), Fig. 4; Wheeler et al. p. 4; lesson |
-| "Allan plot → starting values → tune with real data" | M&C p. 469 |
+| "Allan plot → starting values → tune with data" | M&C p. 469 |
 | f_B = A_BN (a_N − g_N); "specific force, in body axes" | Solà p. 55, Eq. (231) with R_tᵀ = A_BN |
 | "N: north, east, down", "B: front, right, down"; g_N = [0, 0, 9.81]; f_B = [0, 0, −9.81]; "the floor pushes up" | lesson; computed |
 | "yaw 0°", "yaw 90°" with equal f_B; "the same: rotation about g"; "roll and pitch: yes · yaw: no" | M&C p. 184; computed |

@@ -1131,7 +1131,7 @@ class Lecture(LectureScene):
         leg.move_to([RX, -0.6, 0])
         txt = ("Let's simulate two thousand carts for one second. The position spreads too, and the cloud is tilted. A "
                "kick early in the step has time to move the position. The shortcut puts no variance on position at all.")
-        with self.S(txt, cite="NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.19)") as t:
+        with self.S(txt, cite="NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.21)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(leg[0])], keep=[hd, ax, axl, start, cart], rt=0.8)
             self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.003), run_time=2.0)
