@@ -127,6 +127,9 @@ TOF = np.pi * np.sqrt(AT ** 3 / MU)                                          # E
 assert [f"{x / 1e3:.2f}" for x in (VC1, VP, VA, VC2)] == ["7.55", "9.24", "3.08", "4.36"]
 assert [f"{x / 1e3:.2f}" for x in (DV1, DV2, DVH)] == ["1.70", "1.28", "2.97"]
 assert f"{TOF / 3600:.1f}" == "2.3"
+assert [f"{x / 1e3:.3f}" for x in (VP, VC1, DV1, VC2, VA, DV2, DVH)] == \
+    ["9.242", "7.546", "1.696", "4.357", "3.081", "1.276", "2.972"]
+assert abs(9.242 - 7.546 - 1.696) < 1e-9 and abs(4.357 - 3.081 - 1.276) < 1e-9 and abs(1.696 + 1.276 - 2.972) < 1e-9
 assert VA < VC2                                                              # slower at the top
 assert abs(VP * R1 - VA * R2) < 1e-6 * VP * R1                               # same h at both apsides
 
@@ -205,7 +208,8 @@ assert 0 < np.linalg.norm(DV_NU) < np.linalg.norm(V_NU)                         
 # chapter 5: the budget, same Isp: mass ratios multiply, so add delta-v first
 RAT1, RAT2, RATT = np.exp(DV1 / VE), np.exp(DV2 / VE), np.exp(DVH / VE)
 assert abs(RAT1 * RAT2 - RATT) < 1e-12
-assert [f"{x:.2f}" for x in (RAT1, RAT2, RATT)] == ["1.78", "1.54", "2.75"]
+assert [f"{x:.3f}" for x in (RAT1, RAT2, RATT)] == ["1.780", "1.543", "2.747"]
+assert f"{float(f'{RAT1:.3f}') * float(f'{RAT2:.3f}'):.3f}" == "2.747"          # shown product rounds to the total
 
 
 # ----------------------------------------------------------------------------
@@ -453,7 +457,7 @@ class Lecture(LectureScene):
         tr_back = ok(DashedVMobject(polyline(conic_pts(c, r1, r2, 180, 360), HC, 4), num_dashes=30))
         return earth, c1, c2, tr, tr_back
 
-    def plot_frame(self, x0, x1, y0, y1, Rmin=5.0, Rmax=40.0, vmin=0.48, vmax=0.56):
+    def plot_frame(self, x0, x1, y0, y1, Rmin=5.0, Rmax=40.0, vmin=0.47, vmax=0.56):
         """Axes for Delta v / v_c1 against R (computed curves), zoomed y range."""
         def P(R, v):
             return np.array([x0 + (x1 - x0) * (R - Rmin) / (Rmax - Rmin), y0 + (y1 - y0) * (v - vmin) / (vmax - vmin), 0])
@@ -785,7 +789,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(circ), run_time=1.0)
 
         txt = ("In plain words. Close in, you move fast. Far out, you move slowly. And at the same radius, a bigger "
-               "orbit means a higher speed. That is all a transfer needs.")
+               "orbit means a higher speed. With a little geometry, that is all a transfer needs.")
         with self.S(txt, cite="Vallado §1.3.3, p. 27, Eq. (1-22)", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(Indicate(ap, color=WHITE, scale_factor=1.15), run_time=1.0)
@@ -845,12 +849,13 @@ class Lecture(LectureScene):
             self.swap([FadeIn(q)], keep=pic, rt=0.8)
         self.wait(PAUSE)
 
-        kk = 0.2 / 1e3     # scene units per m/s for the speed arrows at the top
+        kk = 0.3 / 1e3     # scene units per m/s for the speed arrows at the top
         va_a = ok(arrow2(p2, p2 + kk * VA * DOWN, VC, 7, 0.2))
-        vc_a = ok(arrow2(p2 + 0.35 * LEFT, p2 + 0.35 * LEFT + kk * VC2 * DOWN, OC, 7, 0.2))
+        vc_a = ok(DashedLine(p2 + 0.22 * LEFT, p2 + 0.22 * LEFT + kk * VC2 * DOWN, color=OC, stroke_width=4, dash_length=0.1))
         assert (p2 + kk * VC2 * DOWN)[1] > CY0
-        b2x = ok(arrow2(p2 + kk * VA * DOWN + 0.17 * RIGHT, p2 + kk * VC2 * DOWN + 0.17 * RIGHT, BC, 8, 0.14))
-        n2x = MathTex(r"2", font_size=MS, color=BC).next_to(b2x, RIGHT, buff=0.15)
+        b2x = ok(arrow2(p2 + kk * VA * DOWN, p2 + kk * VC2 * DOWN, BC, 9, 0.2))     # burn 2 continues v (tangential)
+        n2x = MathTex(r"2", font_size=MS, color=BC).next_to(b2x, LEFT, buff=0.3)
+        assert n2x.get_left()[0] > CX0
         tab = VGroup(
             MathTex(rf"r_1 = {R1 / 1e3:.0f},\ r_2 = {R2 / 1e3:.0f}\ \mathrm{{km}}", font_size=MS),
             MathTex(rf"\text{{top: }} {VA / 1e3:.2f}\ \to\ {VC2 / 1e3:.2f}\ \mathrm{{km/s}}", font_size=MS, color=VC),
@@ -866,14 +871,14 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(GrowArrow(va_a), FadeIn(tab[1]), run_time=1.0)
             self.at(t, T[2][0])
-            self.play(GrowArrow(vc_a), run_time=1.0)
+            self.play(Create(vc_a), run_time=1.0)
             self.at(t, T[3][0])
             self.play(GrowArrow(b2x), FadeIn(n2x), run_time=0.8)
 
         res = VGroup(
-            MathTex(rf"\Delta v_1 = {VP / 1e3:.2f} - {VC1 / 1e3:.2f} = {DV1 / 1e3:.2f}", font_size=MS, color=BC),
-            MathTex(rf"\Delta v_2 = {VC2 / 1e3:.2f} - {VA / 1e3:.2f} = {DV2 / 1e3:.2f}", font_size=MS, color=BC),
-            MathTex(rf"\text{{total }} {DVH / 1e3:.2f}\ \mathrm{{km/s}},\ \ t \approx {TOF / 3600:.1f}\ \mathrm{{h}}", font_size=MS),
+            MathTex(rf"\Delta v_1 = {VP / 1e3:.3f} - {VC1 / 1e3:.3f} = {DV1 / 1e3:.3f}", font_size=MS, color=BC),
+            MathTex(rf"\Delta v_2 = {VC2 / 1e3:.3f} - {VA / 1e3:.3f} = {DV2 / 1e3:.3f}", font_size=MS, color=BC),
+            MathTex(rf"\text{{total }} {DVH / 1e3:.3f}\ \mathrm{{km/s}},\ \ t \approx {TOF / 3600:.1f}\ \mathrm{{h}}", font_size=MS),
         ).arrange(DOWN, buff=0.4)
         self.fitw(res, RW - 0.2)
         res.move_to([RX + 0.2, -1.4, 0])
@@ -945,12 +950,12 @@ class Lecture(LectureScene):
         lb.move_to([4.2, -1.3, 0])
         pt_c = P(R_CROSS, hoh_scaled(R_CROSS))
         pt_p = P(R_PEAK, hoh_scaled(R_PEAK))
-        vc_ = dashed(P(R_CROSS, 0.48), pt_c, WHITE)
-        vp_ = dashed(P(R_PEAK, 0.48), pt_p, WHITE)
-        lc = MathTex(rf"{R_CROSS:.2f}", font_size=MS).move_to(P(R_CROSS, 0.48) + 0.45 * DOWN)
-        lp = MathTex(rf"{R_PEAK:.2f}", font_size=MS).move_to(P(R_PEAK, 0.48) + 0.95 * DOWN)
+        vc_ = dashed(P(R_CROSS, 0.47), pt_c, WHITE)
+        vp_ = dashed(P(R_PEAK, 0.47), pt_p, WHITE)
+        lc = MathTex(rf"{R_CROSS:.2f}", font_size=MS).move_to(P(R_CROSS, 0.47) + 0.45 * DOWN)
+        lp = MathTex(rf"{R_PEAK:.2f}", font_size=MS).move_to(P(R_PEAK, 0.47) + 0.95 * DOWN)
         assert lc.get_bottom()[1] > lp.get_top()[1] - 0.6 and lp.get_bottom()[1] > CY0 and lp.get_left()[0] > lc.get_left()[0]
-        assert lp.get_right()[0] < P(20, 0.48)[0] + 0.5
+        assert lp.get_right()[0] < P(20, 0.47)[0] + 0.5
         comp = Text("computed", font_size=TS, color=GREY_B).move_to([4.2, 2.3, 0])
         txt = ("Let's compute the total cost of both, divided by the speed of the first circle, against the radius "
                "ratio R. The blue curve is Hohmann. The green curve is the bi-elliptic limit, with the far point at "
@@ -971,7 +976,7 @@ class Lecture(LectureScene):
         plot = [hd, axes, ticks, xl, yl, ch, cb, lh, lb, vc_, vp_, lc, lp, comp]
         q = VGroup(MathTex(r"R = 10", font_size=MT, color=VC), Text("which one wins?", font_size=TX, color=VC)
                    ).arrange(DOWN, buff=0.2).move_to([4.2, 0.6, 0])
-        vq = dashed(P(RQ, 0.48), P(RQ, 0.56), VC)
+        vq = dashed(P(RQ, 0.47), P(RQ, 0.56), VC)
         with self.S("Time for a quick check. Your ratio is ten. Which transfer wins?", tone="question") as t:
             self.swap([FadeIn(q), Create(vq)], keep=plot, rt=0.8)
         self.wait(QPAUSE)
@@ -1267,7 +1272,7 @@ class Lecture(LectureScene):
                      Text("margin from lesson 5", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
         self.fitw(bud, 5.6)
         bud.move_to([2.9, 1.4, 0])
-        txt = ("Last, the budget. A mission is designed with a fuel budget for its task, and to keep its orbit for "
+        txt = ("Last, the budget. A mission can be designed with a fuel budget for its task, and to keep its orbit for "
                "the design lifetime. In this course, each maneuver gets a nominal value and a margin. Lesson five gives "
                "you a Monte Carlo for that margin.")
         with self.S(txt, cite="Vallado §11.2, p. 851; lesson m08 L1") as t:
@@ -1279,18 +1284,18 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(bud[2]), run_time=0.8)
 
-        mult = MathTex(rf"{RAT1:.2f}", r"\times", rf"{RAT2:.2f}", r"=", rf"{RATT:.2f}", font_size=MT)
+        mult = MathTex(rf"{RAT1:.3f}", r"\times", rf"{RAT2:.3f}", r"\approx", rf"{RATT:.3f}", font_size=MT)
         mult[0].set_color(BC)
         mult[2].set_color(BC)
         mult[4].set_color(PC)
         cap1 = Text("mass ratios", font_size=TS, color=GREY_B)
-        cap2 = MathTex(r"= \exp\!\big((\Delta v_1 + \Delta v_2)/v_e\big)", font_size=MS, color=PC)
+        cap2 = Text("ratio of the total", font_size=TS, color=PC)
         grp = VGroup(cap1, mult, cap2).arrange(DOWN, buff=0.35)
         self.fitw(grp, 5.6)
         grp.move_to([2.9, -1.4, 0])
         assert grp.get_top()[1] < bud.get_bottom()[1] - 0.15
         txt = ("Because of the log, add the delta v first, and convert to mass once. Let's check it on our transfer. "
-               "The mass ratios of the two burns multiply, to exactly the ratio of the total.")
+               "The mass ratios of the two burns multiply to the ratio of the total.")
         with self.S(txt, cite="Vallado §6.7.1, p. 373", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(VGroup(stack, mr), color=WHITE, scale_factor=1.04), run_time=1.2)
@@ -1320,7 +1325,7 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: the propellant curve
         c = mid(0)
-        o = c + np.array([-1.4, -0.85, 0])
+        o = c + np.array([-1.4, -0.55, 0])
         g = VGroup(ok(Line(o, o + 2.9 * RIGHT, color=OC, stroke_width=4)), ok(Line(o, o + 1.8 * UP, color=OC, stroke_width=4)),
                    polyline([o + np.array([2.8 * d / 4.1e3, 1.7 * (m_start(d) - MDRY) / (m_start(4.1e3) - MDRY), 0])
                              for d in np.linspace(0, 4.1e3, 60)], PC, 6))
@@ -1336,7 +1341,7 @@ class Lecture(LectureScene):
         o = c + np.array([-1.5, -0.9, 0])
 
         def Q(R, v):
-            return o + np.array([3.0 * (R - 5) / 35, 1.8 * (v - 0.48) / 0.08, 0])
+            return o + np.array([3.0 * (R - 5) / 35, 1.8 * (v - 0.47) / 0.09, 0])
         Rs = np.linspace(5, 40, 120)
         g = VGroup(ok(Line(o, o + 3.1 * RIGHT, color=OC, stroke_width=4)), ok(Line(o, o + 1.9 * UP, color=OC, stroke_width=4)),
                    polyline([Q(R, hoh_scaled(R)) for R in Rs], HC, 6),
@@ -1361,7 +1366,7 @@ class Lecture(LectureScene):
     def ch_recap(self):
         hd = self.heading("Recap")
         th = self.thumbs()
-        txt = ("Here are the five ideas again, one picture each. Every burn is an instant kick, and its cost in mass is "
+        txt = ("Here are the five ideas again, one picture each. A short burn is an instant kick, and its cost in mass is "
                "a log. The Hohmann transfer is the cheapest with two burns between circles. Past fifteen point five "
                "eight, three burns can win, at a price in time. Turn the plane where you are slow, together with a "
                "speed change. And add delta v first, then convert once.")
