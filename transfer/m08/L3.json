@@ -1,0 +1,540 @@
+{
+ "id": "m08.L3",
+ "title": "Initial orbit determination",
+ "duration": 486.3,
+ "chapters": [
+  {
+   "title": "Initial orbit determination",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Why a first orbit",
+   "start": 80.7
+  },
+  {
+   "title": "2 · Gibbs: three positions",
+   "start": 115.1
+  },
+  {
+   "title": "3 · Herrick-Gibbs: close together",
+   "start": 192.0
+  },
+  {
+   "title": "4 · Angles only",
+   "start": 272.2
+  },
+  {
+   "title": "5 · Gauss's method",
+   "start": 320.6
+  },
+  {
+   "title": "Recap",
+   "start": 446.8
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 93.5,
+   "length": 2.7
+  },
+  {
+   "start": 176.4,
+   "length": 3.7
+  },
+  {
+   "start": 232.0,
+   "length": 2.7
+  },
+  {
+   "start": 308.6,
+   "length": 4.2
+  },
+  {
+   "start": 410.0,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Vallado §7.1, p. 425",
+   "text": "Welcome to Module eight, lesson three. On the first of January, eighteen oh one, an astronomer in Palermo found a new object, Ceres. He followed it for only about nine degrees of its orbit, until the Sun obscured it. Then Gauss predicted where it would reappear, and in December it was found again, very near his prediction."
+  },
+  {
+   "time": 20.6,
+   "cite": "Vallado §7.1, p. 425",
+   "text": "To find the orbit, the mathematician Gauss used just two angles at three times, right ascension and declination. That was enough. Today you learn his method, and two simpler ones."
+  },
+  {
+   "time": 32.3,
+   "cite": "Vallado §10.4, p. 766; lesson m08 L3",
+   "text": "This is Module eight, lesson three. Lesson two connected two positions in a given time. Today you find a first orbit from a few observations. Lesson four then improves that orbit with batch least squares."
+  },
+  {
+   "time": 45.5,
+   "cite": "Vallado §2.2.4, p. 62, Eq. (2-49); §2.3, p. 94 (Algorithm 8); §7.6, p. 467",
+   "text": "First, a short look back. Two helper functions, C and S, let one universal variable cover every orbit type. The coefficients f and g carry a state forward in time. And Lambert's problem finds the orbit through two positions, in a given time."
+  },
+  {
+   "time": 80.7,
+   "cite": "lesson m08 L3; Vallado §10.3, p. 756",
+   "text": "In lesson four, a batch fit matches an orbit to many measurements. It works with a linear model around a reference orbit. So it needs a starting orbit."
+  },
+  {
+   "time": 96.2,
+   "cite": "Vallado §10.3, p. 756",
+   "text": "The iteration may diverge, or settle on a wrong answer. Here, it slides into the wrong valley. Only a start near the right answer finds it."
+  },
+  {
+   "time": 104.8,
+   "cite": "Vallado §10.4, p. 766; §7.5.2, p. 465; lesson m08 L3",
+   "text": "Initial orbit determination makes that first orbit, from a few observations, when you know little about the orbit. Every method in this lesson uses two body motion."
+  },
+  {
+   "time": 115.1,
+   "cite": "Vallado §7.5, p. 454; §7.5.1, p. 454",
+   "text": "Say a radar gives you three positions of a satellite, r one, r two and r three, in time order. To know the orbit, you also need a velocity. The Gibbs method finds the middle one, v two."
+  },
+  {
+   "time": 128.1,
+   "cite": "Vallado §7.5.1, pp. 455, 459; p. 460 (Algorithm 54)",
+   "text": "Three positions on one orbit lie in one plane. The Gibbs method is pure geometry. It uses the three vectors and their lengths, but not the times."
+  },
+  {
+   "time": 137.9,
+   "cite": "Vallado §7.5.1, pp. 456–460, Eq. (7-24), Algorithm 54; lesson m08 L3",
+   "text": "From cross products and lengths of the three vectors, you build three helper vectors, N, D and S. Then v two follows in one line."
+  },
+  {
+   "time": 158.5,
+   "cite": "Vallado §7.5.1, p. 455; p. 460, Eq. (7-27); lesson m08 L3",
+   "text": "Real data are noisy, so r one leaves the plane of the other two, a little. Test that angle first. The book reports up to two or three degrees for real sensor data. Set your tolerance before you solve."
+  },
+  {
+   "time": 186.8,
+   "cite": "Vallado §7.5.1, p. 454",
+   "text": "So keep the time order. Out of order, Gibbs gives a wrong answer."
+  },
+  {
+   "time": 192.0,
+   "cite": "Vallado §7.5.2, p. 461; §7.5.1, p. 459",
+   "text": "Now a single radar pass. It gives hundreds of observations, very close together. For very close vectors, Gibbs becomes unreliable. The book finds it works tolerably down to about one degree, then it degrades quickly."
+  },
+  {
+   "time": 206.1,
+   "cite": "Vallado §7.5.2, pp. 462–465, Eq. (7-28); lesson m08 L3",
+   "text": "The Herrick Gibbs method also uses the times. It expands the position in a Taylor series about the middle time. Then it replaces the acceleration with the two body law, minus mu r over r cubed."
+  },
+  {
+   "time": 218.8,
+   "cite": "Vallado §7.5.2, p. 466 (Algorithm 55); lesson m08 L3",
+   "text": "The result is one weighted sum of the three positions. Without the yellow mu terms, it is a plain finite difference. The mu terms put the physics in."
+  },
+  {
+   "time": 247.0,
+   "cite": "Vallado §7.5.2, p. 467; p. 462",
+   "text": "So when do you use which? The book puts the crossover between one and five degrees. For Herrick Gibbs, it says three degrees may be acceptable, and seventy degrees erroneous. And the closer the vectors, the more the observation errors hurt."
+  },
+  {
+   "time": 262.2,
+   "cite": "Vallado §7.5.2, p. 467; lesson m08 L3",
+   "text": "Close together, use Herrick Gibbs. Far apart, use Gibbs. Where they cross depends on your noise, and you measure it yourself in the notebook."
+  },
+  {
+   "time": 272.2,
+   "cite": "Vallado §7.3, pp. 433–434",
+   "text": "Now an optical sensor. A telescope sees no range. It compares the satellite with the known stars, and gives two angles, right ascension, alpha, and declination, delta."
+  },
+  {
+   "time": 284.5,
+   "cite": "Vallado §7.3, p. 434, Eq. (7-4)",
+   "text": "The two angles give a unit vector along the line of sight, L hat."
+  },
+  {
+   "time": 288.6,
+   "cite": "Vallado §7.3, p. 434, Eq. (7-5); §7.3.2, p. 442; lesson m08 L3",
+   "text": "The satellite sits somewhere along that line. Its position is the station vector, plus an unknown slant range, rho, times L hat. And the station turns with the Earth, so it is in a different place at each time, in one common inertial frame."
+  },
+  {
+   "time": 312.3,
+   "cite": "Vallado §7.3, p. 433; §7.3.1, p. 435",
+   "text": "Three. Each sighting gives two angles, so three sightings make six numbers. What you must find are the three ranges."
+  },
+  {
+   "time": 320.6,
+   "cite": "Vallado §7.3.2, p. 439, Eq. (7-14)",
+   "text": "Gauss starts from the plane. Three positions on one orbit share one plane. So r two is a weighted sum of r one and r three."
+  },
+  {
+   "time": 328.4,
+   "cite": "Vallado §7.3.2, pp. 439–440; lesson m08 L3",
+   "text": "The f and g coefficients of lesson two give those numbers. But f and g need the orbit, and you do not know it yet."
+  },
+  {
+   "time": 336.3,
+   "cite": "lesson m08 L3 (step 3); Vallado §7.3.2, p. 440, Eq. (7-5) substituted into (7-14)",
+   "text": "Now write each position with its line of sight. That gives one vector equation, and three unknown ranges. Here is the trick. Take the dot product with L two cross L three. That vector is perpendicular to both, so their terms vanish, and only rho one is left."
+  },
+  {
+   "time": 352.6,
+   "cite": "lesson m08 L3",
+   "text": "The other two dot products work the same way. Doing the algebra is your job, on paper."
+  },
+  {
+   "time": 358.1,
+   "cite": "lesson m08 L3 (step 4); Vallado §7.3.2, pp. 440–441",
+   "text": "For a first estimate, use short series for f and g. They depend only on the unknown radius, r two. The series for f is your derivation, D four. The middle range becomes A plus mu B over r two cubed, where A and B are known numbers."
+  },
+  {
+   "time": 374.5,
+   "cite": "Vallado §7.3, p. 435, Eq. (7-6); §7.3.2, p. 441, Eq. (7-16); lesson m08 L3",
+   "text": "Close the loop with the geometry of the station. That gives a polynomial in r two, of degree eight. Only the powers eight, six, three and zero appear."
+  },
+  {
+   "time": 399.5,
+   "cite": "Vallado §7.3.2, p. 441; §7.3.1, p. 438; lesson m08 L3",
+   "text": "Here there is one positive root. With several, choosing one is a known difficulty. The lesson check avoids that case."
+  },
+  {
+   "time": 418.0,
+   "cite": "Vallado §7.3.2, pp. 441–442; lesson m08 L3 (step 7)",
+   "text": "So refine. Use exact f and g, from the current state, with the universal variable of lesson two. Then solve for the ranges again, and repeat until they stop changing. Here, the middle range swings in, and after nineteen passes the position is right to below a millimeter."
+  },
+  {
+   "time": 435.3,
+   "cite": "Vallado §7.3.2, p. 439 (after Long et al. 1989); p. 442",
+   "text": "According to the book, the method of Gauss works best below about sixty degrees between sightings, and remarkably well at ten or less. It seldom gives an exact answer. It is the start for differential correction, in lesson four."
+  },
+  {
+   "time": 449.8,
+   "cite": "Vallado §10.3, p. 756; §7.5.1, p. 459; §7.5.2, p. 467; §7.3, p. 434; §7.3.2, pp. 441–442",
+   "text": "Here are the five ideas. A batch fit needs a first orbit near the truth. Gibbs finds the middle velocity from three positions, by geometry. For positions close together, Herrick Gibbs uses the times and the two body law. A telescope gives directions, so the ranges are unknown. And Gauss's method finds them, with a polynomial of degree eight and a refinement loop."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 20.08,
+   "text": "Welcome to Module eight, lesson three. On the first of January, eighteen oh one, an astronomer in Palermo found a new object, Ceres. He followed it for only about nine degrees of its orbit, until the Sun obscured it. Then Gauss predicted where it would reappear, and in December it was found again, very near his prediction.",
+   "tone": "normal",
+   "wav": "9da4694dc67bbe7e.wav"
+  },
+  {
+   "start": 20.6,
+   "end": 31.78,
+   "text": "To find the orbit, the mathematician Gauss used just two angles at three times, right ascension and declination. That was enough. Today you learn his method, and two simpler ones.",
+   "tone": "normal",
+   "wav": "3aa32b64f487a734.wav"
+  },
+  {
+   "start": 32.3,
+   "end": 44.96,
+   "text": "This is Module eight, lesson three. Lesson two connected two positions in a given time. Today you find a first orbit from a few observations. Lesson four then improves that orbit with batch least squares.",
+   "tone": "normal",
+   "wav": "df222f7970de3a6a.wav"
+  },
+  {
+   "start": 45.5,
+   "end": 60.85,
+   "text": "First, a short look back. Two helper functions, C and S, let one universal variable cover every orbit type. The coefficients f and g carry a state forward in time. And Lambert's problem finds the orbit through two positions, in a given time.",
+   "tone": "normal",
+   "wav": "58530d062425c199.wav"
+  },
+  {
+   "start": 61.85,
+   "end": 75.83,
+   "text": "By the end, you can do three things. First, get a velocity from three positions. Second, choose between two methods by how far apart the positions are. Third, find an orbit from three angle sightings, with the method of Gauss.",
+   "tone": "key",
+   "wav": "bb01793b126a55a7.wav"
+  },
+  {
+   "start": 76.7,
+   "end": 80.15,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 80.7,
+   "end": 89.13,
+   "text": "In lesson four, a batch fit matches an orbit to many measurements. It works with a linear model around a reference orbit. So it needs a starting orbit.",
+   "tone": "normal",
+   "wav": "cb8f70b111a87942.wav"
+  },
+  {
+   "start": 89.867,
+   "end": 93.527,
+   "text": "Here is a question for you. What happens if the start is far off?",
+   "tone": "question",
+   "wav": "600bd8909d65a106.wav"
+  },
+  {
+   "start": 96.167,
+   "end": 104.267,
+   "text": "The iteration may diverge, or settle on a wrong answer. Here, it slides into the wrong valley. Only a start near the right answer finds it.",
+   "tone": "normal",
+   "wav": "13f61cab6ff833f5.wav"
+  },
+  {
+   "start": 105.25,
+   "end": 114.23,
+   "text": "Initial orbit determination makes that first orbit, from a few observations, when you know little about the orbit. Every method in this lesson uses two body motion.",
+   "tone": "key",
+   "wav": "a0d143a8606e1bd1.wav"
+  },
+  {
+   "start": 115.1,
+   "end": 127.53,
+   "text": "Say a radar gives you three positions of a satellite, r one, r two and r three, in time order. To know the orbit, you also need a velocity. The Gibbs method finds the middle one, v two.",
+   "tone": "normal",
+   "wav": "af873414190fd254.wav"
+  },
+  {
+   "start": 128.067,
+   "end": 137.397,
+   "text": "Three positions on one orbit lie in one plane. The Gibbs method is pure geometry. It uses the three vectors and their lengths, but not the times.",
+   "tone": "normal",
+   "wav": "51c7e8e836173292.wav"
+  },
+  {
+   "start": 137.933,
+   "end": 145.933,
+   "text": "From cross products and lengths of the three vectors, you build three helper vectors, N, D and S. Then v two follows in one line.",
+   "tone": "normal",
+   "wav": "f24bd63171f155a3.wav"
+  },
+  {
+   "start": 146.467,
+   "end": 157.997,
+   "text": "Let's compute it. Take three positions, fifteen minutes apart, about forty six degrees from each other. Gibbs returns v two, and it matches the true velocity, to rounding error.",
+   "tone": "normal",
+   "wav": "ea9d5ac97ffbd6cc.wav"
+  },
+  {
+   "start": 158.533,
+   "end": 170.903,
+   "text": "Real data are noisy, so r one leaves the plane of the other two, a little. Test that angle first. The book reports up to two or three degrees for real sensor data. Set your tolerance before you solve.",
+   "tone": "normal",
+   "wav": "69150b67697e7914.wav"
+  },
+  {
+   "start": 171.633,
+   "end": 176.463,
+   "text": "Time for a quick check. You pass the same positions in reverse order. What comes out?",
+   "tone": "question",
+   "wav": "00b4806f03e743dd.wav"
+  },
+  {
+   "start": 180.1,
+   "end": 186.28,
+   "text": "You get the same speed, pointing backward. All three helper vectors flip their sign, and so does v two.",
+   "tone": "normal",
+   "wav": "6a728c816d606385.wav"
+  },
+  {
+   "start": 187.25,
+   "end": 191.07,
+   "text": "So keep the time order. Out of order, Gibbs gives a wrong answer.",
+   "tone": "key",
+   "wav": "f1bf21a4edd67ef9.wav"
+  },
+  {
+   "start": 191.967,
+   "end": 205.607,
+   "text": "Now a single radar pass. It gives hundreds of observations, very close together. For very close vectors, Gibbs becomes unreliable. The book finds it works tolerably down to about one degree, then it degrades quickly.",
+   "tone": "normal",
+   "wav": "ba57569ecc362c2f.wav"
+  },
+  {
+   "start": 206.133,
+   "end": 218.293,
+   "text": "The Herrick Gibbs method also uses the times. It expands the position in a Taylor series about the middle time. Then it replaces the acceleration with the two body law, minus mu r over r cubed.",
+   "tone": "normal",
+   "wav": "baf99f2be5b26290.wav"
+  },
+  {
+   "start": 218.833,
+   "end": 227.293,
+   "text": "The result is one weighted sum of the three positions. Without the yellow mu terms, it is a plain finite difference. The mu terms put the physics in.",
+   "tone": "normal",
+   "wav": "a1663ec58d176fb7.wav"
+  },
+  {
+   "start": 228.033,
+   "end": 232.043,
+   "text": "Before I show it. Three degrees apart, how much do the mu terms matter?",
+   "tone": "question",
+   "wav": "cbd5986097f8f179.wav"
+  },
+  {
+   "start": 234.667,
+   "end": 246.457,
+   "text": "Let's compute it, with positions one minute apart, three degrees. The simple difference is off by about three meters per second. With the mu terms, the error drops below two millimeters per second.",
+   "tone": "normal",
+   "wav": "e345202928744c9d.wav"
+  },
+  {
+   "start": 247.0,
+   "end": 261.63,
+   "text": "So when do you use which? The book puts the crossover between one and five degrees. For Herrick Gibbs, it says three degrees may be acceptable, and seventy degrees erroneous. And the closer the vectors, the more the observation errors hurt.",
+   "tone": "normal",
+   "wav": "adc323859d9a4cdb.wav"
+  },
+  {
+   "start": 262.617,
+   "end": 271.347,
+   "text": "Close together, use Herrick Gibbs. Far apart, use Gibbs. Where they cross depends on your noise, and you measure it yourself in the notebook.",
+   "tone": "key",
+   "wav": "171cc9b29dcc8063.wav"
+  },
+  {
+   "start": 272.233,
+   "end": 284.013,
+   "text": "Now an optical sensor. A telescope sees no range. It compares the satellite with the known stars, and gives two angles, right ascension, alpha, and declination, delta.",
+   "tone": "normal",
+   "wav": "2e0422d0aaa08368.wav"
+  },
+  {
+   "start": 284.533,
+   "end": 288.113,
+   "text": "The two angles give a unit vector along the line of sight, L hat.",
+   "tone": "normal",
+   "wav": "fcd78006a92bb4b6.wav"
+  },
+  {
+   "start": 288.633,
+   "end": 302.983,
+   "text": "The satellite sits somewhere along that line. Its position is the station vector, plus an unknown slant range, rho, times L hat. And the station turns with the Earth, so it is in a different place at each time, in one common inertial frame.",
+   "tone": "normal",
+   "wav": "9223e96187a38f12.wav"
+  },
+  {
+   "start": 303.7,
+   "end": 308.62,
+   "text": "Time for a quick check. Every orbit needs six numbers. How many sightings do you need?",
+   "tone": "question",
+   "wav": "c3ce0d1cf65c8831.wav"
+  },
+  {
+   "start": 312.717,
+   "end": 319.737,
+   "text": "Three. Each sighting gives two angles, so three sightings make six numbers. What you must find are the three ranges.",
+   "tone": "key",
+   "wav": "fa9facd43bdc2dfd.wav"
+  },
+  {
+   "start": 320.633,
+   "end": 327.893,
+   "text": "Gauss starts from the plane. Three positions on one orbit share one plane. So r two is a weighted sum of r one and r three.",
+   "tone": "normal",
+   "wav": "3c919b9a85c241f3.wav"
+  },
+  {
+   "start": 328.433,
+   "end": 335.783,
+   "text": "The f and g coefficients of lesson two give those numbers. But f and g need the orbit, and you do not know it yet.",
+   "tone": "normal",
+   "wav": "f94f04131b11fb21.wav"
+  },
+  {
+   "start": 336.3,
+   "end": 352.05,
+   "text": "Now write each position with its line of sight. That gives one vector equation, and three unknown ranges. Here is the trick. Take the dot product with L two cross L three. That vector is perpendicular to both, so their terms vanish, and only rho one is left.",
+   "tone": "normal",
+   "wav": "5c44e3202f44e995.wav"
+  },
+  {
+   "start": 352.567,
+   "end": 357.617,
+   "text": "The other two dot products work the same way. Doing the algebra is your job, on paper.",
+   "tone": "normal",
+   "wav": "3c89547e5db0848e.wav"
+  },
+  {
+   "start": 358.133,
+   "end": 373.943,
+   "text": "For a first estimate, use short series for f and g. They depend only on the unknown radius, r two. The series for f is your derivation, D four. The middle range becomes A plus mu B over r two cubed, where A and B are known numbers.",
+   "tone": "normal",
+   "wav": "a9758229b6b44050.wav"
+  },
+  {
+   "start": 374.467,
+   "end": 383.977,
+   "text": "Close the loop with the geometry of the station. That gives a polynomial in r two, of degree eight. Only the powers eight, six, three and zero appear.",
+   "tone": "normal",
+   "wav": "483893c0172c0d1d.wav"
+  },
+  {
+   "start": 384.5,
+   "end": 398.98,
+   "text": "Let's compute it, for one station that sees a satellite three times, two minutes apart. Picture two curves. One is the range from the series, the other is the range from the geometry. Where they cross, the root, is your radius.",
+   "tone": "normal",
+   "wav": "f9242d0ee14f3b83.wav"
+  },
+  {
+   "start": 399.5,
+   "end": 406.31,
+   "text": "Here there is one positive root. With several, choosing one is a known difficulty. The lesson check avoids that case.",
+   "tone": "normal",
+   "wav": "208aa9bf2174a324.wav"
+  },
+  {
+   "start": 407.033,
+   "end": 410.073,
+   "text": "Before I show it. How far off is this first estimate?",
+   "tone": "question",
+   "wav": "dc2a1c36cb97879d.wav"
+  },
+  {
+   "start": 412.7,
+   "end": 417.44,
+   "text": "The position is off by about four kilometers, because the series are only approximate.",
+   "tone": "normal",
+   "wav": "3a5c8af9a0491c54.wav"
+  },
+  {
+   "start": 417.967,
+   "end": 434.737,
+   "text": "So refine. Use exact f and g, from the current state, with the universal variable of lesson two. Then solve for the ranges again, and repeat until they stop changing. Here, the middle range swings in, and after nineteen passes the position is right to below a millimeter.",
+   "tone": "normal",
+   "wav": "d742ac105ece3516.wav"
+  },
+  {
+   "start": 435.717,
+   "end": 449.207,
+   "text": "According to the book, the method of Gauss works best below about sixty degrees between sightings, and remarkably well at ten or less. It seldom gives an exact answer. It is the start for differential correction, in lesson four.",
+   "tone": "key",
+   "wav": "dfa8ee6c0b1e578a.wav"
+  },
+  {
+   "start": 450.25,
+   "end": 473.04,
+   "text": "Here are the five ideas. A batch fit needs a first orbit near the truth. Gibbs finds the middle velocity from three positions, by geometry. For positions close together, Herrick Gibbs uses the times and the two body law. A telescope gives directions, so the ranges are unknown. And Gauss's method finds them, with a polynomial of degree eight and a refinement loop.",
+   "tone": "key",
+   "wav": "dc4c31156acc4226.wav"
+  },
+  {
+   "start": 473.933,
+   "end": 485.283,
+   "text": "Next, open the lesson notebook. Write the four functions, and run the lesson check. Find the crossover between Gibbs and Herrick Gibbs with your own code. Then derive D four on paper.",
+   "tone": "normal",
+   "wav": "edf0d1d8d3e967d7.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module eight, lesson three. On the first of January, eighteen oh one, an astronomer in Palermo found a new object, Ceres. He followed it for only about nine degrees of its orbit, until the Sun obscured it. Then Gauss predicted where it would reappear, and in December it was found again, very near his prediction.",
+   "problems": [
+    "replace: 'first' -> 'one st'",
+    "replace: 'eighteen oh' -> 'one eight zero'"
+   ]
+  }
+ ],
+ "video": "m08/L3.mp4",
+ "subtitles": "m08/L3.vtt",
+ "poster": "m08/L3.jpg",
+ "size_bytes": 13290341
+}
