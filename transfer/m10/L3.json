@@ -1,0 +1,483 @@
+{
+ "id": "m10.L3",
+ "title": "Flight code in C",
+ "duration": 503.7,
+ "chapters": [
+  {
+   "title": "Flight code in C",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Rules with reasons",
+   "start": 60.7
+  },
+  {
+   "title": "2 · Defensive inputs",
+   "start": 176.8
+  },
+  {
+   "title": "3 · The rate PID",
+   "start": 270.5
+  },
+  {
+   "title": "4 · Floating point",
+   "start": 344.9
+  },
+  {
+   "title": "5 · Back-to-back testing",
+   "start": 385.3
+  },
+  {
+   "title": "Recap",
+   "start": 473.3
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 157.2,
+   "length": 3.9
+  },
+  {
+   "start": 188.1,
+   "length": 2.7
+  },
+  {
+   "start": 246.5,
+   "length": 2.7
+  },
+  {
+   "start": 286.4,
+   "length": 2.8
+  },
+  {
+   "start": 366.6,
+   "length": 2.7
+  },
+  {
+   "start": 451.8,
+   "length": 3.8
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3",
+   "text": "Welcome to Module ten, lesson three. On NASA's Ladee mission, the core flight software began as models. A tool then generated C code from those models. That code was tested on real-time processors, and with hardware in the loop."
+  },
+  {
+   "time": 28.1,
+   "cite": "lesson m10 L2; FBS Ex. 12.9, p. 12-28; FBS §15.4, p. 15-23",
+   "text": "First, a short look back. The flight software sees only sensors, never the truth. The rate PID is the innermost loop, and the fastest. And the complementary filter rotates with the gyro, then nudges toward the accelerometer."
+  },
+  {
+   "time": 87.2,
+   "cite": "Bagnara et al. 2021, §III-G, pp. 7–8 (JSF start-up rule); Holzmann P10, Rule 3, pp. 2–3",
+   "text": "Rule one. No dynamic memory allocation. Over a long run, free memory can split into small pieces, until a request no longer fits. And the time an allocation takes can vary. The Misra guidelines forbid it. The Power of Ten rules from JPL forbid it after initialization. Allocation only at start-up is one way out. Then the memory check runs once, with the other start-up self tests."
+  },
+  {
+   "time": 112.6,
+   "cite": "Bagnara et al. 2021, §III-G, p. 8; Holzmann P10, Rules 1–3, pp. 2–3",
+   "text": "Rule two. No recursion. A function that calls itself, directly or indirectly, makes the largest stack hard to bound. And a stack overflow can be catastrophic. Without recursion, the call graph has no cycles, so a tool can bound the stack. Power of Ten also asks for a fixed upper bound on every loop."
+  },
+  {
+   "time": 133.0,
+   "cite": "course contract (lesson m10 L3); Holzmann P10, Rule 7, p. 4",
+   "text": "The other rules come from this course's contract. No global or static data in your algorithms. The memory of the PID lives in a state struct that the caller owns. Every function returns a status, so the caller knows when an output is only a fallback. And no output is ever not a number, or infinity."
+  },
+  {
+   "time": 199.0,
+   "cite": "ISO/IEC 9899:TC3 (N1256), §7.12.3.2, p. 216",
+   "text": "So check every input. C ninety nine has a macro that tests whether a value is finite. It is true only for zero, subnormal and normal values. It is false for infinity, and for not a number."
+  },
+  {
+   "time": 270.5,
+   "cite": "FBS §11.4, p. 11-15",
+   "text": "Now the rate PID. Your motors have limits. When the output sits at a limit, the loop is broken, and the system runs open loop. But the integral term keeps growing, because the error is still there."
+  },
+  {
+   "time": 289.1,
+   "cite": "FBS §11.4, p. 11-15",
+   "text": "Let's simulate a simple rate loop. The output stays saturated long after the error has changed sign. The rate overshoots by twenty five percent. This is integrator windup."
+  },
+  {
+   "time": 299.8,
+   "cite": "Caparroz et al. 2026, §3, p. 8; Algorithm 2, p. 11; lesson m10 L3",
+   "text": "One common cure is conditional integration, also called integrator clamping. Here, the integrator stops while the output is saturated. The overshoot drops to two percent. Your contract stops it only when the output would saturate, and the error pushes further into the limit."
+  },
+  {
+   "time": 321.9,
+   "cite": "FBS §11.5, p. 11-20, Eq. (11.15)",
+   "text": "One more detail. The PID takes the derivative of the measurement, not of the error. In the Feedback Systems book, that is a setpoint weight gamma of zero. A step in the command then causes no large peak in the control signal. Derivation D six asks for the transfer function of the integral path."
+  },
+  {
+   "time": 340.4,
+   "cite": "FBS §11.4, p. 11-15; Caparroz et al. 2026, §3, p. 8",
+   "text": "Limit the output, and stop the integrator from winding up."
+  },
+  {
+   "time": 344.9,
+   "cite": "Benner & Liu 2026, Table 1.1, p. 3",
+   "text": "Your contract uses double. If your target only computes fast in float, know the cost. A float keeps twenty four bits of precision. That is about seven decimal digits. A double keeps fifty three bits, about sixteen digits."
+  },
+  {
+   "time": 369.3,
+   "cite": "Bagnara et al. 2021b, §1.3, p. 6, Def. 1",
+   "text": "Let's compute it. After a day, neighboring floats are seven point eight milliseconds apart. So one millisecond rounds away, and you get the same number back. This is called absorption."
+  },
+  {
+   "time": 380.9,
+   "cite": "lesson m10 L3 (course rule)",
+   "text": "Keep time in integer ticks, never in float seconds."
+  },
+  {
+   "time": 385.3,
+   "cite": "lesson m10 L3; Bagnara et al. 2021b, §1, p. 2",
+   "text": "Two runs of the same C code, with the same inputs, must give bit identical results. But your C code and your Python model will usually not agree to the last bit. Compilers may rearrange floating point work, and math libraries give few guarantees."
+  },
+  {
+   "time": 417.1,
+   "cite": "lesson m10 L3; Holzmann P10, Rule 10, p. 5",
+   "text": "So back to back tests need a tolerance. Too loose, and it hides real bugs. Too tight, and it fails on round off. The grader uses ten to the minus nine, in double. It also treats every compiler warning as a failure, as rule ten of Power of Ten asks."
+  },
+  {
+   "time": 434.2,
+   "cite": "Gundy-Burlet 2013, abstract, p. 1; §V, pp. 4–5; §VI, p. 5",
+   "text": "Real projects test in the same spirit. Ladee tested its generated C code in processor in the loop and hardware in the loop test beds. And it kept its unit tests as a permanent regression suite."
+  },
+  {
+   "time": 461.9,
+   "cite": "lesson m10 L3",
+   "text": "So the question from the start has a precise answer. The C code matches the model, within a tolerance that you chose with care. Choose it between round off and real bugs."
+  },
+  {
+   "time": 476.6,
+   "cite": "Bagnara 2021 §III-G; P10; N1256 §7.12.3.2; FBS §11.4; Bagnara 2021b §1",
+   "text": "Fixed memory, no recursion, and state that the caller owns. Check every input, and compute into locals. Stop the integrator from winding up. Count time in integer ticks. And test C against Python, with a tolerance between round off and real bugs."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 14.39,
+   "text": "Welcome to Module ten, lesson three. On NASA's Ladee mission, the core flight software began as models. A tool then generated C code from those models. That code was tested on real-time processors, and with hardware in the loop.",
+   "tone": "normal",
+   "wav": "0fc8baad2e594de8.wav"
+  },
+  {
+   "start": 14.933,
+   "end": 27.573,
+   "text": "You are in Module ten, lesson three. In lesson two, you closed every loop on your PC. Today, three of its pieces move to C. In lesson four, you verify and validate the whole system.",
+   "tone": "normal",
+   "wav": "513b9501b2b50ef2.wav"
+  },
+  {
+   "start": 28.1,
+   "end": 42.2,
+   "text": "First, a short look back. The flight software sees only sensors, never the truth. The rate PID is the innermost loop, and the fastest. And the complementary filter rotates with the gyro, then nudges toward the accelerometer.",
+   "tone": "normal",
+   "wav": "4a94d34372ef96a3.wav"
+  },
+  {
+   "start": 43.183,
+   "end": 56.163,
+   "text": "This lecture gives you three skills. Write flight code in C, with arrays of known size, and no allocation. Build a rate PID that does not wind up. And test your C code against your Python model.",
+   "tone": "key",
+   "wav": "61e20f4eec7ccf7a.wav"
+  },
+  {
+   "start": 57.033,
+   "end": 60.183,
+   "text": "Here is the plan. Five ideas, then a recap.",
+   "tone": "normal",
+   "wav": "3021fba7c9615d38.wav"
+  },
+  {
+   "start": 60.733,
+   "end": 81.573,
+   "text": "Your Python functions are the design model. Easy to plot, easy to change. Now three pieces move into C code. The quaternion product, one filter step, and one rate PID step. The contract is a header file. It sets the types, the return codes, and the exact algorithms. Read it first, and do not edit it.",
+   "tone": "normal",
+   "wav": "0923b8e1550e29f4.wav"
+  },
+  {
+   "start": 82.1,
+   "end": 86.63,
+   "text": "The real question is this. Does the C code do exactly what the model does?",
+   "tone": "normal",
+   "wav": "a230469d734e0f5d.wav"
+  },
+  {
+   "start": 87.167,
+   "end": 112.077,
+   "text": "Rule one. No dynamic memory allocation. Over a long run, free memory can split into small pieces, until a request no longer fits. And the time an allocation takes can vary. The Misra guidelines forbid it. The Power of Ten rules from JPL forbid it after initialization. Allocation only at start-up is one way out. Then the memory check runs once, with the other start-up self tests.",
+   "tone": "normal",
+   "wav": "8ee62bf95cef83b1.wav"
+  },
+  {
+   "start": 112.6,
+   "end": 132.45,
+   "text": "Rule two. No recursion. A function that calls itself, directly or indirectly, makes the largest stack hard to bound. And a stack overflow can be catastrophic. Without recursion, the call graph has no cycles, so a tool can bound the stack. Power of Ten also asks for a fixed upper bound on every loop.",
+   "tone": "normal",
+   "wav": "ed69eecea771ac1e.wav"
+  },
+  {
+   "start": 133.0,
+   "end": 151.39,
+   "text": "The other rules come from this course's contract. No global or static data in your algorithms. The memory of the PID lives in a state struct that the caller owns. Every function returns a status, so the caller knows when an output is only a fallback. And no output is ever not a number, or infinity.",
+   "tone": "normal",
+   "wav": "54b9ce637d545f33.wav"
+  },
+  {
+   "start": 152.133,
+   "end": 157.223,
+   "text": "Time for a quick check. This function compiles without a warning. Which rule does it break?",
+   "tone": "question",
+   "wav": "d480d91c946b4473.wav"
+  },
+  {
+   "start": 160.967,
+   "end": 171.337,
+   "text": "The culprit is the static sum. Its hidden memory survives between calls, so the same input gives a different output. Move that memory into a state struct that the caller owns.",
+   "tone": "normal",
+   "wav": "cec9e64e984312dc.wav"
+  },
+  {
+   "start": 172.317,
+   "end": 175.917,
+   "text": "Fixed memory, no recursion, and state that the caller owns.",
+   "tone": "key",
+   "wav": "91c73ff8816c4661.wav"
+  },
+  {
+   "start": 176.8,
+   "end": 183.94,
+   "text": "Suppose one sensor sample arrives as not a number. Or a timer glitch gives a time step of zero. Your code must survive both.",
+   "tone": "normal",
+   "wav": "b074c970ce5dc3f0.wav"
+  },
+  {
+   "start": 184.667,
+   "end": 188.207,
+   "text": "Before I show it. What does one bad sample do to a running sum?",
+   "tone": "question",
+   "wav": "49d7d935ce0080ce.wav"
+  },
+  {
+   "start": 190.833,
+   "end": 198.463,
+   "text": "Let's compute it. The sum is fine until the bad sample. From then on, every result is not a number. It never washes out.",
+   "tone": "normal",
+   "wav": "e63f5862448c3e76.wav"
+  },
+  {
+   "start": 199.0,
+   "end": 211.51,
+   "text": "So check every input. C ninety nine has a macro that tests whether a value is finite. It is true only for zero, subnormal and normal values. It is false for infinity, and for not a number.",
+   "tone": "normal",
+   "wav": "80aab121e5f5e84a.wav"
+  },
+  {
+   "start": 212.033,
+   "end": 230.453,
+   "text": "The contract says what to do next. A zero length quaternion cannot be normalized, so return the identity and a bad input code. When an accelerometer sample fails the gate, you skip it. That is not an error. On bad input, the PID keeps its state unchanged and outputs zero torque.",
+   "tone": "normal",
+   "wav": "275719bb1737a2ff.wav"
+  },
+  {
+   "start": 231.0,
+   "end": 234.57,
+   "text": "Derivation D five shows a way to renormalize without a square root.",
+   "tone": "normal",
+   "wav": "b939506ef10f1ea2.wav"
+  },
+  {
+   "start": 235.1,
+   "end": 243.84,
+   "text": "One more trap is aliasing. The output may share memory with an input. These two lines turn the vector one, zero by a quarter turn, in place.",
+   "tone": "normal",
+   "wav": "5ddf7ece972d1c7d.wav"
+  },
+  {
+   "start": 244.567,
+   "end": 246.527,
+   "text": "Before I show it. What comes out?",
+   "tone": "question",
+   "wav": "ff51c0ee88495688.wav"
+  },
+  {
+   "start": 249.167,
+   "end": 264.777,
+   "text": "Zero, zero. The first line overwrites x. The second line then reads the new x. The fix is simple. Compute into local variables first, then copy. Your quaternion product must work this way too, even when its output is one of its inputs.",
+   "tone": "normal",
+   "wav": "0ac66a1fc9b6511a.wav"
+  },
+  {
+   "start": 265.75,
+   "end": 269.58,
+   "text": "Check every input. And never overwrite a value you still need to read.",
+   "tone": "key",
+   "wav": "04e9119d00520e0d.wav"
+  },
+  {
+   "start": 270.467,
+   "end": 282.307,
+   "text": "Now the rate PID. Your motors have limits. When the output sits at a limit, the loop is broken, and the system runs open loop. But the integral term keeps growing, because the error is still there.",
+   "tone": "normal",
+   "wav": "2d248cc674880ccd.wav"
+  },
+  {
+   "start": 283.033,
+   "end": 286.423,
+   "text": "Before I show it. What happens after the error changes sign?",
+   "tone": "question",
+   "wav": "0a89bdf9c44e0e41.wav"
+  },
+  {
+   "start": 289.067,
+   "end": 299.297,
+   "text": "Let's simulate a simple rate loop. The output stays saturated long after the error has changed sign. The rate overshoots by twenty five percent. This is integrator windup.",
+   "tone": "normal",
+   "wav": "1ae078140a55d531.wav"
+  },
+  {
+   "start": 299.833,
+   "end": 315.723,
+   "text": "One common cure is conditional integration, also called integrator clamping. Here, the integrator stops while the output is saturated. The overshoot drops to two percent. Your contract stops it only when the output would saturate, and the error pushes further into the limit.",
+   "tone": "normal",
+   "wav": "75d6a205cde7e7a5.wav"
+  },
+  {
+   "start": 316.517,
+   "end": 321.187,
+   "text": "Put plainly, do not let the integrator charge up while the motors cannot respond anyway.",
+   "tone": "plain",
+   "wav": "1db77db46be6f77d.wav"
+  },
+  {
+   "start": 321.933,
+   "end": 339.883,
+   "text": "One more detail. The PID takes the derivative of the measurement, not of the error. In the Feedback Systems book, that is a setpoint weight gamma of zero. A step in the command then causes no large peak in the control signal. Derivation D six asks for the transfer function of the integral path.",
+   "tone": "normal",
+   "wav": "f6e080a466dd50fe.wav"
+  },
+  {
+   "start": 340.85,
+   "end": 343.98,
+   "text": "Limit the output, and stop the integrator from winding up.",
+   "tone": "key",
+   "wav": "a829e28e29f88c27.wav"
+  },
+  {
+   "start": 344.867,
+   "end": 359.257,
+   "text": "Your contract uses double. If your target only computes fast in float, know the cost. A float keeps twenty four bits of precision. That is about seven decimal digits. A double keeps fifty three bits, about sixteen digits.",
+   "tone": "normal",
+   "wav": "20c148cddcdcaa24.wav"
+  },
+  {
+   "start": 360.0,
+   "end": 366.67,
+   "text": "Here is a trap for you. A flight time counter in float seconds has run for one day. What happens when you add one millisecond?",
+   "tone": "question",
+   "wav": "12ee6b44b8401d95.wav"
+  },
+  {
+   "start": 369.3,
+   "end": 380.33,
+   "text": "Let's compute it. After a day, neighboring floats are seven point eight milliseconds apart. So one millisecond rounds away, and you get the same number back. This is called absorption.",
+   "tone": "normal",
+   "wav": "7a0abdee1486a59f.wav"
+  },
+  {
+   "start": 381.317,
+   "end": 384.377,
+   "text": "Keep time in integer ticks, never in float seconds.",
+   "tone": "key",
+   "wav": "eafead8290cf41e7.wav"
+  },
+  {
+   "start": 385.267,
+   "end": 400.067,
+   "text": "Two runs of the same C code, with the same inputs, must give bit identical results. But your C code and your Python model will usually not agree to the last bit. Compilers may rearrange floating point work, and math libraries give few guarantees.",
+   "tone": "normal",
+   "wav": "0bc34a0e84de8815.wav"
+  },
+  {
+   "start": 400.6,
+   "end": 416.61,
+   "text": "Let's compute it. Feed the same long input sequence into two versions of one controller step. Change only the order of one multiplication. The outputs differ by about ten to the minus sixteen. Now run it in float. The difference grows to about ten to the minus seven.",
+   "tone": "normal",
+   "wav": "ffc0e299ddec5b17.wav"
+  },
+  {
+   "start": 417.133,
+   "end": 433.653,
+   "text": "So back to back tests need a tolerance. Too loose, and it hides real bugs. Too tight, and it fails on round off. The grader uses ten to the minus nine, in double. It also treats every compiler warning as a failure, as rule ten of Power of Ten asks.",
+   "tone": "normal",
+   "wav": "4723c259875e3f90.wav"
+  },
+  {
+   "start": 434.2,
+   "end": 445.51,
+   "text": "Real projects test in the same spirit. Ladee tested its generated C code in processor in the loop and hardware in the loop test beds. And it kept its unit tests as a permanent regression suite.",
+   "tone": "normal",
+   "wav": "9cb016439fb6ae1f.wav"
+  },
+  {
+   "start": 446.233,
+   "end": 451.813,
+   "text": "Time for a quick check. Someone loosens the tolerance to ten to the minus six. What slips through?",
+   "tone": "question",
+   "wav": "c9b80fc303a160b3.wav"
+  },
+  {
+   "start": 455.533,
+   "end": 461.353,
+   "text": "It is the float version. Its error now falls below the line. So the test lets a real bug through.",
+   "tone": "normal",
+   "wav": "2922b10b30ef54e6.wav"
+  },
+  {
+   "start": 462.35,
+   "end": 472.37,
+   "text": "So the question from the start has a precise answer. The C code matches the model, within a tolerance that you chose with care. Choose it between round off and real bugs.",
+   "tone": "key",
+   "wav": "22b815e6e204913b.wav"
+  },
+  {
+   "start": 473.267,
+   "end": 476.107,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 477.083,
+   "end": 492.623,
+   "text": "Fixed memory, no recursion, and state that the caller owns. Check every input, and compute into locals. Stop the integrator from winding up. Count time in integer ticks. And test C against Python, with a tolerance between round off and real bugs.",
+   "tone": "key",
+   "wav": "bed2e57fae256c18.wav"
+  },
+  {
+   "start": 493.5,
+   "end": 502.7,
+   "text": "Next, open the lesson notebook. Implement every function in the C file against the header, and run the lesson check. Derive D five and D six on paper.",
+   "tone": "normal",
+   "wav": "5de9893647eeb95d.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 434.2,
+   "sentence": "Real projects test in the same spirit. Ladee tested its generated C code in processor in the loop and hardware in the loop test beds. And it kept its unit tests as a permanent regression suite.",
+   "problems": [
+    "replace: 'ladee' -> 'ladie'"
+   ]
+  }
+ ],
+ "video": "m10/L3.mp4",
+ "subtitles": "m10/L3.vtt",
+ "poster": "m10/L3.jpg",
+ "size_bytes": 13447587
+}
