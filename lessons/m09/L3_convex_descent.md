@@ -14,7 +14,8 @@
 
 ### The real problem
 
-Lesson 2 ignored the engine. A real engine has a **minimum** and a
+Lesson 2 treated the engine as one acceleration limit, checked after
+the fact. A real engine has a **minimum** and a
 **maximum** thrust (the lower bound comes from combustion stability;
 Malyuta Survey, p. 20), and propellant is what you pay. The
 minimum-fuel landing problem (axis 3 up, landing site at the origin) is
