@@ -704,7 +704,7 @@ class Lecture(LectureScene):
         s0 = c + np.array([-1.3, -0.65, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.2 * UP, GREEN, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.4 * dirv(35), YELLOW, 6, 0.18)), angle_arc(s0, 0.65, 0, 35, YELLOW, 5))
-        out.append(VGroup(g, cap(2, Text("el: above the local horizon", font_size=TS))))
+        out.append(VGroup(g, cap(2, VGroup(Text("el: above the", font_size=TS), Text("local horizon", font_size=TS)).arrange(DOWN, buff=0.12))))
         return out
 
     # ==================================================================
@@ -1209,7 +1209,7 @@ class Lecture(LectureScene):
         ex = Text("exact data, 40 × 6", font_size=TS, color=GREY_B).move_to([(x1 + 0.6 + CX1) / 2, -1.0, 0])
         l7 = MathTex(r"10^{7}", font_size=MS, color=GREY_B).move_to(Pp(7, 0) + 0.4 * UP)
         self.fitw(ex, CX1 - x1 - 0.55)
-        txt = ("Let's compute it. Here are test problems with exact data, solved two ways. With the normal equations, the "
+        txt = ("Let's compute it. Here are test problems with exact data, and two ways to solve them. With the normal equations, the "
                "error grows like the square of the condition number. With QR, it grows far more slowly. The dashed line "
                "marks ten to the seventh.")
         with self.S(txt) as t:

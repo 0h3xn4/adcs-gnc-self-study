@@ -504,11 +504,12 @@ class Lecture(LectureScene):
                         for s in (-1, 1)])
         dvl = MathTex(r"\Delta\mathbf v", font_size=MT, color=WHITE).next_to(dv.get_end(), UP, buff=0.15)
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([LX, -2.8, 0])
-        facts = VGroup(Text("Space Shuttle, powered flight:", font_size=TX, color=WHITE),
-                       Text("errors in the burn direction", font_size=TS, color=EC),
-                       Text("as process noise, built from", font_size=TS, color=GREY_B),
-                       Text("a continuous noise model", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT,
-                                                                                         buff=0.22)
+        facts = VGroup(VGroup(Text("Space Shuttle,", font_size=TX, color=WHITE),
+                              Text("powered flight:", font_size=TX, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.12),
+                       Text("burn direction errors", font_size=TS, color=EC),
+                       Text("as process noise, from", font_size=TS, color=GREY_B),
+                       Text("a continuous model", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT,
+                                                                                    buff=0.22)
         self.fitw(facts, RW - 0.3)
         facts.move_to([RX + 0.1, 0.6, 0])
         src = Text("source: NFBP, NASA 2018", font_size=TS, color=GREY_B).move_to([RX, -2.8, 0])
@@ -617,7 +618,7 @@ class Lecture(LectureScene):
         out = []
 
         def cap(i, mob):
-            self.fitw(mob, cw - 0.25)
+            self.fitw(mob, cw - 0.1)
             return mob.move_to([CX0 + cw * i + cw / 2, -2.3, 0])
 
         def mid(i):
@@ -718,7 +719,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(phi[1]), run_time=1.2)
 
-        q = Text("for the cart: how many terms?", font_size=TX, color=EC)
+        q = Text("how many terms?", font_size=TX, color=EC)
         self.fitw(q, LW - 0.2)
         q.move_to([LX, 2.4, 0])
         with self.S("Before I show it. For the cart, how many terms do you need?", tone="question") as t:
@@ -961,8 +962,8 @@ class Lecture(LectureScene):
         kx = (x1 - x0) / T3
         yA, yB = 1.0, -1.85
         sig_a = np.sqrt(QC3 / DTA)
-        ky = 0.95 / (2.2 * sig_a)                         # +-2.2 sigma of the short window fills +-0.95
-        assert np.max(np.abs(AVG_A)) * ky < 1.15
+        ky = 1.0 / np.max(np.abs(AVG_A))                  # the largest short-window average fills +-1.0
+        assert sig_a * ky > 0.3
         # the white noise itself (fine steps), shown as a sketch only
         sk_vals = W_FINE[::3][:300] / np.sqrt(QC3 / (3 * DTF))
         kxs = (x1 - x0) / len(sk_vals)

@@ -390,18 +390,20 @@ def pp(p, v):
 
 
 def phase_axes():
-    ax = VGroup(ok(arrow2(pp(-4.6, 0), [PBOX[1] - 0.1, P_ORG[1], 0], NC, 4, 0.18)),
-                ok(arrow2(pp(0, -2.6), [P_ORG[0], PBOX[3] - 0.15, 0], NC, 4, 0.18)))
+    # an L-shaped frame (axes on the left and at v = 0) keeps the tick labels clear of the ellipses
+    xl = pp(-4.6, 0)[0]
+    ax = VGroup(ok(arrow2([xl, P_ORG[1], 0], [PBOX[1] - 0.1, P_ORG[1], 0], NC, 4, 0.18)),
+                ok(arrow2([xl, P_ORG[1], 0], [xl, PBOX[3] - 0.15, 0], NC, 4, 0.18)))
     lab = VGroup(Text("position (m)", font_size=TS, color=NC), Text("velocity (m/s)", font_size=TS, color=NC))
-    lab[0].next_to([PBOX[1] - 0.1, P_ORG[1], 0], UP, buff=0.15).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
-    lab[1].next_to([P_ORG[0], PBOX[3] - 0.15, 0], RIGHT, buff=0.15).shift(0.25 * DOWN)
+    lab[1].next_to([xl, PBOX[3] - 0.15, 0], RIGHT, buff=0.15).shift(0.2 * DOWN)
     ticks = VGroup()
-    for p in (2, 4, 6):
+    for p in (0, 2, 4, 6):
         ticks.add(ok(Line(pp(p, 0) + 0.1 * DOWN, pp(p, 0) + 0.1 * UP, color=NC, stroke_width=4)))
         ticks.add(MathTex(str(p), font_size=MS, color=NC).next_to(pp(p, 0), DOWN, buff=0.15))
     for v in (2, 4):
-        ticks.add(ok(Line(pp(0, v) + 0.1 * LEFT, pp(0, v) + 0.1 * RIGHT, color=NC, stroke_width=4)))
-        ticks.add(MathTex(str(v), font_size=MS, color=NC).next_to(pp(0, v), LEFT, buff=0.15))
+        ticks.add(ok(Line([xl - 0.1, pp(0, v)[1], 0], [xl + 0.1, pp(0, v)[1], 0], color=NC, stroke_width=4)))
+        ticks.add(MathTex(str(v), font_size=MS, color=NC).next_to([xl, pp(0, v)[1], 0], LEFT, buff=0.15))
+    lab[0].next_to(ticks[-5], DOWN, buff=0.12).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
     return ax, lab, ticks
 
 
@@ -831,7 +833,7 @@ class Lecture(LectureScene):
         c = b + ww @ np.linalg.cholesky(Q).T
         keep = np.ones(len(a), bool)
         for s in (a, b, c):
-            keep &= (s[:, 0] > -4.3) & (s[:, 0] < 8.2) & (s[:, 1] > -2.4) & (s[:, 1] < 5.0)
+            keep &= (s[:, 0] > -4.3) & (s[:, 0] < 6.9) & (s[:, 1] > 0.15) & (s[:, 1] < 5.0)
         keep &= np.cumsum(keep) <= 220
         return a[keep], b[keep], c[keep]
 
@@ -956,9 +958,9 @@ class Lecture(LectureScene):
         xm = Dot(pp(*X_MINUS), radius=0.12, color=EC)
         sbox = (PBOX[0], PBOX[1], PBOX[2], PBOX[3])
         stp = strip(P_ORG, KP, [1.0, 0.0], Z[0], 1.0, sbox)
-        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, 1.55, 0])
+        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).move_to([pp(Z[0], 0)[0] + 0.05, PBOX[3] - 0.25, 0])
         # the innovation along the position axis
-        ya = P_ORG[1] - 0.95
+        ya = P_ORG[1] - 1.3
         nu_ar = ok(arrow2([pp(X_MINUS[0], 0)[0], ya, 0], [pp(Z[0], 0)[0], ya, 0], WHITE, 6, 0.2))
         nu_l = MathTex(r"\nu", font_size=MT, color=WHITE).next_to(nu_ar, DOWN, buff=0.1)
         nu_eq = VGroup(MathTex(r"\nu = \mathbf z - H\hat{\mathbf x}^-", font_size=MS),
@@ -1045,7 +1047,7 @@ class Lecture(LectureScene):
                       rt=0.8)
         self.wait(PAUSE)
 
-        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, box=PBOX)
+        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, box=(pp(-4.6, 0)[0] + 0.05, PBOX[1], P_ORG[1] + 0.05, PBOX[3] - 0.55))
         e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE)
         xw = Dot(pp(*X_WIDE), radius=0.12, color=WHITE)
         mvw = ok(arrow2(pp(*X_MINUS), pp(*X_WIDE), WHITE, 6, 0.2))
@@ -1072,7 +1074,7 @@ class Lecture(LectureScene):
                       Text("P⁺ for any gain K", font_size=TX, color=WHITE),
                       Text("derive it yourself: D4", font_size=TS, color=EC)).arrange(DOWN, buff=0.3)
         frame_j = ok(SurroundingRectangle(jbox, color=OKC, buff=0.3, stroke_width=5))
-        jg = VGroup(frame_j, jbox).move_to([0, 1.2, 0])
+        jg = VGroup(frame_j, jbox).move_to([0, 1.45, 0])
         txt = ("Now the covariance after the update. Write the new error with the old error and the noise, and take its "
                "covariance. That gives the Joseph form. It holds for any gain.")
         with self.S(txt, cite="M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eqs. (1.39)–(1.41)") as t:
@@ -1099,7 +1101,8 @@ class Lecture(LectureScene):
         ekf = Text("Module 6, EKF: the gain is never exactly optimal", font_size=TS, color=GREY_B)
         self.fitw(ekf, CX1 - CX0 - 0.6)
         q = Text("gain off: trust the short form?", font_size=TX, color=EC)
-        qq = VGroup(ekf, q).arrange(DOWN, buff=0.35).move_to([0, -0.4, 0])
+        qq = VGroup(ekf, q).arrange(DOWN, buff=0.35).move_to([0, -0.75, 0])
+        assert qq.get_top()[1] < jg.get_bottom()[1] - 0.25 and jg.get_top()[1] < CY1
         txt = ("This matters. In the extended filter of Module six, the gain cannot be exactly optimal.")
         with self.S(txt, cite="NFBP §1.1.5, p. 6") as t:
             self.swap([FadeIn(ekf), sf[1].animate.move_to([0, -2.4, 0])], keep=[hd, jg, sf[1]], rt=1.0)
@@ -1108,14 +1111,18 @@ class Lecture(LectureScene):
         self.wait(PAUSE)
 
         # Monte Carlo: errors after an update with a gain that is off
-        k6 = 0.62
-        O = np.array([LX, -0.1, 0])
-        axe = VGroup(ok(arrow2(O + 2.9 * LEFT, O + 2.9 * RIGHT, NC, 4, 0.18)),
-                     ok(arrow2(O + 2.75 * DOWN, O + 2.75 * UP, NC, 4, 0.18)))
-        axl = VGroup(Text("position error", font_size=TS, color=NC).move_to(O + np.array([1.4, -0.35, 0])),
-                     Text("velocity error", font_size=TS, color=NC).move_to(O + np.array([1.65, 2.55, 0])))
+        k6 = 0.55
+        O = np.array([LX + 0.15, 0.05, 0])
+        bl = O + np.array([-2.6, -2.45, 0])                                        # corner of the L-shaped frame
+        axe = VGroup(ok(arrow2(bl, bl + 5.3 * RIGHT, NC, 4, 0.18)), ok(arrow2(bl, bl + 4.95 * UP, NC, 4, 0.18)))
+        zt = VGroup(ok(Line(O + (bl[1] - O[1] - 0.1) * UP, O + (bl[1] - O[1] + 0.1) * UP, color=NC, stroke_width=4)),
+                    ok(Line([bl[0] - 0.1, O[1], 0], [bl[0] + 0.1, O[1], 0], color=NC, stroke_width=4)))
+        axl = VGroup(Text("position error", font_size=TS, color=NC).next_to(bl + 2.65 * RIGHT, DOWN, buff=0.12),
+                     Text("velocity error", font_size=TS, color=NC).next_to(bl + 4.95 * UP, RIGHT, buff=0.15)
+                     .shift(0.2 * DOWN), zt)
         sub = E_PLUS[:400]
-        sub = sub[(np.abs(sub[:, 0]) < 4.4) & (np.abs(sub[:, 1]) < 4.2)][:300]
+        sub = sub[(np.abs(sub[:, 0]) < 4.4) & (np.abs(sub[:, 1]) < 3.8)][:300]
+        assert len(sub) == 300
         dots = cloud(O, sub, k6, r=0.04)
         ej = ellipse(O, np.zeros(2), P_J, k6, color=OKC)
         mc = Text("10 000 simulated errors", font_size=TS, color=GREY_B)
@@ -1126,11 +1133,14 @@ class Lecture(LectureScene):
         right = VGroup(mc, lj, ps, ns).arrange(DOWN, buff=0.35)
         self.fitw(right, RW - 0.2)
         right.move_to([RX, 0.0, 0])
-        mw, mh, mcn = ps[1].width, ps[1].height, ps[1].get_center()
-        corner = VGroup(Ellipse(width=mw * 0.46, height=mh * 0.5, color=BAD, stroke_width=5)
-                           .move_to(mcn + np.array([mw * 0.24, mh * 0.24, 0])),
-                           Ellipse(width=mw * 0.46, height=mh * 0.5, color=BAD, stroke_width=5)
-                           .move_to(mcn + np.array([-mw * 0.24, -mh * 0.24, 0])))
+        # boxes around the two off-diagonal entries, found from the glyph positions
+        mw, mcn = ps[1].width, ps[1].get_center()
+        inner = [g for g in ps[1][0] if abs(g.get_center()[0] - mcn[0]) < 0.4 * mw]
+        tr = VGroup(*[g for g in inner if g.get_center()[0] > mcn[0] and g.get_center()[1] > mcn[1]])
+        bl_ = VGroup(*[g for g in inner if g.get_center()[0] < mcn[0] and g.get_center()[1] < mcn[1]])
+        assert len(tr) == 4 and len(bl_) == 5                                      # "0.50" and "-1.62"
+        corner = VGroup(*[SurroundingRectangle(e, color=BAD, buff=0.1, stroke_width=5, corner_radius=0.1)
+                          for e in (tr, bl_)])
         ok(corner, *corner)
         txt = ("Let's compute it with a gain that is off, and simulate ten thousand errors. The Joseph covariance fits "
                "the cloud. The short form is not even symmetric.")
@@ -1387,7 +1397,9 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(2, MathTex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + K\nu", font_size=MS))))
         # 4: Joseph: cloud and ellipse
         c = mid(3)
-        g = VGroup(cloud(c, E_PLUS[:150], 0.25, r=0.03), ellipse(c, np.zeros(2), P_J, 0.25, sw=5, color=OKC))
+        e4 = E_PLUS[:200]
+        e4 = e4[(np.abs(e4[:, 0]) < 2.6) & (np.abs(e4[:, 1]) < 2.6)][:150]
+        g = VGroup(cloud(c, e4, 0.25, r=0.03), ellipse(c, np.zeros(2), P_J, 0.25, sw=5, color=OKC))
         out.append(VGroup(g, cap(3, Text("Joseph: any gain", font_size=TS))))
         # 5: KF = batch
         c = mid(4)
