@@ -559,7 +559,7 @@ class Lecture(LectureScene):
         nofail.move_to([0, -1.45, 0])
         src = Text("source: NFBP (NASA, 2018), Editor's Preface", font_size=TS, color=GREY_B).move_to([0, -2.55, 0])
         txt = ("Welcome to Module six. NASA's navigation best practice report opens with a remarkable record. NASA "
-               "navigators ran extended Kalman filters for dozens of Gemini and Apollo missions, and for well over a "
+               "navigators ran extended Kalman filters for dozens of Gemini and Apollo missions, and for well over one "
                "hundred Shuttle missions. No failure was ever attributed to an EKF.")
         with self.S(txt, cite="NFBP, Editor's Preface, p. v") as t:
             T = self.sent_times(t, txt)
@@ -631,7 +631,7 @@ class Lecture(LectureScene):
             goals[i_].shift(0.55 * RIGHT)
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. You derive measurement Jacobians, and test them with finite "
+        txt = ("By the end, you can do three things. First, you derive measurement Jacobians, and test them with finite "
                "differences. You build an EKF for range and bearing, with correct angle innovations. And you explain "
                "linearization error, and test it with NEES.")
         with self.S(txt, tone="key") as t:
@@ -819,6 +819,14 @@ class Lecture(LectureScene):
             self.play(FadeIn(jos[2]), FadeIn(jos[3]), run_time=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(jos[4]), run_time=1.0)
+
+        sq = Text("square root filters: positive definite always, 50–150 % more time", font_size=TS, color=GREY_B)
+        self.fitw(sq, CX1 - CX0 - 0.6)
+        sq.move_to([0, -2.6, 0])
+        txt = ("Square root filters go one step further. They guarantee a positive definite covariance, but they typically need "
+               "fifty to one hundred fifty percent more computing time.")
+        with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:
+            self.seq(t, [(FadeIn(sq), 1.0)])
 
         # quick check: linear models
         O2 = np.array([-5.9, -2.5, 0])
@@ -1030,7 +1038,8 @@ class Lecture(LectureScene):
         self.fitw(cmp_, RW - 0.3)
         cmp_.move_to([RX, 0.9, 0])
         txt = ("Orbit determination uses the same trick. The orbit book of Module three calls it central differencing. "
-               "It is more accurate than a one sided step, but it needs more function calls.")
+               "This method is more accurate than a one sided step. But it needs more runs of the model. For a six "
+               "element orbit state, the book counts twelve trajectories.")
         with self.S(txt, cite="Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(cmp_[0]), run_time=1.0)
@@ -1121,7 +1130,7 @@ class Lecture(LectureScene):
         seg2 = polyline([Pb(a, b) for a, b in zip(T4[_j + 1:], BRG4[_j + 1:])], WHITE, 6)
         jump = dashed(Pb(T4[_j], BRG4[_j]), Pb(T4[_j + 1], BRG4[_j + 1]), BAD, 5)
         jl = Text("jump", font_size=TX, color=BAD).next_to(Pb(T4[_j], 1.0), RIGHT, buff=0.25)
-        txt = ("Now a trap that looks harmless. The two-argument arc tangent returns angles between minus pi and pi. Let's "
+        txt = ("Now a trap that looks harmless. The two-argument arc tangent returns angles between minus pi and plus pi. Let's "
                "fly a target across the negative x axis, and plot its bearing.")
         with self.S(txt, cite="NumPy 2.5 documentation, arctan2, Returns") as t:
             T = self.sent_times(t, txt)
@@ -1192,7 +1201,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, buff=0.2)
         self.fitw(fix, 6.0)
         fix.move_to([2.9, 2.0, 0])
-        txt = ("The fix is one line of code. Wrap every angle innovation back into the range from minus pi to pi. Now the "
+        txt = ("One line of code fixes it. Wrap every angle innovation back into the range from minus pi to plus pi. Now the "
                "same update lands next to the truth.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -1251,7 +1260,7 @@ class Lecture(LectureScene):
             self.play(Create(es), FadeIn(lab[1]), run_time=1.2)
 
         s15 = Text("bearing error 15°", font_size=TX, color=EC).move_to([RX, 0.6, 0])
-        with self.S("Before I show it. What happens at fifteen degrees?", tone="question") as t:
+        with self.S("Now make the bearing error fifteen degrees. What happens to the cloud?", tone="question") as t:
             self.seq(t, [(Transform(s1, s15), 1.0)])
         self.wait(PAUSE)
 
@@ -1282,8 +1291,8 @@ class Lecture(LectureScene):
         ml.align_to(Ph(MEAN_L[0], 0) + 0.25 * RIGHT, RIGHT)
         assert Ph(HE5[-1], 0)[0] < CX1
         mdot = Dot(S6 + k6 * to3(MEAN_L), radius=0.09, color=EC)
-        txt = ("Now look at the middle. The mean of the cloud sits inside the arc, closer to the sensor than the ellipse's "
-               "centre. Converting range and bearing to x and y is biased. A first order expansion cannot see that bias. "
+        txt = ("Now look at the middle. The mean of the cloud sits inside the arc, closer to the sensor than the center of "
+               "the ellipse. Converting range and bearing to x and y is biased. A first order expansion cannot see that bias. "
                "It only appears at second order.")
         with self.S(txt, cite="Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8)") as t:
             T = self.sent_times(t, txt)
@@ -1302,7 +1311,7 @@ class Lecture(LectureScene):
         oc.move_to([2.6, 1.05, 0])
         assert 2 * SR5 * 2 == 20.0
         txt = ("Now look along the line of sight. There, the ellipse is only twenty meters thick. The real cloud spreads "
-               "far toward the sensor. So the EKF's P is too small in that direction. The filter is overconfident.")
+               "far toward the sensor. So in that direction, the covariance of the EKF is too small. The filter is overconfident.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(ml), FadeOut(cll), Create(gauss), run_time=1.5)
@@ -1330,8 +1339,8 @@ class Lecture(LectureScene):
             self.fitw(m_, RW - 0.2)
         ntitle.move_to([RX, 1.9, 0])
         assert f"{NEES_S:.1f}" == "1.8" and round(NEES_L, -1) == 120 and Pn(4.9)[0] < CX1
-        txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. At one "
-               "degree, the average is about one point eight, inside the band. At fifteen degrees, it is about one "
+        txt = ("The NEES test from Module five sees it too. Score every sample against the ellipse, and average. With one "
+               "degree, the average comes out near one point eight, inside the band. At fifteen degrees, it is about one "
                "hundred twenty.")
         with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14)") as t:
             T = self.sent_times(t, txt)
@@ -1354,6 +1363,11 @@ class Lecture(LectureScene):
             self.play(FadeIn(key[0:2]), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(key[2]), run_time=1.0)
+
+        txt = ("Markley and Crassidis give an attitude example. A straight linearization of the quaternion kinematics "
+               "loses the normalization. Later in this module, you meet that problem again.")
+        with self.S(txt, cite="M&C §12.3.7.4, p. 469") as t:
+            self.seq(t, [(Indicate(key[0:2], color=EC, scale_factor=1.05), 1.3)])
 
         with self.S("Lesson five comes back to this picture, with the unscented transform.") as t:
             self.seq(t, [(Indicate(cs, color=WHITE, scale_factor=1.03), 1.4)])
@@ -1428,7 +1442,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd)], rt=1.0)
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
-        txt = ("The mean rides the curve, and the covariance rides the tangent line. Range and bearing make h nonlinear. "
+        txt = ("The mean rides the curve, and the covariance rides the tangent line. Range and bearing measurements are nonlinear. "
                "Test every Jacobian with central differences.")
         with self.S(txt, cite="M&C §12.3.7.2, p. 467, Table 12.3; Vallado §10.4.1, p. 764, Eq. (10-17)", tone="key") as t:
             T = self.sent_times(t, txt, "key")
