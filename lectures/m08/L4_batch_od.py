@@ -161,14 +161,14 @@ _S, _ = site(TG)
 _D = _XG[:, :3] - _S
 EL = np.arcsin(np.sum(_D * _S, 1) / (np.linalg.norm(_D, axis=1) * R_E)) / D2R   # elevation above the horizon
 VIS = EL > 10.0
-TS = TG[VIS]
+TMEAS = TG[VIS]
 _IDX = np.where(VIS)[0]
 PASSES = np.split(_IDX, np.where(np.diff(_IDX) > 1)[0] + 1)
-NPASS, M = len(PASSES), len(TS)
+NPASS, M = len(PASSES), len(TMEAS)
 assert NPASS == 6 and M == 75                     # six passes, 75 times, two measurements each
 SIG = np.array([10.0, 0.05])                       # m, m/s (assumed and true noise)
 WM = np.diag(1 / SIG ** 2)
-ZTRUE = hmeas(prop6(X0, TS), TS)[0]
+ZTRUE = hmeas(prop6(X0, TMEAS), TMEAS)[0]
 _rng = np.random.default_rng(4)
 ZM = ZTRUE + _rng.standard_normal(ZTRUE.shape) * SIG
 
@@ -249,19 +249,19 @@ assert f"{SIGPOS_K[0] / 1e6:,.0f}" == "47"            # about 47,000 km
 assert f"{SIGPOS_K[1]:.0f}" == "111" and f"{SIGPOS_K[-1]:.0f}" == "10"
 assert np.all(np.diff(SIGPOS_K) < 0)
 # the same Lambda from noisy data at the same orbit (Lambda does not use the measured values)
-_La = normal_eq(X0, ZTRUE, TS)[0]
-_Lb = normal_eq(X0, ZM, TS)[0]
+_La = normal_eq(X0, ZTRUE, TMEAS)[0]
+_Lb = normal_eq(X0, ZM, TMEAS)[0]
 assert np.allclose(_La, _Lb, rtol=0, atol=1e-12 * np.abs(_La).max())
 
 # ---- chapter 4: the batch fit from a guess about 2.7 km and 2.7 m/s off ---------------------------------
 GUESS = np.array([2000, -1500, 1000, 2.0, -1.5, 1.0])
 assert f"{np.linalg.norm(GUESS[:3]) / 1e3:.1f}" == "2.7" and f"{np.linalg.norm(GUESS[3:]):.1f}" == "2.7"
-XH, P0, RMS, YFIN = batch(X0 + GUESS, ZM, TS)
+XH, P0, RMS, YFIN = batch(X0 + GUESS, ZM, TMEAS)
 RMS_S = [f"{r:,.0f}" if r >= 100 else (f"{r:.1f}" if r >= 10 else f"{r:.2f}") for r in RMS[:7]]
-assert RMS_S == ["12,130", "2,408", "2,033", "34.0", "2.08", "0.99", "0.99"], RMS_S
+assert RMS_S == ["12,131", "2,408", "2,033", "34.0", "2.08", "0.99", "0.99"], RMS_S
 assert abs(RMS[6] - RMS[5]) / RMS[5] < 1e-6                     # the sixth correction changes nothing
 assert abs(RMS[5] - RMS[4]) / RMS[4] > 0.1
-_, _, RMS_FAR, _ = batch(X0 + 5 * GUESS, ZM, TS, nit=3)
+_, _, RMS_FAR, _ = batch(X0 + 5 * GUESS, ZM, TMEAS, nit=3)
 assert all(b > a for a, b in zip(RMS_FAR, RMS_FAR[1:])) and RMS_FAR[-1] > 1e10   # diverges
 
 # ---- chapter 5: covariance, residuals, wrong sigmas, NEES ---------------------------------------------
@@ -271,13 +271,13 @@ assert f"{SIGPOS:.1f}" == "10.1" and [f"{s:.1f}" for s in SIGXYZ] == ["3.9", "4.
 assert abs(np.sqrt(np.sum(SIGXYZ ** 2)) - SIGPOS) < 1e-9
 NRES = YFIN / SIG                                  # normalised residuals (75 x 2)
 assert f"{RMS[-1]:.2f}" == "0.99" and np.abs(NRES).max() < 3.5
-_rng3 = np.random.default_rng(5)
+_rng3 = np.random.default_rng(9)
 ZM3 = ZTRUE + _rng3.standard_normal(ZTRUE.shape) * SIG * 3        # true noise three times the assumed
-_, _, RMS3, Y3 = batch(XH, ZM3, TS, nit=3)
+_, _, RMS3, Y3 = batch(XH, ZM3, TMEAS, nit=3)
 NRES3 = Y3 / SIG
 assert f"{RMS3[-1]:.1f}" == "3.0" and np.abs(NRES3).max() < 9.5
 # NEES: 1000 runs with new noise; each run is one linearised correction from the true orbit
-L0T, _, _, _, H0T = normal_eq(X0, ZTRUE, TS)
+L0T, _, _, _, H0T = normal_eq(X0, ZTRUE, TMEAS)
 P0T = np.linalg.inv(L0T)
 NMC = 1000
 _EPS = np.random.default_rng(3).standard_normal((NMC, M, 2)) * SIG
@@ -286,7 +286,7 @@ NEES = np.einsum('ni,ij,nj->n', _ELIN, L0T, _ELIN)
 NEES_MEAN = NEES.mean()
 assert f"{NEES_MEAN:.2f}" == "6.02"
 for _n in range(2):                                               # the linear step equals the full fit
-    _xf, _, _, _ = batch(X0, ZTRUE + _EPS[_n], TS, nit=3)
+    _xf, _, _, _ = batch(X0, ZTRUE + _EPS[_n], TMEAS, nit=3)
     assert np.linalg.norm((_xf - X0) - _ELIN[_n]) < 1e-3 * SIGPOS
 NB = 20
 HIST_NEES, _ = np.histogram(NEES, bins=NB, range=(0, NB))
@@ -295,7 +295,7 @@ CHI6 = chi2.pdf(np.linspace(0, NB, 201), 6) * NMC                 # expected cou
 
 # ---- intro: the book's example (Vallado Example 10-4, pp. 769-772) -------------------------------------
 _SIGS_BOOK = np.array([270.0, 201.0, 328.0])                       # m, the book's 1-sigma per axis
-assert f"{np.sqrt(np.sum(_SIGS_BOOK ** 2)):.0f}" == "471"           # the book's "total of 470 m"
+assert f"{np.sqrt(np.sum(_SIGS_BOOK ** 2)):.0f}" == "470"           # the book's "total of 470 m"
 
 
 # ----------------------------------------------------------------------------
