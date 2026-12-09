@@ -51,7 +51,7 @@ Read section.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Skylab reentered in July 1979 (p. 833: July 11, 1979); the book says its last few orbits could not be predicted accurately; the remote Australian impact was fortunate (lecture: "luck") but unpredictable. Screen: "Skylab · reentry 11 July 1979", "last few orbits: not predictable", "remote Australian impact: luck"; spiral captioned "sketch". | Vallado §10.10.2, p. 833; §9.6.2, p. 678 | text (833); page image (678) |
+| 1 | The space station Skylab reentered in July 1979 (p. 833: July 11, 1979; spoken: "more than forty years ago"); the book says its last few orbits could not be predicted accurately; the remote Australian impact was fortunate (lecture: "luck") but unpredictable. Screen: "Skylab · reentry 11 July 1979", "last few orbits: not predictable", "remote Australian impact: luck"; spiral captioned "sketch". | Vallado §10.10.2, p. 833; §9.6.2, p. 678 | text (833); page image (678) |
 | 2 | Drag depends on the air density; the density is "perhaps the most difficult parameter to determine". | Vallado §8.6.2, pp. 551–552 | page images |
 | 3 | Course map: J2 causes no secular variation in the semi-major axis (lecture: "J two left the mean semi-major axis alone"); drag does not leave it alone (row 22); two-line element sets (TLEs) carry B*, "a drag-like parameter". | Vallado §9.6.1, p. 656; §2.4.1, p. 106 | text |
 | 4 | Recap of M04 L2: under J2 the elements wiggle (osculating elements include all periodic effects, p. 616) but the mean a has no secular drift (p. 656; lecture: "does not drift"); the node drifts and a Sun-synchronous orbit matches the node rate to the Sun's motion (p. 863); at the critical inclination 63.4° perigee does not move secularly (p. 660; lecture: "the perigee does not drift"). | Vallado §9.6.1, pp. 656, 660; §11.4.1, p. 863 | text |
@@ -96,17 +96,17 @@ Read section.
 ## Computed on screen (no citation needed)
 
 - Turning air at 300 km over the equator: ω_E r = 487 m/s ("≈ 0.49 km/s", "about half a kilometer per second"), v = 7.73 km/s ("≈ 7.7 km/s"), ratio 6.3 % ("≈ 6 %"); rotation factor (1 − ω_E/n)² = 0.878 ("≈ 0.88"), equal to |v − ω_E × r|²/|v|² for the prograde equatorial orbit; polar: exactly 1 (all asserted).
-- Table 8-4 on a log scale (451 points, the course's piecewise model; the band edges are continuous to < 5 %): density always falls with height; ρ(150 km)/ρ(1000 km) = 6.86 × 10⁵ (shown "× 6.9 · 10⁵"; log10 = 5.8, "nearly six orders"); scale heights from 5.877 km ("about 6 km", not spoken) to 268 km (asserted).
+- Table 8-4 on a log scale (451 points, the course's piecewise model; the band edges are continuous to < 5 %): density always falls with height; ρ(150 km)/ρ(1000 km) = 6.86 × 10⁵ (shown "× 6.9 · 10⁵"; log10 = 5.8, "nearly six orders"); scale heights from 5.877 km ("H ≈ 6 km", spoken "about six kilometers") to 268 km (spoken "two hundred sixty eight kilometers") (asserted).
 - Drag-paradox spiral: two-body + drag (Eq. 8-28, B = 0.1 kg/m², non-rotating air), DOP853 rtol 1e-10, from a circular 400 km orbit until 250 km: 4.8 revolutions, 7.4 h; the altitude decreases monotonically and the displayed speed (two decimals, 90 samples) never decreases, 7.67 → 7.75 km/s (asserted).
 - Energy split for a 1 m drop of a: ΔPE/ΔE = 2, ΔKE/ΔE = −1 (asserted; bars drawn in units of |ΔE|).
 - Decay history, start 400 km, B = 100 kg/m², non-rotating air, end at 100 km: lifetime 309 days by quadrature and by an ODE for h(t) (same to 0.1 %); 87 % of the lifetime above 300 km; 250 → 100 km in 10.6 days ("about eleven days"); ending at 150 km instead of 100 km shortens the lifetime by 0.15 days; scale height at 400 km H = 58.5 km, H/|ȧ_0| = 350 days (all asserted).
-- Lifetime against start altitude 300–700 km for B = 100 (and 50): 0.11 … 115 years; 5 years near 500 km, 25 years near 600 km (asserted ranges; not spoken); density ×2 / ×½ gives exactly half / twice the lifetime (asserted).
+- Lifetime against start altitude 300–700 km for B = 100 (and 50): 0.11 … 115 years; 5 years near 500 km (spoken: "a start near five hundred kilometers"), 25 years near 600 km (not spoken) (asserted ranges); density ×2 / ×½ gives exactly half / twice the lifetime (asserted).
 
 ## On-screen formulas and where they were checked
 
 | on screen | checked against |
 |---|---|
-| "Skylab · reentry 11 July 1979" (spoken: "July nineteen seventy nine"), "last few orbits: not predictable", "remote Australian impact: luck" | Vallado p. 833 (date), p. 678 (page image) |
+| "Skylab · reentry 11 July 1979" (spoken: "more than forty years ago"), "last few orbits: not predictable", "remote Australian impact: luck" | Vallado p. 833 (date), p. 678 (page image) |
 | "drag depends on the density / and the density is hard to know" | Vallado p. 552 (page image) |
 | recap: "mean a: no drift", "node turns with the Sun", "i = 63.4°: perigee stays" | Vallado pp. 656, 863, 660 |
 | a_D = −½ (ρ/B) ‖v_rel‖ v_rel | Vallado p. 551, Eq. (8-28) with B from p. 552 |
@@ -191,7 +191,7 @@ image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
   ("July eleventh, nineteen seventy nine", "twenty sixteen": the recognizer writes digits). The
   narration now says "two line element sets", "the inter-agency debris guidelines", "the Federal
   Communications Commission", "the velocity, dotted with the drag acceleration", "the Earth's rate
-  over the orbit rate", "the decay rate", "July nineteen seventy nine"; the year 2016 is on screen only. "J2" is written "J two"; "D six",
+  over the orbit rate", "the decay rate", "more than forty years ago" (the recognizer writes spoken years as digits, so the years 1979 and 2016 are on screen only), "at the top of the table" (instead of "near one thousand", which the recognizer wrote as digits). "J2" is written "J two"; "D six",
   "D seven". Model names (NRLMSIS-00, JB-08, DTM, F10.7, Ap) are on screen only.
-- "omega cross r", "v dot a D", "rho over B" for the symbols being built on screen.
+- "omega cross r" and "rho over B" for the symbols being built on screen.
 - "Minotaur" and "Skylab" are spoken as written (check in the clip audit).

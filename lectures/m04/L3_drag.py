@@ -581,7 +581,7 @@ class Lecture(LectureScene):
                       Text("remote Australian impact: luck", font_size=TS, color=DC)).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
         self.fitw(info, 7.2)
         info.move_to([2.85, 0.6, 0])
-        txt = ("Welcome to lesson three of Module four. In July nineteen seventy nine, Skylab reentered the "
+        txt = ("Welcome to lesson three of Module four. More than forty years ago, the space station Skylab reentered the "
                "atmosphere. The course textbook says that its last few orbits could not be predicted accurately. It fell "
                "in a remote part of Australia, and that was luck.")
         with self.S(txt, cite="Vallado §10.10.2, p. 833; §9.6.2, p. 678") as t:
@@ -652,7 +652,7 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, compute the drag force, using the course atmosphere. Second, explain "
-               "why drag shrinks an orbit, and speeds the satellite up. Third, estimate an orbit lifetime, as a range.")
+               "why drag shrinks an orbit, and speeds the satellite up. Third, estimate the lifetime of an orbit, as a range.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -867,9 +867,10 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(nums[2]), run_time=0.9)
 
-        q = Text("prograde: more drag or less?", font_size=TS, color=VC)
+        q = VGroup(Text("prograde orbit:", font_size=TS, color=VC),
+                   Text("more drag, or less?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
         self.fitw(q, RW - 0.3)
-        q.move_to([RX, -2.6, 0])
+        q.move_to([RX, -2.45, 0])
         with self.S("Before I show it. Your orbit is prograde. Does the turning air raise drag, or lower it?",
                     tone="question") as t:
             self.play(FadeIn(q), run_time=0.9)
@@ -953,8 +954,8 @@ class Lecture(LectureScene):
         self.fitw(hs, RW - 0.3)
         hs.move_to([RX, 0.3, 0])
         lo_d, hi_d = dots[0], dots[-1]
-        txt = ("Look at the scale heights. Near one hundred kilometers, H is only about six kilometers. Near one "
-               "thousand, it is two hundred sixty eight. Down low, the air thins out fast. High up, it thins out slowly.")
+        txt = ("Look at the scale heights. Near one hundred kilometers, H is only about six kilometers. At the top "
+               "of the table, it is two hundred sixty eight kilometers. Down low, the air thins out fast. High up, it thins out slowly.")
         with self.S(txt, cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(hs[0]), Indicate(lo_d, color=WHITE, scale_factor=2.0), run_time=1.2)
@@ -1141,10 +1142,10 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(GrowFromEdge(bars[2], DOWN), FadeIn(blab[2]), run_time=1.0)
             self.play(FadeIn(rel), run_time=0.8)
-        steps = VGroup(Text("1 · drag lowers the kinetic energy", font_size=TS, color=VC),
-                       Text("2 · too slow to balance gravity", font_size=TS, color=WHITE),
-                       Text("3 · it falls inward and trades", font_size=TS, color=PC),
-                       Text("    potential for kinetic energy", font_size=TS, color=PC)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
+        steps = VGroup(Text("1 · less kinetic energy", font_size=TS, color=VC),
+                       Text("2 · too slow for gravity", font_size=TS, color=WHITE),
+                       Text("3 · it falls inward:", font_size=TS, color=PC),
+                       Text("    potential → kinetic", font_size=TS, color=PC)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         self.fitw(steps, RW - 0.3)
         steps.move_to([RX, 0.0, 0])
         txt = ("Here is a second way to see it. Drag lowers the kinetic energy a little. Then the satellite is too slow "
@@ -1411,7 +1412,7 @@ class Lecture(LectureScene):
             r_.move_to(c + np.array([x, v_ * 0.16, 0]))
             g.add(r_)
         g.shift(0.25 * UP)
-        out.append(VGroup(g, cap(3, Text("energy down, speed up", font_size=TS))))
+        out.append(VGroup(g, cap(3, Text("E down, v up", font_size=TS))))
         # 5: decay history
         c = mid(4)
         pts = [c + np.array([-1.4 + 2.8 * t_ / (360 * DAY), -0.7 + 1.4 * (h - 100e3) / 320e3, 0]) for t_, h in zip(TH[::4], HH[::4])]

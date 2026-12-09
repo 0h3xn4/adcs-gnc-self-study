@@ -1496,7 +1496,7 @@ class Lecture(LectureScene):
                                       fill_opacity=0.6).move_to(c + y * UP)))
         g.add(ok(Rectangle(width=0.8, height=0.42, color=HL, stroke_width=5).move_to(c + np.array([0.3, 0.3, 0]))))
         g.add(ok(Rectangle(width=0.2, height=0.42, color=HL, stroke_width=5).move_to(c + np.array([1.75, -0.25, 0]))))
-        out.append(VGroup(g, cap(0, Text("decode · check the sum", font_size=TS))))
+        out.append(VGroup(g, cap(0, Text("decode · checksum", font_size=TS))))
         # 2: TLE -> SGP4
         c = mid(1)
         a = chip("TLE", WHITE, 1.3, 0.75)
@@ -1523,7 +1523,7 @@ class Lecture(LectureScene):
         s0 = c + np.array([-1.3, -0.55, 0])
         g = VGroup(dashed(s0 + 0.2 * LEFT, s0 + 2.8 * RIGHT, GREY_B, 4), ok(arrow2(s0, s0 + 1.1 * UP, GR, 6, 0.18)),
                    ok(arrow2(s0, s0 + 2.3 * dirv(35), HL, 6, 0.18)), angle_arc(s0, 0.6, 0, 35, HL, 5))
-        out.append(VGroup(g, cap(4, Text("el from the geodetic up", font_size=TS))))
+        out.append(VGroup(g, cap(4, Text("el: geodetic up", font_size=TS))))
         return out
 
     def ch_recap(self):

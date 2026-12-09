@@ -160,7 +160,7 @@ mask (row 33), "Here are the five ideas again", the closing pointer (lesson: nin
 | "mask 15°" | Vallado p. 247 |
 | ≈ 5 min above the mask | computed |
 | "spherical Earth version: derivation D8" | pointer (gnclab/content/m04.py, D8 named only) |
-| recap captions: "decode · check the sum", "SGP4 only", R3(θ_GMST) r_TEME, "west each orbit", "el from the geodetic up" | rows 11, 12, 19, 25, 28–30 |
+| recap captions: "decode · checksum", "SGP4 only", R3(θ_GMST) r_TEME, "west each orbit", "el: geodetic up" | rows 11, 12, 19, 25, 28–30 |
 | "nine functions · gnclab check m04.L4", "predict the J2 versus SGP4 plot first · D8" | lesson |
 
 ## Lesson text versus book

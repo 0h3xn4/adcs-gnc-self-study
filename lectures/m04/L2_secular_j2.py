@@ -1135,7 +1135,7 @@ class Lecture(LectureScene):
         ndir = dirv(nod_ang)
         orbit_line = ok(Line(Ec - 2.4 * ndir, Ec + 2.4 * ndir, color=NC, stroke_width=6))
         an = Dot(Ec + 2.1 * ndir, radius=0.13, color=NC)
-        anl = Text("node at 08:00", font_size=TS, color=NC).next_to(an, RIGHT, buff=0.2).shift(0.45 * DOWN)
+        anl = Text("node at 08:00", font_size=TS, color=NC).next_to(an, UR, buff=0.1)
         names = VGroup(Text("named by the local time", font_size=TS, color=WHITE),
                        Text("of the ascending node", font_size=TS, color=WHITE),
                        Text("e.g. an 0800 orbit", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
@@ -1231,7 +1231,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(dhi), GrowArrow(up), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(ans), run_time=0.9)
-            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, at the same rate as the Sun.",
+            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, in step with the Sun.",
                                 cite="Vallado §11.4.1, p. 863") as t2:
                 self.seq(t2, [(Indicate(c3, color=NC, scale_factor=1.03), 1.5)])
 

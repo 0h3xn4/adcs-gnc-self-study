@@ -70,7 +70,7 @@ check-yourself questions.
 | 22 | Reasons: a constant source of solar radiation for the solar cells; a certain (constant) viewing condition when observing the Earth. | Vallado §11.4.1, p. 862 | text |
 | 23 | The node rate is particularly sensitive to i (more than to a and e, Eq. 11-17); the primary drift of i is caused by the Sun; periodic burns keep the node–Sun angle in a tolerance; the efficient strategy corrects i only, with an extra −Δi (overshoot) so that the node drifts back to the nominal value, and uses the window Ω0 ± ΔΩ (drift from one end to the other). Sketch of the drift profile is my own, after the idea of Fig. 11-13. | Vallado §11.4.1, pp. 865–867, Eq. (11-17), Fig. 11-13 | text |
 | 24 | Quick-check answer: a higher i gives a faster eastward node (ΔΩ̇ = −Ω̇ tan i Δi > 0 for i > 90°, Δi > 0), so the node runs ahead of (east of) the Sun. Picture: the computed curve, zoomed. | Vallado §11.4.1, pp. 865–866, Eq. (11-17) | text; numeric (asserted) |
-| 25 | Key: Sun-synchronous orbits are retrograde; J2 turns the node east at the same rate as the Sun. | Vallado §11.4.1, p. 863 | page image |
+| 25 | Key: Sun-synchronous orbits are retrograde; J2 turns the node east, in step with the Sun (same rate). | Vallado §11.4.1, p. 863 | page image |
 | 26 | ω̇ = ¾ n J2 (R/p)² (5 cos² i − 1) (Eq. 9-39 rearranged); Ṁ = n + Eq. (9-41) (lesson form); p = a(1 − e²). | Vallado §9.6.1, pp. 651–652, Eqs. (9-39), (9-41) | page images |
 | 27 | ω̇ vanishes at the critical inclination 63.4° (sin i = 2/√5, i.e. 5 cos² i = 1) and 116.6°. Curve: Eq. (9-39) at 400 km, computed. | Vallado §9.6.1, p. 660 | page image; numeric |
 | 28 | Away from it the long axis of the orbit (line of apsides) turns (apsidal rotation, Fig. 9-5); at the critical inclination the J2 secular rate of ω is zero. Own sketch, rates exaggerated, ratio from Eq. (9-39). | Vallado §9.6.1, pp. 660–661, Fig. 9-5 | page image (660); text (661) |
@@ -163,4 +163,26 @@ rate on p. 863, the critical inclinations on p. 660). Remarks:
 
 ## Render
 
-(filled in after the render)
+Final render (scratchpad `lectures_v4/m04/L2.mp4`): 8.3 min (498 s), 51
+narration blocks, 1317 words, 33 citations, 0 visual findings, 0 style
+warnings. Long silences: the four prediction pauses (2.7–2.8 s), the three
+quick-check pauses (3.7–3.8 s), and 1.5 s between the two recap key sentences
+(key tone pause plus GAP). Frame review: a frame at the end of every block
+(first render), full 1920×1080 frames of the node sketch, the turning h, the
+08:00 node picture and the plots of chapter 5, and the changed spots again in
+the final render. Every `fitw` shrink was checked against the size minimums
+(Text 30, MathTex 44).
+
+Audio: the only take warnings are "osculating" heard as "oscillating" (three
+blocks in the render, a fourth in the audit of the first render; the other
+blocks with the word pass). The recognizer prefers the common word; a
+PHONON_RESPELL entry for "osculating" is requested. No clipping, clicks or
+overlaps.
+
+Changes after the first render: "The node is different. It drifts steadily"
+(the node shows no visible wiggle on screen); the chapter-3 key sentence was
+reworded twice ("Sun" was heard as "Sun's"); "Across this range of low orbits"
+replaces "between three hundred and twelve hundred kilometers" (the recognizer
+wrote 1200 as digits and heard "need" as "meet"); the labels "with bulge" and
+"round Earth" no longer touch; "node at 08:00", "sketch" and "days" moved off
+the lines next to them.
