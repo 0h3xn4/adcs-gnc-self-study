@@ -189,7 +189,7 @@ UF = -(XF @ K_FAST.T)[:, 0]
 
 
 def settle(t, x, band=0.01):
-    return t[np.where(np.abs(x) > band)[0][-1] + 1]
+    return t[min(np.where(np.abs(x) > band)[0][-1] + 1, len(t) - 1)]
 
 
 TS_S, TS_F = settle(_t3, XS[:, 0]), settle(_t3, XF[:, 0])
@@ -642,7 +642,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 7 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 7 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -658,8 +658,8 @@ class Lecture(LectureScene):
         cap2 = Text("model: inverted pendulum", font_size=TS, color=GREY_B).move_to(P3(3.2, -2.75))
         arr = ok(arrow2(P3(-1.2, 0.5), P3(0.9, 0.5), WHITE, 5, 0.22))
         txt = ("Welcome to Module seven, lesson three. Picture a rocket on its engine. The thrust pushes from below, "
-               "and a swiveling nozzle keeps the body balanced upright. Feedback Systems calls this a balance system, "
-               "and models it as an inverted pendulum.")
+               "and a swiveling nozzle keeps the body balanced upright. Feedback Systems calls these balance systems, "
+               "and models them as an inverted pendulum.")
         with self.S(txt, cite="FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6; §5.2, Example 5.4, p. 5-6, Fig. 5.4") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -782,7 +782,7 @@ class Lecture(LectureScene):
     # ==================================================================
     def ch_feedback(self):
         hd = self.heading("1 · Feed back the whole state")
-        pend = self.pendulum(P3(-3.4, 0.35), l=1.6).scale(0.85, about_point=P3(-3.4, 0.35))
+        pend = self.pendulum(P3(-3.4, -0.1), l=1.5)
         model = MathTex(r"\dot{\mathbf x} = A\mathbf x + B u", font_size=MT).move_to(P3(LX, -1.35))
         mats = MathTex(r"A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},\quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}",
                        font_size=MS).move_to(P3(LX, -2.45))
@@ -829,11 +829,11 @@ class Lecture(LectureScene):
         sign.move_to(P3(LX, 2.25))
         txt = "Watch the sign. Feedback Systems writes minus K x. Some papers write plus."
         with self.S(txt, cite="FBS §7.2, p. 7-10; Kashyap & Lessard, arXiv:2304.07576, §2, p. 2, Prop. 1") as t:
-            self.play(pend.animate.scale(0.75, about_point=P3(-3.4, -0.6)).shift(0.2 * DOWN), run_time=0.8)
+            self.play(FadeOut(pend), run_time=0.8)
             self.play(FadeIn(sign), run_time=0.9)
 
-        q = Text("gains up: where does +1 go?", font_size=TS, color=KC).move_to(P3(RX, 2.45))
-        with self.S("Before I show it. You turn the gains up slowly. Where does the pole at plus one go?", tone="question") as t:
+        q = Text("gains up: where does +1 go?", font_size=TS, color=KC).move_to(P3(LX, 0.9))
+        with self.S("Before I show it. You turn the gains up slowly. Where does the eigenvalue at plus one go?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
         self.wait(PAUSE)
 
@@ -856,8 +856,7 @@ class Lecture(LectureScene):
             T = self.sent_times(t, txt)
             self.remove(p_un, p_st)
             self.add(*mk)
-            self.play(FadeOut(q), FadeOut(sign), FadeOut(law), FadeOut(cl), FadeIn(tr[0]), FadeIn(tr[1]),
-                      pend.animate.scale(0.8, about_point=P3(-3.4, 2.4)).shift(0.9 * UP), run_time=0.8)
+            self.play(FadeOut(q), FadeOut(sign), FadeOut(law), FadeOut(cl), FadeIn(tr[0]), FadeIn(tr[1]), run_time=0.8)
             self.play(trk.animate.set_value(0.215), run_time=2.4, rate_func=linear)
             self.at(t, T[1][0])
             self.play(trk.animate.set_value(1.0), run_time=2.2, rate_func=linear)
@@ -868,9 +867,10 @@ class Lecture(LectureScene):
         for m in mk:
             m.clear_updaters()
 
-        key = Text("You choose K. A − BK decides the motion.", font_size=TX, color=WHITE)
+        key = VGroup(Text("You choose K.", font_size=TX, color=WHITE),
+                     Text("A − BK decides the motion.", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.12)
         self.fitw(key, RW - 0.1)
-        key.move_to(P3(RX, -2.55))
+        key.move_to(P3(RX, -2.45))
         with self.S("So state feedback moves the eigenvalues. You choose K, and the matrix A minus B times K decides the motion.",
                     cite="FBS §7.2, pp. 7-10–7-11", tone="key") as t:
             self.play(FadeIn(key), FadeOut(t1), FadeOut(tm1), run_time=1.0)
@@ -896,8 +896,9 @@ class Lecture(LectureScene):
         rk = MathTex(r"\mathrm{rank}\,W_c = n \;\Leftrightarrow\; \text{controllable}", font_size=MS, color=GOOD)
         grp = VGroup(wc, rk).arrange(DOWN, buff=0.35).move_to(P3(0, 1.4))
         reach = Text("(FBS: reachability)", font_size=TS, color=GREY_B).next_to(rk, DOWN, buff=0.25)
-        txt = ("The test is the controllability matrix. Stack B, A times B, and so on, up to A to the power n minus one, "
-               "times B. The pair is controllable if this matrix has rank n. Feedback Systems calls it reachability.")
+        txt = ("The test uses the controllability matrix. Its columns are B, then A times B, and so on, up to A to the power n "
+               "minus one, times B. The pair is controllable when this matrix has full rank. Feedback Systems calls this "
+               "reachability.")
         with self.S(txt, cite="FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(wc)], keep=[hd], rt=1.0)
@@ -923,7 +924,7 @@ class Lecture(LectureScene):
         sp = SPlane(P3(2.6, 0.4), 0.78, -4.8, 2.4, -1.6, 1.6)
         sax = sp.axes()
         lhp = sp.lhp()
-        q = Text("both unstable: can any K fix both?", font_size=TS, color=KC)
+        q = Text("can any K fix both?", font_size=TS, color=KC)
         self.fitw(q, LW)
         q.move_to(P3(LX, 1.6))
         one = sp.tick(1.0, "+1", BAD, up=True)
@@ -985,8 +986,8 @@ class Lecture(LectureScene):
                       Text("high order: better conditioned (place)", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.18)
         self.fitw(note, CX1 - CX0 - 0.6)
         note.move_to(P3(0, -1.9))
-        txt = ("It is fine for small systems and for learning. For high order, Feedback Systems prefers a better "
-               "conditioned method, such as place.")
+        txt = ("It is fine for small systems and for learning. For high order, Feedback Systems prefers a method "
+               "with better numerical conditioning, such as place.")
         with self.S(txt, cite="FBS §7.2, p. 7-15") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(note[0]), run_time=0.9)
@@ -994,7 +995,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(note[1]), run_time=0.9)
 
         pth = Plot(-5.6, 2.6, 0.75, 2.45, 0, T3, -0.1, 0.25)
-        pu = Plot(-5.6, 2.6, -2.75, 0.15, 0, T3, -0.6, 3.6)
+        pu = Plot(-5.6, 2.6, -2.75, 0.15, 0, T3, -3.6, 0.7)
         frs = VGroup(pth.frame(zero=0.0), pu.frame(zero=0.0))
         lt = MathTex(r"\theta", font_size=MS, color=GREY_B).move_to(P3(-6.05, 1.6))
         lu = MathTex("u", font_size=MS, color=UC).move_to(P3(-6.05, -1.2))
@@ -1003,7 +1004,7 @@ class Lecture(LectureScene):
         cs_u = pu.curve(_t3, US, UC, 6)
         cf_t = pth.curve(_t3, XF[:, 0], BAD, 6)
         cf_u = pu.curve(_t3, UF, BAD, 6)
-        q = Text("poles 4× faster: command?", font_size=TS, color=KC).move_to(P3(4.6, 1.9))
+        q = VGroup(Text("poles 4× faster:", font_size=TS, color=KC), Text("command?", font_size=TS, color=KC)).arrange(DOWN, buff=0.12).move_to(P3(4.75, 1.9))
         self.fitw(q, 3.7)
         with self.S("Before I show it. You make the poles four times faster. What happens to the command?",
                     tone="question") as t:
@@ -1023,13 +1024,13 @@ class Lecture(LectureScene):
             self.play(Create(cf_u), run_time=1.4)
             self.play(FadeIn(r2), run_time=0.8)
 
-        bx = VGroup(Text("FBS balance cart:", font_size=TS, color=GREY_B),
+        bx = VGroup(Text("FBS cart:", font_size=TS, color=GREY_B),
                     Text("fast poles: force", font_size=TS, color=BAD),
                     Text("≈ 3 × gravity", font_size=TS, color=BAD),
                     Text("slower poles: OK", font_size=TS, color=GOOD)).arrange(DOWN, aligned_edge=LEFT, buff=0.14)
-        self.fitw(bx, 3.6)
-        bx.move_to(P3(4.75, 0.35))
-        txt = ("Feedback Systems shows the same on a balance cart. The fast design needed a peak force almost three "
+        self.fitw(bx, 3.7)
+        bx.move_to(P3(4.8, 0.35))
+        txt = ("The book shows the same on a balance cart. The fast design needed a peak force almost three "
                "times gravity. Slower poles made it reasonable.")
         with self.S(txt, cite="FBS §7.3, Example 7.7, pp. 7-23–7-24, Fig. 7.11") as t:
             self.play(FadeOut(r1), FadeIn(bx), run_time=1.0)
@@ -1052,8 +1053,8 @@ class Lecture(LectureScene):
                     font_size=MT).move_to(P3(0, 1.75))
         J[1].set_color(WHITE)
         J[3].set_color(UC)
-        le = Text("state error", font_size=TS, color=WHITE).next_to(J[1], DOWN, buff=0.35)
-        lu = Text("effort", font_size=TS, color=UC).next_to(J[3], DOWN, buff=0.35)
+        le = Text("state error", font_size=TS, color=WHITE).move_to(P3(J[1].get_center()[0], J.get_bottom()[1] - 0.35))
+        lu = Text("effort", font_size=TS, color=UC).move_to(P3(J[3].get_center()[0], J.get_bottom()[1] - 0.35))
         txt = ("So ask a different question. What does a good motion cost? LQR adds up two penalties over time. x "
                "transpose Q x punishes state errors. u transpose R u punishes control effort.")
         with self.S(txt, cite="FBS §7.5, p. 7-28, Eq. (7.29)") as t:
@@ -1081,7 +1082,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(stab), run_time=0.9)
 
         px = Plot(-5.6, 1.4, 0.6, 2.45, 0, T4, -0.2, 1.05)
-        pu = Plot(-5.6, 1.4, -2.75, 0.0, 0, T4, -10.5, 2.0)
+        pu = Plot(-5.6, 1.4, -2.75, 0.0, 0, T4, -10.5, 2.4)
         frs = VGroup(px.frame(zero=0.0), pu.frame(zero=0.0))
         lx = MathTex("x", font_size=MS, color=GREY_B).move_to(P3(-6.05, 1.5))
         lu_ = MathTex("u", font_size=MS, color=UC).move_to(P3(-6.05, -1.4))
@@ -1146,9 +1147,8 @@ class Lecture(LectureScene):
             self.play(FadeIn(marg[1]), run_time=0.8)
 
         cPP = self.nyq_curve(L_PP, o, k, BAD, nbox)
-        pp = VGroup(Text("chapter 3, slow pole placement:", font_size=TS, color=BAD),
+        pp = VGroup(Text("slow pole placement:", font_size=TS, color=BAD),
                     MathTex(rf"PM \approx {PM_PP:.0f}^\circ", font_size=MS, color=BAD)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        self.fitw(pp, LW - 0.2)
         pp.move_to(P3(-3.3, -1.6))
         txt = ("Pole placement gives no such promise. Let's check our slow design from chapter three. Its curve cuts into "
                "the circle, and its phase margin is only about forty two degrees.")
@@ -1198,12 +1198,12 @@ class Lecture(LectureScene):
                      MathTex(r"u = -K_x\mathbf x - K_i z", font_size=MT, color=GOOD)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
         eqs.move_to(P3(4.65, 1.6))
         self.fitw(eqs, 3.6)
-        txt = ("The fix is an integrator state z. Its rate is the output error, y minus r. Design the LQR on x and z "
+        txt = ("Here is the fix. Add an integrator state z. Its rate is the tracking error, the output minus the reference. Design the LQR on x and z "
                "together. The control then feeds back z as well.")
         with self.S(txt, cite="FBS §7.4, p. 7-25, Eqs. (7.26)–(7.27)") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(eqs[0]), run_time=1.0)
-            self.at(t, T[3][0])
+            self.at(t, T[4][0])
             self.play(FadeIn(eqs[1]), run_time=1.0)
             self.play(Create(ci1), run_time=1.6)
 
@@ -1217,7 +1217,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(Indicate(ci1, color=GOOD, scale_factor=1.02), run_time=1.2)
 
-        q = MathTex(r"d \to 2d:\ \text{final error?}", font_size=MS, color=KC).move_to(P3(4.65, -1.75))
+        q = MathTex(r"d \to 2d\ ?", font_size=MT, color=KC).move_to(P3(4.65, -1.75))
         self.fitw(q, 3.6)
         with self.S("Time for a quick check. The push doubles. What happens to the final error?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
@@ -1246,8 +1246,10 @@ class Lecture(LectureScene):
         obs = MathTex(r"\dot{\hat{\mathbf x}} = ", r"A\hat{\mathbf x} + Bu", r" + ", r"L\,(y - C\hat{\mathbf x})", font_size=MT)
         obs.move_to(P3(0, 1.05))
         obs[3].set_color(OC)
-        l1 = Text("copy of the model", font_size=TS, color=WHITE).next_to(obs[1], DOWN, buff=0.3)
+        l1 = Text("model copy", font_size=TS, color=WHITE).next_to(obs[1], DOWN, buff=0.3)
         l2 = Text("correction", font_size=TS, color=OC).next_to(obs[3], DOWN, buff=0.3)
+        l1.align_to(obs[1], RIGHT)
+        l2.align_to(obs[3], LEFT).shift(0.3 * RIGHT)
         txt = ("Usually you measure only y equals C x. On our double integrator, say you measure the position only. An "
                "observer runs a copy of the model, and corrects it with the output error, through a gain L.")
         with self.S(txt, cite="FBS §8.2, p. 8-7, Eq. (8.8)") as t:
@@ -1271,7 +1273,7 @@ class Lecture(LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(obsv), run_time=0.9)
 
-        pv = Plot(-5.6, 3.6, -2.6, 1.9, 0, T6, -0.75, 0.9)
+        pv = Plot(-5.6, 3.6, -2.6, 1.9, 0, T6, -0.75, 1.1)
         fr = pv.frame(zero=0.0)
         lv = Text("velocity", font_size=TS, color=GREY_B).move_to(P3(-4.6, 2.35))
         ltt = MathTex("t", font_size=MS, color=GREY_B).move_to(P3(4.05, pv.Y(0.0) - 0.35))
@@ -1290,31 +1292,31 @@ class Lecture(LectureScene):
         blk = MathTex(r"\frac{d}{dt}\begin{bmatrix} \mathbf x \\ \mathbf e \end{bmatrix} = "
                       r"\begin{bmatrix} A - BK & BK \\ 0 & A - LC \end{bmatrix}"
                       r"\begin{bmatrix} \mathbf x \\ \mathbf e \end{bmatrix}", font_size=MS)
-        self.fitw(blk, LW + 0.2)
-        blk.move_to(P3(LX - 0.1, 1.2))
+        self.fitw(blk, CX1 - CX0 - 0.4)
+        blk.move_to(P3(0, 1.95))
         ul = MathTex(r"u = -K\hat{\mathbf x}", font_size=MS, color=KC).move_to(P3(LX, -0.6))
-        sp = SPlane(P3(4.6, -0.1), 0.62, -3.0, 1.2, -2.7, 2.7)
+        sp = SPlane(P3(4.6, -0.75), 0.6, -3.0, 1.2, -2.6, 2.6)
         sax = sp.axes(labels=False)
         pcs = VGroup(*[xmark(sp.p(z), KC) for z in P_CTRL])
         pos = VGroup(*[xmark(sp.p(z), OC) for z in P_OBS])
         lk = Text("A − BK", font_size=TS, color=KC).move_to(sp.p(P_CTRL[0]) + np.array([1.2, 0.3, 0]))
-        ll = Text("A − LC", font_size=TS, color=OC).move_to(sp.p(complex(-2.1, 2.7)) + np.array([0.6, 0.25, 0]))
+        ll = Text("A − LC", font_size=TS, color=OC).move_to(sp.p(P_OBS[0]) + np.array([-0.3, 0.55, 0]))
         sep = Text("design K and L separately", font_size=TS, color=WHITE).move_to(P3(LX, -1.7))
-        txt = ("Now feed back the estimate. In the coordinates x and e, the closed loop is block triangular. So its poles are "
-               "the controller poles plus the observer poles. You design K and L separately. That is the separation "
+        txt = ("Now feed back the estimate. Write the loop in x and e. It is block triangular. So its poles are the "
+               "controller poles together with the observer poles. You design K and L separately. This is the separation "
                "principle.")
         with self.S(txt, cite="FBS §8.3, pp. 8-12–8-13, Eq. (8.18), Theorem 8.3") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ul), FadeIn(sax)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
             self.play(Write(blk), run_time=1.6)
-            self.at(t, T[2][0])
+            self.at(t, T[3][0])
             self.play(FadeIn(pcs), FadeIn(lk), run_time=0.9)
             self.play(FadeIn(pos), FadeIn(ll), run_time=0.9)
-            self.at(t, T[3][0])
+            self.at(t, T[4][0])
             self.play(FadeIn(sep), run_time=0.9)
 
-        q = Text("separation holds: margins safe?", font_size=TS, color=KC).move_to(P3(LX, -2.6))
+        q = Text("margins still safe?", font_size=TS, color=KC).move_to(P3(LX, -2.6))
         self.fitw(q, LW)
         with self.S("Time for a quick check. Separation holds. Are the LQR margins safe, too?", tone="question") as t:
             self.play(FadeIn(q), run_time=0.8)
@@ -1340,9 +1342,9 @@ class Lecture(LectureScene):
             self.play(FadeIn(res[0]), run_time=0.8)
             self.play(Create(cOB), FadeIn(res[1]), run_time=1.6)
 
-        key = VGroup(Text("Kalman filter + LQR = LQG.", font_size=TX, color=WHITE),
-                     Text("Check margins at the plant input.", font_size=TX, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        self.fitw(key, LW - 0.2)
+        key = VGroup(Text("LQR + Kalman filter = LQG.", font_size=TS, color=WHITE),
+                     Text("Check margins at plant input.", font_size=TS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+        self.fitw(key, LW)
         key.move_to(P3(-3.3, -1.6))
         txt = ("The Kalman filter of Module five has this same structure, with its gain from an optimization. LQR plus a "
                "Kalman filter is called LQG. It has no guaranteed margins, so check them at the plant input.")
@@ -1382,7 +1384,7 @@ class Lecture(LectureScene):
         out.append(VGroup(g, cap(1, MathTex(r"\mathrm{rank}\,W_c = n", font_size=MS))))
         # 3: effort of fast poles
         c = mid(2)
-        pu = Plot(c[0] - 1.6, c[0] + 1.6, c[1] - 0.7, c[1] + 0.9, 0, T3, -0.6, 3.6)
+        pu = Plot(c[0] - 1.6, c[0] + 1.6, c[1] - 0.9, c[1] + 0.7, 0, T3, -3.6, 0.7)
         g = VGroup(pu.frame(zero=0.0), pu.curve(_t3, US, UC, 5), pu.curve(_t3, UF, BAD, 5))
         out.append(VGroup(g, cap(2, Text("fast poles, big u", font_size=TS))))
         # 4: LQR Nyquist outside the circle
