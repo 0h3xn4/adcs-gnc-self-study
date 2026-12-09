@@ -1332,8 +1332,8 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, "
-               "and its energy never grows. Use the sign of delta q four, or the body may unwind the long way. "
-               "Hysteresis keeps noise near one hundred eighty degrees from flipping it. And treat the gyroscopic term and "
+               "and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. "
+               "With hysteresis, noise near one hundred eighty degrees cannot flip it. And treat the gyroscopic term and "
                "the torque limits with care, and test large turns in the notebook simulation.")
         with self.S(txt, cite="M&C §7.2, pp. 289–291; Su & Zhang §I, §III-A; M&C §7.1, p. 287", tone="key") as t:
             T = self.sent_times(t, txt, "key")
