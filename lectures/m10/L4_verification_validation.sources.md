@@ -189,7 +189,7 @@ From `L4_verification_validation.verification.md` (v1: 0 WRONG, 3 UNSUPPORTED):
 - #1 citation: Fig. 1 is in Hanson & Beard §1.1 (not §1.2); pp. 15–16 for
   §2.4.1–2.4.2.
 - Optional points taken: #22 "usually a conservative choice" (source:
-  "typically"); #29 "ninety five of a hundred campaigns land between about
+  "typically"); #29 "ninety five percent of all campaigns land between about
   eighty eight and one hundred percent" (central 95 % range, not the full
   range).
 - Layout: the red X now stands beside "NaN, Inf"; goal continuation lines

@@ -98,7 +98,7 @@ roundoff about $6\times10^{-8}$, so about 7 decimal digits); binary64 has
 53 bits (Benner & Liu 2026, Table 1.1). A trap: a flight-time counter in
 `float` seconds. After a day its spacing is $2^{-7}$ s ≈ 7.8 ms, so adding
 1 ms gives the same number back (this is called *absorption*: Bagnara et
-al. 2021b, §2). Use integer ticks for time.
+al. 2021b, §1.3, p. 6, Def. 1). Use integer ticks for time.
 
 Two runs of the same C code with the same inputs must give
 **bit-identical** results. Your Python model and your C code will

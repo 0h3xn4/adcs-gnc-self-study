@@ -1062,7 +1062,7 @@ class Lecture(LectureScene):
 
         sa = ok(Line([X(SPREAD[40][0]), ya - 0.25, 0], [X(SPREAD[40][1]), ya - 0.25, 0], color=THR, stroke_width=8))
         sb = ok(Line([X(SPREAD[400][0]), yb - 0.25, 0], [X(SPREAD[400][1]), yb - 0.25, 0], color=THR, stroke_width=8))
-        txt = ("With forty runs, ninety five of a hundred campaigns land between about eighty eight and one hundred percent. With four "
+        txt = ("With forty runs, ninety five percent of all campaigns land between about eighty eight and one hundred percent. With four "
                "hundred runs, it stays between about ninety three and ninety seven.")
         assert round(100 * SPREAD[40][0]) == 88 and round(100 * SPREAD[400][0]) == 93 and round(100 * SPREAD[400][1]) == 97
         with self.S(txt) as t:

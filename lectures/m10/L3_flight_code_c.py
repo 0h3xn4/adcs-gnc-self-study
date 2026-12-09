@@ -550,9 +550,9 @@ class Lecture(LectureScene):
         arrs = VGroup(*[ok(arrow2(stages[i].get_right() + 0.05 * RIGHT, stages[i + 1].get_left() + 0.05 * LEFT,
                                   NC, 5, 0.18)) for i in range(2)])
         cap = Text("processor and hardware in the loop", font_size=TS, color=NC).move_to([0, -2.5, 0])
-        txt = ("Welcome to Module ten, lesson three. On NASA's Ladee mission, the flight software began as models. "
+        txt = ("Welcome to Module ten, lesson three. On NASA's Ladee mission, the core flight software began as models. "
                "A tool then generated C code from those models. That code was tested on real-time processors, and "
-               "with flight hardware in the loop.")
+               "with hardware in the loop.")
         with self.S(txt, cite="Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
@@ -709,6 +709,9 @@ class Lecture(LectureScene):
         x0, x1, yb, hb = -5.6, 5.6, 1.3, 0.8
         sizes = [1.4, 0.9, 1.6, 1.0, 1.8, 1.2, 1.4]
         holes = [1, 3, 5]
+        sizes = [v * (x1 - x0) / sum(sizes) for v in sizes]          # the blocks fill the whole bar
+        assert abs(sum(sizes) - (x1 - x0)) < 1e-9 and max(sizes[i] for i in holes) < 1.8   # no hole fits the request
+        holes = [1, 3, 5]
         bar, blocks = self.heap(x0, x1, yb, hb, sizes, holes)
         hl = Text("heap memory", font_size=TS, color=NC).next_to(bar, UP, buff=0.15).align_to(bar, LEFT)
         req = ok(Rectangle(width=1.8, height=hb - 0.12, stroke_color=GRV, stroke_width=5, fill_color=GRV,
@@ -841,10 +844,10 @@ class Lecture(LectureScene):
     def ch_inputs(self):
         hd = self.heading("2 · Defensive inputs")
         fn = chip("filter step", EST, w=3.4, h=1.0).move_to([2.6, 0.3, 0])
-        s1 = ok(arrow2([-4.6, 1.0, 0], fn.get_left() + np.array([-0.1, 0.35, 0]), THR, 6, 0.22))
-        s2 = ok(arrow2([-4.6, -0.4, 0], fn.get_left() + np.array([-0.1, -0.35, 0]), THR, 6, 0.22))
-        n1 = chip("NaN", GRV, w=1.6, h=0.75).move_to([-5.3, 1.0, 0])
-        n2 = MathTex(r"\Delta t = 0", font_size=MS, color=GRV).move_to([-5.3, -0.4, 0])
+        s1 = ok(arrow2([-4.2, 1.0, 0], fn.get_left() + np.array([-0.1, 0.35, 0]), THR, 6, 0.22))
+        s2 = ok(arrow2([-4.2, -0.4, 0], fn.get_left() + np.array([-0.1, -0.35, 0]), THR, 6, 0.22))
+        n1 = chip("NaN", GRV, w=1.6, h=0.75).move_to([-5.4, 1.0, 0])
+        n2 = MathTex(r"\Delta t = 0", font_size=MS, color=GRV).move_to([-5.4, -0.4, 0])
         surv = Text("must survive both", font_size=TX, color=WHITE).move_to([0, -2.2, 0])
         txt = ("Suppose one sensor sample arrives as not a number. Or a timer glitch gives a time step of zero. Your "
                "code must survive both.")
@@ -954,13 +957,13 @@ class Lecture(LectureScene):
         axx = ok(Line(o + 0.3 * LEFT, o + (sc + 0.5) * RIGHT, color=NC, stroke_width=4))
         axy = ok(Line(o + 0.3 * DOWN, o + (sc + 0.5) * UP, color=NC, stroke_width=4))
         v0 = ok(arrow2(o, o + sc * RIGHT, EST, 7, 0.26))
-        tgt = dashed(o, o + sc * UP, TRU, 5)
+        tgt = dashed(o, o + sc * UP, TRU, 6)
         tgtl = Text("expected", font_size=TS, color=TRU).next_to(o + sc * UP, LEFT, buff=0.25)
         txt = ("One more trap is aliasing. The output may share memory with an input. These two lines turn the vector "
                "one, zero by a quarter turn, in place.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(axx), FadeIn(axy), GrowArrow(v0)], keep=[hd], rt=1.0)
+            self.swap([FadeIn(axx), GrowArrow(v0)], keep=[hd], rt=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(box), FadeIn(given), run_time=1.0)
             self.play(Create(tgt), FadeIn(tgtl), run_time=1.0)
@@ -1187,9 +1190,9 @@ class Lecture(LectureScene):
         br = BraceBetweenPoints([X(0), yl - 0.3, 0], [X(1), yl - 0.3, 0], direction=DOWN, color=EST)
         br.audit_ok = True
         brl = Text(f"{1000 * SPACING:.1f} ms", font_size=TX, color=EST).next_to(br, DOWN, buff=0.15)
-        step = ok(arrow2([X(0), yl + 0.5, 0], [X(0) + sp * 0.001 / SPACING, yl + 0.5, 0], THR, 6, 0.16))
+        step = ok(arrow2([X(0), yl + 0.9, 0], [X(0) + sp * 0.001 / SPACING, yl + 0.9, 0], THR, 6, 0.16))
         stepl = Text("+1 ms", font_size=TS, color=THR).next_to(step, UP, buff=0.15)
-        back = ok(CurvedArrow(np.array([X(0) + sp * 0.001 / SPACING, yl + 0.35, 0]), np.array([X(0) + 0.08, yl + 0.3, 0]),
+        back = ok(CurvedArrow(np.array([X(0) + sp * 0.001 / SPACING + 0.1, yl + 0.8, 0]), np.array([X(0) + 0.2, yl + 0.4, 0]),
                               angle=-1.6, color=GRV, stroke_width=5))
         res = Text("86400 + 0.001 → 86400   (float)", font_size=TX, color=GRV).move_to([0, -2.75, 0])
         self.fitw(res, CX1 - CX0 - 0.4)
@@ -1233,31 +1236,33 @@ class Lecture(LectureScene):
             g = VGroup(Text(s[:k], font=MONO, font_size=TS, color=color),
                        Text(s[k:], font=MONO, font_size=TS, color=hl)).arrange(RIGHT, buff=0.02)
             return g
-        inp = chip("same inputs", WHITE, w=2.8, h=0.9).move_to([-4.9, 0.4, 0])
+        inp = chip("same inputs", WHITE, w=3.2, h=0.9).move_to([-4.85, 0.4, 0])
         rows = VGroup(
-            VGroup(Text("C, run 1", font_size=TS, color=EST), digits(sa, WHITE, WHITE)),
-            VGroup(Text("C, run 2", font_size=TS, color=EST), digits(sa, WHITE, TRU)),
-            VGroup(Text("Python", font_size=TS, color=MOD), digits(sb, WHITE, GRV)),
+            VGroup(Text("A, run 1", font_size=TS, color=EST), digits(sa, WHITE, WHITE)),
+            VGroup(Text("A, run 2", font_size=TS, color=EST), digits(sa, WHITE, TRU)),
+            VGroup(Text("B", font_size=TS, color=MOD), digits(sb, WHITE, GRV)),
         )
         ys = [1.6, 0.4, -0.8]
         for r, y in zip(rows, ys):
-            r[0].move_to([-1.7, y, 0])
+            r[0].move_to([-2.2, y, 0], aligned_edge=LEFT)
             r[1].next_to([-0.4, y, 0], RIGHT, buff=0)
-        arrs = VGroup(*[ok(arrow2(inp.get_right() + 0.05 * RIGHT, [-2.6, y, 0], NC, 5, 0.16)) for y in ys])
+        arrs = VGroup(*[ok(arrow2(inp.get_right() + 0.05 * RIGHT, [-2.45, y, 0], NC, 5, 0.16)) for y in ys])
+        illus = Text("illustration in double: B regroups one product", font_size=TS, color=MOD).move_to([0, -1.55, 0])
+        self.fitw(illus, CX1 - CX0 - 0.4)
         why = VGroup(Text("compilers may rearrange floating-point work", font_size=TS, color=NC),
                      Text("math libraries give few guarantees", font_size=TS, color=NC)).arrange(DOWN, buff=0.15)
-        why.move_to([0, -2.3, 0])
+        why.move_to([0, -2.5, 0])
         self.fitw(why, CX1 - CX0 - 0.4)
         txt = ("Two runs of the same C code, with the same inputs, must give bit identical results. But your C code and "
                "your Python model will usually not agree to the last bit. Compilers may rearrange floating point work, "
                "and math libraries give few guarantees.")
-        with self.S(txt, cite="lesson m10 L3; Bagnara et al. 2021b, §1, pp. 1–2") as t:
+        with self.S(txt, cite="lesson m10 L3; Bagnara et al. 2021b, §1, p. 2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(inp)], rt=1.0)
             self.play(GrowArrow(arrs[0]), FadeIn(rows[0]), run_time=0.9)
             self.play(GrowArrow(arrs[1]), FadeIn(rows[1]), run_time=0.9)
             self.at(t, T[1][0])
-            self.play(GrowArrow(arrs[2]), FadeIn(rows[2]), run_time=1.0)
+            self.play(GrowArrow(arrs[2]), FadeIn(rows[2]), FadeIn(illus), run_time=1.0)
             self.play(Indicate(rows[2][1][1], color=GRV, scale_factor=1.3), run_time=1.0)
             self.at(t, T[2][0])
             self.play(FadeIn(why), run_time=1.0)
@@ -1273,7 +1278,9 @@ class Lecture(LectureScene):
         l1.next_to(d1, UP, buff=0.35)
         l2 = VGroup(Text("float version", font_size=TS, color=GRV),
                     MathTex(rf"{m2}\times10^{{{int(e2)}}}", font_size=MS, color=GRV)).arrange(DOWN, buff=0.12)
-        l2.next_to(d2, UP, buff=0.35).align_to(d2.get_right() + 0.15 * RIGHT, RIGHT)
+        l2.next_to(d2, UP, buff=0.35)
+        l2.set_x((X(TOL) + X(TOL_LOOSE)) / 2 + 0.05)
+        assert l2.get_left()[0] > X(TOL) + 0.1 and l2.get_right()[0] < X(TOL_LOOSE) - 0.1, (l2.get_left(), l2.get_right())
         n2k = Text(f"{N_B2B} inputs, one controller step, three versions", font_size=TS, color=NC).move_to([0, 2.45, 0])
         self.fitw(n2k, CX1 - CX0 - 0.4)
         txt = ("Let's compute it. Feed the same long input sequence into two versions of one controller step. Change "
@@ -1376,7 +1383,7 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.35, 0])
         # 1: heap with holes and a crossed request
         c = mid(0)
-        bar, blocks = self.heap(c[0] - 1.9, c[0] + 1.9, c[1] + 0.35, 0.45, [0.8, 0.5, 0.9, 0.5, 0.7], [1, 3])
+        bar, blocks = self.heap(c[0] - 1.9, c[0] + 1.9, c[1] + 0.35, 0.45, [0.9, 0.6, 1.0, 0.5, 0.8], [1, 3])
         for i in (1, 3):
             blocks[i].set_fill(opacity=0.0)
         g1 = VGroup(bar, blocks, cross_at(c + np.array([0, -0.45, 0]), 0.22))
