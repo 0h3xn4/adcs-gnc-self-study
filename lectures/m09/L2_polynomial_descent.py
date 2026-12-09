@@ -899,7 +899,9 @@ class Lecture(LectureScene):
                      Text("4 coefficients ← 4 conditions", font_size=TS, color=WHITE))
         cub[0][0].move_to([-4.6, 2.45, 0])
         cub[1].move_to([-3.2, -2.75, 0])
-        assert hcurve.get_right()[0] < W(PLAN_PTS[np.argmin(np.abs(PLAN_PTS[:, 1] - 700))])[0] - 0.3
+        _pp = np.array([W(p_) for p_ in PLAN_PTS])
+        _in = _pp[_pp[:, 0] < hax.get_right()[0] + 0.3]
+        assert len(_in) == 0 or _in[:, 1].max() < hax.get_bottom()[1] - 0.3          # inset clear of the path
         txt = ("Integrate a straight line twice, and the position is a cubic in time. A cubic has four coefficients. Four "
                "conditions fix them. Position and velocity now, and position and velocity at the end.")
         with self.S(txt, cite="Malyuta Survey §3.1, p. 32 (affine acceleration)", tone="plain") as t:
@@ -1025,9 +1027,11 @@ class Lecture(LectureScene):
         ml.move_to([W(OL_R)[0] - 0.1 + ml.width / 2, W(OL_R)[1] - 0.4, 0])
         fl = VGroup(Text("feedback:", font_size=TS, color=AC), Text("lands on target", font_size=TS, color=AC)
                     ).arrange(DOWN, buff=0.1)
-        fl.move_to([CX0 + 0.1 + fl.width / 2, -1.15, 0])
-        fll = dashed(fl.get_bottom() + 0.08 * DOWN, W(RF) + 0.2 * UP, AC, 4)
-        assert ml.get_bottom()[1] > CY0 and fl.get_right()[0] < W(KB_PATH[k20 + 150])[0] - 0.3
+        fl.move_to([CX0 + 0.1 + fl.width / 2, 1.2, 0])
+        fll = dashed(fl.get_bottom() + 0.08 * DOWN + 0.6 * LEFT, W(RF) + 0.22 * UP + 0.05 * LEFT, AC, 4)
+        _pp = np.array([W(p_) for p_ in np.vstack([FB_PATH, KB_PATH])])
+        _near = _pp[(_pp[:, 1] > fl.get_bottom()[1] - 0.2) & (_pp[:, 1] < fl.get_top()[1] + 0.2)]
+        assert ml.get_bottom()[1] > CY0 and (len(_near) == 0 or _near[:, 0].min() > fl.get_right()[0] + 0.3)
         txt = ("Now the real world. At twenty seconds, a velocity error of five meters per second appears. The old plan, "
                "flown blindly, misses by one hundred fifty meters. The feedback law plans again, and lands on the target.")
         with self.S(txt) as t:

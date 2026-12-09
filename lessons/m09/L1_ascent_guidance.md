@@ -34,8 +34,8 @@ cancels gravity there. We come back to this below.
 
 ### The gravity turn
 
-In the high-dynamic-pressure region, a launcher usually flies at zero
-angle of attack. This keeps the aerodynamic load indicator $Q\alpha$
+A simple ascent profile flies at zero angle of attack through the
+high-dynamic-pressure region (other profiles allow some non-zero angle). This keeps the aerodynamic load indicator $Q\alpha$
 (dynamic pressure times angle of attack) small (Hanson et al. 1995,
 pp. 309–310, 314). With the thrust along the velocity, gravity alone turns
 the flight path: this is the *gravity turn* (Han et al. 2024, §II.A). In
@@ -58,7 +58,7 @@ circular orbital speed and $\gamma = 0$, $\dot\gamma$ must be zero.
 
 ### Optimal steering in vacuum
 
-Above the bulk of the atmosphere, launchers switch to closed-loop vacuum
+Above the bulk of the atmosphere, launchers typically switch to closed-loop vacuum
 guidance, for example IGM (Saturn) or PEG (Shuttle) (Hanson et al. 1995,
 p. 310). Now we ask: which pitch history $\theta(t)$ reaches a target with
 **minimum propellant**, with the engine at full thrust for the whole burn
@@ -94,7 +94,7 @@ The costate equations do not contain $a(t)$, so the result holds for
 **any** known thrust history $a(t)$. If $x_f$ is also fixed,
 $\lambda_x \ne 0$ and you get the *bilinear* tangent law instead
 (Mahajan & Condon 2025, section "PEG Derivation from First Principles";
-Hanson et al. 1995, p. 322: linear tangent steering is optimal in vacuum
+Hanson et al. 1995, p. 319: linear tangent steering is optimal in vacuum
 over a flat Earth). Check every sign in your own derivation (D2).
 
 ### Targeting: three equations, three unknowns
