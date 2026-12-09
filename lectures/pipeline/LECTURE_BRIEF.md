@@ -24,7 +24,7 @@ out. Results computed on screen by your own code are allowed and need no
 citation (say so in the narration: "let's compute it").
 
 Tools (bash):
-- `S=/tmp/claude-0/-home-user/9c902494-84d9-5fef-b4a0-764eb27df789/scratchpad/sources`
+- `S=/tmp/claude-0/s/726632984937/scratchpad/src`
 - `$S/srcgrep mc|vallado "regex" [context]` → hits with printed page and section.
 - Full page text: `$S/mc/pages/NNNN.txt` (NNNN = PDF page; `srcgrep` prints both).
   M&C table of contents: PDF pages 0009–0016. Vallado: 0011–0026.
@@ -214,7 +214,7 @@ one `tone="key"` sentence.
 
 1. `lectures/mNN/LN_<slug>.py` — the lecture.
 2. `lectures/mNN/LN_<slug>.sources.md` — claims table: `| # | claim (paraphrase) | source + location | how checked (text / page image / numeric) |`, one row per cited `say`, in order. Plus a "Computed on screen" list.
-3. Render it: `export PATH=/home/user/.venv-gnclab/bin:$PATH; cd /home/user/adcs-gnc-self-study; python -m gnclab.lecture_anim lectures/mNN/LN_<slug>.py --out /tmp/claude-0/-home-user/9c902494-84d9-5fef-b4a0-764eb27df789/scratchpad/lectures_v3` (1080p by default; a 12-min lecture takes roughly 15–30 min to render)
+3. Render it: `export PATH=/home/user/.venv-gnclab/bin:$PATH; cd /home/user/adcs-gnc-self-study; python -m gnclab.lecture_anim lectures/mNN/LN_<slug>.py --out /tmp/claude-0/s/726632984937/scratchpad/lectures_v3` (1080p by default; a 12-min lecture takes roughly 15–30 min to render)
 4. Visual check: extract a frame every ~20 s (ffmpeg), tile them into
    contact sheets, LOOK at them with the Read tool, fix overlaps, clipped
    or tiny text, and empty frames. Repeat until clean.
@@ -226,7 +226,7 @@ Duration, number of say blocks and citations, sources used, any lesson
 vs. book discrepancy, words that need a LEXICON entry, anything you could
 not source and therefore left out.
 
-- IMPORTANT: whenever you run gnclab, a grader through gnclab, or a notebook, set GNCLAB_PROGRESS_DIR=/tmp/claude-0/-home-user/9c902494-84d9-5fef-b4a0-764eb27df789/scratchpad/prog_agents — never write to the repo's progress/ folder (it holds the learner's real progress).
+- IMPORTANT: whenever you run gnclab, a grader through gnclab, or a notebook, set GNCLAB_PROGRESS_DIR=/tmp/claude-0/s/726632984937/scratchpad/prog_agents — never write to the repo's progress/ folder (it holds the learner's real progress).
 
 ## Audio rules (from the audio audit, 2026-12-01)
 - Do not start a clip with a one- or two-word sentence such as "Quick check." At
