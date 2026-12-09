@@ -916,7 +916,7 @@ class Lecture(LectureScene):
         eqs.move_to([RX, 1.5, 0])
         txt = ("Your first orbit at epoch is a little off. Write the true state as the reference, plus a small deviation, "
                "delta x. To first order, one matrix carries that deviation from the epoch to any later time. It is "
-               "the state transition matrix, Phi.")
+               "called Phi, the state transition matrix.")
         with self.S(txt, cite="Vallado §10.6, p. 779, Eqs. (10-23), (10-26); lesson m08 L4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), Create(ref), FadeIn(lref), FadeIn(sk)], rt=1.0)
@@ -933,7 +933,7 @@ class Lecture(LectureScene):
         gl.next_to(grid, RIGHT, buff=0.35)
         self.req(gl.get_right()[0] < CX1 and grid.get_top()[1] < eqs.get_bottom()[1] - 0.2
                  and grid.get_bottom()[1] > CY0, 26)
-        txt = ("In plain words, Phi is a table of sensitivities. Each entry says how much one part of the later state "
+        txt = ("In plain words, this matrix is a table of sensitivities. Each entry says how much one part of the later state "
                "moves, when one part of the epoch state changes.")
         with self.S(txt, cite="Vallado §10.6, p. 779", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
@@ -1148,7 +1148,7 @@ class Lecture(LectureScene):
         info.move_to([0, -2.4, 0])
         self.req(info.get_top()[1] < neq.get_bottom()[1] - 0.15, 13)
         txt = ("Lambda is the information matrix. Every measurement adds its own share. Here, seventy five times two "
-               "measurements build one six by six system.")
+               "measurements build one system for six unknowns.")
         with self.S(txt, cite="lesson m08 L4", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(Circumscribe(neq[2], color=DC, stroke_width=5, buff=0.1), FadeIn(info[0]), run_time=1.5)

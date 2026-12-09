@@ -641,6 +641,7 @@ PHONON_RESPELL = {
     r"Hohmann": "Hoe-man",                     # heard "Ho-Man" 6 of 6
     r"([Bb])i-elliptic": r"\1y-ee-liptic",     # heard "bi-eliptic" 6 of 6
     r"chi": "kye", r"Chi": "Kye",            # M08 L2: "qi", "g", "she" without it; "kye" heard "chi"/"Kai" 6 of 6
+    r"Phi": "Fee", r"phi": "fee",            # M08 L4: "pi", "by", "fehse" without it; "fee" heard "phi" 6 of 6 (never "fie": heard "five")
 }
 
 

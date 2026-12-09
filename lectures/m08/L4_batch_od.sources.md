@@ -69,14 +69,14 @@ pose the check-yourself questions as such.
 | 17 | The measurement model gives predicted range and range rate; H̃ = ∂h/∂x is 2 × 6 (lesson); Vallado's observation partials and the chain rule. One element: D6. | lesson; Vallado §10.4.1, pp. 762–763 | text |
 | 18 | H_k = H̃_k Φ(t_k, t0) (Vallado A = HΦ); the partials relate observations at many times to the state at one epoch (p. 762). | Vallado §10.4.1, pp. 762–763, Eq. (10-16); lesson | page image (763); text (762) |
 | 19 | Residuals y_k = z_k − h(x*(t_k)) (observed minus computed); W_k = R_k⁻¹ (lesson; Vallado weights 1/σ², p. 771); minimising the weighted sum gives Λ δx̂0 = Σ H_kᵀW_k y_k, Λ = Σ H_kᵀW_kH_k (Eq. 10-14 as AᵀWA). | Vallado §10.3, p. 757, Eq. (10-14); lesson | page image; lesson |
-| 20 | Λ is the information matrix (lesson); each measurement adds a term to the sum; computed 75 × 2 = 150 measurements, 6 × 6 system. | lesson; computed | lesson text; numeric |
+| 20 | Λ is the information matrix (lesson); each measurement adds a term to the sum; computed 75 × 2 = 150 measurements build one 6 × 6 system for six unknowns. | lesson; computed | lesson text; numeric |
 | 21 | Quick-check answer: the covariance (AᵀWA)⁻¹ "is not dependent on actual data" (p. 757); covariance analysis is done in mission planning to evaluate how the amount and distribution of data affect the estimate (p. 757). Narration: "So you can compute it before any data arrive." Computed: Λ from noisy and noiseless data at the same orbit is identical (asserted). | Vallado §10.3, p. 757 | page image; numeric |
 | 22 | (Computed, key) position σ = √tr P_rr with the first 1…6 passes: 1 pass ≈ 47,000 km (Λ condition number 10¹⁹, "not determined at all"), 2 passes 111 m, all six 10 m. | computed | numeric (asserted) |
 | 23 | The problem is nonlinear; iterate: solve for the correction, update the nominal, re-propagate, recompute residuals and partials (steps 1–7, p. 756; Algorithm 67, pp. 768–769); "this process is termed differential correction". | Vallado §10.3, p. 756; lesson | text |
 | 24 | Plain words: each loop finds the small epoch change that best explains all residuals (the least-squares correction of Eq. 10-14), applies it, and repeats (steps 5–7, p. 756). | Vallado §10.3, pp. 756–757 | text; page image |
 | 25 | Stop when the RMS of the residuals stops changing (Eq. 10-13); weighted RMS (Eq. 10-18; lesson form √(Σ yᵀWy / 2m)). | Vallado §10.3, p. 757, Eq. (10-13); §10.4, p. 768, Eq. (10-18); lesson | page images |
 | 26 | (Computed, after the prediction) guess 2.7 km and 2.7 m/s off: weighted RMS 12,131 → 2,408 → 2,033 → 34.0 → 2.08 → 0.99 after five corrections; the sixth changes it by < 10⁻⁶ relative. Vallado: "We seldom require more than six or seven iterations to achieve convergence if a satisfactory initial estimate is available". | computed; Vallado §10.3, p. 757 | numeric (asserted); page image |
-| 27 | Trap and key: the initial nominal must be near the minimum, otherwise the iteration may diverge or converge on an incorrect value (p. 756). Computed: a guess five times farther away diverges (RMS 5.7 × 10⁴ → 5.1 × 10⁵ → 3.4 × 10⁷ → 6 × 10¹⁰). The IOD of lesson 3 gives the close guess (lesson L3, Vallado p. 761 footnote). | Vallado §10.3, p. 756; computed | text; numeric (asserted) |
+| 27 | Trap and key: the initial nominal must be near the minimum, otherwise the iteration may diverge or converge on an incorrect value (p. 756). Computed: a guess five times farther away diverges (RMS 5.7 × 10⁴ → 5.1 × 10⁵ → 3.4 × 10⁷ → 6 × 10¹⁰, drawn on its own log axis 10⁴…10¹¹). The IOD of lesson 3 gives the close guess (lesson L3, Vallado p. 761 footnote). | Vallado §10.3, p. 756; computed | text; numeric (asserted) |
 | 28 | P0 = Λ⁻¹ (Vallado P = (AᵀWA)⁻¹, Eq. 10-14). Computed: σ_x, σ_y, σ_z = 3.9, 4.9, 7.9 m; position ≈ 10 m (1σ, √trace). | Vallado §10.3, p. 757, Eq. (10-14); lesson; computed | page image; numeric |
 | 29 | "These statistical values will be accurate only if our choice of models matches reality". | Vallado §10.3, p. 757 | page image |
 | 30 | Normalised residuals: each residual divided by its σ; rms near 1 means the residuals match the assumed noise (lesson; Eq. 10-18 divides by σ²). Computed: final rms 0.99. | lesson; Vallado §10.4, p. 768, Eq. (10-18); computed | lesson; page image; numeric |
@@ -115,9 +115,12 @@ pose the check-yourself questions as such.
 | on screen | checked against |
 |---|---|
 | "≈ 470 m (1σ)", "30–50 per pass, one station", "≈ 10 m" | Vallado pp. 771–772 (text) |
+| time line: six computed passes in 12 h, "all passes at once → one state at epoch", x̂0, "Kalman filter (Module 5): one measurement after another" | Vallado p. 734 (text); lesson; computed pass times |
+| "left out: signal delays, sensor biases, site errors" | Vallado pp. 246, 827, 828 (text); lesson |
 | ρ = r − R; ρ = |ρ|; ρ̇ = ρ·(v − Ṙ)/ρ | Vallado p. 260, Algorithm 26 (page image); lesson |
 | Ṙ = ω_E × R | Vallado p. 339, Eq. (6-14) (page image); lesson |
 | x = x* + δx; δx(t) = Φ(t, t0) δx0 | Vallado p. 779, Eqs. (10-23), (10-26) (text); lesson |
+| 6 × 6 grid labelled ∂x(t)/∂x0 | Vallado p. 779 (text: partials of the state at t with respect to the state at t_o) |
 | Φ̇(t, t0) = A(t) Φ(t, t0); Φ(t0, t0) = I; A = ∂F/∂x at x*(t) | Vallado p. 780, Eq. (10-27) (page image); p. 779, Eq. (10-25); lesson |
 | A = [0 I; G 0], "each block 3 × 3", "G: gravity gradient", "its elements: derivation D5" | Vallado p. 805, Eq. (10-41) (page image); lesson |
 | [x; Φ], 6 + 36 = 42 equations | lesson; Vallado p. 780 |
@@ -148,8 +151,9 @@ pose the check-yourself questions as such.
   vectors; a product of two given STMs (drills).
 - The weakest direction with one station and Vallado's along-track rule
   (p. 772): the lesson asks the learner to predict this before the project.
-- Signal delays, biases, site errors, Earth-orientation details (lesson names
-  them; the lecture does not repeat them for time).
+- Earth-orientation details (precession, nutation; lesson §3.7 pointer):
+  not in the lecture. Signal delays, biases and site errors are named once
+  (row 8) and left out of the model, as in the lesson.
 - Finite-difference testing of the STM is only implied by the nudge test
   (two full runs against Φ δx0); the step-size advice is left to the lesson.
 
@@ -160,3 +164,40 @@ pose the check-yourself questions as such.
   (the satellite name GEOS-III is on screen).
 - "linearize" in the narration (American spelling for the voice); the screen
   keeps the lesson's "linearise".
+- Avoided by the style check: "guess" and "predict" in statements (the
+  checker reads them as prompts); "Your first orbit at epoch", "a start close
+  to the truth", "decide which direction".
+- "two by six" was heard "2x6"; the narration says "a matrix with two rows
+  and six columns". "A depends on" was heard "it depends on"; now "The matrix
+  A depends on". "The sixth changes nothing" was heard "six"; now "The next
+  one changes nothing". "at time t moves" was heard "team"; reworded.
+- Listen check (cut clips of the render, faster-whisper small.en, no prompt):
+  Geos three, Herrick Gibbs, Gauss's, Hamiltonian, symplectic, Lambda, NEES,
+  chi square, covariance, differential correction and epoch were heard as
+  written. "Phi" was heard "phi" in most clips, but "pi" (block ending
+  "the state transition matrix, Phi.", also a CUT-END flag) and "fehse"
+  ("In plain words, Phi is ...") once each: those two blocks now say "It is
+  called Phi, the state transition matrix." and "this matrix is a table of
+  sensitivities". Respelling request: Phi -> "fye" (not added by me).
+  "six by six system" was heard "6x6" in the plain block; it now says "one
+  system for six unknowns" (the screen keeps Λ: 6 × 6).
+  "range rate" was heard "range tree" once (goals block), right in all other
+  clips: recogniser ambiguity. "H tilde" was heard "H tilled" once.
+
+## Render
+
+Final render (scratchpad `lectures_v4/m08/L4.mp4`): 8.5 min (511 s),
+46 narration blocks, 1324 words, 32 citations, 0 visual findings, 0 style
+warnings. Long silences: the three prediction pauses (2.7 s each) and the
+three quick-check pauses (3.7–4.2 s) only. Frame review: a frame at the end
+of every block (four contact sheets) and one frame every 2 s over the
+time-line, station-sketch and iteration/divergence passages; fixes made
+after the first render: station sketch redrawn (labels off the arrows),
+axis labels moved to the arrow tips (no overlap with bars or curves), the
+divergent fit on its own log axis (the growth is visible), "left out" note
+replaces ρ = r − R instead of crowding it, larger dots on the nudge plot.
+
+Audio: the per-clip and full-track audits (46 cues, peak 0.784, no
+clipping, clicks or overlaps) list only recogniser number normalisation
+("nineteen ninety five", "twelve thousand"); the cut clips are heard
+"1995" and "12,000". Listen check of the reworded blocks: heard as written.
