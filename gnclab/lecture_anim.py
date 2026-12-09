@@ -637,6 +637,9 @@ PHONON_RESPELL = {
     r"([Pp])erifocal": r"\1erry-focal",
     r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
     r"Gauss": "Gowss",   # M05 L3: "Goss Markov" in 2 clips; "Gowss" heard as "Gauss" 6 of 6 ("Gaussian" is not touched)
+    # M08 L1 (3 seeds x 2 sentences): "home in", "holman" and "bioliptic" without these
+    r"Hohmann": "Hoe-man",                     # heard "Ho-Man" 6 of 6
+    r"([Bb])i-elliptic": r"\1y-ee-liptic",     # heard "bi-eliptic" 6 of 6
 }
 
 
