@@ -154,31 +154,43 @@ c1 and c3). Remarks, no disagreement in substance:
   R2"; reworded ("a polynomial in r two, of degree eight"). "rho" is heard "row"
   (the correct sound). Ceres, Palermo, obscured, declination, right ascension,
   Taylor, perpendicular, tolerably, erroneous were heard right.
-- "Gauss" (PHONON_RESPELL "Gowss") was transcribed "Goss" in 3 of 6 places
-  (sentence-initial "Gauss predicted", "Gauss used", "with Gauss's method") and
-  "Gauss" in the others. Reported for a respelling review; not reworded (the
-  name is the topic).
+- "Gauss" (PHONON_RESPELL "Gowss") was transcribed "Goss" at the start of a
+  sentence or after "with" ("Gauss predicted", "Gauss used", "with Gauss's
+  method", "the book, Gauss works"). After the verifier's advice these read
+  "Then Gauss predicted", "the mathematician Gauss used", "with the method of
+  Gauss", "the method of Gauss works best"; all four are heard "Gauss" now.
+- "batch least squares" was heard "Batch-Lease squares"; the sentence now ends
+  "with a least squares fit" (normal spelling, no respelling).
+- Changes after the independent claim check (verification v1): "from cross
+  products and lengths" (S has no cross product); the Taylor line stops after
+  the ṙ2 term (D4 spoiler); "position off by 4.3 km" with "true radius" (the
+  radius error is 3.9 km); "every method in this lesson"; "may be acceptable"
+  for 3° (p. 462); layout: the dashed "hidden" arc moved outside the orbit,
+  the coplanarity sketch redrawn (labels inside the plane, r1's shadow apart
+  from r2), the 1°/5° labels moved off the band, δ moved off the axis, the
+  Earth-turn arrow moved away from the lines of sight, "r2 (km)" on the axis,
+  "truth" away from the last dot, the recap Earth moved above its caption.
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m08/L3.mp4`): 8.0 min (482 s), 44
-narration blocks, 1289 words, 31 citations, 0 visual findings, 0 style
-warnings. Long silences: only the intended pauses (2.7 s prediction pauses in
-chapters 1, 3 and 5; 3.7 s and 4.2 s quick-check pauses in chapters 2 and 4).
-Frame review: a frame at the end of every block (four contact sheets, after
-two rounds of fixes: Earth drawn small and captioned in the Gibbs/Gauss
-pictures, the misfit sketch kept inside the grid, the angle sketch enlarged,
-the root plot labelled by a legend, the c1 r1 / c3 r3 labels moved off the
-arrows), 1 frame/s over the moving passages (the misfit descent, the Gibbs
-build-up, the radar pass, the c1 r1 + c3 r3 construction, the refinement
-loop), full-size crops of the angle sketch and the Gauss plane picture.
+Final render after the claim check (scratchpad `lectures_v4/m08/L3.mp4`):
+8.1 min (487 s), 44 narration blocks, 1309 words, 31 citations, 0 visual
+findings, 0 style warnings. Long silences: only the five intended pauses
+(2.7 s prediction pauses in chapters 1, 3 and 5; 3.7 s and 4.2 s quick-check
+pauses in chapters 2 and 4). Frame review: a frame at the end of every block
+(contact sheets), 1 frame/s over the moving passages, full-size crops of the
+changed slides (Ceres arc, coplanarity sketch, spacing axis, angle sketch,
+station picture, root plot, refinement plot, recap).
 
 Audio audit (`gnclab.audio_audit`, 44 cues): no clipping, clicks or overlaps,
-peak 0.817. Remaining items are recogniser ambiguities only: "first" /
-"eighteen oh one" written 1st / 1801; "Gauss" written "Goss" (see above);
-"root" written "route"; "it" written "its". Hiccups and dropped words found
-in earlier takes ("Herrick gives", "degree A", "site" heard "sight", hiccups
-in two Gauss blocks) were removed by rewording.
+peak 0.828; remaining items are recogniser ambiguities only ("first" /
+"eighteen oh one" written 1st / 1801; "root" written "route"). Listen check of
+the changed blocks (cut clips, faster-whisper small.en): "Then Gauss
+predicted", "the mathematician Gauss used", "with the method of Gauss", "the
+method of Gauss works best", "from cross products and lengths", "may be
+acceptable", "The position is off by about four kilometers", "Every orbit
+needs six numbers" and "with a least squares fit" (heard "least square's
+fifth" in the cut clip, clean in the per-clip audit) are heard right.
 
-Respelling request for PHONON_RESPELL: "Gauss" ("Gowss" is transcribed
-"Goss" in about half the places in this lecture; a listener check is needed).
+Respelling requests for PHONON_RESPELL: none needed for this lecture after
+rewording (see "Narration choices").

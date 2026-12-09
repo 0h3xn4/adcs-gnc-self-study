@@ -536,7 +536,7 @@ class Lecture(LectureScene):
     # ==================================================================
     # shared pictures
     # ==================================================================
-    def plot_frame(self, x0, x1, y0, y1, xlab, ylab, xticks=(), yticks=(), xaxis_y=None):
+    def plot_frame(self, x0, x1, y0, y1, xlab, ylab, xticks=(), yticks=(), xaxis_y=None, xlab_right=False):
         """Axes in a box [x0, x1] x [y0, y1] (scene units) with tick labels; returns a group."""
         ya = y0 if xaxis_y is None else xaxis_y
         axes = VGroup(ok(arrow2([x0, ya, 0], [x1 + 0.3, ya, 0], GREY_B, 5, 0.2)),
@@ -548,13 +548,15 @@ class Lecture(LectureScene):
         for ys, txt in yticks:
             labs.add(ok(Line([x0 - 0.1, ys, 0], [x0 + 0.1, ys, 0], color=GREY_B, stroke_width=4)))
             labs.add(MathTex(txt, font_size=MS, color=GREY_B).next_to([x0 - 0.12, ys, 0], LEFT, buff=0.1))
-        if xlab is not None:
+        if xlab is not None and xlab_right:
+            labs.add(xlab.next_to([x1 + 0.3, ya, 0], RIGHT, buff=0.12))
+        elif xlab is not None:
             labs.add(xlab.next_to([x1 + 0.3, ya, 0], UP, buff=0.15).align_to([x1 + 0.3, 0, 0], RIGHT))
         if ylab is not None:
             labs.add(ylab.next_to([x0, y1 + 0.3, 0], RIGHT, buff=0.2))
         return VGroup(axes, labs)
 
-    def station_pic(self, c=np.array([-3.4, -1.6, 0]), re_=1.25, ro=2.45, a_st=62.0, a_sat=105.0, arc=(150, 30)):
+    def station_pic(self, c=np.array([-3.4, -2.0, 0]), re_=1.0, ro=3.0, a_st=55.0, a_sat=120.0, arc=(165, 15)):
         """Flat sketch: Earth, station, orbit arc, satellite, and the vectors R, r and rho."""
         earth = earth_disc(c, re_)
         orbit = polyline(arc_pts(c, ro, arc[0], arc[1]), GREY_B, 5)
@@ -587,7 +589,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 8 · about 10 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 8 · about 9 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -775,11 +777,15 @@ class Lecture(LectureScene):
 
         P = self.station_pic()
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
-        self.req(in_box(np.array(arc_pts(P["c"], 2.45, 150, 30)), LBOX), 3)
-        lR = MathTex(r"\mathbf R", font_size=MS, color=GREY_B).next_to(P["aR"].get_center(), RIGHT, buff=0.15)
-        lr = MathTex(r"\mathbf r", font_size=MS, color=RC).next_to(P["ar"].get_center(), LEFT, buff=0.15)
-        lrho = MathTex(r"\boldsymbol\rho", font_size=MS, color=DC).next_to(
-            (P["pst"] + P["psat"]) / 2, RIGHT, buff=0.18)
+        self.req(in_box(np.array(arc_pts(P["c"], 3.0, 165, 15)), LBOX) and P["c"][1] - 1.0 > CY0, 3)
+        _u = P["psat"] - P["pst"]
+        _n = np.array([_u[1], -_u[0], 0]) / np.linalg.norm(_u)          # normal, to the right of rho
+        _ur = (P["psat"] - P["c"]) / np.linalg.norm(P["psat"] - P["c"])
+        lR = MathTex(r"\mathbf R", font_size=MS, color=GREY_B).move_to(
+            (P["c"] + P["pst"]) / 2 + np.array([0.3, -0.2, 0]))
+        lr = MathTex(r"\mathbf r", font_size=MS, color=RC).move_to(
+            (P["c"] + P["psat"]) / 2 + 0.35 * np.array([-_ur[1], _ur[0], 0]))
+        lrho = MathTex(r"\boldsymbol\rho", font_size=MS, color=DC).move_to((P["pst"] + P["psat"]) / 2 + 0.35 * _n)
         eq1 = MathTex(r"\boldsymbol\rho = \mathbf r - \mathbf R", font_size=MT, color=DC)
         eq1.move_to([RX, 1.9, 0])
         spin = Text("R turns with the Earth", font_size=TS, color=GREY_B).move_to([RX, 1.05, 0])
@@ -819,18 +825,18 @@ class Lecture(LectureScene):
                       Text("sensor biases, site errors", font_size=TS, color=GREY_B)
                       ).arrange(DOWN, buff=0.2)
         self.fitw(real, RW - 0.3)
-        real.move_to([RX, 1.0, 0])
-        self.req(real.get_bottom()[1] > meas.get_top()[1] + 0.1 and real.get_top()[1] < eq1.get_bottom()[1] - 0.05, 25)
+        real.move_to([RX, 1.75, 0])
+        self.req(real.get_bottom()[1] > meas.get_top()[1] + 0.3, 25)
         txt = ("A real system also models signal delays in the atmosphere, sensor biases, and errors in the station "
                "position. This lesson leaves them out.")
         with self.S(txt, cite="Vallado §4.2.1, p. 246; §10.8.5, p. 827; §10.8.6, p. 828; lesson m08 L4") as t:
-            self.play(FadeIn(real), run_time=1.0)
+            self.play(FadeOut(eq1), FadeIn(real), run_time=1.0)
 
         # one pass: range (km) and range rate (km/s) over time (min)
         tm = (P3_TD - P3_TS[0]) / 60
         tms = (P3_TS - P3_TS[0]) / 60
         ax0, ax1, ay0, ay1 = -5.0, -0.9, -2.3, 1.6
-        bx0, bx1 = 1.6, 6.0
+        bx0, bx1 = 1.6, 5.4
         rmax = 2000.0
 
         def PR(tt, rk):
@@ -840,11 +846,11 @@ class Lecture(LectureScene):
         def PV(tt, vk):
             return np.array([bx0 + (bx1 - bx0) * tt / 7.0, ymid + (ay1 - ymid) * vk / 7.0, 0])
         frR = self.plot_frame(ax0, ax1, ay0, ay1, Text("min", font_size=TS, color=GREY_B),
-                              Text("range (km)", font_size=TS, color=RC),
+                              Text("range (km)", font_size=TS, color=RC), xlab_right=True,
                               xticks=[(PR(0, 0)[0], "0"), (PR(7, 0)[0], "7")],
                               yticks=[(PR(0, 1000)[1], "1000"), (PR(0, 2000)[1], "2000")])
         frV = self.plot_frame(bx0, bx1, ay0, ay1, Text("min", font_size=TS, color=GREY_B),
-                              Text("range rate (km/s)", font_size=TS, color=VC),
+                              Text("range rate (km/s)", font_size=TS, color=VC), xlab_right=True,
                               xticks=[(PV(7, 0)[0], "7")],
                               yticks=[(PV(0, 5)[1], "5"), (PV(0, 0)[1], "0"), (PV(0, -5)[1], "-5")], xaxis_y=ymid)
         cR = polyline([PR(a, b / 1e3) for a, b in zip(tm, P3_ZD[:, 0])], RC, 6)
@@ -1020,7 +1026,8 @@ class Lecture(LectureScene):
                              xticks=[(G(0, 0)[0], "0"), (G(PER / 60, 0)[0], f"{PER / 60:.0f}")],
                              yticks=[(G(0, 1)[1], "1"), (G(0, 2)[1], "2")])
         line = polyline([G(a, b / 1e3) for a, b in zip(tmn, GAP_LIN)], DC, 7)
-        dts = VGroup(*[dot(G(tmn[k], GAP_NL[k] / 1e3), WHITE, 0.09) for k in range(0, len(TN), 8)])
+        dts = VGroup(*[dot(G(tmn[k], GAP_NL[k] / 1e3), WHITE, 0.12) for k in range(0, len(TN), 8)])
+        dts.set_z_index(3)
         self.req(in_box(line.points, CBOX), 9)
         q = VGroup(Text("nudge 100 m out", font_size=TS, color=DC),
                    Text("gap after", font_size=TS, color=DC),
@@ -1051,7 +1058,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(leg[2]), run_time=0.8)
 
         pic = [hd, fr, q, dts, line, leg]
-        qq = MathTex(r"\det\Phi = \ ?", font_size=MT, color=DC).move_to([-2.0, 2.45, 0])
+        qq = MathTex(r"\det\Phi = \ ?", font_size=MT, color=DC).move_to([-2.0, 2.5, 0])
         with self.S("Time for a quick check. What is the determinant of Phi, after that orbit?", tone="question") as t:
             self.swap([FadeIn(qq)], keep=pic, rt=0.8)
         self.wait(QPAUSE)
@@ -1059,7 +1066,7 @@ class Lecture(LectureScene):
         aa = VGroup(MathTex(r"\Phi^T J\,\Phi = J", font_size=MS),
                     MathTex(r"\det\Phi = " + f"{DET:.10f}", font_size=MS, color=OKC)).arrange(RIGHT, buff=0.6)
         self.fitw(aa, 7.4)
-        aa.move_to([(x0 + x1) / 2, 2.45, 0])
+        aa.move_to([(x0 + x1) / 2, 2.5, 0])
         self.req(aa.get_bottom()[1] > y1 + 0.35 and aa.get_right()[0] < q.get_left()[0] - 0.1, 11)
         txt = ("The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its "
                "determinant stays one. That gives you a free test for your code.")
@@ -1155,7 +1162,7 @@ class Lecture(LectureScene):
         self.wait(QPAUSE)
 
         # sigma of position per number of passes (log axis 1 m .. 1000 m)
-        x0, x1, y0, y1 = -4.6, 1.4, -2.3, 1.7
+        x0, x1, y0, y1 = -4.6, 0.8, -2.3, 1.7
         lo, hi = 0.0, 3.0
         bars, xs, clip = self.bars_log(SIGPOS_K, x0, x1, y0, y1, lo, hi,
                                        [BAD] + [OKC] * (NPASS - 1), w=0.6)
@@ -1164,7 +1171,7 @@ class Lecture(LectureScene):
         def Y(v):
             return y0 + (y1 - y0) * (np.log10(v) - lo) / (hi - lo)
         fr = self.plot_frame(x0, x1, y0, y1, Text("passes", font_size=TS, color=GREY_B),
-                             Text("position sigma (m)", font_size=TS, color=OKC),
+                             Text("position sigma (m)", font_size=TS, color=OKC), xlab_right=True,
                              xticks=[(xs[i], str(i + 1)) for i in range(NPASS)],
                              yticks=[(Y(1), "1"), (Y(10), "10"), (Y(100), "100"), (Y(1000), "1000")])
         top1 = Text("≈ 47,000 km", font_size=TS, color=BAD).next_to([xs[0] + 0.3, y1 - 0.45, 0], RIGHT, buff=0.1)
@@ -1172,13 +1179,13 @@ class Lecture(LectureScene):
         vals = VGroup(MathTex(f"{SIGPOS_K[1]:.0f}", font_size=MS, color=OKC).next_to(bars[1], UP, buff=0.12),
                       MathTex(f"{SIGPOS_K[-1]:.0f}", font_size=MS, color=OKC).next_to(bars[-1], UP, buff=0.12))
         ans = VGroup(Text("No.", font_size=TX, color=OKC),
-                     Text("only partials", font_size=TS, color=WHITE),
-                     Text("and weights", font_size=TS, color=WHITE),
-                     Text("→ known before data", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.25)
-        self.fitw(ans, 4.3)
-        ans.move_to([4.3, 0.6, 0])
-        self.req(ans.get_left()[0] > x1 + 0.6, 15)
-        cmp_ = Text("computed", font_size=TS, color=GREY_B).move_to([4.4, -2.2, 0])
+                     Text("partials and", font_size=TS, color=WHITE),
+                     Text("weights only", font_size=TS, color=WHITE),
+                     Text("→ before data", font_size=TS, color=WHITE)).arrange(DOWN, buff=0.25)
+        self.fitw(ans, 3.6)
+        ans.move_to([4.7, 0.6, 0])
+        self.req(ans.get_left()[0] > x1 + 1.9, 15)
+        cmp_ = Text("computed", font_size=TS, color=GREY_B).move_to([4.7, -1.4, 0])
         txt = ("No. It holds only partials and weights. So you can compute it before any data arrive, and see how "
                "much each pass helps.")
         with self.S(txt, cite="Vallado §10.3, p. 757") as t:
@@ -1256,7 +1263,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(st[1]), run_time=1.0)
 
         # the run: rms per iteration on a log axis
-        x0, x1, y0, y1 = -5.4, 0.8, -2.4, 1.7
+        x0, x1, y0, y1 = -5.4, 0.6, -2.4, 1.7
         lo, hi = -0.5, 5.0
         n = 7
         bars, xs, clip = self.bars_log(RMS[:n], x0, x1, y0, y1, lo, hi, [DC] * 5 + [OKC] * 2, w=0.55)
@@ -1265,27 +1272,28 @@ class Lecture(LectureScene):
         def Y(v):
             return y0 + (y1 - y0) * (np.log10(v) - lo) / (hi - lo)
         fr = self.plot_frame(x0, x1, y0, y1, Text("iteration", font_size=TS, color=GREY_B),
-                             Text("weighted RMS", font_size=TS, color=DC),
+                             Text("weighted RMS", font_size=TS, color=DC), xlab_right=True,
                              xticks=[(xs[0], "0"), (xs[3], "3"), (xs[6], "6")],
                              yticks=[(Y(1), "1"), (Y(100), "100"), (Y(10000), r"10^4")])
         one = dashed([x0, Y(1), 0], [x1 + 0.2, Y(1), 0], OKC)
         q = VGroup(Text("guess off by", font_size=TS, color=GREY_B),
                    MathTex(r"2.7\ \mathrm{km},\ \ 2.7\ \mathrm{m/s}", font_size=MS, color=DC),
                    Text("iterations?", font_size=TX, color=DC)).arrange(DOWN, buff=0.3)
-        self.fitw(q, 4.6)
-        q.move_to([4.0, 1.1, 0])
+        self.fitw(q, 4.2)
+        q.move_to([4.4, 1.1, 0])
         with self.S("Let's run it. The first guess is off by about two point seven kilometers. How many iterations do "
                     "you need?", tone="question") as t:
             self.swap([FadeIn(fr), FadeIn(q)], keep=[hd], rt=1.0)
         self.wait(PAUSE)
 
-        lab = VGroup(MathTex(RMS_S[0].replace(",", r"{,}"), font_size=MS, color=DC).next_to(bars[0], UP, buff=0.12),
+        lab = VGroup(MathTex(RMS_S[0].replace(",", r"{,}"), font_size=MS, color=DC).next_to(bars[0], RIGHT, buff=0.08)
+                     .align_to(bars[0], UP),
                      MathTex(RMS_S[5], font_size=MS, color=OKC).next_to(bars[5], UP, buff=0.12))
-        self.req(lab[0].get_top()[1] < CY1, 18)
+        self.req(lab[0].get_top()[1] < CY1 and lab[0].get_bottom()[1] > bars[1].get_top()[1] + 0.05, 18)
         note = VGroup(Text("≈ 1 after 5 steps", font_size=TS, color=OKC),
                       Text("then no change: stop", font_size=TS, color=OKC)).arrange(DOWN, buff=0.25)
-        self.fitw(note, 4.6)
-        note.move_to([4.0, -1.5, 0])
+        self.fitw(note, 4.4)
+        note.move_to([4.4, -1.2, 0])
         txt = ("Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The "
                "next one changes nothing. The book seldom needs more than six or seven iterations, from a good start.")
         with self.S(txt, cite="Vallado §10.3, p. 757") as t:
@@ -1296,13 +1304,12 @@ class Lecture(LectureScene):
             self.at(t, T[1][0])
             self.play(GrowFromEdge(bars[6], DOWN), FadeIn(note[1]), run_time=1.0)
 
-        far, xsf, clipf = self.bars_log(RMS_FAR[:4], 1.4, 3.8, y0, y1, lo, hi, BAD, w=0.4)
+        far, xsf, clipf = self.bars_log(RMS_FAR[:4], 3.4, 5.8, y0, y1, lo, hi, BAD, w=0.4)
         assert clipf == [False, True, True, True]
-        base = ok(Line([1.3, y0, 0], [3.9, y0, 0], color=GREY_B, stroke_width=4))
-        topf = Text("diverges", font_size=TX, color=BAD).move_to([5.3, 1.0, 0])
-        g5 = VGroup(Text("start", font_size=TS, color=BAD), Text("5× farther", font_size=TS, color=BAD)
-                    ).arrange(DOWN, buff=0.15).move_to([5.3, -1.2, 0])
-        self.req(g5.get_right()[0] < CX1, 19)
+        base = ok(Line([3.3, y0, 0], [5.9, y0, 0], color=GREY_B, stroke_width=4))
+        topf = Text("diverges", font_size=TX, color=BAD).move_to([5.6, 2.35, 0])
+        g5 = Text("start 5× farther:", font_size=TS, color=BAD).next_to(topf, LEFT, buff=0.25)
+        self.req(g5.get_left()[0] > 0.6 and topf.get_right()[0] < CX1, 19)
         txt = ("Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every "
                "step. A start close to the truth is why lesson three exists.")
         with self.S(txt, cite="Vallado §10.3, p. 756", tone="key") as t:
@@ -1398,8 +1405,8 @@ class Lecture(LectureScene):
                       ).arrange(DOWN, buff=0.35)
         self.fitw(nees, CX1 - CX0 - 0.6)
         nees.move_to([0, 0.6, 0])
-        txt = ("Second check, in simulation. Repeat the fit with new noise, and compute the NEES, e transposed, P "
-               "inverse, e. If the estimator is consistent, it follows a chi square law. Its mean is six, one "
+        txt = ("Second check, in simulation. Repeat the fit with new noise, and compute the NEES. That is e transposed, "
+               "times P inverse, times e. For a consistent estimator, it follows a chi square law. Its mean is six, one "
                "for each state element.")
         with self.S(txt, cite="Chen et al., arXiv:1807.08855, §II, p. 2, Eq. (18); Chen et al., arXiv:2306.07225, "
                               "§III.A, p. 6, Eqs. (10)–(11); lesson m08 L4") as t:
@@ -1483,9 +1490,9 @@ class Lecture(LectureScene):
             return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
         # 1: station, rho
         m = mid(0)
-        c = m + np.array([-0.6, -0.95, 0])
-        g = VGroup(earth_disc(c, 0.55), polyline(arc_pts(c, 1.6, 150, 25), GREY_B, 4))
-        pst, psat = c + 0.55 * dirv(65), c + 1.6 * dirv(100)
+        c = m + np.array([-0.3, -0.55, 0])
+        g = VGroup(earth_disc(c, 0.45), polyline(arc_pts(c, 1.4, 160, 20), GREY_B, 4))
+        pst, psat = c + 0.45 * dirv(55), c + 1.4 * dirv(120)
         g.add(ok(arrow2(pst, psat, DC, 6, 0.18)), dot(psat, WHITE, 0.08))
         out.append(VGroup(g, cap(0, MathTex(r"\rho,\ \dot\rho", font_size=MS))))
         # 2: the nudge gap

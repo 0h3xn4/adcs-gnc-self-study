@@ -713,8 +713,8 @@ class Lecture(LectureScene):
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
         txt = ("This is Module eight, lesson three. Lesson two connected two positions in a given time. Today you "
-               "find a first orbit from a few observations. Lesson four then improves that orbit, with batch least "
-               "squares.")
+               "find a first orbit from a few observations. Lesson four then improves that orbit, with a least "
+               "squares fit.")
         with self.S(txt, cite="Vallado §10.4, p. 766; lesson m08 L3") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
@@ -984,7 +984,7 @@ class Lecture(LectureScene):
         a1 = ok(arrow2(o, tip1, MC, 6, 0.2))
         shadow = VGroup(dashed(tip1, [4.6, -1.3, 0], GREY_B), dashed(o, [4.6, -1.3, 0], GREY_B))
         l2 = MathTex(r"\mathbf r_2", font_size=MS, color=RC).next_to([4.4, -1.85, 0], RIGHT, buff=0.12)
-        l3 = MathTex(r"\mathbf r_3", font_size=MS, color=RC).next_to([2.4, -1.0, 0], LEFT, buff=0.1)
+        l3 = MathTex(r"\mathbf r_3", font_size=MS, color=RC).move_to([1.95, -0.85, 0])
         l1 = MathTex(r"\mathbf r_1", font_size=MS, color=MC).next_to(tip1, RIGHT, buff=0.12)
         sk = Text("sketch, angle enlarged", font_size=TS, color=GREY_B).move_to([3.5, CY0 + 0.2, 0])
         cop = VGroup(Text("noisy data: r1 leaves", font_size=TS, color=WHITE),
@@ -1178,11 +1178,12 @@ class Lecture(LectureScene):
                     Text("3°: may be acceptable", font_size=TS, color=HC).move_to([A(3) - 0.2, ya - 1.25, 0]))
         m70 = VGroup(Dot([A(70), ya, 0], radius=0.11, color=BAD),
                      Text("70°: erroneous", font_size=TS, color=BAD).move_to([A(70) - 0.6, ya - 1.25, 0]))
-        hgl = Text("for Herrick-Gibbs:", font_size=TS, color=GREY_B).move_to([-4.0, ya - 1.25, 0])
+        hgl = Text("for Herrick-Gibbs:", font_size=TS, color=GREY_B)
+        row = VGroup(hgl, m3[1], m70[1]).arrange(RIGHT, buff=0.45).move_to([0, ya - 1.3, 0])
+        self.fitw(row, CX1 - CX0 - 0.2)
         noise = Text("closer vectors: noise hurts more", font_size=TS, color=WHITE).move_to([0, -2.75, 0])
         xl = Text("spacing between positions", font_size=TS, color=GREY_B).move_to([0, 1.9, 0])
         self.req(lhg.get_left()[0] > CX0 and lg.get_right()[0] < CX1 and m70[1].get_right()[0] < CX1, 8)
-        self.req(hgl.get_right()[0] < m3[1].get_left()[0] - 0.1 and m3[1].get_right()[0] < m70[1].get_left()[0] - 0.1, 9)
         txt = ("So when do you use which? The book puts the crossover between one and five degrees. For Herrick "
                "Gibbs, it says three degrees may be acceptable, and seventy degrees erroneous. And the closer the vectors, "
                "the more the observation errors hurt.")
