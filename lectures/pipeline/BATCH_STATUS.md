@@ -17,9 +17,9 @@ m05/L1_least_squares: verified (2 WRONG, 2 UNSUPPORTED, layout); writer applying
 m05/L2_kalman_filter: writer done (8.3 min, 0 visual); verifier running
 m05/L3_discretization: writer running
 m05/L4_consistency: writer running
-Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0). Next: finish M04 L2-L4, ship Module 4 rest; then m05.
+Shipped: Module 3 + M04 L1 in PR 48 (aa7038b), release PR 49 (0.3.0); M04 L2-L4 in PR 50 (090f83f), release PR 51 (0.4.0, f41b2cb). Next: Module 5.
 Note: unspaced acronyms (RK4, EKF) are spoken as plain letters (checked with phonon_text); only spaced capitals become 'matrix ...'.
-Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab.
+Releases: create in the GitHub UI (REST release creation is refused for this session type, HTTP 403): v0.2.0 on 47e84e4, v0.3.0 on 07d69ab, v0.4.0 on f41b2cb.
 PHONON_RESPELL (2026-12-08): added precess*, nutation, sidereal. M02 L3 (already shipped) says "procession"/"mutation": re-render it (cached clips without these words stay as they are) and ship the fix with Module 3.
 PHONON_RESPELL (2026-12-09): added apoapsis, oblate, perifocal (3 of 3 seeds each). Tested and NOT added: conic and equinoctial (already said right; Whisper only spells them differently), Vallado (no respelling clean; writers say "the book"). Re-render queue after this: M02 L3 (oblate x4), M03 L1 (apoapsis 368.7 s), M03 L4 (apoapsis 544.8 s).
 PHONON_RESPELL (2026-12-09, later): nutation is now "noo-tation" ("new-tation" gave "mutation" in 2 M02 L3 clips; "noo-tation" 6/6 clean in context). M03 L1 done. Re-render M02 L3 and M03 L4 again (done, shipped).
