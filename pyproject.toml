@@ -32,5 +32,9 @@ gnclab = "gnclab.cli:main"
 [tool.setuptools.packages.find]
 include = ["gnclab*", "workspace*"]
 
+[tool.setuptools.package-data]
+# The C stub of Module 10 (pristine copy, see gnclab/stubs/__init__.py).
+"gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -32,7 +32,7 @@ offer the allowed alternative. The learner wrote these rules on purpose.
 
 Follow `docs/module-template.md`. In short: content file
 `gnclab/content/mXX.py`, lesson Markdown in `lessons/mXX/`, a workspace
-stub, graders in `graders/mXX/`, project brief in `projects/`, tool tests
+stub (and the same file in `gnclab/stubs/`, which the tool tests use), graders in `graders/mXX/`, project brief in `projects/`, tool tests
 in `tests/`. Validate every grader against a reference solution **kept
 outside the repository** (scratchpad), plus deliberately wrong variants
 that each must fail. Never commit a reference solution.
