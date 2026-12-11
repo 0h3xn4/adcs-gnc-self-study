@@ -75,7 +75,9 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
 
     s = sub.add_parser("lessons", help="build lesson notebooks from their Markdown sources")
-    s.add_argument("--force", action="store_true", help="overwrite existing notebooks")
+    s.add_argument("--force", action="store_true",
+                   help="rebuild existing notebooks (each old one is saved to "
+                        "notebooks/backup/ first)")
     s.add_argument("--module", help="only this module, e.g. m02")
 
     a = p.parse_args(argv)
@@ -134,8 +136,7 @@ def _main(argv: list[str] | None) -> int:
         print(f"Deleted {len(files)} progress file(s). Start with `gnclab next`.")
     elif a.cmd == "lessons":
         from gnclab.notebooks import build
-        written = build(a.force, a.module)
-        print("\n".join(written) if written else "Nothing to build (use --force to overwrite).")
+        print("\n".join(build(a.force, a.module).lines(a.module)))
     return 0
 
 

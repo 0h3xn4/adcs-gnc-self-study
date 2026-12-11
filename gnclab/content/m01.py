@@ -359,28 +359,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m01.L1", "Frames and direction cosine matrices",
-        "lessons/m01/L1_frames_and_dcms.ipynb", "graders/m01/test_l1_frames.py",
+        "notebooks/m01/L1_frames_and_dcms.ipynb", "graders/m01/test_l1_frames.py",
         ["m01.elementary", "m01.composition", "m01.axis-angle"],
         ["State what A_BN does to vector components (passive convention).",
          "Write R1, R2, R3 from memory and compose rotations in the right order.",
          "Get the principal axis and angle from a DCM, also near 0 and 180 deg."]),
     Lesson(
         "m01.L2", "Euler angles and gimbal lock",
-        "lessons/m01/L2_euler_angles.ipynb", "graders/m01/test_l2_euler.py",
+        "notebooks/m01/L2_euler_angles.ipynb", "graders/m01/test_l2_euler.py",
         ["m01.euler321", "m01.gimbal-lock"],
         ["Convert between 3-2-1 Euler angles and a DCM in both directions.",
          "Derive the Euler angle rates from body rates.",
          "Explain gimbal lock with the rate equation and show it numerically."]),
     Lesson(
         "m01.L3", "Quaternions",
-        "lessons/m01/L3_quaternions.ipynb", "graders/m01/test_l3_quaternions.py",
+        "notebooks/m01/L3_quaternions.ipynb", "graders/m01/test_l3_quaternions.py",
         ["m01.quat-def", "m01.quat-product", "m01.quat-error"],
         ["Build q from axis and angle and A(q) from q.",
          "Use the M&C product convention and know how it differs from Hamilton.",
          "Compute an attitude error that is correct for q and -q."]),
     Lesson(
         "m01.L4", "Attitude kinematics and integration",
-        "lessons/m01/L4_kinematics.ipynb", "graders/m01/test_l4_kinematics.py",
+        "notebooks/m01/L4_kinematics.ipynb", "graders/m01/test_l4_kinematics.py",
         ["m01.quat-kinematics", "m01.integration"],
         ["Write dq/dt = 1/2 Xi(q) omega and use it.",
          "Propagate attitude exactly for constant rate and with RK4 for varying rate.",

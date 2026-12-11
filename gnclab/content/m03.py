@@ -566,28 +566,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m03.L1", "The two-body problem",
-        "lessons/m03/L1_two_body.ipynb", "graders/m03/test_l1_two_body.py",
+        "notebooks/m03/L1_two_body.ipynb", "graders/m03/test_l1_two_body.py",
         ["m03.energy", "m03.period", "m03.conics"],
         ["Write the two-body equation of motion and integrate it.",
          "Compute and use the integrals: angular momentum, energy, eccentricity vector.",
          "Use the conic equation, vis-viva and Kepler's third law."]),
     Lesson(
         "m03.L2", "Classical orbital elements",
-        "lessons/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
+        "notebooks/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
         ["m03.coe-h", "m03.coe-quadrants", "m03.special-angles"],
         ["Convert a state vector to classical elements and back.",
          "Do every quadrant check right.",
          "Handle circular and equatorial orbits with the special angles."]),
     Lesson(
         "m03.L3", "Kepler's equation and propagation",
-        "lessons/m03/L3_kepler_propagation.ipynb", "graders/m03/test_l3_kepler.py",
+        "notebooks/m03/L3_kepler_propagation.ipynb", "graders/m03/test_l3_kepler.py",
         ["m03.kepler-eq", "m03.anomalies", "m03.time-of-flight", "m03.lagrange-fg"],
         ["Solve Kepler's equation robustly for e up to 0.99 and for hyperbolas.",
          "Convert between true, eccentric, hyperbolic and mean anomaly.",
          "Propagate a state with f and g functions and verify it numerically."]),
     Lesson(
         "m03.L4", "Frames and time",
-        "lessons/m03/L4_frames_and_time.ipynb", "graders/m03/test_l4_frames_time.py",
+        "notebooks/m03/L4_frames_and_time.ipynb", "graders/m03/test_l4_frames_time.py",
         ["m03.julian-date", "m03.sidereal", "m03.geodetic", "m03.local-frames"],
         ["Compute Julian dates and GMST (IAU-82).",
          "Rotate ECI to ECEF and state what that simple rotation ignores.",
