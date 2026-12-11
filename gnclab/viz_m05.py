@@ -11,6 +11,8 @@ import numpy as np
 import scipy.linalg as sla
 from scipy import stats
 
+from gnclab.viz import slider
+
 
 def _ellipse(P, k=1.0, n=200):
     t = np.linspace(0, 2 * np.pi, n)
@@ -21,7 +23,7 @@ def _ellipse(P, k=1.0, n=200):
 def sampling_explorer():
     """Sliders: two standard deviations and a correlation. Shows samples from
     N(0, P) made with a Cholesky factor, and the 1- and 2-sigma ellipses."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(sigma1=2.0, sigma2=1.0, rho=0.6):
         P = np.array([[sigma1 ** 2, rho * sigma1 * sigma2], [rho * sigma1 * sigma2, sigma2 ** 2]])
@@ -37,9 +39,10 @@ def sampling_explorer():
         ax.legend(loc="upper left")
         plt.show()
 
-    interact(show, sigma1=FloatSlider(min=0.2, max=3, step=0.1, value=2.0),
-             sigma2=FloatSlider(min=0.2, max=3, step=0.1, value=1.0),
-             rho=FloatSlider(min=-0.99, max=0.99, step=0.01, value=0.6))
+    interact(show, sigma1=slider("sigma1, standard deviation of x1 (-)",
+                                 min=0.2, max=3, step=0.1, value=2.0),
+             sigma2=slider("sigma2, standard deviation of x2 (-)", min=0.2, max=3, step=0.1, value=1.0),
+             rho=slider("rho, correlation of x1 and x2 (-)", min=-0.99, max=0.99, step=0.01, value=0.6))
 
 
 def conditioning_demo():
@@ -159,7 +162,7 @@ def _mc_nees(q_true, q_filter, r=1.0, dt=1.0, steps=60, runs=100, seed=3):
 def consistency_demo():
     """Slider: ratio of the filter's q to the true q. 100 Monte Carlo runs of a
     constant-velocity tracker; average NEES and NIS with 95 % chi-square bounds."""
-    from ipywidgets import FloatLogSlider, interact
+    from ipywidgets import interact
 
     def show(q_ratio=1.0):
         runs = 100
@@ -174,7 +177,8 @@ def consistency_demo():
             a.legend(fontsize=8)
         plt.show()
 
-    interact(show, q_ratio=FloatLogSlider(base=10, min=-3, max=2, step=0.25, value=1.0))
+    interact(show, q_ratio=slider("q_filter / q_true (-)",
+                                  log=True, base=10, min=-3, max=2, step=0.25, value=1.0))
 
 
 def smoother_demo(seed=4):

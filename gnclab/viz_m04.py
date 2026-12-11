@@ -10,6 +10,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from gnclab.viz import slider
+
 MU = 3.986004418e14
 R_E = 6378137.0
 J2 = 1.08262668e-3
@@ -100,7 +102,7 @@ def energy_two_ways(h_km=500.0, e=0.05, i_deg=60.0, hours=6.0):
 
 def sun_sync_curve():
     """Sun-synchronous inclination versus altitude (circular orbits)."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     hs = np.linspace(200e3, 1500e3, 200)
 
@@ -118,7 +120,8 @@ def sun_sync_curve():
         ax.grid(alpha=0.3)
         plt.show()
 
-    interact(show, altitude_km=FloatSlider(min=200, max=1500, step=10, value=550))
+    interact(show, altitude_km=slider("altitude of the circular orbit (km)",
+                                      min=200, max=1500, step=10, value=550))
 
 
 def atmosphere_plot(table):

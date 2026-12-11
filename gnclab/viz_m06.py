@@ -12,6 +12,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 from scipy.stats import chi2
 
+from gnclab.viz import slider
+
 
 def _ellipse(ax, mean, cov, nsig=2.0, **kw):
     val, vec = np.linalg.eigh(cov)
@@ -27,7 +29,7 @@ def _polar(rb):
 def linearization_banana():
     """Sliders: range, range noise, bearing noise. Shows the true distribution of a
     range/bearing fix in x-y (Monte Carlo) against its linearised Gaussian."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(range_m=100.0, sigma_range_m=2.0, sigma_bearing_deg=15.0):
         rng = np.random.default_rng(0)
@@ -53,15 +55,16 @@ def linearization_banana():
         print(f"mean x: samples {xy[:, 0].mean():.2f} m, linearised {range_m:.2f} m")
 
     interact(show,
-             range_m=FloatSlider(min=10, max=1000, step=10, value=100),
-             sigma_range_m=FloatSlider(min=0.1, max=20, step=0.1, value=2.0),
-             sigma_bearing_deg=FloatSlider(min=0.5, max=45, step=0.5, value=15.0))
+             range_m=slider("range (m)", min=10, max=1000, step=10, value=100),
+             sigma_range_m=slider("range noise, 1 sigma (m)", min=0.1, max=20, step=0.1, value=2.0),
+             sigma_bearing_deg=slider("bearing noise, 1 sigma (deg)",
+                                      min=0.5, max=45, step=0.5, value=15.0))
 
 
 def wahba_geometry():
     """Sliders: angle between two measured directions and their noise. Shows the
     scatter of the optimal attitude error about each body axis (scipy solver)."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(angle_deg=90.0, noise_deg=0.5):
         rng = np.random.default_rng(1)
@@ -82,8 +85,10 @@ def wahba_geometry():
                title=f"Two vectors {angle_deg:.0f} deg apart, noise {noise_deg:.2f} deg")
         plt.show()
 
-    interact(show, angle_deg=FloatSlider(min=2, max=90, step=1, value=90),
-             noise_deg=FloatSlider(min=0.05, max=2, step=0.05, value=0.5))
+    interact(show, angle_deg=slider("angle between the two directions (deg)",
+                                    min=2, max=90, step=1, value=90),
+             noise_deg=slider("noise per vector axis, 1 sigma (deg)",
+                              min=0.05, max=2, step=0.05, value=0.5))
 
 
 # ---- helpers that plot YOUR results --------------------------------------------

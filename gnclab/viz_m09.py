@@ -11,6 +11,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from gnclab.viz import slider
+
 G0 = 9.80665
 
 
@@ -62,7 +64,7 @@ def _min_energy_numeric(r0, v0, g, tf, n=200):
 def descent_tgo_explorer():
     """Slider for the flight time: minimum-energy thrust profile and the
     delta-v it costs. Solved numerically, not with the lesson's formula."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     r0, v0, g = np.array([2000.0, -500, 1500]), np.array([-40.0, 10, -30]), np.array([0, 0, -1.62])
     tfs = np.linspace(25, 250, 90)
@@ -86,4 +88,4 @@ def descent_tgo_explorer():
         plt.tight_layout()
         plt.show()
 
-    interact(show, t_f=FloatSlider(min=25, max=250, step=5, value=70))
+    interact(show, t_f=slider("flight time t_f (s)", min=25, max=250, step=5, value=70))
