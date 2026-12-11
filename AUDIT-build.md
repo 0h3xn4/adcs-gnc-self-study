@@ -15,8 +15,8 @@
 | Clean `pip install -e .`, Python 3.13 | OK, 22 s, venv 724 MB |
 | Clean install with Python 3.10 (lowest allowed) | OK |
 | Unit tests, Python 3.13 and 3.10 | 340 passed, 65 skipped (16 lecture tests and 49 e2e tests skipped by design) |
-| End-to-end tests (`GNCLAB_E2E=1`) with today's dependency versions | **Hangs** at the first lesson notebook (see BLD-08) |
-| Same, with `ipykernel` 6.31 instead of 7.4 | first notebook passes in 8 s (full run: see note at the end) |
+| End-to-end tests (`GNCLAB_E2E=1`) with today's dependency versions | **Hangs** at the first lesson notebook (BLD-08) |
+| Same, with `ipykernel` 6.31 instead of 7.4 | CLI and drill tests pass; hangs at the 5th notebook (BLD-08) |
 | Non-editable install (`pip install .`) | Broken (BLD-04) |
 | `pip-audit` on the 130 packages resolved today | No known vulnerabilities |
 | `pip-audit` on the minimum versions that `pyproject.toml` allows | 19 advisory IDs (BLD-05) |
@@ -25,6 +25,9 @@
 | Author e-mail addresses in history | Personal address on 27 commits (BLD-01) |
 | Relative links in all Markdown files (outside `archive/`) | 1 broken (BLD-19) |
 | CLI start-up time | about 1.2 s per command (BLD-16) |
+
+Not run: Windows, macOS, the lecture build (`.[lectures]`, manim, LaTeX), and a
+complete e2e pass (it hangs here, BLD-08; CI passes it on GitHub runners).
 
 ## Findings, ranked
 
@@ -37,7 +40,7 @@
 | BLD-05 | Medium | Minimum versions allow JupyterLab, pytest and Markdown with known vulnerabilities |
 | BLD-06 | Medium | No pinned or tested dependency set for learners; CI tests one Python on one OS |
 | BLD-07 | Medium | The running version cannot be seen and no version is tagged |
-| BLD-08 | Medium | End-to-end notebook test hangs with ipykernel 7.4; CI jobs have no time limit |
+| BLD-08 | Medium | End-to-end notebook test hangs on some machines; CI jobs have no time limit |
 | BLD-09 | Medium | `main` has no branch protection; work-in-progress commits reached `main` before |
 | BLD-10 | Medium | A damaged `progress/state.json` stops every command with a traceback |
 | BLD-11 | Medium | Lecture verification records cannot be re-run by a reviewer |
@@ -163,7 +166,7 @@
   numpy 2.5, scipy 1.18, ipykernel 7.4). Two colleagues who install a week
   apart can get different numerical libraries, and a breaking release can
   stop the graders or change results with no change in this repository.
-  BLD-08 is an example: today's ipykernel breaks the notebook test here.
+  BLD-08 shows how a newer ipykernel changes test behaviour here.
   The lecture pipeline already has `lectures/pipeline/constraints-lectures.txt`;
   the learner install has nothing similar. `requires-python >=3.10` is
   claimed, but CI tests only 3.12. (I ran the unit tests on 3.10 and 3.13:
@@ -197,27 +200,35 @@
   "the owner creates the tag", so the documented process matches what
   happens.
 
-### BLD-08 (Medium): end-to-end notebook test hangs with ipykernel 7.4; CI jobs have no time limit
+### BLD-08 (Medium): end-to-end notebook test hangs on some machines; CI jobs have no time limit
 
 - **Where:** `tests/test_e2e.py:85` (`NotebookClient(..., timeout=600)`),
   `.github/workflows/tool-tests.yml` (no `timeout-minutes`).
-- **What:** with today's resolved versions (ipykernel 7.4.0,
-  jupyter_client 8.10.0, nbclient 0.11.0) the e2e run stops at the first
-  notebook, `lessons/m01/L1_frames_and_dcms.ipynb`, cell 1 (the ipywidgets
-  "See it" cell). Both the test process and the kernel sit idle, each
-  waiting for the other. It happened in 4 of 4 pytest runs here, on
-  Python 3.12 and 3.13. With `ipykernel` 6.31 the same test passes in 8 s.
-  The GitHub runner installs the same 7.4.0 and passes today (e2e takes
-  6 to 16 minutes), so the hang depends on the machine. Each hung cell
-  waits up to 600 s, and without `timeout-minutes` a hung CI job runs
-  until GitHub's 6-hour limit. A colleague who runs the documented e2e
-  command on their machine can meet the same hang.
-- **Confirmed:** reproduced here (stack dumps of both processes taken with
-  py-spy); not reproduced on the GitHub runner.
+- **What:** in this cloud container the e2e run stops on a notebook cell
+  that opens an ipywidgets explorer ("See it" cells). Both the test process
+  and the kernel sit idle, each waiting for the other (stack dumps of both
+  taken with py-spy).
+  - ipykernel 7.4.0 (what pip installs today): hangs at the first
+    notebook, `lessons/m01/L1_frames_and_dcms.ipynb` cell 1, in 4 of 4
+    pytest runs (Python 3.12 and 3.13).
+  - ipykernel 6.31.0: passes the first four notebooks, then hangs at
+    `lessons/m02/L2_euler_equations.ipynb` cell 1 (`polhode_explorer()`).
+  - Run alone outside pytest, the same cells usually finish in about 2 s.
+
+  The GitHub runner installs the same versions and passes today (e2e takes
+  6 to 16 minutes), so the hang is intermittent and depends on the machine.
+  Each hung cell waits up to 600 s, and without `timeout-minutes` a hung CI
+  job runs until GitHub's 6-hour limit. A colleague who runs the documented
+  e2e command can meet the same hang and has no way to tell it from a slow
+  test.
+- **Confirmed:** reproduced here (5 runs); not reproduced on the GitHub
+  runner. Root cause not found.
 - **Proposed fix:** add `timeout-minutes: 30` to both CI jobs; lower the
-  per-cell timeout to about 120 s; pin `ipykernel` in the constraints file
-  of BLD-06 until the cause is found. Root cause still open (likely the
-  ipykernel 7 shell-channel thread with the widget comm messages).
+  per-cell timeout to about 120 s so a hang fails fast with the notebook
+  name; in the e2e test, stub the widget explorers (or set an environment
+  flag that makes them draw once without `interact`) so the test checks
+  lesson code, not widget messaging. Pin `ipykernel` in the constraints
+  file of BLD-06.
 
 ### BLD-09 (Medium): `main` has no branch protection
 
