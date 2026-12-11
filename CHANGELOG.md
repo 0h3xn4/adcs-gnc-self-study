@@ -28,6 +28,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   traceback. Each save keeps the previous state in `state.json.bak`.
 - A notebook and a terminal that record results at the same time no longer
   lose an update (lock file `progress/state.lock`).
+- `gnclab check` reads and writes its grader files and output as UTF-8, so a
+  non-UTF-8 locale cannot break a grader run. The result is recorded before
+  the check marks are printed, so a console that cannot show them no longer
+  loses the result.
 
 ## [0.10.2] - 2026-12-11
 
