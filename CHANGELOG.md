@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-11
+
+### Fixed
+
+- Module 1 lectures: clearer spoken wording for the current voice. L1 says
+  "the first axis of N" (the voice ran "n one" into "none"); L2 says "At
+  eighty degrees, it is three point five" (heard as "eighty-three point
+  five" before). L1 to L3 were re-rendered and listen-checked.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added
