@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1] - 2026-12-11
+
+### Fixed
+
+- Lecture voice: respellings for a lone lowercase "s", Phi, chi, Hohmann
+  and bi-elliptic, so the speech engine says them as written.
+- Module 5 lecture L3: reworded one line that the voice check heard as
+  "V times X".
+
 ## [0.9.0] - 2026-12-11
 
 ### Added
