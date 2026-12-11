@@ -11,6 +11,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.linalg import expm
 
+from gnclab.viz import slider
+
 MU = 3.986004418e14
 R_E = 6378137.0
 W_E = 7.292115e-5
@@ -89,7 +91,7 @@ def _cw_A(n):
 def cw_explorer():
     """Sliders: initial RIC relative state. Shows the in-plane CW trajectory
     (in-track horizontal, radial vertical) over three orbits."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     n = np.sqrt(MU / (R_E + 400e3) ** 3)
     T = 2 * np.pi / n
@@ -113,7 +115,7 @@ def cw_explorer():
         plt.show()
 
     interact(show,
-             x0=FloatSlider(min=-1000, max=1000, step=50, value=0),
-             y0=FloatSlider(min=-2000, max=2000, step=100, value=0),
-             xdot0=FloatSlider(min=-1, max=1, step=0.05, value=0),
-             ydot0=FloatSlider(min=-2, max=2, step=0.05, value=0))
+             x0=slider("x0, radial, + away from Earth (m)", min=-1000, max=1000, step=50, value=0),
+             y0=slider("y0, in-track, + along the velocity (m)", min=-2000, max=2000, step=100, value=0),
+             xdot0=slider("x-dot0, radial rate (m/s)", min=-1, max=1, step=0.05, value=0),
+             ydot0=slider("y-dot0, in-track rate (m/s)", min=-2, max=2, step=0.05, value=0))

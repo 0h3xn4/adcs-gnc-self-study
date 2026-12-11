@@ -12,6 +12,8 @@ import numpy as np
 from scipy import signal
 from scipy.integrate import solve_ivp
 
+from gnclab.viz import slider
+
 
 # ---------------------------------------------------------------- L1
 
@@ -38,10 +40,10 @@ def second_order_step(zeta=0.4, wn=2.0):
 
 def second_order_explorer():
     """Sliders for zeta and wn."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
     interact(second_order_step,
-             zeta=FloatSlider(min=0.05, max=1.5, step=0.05, value=0.4),
-             wn=FloatSlider(min=0.5, max=10, step=0.5, value=2.0))
+             zeta=slider("damping ratio zeta (-)", min=0.05, max=1.5, step=0.05, value=0.4),
+             wn=slider("natural frequency wn (rad/s)", min=0.5, max=10, step=0.5, value=2.0))
 
 
 # ---------------------------------------------------------------- L2

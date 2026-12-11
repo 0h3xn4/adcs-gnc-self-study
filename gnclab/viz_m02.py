@@ -12,6 +12,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
+from gnclab.viz import slider
+
 _COLORS = ["tab:red", "tab:green", "tab:blue"]
 
 
@@ -38,30 +40,28 @@ def _sat_inertia(panel_deg, boom):
 
 def inertia_explorer():
     """Sliders: panel angle and boom length. Shows CM, principal moments and axes."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(panel_deg=0.0, boom=1.0):
         m, rc, I = _sat_inertia(panel_deg, boom)
         w, V = np.linalg.eigh(I)
         angles = np.linspace(0, 180, 91)
         curves = np.array([np.linalg.eigvalsh(_sat_inertia(a, boom)[2]) for a in angles])
-        fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+        fig, ax = plt.subplots(figsize=(6, 4))
         for i in range(3):
-            ax[0].plot(angles, curves[:, i], color=_COLORS[i], label=f"I{i + 1}")
-            ax[0].plot(panel_deg, w[i], "o", color=_COLORS[i])
-        ax[0].set(xlabel="panel angle about the boom (deg)", ylabel="principal moment (kg m^2)",
-                  title="principal moments, ascending")
-        ax[0].legend()
-        ax[1].axis("off")
-        ax[1].text(0, 0.95, f"mass {m:.0f} kg\nCM = {np.round(rc, 3)} m\n\nI_B (about CM) =\n"
-                   + "\n".join("[" + "  ".join(f"{x:+8.2f}" for x in row) + "]" for row in I)
-                   + f"\n\ntrace = {np.trace(I):.2f}\nprincipal axes (columns of eigh):\n"
-                   + "\n".join("[" + "  ".join(f"{x:+.3f}" for x in row) + "]" for row in V),
-                   va="top", family="monospace")
+            ax.plot(angles, curves[:, i], color=_COLORS[i], label=f"I{i + 1}")
+            ax.plot(panel_deg, w[i], "o", color=_COLORS[i])
+        ax.set(xlabel="panel angle about the boom (deg)", ylabel="principal moment (kg m^2)",
+               title="principal moments, ascending")
+        ax.legend()
         plt.show()
+        print(f"mass {m:.0f} kg\nCM (in B) = {np.round(rc, 3)} m\n\nI_B (about CM, kg m^2) =\n"
+              + "\n".join("[" + "  ".join(f"{x:+8.2f}" for x in row) + "]" for row in I)
+              + f"\n\ntrace = {np.trace(I):.2f} kg m^2\nprincipal axes (columns of eigh):\n"
+              + "\n".join("[" + "  ".join(f"{x:+.3f}" for x in row) + "]" for row in V))
 
-    interact(show, panel_deg=FloatSlider(min=0, max=180, step=5, value=0),
-             boom=FloatSlider(min=0.2, max=3.0, step=0.1, value=1.0))
+    interact(show, panel_deg=slider("panel angle about the boom (deg)", min=0, max=180, step=5, value=0),
+             boom=slider("boom length along b2 (m)", min=0.2, max=3.0, step=0.1, value=1.0))
 
 
 def _euler_free(I):
@@ -71,7 +71,7 @@ def _euler_free(I):
 
 def polhode_explorer():
     """Polhodes on the momentum sphere for one |H| and several energies."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(I2=6.0, elev=20.0, azim=40.0):
         I = np.array([4.0, I2, 8.0])
@@ -98,9 +98,10 @@ def polhode_explorer():
         ax.set_title("H seen in the body: blue circles the major axis, red the minor")
         plt.show()
 
-    interact(show, I2=FloatSlider(min=4.2, max=7.8, step=0.2, value=6.0),
-             elev=FloatSlider(min=-90, max=90, step=5, value=20),
-             azim=FloatSlider(min=-180, max=180, step=5, value=40))
+    interact(show, I2=slider("I2, the middle moment; I1 = 4, I3 = 8 (kg m^2)",
+                             min=4.2, max=7.8, step=0.2, value=6.0),
+             elev=slider("view elevation (deg)", min=-90, max=90, step=5, value=20),
+             azim=slider("view azimuth (deg)", min=-180, max=180, step=5, value=40))
 
 
 def intermediate_axis_demo(axis=1, perturbation=1e-3, t_final=120.0):
