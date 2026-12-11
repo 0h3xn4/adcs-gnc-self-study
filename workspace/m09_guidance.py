@@ -13,6 +13,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * SI units: m, s, kg, N, rad.
 * Lesson 1 (ascent): flat planet, uniform gravity g (a positive number,
   m/s^2), point mass, no drag, no lift. Planar motion. Cartesian state

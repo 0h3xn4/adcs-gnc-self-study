@@ -10,6 +10,7 @@ Rules
 
 Conventions (Markley & Crassidis, "M&C"; the graders enforce them)
 ------------------------------------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * A (also A_BN) is the attitude matrix / DCM. It maps the components of a
   vector in frame N to its components in frame B:  r_B = A @ r_N
   (M&C Eq. 2.99).

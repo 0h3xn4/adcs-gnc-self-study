@@ -7,8 +7,9 @@ Conventions:
 * SI units (m, m/s, s, kg, rad) unless a prompt says km or deg.
 * mu = 3.986004418e14 m^3/s^2, R_E = 6378137.0 m, g0 = 9.80665 m/s^2.
 * Prograde: (r x v)_z > 0.
-* RIC (LVLH/Hill) frame: x radial out, z along the chief's angular momentum,
-  y = z x x (in-track). CW equations:
+* RIC frame (Hill, Vallado RSW): x radial out, z along the chief's angular
+  momentum, y = z x x (in-track). Not the course LVLH of M03 L4 (M&C Eq. 2.78).
+  CW equations:
       xdd - 3 n^2 x - 2 n yd = 0,  ydd + 2 n xd = 0,  zdd + n^2 z = 0.
 """
 
@@ -441,35 +442,35 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m08.L1", "Impulsive manoeuvres and delta-v budgets",
-        "lessons/m08/L1_impulsive_manoeuvres.ipynb", "graders/m08/test_l1_manoeuvres.py",
+        "notebooks/m08/L1_impulsive_manoeuvres.ipynb", "graders/m08/test_l1_manoeuvres.py",
         ["m08.rocket", "m08.hohmann", "m08.plane-change"],
         ["Use the rocket equation to go between delta-v and propellant mass.",
          "Compute Hohmann and bi-elliptic transfers and know when each wins.",
          "Combine a plane change with a speed change and apply burns as vectors."]),
     Lesson(
         "m08.L2", "Universal variables and Lambert's problem",
-        "lessons/m08/L2_lambert.ipynb", "graders/m08/test_l2_lambert.py",
+        "notebooks/m08/L2_lambert.ipynb", "graders/m08/test_l2_lambert.py",
         ["m08.lambert-geometry", "m08.departure"],
         ["Propagate any conic with the universal variable and Stumpff functions.",
          "Solve Lambert's problem for the short and long way, prograde and retrograde.",
          "Build a porkchop-style delta-v grid and read it."]),
     Lesson(
         "m08.L3", "Initial orbit determination",
-        "lessons/m08/L3_initial_od.ipynb", "graders/m08/test_l3_iod.py",
+        "notebooks/m08/L3_initial_od.ipynb", "graders/m08/test_l3_iod.py",
         ["m08.iod-angles", "m08.gibbs"],
         ["Get a velocity from three positions with Gibbs and with Herrick-Gibbs.",
          "Know when each method is accurate.",
          "Determine an orbit from three angle observations with Gauss's method."]),
     Lesson(
         "m08.L4", "Batch least-squares orbit determination",
-        "lessons/m08/L4_batch_od.ipynb", "graders/m08/test_l4_batch_od.py",
+        "notebooks/m08/L4_batch_od.ipynb", "graders/m08/test_l4_batch_od.py",
         ["m08.lsq", "m08.od-models"],
         ["Integrate the state transition matrix with the variational equations.",
          "Linearise range and range-rate measurements.",
          "Run differential correction and interpret the covariance."]),
     Lesson(
         "m08.L5", "Relative motion and Monte Carlo",
-        "lessons/m08/L5_relative_motion_mc.ipynb", "graders/m08/test_l5_relative_mc.py",
+        "notebooks/m08/L5_relative_motion_mc.ipynb", "graders/m08/test_l5_relative_mc.py",
         ["m08.cw", "m08.monte-carlo"],
         ["Use the CW equations in the RIC frame and convert ECI states to RIC.",
          "Target a two-impulse rendezvous.",

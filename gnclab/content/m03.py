@@ -566,28 +566,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m03.L1", "The two-body problem",
-        "lessons/m03/L1_two_body.ipynb", "graders/m03/test_l1_two_body.py",
+        "notebooks/m03/L1_two_body.ipynb", "graders/m03/test_l1_two_body.py",
         ["m03.energy", "m03.period", "m03.conics"],
         ["Write the two-body equation of motion and integrate it.",
          "Compute and use the integrals: angular momentum, energy, eccentricity vector.",
          "Use the conic equation, vis-viva and Kepler's third law."]),
     Lesson(
         "m03.L2", "Classical orbital elements",
-        "lessons/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
+        "notebooks/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
         ["m03.coe-h", "m03.coe-quadrants", "m03.special-angles"],
         ["Convert a state vector to classical elements and back.",
          "Do every quadrant check right.",
          "Handle circular and equatorial orbits with the special angles."]),
     Lesson(
         "m03.L3", "Kepler's equation and propagation",
-        "lessons/m03/L3_kepler_propagation.ipynb", "graders/m03/test_l3_kepler.py",
+        "notebooks/m03/L3_kepler_propagation.ipynb", "graders/m03/test_l3_kepler.py",
         ["m03.kepler-eq", "m03.anomalies", "m03.time-of-flight", "m03.lagrange-fg"],
         ["Solve Kepler's equation robustly for e up to 0.99 and for hyperbolas.",
          "Convert between true, eccentric, hyperbolic and mean anomaly.",
          "Propagate a state with f and g functions and verify it numerically."]),
     Lesson(
         "m03.L4", "Frames and time",
-        "lessons/m03/L4_frames_and_time.ipynb", "graders/m03/test_l4_frames_time.py",
+        "notebooks/m03/L4_frames_and_time.ipynb", "graders/m03/test_l4_frames_time.py",
         ["m03.julian-date", "m03.sidereal", "m03.geodetic", "m03.local-frames"],
         ["Compute Julian dates and GMST (IAU-82).",
          "Rotate ECI to ECEF and state what that simple rotation ignores.",
@@ -654,7 +654,7 @@ INTERVIEW = [
         "The difference reaches about 0.19 deg (about 11.5 arcmin) near 45 deg latitude on WGS-84 (M&C p. 35: 12 arcmin at most).",
         "Geodetic from ECEF needs iteration or a closed-form method; watch the poles (x = y = 0).",
     ]),
-    InterviewQuestion("m03.i10", "Define the RIC (or LVLH) frame and give a use.", [
+    InterviewQuestion("m03.i10", "Define the RIC frame, say how it differs from the course LVLH, and give a use.", [
         "R along r, C along h = r x v, I = C x R completes the right-handed frame.",
         "I equals the velocity direction only where the flight-path angle is zero: circular orbits, periapsis, apoapsis (Vallado p. 156).",
         "Uses: relative motion (Clohessy-Wiltshire, a rotated RSW, Vallado p. 389), rendezvous, describing orbital errors (radial/along/cross-track).",

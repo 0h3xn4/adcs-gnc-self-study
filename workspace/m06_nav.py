@@ -13,6 +13,7 @@ Rules
 
 Conventions (Markley & Crassidis; the graders enforce them)
 -----------------------------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * A (also A_BN) is the attitude matrix: r_B = A @ r_N (passive).
 * Quaternions are numpy arrays [q1, q2, q3, q4], scalar LAST.
   Product: A(q ⊗ p) == A(q) @ A(p).

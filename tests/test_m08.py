@@ -263,7 +263,7 @@ def test_lessons_reference_existing_files():
     assert len(M08.lessons) == 5
     for lesson in M08.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M08.concepts
     assert (root / M08.project).exists()

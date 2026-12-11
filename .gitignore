@@ -9,3 +9,8 @@ progress/state.lock
 media/
 lectures/build/
 transfer/
+# Lesson notebooks are built from lessons/*.md by `gnclab lessons` and are
+# yours to edit, so git never tracks them (a lesson fix then never collides
+# with a notebook you ran).
+/notebooks/
+lessons/**/*.ipynb
