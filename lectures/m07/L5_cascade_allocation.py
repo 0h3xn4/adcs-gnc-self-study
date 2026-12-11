@@ -655,8 +655,8 @@ class Lecture(LectureScene):
         # recap of m07 L4 -------------------------------------------------------
         h_back = band_title("From lesson 4")
         th4 = self.l4_thumbs()
-        txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. With the sign "
-               "of delta q four, the body takes the short way. With torque limits, the proof no longer covers the "
+        txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of "
+               "delta q four keeps the turn on the shorter path. With torque limits, the proof no longer covers the "
                "loop. Lesson four named one option, a limit on the commanded rate.")
         with self.S(txt, cite="M&C §7.2, pp. 290–291, Eqs. (7.7), (7.12); lesson L4") as t:
             T = self.sent_times(t, txt)
@@ -1223,14 +1223,6 @@ class Lecture(LectureScene):
             self.play(Indicate(bc, color=DMP, scale_factor=2.0), run_time=1.0)
             self.at(t, T[2][0])
             self.play(Write(rt), run_time=1.5)
-
-        txt = ("In plain words, roll and pitch use the long arms as levers. Yaw only uses the small drag of the "
-               "rotors.")
-        with self.S(txt, cite="lesson L5", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Indicate(bd, color=BODY, scale_factor=1.04), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Indicate(VGroup(bc, lc), color=DMP, scale_factor=1.2), run_time=1.0)
 
         key = Text("yaw has the least authority", font_size=TX, color=DMP).move_to(P3(-2.6, -2.75))
         txt = ("Yaw has the least authority, by far. The same thrust change buys you about thirty nine times less "
