@@ -80,7 +80,7 @@ pose the check-yourself questions as such.
 | 28 | P0 = Λ⁻¹ (Vallado P = (AᵀWA)⁻¹, Eq. 10-14). Computed: σ_x, σ_y, σ_z = 3.9, 4.9, 7.9 m; position ≈ 10 m (1σ, √trace). | Vallado §10.3, p. 757, Eq. (10-14); lesson; computed | page image; numeric |
 | 29 | "These statistical values will be accurate only if our choice of models matches reality". | Vallado §10.3, p. 757 | page image |
 | 30 | Normalised residuals: each residual divided by its σ; rms near 1 means the residuals match the assumed noise (lesson; Eq. 10-18 divides by σ²). Computed: final rms 0.99. | lesson; Vallado §10.4, p. 768, Eq. (10-18); computed | lesson; page image; numeric |
-| 31 | (Computed, after the prediction) true noise 3 × the assumed σ: rms 3.0; lesson: much larger rms = a model error or optimistic sigmas; the covariance then understates the error by a factor of three in σ (P0 computed with the assumed σ, true noise 3σ). | lesson; Vallado §10.3, p. 757; computed | lesson text; numeric |
+| 31 | (Computed, after the prediction) true noise 3 × the assumed σ: rms 3.0; lesson: much larger rms = a model error or optimistic sigmas; the covariance then understates the error by a factor of three in σ; narration "the covariance then gives sigmas that are three times too small" (P0 computed with the assumed σ, true noise 3σ). | lesson; Vallado §10.3, p. 757; computed | lesson text; numeric |
 | 32 | NEES ε = eᵀP⁻¹e (Chen 2018 Eq. 18; Chen 2023 Eq. 7); for a consistent (tuned) estimator ε is χ² with n_x degrees of freedom (Chen 2018 p. 2; Chen 2023 Eq. 10) and E[ε] ≈ n_x (Chen 2023 Eq. 11); n_x = 6 here (lesson). | Chen 2018 §II, p. 2, Eq. (18); Chen 2023 §III.A, p. 6, Eqs. (10)–(11); lesson | text (Chen 2018); page image (Chen 2023) |
 | 33 | (Computed) 1000 runs with new noise, mean NEES 6.02; each run is one linearised correction from the true orbit (two of them checked against full nonlinear fits: equal to 10⁻³ σ); screen caption "(linearised fits)". | computed; Chen 2023 p. 6, Eq. (11) | numeric (asserted) |
 | 34 | Key: P only reflects the models used (p. 757); a sensor location off by 500 m puts at least that error into the orbit unless the OD picks up this bias (p. 827; screen "station off by 500 m → orbit off by ≥ 500 m, unless estimated"); "Even if our original state-space answer was perfect, it would still degrade over time due to force model errors" (p. 825). | Vallado §10.8.5, p. 827; §10.8.4, p. 825; §10.3, p. 757 | text; page image |
@@ -182,12 +182,18 @@ pose the check-yourself questions as such.
   sensitivities". Respelling request: Phi -> "fye" (not added by me).
   "six by six system" was heard "6x6" in the plain block; it now says "one
   system for six unknowns" (the screen keeps Λ: 6 × 6).
-  "range rate" was heard "range tree" once (goals block), right in all other
-  clips: recogniser ambiguity. "H tilde" was heard "H tilled" once.
+  After the verifier round: "range rate" in the goals block was heard
+  "range tree" in two renders; the block now says "linearize range, and range
+  rate" (heard right). "H tilde" was heard "H tilled" in two renders; the
+  block now says "Its partials form the matrix H tilde". "by a factor of three
+  in sigma" was heard "and sigma"; now "sigmas that are three times too
+  small". PHONON_RESPELL now maps Phi -> "fee": Phi heard "phi" in every
+  checked clip.
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m08/L4.mp4`): 8.5 min (511 s),
+Final render (scratchpad `lectures_v4/m08/L4.mp4`): see the end of this
+file for the render after the verifier round. Earlier render: 8.5 min (511 s),
 46 narration blocks, 1324 words, 32 citations, 0 visual findings, 0 style
 warnings. Long silences: the three prediction pauses (2.7 s each) and the
 three quick-check pauses (3.7–4.2 s) only. Frame review: a frame at the end

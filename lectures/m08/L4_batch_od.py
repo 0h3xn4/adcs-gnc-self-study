@@ -1097,7 +1097,7 @@ class Lecture(LectureScene):
         hint.move_to([0, -1.0, 0])
         self.req(hint.get_top()[1] < row.get_bottom()[1] - 0.3, 12)
         txt = ("Now link each measurement to the epoch. The model h predicts the range and range rate from a state. "
-               "Its partials, H tilde, form a matrix with two rows and six columns. One of its elements is your derivation, D six.")
+               "Its partials form the matrix H tilde, with two rows and six columns. One of its elements is your derivation, D six.")
         with self.S(txt, cite="lesson m08 L4; Vallado §10.4.1, pp. 762–763") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(b0), GrowArrow(a01), FadeIn(l01), FadeIn(b1)], rt=1.0)
@@ -1406,7 +1406,7 @@ class Lecture(LectureScene):
 
         r3 = MathTex(r"\text{rms} = %.1f" % RMS3[-1], font_size=MT, color=BAD).move_to(r1)
         txt = ("It rises to about three. A large RMS means a model error, or sigmas that are too optimistic. And the "
-               "covariance is then too small, by a factor of three in sigma.")
+               "covariance then gives sigmas that are three times too small.")
         with self.S(txt, cite="lesson m08 L4; Vallado §10.3, p. 757") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(c1), FadeIn(c3), ReplacementTransform(r1, r3), run_time=1.8)
