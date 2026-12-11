@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.3] - 2026-12-11
+
+### Changed
+
+- The review queue moves a concept up one box only when its review is due,
+  so at most one box per day. A correct answer before the due date counts
+  as practice. The retention line now says "next review in 7 days or more".
+- `gnclab next` opens the next module only after an oral exam score of at
+  least 7.0 (the examiner's pass mark). `gnclab status` shows the oral exam
+  as PASS or FAIL.
+- `grader_done` in `state.json` now means "the latest grader run passed"
+  (state format version 2). `first_passed` keeps the first passing date.
+  Version 1 files are migrated on load; the original is kept as
+  `progress/state.v1.json.bak`. Grader records now include the gnclab version.
+
+### Fixed
+
+- A grader run that fails after an earlier pass now shows the lesson as
+  REGRESSED in `status`, and `next` sends you back to it.
+- A damaged `state.json` (invalid JSON, git merge conflict markers, newer
+  format) now stops with the file name and recovery steps instead of a
+  traceback. Each save keeps the previous state in `state.json.bak`.
+- A notebook and a terminal that record results at the same time no longer
+  lose an update (lock file `progress/state.lock`).
+
 ## [0.10.2] - 2026-12-11
 
 ### Added
