@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.4] - 2026-12-11
+
+### Fixed
+
+- Every slider in the lesson explorers now names its quantity, its frame
+  where one applies, and its unit, for example "x0, radial, + away from
+  Earth (m)" or "1st, yaw about axis 3 (deg)". Long labels show in full.
+- The axis-angle, Euler and inertia explorers print their matrices as text
+  below the figure, so you can zoom, copy and screen-read them.
+
 ## [0.10.3] - 2026-12-11
 
 ### Changed
