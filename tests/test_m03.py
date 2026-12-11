@@ -357,3 +357,202 @@ def test_workspace_stub_has_every_graded_function():
     assert names
     for name in sorted(names):
         assert callable(getattr(stub, name, None)), name
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def test_visviva_drill_vs_integration():
+    from scipy.optimize import brentq
+    for p in _each(m03.g_visviva_speed, n=20):
+        a, r = _after(p.prompt, "a = "), _after(p.prompt, "r = ")
+        # any orbit of this a that reaches r: start at periapsis, integrate to radius r
+        e = min(abs(1 - r / a) + 0.05, 0.95)
+        rp = a * (1 - e)
+        if r < rp:
+            e = 1 - r / a * 0.95
+            rp = a * (1 - e)
+        vp = np.sqrt(MU_KM * a * (1 - e * e)) / rp          # h / rp
+        hit = lambda t, y: np.linalg.norm(y[:3]) - r        # noqa: E731
+        hit.terminal, hit.direction = True, 1
+        sol = solve_ivp(_rhs_km, (0, 1e6), [rp, 0, 0, 0, vp, 0], events=hit,
+                        rtol=1e-11, atol=1e-9)
+        if abs(r - rp) < 1e-6:
+            speed = vp
+        else:
+            speed = np.linalg.norm(sol.y_events[0][0][3:])
+        assert _accepts(p, speed), p.prompt
+
+
+def test_vinf_drill_vs_radial_integration():
+    for p in _each(m03.g_vinf, n=20):
+        r, v = _after(p.prompt, "r = "), _after(p.prompt, "v = ")
+        far = lambda t, y: y[0] - 1e10                      # noqa: E731
+        far.terminal = True
+        sol = solve_ivp(lambda t, y: [y[1], -MU_KM / y[0] ** 2], (0, 1e13), [r, v],
+                        events=far, rtol=1e-12, atol=1e-9)
+        assert _accepts(p, sol.y_events[0][0][1]), p.prompt
+
+
+def test_sma_from_period_drill_closes_orbit():
+    def up(t, y):
+        return y[1]
+    up.terminal, up.direction = True, 1
+    for p in _each(m03.g_sma_from_period, n=20):
+        T = _after(p.prompt, "T = ") * 3600
+        a = float(p.answer)
+        v = np.sqrt(MU_KM / a)
+        sol = solve_ivp(_rhs_km, (T / 2, 2 * T), [-a, 0, 0, 0, -v, 0], events=up,
+                        rtol=1e-12, atol=1e-9)
+        assert sol.t_events[0][0] == pytest.approx(T, rel=1e-6)
+
+
+def test_ecc_from_radii_drill_vs_ellipse_geometry():
+    for p in _each(m03.g_ecc_from_radii):
+        zp, za, RE = _nums(p.prompt)[:3]
+        rp, ra = RE + zp, RE + za
+        a = (rp + ra) / 2
+        c = a - rp                                  # centre to focus
+        assert _accepts(p, c / a)
+
+
+def _ellipse_point(a, e, nu):
+    """Radius at true anomaly nu on the ellipse x = a(cos E - e), y = b sin E (focus at 0)."""
+    from scipy.optimize import brentq
+    b = a * np.sqrt(1 - e * e)
+    nu = nu % (2 * np.pi)
+
+    def ang(E):
+        return np.arctan2(b * np.sin(E), a * (np.cos(E) - e)) % (2 * np.pi) - nu
+
+    if nu < 1e-12:
+        return a * (1 - e)
+    E = brentq(ang, 1e-12, 2 * np.pi - 1e-12)
+    return np.hypot(a * (np.cos(E) - e), b * np.sin(E))
+
+
+def test_conic_radius_drill_vs_cartesian_ellipse():
+    for p in _each(m03.g_conic_radius):
+        pp, e, nu = _nums(p.prompt)[:3]
+        assert _accepts(p, _ellipse_point(pp / (1 - e * e), e, np.radians(nu)))
+
+
+def test_true_anomaly_drill_vs_root_search():
+    from scipy.optimize import brentq
+    for p in _each(m03.g_true_anomaly):
+        pp, e, r = _nums(p.prompt)[:3]
+        a = pp / (1 - e * e)
+        lo, hi = (0, np.pi) if "positive" in p.prompt else (np.pi, 2 * np.pi)
+        f = lambda nu: _ellipse_point(a, e, nu) - r          # noqa: E731
+        nu = brentq(f, lo + 1e-9, hi - 1e-9)
+        assert _accepts(p, np.degrees(nu))
+
+
+def _in_orbit_plane(raan, inc, vec):
+    """Angle of vec from the ascending node, measured in the orbit plane (via scipy)."""
+    node_frame = Rot.from_euler("ZX", [raan, inc], degrees=True)
+    v = node_frame.inv().apply(vec)
+    return np.degrees(np.arctan2(v[1], v[0])) % 360
+
+
+def test_argp_drill_vs_node_frame():
+    for p in _each(m03.g_argp):
+        raan, inc = _after(p.prompt, "RAAN = "), _after(p.prompt, "i = ")
+        assert _accepts(p, _in_orbit_plane(raan, inc, _vector(p.prompt, "e =")))
+
+
+def test_arg_latitude_drill_vs_node_frame():
+    for p in _each(m03.g_arg_latitude):
+        raan, inc = _after(p.prompt, "RAAN = "), _after(p.prompt, "i = ")
+        assert _accepts(p, _in_orbit_plane(raan, inc, _vector(p.prompt, "r =")))
+
+
+def test_true_longitude_drill_vs_angular_momentum():
+    for p in _each(m03.g_true_longitude):
+        r = _vector(p.prompt, "r =")
+        h = np.array([0, 0, -1.0 if "retrograde" in p.prompt else 1.0])
+        x = np.array([1.0, 0, 0])
+        ang = np.degrees(np.arctan2(np.cross(x, r) @ h, x @ r)) % 360
+        assert _accepts(p, ang)
+
+
+def test_mean_from_E_drill_vs_swept_area():
+    from scipy.integrate import quad
+    for p in _each(m03.g_mean_from_E):
+        e, E = _nums(p.prompt)[:2]
+        b = np.sqrt(1 - e * e)                    # a = 1
+        # area swept from periapsis, seen from the focus: 1/2 (x dy - y dx)
+        area, _ = quad(lambda s: 0.5 * ((np.cos(s) - e) * b * np.cos(s) + b * np.sin(s) ** 2),
+                       0, np.radians(E))
+        assert _accepts(p, np.degrees(2 * area / b))
+
+
+def test_newton_step_drill_vs_numerical_derivative():
+    for p in _each(m03.g_newton_step):
+        M, e = _nums(p.prompt.split("M = ", 2)[2])[:2]
+        f = lambda E: E - e * np.sin(E) - M         # noqa: E731
+        d = (f(M + 1e-6) - f(M - 1e-6)) / 2e-6
+        assert _accepts(p, M - f(M) / d)
+
+
+def test_mean_hyp_drill_vs_time_of_flight():
+    from scipy.integrate import quad
+    for p in _each(m03.g_mean_hyp):
+        e, H = _nums(p.prompt)[:2]
+        pp = e * e - 1                            # mu = 1, |a| = 1, so n = 1 and M = t
+        nu = 2 * np.arctan(np.sqrt((e + 1) / (e - 1)) * np.tanh(H / 2))
+        t, _ = quad(lambda s: (pp / (1 + e * np.cos(s))) ** 2 / np.sqrt(pp), 0, nu)
+        assert _accepts(p, t)
+
+
+def _fg_from_states(prompt):
+    pp, r0, r, dnu = [_after(prompt, k) for k in ("p = ", "r0 = ", "r = ", "grows by")]
+    dnu = np.radians(dnu)
+    A, B = pp / r0 - 1, pp / r - 1                # e cos nu0, e cos(nu0 + dnu)
+    es = (A * np.cos(dnu) - B) / np.sin(dnu)      # e sin nu0
+    e, nu0 = np.hypot(A, es), np.arctan2(es, A)
+
+    def state(nu):
+        rr = pp / (1 + e * np.cos(nu))
+        return (rr * np.array([np.cos(nu), np.sin(nu)]),
+                np.sqrt(MU_KM / pp) * np.array([-np.sin(nu), e + np.cos(nu)]))
+
+    r0v, v0v = state(nu0)
+    rv, _ = state(nu0 + dnu)
+    return np.linalg.solve(np.column_stack([r0v, v0v]), rv)     # [f, g]
+
+
+def test_f_and_g_drills_vs_state_vectors():
+    for gen, k in [(m03.g_f_coefficient, 0), (m03.g_g_coefficient, 1)]:
+        for p in _each(gen):
+            assert _accepts(p, _fg_from_states(p.prompt)[k]), p.prompt
+
+
+def test_centuries_drill_vs_datetime():
+    j2000 = dt.datetime(2000, 1, 1, 12)
+    unix0 = 2440587.5                             # JD of 1970-01-01 00:00
+    for p in _each(m03.g_centuries):
+        jd = _after(p.prompt, "JD_UT1 = ")
+        days = round(jd - unix0, 4)
+        when = dt.datetime(1970, 1, 1) + dt.timedelta(days=days)
+        assert _accepts(p, (when - j2000) / dt.timedelta(days=36525))
+
+
+def test_gmst_advance_drill_vs_sidereal_seconds():
+    rate_deg_per_s = 360.98564736629 / 86400
+    for p in _each(m03.g_gmst_advance):
+        th0 = _after(p.prompt, "today is ")
+        hh, mm = map(int, re.search(r"at (\d\d):(\d\d) UT1", p.prompt).groups())
+        assert _accepts(p, np.mod(th0 + rate_deg_per_s * (3600 * hh + 60 * mm), 360.0))
