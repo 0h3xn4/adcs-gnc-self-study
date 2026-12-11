@@ -1,5 +1,11 @@
 # Verification v1: m08.L3 "Initial orbit determination"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m08/L3_initial_od.py (44 `say` blocks incl. one `key_after`; 31 cited, 13 uncited). Render checked: scratchpad lectures_v4/m08/L3.mp4 (481.7 s) and L3.json.
 Claims table lectures/m08/L3_initial_od.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 62, 94, 425, 433, 434, 435, 438, 439, 440, 441, 442, 454, 455, 459, 460, 461, 462, 465, 466, 467, 756, 766 (text layer for p. 463, Eq. 7-28).

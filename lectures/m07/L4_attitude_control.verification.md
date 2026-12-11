@@ -1,5 +1,11 @@
 # Verification v1: m07.L4 "Attitude control"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m07/L4_attitude_control.py (45 `say` blocks; 30 cited, 15 uncited). Render checked: lectures_v4/m07/L4.mp4 (498.2 s, built from the current .py; all 45 narration texts in L4.json match the source).
 Claims table lectures/m07/L4_attitude_control.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 47, 241, 287, 289, 290, 291, 294, 337, 338, 438, 439; Su & Zhang (arXiv:2206.15077, PDF pages = printed top-right numbers) pp. 2, 8, 9. Text layer: FBS (Åström & Murray, 2nd ed.) p. 7-15 (Theorem 7.3) and p. 8-13 (Theorem 8.3); FBS p. 7-28 and M&C p. 45 (Eq. 2.124) as already checked from page images in the m07.L3 and m01.L3 verifications.

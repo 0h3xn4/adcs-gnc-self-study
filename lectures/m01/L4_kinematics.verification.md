@@ -1,5 +1,11 @@
 # Verification v1: m01.L4 "Attitude kinematics and integration"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m01/L4_kinematics.py (47 `say` blocks incl. `key_after`; 30 cited, 17 uncited). Rendered video: scratchpad lectures_v4/m01/L4.mp4 (525 s; title card "about 9 minutes": OK).
 Claims table lectures/m01/L4_kinematics.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 18, 27, 38, 39, 45, 47, 59, 67, 68, 69, 71, 75, 140, 222, 251, 252; Vallado pp. 528, 529; Solà 2017 (arXiv:1711.02508) pp. 51, 52; Blaha & Gilmore 1973 (NASA CR-135484) pp. v, 3-11, 4-20, 4-21, 5-15, 5-16, 5-21. Text layer: M&C pp. 240, 246, 250 (section headings of §6.2), Blaha p. ii.

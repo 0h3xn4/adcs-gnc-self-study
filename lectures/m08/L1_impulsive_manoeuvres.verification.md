@@ -1,5 +1,11 @@
 # Verification v1: m08.L1 "Impulsive manoeuvres and delta-v budgets"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m08/L1_impulsive_manoeuvres.py (40 `say` blocks incl. `key_after`; 27 cited, 13 uncited). Render checked: lectures_v4/m08/L1.mp4 (482 s, newer than the .py) with L1.json.
 Claims table lectures/m08/L1_impulsive_manoeuvres.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 27, 318, 320, 321, 322, 323, 324, 329, 330, 342, 343, 350, 352, 373, 499, 851; Lee et al. 2010 p. 2 (Eq. 1). Text layer read: Vallado pp. 326, 328, 354, 388 (Ex. 6-13); FBS §12.6, pp. 12-27–12-28 (Example 12.9); lessons/m08/L1, lessons/m07/L5, lessons/m08/L5.

@@ -1,5 +1,11 @@
 # Verification v1: m03.L3 "Kepler's equation and propagation"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m03/L3_kepler_propagation.py (60 `say` blocks incl. `key_after`; 35 cited, 25 uncited). Rendered video: lectures_v4/m03/L3.mp4 (606.3 s; all 60 narration texts in L3.json match the .py; the video is newer than the .py).
 Claims table lectures/m03/L3_kepler_propagation.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 43, 44, 45, 46, 47, 48, 53, 54, 55, 57, 63, 64, 65, 71, 74, 79, 80, 81, 82, 83, 84, 85, 95, 714, 725, 726. Text layer: pp. 70, 72 (Fig. 2-9 caption).

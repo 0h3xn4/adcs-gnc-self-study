@@ -1,5 +1,11 @@
 # Verification v1: m06.L5 "Unscented Kalman filter"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m06/L5_ukf.py (48 `say` blocks; 32 cited, 16 uncited). Render checked: scratchpad `lectures_v4/m06/L5.mp4` + `.json` (540.0 s, rendered at 18:05 after the last edit of the .py at 17:52; title card "about 9 minutes" matches).
 Claims table lectures/m06/L5_ukf.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (rendered again by the verifier, not the writer's PNGs): Vedvik & Karlgaard 2024 (NASA/TM-20240001235) pp. 3, 5, 6, 21, 26 (PDF 7, 9, 10, 25, 30); Markley, Crassidis & Cheng 2005 (AIAA 2005-5927) pp. 2, 17, 18, 19 of 32; Luo, Moroz & Hoteit 2010 (arXiv:1005.2665) pp. 2, 6, 7, 9, 10; Ebeigbe et al. 2021 (arXiv:2104.01958) p. 3; M&C pp. 239, 242, 263, 465, 467. Text layer: Vedvik & Karlgaard abstract, cover (March 2024), acronym list (IUKF, IDDF, IEKFS), §3 figure captions ("EKF, UKF, and DDF cases"); Markley et al. 2005 reference list (Ref. 7 = Markley, "Attitude Error Representations for Kalman Filtering"; Ref. 33 = Crassidis & Markley, "Unscented Filtering for Spacecraft Attitude Estimation"); M&C p. 260 (Example 6.2 is in §6.2.5); gnclab/content/m05.py (m05.L2 = "Recursive least squares and the Kalman filter").

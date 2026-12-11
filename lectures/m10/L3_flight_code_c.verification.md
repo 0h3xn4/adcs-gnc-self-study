@@ -1,5 +1,11 @@
 # Verification v1: m10.L3 "Flight code in C"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m10/L3_flight_code_c.py (44 `say` blocks; 19 cited, 25 uncited). Rendered video checked: scratchpad lectures_v4/m10/L3.mp4 (504 s, rendered after the last edit of the .py).
 Claims table lectures/m10/L3_flight_code_c.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Gundy-Burlet 2013 (text layer pp. 1–6, abstract, §§II, V, VI); Bagnara et al. 2021 (arXiv:2112.12823) pp. 7, 8; Holzmann P10 pp. 2–5 (text layer, all ten rules, page split checked); N1256 p. 216; FBS pp. 11-15, 11-20, 12-28, 15-23; Caparroz et al. 2026 pp. 8, 11 (§3 starts before p. 8, §4 starts on p. 10); Benner & Liu 2026 p. 3 (Table 1.1); Bagnara et al. 2021b (arXiv:1903.06119v2) pp. 2, 5, 6 (and p. 10 for §2).

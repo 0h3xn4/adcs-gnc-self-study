@@ -37,7 +37,8 @@ a known instability.
 5. **Optional: Basilisk cross-check.** Run the same asymmetric case with
    the spacecraft dynamics of Basilisk, an open-source astrodynamics
    simulation framework (Gupta 2026, arXiv:2605.12443), torque-free and
-   without gravity. Compare attitude and rates after 600 s. Find out from
+   without gravity. Install it with `pip install bsk` (**not** `basilisk`:
+   that PyPI name is an unrelated package). Compare attitude and rates after 600 s. Find out from
    the Basilisk documentation which attitude parameters and conventions it
    uses. Write the adapter, and document every convention difference in a
    table, as in the Module 1 project.

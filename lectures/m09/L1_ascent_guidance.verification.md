@@ -1,5 +1,11 @@
 # Verification v1: m09.L1 "Ascent guidance: gravity turn and linear tangent steering"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m09/L1_ascent_guidance.py (45 `say` blocks incl. `key_after`; 26 cited, 19 uncited). Render: scratchpad lectures_v4/m09/L1.mp4 (523.4 s = 8.7 min, "about 9 minutes" correct; 45 narration clips; rendered 14:12, after the last change of the .py at 14:01; every narration text matches the .py).
 Claims table lectures/m09/L1_ascent_guidance.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (own pdftoppm renders, 90–110 dpi): Mahajan & Condon 2025 (AAS 25-844) pp. 1, 2, 3, 4, 5, 6; Hanson et al. 1995 (J. Astronaut. Sci. 43(3)) pp. 309, 310, 311, 313, 314, 315, 319, 322; Han et al. 2024 (arXiv:2409.01465) p. 4; Ridderhof et al. 2022 (arXiv:2103.05168) p. 5; Chapman 1958 (NACA TN 4276) printed pp. 10, 11; Hanson & Beard 2010 (NASA/TP-2010-216447) p. 2; Vallado pp. 373 (§6.7), 393, 396 (§6.8), 1041 (Table D-3). Text layer: Hanson p. 307 (NASA MSFC affiliation), Chapman p. 1 (summary: "centrifugal acceleration"), Hanson & Beard p. 1.

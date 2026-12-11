@@ -1,5 +1,11 @@
 # Verification v1: m05.L1 "Random vectors and least squares"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m05/L1_least_squares.py (44 `say` blocks; 26 cited, 18 uncited). Rendered video: lectures_v4/m05/L1.mp4 (504.3 s), narration times from L1.json.
 Claims table lectures/m05/L1_least_squares.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 450, 451, 452, 453, 455, 456, 459, 460, 462, 466 (text layer p. 454 for the Gaussian likelihood, Eqs. 12.92–12.94); Vallado pp. 233, 263, 708, 747; NFBP pp. 11, 63, 64, 105, 106 (Editor's Preface p. v from the text layer, PDF p. 13); Ipsen 2025 pp. 1, 11, 13 (text layer p. 4, §1.3).

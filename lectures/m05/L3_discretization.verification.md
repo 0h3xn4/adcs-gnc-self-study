@@ -1,5 +1,11 @@
 # Verification v1: m05.L3 "From continuous to discrete models"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m05/L3_discretization.py (50 `say` blocks; 31 cited, 19 uncited). Render checked: lectures_v4/m05/L3.mp4 (521.6 s; its JSON narration equals the current .py text).
 Claims table lectures/m05/L3_discretization.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 144, 145, 146, 246, 251, 285, 434, 435, 436, 464, 466; NFBP (NASA/TP-2018-219822, printed page = PDF page − 18) pp. 2, 6, 16, 17, 18, 43, 44, 45. Text layer: M&C p. 263 ("spectral density σ_v²"), p. 247.

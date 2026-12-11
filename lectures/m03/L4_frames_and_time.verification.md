@@ -1,5 +1,11 @@
 # Verification v1: m03.L4 "Frames and time"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m03/L4_frames_and_time.py (58 `say` blocks incl. `key_after`; 37 cited, 21 uncited). Rendered video: lectures_v4/m03/L4.mp4 (615.3 s; all 58 narration texts in L4.json match the .py; the video is newer than the .py).
 Claims table lectures/m03/L4_frames_and_time.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 46, 83, 132, 134, 152, 155, 156, 157, 167, 170, 172, 174, 175, 176, 179, 180, 181, 182, 183, 184, 185, 188, 190, 191, 204, 205, 206, 207, 208, 209; M&C pp. 32, 34, 35, 36. Text layer: Vallado pp. 63, 151, 153 (and the table of contents for §3.4.4, p. 169).

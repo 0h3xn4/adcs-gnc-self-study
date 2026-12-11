@@ -1,5 +1,11 @@
 # Verification v1: m03.L2 "Classical orbital elements"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m03/L2_orbital_elements.py (50 `say` blocks incl. `key_after`; 37 cited, 13 uncited). Rendered video: lectures_v4/m03/L2.mp4 (494.5 s; title card "about 8 minutes" matches; all 50 narration texts in L2.json match the .py; the video is newer than the .py).
 Claims table lectures/m03/L2_orbital_elements.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 24, 27, 29, 80, 95, 96, 97, 98, 99, 100, 101, 102, 103, 105, 106, 107, 108, 112, 113, 114, 116, 117, 118, 119, 151, 155, 162, 615.

@@ -1,5 +1,11 @@
 # Verification v1: m06.L1 "Extended Kalman filter"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m06/L1_ekf.py (47 `say` blocks; 23 cited, 24 uncited). Render checked: scratchpad `lectures_v4/m06/L1.mp4` + `.json` (500.1 s, rendered 12:26, after the last edit of the .py at 12:03; 0 visual findings, 0 style warnings, 0 take warnings).
 Claims table lectures/m06/L1_ekf.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 2, 258, 464, 465, 466, 467, 468, 469; Vallado pp. 763, 764, 782; NFBP (NASA/TP-2018-219822) Editor's Preface p. v (PDF p. 13); Chen et al. 2023 (arXiv:2306.07225) pp. 6, 7; Wang & Bao 2020 (arXiv:2004.00793) p. 2. Text: NumPy 2.5.5 `arctan2` docstring ("Returns"); Wang & Bao text layer (searched "bias", "polar", "monostatic"); lessons/m05/L3_discretization.md (Q_d integral), lessons/m06/L4 (normalise step), lessons/m03 (Vallado is the Module 3 orbit book).

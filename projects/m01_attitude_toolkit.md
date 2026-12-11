@@ -14,15 +14,18 @@ convention, and you must document every convention difference you find.
 
 1. **Cross-validate against Basilisk.** Write
    `projects/m01/test_basilisk_crosscheck.py` (your own pytest file). Use
-   `Basilisk.utilities.RigidBodyKinematics` (you already have Basilisk in
-   your mission studio). Compare on ≥ 1000 random attitudes:
+   `Basilisk.utilities.RigidBodyKinematics`. Install Basilisk in your
+   course environment with `pip install bsk` (**not** `basilisk`: that
+   PyPI name is an unrelated package). Write the Basilisk version
+   (`pip show bsk`) in your README. Basilisk home:
+   <https://avslab.github.io/basilisk/>. Compare on ≥ 1000 random attitudes:
    - quaternion → DCM (`EP2C`) and DCM → quaternion (`C2EP`),
    - 3-2-1 Euler angles → DCM (`euler3212C`) and back (`C2Euler321`),
    - quaternion composition (`addEP`): find out which order it uses.
 
-   Basilisk stores Euler parameters **scalar first** (module docstring of
-   `src/utilities/RigidBodyKinematics.py` in your Basilisk checkout). Write
-   a small adapter. Do not change your library.
+   Basilisk stores Euler parameters **scalar first** (module docstring:
+   `help(Basilisk.utilities.RigidBodyKinematics)`). Write a small adapter.
+   Do not change your library.
 2. **Convention table.** In `projects/m01/README.md`, a table with one row
    per difference you found (storage order, product order, active/passive,
    angle ranges). For each: how you detected it, and the adapter.

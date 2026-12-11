@@ -1,5 +1,11 @@
 # Verification v1: m10.L1 "The 6-DOF quadrotor model"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m10/L1_sixdof_model.py (51 `say` blocks incl. `key_after`; 32 cited, 19 uncited). Render checked: lectures_v4/m10/L1.mp4 (525.9 s, rendered after the last edit of the .py; narration in L1.json identical to the code).
 Claims table lectures/m10/L1_sixdof_model.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 55, 70, 71, 79, 80, 83, 84, 99 (text layer pp. 81–82); Vallado p. 529; Malyuta survey (arXiv:2108.02335v2) pp. 20, 34; Faessler et al. (arXiv:1712.02402v3) p. 2 (text p. 1: affiliations, 2018). Text: Gundy-Burlet 2013 (NTRS 20130011682) pp. 1–5 (abstract, §§I–VI).

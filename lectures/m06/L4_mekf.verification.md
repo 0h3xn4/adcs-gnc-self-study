@@ -1,5 +1,11 @@
 # Verification v1: m06.L4 "Multiplicative EKF for attitude"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m06/L4_mekf.py (49 `say` blocks; 35 cited, 14 uncited). Render checked: scratchpad `lectures_v4/m06/L4.mp4` + `.json` (526.6 s, rendered 17:47 after the last edit of the .py at 17:16; 0 visual findings, 0 style warnings, 6 long silences = the 6 intended think pauses after #8, #14, #22, #31, #37, #42; 1 take warning, "Shuster", see #30).
 Claims table lectures/m06/L4_mekf.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 143, 144, 184, 188, 206, 207, 237, 238, 239, 240, 241, 242, 243, 245, 246, 249, 251, 254, 255, 256, 257, 258, 466; Markley et al. 2005 (NTRS 20050212421) pp. 6, 7, 27 of 32; Chen et al. 2023 (arXiv:2306.07225) pp. 6, 7. Text layer: Markley et al. 2005 (searched for SPARS, Multimission, "method of choice"); lessons/m06/L1_ekf.md (NEES section), L3_wahba.md, L4_mekf.md.

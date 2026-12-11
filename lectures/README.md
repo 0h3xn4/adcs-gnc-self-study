@@ -9,6 +9,24 @@ One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene built on
 The videos are published in the separate repository `gnclab-lectures`
 (GitHub Pages), so this course repository stays small.
 
+## Verification records
+
+Each `LN_<slug>.verification.md` records an independent check of the
+lecture: claims against the source pages, and every on-screen number
+recomputed.
+
+- **Records up to 2026-12-11** cite scratchpad scripts. These scripts were
+  not kept. Each record has a note that says so. To re-check a number,
+  recompute it independently.
+- **New records:** keep each verification script, and cite its path in the
+  record. Put the script in the private `gnclab-sources` repository, as
+  `verification/mNN/LN_<slug>_chk.py`. Do not put it in this repository:
+  a script that recomputes lecture numbers often re-implements workspace
+  functions, and this public repository must not hold a reference
+  solution (`CLAUDE.md`). A reviewer who re-runs the checks needs the
+  book pages anyway, and these are also in `gnclab-sources`.
+- A script must not contain book text.
+
 ## Build (maintainers)
 
 Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.10.

@@ -1,5 +1,11 @@
 # Verification v1: m07.L3 "State feedback"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m07/L3_state_feedback.py (48 `say` blocks incl. `key`; 30 cited, 18 uncited).
 Claims table lectures/m07/L3_state_feedback.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: FBS (Åström & Murray, Feedback Systems, 2nd ed. v3.1.5) pp. 3-12, 5-6, 7-4, 7-6, 7-10, 7-11, 7-15, 7-22, 7-23, 7-24, 7-25, 7-26, 7-28, 7-29, 7-36, 8-7, 8-8, 8-12, 8-13, 10-16, 11-19, 12-14, 13-23, 13-24, 14-2, 14-3, 14-20; Kashyap & Lessard (arXiv:2304.07576v2) pp. 2, 3. Text layer: FBS 10-15 (definition of s_m), 14-21; Müllhaupt (arXiv:2311.05750v1) pp. 4, 15 (Theorem 2, Eq. 2).
