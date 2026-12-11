@@ -607,7 +607,7 @@ class Lecture(LectureScene):
         lrbar = Text("R-bar", font_size=TS, color=RAD).move_to([-4.3, 0.6, 0])
         orb2 = self.shuttle([-2.8, -1.7, 0], w=1.8, h=0.55)
         up = ok(arrow2([-2.8, -1.3, 0], [-2.8, 0.2, 0], DEP, 6, 0.22))
-        lE = Text("Earth", font_size=TS, color=EDGE).move_to([-5.2, -2.7, 0])
+        lE = Text("Earth", font_size=TS, color=EDGE).move_to([-5.95, -2.75, 0])
         cap2 = VGroup(Text("R-bar approach:", font_size=TX, color=WHITE),
                       Text("come up from below", font_size=TS, color=WHITE),
                       Text("orbital mechanics brakes", font_size=TS, color=INT),
@@ -1004,7 +1004,7 @@ class Lecture(LectureScene):
         # the secular drift
         o3 = np.array([5.5, -1.5, 0])
         sx3, sy3 = 1.55e-3, 0.78e-3
-        ax3 = self.ric_axes(o3, -11.8, 0.8, -0.6, 3.0, chief_lab=False)
+        ax3 = self.ric_axes(o3, -11.8, 0.8, -0.1, 3.0, chief_lab=False)
         ax3.add(Text("chief", font_size=TS, color=WHITE).next_to(o3 + 0.2 * DOWN, DL, buff=0.1))
         pts3 = self.to_ric(D_PATH[:, :2], o3, sx3, sy3)
         self.req(in_box(pts3, CBOX), 15)
