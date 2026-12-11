@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-11
+
+### Added
+
+- Video lectures for Module 7: L1 (linear systems), L2 (PID and loop
+  shaping), L3 (state feedback), L4 (attitude control) and L5 (cascaded
+  loops and allocation), each with a sources file and a verification
+  record.
+
+### Fixed
+
+- Module 7 lessons L1 to L5: citation and wording fixes found in
+  verification.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added
