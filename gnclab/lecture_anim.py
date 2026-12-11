@@ -636,6 +636,7 @@ PHONON_RESPELL = {
     r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
     r"([Pp])erifocal": r"\1erry-focal",
     r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
+    r"([Cc])ostate(s?)": r"\1o state\2",   # M09 L1: "cost state" without it; "co state(s)" 6 of 6 and 6 of 6
     r"Gauss": "Gowss",   # M05 L3: "Goss Markov" in 2 clips; "Gowss" heard as "Gauss" 6 of 6 ("Gaussian" is not touched)
     r"\bAres\b": "Airies",   # M10 L4: "RS-1", "a Res1" without it; "Airies" heard as "Ares I" 6 of 6
 }
