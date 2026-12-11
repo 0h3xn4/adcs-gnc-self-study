@@ -50,11 +50,11 @@ pose the check-yourself questions as such.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Example 10-4: observations of GEOS-III from Kaena Point, Hawaii, 29 January 1995 (Table 10-2); the book uses the first ten observations; final 1σ of r_I, r_J, r_K 270 m, 201 m, 328 m, "for a total of 470 m". Screen: "GEOS-III, January 1995", "station in Hawaii", "10 measurements", "≈ 470 m (1σ)" (sketch captioned "sketch"). | Vallado §10.4, pp. 769–771 (Example 10-4, Table 10-2) | text; numeric (√(270² + 201² + 328²) = 470, asserted) |
-| 2 | Comparison with the actual experiment: Phillips Laboratory used 30–50 observations per pass from a single station, about 10 m accuracy (AFSPC: 3–5 per pass, a few sensors, 400 m). Narration: "In the actual experiment, one station took thirty to fifty observations per pass. That gave about ten meters." | Vallado §10.4, p. 772 | text |
+| 1 | Example 10-4: observations of GEOS-III from Kaena Point, Hawaii, 29 January 1995 (Table 10-2); the book uses the first ten observations; final 1σ of r_I, r_J, r_K 270 m, 201 m, 328 m, "for a total of 470 m". Screen: "GEOS-III, January 1995", "station in Hawaii", "10 observations", "≈ 470 m (1σ)"; narration "ten of those observations" (sketch captioned "sketch"). | Vallado §10.4, pp. 769–771 (Example 10-4, Table 10-2) | text; numeric (√(270² + 201² + 328²) = 470, asserted) |
+| 2 | Comparison with the actual experiment: Phillips Laboratory used 30–50 observations per pass from a single station, about 10 m accuracy (AFSPC: 3–5 per pass, a few sensors, 400 m). Narration: "In the actual experiment, one station took thirty to fifty observations per pass. That gave about ten meters. More data, and a more precise force model, gave the better orbit." (p. 772: the main differences arise from the precise propagation in the differential correction and the quantity of data). | Vallado §10.4, p. 772 | text |
 | 3 | Where you are: lesson 3 makes a first orbit (IOD) that a batch fit needs; this lesson uses all data at once (batch); lesson 5 relative motion. | lesson; Vallado §10.3, p. 756; lessons/m08/L3, L5 | text |
 | 4 | Recap of M08 L3: Gibbs is a geometrical solution (p. 454); Herrick–Gibbs expands r(t) in a Taylor series about the middle time with the two-body acceleration (p. 462); with angles only, the slant ranges are unknown (p. 434) and Gauss's technique finds them (§7.3.2). | Vallado §7.5, p. 454; §7.5.2, p. 462; §7.3, p. 434; §7.3.2, pp. 439–442 | text |
-| 5 | Batch: least squares processes groups of data (batches), "batch least squares"; Kalman filtering is more sequential (Vallado p. 734); lesson: batch OD uses all data at once, one estimate at epoch; the Kalman filter of Module 5 processes the data sequentially. Screen: the six computed passes on a 12 h time line, "all passes at once → one state at epoch", "Kalman filter (Module 5): one measurement after another". | Vallado §10.1, p. 734; lesson | text; lesson |
+| 5 | Batch: least squares processes groups of data (batches), "batch least squares"; Kalman filtering is more sequential (Vallado p. 734); lesson: batch OD uses all data at once, one estimate at epoch; the Kalman filter of Module 5 processes the data sequentially. Screen: the six computed passes on a 12 h time line, "all passes at once → one state at epoch", "Kalman filter (Module 5): updates as the data arrive" (arrows step from pass to pass). | Vallado §10.1, p. 734; lesson | text; lesson |
 | 6 | ρ = r − R (slant-range vector from the site), range ρ = |ρ|. | Vallado §4.4, p. 260 (Algorithm 26); lesson | page image |
 | 7 | Range rate ρ̇ = ρ·ρ̇_vec/ρ with ρ̇_vec = v − v_site (projection of the relative velocity on the line of sight); the site velocity v_site = ω⊕ × r_site. | Vallado §4.4, p. 260 (Algorithm 26); §6.4, p. 339, Eq. (6-14); lesson | page images |
 | 8 | A real system also models signal delay (increases range uncertainty, p. 246), sensor biases (§10.8.6, p. 828) and the site location (an error is aliased into the orbit, p. 827); the lesson ignores them. | Vallado §4.2.1, p. 246; §10.8.5, p. 827; §10.8.6, p. 828; lesson | text |
@@ -71,7 +71,7 @@ pose the check-yourself questions as such.
 | 19 | Residuals y_k = z_k − h(x*(t_k)) (observed minus computed); W_k = R_k⁻¹ (lesson; Vallado weights 1/σ², p. 771); minimising the weighted sum gives Λ δx̂0 = Σ H_kᵀW_k y_k, Λ = Σ H_kᵀW_kH_k (Eq. 10-14 as AᵀWA). | Vallado §10.3, p. 757, Eq. (10-14); lesson | page image; lesson |
 | 20 | Λ is the information matrix (lesson); each measurement adds a term to the sum; computed 75 × 2 = 150 measurements build one 6 × 6 system for six unknowns. | lesson; computed | lesson text; numeric |
 | 21 | Quick-check answer: the covariance (AᵀWA)⁻¹ "is not dependent on actual data" (p. 757); covariance analysis is done in mission planning to evaluate how the amount and distribution of data affect the estimate (p. 757). Narration: "So you can compute it before any data arrive." Computed: Λ from noisy and noiseless data at the same orbit is identical (asserted). | Vallado §10.3, p. 757 | page image; numeric |
-| 22 | (Computed, key) position σ = √tr P_rr with the first 1…6 passes: 1 pass ≈ 47,000 km (Λ condition number 10¹⁹, "not determined at all"), 2 passes 111 m, all six 10 m. | computed | numeric (asserted) |
+| 22 | (Computed, key) position σ = √tr P_rr with the first 1…6 passes: 1 pass: Λ singular to double precision (condition number 1.1 × 10¹⁹), screen "not determined (Λ singular)", narration "not determined at all", no number quoted (the inverse is round-off); 2 passes 111 m, all six 10 m. | computed | numeric (asserted) |
 | 23 | The problem is nonlinear; iterate: solve for the correction, update the nominal, re-propagate, recompute residuals and partials (steps 1–7, p. 756; Algorithm 67, pp. 768–769); "this process is termed differential correction". | Vallado §10.3, p. 756; lesson | text |
 | 24 | Plain words: each loop finds the small epoch change that best explains all residuals (the least-squares correction of Eq. 10-14), applies it, and repeats (steps 5–7, p. 756). | Vallado §10.3, pp. 756–757 | text; page image |
 | 25 | Stop when the RMS of the residuals stops changing (Eq. 10-13); weighted RMS (Eq. 10-18; lesson form √(Σ yᵀWy / 2m)). | Vallado §10.3, p. 757, Eq. (10-13); §10.4, p. 768, Eq. (10-18); lesson | page images |
@@ -80,10 +80,10 @@ pose the check-yourself questions as such.
 | 28 | P0 = Λ⁻¹ (Vallado P = (AᵀWA)⁻¹, Eq. 10-14). Computed: σ_x, σ_y, σ_z = 3.9, 4.9, 7.9 m; position ≈ 10 m (1σ, √trace). | Vallado §10.3, p. 757, Eq. (10-14); lesson; computed | page image; numeric |
 | 29 | "These statistical values will be accurate only if our choice of models matches reality". | Vallado §10.3, p. 757 | page image |
 | 30 | Normalised residuals: each residual divided by its σ; rms near 1 means the residuals match the assumed noise (lesson; Eq. 10-18 divides by σ²). Computed: final rms 0.99. | lesson; Vallado §10.4, p. 768, Eq. (10-18); computed | lesson; page image; numeric |
-| 31 | (Computed, after the prediction) true noise 3 × the assumed σ: rms 3.0; lesson: much larger rms = a model error or optimistic sigmas; the covariance then understates the error (P0 computed with the assumed σ). | lesson; Vallado §10.3, p. 757; computed | lesson text; numeric |
+| 31 | (Computed, after the prediction) true noise 3 × the assumed σ: rms 3.0; lesson: much larger rms = a model error or optimistic sigmas; the covariance then understates the error by a factor of three in σ (P0 computed with the assumed σ, true noise 3σ). | lesson; Vallado §10.3, p. 757; computed | lesson text; numeric |
 | 32 | NEES ε = eᵀP⁻¹e (Chen 2018 Eq. 18; Chen 2023 Eq. 7); for a consistent (tuned) estimator ε is χ² with n_x degrees of freedom (Chen 2018 p. 2; Chen 2023 Eq. 10) and E[ε] ≈ n_x (Chen 2023 Eq. 11); n_x = 6 here (lesson). | Chen 2018 §II, p. 2, Eq. (18); Chen 2023 §III.A, p. 6, Eqs. (10)–(11); lesson | text (Chen 2018); page image (Chen 2023) |
 | 33 | (Computed) 1000 runs with new noise, mean NEES 6.02; each run is one linearised correction from the true orbit (two of them checked against full nonlinear fits: equal to 10⁻³ σ); screen caption "(linearised fits)". | computed; Chen 2023 p. 6, Eq. (11) | numeric (asserted) |
-| 34 | Key: P only reflects the models used (p. 757); a sensor location off by 500 m puts at least that error into the orbit unless the OD picks up this bias (p. 827); "Even if our original state-space answer was perfect, it would still degrade over time due to force model errors" (p. 825). | Vallado §10.8.5, p. 827; §10.8.4, p. 825; §10.3, p. 757 | text; page image |
+| 34 | Key: P only reflects the models used (p. 757); a sensor location off by 500 m puts at least that error into the orbit unless the OD picks up this bias (p. 827; screen "station off by 500 m → orbit off by ≥ 500 m, unless estimated"); "Even if our original state-space answer was perfect, it would still degrade over time due to force model errors" (p. 825). | Vallado §10.8.5, p. 827; §10.8.4, p. 825; §10.3, p. 757 | text; page image |
 | 35 | Recap (one key block, five pictures) of rows 5–34; the recap says "the transition matrix carries a small error". | as rows 5–34 | as above |
 
 ## Computed on screen (no citation needed)
@@ -102,7 +102,8 @@ pose the check-yourself questions as such.
 - Chapter 2: 100 m radial nudge, one orbit: gap 1.89 km (STM and nonlinear),
   largest difference 2.7 cm; det Φ = 1.0000000000 (|det Φ − 1| = 9 × 10⁻¹²);
   ΦᵀJΦ = J to 10⁻⁶ relative; Φ(T, T/2) Φ(T/2, 0) = Φ(T, 0) (code only).
-- Chapter 3: position σ for 1–6 passes at the true orbit: 4.7 × 10⁷ m, 111 m,
+- Chapter 3: position σ for 1–6 passes at the true orbit: 1 pass singular
+  (condition number > 10¹⁷ asserted, no value shown), 111 m,
   57 m, 28 m, 11 m, 10.1 m; Λ from noisy and noise-free data identical.
 - Chapter 4: weighted RMS per iteration (as row 22); the 5× guess diverges.
 - Chapter 5: P0 σ's 3.9, 4.9, 7.9 m, total 10.1 m; final rms 0.99 (75 × 2
@@ -115,7 +116,7 @@ pose the check-yourself questions as such.
 | on screen | checked against |
 |---|---|
 | "≈ 470 m (1σ)", "30–50 per pass, one station", "≈ 10 m" | Vallado pp. 771–772 (text) |
-| time line: six computed passes in 12 h, "all passes at once → one state at epoch", x̂0, "Kalman filter (Module 5): one measurement after another" | Vallado p. 734 (text); lesson; computed pass times |
+| time line: six computed passes in 12 h, "all passes at once → one state at epoch", x̂0, "Kalman filter (Module 5): updates as the data arrive" (arrows step from pass to pass) | Vallado p. 734 (text); lesson; computed pass times |
 | "left out: signal delays, sensor biases, site errors" | Vallado pp. 246, 827, 828 (text); lesson |
 | ρ = r − R; ρ = |ρ|; ρ̇ = ρ·(v − Ṙ)/ρ | Vallado p. 260, Algorithm 26 (page image); lesson |
 | Ṙ = ω_E × R | Vallado p. 339, Eq. (6-14) (page image); lesson |

@@ -245,7 +245,8 @@ for _k in range(1, NPASS + 1):
     SIGPOS_K.append(np.sqrt(np.trace(np.linalg.inv(_L)[:3, :3])))
 SIGPOS_K = np.array(SIGPOS_K)
 assert SIGPOS_K[0] > 1e7                          # one pass: not determined (tens of thousands of km)
-assert f"{SIGPOS_K[0] / 1e6:,.0f}" == "47"            # about 47,000 km
+COND1 = np.linalg.cond(normal_eq(X0, hmeas(prop6(X0, TG[PASSES[0]]), TG[PASSES[0]])[0], TG[PASSES[0]])[0])
+assert COND1 > 1e17                               # one pass: Lambda singular to double precision (no number shown)
 assert f"{SIGPOS_K[1]:.0f}" == "111" and f"{SIGPOS_K[-1]:.0f}" == "10"
 assert np.all(np.diff(SIGPOS_K) < 0)
 # the same Lambda from noisy data at the same orbit (Lambda does not use the measured values)
@@ -602,13 +603,14 @@ class Lecture(LectureScene):
         orbit = polyline(arc_pts(c, 2.75, 165, 15), GREY_B, 5)
         pst = c + 1.1 * dirv(80)
         st = ok(Square(side_length=0.24, color=WHITE, fill_color=WHITE, fill_opacity=1).move_to(pst))
-        few = VGroup(*[dot(c + 2.75 * dirv(a), DC, 0.09) for a in np.linspace(118, 98, 10)])
+        few = VGroup(*[dot(c + 2.75 * dirv(a), DC, 0.1) for a in np.linspace(118, 98, 10)])
+        few.set_z_index(2)                                               # the ten stay visible on top
         many = VGroup(*[dot(c + 2.75 * dirv(a), VC, 0.07) for a in np.linspace(140, 40, 40)])
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
         self.req(in_box(np.array(arc_pts(c, 2.75, 165, 15)), LBOX), 1)
         cap1 = VGroup(Text("GEOS-III, January 1995", font_size=TX, color=WHITE),
                       Text("station in Hawaii", font_size=TS, color=GREY_B),
-                      Text("10 measurements", font_size=TS, color=DC),
+                      Text("10 observations", font_size=TS, color=DC),
                       MathTex(r"\approx 470\ \mathrm m\ \ (1\sigma)", font_size=MS, color=DC)).arrange(DOWN, buff=0.25)
         self.fitw(cap1, RW - 0.4)
         cap1.move_to([RX, 1.2, 0])
@@ -618,7 +620,7 @@ class Lecture(LectureScene):
         cap2.move_to([RX, -1.6, 0])
         self.req(cap2.get_top()[1] < cap1.get_bottom()[1] - 0.3, 2)
         txt = ("Welcome to Module eight, lesson four. In January nineteen ninety five, a station in Hawaii tracked "
-               "the satellite Geos three. The book fits just ten of those measurements. That gives the position to "
+               "the satellite Geos three. The book fits just ten of those observations. That gives the position to "
                "about four hundred seventy meters.")
         with self.S(txt, cite="Vallado §10.4, pp. 769–771 (Example 10-4, Table 10-2)") as t:
             T = self.sent_times(t, txt)
@@ -632,7 +634,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(cap1[3]), run_time=0.8)
 
         txt = ("In the actual experiment, one station took thirty to fifty observations per pass. That gave about "
-               "ten meters. More data, fitted together, gives a better orbit.")
+               "ten meters. More data, and a more precise force model, gave the better orbit.")
         with self.S(txt, cite="Vallado §10.4, p. 772 (Example 10-4)") as t:
             T = self.sent_times(t, txt)
             self.play(LaggedStart(*[FadeIn(d) for d in many], lag_ratio=0.05), FadeIn(cap2[0]), run_time=2.0)
@@ -683,7 +685,7 @@ class Lecture(LectureScene):
         self.fitw(goals, CX1 - CX0 - 0.3)
         goals.move_to(center_of(CBOX))
         txt = ("By the end, you can do three things. First, integrate the state transition matrix. Second, linearize "
-               "range and range rate. Third, run differential correction, and judge the covariance.")
+               "range, and range rate. Third, run differential correction, and judge the covariance.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(h_goal)], rt=0.8)
@@ -758,7 +760,7 @@ class Lecture(LectureScene):
         btxt.next_to(brace, UP, buff=0.12)
         e0 = MathTex(r"\hat{\mathbf x}_0", font_size=MT, color=DC).move_to([tx0, ty - 1.2, 0])
         kf = VGroup(Text("Kalman filter (Module 5):", font_size=TS, color=GREY_B),
-                    Text("one measurement after another", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
+                    Text("updates as the data arrive", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
         self.fitw(kf, CX1 - CX0 - 0.4)
         kf.move_to([0.6, -1.9, 0])
         steps_ = VGroup(*[ok(arrow2([TLX(TG[PASSES[k][0]]), ty - 0.9, 0], [TLX(TG[PASSES[k + 1][0]]), ty - 0.9, 0],
@@ -1174,7 +1176,9 @@ class Lecture(LectureScene):
                              Text("position sigma (m)", font_size=TS, color=OKC), xlab_right=True,
                              xticks=[(xs[i], str(i + 1)) for i in range(NPASS)],
                              yticks=[(Y(1), "1"), (Y(10), "10"), (Y(100), "100"), (Y(1000), "1000")])
-        top1 = Text("≈ 47,000 km", font_size=TS, color=BAD).next_to([xs[0] + 0.3, y1 - 0.45, 0], RIGHT, buff=0.1)
+        top1 = VGroup(Text("not determined", font_size=TS, color=BAD), Text("(Λ singular)", font_size=TS, color=BAD)
+                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+        top1.next_to([xs[0] + 0.35, y1 - 0.3, 0], RIGHT, buff=0.1).align_to([0, y1 - 0.2, 0], UP)
         self.req(top1.get_left()[0] > xs[0] and top1.get_right()[0] < x1, 14)
         vals = VGroup(MathTex(f"{SIGPOS_K[1]:.0f}", font_size=MS, color=OKC).next_to(bars[1], UP, buff=0.12),
                       MathTex(f"{SIGPOS_K[-1]:.0f}", font_size=MS, color=OKC).next_to(bars[-1], UP, buff=0.12))
@@ -1315,9 +1319,13 @@ class Lecture(LectureScene):
         for v, tx_ in ((1e5, r"10^5"), (1e10, r"10^{10}")):
             base.add(ok(Line([3.4, YF(v), 0], [3.6, YF(v), 0], color=GREY_B, stroke_width=4)))
             base.add(MathTex(tx_, font_size=MS, color=GREY_B).next_to([3.4, YF(v), 0], LEFT, buff=0.1))
-        topf = Text("start 5× farther: diverges", font_size=TX, color=BAD).move_to([3.5, 2.35, 0])
+        topf = Text("start 5× farther: diverges", font_size=TX, color=BAD).move_to([3.5, 2.55, 0])
+        ftit = Text("weighted RMS", font_size=TS, color=BAD)
+        ftit.align_to([6.3, 0, 0], RIGHT).set_y(y1 + 0.25)
+        base.add(ftit)
         g5 = VGroup()
-        self.req(topf.get_left()[0] > 0.3 and topf.get_right()[0] < CX1 and base.get_left()[0] > 2.0, 19)
+        self.req(topf.get_left()[0] > 0.3 and topf.get_right()[0] < CX1 and base.get_left()[0] > 2.0
+                 and ftit.get_top()[1] < topf.get_bottom()[1] - 0.1 and ftit.get_right()[0] < CX1, 19)
         txt = ("Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every "
                "step. A start close to the truth is why lesson three exists.")
         with self.S(txt, cite="Vallado §10.3, p. 756", tone="key") as t:
@@ -1399,7 +1407,7 @@ class Lecture(LectureScene):
 
         r3 = MathTex(r"\text{rms} = %.1f" % RMS3[-1], font_size=MT, color=BAD).move_to(r1)
         txt = ("It rises to about three. A large RMS means a model error, or sigmas that are too optimistic. And the "
-               "covariance is then too small.")
+               "covariance is then too small, by a factor of three in sigma.")
         with self.S(txt, cite="lesson m08 L4; Vallado §10.3, p. 757") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(c1), FadeIn(c3), ReplacementTransform(r1, r3), run_time=1.8)
@@ -1460,10 +1468,10 @@ class Lecture(LectureScene):
             self.play(Create(mline), FadeIn(res[3]), Create(curve), FadeIn(res[4]), run_time=1.5)
 
         lim = VGroup(Text("P knows only your models", font_size=TX, color=BAD),
-                     Text("station off by 500 m → orbit off by ≥ 500 m", font_size=TS, color=WHITE),
+                     Text("station off by 500 m → orbit off by ≥ 500 m, unless estimated", font_size=TS, color=WHITE),
                      Text("force-model errors grow with time", font_size=TS, color=WHITE))
         lim.arrange(DOWN, buff=0.5)
-        self.fitw(lim, CX1 - CX0 - 0.6)
+        self.fitw(lim, CX1 - CX0 - 0.2)
         lim.move_to([0, 0.2, 0])
         txt = ("One limit remains. P knows only the models you gave it. A station position that is off by five hundred "
                "meters puts at least that error into the orbit, unless the fit estimates it. And even a perfect epoch "

@@ -163,9 +163,30 @@ Hanson & Beard Eqs. (24)–(26) agree. Remarks, no disagreement in substance:
 - "Vallado" is never spoken. "LDEF", "RIC", "CW" are written unspaced (spelled
   by the framework). "Clohessy and Wiltshire" is spoken once.
 - "batch least squares" (not "a least squares fit"); "omega", "rho", "Phi r v",
-  "Phi r r", "D seven", "D eight" as words; "in track", "cross track", "two
-  body" without hyphens.
+  "Phi r r", "D seven", "D eight" as words (Phi is respelled "fee" by the
+  framework); "in track", "cross track", "two body" without hyphens.
+- Reworded after the take checks: "The two n terms" (heard "two men") became
+  "The yellow terms are Coriolis terms"; "halve" (heard "have") became "cut in
+  half"; "a hundred and fifty" became "one hundred fifty"; the cost block had a
+  signal hiccup in three wordings and now reads "Less, in this example. With
+  two thirds of an orbit, you need under one meter per second in total. …";
+  "through Phi r v" at the end of a clause was transcribed "Rv, Rv" and now
+  reads "the block Phi r v maps a velocity error …".
+- Listen check (faster-whisper small.en, cut clips): LDEF, Orbiter, Gemini,
+  Apollo, R-bar, Hill's, Coriolis, oscillator, secular drift, phi (fee),
+  D seven / D eight, "one minus p, raised to the power N" are heard right.
+  "Clohessy" is transcribed "Chlohesi" (the sound is close; spelling only).
+- Remaining take-check items are recogniser ambiguities: "nineteen seventy
+  eight" written 1978, "brakes" written "breaks", "an" / "in", "two thousand"
+  written 2,000.
 
 ## Render
 
-(see the final report of this session)
+Final render (scratchpad `lectures_v4/m08/L5.mp4`): see the summary line in
+the final report. 0 visual findings, 0 style warnings, five intended pauses
+(2.7 s prediction pauses in chapters 1, 2, 4, 5; 3.7 s quick-check pause in
+chapter 3). Frame review: a frame at the end of every block (contact sheets)
+after each full render; fixes made: label overlaps (deputy/chief, +Y and C
+axis symbols, closed-loop ticks, burn 2 label, scale bars moved out of the
+clouds), cross-track symbol direction (C into the screen when R is up and I to
+the right; Shuttle +Y out of the screen), font sizes at the phone minimum.
