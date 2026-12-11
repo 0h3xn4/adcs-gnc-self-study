@@ -1,4 +1,12 @@
-"""pytest plugin: write one compact result per test to $GNCLAB_RESULTS."""
+"""pytest plugin: write one compact result per test to $GNCLAB_RESULTS.
+
+The plugin rewrites the results file after each test. It also keeps a small
+state file next to it (``<results>.state``) that names the test that is
+running and says whether the session finished. If the grader process is
+killed (timeout) or crashes (for example a segfault in C code loaded with
+``ctypes``), ``gnclab.grading`` can still read the results so far and name
+the test that did not finish.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +16,28 @@ import os
 import pytest
 
 _results: list[dict] = []
+_collected: list[str] = []
+_titles: dict[str, str] = {}
+
+
+def _write(path: str, data) -> None:
+    tmp = f"{path}.tmp"
+    with open(tmp, "w") as fh:
+        json.dump(data, fh, indent=1)
+    os.replace(tmp, path)
+
+
+def _save_results() -> None:
+    path = os.environ.get("GNCLAB_RESULTS")
+    if path:
+        _write(path, _results)
+
+
+def _save_state(running: dict | None, finished: bool) -> None:
+    path = os.environ.get("GNCLAB_RESULTS")
+    if path:
+        _write(f"{path}.state", {"running": running, "finished": finished,
+                                 "collected": _collected})
 
 
 def _title(item) -> str:
@@ -35,6 +65,36 @@ def _message(report) -> str:
     return "\n".join(keep).strip()
 
 
+def _collect_message(report) -> str:
+    """The error lines of a collection failure ("E   ImportError: ...")."""
+    text = str(report.longrepr or "")
+    errors = [line[1:].strip() for line in text.splitlines() if line.startswith("E ")]
+    lines = errors or [line for line in text.splitlines() if line.strip()][-6:]
+    return "\n".join(lines).strip()
+
+
+def pytest_collectreport(report):
+    if report.failed:
+        name = os.path.basename(report.nodeid.split("::")[0]) or report.nodeid
+        _results.append({"id": report.nodeid,
+                         "title": f"Grader file {name} could not be loaded",
+                         "ok": False, "collect_error": True,
+                         "message": _collect_message(report)})
+        _save_results()
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(session, config, items):  # noqa: ARG001
+    for item in items:
+        _titles[item.nodeid] = _title(item)
+        _collected.append(item.nodeid)
+    _save_state(None, False)
+
+
+def pytest_runtest_logstart(nodeid, location):  # noqa: ARG001
+    _save_state({"id": nodeid, "title": _titles.get(nodeid, nodeid)}, False)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
@@ -43,10 +103,9 @@ def pytest_runtest_makereport(item, call):
         _results.append({"id": report.nodeid, "title": _title(item),
                          "ok": report.passed,
                          "message": "" if report.passed else _message(report)})
+        _save_results()
 
 
 def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001
-    path = os.environ.get("GNCLAB_RESULTS")
-    if path:
-        with open(path, "w") as fh:
-            json.dump(_results, fh, indent=1)
+    _save_results()
+    _save_state(None, True)
