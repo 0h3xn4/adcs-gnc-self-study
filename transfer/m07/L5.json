@@ -1,0 +1,616 @@
+{
+ "id": "m07.L5",
+ "title": "Cascaded loops and allocation",
+ "duration": 511.3,
+ "chapters": [
+  {
+   "title": "Cascaded loops and allocation",
+   "start": 0.0
+  },
+  {
+   "title": "1 · Two loops, one inside the other",
+   "start": 69.6
+  },
+  {
+   "title": "2 · Bandwidth separation",
+   "start": 168.8
+  },
+  {
+   "title": "3 · The mixer",
+   "start": 268.6
+  },
+  {
+   "title": "4 · Yaw: the weak axis",
+   "start": 353.3
+  },
+  {
+   "title": "5 · Allocation at the limits",
+   "start": 392.6
+  },
+  {
+   "title": "Recap",
+   "start": 475.7
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 152.4,
+   "length": 3.8
+  },
+  {
+   "start": 227.3,
+   "length": 2.7
+  },
+  {
+   "start": 335.0,
+   "length": 3.8
+  },
+  {
+   "start": 357.0,
+   "length": 2.7
+  },
+  {
+   "start": 413.8,
+   "length": 2.7
+  },
+  {
+   "start": 459.5,
+   "length": 3.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "FBS §1.5, pp. 1-16–1-17, Fig. 1.13",
+   "text": "Welcome to Module seven, lesson five. A typical electrical drive in Feedback Systems runs three loops, one inside the other. Current is inside, then velocity, then position."
+  },
+  {
+   "time": 12.3,
+   "cite": "FBS §1.5, pp. 1-16–1-17",
+   "text": "The book calls such nested loops common. Today you build two of them for the attitude of a drone. Then you turn the torque into four motor thrusts."
+  },
+  {
+   "time": 33.1,
+   "cite": "M&C §7.2, pp. 290–291, Eqs. (7.7), (7.12); lesson L4",
+   "text": "First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of delta q four keeps the turn on the shorter path. Torque limits take the loop outside that proof. Lesson four named one option, a limit on the commanded rate."
+  },
+  {
+   "time": 81.9,
+   "cite": "FBS §1.5, pp. 1-16–1-17, Fig. 1.13; lesson L5",
+   "text": "Here is the split. The outer loop compares the attitude with its reference, and turns the error into a rate command. The inner loop compares that command with the measured rate. It turns the rate error into a torque."
+  },
+  {
+   "time": 94.4,
+   "cite": "M&C §12.2.1.1, p. 440",
+   "text": "Why use two loops? First, a gyro measures the rate directly. You could also difference the attitude, but that amplifies noise."
+  },
+  {
+   "time": 117.1,
+   "cite": "M&C §12.2.1.1, p. 440",
+   "text": "In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it fakes. A gyro skips that step, so the inner loop gets a rate without that boost."
+  },
+  {
+   "time": 128.9,
+   "cite": "FBS §1.5, p. 1-17",
+   "text": "Second, a well designed inner loop simply follows its command. The outer loop then sees an almost ideal rate actuator, followed by one integrator. Feedback Systems makes the same point for the motor drive."
+  },
+  {
+   "time": 142.0,
+   "cite": "FBS §1.5, p. 1-17",
+   "text": "Third, you can tune the loops one at a time, starting with the inner loop. On the test stand, that is rate mode."
+  },
+  {
+   "time": 156.1,
+   "cite": "lesson L5",
+   "text": "It sends a rate command, omega command. The outer loop never sets the torque itself."
+  },
+  {
+   "time": 161.8,
+   "cite": "lesson L5; FBS §12.6, p. 12-27",
+   "text": "The inner loop holds the rate, and it is fast. The outer loop holds the attitude, and it is slower."
+  },
+  {
+   "time": 168.8,
+   "cite": "FBS §12.1, p. 12-3, Eq. (12.2)",
+   "text": "How much faster must the inner loop be? Start with the closed inner loop. Its rate follows the command through the closed loop. That is the loop gain, over one plus the loop gain."
+  },
+  {
+   "time": 180.1,
+   "cite": "FBS §12.1, p. 12-4; §12.3, p. 12-13, Fig. 12.8",
+   "text": "When the loop gain is large, the closed inner loop is almost exactly one. The inner loop tracks its command. Above its crossover, it falls away."
+  },
+  {
+   "time": 189.5,
+   "cite": "lesson L5; FBS §1.5, p. 1-17",
+   "text": "Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see the gain k times an integrator. Its loop gain falls to one at omega equals k, which is the outer crossover."
+  },
+  {
+   "time": 212.0,
+   "cite": "lesson L5",
+   "text": "Put simply, a fast inner loop leaves the outer design with one gain on an integrator. The outer speed is simply k. That picture only holds while k stays well below omega i."
+  },
+  {
+   "time": 230.0,
+   "cite": "lesson L5 (inner-loop model)",
+   "text": "Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly."
+  },
+  {
+   "time": 243.1,
+   "cite": "lesson L5 (D8)",
+   "text": "The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks you for the damping ratio."
+  },
+  {
+   "time": 251.4,
+   "cite": "FBS §12.6, pp. 12-27–12-28",
+   "text": "In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. And it treats the split as valid only when the inner loop is fast compared to the outer one."
+  },
+  {
+   "time": 262.8,
+   "cite": "FBS §12.6, pp. 12-27–12-28",
+   "text": "Keep the outer loop well below the inner one. The book's example uses a factor of ten."
+  },
+  {
+   "time": 268.6,
+   "cite": "Lee et al. §II, p. 2, Eq. (1); lesson L5",
+   "text": "Now for the output side. Your controllers ask for a total thrust and three body torques. The drone has four motor thrusts. The mixer is the linear map that connects them."
+  },
+  {
+   "time": 279.2,
+   "cite": "lesson L5 (workspace geometry)",
+   "text": "Here is the workspace layout, seen from above. The x axis points forward, y to the right, and z down. The motors sit on the diagonals, at plus or minus d, with d equal to l over root two."
+  },
+  {
+   "time": 293.1,
+   "cite": "lesson L5; Lee et al. §I, p. 1; §II, p. 2",
+   "text": "Diagonal motors spin the same way. One pair turns counter clockwise, and the other pair clockwise."
+  },
+  {
+   "time": 299.5,
+   "cite": "Lee et al. §II, p. 2; lesson L5",
+   "text": "Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, the arm vector crossed with the thrust. That gives roll and pitch. Expand this product yourself."
+  },
+  {
+   "time": 311.9,
+   "cite": "Demirbilek §II, p. 2; Lee et al. §II, p. 2; lesson L5",
+   "text": "Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times the thrust."
+  },
+  {
+   "time": 319.6,
+   "cite": "Demirbilek §II, pp. 1–2; Lee et al. §II, p. 2",
+   "text": "Why a fixed ratio? Thrust and drag torque both grow with the square of the rotor speed. Find the sign for each spin yourself. Derivation D seven needs it."
+  },
+  {
+   "time": 338.7,
+   "cite": "lesson L5; Lee et al. §II, p. 2",
+   "text": "There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why two rotors spin each way."
+  },
+  {
+   "time": 346.6,
+   "cite": "Lee et al. §II, p. 2, Eq. (1)",
+   "text": "Four thrusts go in. Total thrust and three torques come out. One linear mapping links them."
+  },
+  {
+   "time": 359.7,
+   "cite": "Lee et al. §VII, p. 7",
+   "text": "The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point three one five meters from the center. Its yaw coefficient is only eight millimeters."
+  },
+  {
+   "time": 373.8,
+   "cite": "Lee et al. §II, p. 2, Eq. (1)",
+   "text": "For the same change in thrust, roll and pitch scale with the distance d. Yaw scales with k yaw. Let's compute the ratio. It is about thirty nine."
+  },
+  {
+   "time": 383.6,
+   "cite": "lesson L5; Lee et al. §VII, p. 7",
+   "text": "Yaw has the least authority, by far. The same change in one motor's thrust gives about thirty nine times less yaw torque than roll torque."
+  },
+  {
+   "time": 392.6,
+   "cite": "lesson L5",
+   "text": "In the workspace model, each motor only pushes, and only up to a maximum. So every thrust must stay inside a box, between a minimum and a maximum thrust."
+  },
+  {
+   "time": 416.4,
+   "cite": "Lee et al. §II, pp. 1–2; lesson L5",
+   "text": "Give up the yaw first. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw only turns the body about that axis, so the thrust direction stays the same."
+  },
+  {
+   "time": 429.1,
+   "cite": "lesson L5",
+   "text": "Keep the thrust, the roll and the pitch. Scale only the yaw, by the largest factor alpha that fits. Every motor thrust is linear in alpha, so the limit is the smallest of four."
+  },
+  {
+   "time": 447.8,
+   "cite": "lesson L5",
+   "text": "In plain words, the drone still goes where you steer it. Only its heading turns more slowly for a moment."
+  },
+  {
+   "time": 463.2,
+   "cite": "lesson L5",
+   "text": "Roll and pitch, scaled down together by one factor. Here is the whole order of the workspace allocator."
+  },
+  {
+   "time": 469.5,
+   "cite": "lesson L5",
+   "text": "The yaw gives way first. Roll and pitch give way together, and only when they must."
+  },
+  {
+   "time": 479.1,
+   "cite": "FBS §1.5, p. 1-17; §12.6, p. 12-28; M&C p. 440; Lee et al. §II, §VII; lesson L5",
+   "text": "The inner loop holds the rate from the gyro, and the outer loop turns attitude error into a rate command. Keep the inner loop much faster, ten times in the book's example, or the damping drops. The mixer maps four thrusts to thrust and three torques. Yaw is its weakest axis. And at the limits, yaw gives way first."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 11.76,
+   "text": "Welcome to Module seven, lesson five. A typical electrical drive in Feedback Systems runs three loops, one inside the other. Current is inside, then velocity, then position.",
+   "tone": "normal",
+   "wav": "08c42edc3da1ce65.wav"
+  },
+  {
+   "start": 12.3,
+   "end": 20.37,
+   "text": "The book calls such nested loops common. Today you build two of them for the attitude of a drone. Then you turn the torque into four motor thrusts.",
+   "tone": "normal",
+   "wav": "ca84963d47466b20.wav"
+  },
+  {
+   "start": 20.9,
+   "end": 32.61,
+   "text": "This is the last lesson of the control module. Lesson four gave one PD law, from attitude straight to torque. In Module ten, these loops go into a full six degree of freedom quadrotor model.",
+   "tone": "normal",
+   "wav": "178fcd5627ccca74.wav"
+  },
+  {
+   "start": 33.133,
+   "end": 48.313,
+   "text": "First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of delta q four keeps the turn on the shorter path. Torque limits take the loop outside that proof. Lesson four named one option, a limit on the commanded rate.",
+   "tone": "normal",
+   "wav": "b4330ebe4cf36bfd.wav"
+  },
+  {
+   "start": 49.283,
+   "end": 64.683,
+   "text": "By the end, you can do three things. First, design an inner rate loop and an outer attitude loop, with enough distance between their speeds. Second, build the quadrotor mixer from its geometry. Third, share thrust and torque among the motors when they hit their limits.",
+   "tone": "key",
+   "wav": "da3d994d2409ea0d.wav"
+  },
+  {
+   "start": 65.567,
+   "end": 69.017,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 69.567,
+   "end": 81.337,
+   "text": "Picture your drone in a gust. One arm gets pushed up, and the drone starts to tilt. In lesson four, one PD law went straight from attitude error to torque. Now you split that law in two.",
+   "tone": "normal",
+   "wav": "247485189e14271e.wav"
+  },
+  {
+   "start": 81.867,
+   "end": 93.907,
+   "text": "Here is the split. The outer loop compares the attitude with its reference, and turns the error into a rate command. The inner loop compares that command with the measured rate. It turns the rate error into a torque.",
+   "tone": "normal",
+   "wav": "ef377bd6c6c8ae10.wav"
+  },
+  {
+   "start": 94.433,
+   "end": 102.363,
+   "text": "Why use two loops? First, a gyro measures the rate directly. You could also difference the attitude, but that amplifies noise.",
+   "tone": "normal",
+   "wav": "b3764d1815bea612.wav"
+  },
+  {
+   "start": 102.9,
+   "end": 116.53,
+   "text": "Let's compute it. The attitude has only zero point zero five degrees of noise, sampled two hundred times a second. The rate from those differences gets about fourteen degrees per second of noise. The true rate peaks at sixteen.",
+   "tone": "normal",
+   "wav": "9dca53e1b8bcb19b.wav"
+  },
+  {
+   "start": 117.317,
+   "end": 128.157,
+   "text": "In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it fakes. A gyro skips that step, so the inner loop gets a rate without that boost.",
+   "tone": "plain",
+   "wav": "4834edf6457da48a.wav"
+  },
+  {
+   "start": 128.9,
+   "end": 141.49,
+   "text": "Second, a well designed inner loop simply follows its command. The outer loop then sees an almost ideal rate actuator, followed by one integrator. Feedback Systems makes the same point for the motor drive.",
+   "tone": "normal",
+   "wav": "0f9003c568f2c1e5.wav"
+  },
+  {
+   "start": 142.033,
+   "end": 148.243,
+   "text": "Third, you can tune the loops one at a time, starting with the inner loop. On the test stand, that is rate mode.",
+   "tone": "normal",
+   "wav": "8e0728cee7bab513.wav"
+  },
+  {
+   "start": 148.967,
+   "end": 152.467,
+   "text": "Time for a quick check. What does the outer loop send to the inner loop?",
+   "tone": "question",
+   "wav": "6f06634ef22a7976.wav"
+  },
+  {
+   "start": 156.1,
+   "end": 161.23,
+   "text": "It sends a rate command, omega command. The outer loop never sets the torque itself.",
+   "tone": "normal",
+   "wav": "08ab12631423a5a4.wav"
+  },
+  {
+   "start": 162.217,
+   "end": 167.907,
+   "text": "The inner loop holds the rate, and it is fast. The outer loop holds the attitude, and it is slower.",
+   "tone": "key",
+   "wav": "60f5ba29dc9bd040.wav"
+  },
+  {
+   "start": 168.8,
+   "end": 179.55,
+   "text": "How much faster must the inner loop be? Start with the closed inner loop. Its rate follows the command through the closed loop. That is the loop gain, over one plus the loop gain.",
+   "tone": "normal",
+   "wav": "f7950d1347a2ed66.wav"
+  },
+  {
+   "start": 180.1,
+   "end": 188.98,
+   "text": "When the loop gain is large, the closed inner loop is almost exactly one. The inner loop tracks its command. Above its crossover, it falls away.",
+   "tone": "normal",
+   "wav": "33ad87f2510c1f58.wav"
+  },
+  {
+   "start": 189.5,
+   "end": 201.52,
+   "text": "Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see the gain k times an integrator. Its loop gain falls to one at omega equals k, which is the outer crossover.",
+   "tone": "normal",
+   "wav": "fc4835deb5420dfa.wav"
+  },
+  {
+   "start": 202.067,
+   "end": 211.487,
+   "text": "Let's compute it with the real lag. Take k equal to four, and the inner loop at forty. The crossover is three point nine eight, almost exactly k.",
+   "tone": "normal",
+   "wav": "57f1c691aeae25cf.wav"
+  },
+  {
+   "start": 212.283,
+   "end": 222.813,
+   "text": "Put simply, a fast inner loop leaves the outer design with one gain on an integrator. The outer speed is simply k. That picture only holds while k stays well below omega i.",
+   "tone": "plain",
+   "wav": "24e33e565da396d9.wav"
+  },
+  {
+   "start": 223.733,
+   "end": 227.323,
+   "text": "Before I show it. What happens when the inner loop is barely faster?",
+   "tone": "question",
+   "wav": "113eabc4f1dd1ab0.wav"
+  },
+  {
+   "start": 229.967,
+   "end": 242.597,
+   "text": "Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly.",
+   "tone": "normal",
+   "wav": "95435b4b12b845e0.wav"
+  },
+  {
+   "start": 243.133,
+   "end": 250.893,
+   "text": "The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks you for the damping ratio.",
+   "tone": "normal",
+   "wav": "513fb7dfeb62e27f.wav"
+  },
+  {
+   "start": 251.433,
+   "end": 262.243,
+   "text": "In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. And it treats the split as valid only when the inner loop is fast compared to the outer one.",
+   "tone": "normal",
+   "wav": "55f22c52367f38f5.wav"
+  },
+  {
+   "start": 263.217,
+   "end": 267.717,
+   "text": "Keep the outer loop well below the inner one. The book's example uses a factor of ten.",
+   "tone": "key",
+   "wav": "27d0666590e5599a.wav"
+  },
+  {
+   "start": 268.6,
+   "end": 278.7,
+   "text": "Now for the output side. Your controllers ask for a total thrust and three body torques. The drone has four motor thrusts. The mixer is the linear map that connects them.",
+   "tone": "normal",
+   "wav": "bef9d91b8e4a5a41.wav"
+  },
+  {
+   "start": 279.233,
+   "end": 292.583,
+   "text": "Here is the workspace layout, seen from above. The x axis points forward, y to the right, and z down. The motors sit on the diagonals, at plus or minus d, with d equal to l over root two.",
+   "tone": "normal",
+   "wav": "2a91a7dd84e8c6c3.wav"
+  },
+  {
+   "start": 293.1,
+   "end": 298.95,
+   "text": "Diagonal motors spin the same way. One pair turns counter clockwise, and the other pair clockwise.",
+   "tone": "normal",
+   "wav": "77dfb2db1d254289.wav"
+  },
+  {
+   "start": 299.467,
+   "end": 311.407,
+   "text": "Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, the arm vector crossed with the thrust. That gives roll and pitch. Expand this product yourself.",
+   "tone": "normal",
+   "wav": "55ddb1b5c18c96b6.wav"
+  },
+  {
+   "start": 311.933,
+   "end": 319.043,
+   "text": "Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times the thrust.",
+   "tone": "normal",
+   "wav": "29f5da76296096a1.wav"
+  },
+  {
+   "start": 319.567,
+   "end": 329.187,
+   "text": "Why a fixed ratio? Thrust and drag torque both grow with the square of the rotor speed. Find the sign for each spin yourself. Derivation D seven needs it.",
+   "tone": "normal",
+   "wav": "53ccb779db90d344.wav"
+  },
+  {
+   "start": 329.933,
+   "end": 335.053,
+   "text": "Time for a quick check. All four motors give the same thrust. Is there any yaw torque?",
+   "tone": "question",
+   "wav": "00ab2b94303b7ac0.wav"
+  },
+  {
+   "start": 338.7,
+   "end": 346.05,
+   "text": "There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why two rotors spin each way.",
+   "tone": "normal",
+   "wav": "71d8524571eb5b0a.wav"
+  },
+  {
+   "start": 347.017,
+   "end": 352.397,
+   "text": "Four thrusts go in. Total thrust and three torques come out. One linear mapping links them.",
+   "tone": "key",
+   "wav": "7c2750988020d4ef.wav"
+  },
+  {
+   "start": 353.467,
+   "end": 357.077,
+   "text": "Here is a question for you. Which axis has the least authority?",
+   "tone": "question",
+   "wav": "d37a2762889b8f12.wav"
+  },
+  {
+   "start": 359.7,
+   "end": 373.22,
+   "text": "The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point three one five meters from the center. Its yaw coefficient is only eight millimeters.",
+   "tone": "normal",
+   "wav": "97f8af87f891a07c.wav"
+  },
+  {
+   "start": 373.767,
+   "end": 383.077,
+   "text": "For the same change in thrust, roll and pitch scale with the distance d. Yaw scales with k yaw. Let's compute the ratio. It is about thirty nine.",
+   "tone": "normal",
+   "wav": "1a4dc0af8b86c27f.wav"
+  },
+  {
+   "start": 384.05,
+   "end": 391.75,
+   "text": "Yaw has the least authority, by far. The same change in one motor's thrust gives about thirty nine times less yaw torque than roll torque.",
+   "tone": "key",
+   "wav": "3058bbba0dfe6016.wav"
+  },
+  {
+   "start": 392.633,
+   "end": 402.103,
+   "text": "In the workspace model, each motor only pushes, and only up to a maximum. So every thrust must stay inside a box, between a minimum and a maximum thrust.",
+   "tone": "normal",
+   "wav": "9abe4254d8f2e750.wav"
+  },
+  {
+   "start": 402.633,
+   "end": 410.633,
+   "text": "Let's take the notebook drone. Ask for eighteen newtons, some roll and pitch, and a strong yaw. One motor would need more than its maximum.",
+   "tone": "normal",
+   "wav": "af130edb5b8ea217.wav"
+  },
+  {
+   "start": 411.367,
+   "end": 413.817,
+   "text": "Before I show it. Which command do you give up?",
+   "tone": "question",
+   "wav": "1b1df6814e527666.wav"
+  },
+  {
+   "start": 416.433,
+   "end": 428.553,
+   "text": "Give up the yaw first. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw only turns the body about that axis, so the thrust direction stays the same.",
+   "tone": "normal",
+   "wav": "bc66b604441e4696.wav"
+  },
+  {
+   "start": 429.1,
+   "end": 439.87,
+   "text": "Keep the thrust, the roll and the pitch. Scale only the yaw, by the largest factor alpha that fits. Every motor thrust is linear in alpha, so the limit is the smallest of four.",
+   "tone": "normal",
+   "wav": "ea2602241872e16a.wav"
+  },
+  {
+   "start": 440.4,
+   "end": 447.31,
+   "text": "In this example, about half of the yaw survives. Total thrust, roll and pitch stay exactly as commanded.",
+   "tone": "normal",
+   "wav": "e9c05ee32f394d82.wav"
+  },
+  {
+   "start": 448.083,
+   "end": 454.033,
+   "text": "In plain words, the drone still goes where you steer it. Only its heading turns more slowly for a moment.",
+   "tone": "plain",
+   "wav": "21a700884ee86c26.wav"
+  },
+  {
+   "start": 454.967,
+   "end": 459.547,
+   "text": "Time for a quick check. Even zero yaw does not fit. What goes next?",
+   "tone": "question",
+   "wav": "58def00046f0d6a1.wav"
+  },
+  {
+   "start": 463.167,
+   "end": 469.007,
+   "text": "Roll and pitch, scaled down together by one factor. Here is the whole order of the workspace allocator.",
+   "tone": "normal",
+   "wav": "acca40763b32576f.wav"
+  },
+  {
+   "start": 469.983,
+   "end": 474.803,
+   "text": "The yaw gives way first. Roll and pitch give way together, and only when they must.",
+   "tone": "key",
+   "wav": "cf70911ed1af9025.wav"
+  },
+  {
+   "start": 475.7,
+   "end": 478.54,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 479.517,
+   "end": 498.787,
+   "text": "The inner loop holds the rate from the gyro, and the outer loop turns attitude error into a rate command. Keep the inner loop much faster, ten times in the book's example, or the damping drops. The mixer maps four thrusts to thrust and three torques. Yaw is its weakest axis. And at the limits, yaw gives way first.",
+   "tone": "key",
+   "wav": "b05c0094bdac7a35.wav"
+  },
+  {
+   "start": 499.667,
+   "end": 510.287,
+   "text": "Next, open the lesson notebook. Build the cascade, its tuning, the mixer and the allocator, and run the lesson check. Then derive D seven and D eight on paper.",
+   "tone": "normal",
+   "wav": "9629c6606575d05f.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m07/L5.mp4",
+ "subtitles": "m07/L5.vtt",
+ "poster": "m07/L5.jpg",
+ "size_bytes": 12816284
+}

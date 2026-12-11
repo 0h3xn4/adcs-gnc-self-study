@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:11.760
+Welcome to Module seven, lesson five. A typical electrical drive in Feedback Systems runs three loops, one inside the other. Current is inside, then velocity, then position.
+
+00:00:12.300 --> 00:00:20.370
+The book calls such nested loops common. Today you build two of them for the attitude of a drone. Then you turn the torque into four motor thrusts.
+
+00:00:20.900 --> 00:00:32.610
+This is the last lesson of the control module. Lesson four gave one PD law, from attitude straight to torque. In Module ten, these loops go into a full six degree of freedom quadrotor model.
+
+00:00:33.133 --> 00:00:48.313
+First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of delta q four keeps the turn on the shorter path. Torque limits take the loop outside that proof. Lesson four named one option, a limit on the commanded rate.
+
+00:00:49.283 --> 00:01:04.683
+By the end, you can do three things. First, design an inner rate loop and an outer attitude loop, with enough distance between their speeds. Second, build the quadrotor mixer from its geometry. Third, share thrust and torque among the motors when they hit their limits.
+
+00:01:05.567 --> 00:01:09.017
+Here is the plan. Five ideas, then a short recap.
+
+00:01:09.567 --> 00:01:21.337
+Picture your drone in a gust. One arm gets pushed up, and the drone starts to tilt. In lesson four, one PD law went straight from attitude error to torque. Now you split that law in two.
+
+00:01:21.867 --> 00:01:33.907
+Here is the split. The outer loop compares the attitude with its reference, and turns the error into a rate command. The inner loop compares that command with the measured rate. It turns the rate error into a torque.
+
+00:01:34.433 --> 00:01:42.363
+Why use two loops? First, a gyro measures the rate directly. You could also difference the attitude, but that amplifies noise.
+
+00:01:42.900 --> 00:01:56.530
+Let's compute it. The attitude has only zero point zero five degrees of noise, sampled two hundred times a second. The rate from those differences gets about fourteen degrees per second of noise. The true rate peaks at sixteen.
+
+00:01:57.317 --> 00:02:08.157
+In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it fakes. A gyro skips that step, so the inner loop gets a rate without that boost.
+
+00:02:08.900 --> 00:02:21.490
+Second, a well designed inner loop simply follows its command. The outer loop then sees an almost ideal rate actuator, followed by one integrator. Feedback Systems makes the same point for the motor drive.
+
+00:02:22.033 --> 00:02:28.243
+Third, you can tune the loops one at a time, starting with the inner loop. On the test stand, that is rate mode.
+
+00:02:28.967 --> 00:02:32.467
+Time for a quick check. What does the outer loop send to the inner loop?
+
+00:02:36.100 --> 00:02:41.230
+It sends a rate command, omega command. The outer loop never sets the torque itself.
+
+00:02:42.217 --> 00:02:47.907
+The inner loop holds the rate, and it is fast. The outer loop holds the attitude, and it is slower.
+
+00:02:48.800 --> 00:02:59.550
+How much faster must the inner loop be? Start with the closed inner loop. Its rate follows the command through the closed loop. That is the loop gain, over one plus the loop gain.
+
+00:03:00.100 --> 00:03:08.980
+When the loop gain is large, the closed inner loop is almost exactly one. The inner loop tracks its command. Above its crossover, it falls away.
+
+00:03:09.500 --> 00:03:21.520
+Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see the gain k times an integrator. Its loop gain falls to one at omega equals k, which is the outer crossover.
+
+00:03:22.067 --> 00:03:31.487
+Let's compute it with the real lag. Take k equal to four, and the inner loop at forty. The crossover is three point nine eight, almost exactly k.
+
+00:03:32.283 --> 00:03:42.813
+Put simply, a fast inner loop leaves the outer design with one gain on an integrator. The outer speed is simply k. That picture only holds while k stays well below omega i.
+
+00:03:43.733 --> 00:03:47.323
+Before I show it. What happens when the inner loop is barely faster?
+
+00:03:49.967 --> 00:04:02.597
+Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly.
+
+00:04:03.133 --> 00:04:10.893
+The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks you for the damping ratio.
+
+00:04:11.433 --> 00:04:22.243
+In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. And it treats the split as valid only when the inner loop is fast compared to the outer one.
+
+00:04:23.217 --> 00:04:27.717
+Keep the outer loop well below the inner one. The book's example uses a factor of ten.
+
+00:04:28.600 --> 00:04:38.700
+Now for the output side. Your controllers ask for a total thrust and three body torques. The drone has four motor thrusts. The mixer is the linear map that connects them.
+
+00:04:39.233 --> 00:04:52.583
+Here is the workspace layout, seen from above. The x axis points forward, y to the right, and z down. The motors sit on the diagonals, at plus or minus d, with d equal to l over root two.
+
+00:04:53.100 --> 00:04:58.950
+Diagonal motors spin the same way. One pair turns counter clockwise, and the other pair clockwise.
+
+00:04:59.467 --> 00:05:11.407
+Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, the arm vector crossed with the thrust. That gives roll and pitch. Expand this product yourself.
+
+00:05:11.933 --> 00:05:19.043
+Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times the thrust.
+
+00:05:19.567 --> 00:05:29.187
+Why a fixed ratio? Thrust and drag torque both grow with the square of the rotor speed. Find the sign for each spin yourself. Derivation D seven needs it.
+
+00:05:29.933 --> 00:05:35.053
+Time for a quick check. All four motors give the same thrust. Is there any yaw torque?
+
+00:05:38.700 --> 00:05:46.050
+There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why two rotors spin each way.
+
+00:05:47.017 --> 00:05:52.397
+Four thrusts go in. Total thrust and three torques come out. One linear mapping links them.
+
+00:05:53.467 --> 00:05:57.077
+Here is a question for you. Which axis has the least authority?
+
+00:05:59.700 --> 00:06:13.220
+The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point three one five meters from the center. Its yaw coefficient is only eight millimeters.
+
+00:06:13.767 --> 00:06:23.077
+For the same change in thrust, roll and pitch scale with the distance d. Yaw scales with k yaw. Let's compute the ratio. It is about thirty nine.
+
+00:06:24.050 --> 00:06:31.750
+Yaw has the least authority, by far. The same change in one motor's thrust gives about thirty nine times less yaw torque than roll torque.
+
+00:06:32.633 --> 00:06:42.103
+In the workspace model, each motor only pushes, and only up to a maximum. So every thrust must stay inside a box, between a minimum and a maximum thrust.
+
+00:06:42.633 --> 00:06:50.633
+Let's take the notebook drone. Ask for eighteen newtons, some roll and pitch, and a strong yaw. One motor would need more than its maximum.
+
+00:06:51.367 --> 00:06:53.817
+Before I show it. Which command do you give up?
+
+00:06:56.433 --> 00:07:08.553
+Give up the yaw first. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw only turns the body about that axis, so the thrust direction stays the same.
+
+00:07:09.100 --> 00:07:19.870
+Keep the thrust, the roll and the pitch. Scale only the yaw, by the largest factor alpha that fits. Every motor thrust is linear in alpha, so the limit is the smallest of four.
+
+00:07:20.400 --> 00:07:27.310
+In this example, about half of the yaw survives. Total thrust, roll and pitch stay exactly as commanded.
+
+00:07:28.083 --> 00:07:34.033
+In plain words, the drone still goes where you steer it. Only its heading turns more slowly for a moment.
+
+00:07:34.967 --> 00:07:39.547
+Time for a quick check. Even zero yaw does not fit. What goes next?
+
+00:07:43.167 --> 00:07:49.007
+Roll and pitch, scaled down together by one factor. Here is the whole order of the workspace allocator.
+
+00:07:49.983 --> 00:07:54.803
+The yaw gives way first. Roll and pitch give way together, and only when they must.
+
+00:07:55.700 --> 00:07:58.540
+Here are the five ideas again, one picture each.
+
+00:07:59.517 --> 00:08:18.787
+The inner loop holds the rate from the gyro, and the outer loop turns attitude error into a rate command. Keep the inner loop much faster, ten times in the book's example, or the damping drops. The mixer maps four thrusts to thrust and three torques. Yaw is its weakest axis. And at the limits, yaw gives way first.
+
+00:08:19.667 --> 00:08:30.287
+Next, open the lesson notebook. Build the cascade, its tuning, the mixer and the allocator, and run the lesson check. Then derive D seven and D eight on paper.
