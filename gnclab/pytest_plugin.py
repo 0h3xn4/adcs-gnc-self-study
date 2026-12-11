@@ -22,7 +22,7 @@ _titles: dict[str, str] = {}
 
 def _write(path: str, data) -> None:
     tmp = f"{path}.tmp"
-    with open(tmp, "w") as fh:
+    with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=1)
     os.replace(tmp, path)
 
