@@ -22,11 +22,11 @@ Here it splits the attitude controller in two:
 * an **outer attitude loop**: attitude error → body-rate command, slower.
 
 Reasons: the gyro measures the rate directly; a rate from differenced
-attitude amplifies noise (M&C §12.2.1.1, p. 440). The inner loop acts on
-disturbances that enter there (torque disturbances: gusts, motor
-mismatch, centre of gravity offset) before they reach the outer
-variable, and the outer loop then sees a simple, nearly ideal "rate
-actuator" (FBS §1.5, pp. 1-16 to 1-17, for the same idea in a motor
+attitude amplifies noise (M&C §12.2.1.1, p. 440). With a well-designed
+inner loop, the outer loop sees a simple, nearly ideal "rate actuator"
+followed by an integrator. The inner loop can also be designed to reduce
+disturbances that enter there, such as torque disturbances (FBS §1.5,
+p. 1-17, says both for the current and velocity loops of a motor
 drive). A limit on the rate command limits the slew rate. You can also
 tune and test the loops one at a time, starting with the inner loop (FBS
 §1.5) — rate mode on a test stand.
@@ -66,9 +66,10 @@ is well below $\omega_{c,in}$.
 To see the coupling, model the closed inner loop as a first-order lag,
 $T_{in}\approx\omega_i/(s+\omega_i)$, and close the outer loop. You get a
 second-order system. Its damping ratio (D8) falls as $k_{att}$ approaches
-$\omega_i$. How far apart? FBS (§12.6) designs an inner loop with 10 times
-the bandwidth of the outer loop, and notes that the inner/outer split is
-valid only if the inner loop is fast relative to the outer one. Use D8 to
+$\omega_i$. How far apart? In Example 12.9 (FBS §12.6, pp. 12-27 to
+12-28), the inner loop gets 10 times the bandwidth of the outer loop, and
+the split relies on the assumption that the inner loop is fast relative
+to the outer one (the book says this must be verified). Use D8 to
 see what a smaller ratio costs in damping.
 
 For tuning by crossover frequency you must invert $|L(j\omega)| = 1$.
@@ -96,8 +97,8 @@ Geometry of the workspace (body FRD: $x$ forward, $y$ right, $z$ down):
 with $d = l/\sqrt2$ for arm length $l$ (rotors on the diagonals). This is
 the motor numbering and spin of the PX4 "Quadrotor x" airframe (PX4 Guide,
 "Airframes Reference").
-Diagonally opposite rotors spin the same way, so the reaction torques of
-the two pairs cancel in hover. (Lee et al., arXiv:1003.2005, §II, use the
+Two rotors spin each way, so the reaction torques cancel in hover;
+diagonally opposite rotors share a spin. (Lee et al., arXiv:1003.2005, §II, use the
 same kind of model for a "+" layout: opposite rotors with the same spin,
 thrust along $-\mathbf b_3$, rotor torque proportional to thrust. Your
 motor numbers and layout differ, so derive your own matrix.)
@@ -106,10 +107,11 @@ motor numbers and layout differ, so derive your own matrix.)
   $\mathbf r_i\times(0, 0, -T_i)$. Expand this cross product yourself. It
   gives the roll and pitch rows.
 * **Yaw** comes from the rotor drag. Each rotor needs a shaft torque to
-  turn against the air. The body feels the opposite torque. Model:
+  turn against the air. Model (a course
+  choice): the body feels the opposite torque,
   $|\tau_{z,i}| = k_{yaw}T_i$, opposite to the spin. Both thrust and drag
   torque grow with the square of the rotor speed (a common model
-  assumption, e.g. Demirbilek, arXiv:2202.07021, §II), so $k_{yaw}$ (in m)
+  assumption, e.g. Demirbilek, arXiv:2202.07021, §II, pp. 1–2), so $k_{yaw}$ (in m)
   is the ratio of the two coefficients. Find the sign for a
   counter-clockwise rotor in FRD yourself (D7 depends on it).
 
@@ -122,7 +124,7 @@ and pitch in its attitude controller for this reason (parameter
 
 ### Allocation with limits
 
-Motors can only push, and only up to a maximum:
+In the workspace model, motors only push, and only up to a maximum:
 $t_{min} \le T_i \le t_{max}$. If $M^{-1}[T;\boldsymbol\tau]$ leaves that
 box, you must decide what to give up. The thrust vector is along the body
 $z$ axis (Lee et al., §II), so roll and pitch set its direction. Yaw turns

@@ -69,12 +69,16 @@ a difference equation. Common substitutions for $s$:
 | Tustin (bilinear) | $s \to \frac{2}{T}\frac{z-1}{z+1}$ | Maps the whole left half-plane onto the unit disc. Warps frequency. |
 | ZOH | exact for piecewise-constant input | Maps each pole exactly: $z = e^{sT}$. |
 
-Sources: the three substitutions are the cases $\alpha = 0,\ 1,\ 1/2$ of
-the generalised bilinear transform $s = \frac{1}{T}\frac{z-1}{\alpha z + 1 - \alpha}$
-in Chen et al., arXiv:2601.09549, §II-B (the left half-plane maps into a
-disc of centre $1 - 1/(2\alpha)$ and radius $1/(2\alpha)$; stable only for
-$\alpha \ge 1/2$). ZOH: FBS §6.3, "Sampling" (the eigenvalues of
-$e^{AT}$ are $e^{\lambda T}$).
+Sources: the three substitutions are the cases $\alpha = 0$ (forward
+Euler), $\alpha = 1$ (backward Euler; Chen's Table I calls it the "Euler
+method") and $\alpha = 1/2$ (Tustin) of the generalised bilinear transform
+$s = \frac{1}{T}\frac{z-1}{\alpha z + 1 - \alpha}$
+(Chen et al., arXiv:2601.09549, §II-A, Eq. 7; Table I in §II-C). The left
+half-plane maps into a disc of centre $1 - 1/(2\alpha)$ and radius
+$1/(2\alpha)$; stable only for $\alpha \ge 1/2$ (§II-B, Eqs. 14–15).
+ZOH: FBS §6.3, "Sampling", Eq. 6.28, p. 6-27. The eigenvalues of
+$e^{AT}$ are $e^{\lambda T}$, because $e^{At}\mathbf v = e^{\lambda t}\mathbf v$
+for an eigenvector $\mathbf v$ (FBS §6.2, p. 6-13).
 
 The workspace PID uses forward Euler for the integral and backward Euler for
 the derivative filter, as in FBS §11.5. Work out the difference equation of the filter
@@ -95,7 +99,8 @@ which block matrix.
 $\omega_c$ to the discrete frequency $\omega_d$ with
 $\omega_c = \frac{2}{T}\tan\frac{\omega_d T}{2}$. Near the Nyquist
 frequency the difference is large. If one frequency matters (a notch, a
-crossover), *pre-warp* it (Chen et al., arXiv:2601.09549, §II-C).
+crossover), *pre-warp* it (Chen et al., arXiv:2601.09549, §II-C, Eqs. 16
+and 19, give the pre-warp factor $\tan(\omega T/2)/(\omega T/2)$).
 
 **Sampling costs phase.** The zero-order hold adds phase lag. The lag
 falls as the sample rate rises, and it reduces the phase margin (NASA
