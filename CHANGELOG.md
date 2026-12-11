@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.6] - 2026-12-11
+
+### Changed
+
+- git ignores `progress/` and `PROGRESS.md`. Your scores and the examiner's
+  notes stay on your computer and are never uploaded. Back up `progress/`
+  yourself, or set `GNCLAB_PROGRESS_DIR` to a folder that you back up.
+  **Update:** if `git pull` stops because of `PROGRESS.md`, see "Once:
+  `PROGRESS.md` is no longer in git" in the README.
+- Install with the tested versions: `pip install -e . -c constraints.txt`.
+- CI tests Python 3.10, 3.12 and 3.14 on Linux, Python 3.12 on macOS, and
+  the lecture pipeline. A weekly job checks the tested versions for known
+  vulnerabilities (pip-audit).
+
+### Fixed
+
+- The tool tests no longer depend on an unsolved `workspace/`: they use the
+  pristine stubs in `gnclab/stubs/`, so solving lessons never turns the
+  tool CI red. The end-to-end notebook run no longer hangs on explorer
+  cells.
+
 ## [0.10.5] - 2026-12-11
 
 ### Changed
