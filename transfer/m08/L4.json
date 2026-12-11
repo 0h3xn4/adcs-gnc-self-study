@@ -1,0 +1,569 @@
+{
+ "id": "m08.L4",
+ "title": "Batch least-squares orbit determination",
+ "duration": 514.0,
+ "chapters": [
+  {
+   "title": "Batch least-squares orbit determination",
+   "start": 0.0
+  },
+  {
+   "title": "1 · What a station measures",
+   "start": 73.0
+  },
+  {
+   "title": "2 · The state transition matrix",
+   "start": 144.3
+  },
+  {
+   "title": "3 · Normal equations",
+   "start": 251.3
+  },
+  {
+   "title": "4 · Differential correction",
+   "start": 326.2
+  },
+  {
+   "title": "5 · Can you trust P?",
+   "start": 389.2
+  },
+  {
+   "title": "Recap",
+   "start": 473.8
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 129.8,
+   "length": 3.8
+  },
+  {
+   "start": 215.1,
+   "length": 2.7
+  },
+  {
+   "start": 235.1,
+   "length": 4.2
+  },
+  {
+   "start": 305.8,
+   "length": 3.7
+  },
+  {
+   "start": 361.9,
+   "length": 2.7
+  },
+  {
+   "start": 421.8,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Vallado §10.4, pp. 769–771 (Example 10-4, Table 10-2)",
+   "text": "Welcome to Module eight, lesson four. In January nineteen ninety five, a station in Hawaii tracked the satellite Geos three. The book fits just ten of those observations. That gives the position to about four hundred seventy meters."
+  },
+  {
+   "time": 15.3,
+   "cite": "Vallado §10.4, p. 772 (Example 10-4)",
+   "text": "In the actual experiment, one station took thirty to fifty observations per pass. That gave about ten meters. More data, and a more precise force model, gave the better orbit."
+  },
+  {
+   "time": 27.0,
+   "cite": "lesson m08 L4; Vallado §10.3, p. 756",
+   "text": "This is Module eight, lesson four. Lesson three gave you a first orbit from three observations. Today you refine it with all the data at once. Lesson five then turns to relative motion."
+  },
+  {
+   "time": 39.4,
+   "cite": "Vallado §7.5, p. 454; §7.5.2, p. 462; §7.3, p. 434; §7.3.2, pp. 439–442",
+   "text": "First, a short look back. Gibbs finds the middle velocity from three positions, by geometry. For positions close together, Herrick Gibbs uses the times and the two body law. And Gauss's method finds the unknown ranges, from three directions."
+  },
+  {
+   "time": 73.0,
+   "cite": "Vallado §10.1, p. 734; lesson m08 L4",
+   "text": "Batch means all the data at once. The fit uses every pass together, and it gives one state, at one epoch. The Kalman filter of Module five works through the data one step at a time instead."
+  },
+  {
+   "time": 84.9,
+   "cite": "Vallado §4.4, p. 260 (Algorithm 26); lesson m08 L4",
+   "text": "A ground station turns with the Earth, and it tracks the satellite. The vector from the station to the satellite is rho. It is the satellite's position, minus the station's position."
+  },
+  {
+   "time": 96.1,
+   "cite": "Vallado §4.4, p. 260 (Algorithm 26); §6.4, p. 339, Eq. (6-14)",
+   "text": "The station measures two numbers. The range is the length of rho. The range rate is the relative velocity, projected on the line of sight. The station's own velocity comes from the Earth's spin."
+  },
+  {
+   "time": 107.9,
+   "cite": "Vallado §4.2.1, p. 246; §10.8.5, p. 827; §10.8.6, p. 828; lesson m08 L4",
+   "text": "A real system also models signal delays in the atmosphere, sensor biases, and errors in the station position. This lesson leaves them out."
+  },
+  {
+   "time": 133.5,
+   "cite": "Vallado §4.4, p. 260 (Algorithm 26)",
+   "text": "At closest approach. There the range stops falling, so its rate crosses zero."
+  },
+  {
+   "time": 144.3,
+   "cite": "Vallado §10.6, p. 779, Eqs. (10-23), (10-26); lesson m08 L4",
+   "text": "Your first orbit at epoch is a little off. Write the true state as the reference, plus a small deviation, delta x. To first order, one matrix carries that deviation from the epoch to any later time. It is called Phi, the state transition matrix."
+  },
+  {
+   "time": 160.7,
+   "cite": "Vallado §10.6, p. 779",
+   "text": "In plain words, this matrix is a table of sensitivities. Each entry says how much one part of the later state moves, when one part of the epoch state changes."
+  },
+  {
+   "time": 171.4,
+   "cite": "Vallado §10.6, pp. 779–780, Eqs. (10-25), (10-27); lesson m08 L4",
+   "text": "Phi obeys a simple rule. Its rate is A times Phi, and it starts as the identity. A holds the partial derivatives of the dynamics, taken along the reference orbit."
+  },
+  {
+   "time": 182.0,
+   "cite": "Vallado §10.7, p. 805, Eq. (10-41); lesson m08 L4",
+   "text": "For two body motion, A has a simple block shape. The top right block is the identity, because the position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements are your derivation, D five."
+  },
+  {
+   "time": 195.9,
+   "cite": "Vallado §10.6, p. 780; lesson m08 L4",
+   "text": "Here is the trap. The matrix A depends on the reference orbit itself. So you integrate the six state equations and the thirty six matrix equations together. That is forty two equations, in one integration."
+  },
+  {
+   "time": 238.8,
+   "cite": "Cunningham et al., AAS 26-795, NTRS 20260005716, p. 4, Eqs. (9)–(11); lesson m08 L4",
+   "text": "The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its determinant stays one. That gives you a free test for your code."
+  },
+  {
+   "time": 251.3,
+   "cite": "lesson m08 L4; Vallado §10.4.1, pp. 762–763",
+   "text": "Now link each measurement to the epoch. The model h predicts the range and range rate from a state. Its partials form the matrix H tilde, with two rows and six columns. One of its elements is your derivation, D six."
+  },
+  {
+   "time": 265.2,
+   "cite": "Vallado §10.4.1, p. 763, Eq. (10-16); lesson m08 L4",
+   "text": "Chain the two. H k is H tilde k, times Phi from the epoch to t k. So every measurement, at any time, speaks about the same six numbers at epoch."
+  },
+  {
+   "time": 275.9,
+   "cite": "Vallado §10.3, p. 757, Eq. (10-14); lesson m08 L4",
+   "text": "Stack the residuals, y k, the measured minus the predicted values. Weight each one by its inverse variance, so a precise measurement counts more than a noisy one. The correction that minimizes the weighted sum of squares solves the normal equations."
+  },
+  {
+   "time": 291.7,
+   "cite": "lesson m08 L4",
+   "text": "Lambda is the information matrix. Every measurement adds its own share. Here, seventy five times two measurements build one system for six unknowns."
+  },
+  {
+   "time": 309.5,
+   "cite": "Vallado §10.3, p. 757",
+   "text": "No. It holds only partials and weights. So you can compute it before any data arrive, and see how much each pass helps."
+  },
+  {
+   "time": 326.2,
+   "cite": "Vallado §10.3, p. 756; lesson m08 L4",
+   "text": "The problem is not linear, so you iterate. Solve for the correction, add it to the reference, and integrate again. Then recompute the residuals and the partials, and solve again. This is differential correction."
+  },
+  {
+   "time": 349.0,
+   "cite": "Vallado §10.3, p. 757, Eq. (10-13); §10.4, p. 768, Eq. (10-18); lesson m08 L4",
+   "text": "When do you stop? The book watches the weighted RMS of the residuals. When it stops changing, you quit."
+  },
+  {
+   "time": 364.6,
+   "cite": "Vallado §10.3, p. 757",
+   "text": "Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The next one changes nothing. The book seldom needs more than six or seven iterations, from a good start."
+  },
+  {
+   "time": 377.8,
+   "cite": "Vallado §10.3, p. 756",
+   "text": "Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every step. A start close to the truth is why lesson three exists."
+  },
+  {
+   "time": 389.2,
+   "cite": "Vallado §10.3, p. 757, Eq. (10-14); lesson m08 L4",
+   "text": "Your fit gives you more than a state. The inverse of Lambda is the covariance, P zero. Here it says the position is known to about ten meters."
+  },
+  {
+   "time": 398.2,
+   "cite": "Vallado §10.3, p. 757",
+   "text": "But the book adds a warning. These numbers are accurate only if your models match reality. So you check them, twice."
+  },
+  {
+   "time": 405.3,
+   "cite": "lesson m08 L4; Vallado §10.4, p. 768, Eq. (10-18)",
+   "text": "First check, the normalized residuals. Divide each residual by its sigma. Ours scatter around zero, and their RMS is zero point nine nine, close to one."
+  },
+  {
+   "time": 424.5,
+   "cite": "lesson m08 L4; Vallado §10.3, p. 757",
+   "text": "It rises to about three. A large RMS means a model error, or sigmas that are too optimistic. And the covariance then gives sigmas that are three times too small."
+  },
+  {
+   "time": 435.1,
+   "cite": "Chen 2018 (arXiv:1807.08855), Eq. (18); Chen 2023 (arXiv:2306.07225), p. 6, Eqs. (10)–(11); lesson",
+   "text": "Second check, in simulation. Repeat the fit with new noise, and compute the NEES. That is e transposed, times P inverse, times e. For a consistent estimator, it follows a chi square law. Its mean is six, one for each state element."
+  },
+  {
+   "time": 452.7,
+   "cite": "Chen et al., arXiv:2306.07225, §III.A, p. 6, Eq. (11)",
+   "text": "Let's run a thousand fits. The average NEES comes out at six point zero two. Here, the covariance matches the real errors."
+  },
+  {
+   "time": 461.2,
+   "cite": "Vallado §10.8.5, p. 827; §10.8.4, p. 825; §10.3, p. 757",
+   "text": "One limit remains. P knows only the models you gave it. A station position that is off by five hundred meters puts at least that error into the orbit, unless the fit estimates it. And even a perfect epoch state degrades over time, through force model errors."
+  },
+  {
+   "time": 478.2,
+   "cite": "Vallado §4.4, p. 260; §10.6, pp. 779–780; §10.3, pp. 756–757; Chen et al. 2018, p. 2",
+   "text": "Here are the five ideas. A station measures range and range rate. The transition matrix carries a small error from the epoch to any time. The normal equations collect every measurement into one six by six system. You iterate until the weighted RMS stops changing. And you trust P only after the residuals and the NEES agree with it."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 14.76,
+   "text": "Welcome to Module eight, lesson four. In January nineteen ninety five, a station in Hawaii tracked the satellite Geos three. The book fits just ten of those observations. That gives the position to about four hundred seventy meters.",
+   "tone": "normal",
+   "wav": "61da7cf5c81cf656.wav"
+  },
+  {
+   "start": 15.3,
+   "end": 26.51,
+   "text": "In the actual experiment, one station took thirty to fifty observations per pass. That gave about ten meters. More data, and a more precise force model, gave the better orbit.",
+   "tone": "normal",
+   "wav": "ab3352b4c56fd25c.wav"
+  },
+  {
+   "start": 27.033,
+   "end": 38.893,
+   "text": "This is Module eight, lesson four. Lesson three gave you a first orbit from three observations. Today you refine it with all the data at once. Lesson five then turns to relative motion.",
+   "tone": "normal",
+   "wav": "f10ef0da9c132541.wav"
+  },
+  {
+   "start": 39.433,
+   "end": 54.583,
+   "text": "First, a short look back. Gibbs finds the middle velocity from three positions, by geometry. For positions close together, Herrick Gibbs uses the times and the two body law. And Gauss's method finds the unknown ranges, from three directions.",
+   "tone": "normal",
+   "wav": "ddd2d7d39d917230.wav"
+  },
+  {
+   "start": 55.583,
+   "end": 68.093,
+   "text": "By the end, you can do three things. First, integrate the state transition matrix. Second, linearize range, and range rate. Third, run differential correction, and judge the covariance.",
+   "tone": "key",
+   "wav": "d140237343c49520.wav"
+  },
+  {
+   "start": 68.967,
+   "end": 72.417,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 72.967,
+   "end": 84.377,
+   "text": "Batch means all the data at once. The fit uses every pass together, and it gives one state, at one epoch. The Kalman filter of Module five works through the data one step at a time instead.",
+   "tone": "normal",
+   "wav": "31ae44291a1d9827.wav"
+  },
+  {
+   "start": 84.9,
+   "end": 95.61,
+   "text": "A ground station turns with the Earth, and it tracks the satellite. The vector from the station to the satellite is rho. It is the satellite's position, minus the station's position.",
+   "tone": "normal",
+   "wav": "cd11f66fa283dd0c.wav"
+  },
+  {
+   "start": 96.133,
+   "end": 107.363,
+   "text": "The station measures two numbers. The range is the length of rho. The range rate is the relative velocity, projected on the line of sight. The station's own velocity comes from the Earth's spin.",
+   "tone": "normal",
+   "wav": "0a68c3c82cc2a373.wav"
+  },
+  {
+   "start": 107.9,
+   "end": 116.54,
+   "text": "A real system also models signal delays in the atmosphere, sensor biases, and errors in the station position. This lesson leaves them out.",
+   "tone": "normal",
+   "wav": "0d5295eeaaea2e1c.wav"
+  },
+  {
+   "start": 117.067,
+   "end": 126.057,
+   "text": "Let's compute one pass, for a satellite five hundred kilometers up. The station sees it for about seven minutes. The range falls, and then it rises again.",
+   "tone": "normal",
+   "wav": "4b5be1bafe3d4882.wav"
+  },
+  {
+   "start": 126.8,
+   "end": 129.82,
+   "text": "Time for a quick check. Where is the range rate zero?",
+   "tone": "question",
+   "wav": "53bded10b87583ca.wav"
+  },
+  {
+   "start": 133.467,
+   "end": 138.047,
+   "text": "At closest approach. There the range stops falling, so its rate crosses zero.",
+   "tone": "normal",
+   "wav": "049e801f58146e78.wav"
+  },
+  {
+   "start": 139.017,
+   "end": 143.387,
+   "text": "Range says how far. Range rate says how fast that distance changes.",
+   "tone": "key",
+   "wav": "e41da75794024a4e.wav"
+  },
+  {
+   "start": 144.267,
+   "end": 160.197,
+   "text": "Your first orbit at epoch is a little off. Write the true state as the reference, plus a small deviation, delta x. To first order, one matrix carries that deviation from the epoch to any later time. It is called Phi, the state transition matrix.",
+   "tone": "normal",
+   "wav": "e48ecd1dc5b31536.wav"
+  },
+  {
+   "start": 160.983,
+   "end": 170.663,
+   "text": "In plain words, this matrix is a table of sensitivities. Each entry says how much one part of the later state moves, when one part of the epoch state changes.",
+   "tone": "plain",
+   "wav": "0aceee552f907824.wav"
+  },
+  {
+   "start": 171.4,
+   "end": 181.42,
+   "text": "Phi obeys a simple rule. Its rate is A times Phi, and it starts as the identity. A holds the partial derivatives of the dynamics, taken along the reference orbit.",
+   "tone": "normal",
+   "wav": "040800456b383918.wav"
+  },
+  {
+   "start": 181.967,
+   "end": 195.367,
+   "text": "For two body motion, A has a simple block shape. The top right block is the identity, because the position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements are your derivation, D five.",
+   "tone": "normal",
+   "wav": "49b150c4c5fa8735.wav"
+  },
+  {
+   "start": 195.9,
+   "end": 208.25,
+   "text": "Here is the trap. The matrix A depends on the reference orbit itself. So you integrate the six state equations and the thirty six matrix equations together. That is forty two equations, in one integration.",
+   "tone": "normal",
+   "wav": "114024e05f2c141c.wav"
+  },
+  {
+   "start": 209.0,
+   "end": 215.13,
+   "text": "Let's test it. Nudge the start one hundred meters outward. After one orbit, how far off is the satellite?",
+   "tone": "question",
+   "wav": "a968582aafe00a6c.wav"
+  },
+  {
+   "start": 217.767,
+   "end": 230.377,
+   "text": "Let's compute it. The dots are two full nonlinear runs. The line is Phi times the nudge. After one orbit, the gap has grown to about one point nine kilometers, and the two agree to a few centimeters.",
+   "tone": "normal",
+   "wav": "ca0ab667456df88c.wav"
+  },
+  {
+   "start": 231.1,
+   "end": 235.12,
+   "text": "Time for a quick check. What is the determinant of Phi, after that orbit?",
+   "tone": "question",
+   "wav": "a9e31de58c5859dd.wav"
+  },
+  {
+   "start": 239.217,
+   "end": 250.447,
+   "text": "The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its determinant stays one. That gives you a free test for your code.",
+   "tone": "key",
+   "wav": "2b8bcb734d88a335.wav"
+  },
+  {
+   "start": 251.333,
+   "end": 264.673,
+   "text": "Now link each measurement to the epoch. The model h predicts the range and range rate from a state. Its partials form the matrix H tilde, with two rows and six columns. One of its elements is your derivation, D six.",
+   "tone": "normal",
+   "wav": "5f3d104ea84c2cc9.wav"
+  },
+  {
+   "start": 265.2,
+   "end": 275.34,
+   "text": "Chain the two. H k is H tilde k, times Phi from the epoch to t k. So every measurement, at any time, speaks about the same six numbers at epoch.",
+   "tone": "normal",
+   "wav": "edca36a25bec86aa.wav"
+  },
+  {
+   "start": 275.867,
+   "end": 291.157,
+   "text": "Stack the residuals, y k, the measured minus the predicted values. Weight each one by its inverse variance, so a precise measurement counts more than a noisy one. The correction that minimizes the weighted sum of squares solves the normal equations.",
+   "tone": "normal",
+   "wav": "2e2cedc7717b80db.wav"
+  },
+  {
+   "start": 291.95,
+   "end": 300.92,
+   "text": "Lambda is the information matrix. Every measurement adds its own share. Here, seventy five times two measurements build one system for six unknowns.",
+   "tone": "plain",
+   "wav": "3a8cf4d7e7be1a42.wav"
+  },
+  {
+   "start": 301.867,
+   "end": 305.847,
+   "text": "Here is a question for you. Does Lambda depend on the measured values?",
+   "tone": "question",
+   "wav": "6e4aee6a2112a7fa.wav"
+  },
+  {
+   "start": 309.467,
+   "end": 316.817,
+   "text": "No. It holds only partials and weights. So you can compute it before any data arrive, and see how much each pass helps.",
+   "tone": "normal",
+   "wav": "63b79c5120d7f697.wav"
+  },
+  {
+   "start": 317.783,
+   "end": 325.313,
+   "text": "With one pass, the state is not fully determined. Two passes give about one hundred ten meters. All six give about ten.",
+   "tone": "key",
+   "wav": "6e89cfb0978ec893.wav"
+  },
+  {
+   "start": 326.2,
+   "end": 338.91,
+   "text": "The problem is not linear, so you iterate. Solve for the correction, add it to the reference, and integrate again. Then recompute the residuals and the partials, and solve again. This is differential correction.",
+   "tone": "normal",
+   "wav": "3a376198cdd9f141.wav"
+  },
+  {
+   "start": 339.683,
+   "end": 348.243,
+   "text": "In plain words, each loop asks one question. Which small change at epoch explains all the residuals best? You apply it, and ask again.",
+   "tone": "plain",
+   "wav": "49d763687d8b674b.wav"
+  },
+  {
+   "start": 348.967,
+   "end": 354.957,
+   "text": "When do you stop? The book watches the weighted RMS of the residuals. When it stops changing, you quit.",
+   "tone": "normal",
+   "wav": "18d2f7b800cb1e4f.wav"
+  },
+  {
+   "start": 355.7,
+   "end": 361.95,
+   "text": "Let's run it. The first guess is off by about two point seven kilometers. How many iterations do you need?",
+   "tone": "question",
+   "wav": "4faefd772424808b.wav"
+  },
+  {
+   "start": 364.567,
+   "end": 377.257,
+   "text": "Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The next one changes nothing. The book seldom needs more than six or seven iterations, from a good start.",
+   "tone": "normal",
+   "wav": "f7231ce1ba2d61e9.wav"
+  },
+  {
+   "start": 378.25,
+   "end": 388.34,
+   "text": "Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every step. A start close to the truth is why lesson three exists.",
+   "tone": "key",
+   "wav": "deead85d508a09ca.wav"
+  },
+  {
+   "start": 389.233,
+   "end": 397.703,
+   "text": "Your fit gives you more than a state. The inverse of Lambda is the covariance, P zero. Here it says the position is known to about ten meters.",
+   "tone": "normal",
+   "wav": "92c744d40bdfbce9.wav"
+  },
+  {
+   "start": 398.233,
+   "end": 404.793,
+   "text": "But the book adds a warning. These numbers are accurate only if your models match reality. So you check them, twice.",
+   "tone": "normal",
+   "wav": "96424b9432bd890c.wav"
+  },
+  {
+   "start": 405.333,
+   "end": 416.173,
+   "text": "First check, the normalized residuals. Divide each residual by its sigma. Ours scatter around zero, and their RMS is zero point nine nine, close to one.",
+   "tone": "normal",
+   "wav": "d10cbd50370eb023.wav"
+  },
+  {
+   "start": 416.9,
+   "end": 421.85,
+   "text": "Now make the true noise three times bigger than you assumed. What happens to the RMS?",
+   "tone": "question",
+   "wav": "3fc628178280006b.wav"
+  },
+  {
+   "start": 424.467,
+   "end": 434.567,
+   "text": "It rises to about three. A large RMS means a model error, or sigmas that are too optimistic. And the covariance then gives sigmas that are three times too small.",
+   "tone": "normal",
+   "wav": "ae8352c315f8f6eb.wav"
+  },
+  {
+   "start": 435.1,
+   "end": 452.21,
+   "text": "Second check, in simulation. Repeat the fit with new noise, and compute the NEES. That is e transposed, times P inverse, times e. For a consistent estimator, it follows a chi square law. Its mean is six, one for each state element.",
+   "tone": "normal",
+   "wav": "e23f3a2a8c93a8ca.wav"
+  },
+  {
+   "start": 452.733,
+   "end": 460.713,
+   "text": "Let's run a thousand fits. The average NEES comes out at six point zero two. Here, the covariance matches the real errors.",
+   "tone": "normal",
+   "wav": "c17cda078dc9b617.wav"
+  },
+  {
+   "start": 461.683,
+   "end": 477.593,
+   "text": "One limit remains. P knows only the models you gave it. A station position that is off by five hundred meters puts at least that error into the orbit, unless the fit estimates it. And even a perfect epoch state degrades over time, through force model errors.",
+   "tone": "key",
+   "wav": "10538dc55b25c5bf.wav"
+  },
+  {
+   "start": 478.617,
+   "end": 499.557,
+   "text": "Here are the five ideas. A station measures range and range rate. The transition matrix carries a small error from the epoch to any time. The normal equations collect every measurement into one six by six system. You iterate until the weighted RMS stops changing. And you trust P only after the residuals and the NEES agree with it.",
+   "tone": "key",
+   "wav": "0d50f0f3209e3286.wav"
+  },
+  {
+   "start": 500.433,
+   "end": 512.953,
+   "text": "Next, open the lesson notebook. Write the five functions, and run the lesson check. Before the project, decide which direction one station sees worst. Then derive D five and D six on paper.",
+   "tone": "normal",
+   "wav": "fc0df5b148029064.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module eight, lesson four. In January nineteen ninety five, a station in Hawaii tracked the satellite Geos three. The book fits just ten of those observations. That gives the position to about four hundred seventy meters.",
+   "problems": [
+    "replace: 'nineteen ninety' -> 'one nine nine'"
+   ]
+  },
+  {
+   "time": 364.6,
+   "sentence": "Here it is. The R M S falls from about twelve thousand, to close to one, after five corrections. The next one changes nothing. The book seldom needs more than six or seven iterations, from a good start.",
+   "problems": [
+    "replace: 'twelve thousand' -> 'one two zero zero zero'"
+   ]
+  }
+ ],
+ "video": "m08/L4.mp4",
+ "subtitles": "m08/L4.vtt",
+ "poster": "m08/L4.jpg",
+ "size_bytes": 13406714
+}

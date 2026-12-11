@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:14.760
+Welcome to Module eight, lesson four. In January nineteen ninety five, a station in Hawaii tracked the satellite Geos three. The book fits just ten of those observations. That gives the position to about four hundred seventy meters.
+
+00:00:15.300 --> 00:00:26.510
+In the actual experiment, one station took thirty to fifty observations per pass. That gave about ten meters. More data, and a more precise force model, gave the better orbit.
+
+00:00:27.033 --> 00:00:38.893
+This is Module eight, lesson four. Lesson three gave you a first orbit from three observations. Today you refine it with all the data at once. Lesson five then turns to relative motion.
+
+00:00:39.433 --> 00:00:54.583
+First, a short look back. Gibbs finds the middle velocity from three positions, by geometry. For positions close together, Herrick Gibbs uses the times and the two body law. And Gauss's method finds the unknown ranges, from three directions.
+
+00:00:55.583 --> 00:01:08.093
+By the end, you can do three things. First, integrate the state transition matrix. Second, linearize range, and range rate. Third, run differential correction, and judge the covariance.
+
+00:01:08.967 --> 00:01:12.417
+Here is the plan. Five ideas, then a short recap.
+
+00:01:12.967 --> 00:01:24.377
+Batch means all the data at once. The fit uses every pass together, and it gives one state, at one epoch. The Kalman filter of Module five works through the data one step at a time instead.
+
+00:01:24.900 --> 00:01:35.610
+A ground station turns with the Earth, and it tracks the satellite. The vector from the station to the satellite is rho. It is the satellite's position, minus the station's position.
+
+00:01:36.133 --> 00:01:47.363
+The station measures two numbers. The range is the length of rho. The range rate is the relative velocity, projected on the line of sight. The station's own velocity comes from the Earth's spin.
+
+00:01:47.900 --> 00:01:56.540
+A real system also models signal delays in the atmosphere, sensor biases, and errors in the station position. This lesson leaves them out.
+
+00:01:57.067 --> 00:02:06.057
+Let's compute one pass, for a satellite five hundred kilometers up. The station sees it for about seven minutes. The range falls, and then it rises again.
+
+00:02:06.800 --> 00:02:09.820
+Time for a quick check. Where is the range rate zero?
+
+00:02:13.467 --> 00:02:18.047
+At closest approach. There the range stops falling, so its rate crosses zero.
+
+00:02:19.017 --> 00:02:23.387
+Range says how far. Range rate says how fast that distance changes.
+
+00:02:24.267 --> 00:02:40.197
+Your first orbit at epoch is a little off. Write the true state as the reference, plus a small deviation, delta x. To first order, one matrix carries that deviation from the epoch to any later time. It is called Phi, the state transition matrix.
+
+00:02:40.983 --> 00:02:50.663
+In plain words, this matrix is a table of sensitivities. Each entry says how much one part of the later state moves, when one part of the epoch state changes.
+
+00:02:51.400 --> 00:03:01.420
+Phi obeys a simple rule. Its rate is A times Phi, and it starts as the identity. A holds the partial derivatives of the dynamics, taken along the reference orbit.
+
+00:03:01.967 --> 00:03:15.367
+For two body motion, A has a simple block shape. The top right block is the identity, because the position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements are your derivation, D five.
+
+00:03:15.900 --> 00:03:28.250
+Here is the trap. The matrix A depends on the reference orbit itself. So you integrate the six state equations and the thirty six matrix equations together. That is forty two equations, in one integration.
+
+00:03:29.000 --> 00:03:35.130
+Let's test it. Nudge the start one hundred meters outward. After one orbit, how far off is the satellite?
+
+00:03:37.767 --> 00:03:50.377
+Let's compute it. The dots are two full nonlinear runs. The line is Phi times the nudge. After one orbit, the gap has grown to about one point nine kilometers, and the two agree to a few centimeters.
+
+00:03:51.100 --> 00:03:55.120
+Time for a quick check. What is the determinant of Phi, after that orbit?
+
+00:03:59.217 --> 00:04:10.447
+The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its determinant stays one. That gives you a free test for your code.
+
+00:04:11.333 --> 00:04:24.673
+Now link each measurement to the epoch. The model h predicts the range and range rate from a state. Its partials form the matrix H tilde, with two rows and six columns. One of its elements is your derivation, D six.
+
+00:04:25.200 --> 00:04:35.340
+Chain the two. H k is H tilde k, times Phi from the epoch to t k. So every measurement, at any time, speaks about the same six numbers at epoch.
+
+00:04:35.867 --> 00:04:51.157
+Stack the residuals, y k, the measured minus the predicted values. Weight each one by its inverse variance, so a precise measurement counts more than a noisy one. The correction that minimizes the weighted sum of squares solves the normal equations.
+
+00:04:51.950 --> 00:05:00.920
+Lambda is the information matrix. Every measurement adds its own share. Here, seventy five times two measurements build one system for six unknowns.
+
+00:05:01.867 --> 00:05:05.847
+Here is a question for you. Does Lambda depend on the measured values?
+
+00:05:09.467 --> 00:05:16.817
+No. It holds only partials and weights. So you can compute it before any data arrive, and see how much each pass helps.
+
+00:05:17.783 --> 00:05:25.313
+With one pass, the state is not fully determined. Two passes give about one hundred ten meters. All six give about ten.
+
+00:05:26.200 --> 00:05:38.910
+The problem is not linear, so you iterate. Solve for the correction, add it to the reference, and integrate again. Then recompute the residuals and the partials, and solve again. This is differential correction.
+
+00:05:39.683 --> 00:05:48.243
+In plain words, each loop asks one question. Which small change at epoch explains all the residuals best? You apply it, and ask again.
+
+00:05:48.967 --> 00:05:54.957
+When do you stop? The book watches the weighted RMS of the residuals. When it stops changing, you quit.
+
+00:05:55.700 --> 00:06:01.950
+Let's run it. The first guess is off by about two point seven kilometers. How many iterations do you need?
+
+00:06:04.567 --> 00:06:17.257
+Here it is. The RMS falls from about twelve thousand, to close to one, after five corrections. The next one changes nothing. The book seldom needs more than six or seven iterations, from a good start.
+
+00:06:18.250 --> 00:06:28.340
+Here is the trap. Start five times farther away, and the same fit diverges. The RMS grows with every step. A start close to the truth is why lesson three exists.
+
+00:06:29.233 --> 00:06:37.703
+Your fit gives you more than a state. The inverse of Lambda is the covariance, P zero. Here it says the position is known to about ten meters.
+
+00:06:38.233 --> 00:06:44.793
+But the book adds a warning. These numbers are accurate only if your models match reality. So you check them, twice.
+
+00:06:45.333 --> 00:06:56.173
+First check, the normalized residuals. Divide each residual by its sigma. Ours scatter around zero, and their RMS is zero point nine nine, close to one.
+
+00:06:56.900 --> 00:07:01.850
+Now make the true noise three times bigger than you assumed. What happens to the RMS?
+
+00:07:04.467 --> 00:07:14.567
+It rises to about three. A large RMS means a model error, or sigmas that are too optimistic. And the covariance then gives sigmas that are three times too small.
+
+00:07:15.100 --> 00:07:32.210
+Second check, in simulation. Repeat the fit with new noise, and compute the NEES. That is e transposed, times P inverse, times e. For a consistent estimator, it follows a chi square law. Its mean is six, one for each state element.
+
+00:07:32.733 --> 00:07:40.713
+Let's run a thousand fits. The average NEES comes out at six point zero two. Here, the covariance matches the real errors.
+
+00:07:41.683 --> 00:07:57.593
+One limit remains. P knows only the models you gave it. A station position that is off by five hundred meters puts at least that error into the orbit, unless the fit estimates it. And even a perfect epoch state degrades over time, through force model errors.
+
+00:07:58.617 --> 00:08:19.557
+Here are the five ideas. A station measures range and range rate. The transition matrix carries a small error from the epoch to any time. The normal equations collect every measurement into one six by six system. You iterate until the weighted RMS stops changing. And you trust P only after the residuals and the NEES agree with it.
+
+00:08:20.433 --> 00:08:32.953
+Next, open the lesson notebook. Write the five functions, and run the lesson check. Before the project, decide which direction one station sees worst. Then derive D five and D six on paper.
