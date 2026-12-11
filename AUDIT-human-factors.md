@@ -32,8 +32,9 @@ The README supports Linux and macOS, and Windows only through WSL
 Windows behaviour too (HF-9). The lecture phone app is in another
 repository and is out of scope.
 
-The request says "[Module X] is unfinished". The placeholder was not
-filled in, so I audited all ten modules as finished work.
+The request says "[Module X] is unfinished". Burki asked to start the
+audit only when everything was finished and released (done in 0.10.0), so
+all ten modules are audited as finished work.
 
 ### How I worked
 
@@ -449,8 +450,6 @@ Count: 0 critical, 3 high, 7 medium, 6 low.
   tolerances, the printed expected value, or the exam gate.
 - HF-9 (encoding, Windows platform statement) and HF-15 (stale documents)
   also concern thread 4 (build and documentation).
-- The request's "[Module X] is unfinished" placeholder was not filled in.
-  Someone should ask Burki which module it means.
 
 ## 6. Plan for a usability test with real users
 
