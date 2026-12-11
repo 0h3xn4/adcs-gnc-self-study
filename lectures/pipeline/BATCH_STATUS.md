@@ -71,3 +71,5 @@ Release 0.8.0 merged 0b7d0c8 (PR 63, Module 9); tag v0.8.0 by hand.
 Lone-s respelling (M07 follow-up) and M08 respellings merged into the work branch lecture_anim. Listen-check of shipped M05 L3 found "the letter s is" -> "the letters is" and "Phi" -> "V" (2 blocks): M05 L3 re-render running with the new respellings.
 SHIPPED 0.9.0: release PR 65 merged as ee1d22e (Module 7). Tag v0.9.0 must be made by hand (release API 403).
 M05 L3 re-render 2: "letter S" fixed; "Phi times x" still heard as "V times X" (@185). Reworded to "The transition matrix moves it by one meter."; third render running.
+m08/L4_batch_od: ACCEPTED (2026-12-11): 8.6 min, child verified (1 WRONG: one-pass "47,000 km" was round-off of a singular Lambda; 3 UNSUPPORTED, 4 layout fixed), summary 0/0/2 (digits), conductor contact sheet clean, spoiler check (range-rate formula is in the lesson; D5/D6 elements never shown), 4 listen-checks clean. media/M08_L4_Batch_OD.mp4.
+M05 L3 third render accepted (listen-check @120/@140/@172/@185/@212/@305 clean); media/M05_L3_Discretization.mp4 replaced. Fix PR 66 open (respellings + M05 L3 wording).
