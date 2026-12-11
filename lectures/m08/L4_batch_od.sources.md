@@ -208,3 +208,19 @@ Audio: the per-clip and full-track audits (46 cues, peak 0.784, no
 clipping, clicks or overlaps) list only recogniser number normalisation
 ("nineteen ninety five", "twelve thousand"); the cut clips are heard
 "1995" and "12,000". Listen check of the reworded blocks: heard as written.
+
+### Render after the verifier round (L4_batch_od.verification.md)
+
+Fixes: #30 one pass shown as "not determined (Λ singular)" (no number;
+assert on the condition number only); #1 "ten of those observations",
+"10 observations"; #2 "More data, and a more precise force model, gave the
+better orbit."; #41 "sigmas that are three times too small"; the ten yellow
+dots drawn on top of the blue ones; Kalman label "updates as the data
+arrive" (arrows step from pass to pass); the divergence axis titled
+"weighted RMS"; "…, unless estimated" on screen.
+
+Final render: 8.6 min (514 s), 46 blocks, 1333 words, 32 citations,
+0 visual findings, 0 style warnings, 6 intended pauses (2.7–4.2 s). Audio
+audit: 46 cues, peak 0.779, no clipping, clicks or overlaps; 2 items, both
+recogniser number normalisation ("nineteen ninety five" heard "1995",
+"twelve thousand" heard "12,000"). Changed blocks heard as written.
