@@ -46,6 +46,6 @@ def build(force: bool = False, module: str | None = None) -> list[str]:
         dst = src.with_suffix(".ipynb")
         if dst.exists() and not force:
             continue
-        nbformat.write(md_to_notebook(src.read_text()), dst)
+        nbformat.write(md_to_notebook(src.read_text(encoding="utf-8")), dst)
         written.append(str(dst.relative_to(repo_root())))
     return written

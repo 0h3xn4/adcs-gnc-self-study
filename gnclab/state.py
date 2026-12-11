@@ -47,7 +47,7 @@ def load() -> dict[str, Any]:
     path = _state_path()
     if not path.exists():
         return _empty()
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     for key, value in _empty().items():
         data.setdefault(key, value)
     return data
@@ -56,14 +56,18 @@ def load() -> dict[str, Any]:
 def save(state: dict[str, Any]) -> None:
     path = _state_path()
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     tmp.replace(path)
 
 
 def log_event(event_type: str, **fields: Any) -> None:
-    event = {"time": dt.datetime.now().isoformat(timespec="seconds"), "event": event_type}
+    """Append one event. ``time`` is local time with its UTC offset;
+    ``version`` is the gnclab version that made the event."""
+    from gnclab import __version__
+    event = {"time": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+             "event": event_type, "version": __version__}
     event.update(fields)
-    with _log_path().open("a") as fh:
+    with _log_path().open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(event, sort_keys=True) + "\n")
 
 
