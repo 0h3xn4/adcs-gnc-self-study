@@ -1,5 +1,11 @@
 # Verification v1: m05.L2 "Recursive least squares and the Kalman filter"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m05/L2_kalman_filter.py (49 `say` blocks; 29 cited, 20 uncited). Rendered video: lectures_v4/m05/L2.mp4 (500.5 s), narration times from L2.json.
 Claims table lectures/m05/L2_kalman_filter.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 453, 454, 460, 462, 463, 464, 465, 466, 467, 468; NFBP pp. 2, 3, 5, 6, 26, 105; Åström and Murray pp. 8-18, 8-19 (free edition, chapter 8); Chen et al. 2018 p. 2. Vallado §10.5 pp. 772–773 from the text layer only (optional point #8).

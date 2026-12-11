@@ -1,5 +1,11 @@
 # Verification v1: m03.L1 "The two-body problem"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m03/L1_two_body.py (44 `say` blocks incl. `key_after`; 29 cited, 15 uncited). Rendered video lectures_v4/m03/L1.mp4 (512.1 s, title card "about 9 minutes" correct); its narration text and its 29 citations match the .py exactly.
 Claims table lectures/m03/L1_two_body.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 13, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 97, 98, 520, 525, 526, 529, 660, 724, 726; M&C p. 79.

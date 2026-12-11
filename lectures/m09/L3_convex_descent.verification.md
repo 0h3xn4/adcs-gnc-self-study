@@ -1,5 +1,11 @@
 # Verification v1: m09.L3 "Convex powered-descent guidance"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m09/L3_convex_descent.py (46 `say` blocks; 32 cited, 14 uncited). Render checked: scratchpad lectures_v4/m09/L3.mp4 (511.9 s).
 Claims table lectures/m09/L3_convex_descent.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (rendered again by the verifier with pdftoppm, 120 dpi): Malyuta Survey (arXiv:2108.02335v2) pp. 20, 21, 31, 32, 33, 34; Malyuta Tutorial (arXiv:2106.09125v1) pp. 3, 5, 6, 8, 10, 30, 44, 45, 46, 47, 52 (p. 4 and the reference list read as text: ref. [85] = Blackmore, Açıkmeşe, Scharf, JGCD 2010).

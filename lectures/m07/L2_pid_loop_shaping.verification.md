@@ -1,5 +1,11 @@
 # Verification v1: m07.L2 "PID and loop shaping"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m07/L2_pid_loop_shaping.py (44 `say` blocks; 32 cited, 12 uncited). Rendered video checked: lectures_v4/m07/L2.mp4 (525.7 s, rendered after the last change of the .py file).
 Claims table lectures/m07/L2_pid_loop_shaping.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: FBS (Åström & Murray, 2nd ed. v3.1.5) pp. 6-28, 10-15, 10-16, 10-17, 11-18, 11-19, 11-20, 12-3; Chen et al. (arXiv:2601.09549) pp. 2, 3, 4; NTRS 19760023114 pp. 2, 3, 12, 13; M&C p. 436. Text layer read: FBS pp. 6-13, 6-27, 6-30, 9-24, 9-35, 10-14, 11-1, 11-2, 11-15, 11-16, 11-17, 11-22, 11-23, 11-26, 12-1, 12-2, 12-4, 12-13, 12-14; Chen pp. 1–2 (§I).

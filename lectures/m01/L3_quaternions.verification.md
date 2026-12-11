@@ -1,5 +1,11 @@
 # Verification v1: m01.L3 "Quaternions"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m01/L3_quaternions.py (54 `say` blocks incl. `key_after`; 32 cited, 22 uncited).
 Claims table lectures/m01/L3_quaternions.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 2, 3, 27, 37, 38, 39, 40, 42, 45, 46, 47, 48, 52, 55, 57, 59, 289, 290, 291, 313.

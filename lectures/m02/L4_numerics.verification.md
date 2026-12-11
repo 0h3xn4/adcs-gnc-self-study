@@ -1,5 +1,11 @@
 # Verification v1: m02.L4 "Numerics and the gravity-gradient torque"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m02/L4_numerics.py (43 `say` blocks incl. `key_after`; 28 cited, 15 uncited). Rendered video lectures_v4/m02/L4.mp4 (480.1 s, "about 8 minutes" correct); its narration text matches the .py exactly.
 Claims table lectures/m02/L4_numerics.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 8, 79, 83, 84, 85, 90, 92, 103, 104, 105, 114; Vallado pp. 31, 528, 529, 530, 531, 536; Fehlberg 1968 (NASA TR R-287) Introduction pp. 1–2 (PDF pp. 8–9); Fehlberg 1969 (NASA TR R-315) p. 16 (PDF p. 21); Doehring et al. 2024 (arXiv:2408.05470) p. 4.

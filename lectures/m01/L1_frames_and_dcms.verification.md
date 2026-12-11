@@ -1,5 +1,11 @@
 # Verification v6 lecture (report v3): m01.L1 "Frames and direction cosine matrices"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m01/L1_frames_and_dcms.py (62 `say` blocks, 37 cited, 25 uncited).
 Cited pages opened as page IMAGES: M&C pp. 25, 26, 27, 28, 31, 40, 41, 42, 43, 55 (p. 55 is in §2.9.6, p. 31 top is §2.5).
 Numbers recomputed with /home/user/.venv-gnclab/bin/python (scratchpad chk_l1v3.py, chk_negzero.py; numpy copy of A_ax, R1, R3, trap_data, and of the `_bracketed` number format).

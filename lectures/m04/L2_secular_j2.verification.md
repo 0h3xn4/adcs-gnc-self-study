@@ -1,5 +1,11 @@
 # Verification v1: m04.L2 "Secular J2 effects and Sun-synchronous orbits"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m04/L2_secular_j2.py (51 `say` blocks incl. `key_after`; 33 cited, 18 uncited). Render: scratchpad lectures_v4/m04/L2.mp4 (497.7 s, 51 narration clips).
 Claims table lectures/m04/L2_secular_j2.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 521, 547, 614, 615, 616, 647, 649, 651, 652, 655, 656, 658, 659, 660, 661, 662, 714, 715, 726, 862, 863, 864, 865, 866, 867. Text layer: Vallado p. 724 (start of §9.10).

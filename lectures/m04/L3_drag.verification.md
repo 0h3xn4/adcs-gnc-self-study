@@ -1,5 +1,11 @@
 # Verification v1: m04.L3 "Atmospheric drag and orbit lifetime"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m04/L3_drag.py (52 `say` blocks incl. `key_after`; 38 cited, 14 uncited). Render: scratchpad lectures_v4/m04/L3.mp4 (524.8 s = 8.7 min, 52 narration clips; title card "about 9 minutes" correct).
 Claims table lectures/m04/L3_drag.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 106, 132, 551, 552, 553, 554, 555, 556, 560, 565, 566, 567, 656, 660, 675, 676, 677, 678, 833, 851, 863. Text layer: Vallado search for "Skylab", "space station", "drag paradox"; Shukla & Sawant 2024 (arXiv:2408.13562v1) pp. 1–2 (pdftotext per page).

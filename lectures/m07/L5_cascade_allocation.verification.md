@@ -1,5 +1,11 @@
 # Verification v1: m07.L5 "Cascaded loops and allocation"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m07/L5_cascade_allocation.py (52 `say` blocks; 36 cited, 16 uncited). Render checked: lectures_v4/m07/L5.mp4 (507.3 s, built 07:31 from the .py of 07:23; all 52 narration texts in L5.json match the source; renderer: 0 visual findings, 0 style and 0 take warnings).
 Claims table lectures/m07/L5_cascade_allocation.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: FBS (Åström & Murray, 2nd ed., PDF in scratchpad src/open/fbs) pp. 1-16, 1-17, 12-3, 12-4, 12-13, 12-27, 12-28; M&C p. 440 (section heading checked in the text layer: §12.2.1.1 starts p. 438, no later subsection before p. 440); Lee et al. (arXiv:1003.2005v4, PDF pages) pp. 2, 7, text p. 1; Demirbilek (arXiv:2202.07021, PDF pages) pp. 1, 2. Searched the other open sources in src/open/ for a statement of the rotor reaction torque: none found.

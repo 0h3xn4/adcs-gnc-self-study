@@ -1,5 +1,11 @@
 # Verification v1: m02.L2 "Euler's equations and spin stability"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m02/L2_euler_equations.py (52 `say` blocks incl. `key_after`; 36 cited, 16 uncited). Render checked: lectures_v4/m02/L2.mp4 (582.3 s, 1,539 words; JSON: 0 style warnings, 0 visual findings, 0 take warnings; the 8 long silences are the 8 intended pauses after #8, #17, #22, #24, #32, #35, #40, #47).
 Claims table lectures/m02/L2_euler_equations.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 70, 78, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 94, 95, 96, 99, 100, 102, 111, 112, 120; Mardešić et al. 2020 (arXiv:2003.13539v2) pp. 1, 2, 9.

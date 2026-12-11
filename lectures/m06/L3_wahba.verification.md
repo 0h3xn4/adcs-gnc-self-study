@@ -1,5 +1,11 @@
 # Verification v1: m06.L3 "Static attitude determination"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m06/L3_wahba.py (52 `say` blocks; 31 cited, 21 uncited). Render checked: scratchpad `lectures_v4/m06/L3.mp4` + `.json` (519.7 s, rendered 18:08 after the last edit of the .py at 17:55; 52 narration cues = 52 blocks; 0 visual findings, 0 style warnings; 10 long silences = 9 intended think pauses after #8, #13, #18, #22, #27, #33, #37, #44, #47, plus 1.2 s at 214.1 s between #21 and #22; 4 take warnings, all "Wahba" → "waba", see the listen check).
 Claims table lectures/m06/L3_wahba.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 2, 46, 128, 143, 183, 184, 185, 186, 187, 188, 189, 191, 205, 206, 207, 208. Text layer: M&C pp. 190 (characteristic equation), 204 (attitude error in the true body frame); lessons/m06/L3_wahba.md; gnclab/content/m06.py.

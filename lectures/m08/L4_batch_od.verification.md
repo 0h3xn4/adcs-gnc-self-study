@@ -1,5 +1,11 @@
 # Verification v1: m08.L4 "Batch least-squares orbit determination"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m08/L4_batch_od.py (46 `say` blocks incl. `key_after`; 32 cited, 14 uncited). Render checked: scratchpad lectures_v4/m08/L4.mp4 (511.3 s, rendered after the last edit of the .py).
 Claims table lectures/m08/L4_batch_od.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 260 (Algorithm 26), 339 (Eq. 6-14), 757 (Eqs. 10-13, 10-14), 763 (Eq. 10-16), 768 (Eq. 10-18), 779 (Eqs. 10-22 to 10-26), 780 (Eq. 10-27), 805 (Eq. 10-41); CMW (AAS 26-795, NTRS 20260005716) p. 4 (Eqs. 8–11); Chen 2018 (arXiv:1807.08855) p. 2 (Eqs. 16–19); Chen 2023 (arXiv:2306.07225) p. 6 (Eqs. 7–11). Text layer: Vallado pp. 246, 454, 462, 734, 756, 762, 769–772, 825, 827, 828.
