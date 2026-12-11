@@ -9,6 +9,8 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Target:** flight-dynamics / GNC roles (including launcher and lander GNC) in 6–12 months.
 - **Pace:** 5–10 h per week, in sessions of 30–90 minutes.
 - **Tools:** Python and Jupyter; flight code in C (Module 10 and the drone labs).
+- **Platforms:** Linux, macOS, or Windows through WSL. No desktop app, no
+  native Windows. Details: [Platforms](#platforms).
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
   sympy-checked derivations, 119 interview questions, 10 portfolio projects
   and 7 drone labs. Plan and rationale: [docs/roadmap.md](docs/roadmap.md).
@@ -34,15 +36,19 @@ Read every lab's safety section before you power anything with props on.
 
 ## Start (under 1 hour to your first green check)
 
-Linux, Python ≥ 3.10:
+Platforms: Linux, macOS, or Windows through WSL (see
+[Platforms](#platforms)). You need Python ≥ 3.10.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-gnclab lessons            # builds the lesson notebooks from lessons/**/*.md
+gnclab lessons            # builds missing notebooks (the repository already includes them)
 gnclab next               # tells you what to do now
 jupyter lab lessons/m01/L1_frames_and_dcms.ipynb
 ```
+
+`gnclab lessons` prints "Nothing to build" when all notebooks are there.
+That is correct.
 
 Read the short text, implement `skew` and `R3` in
 `workspace/m01_attitude.py`, and run `gnclab check m01.L1`. Watch the first
@@ -97,24 +103,94 @@ workspace/       YOUR code — the graders test it
 graders/         auto-graders (pytest)                                     ⚠ spoilers
 projects/        module project briefs (your project files go in projects/mXX/)
 labs/            drone hardware labs (safety rules first)
-progress/        your progress state and event log (commit it)
+progress/        your progress state and event log (commit it to keep it)
 hardware/        drone track plan and bill of materials
-docs/            roadmap, glossary, module template
+docs/            roadmap, conventions, glossary, module template
 archive/         the old 27-week course (retired, kept as raw material)
 tests/           self-tests of the tool                                    ⚠ spoilers
 ```
 
-## Use this course yourself
+## For colleagues: use this course yourself
 
-Fork or copy the repository. The `progress/` folder and `PROGRESS.md` hold
-the original author's progress, so start clean:
+### Platforms
+
+| Platform | Status |
+| --- | --- |
+| Linux | Supported. CI tests every change on Ubuntu. |
+| macOS | Supported. CI does not test it. |
+| Windows | Supported **only through WSL** (Windows Subsystem for Linux). Native Windows is not supported. |
+
+gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
+means JupyterLab, which runs on your computer. There is no desktop app and
+no installer. Module 10 builds C code with `gcc` and loads it from Python.
+
+### Windows: set up WSL first
+
+1. Open PowerShell as administrator and run `wsl --install`. This installs
+   WSL 2 with Ubuntu. Restart Windows when it asks you to.
+2. Open "Ubuntu" from the Start menu. Make a Linux user name and password.
+3. In Ubuntu, install the tools:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y git python3-venv python3-pip gcc
+   ```
+
+4. Clone the repository into your Linux home folder (for example
+   `~/adcs-gnc-self-study`), not into `/mnt/c/...`. Files under `/mnt/c`
+   are slow from WSL and can get the wrong line endings.
+5. Do the steps in [Start](#start-under-1-hour-to-your-first-green-check)
+   in the Ubuntu terminal. `jupyter lab` prints a `http://localhost:...`
+   link. Open it in your Windows browser.
+
+The drone labs talk to the flight controller over USB (`dfu-util`, serial
+port). WSL does not see USB devices by default. Attach them with
+`usbipd-win` (see Microsoft's guide "Connect USB devices" for WSL).
+
+### Install
+
+The [Start](#start-under-1-hour-to-your-first-green-check) steps install
+everything for the lessons, graders and notebooks. Two parts are extra:
+
+- **C compiler** (Module 10): `gcc` on Linux and WSL; on macOS, the Xcode
+  command line tools (`xcode-select --install`).
+- **Basilisk** (Module 1 project; optional in Module 2): install it with
+  `pip install bsk`, in the same virtual environment. The PyPI package
+  named `basilisk` is a different, unrelated package. Do not install it.
+  Basilisk home: <https://avslab.github.io/basilisk/>.
+
+### Start clean
+
+Fork or copy the repository. If `progress/` or `PROGRESS.md` holds
+someone else's progress, start clean:
 
 ```bash
 gnclab reset --yes
 ```
 
-Requirements: Linux or macOS, Python ≥ 3.10, and `gcc` for the C lessons
-of Module 10. Windows works through WSL.
+`progress/` holds your scores and the examiner's notes. If you commit it
+to a public fork, everyone can read them.
+
+### Update to a new course version
+
+```bash
+git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git   # once
+git pull --no-rebase upstream main
+pip install -e .
+```
+
+Your own code is in `workspace/` and `projects/mXX/`. If git reports a
+conflict in one of these files, keep your version:
+`git checkout --ours <file>`, then `git add <file>`. A lesson notebook that
+you ran and saved can also conflict. Copy your notes out of it, then take
+the new version: `git checkout --theirs <notebook>`. The changes of each
+version are in [CHANGELOG.md](CHANGELOG.md).
+
+### Conventions
+
+The course uses the conventions of Markley & Crassidis. Other books and
+libraries use other ones. [docs/conventions.md](docs/conventions.md) lists
+them and says where each one is taught.
 
 ## Reference books
 
