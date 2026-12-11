@@ -56,4 +56,7 @@ m10/L3_flight_code_c: ACCEPTED (2026-12-09): 8.4 min, child verified (1 WRONG, 2
 Module 10 SHIPPED: PR 57 -> 5f023ce (claude/ship-m10), L1 lesson hunk merged by hand with the hardware sentence; Ares respelling taken; workflow file not taken.
 
 Hardware cost PR 55 (claude/hardware-cost) [MERGED 1af2cca; release 0.6.0 merged e3eb75d (PR 56); tag v0.6.0 must be made by hand]: new low-cost whoop kit; it also edits lessons/m10/L1_sixdof_model (md+ipynb, the "default vehicle" sentence). When shipping Module 10, do NOT overwrite that lesson file from claude/lectures-m10: merge the child's hunk (reaction-wheel remark) into main's version by hand.
-m01/L1_frames_and_dcms: re-render 1 (current voice) checked: "On n one" merges to "On one" (heard so even with a prompt); reworded to "Along n one/two" (4 places); re-render 2 queued after M01 L2/L3.
+m01/L1_frames_and_dcms: re-rendered with the current voice (2026-12-09): 11.2 min, 0/0, 9 take warnings (route/root, stay/stays, flip/flipped, 40-80 ms hiccups; heard clean). "On n one" / "Along n one" were heard as "none": reworded to "On the first axis of N ... On the second" (2 blocks), listen-checked. media/M01_L1_Frames_and_DCMs.mp4.
+Module 6 SHIPPED: PR 58 -> a604776; release 0.7.0 merged ae0ce61 (PR 59); tag v0.7.0 must be made by hand, L1-L5 + lesson fixes L1, L2, L3, L5.
+m01/L3_quaternions: re-rendered with the current voice (2026-12-09): 9.6 min, 0/0/0, frames and 3 listen-checks clean. media/M01_L3_Quaternions.mp4.
+m01/L2_euler_angles: re-rendered with the current voice (2026-12-09): 8.7 min, 0/0/0; "At eighty, three point five" (heard 83.5) reworded to "At eighty degrees, it is three point five", listen-checked. media/M01_L2_Euler_Angles.mp4.
