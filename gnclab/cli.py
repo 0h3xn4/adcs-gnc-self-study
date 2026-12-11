@@ -26,9 +26,10 @@ def _utf8_console() -> None:
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
     from gnclab.paths import CourseFilesNotFound
+    from gnclab.state import StateFileError
     try:
         return _main(argv)
-    except CourseFilesNotFound as exc:
+    except (CourseFilesNotFound, StateFileError) as exc:
         print(f"gnclab: {exc}", file=sys.stderr)
         return 2
 
@@ -81,8 +82,9 @@ def _main(argv: list[str] | None) -> int:
 
     if a.cmd == "next":
         from gnclab.progress import next_steps
+        steps = next_steps()
         print("Next:\n")
-        for i, step in enumerate(next_steps(), 1):
+        for i, step in enumerate(steps, 1):
             print(f"{i}. {step}\n")
     elif a.cmd == "status":
         from gnclab.progress import status_text, write_progress_md

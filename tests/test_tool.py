@@ -96,8 +96,9 @@ def test_leitner_schedule():
     day = dt.date(2026, 1, 1)
     e = state.record_concept("x", True, day)
     assert e["box"] == 1 and e["due"] == "2026-01-02"
-    e = state.record_concept("x", True, day)
-    assert e["box"] == 2 and e["due"] == "2026-01-04"
+    day2 = day + dt.timedelta(days=1)
+    e = state.record_concept("x", True, day2)
+    assert e["box"] == 2 and e["due"] == "2026-01-05"
     e = state.record_concept("x", False, day)
     assert e["box"] == 1 and e["due"] == "2026-01-02"
     assert state.due_concepts(dt.date(2026, 1, 2)) == ["x"]
