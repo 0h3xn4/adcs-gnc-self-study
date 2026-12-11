@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-11
+
+### Added
+
+- Video lectures for Module 8: L1 (impulsive manoeuvres), L2 (Lambert's
+  problem), L3 (initial orbit determination), L4 (batch least-squares
+  orbit determination) and L5 (relative motion and Monte Carlo), each with
+  a sources file and a verification record.
+
+### Fixed
+
+- Module 8 lessons L1 (Example 6-2 context, Table 6-3 share, a stray line
+  in "Go deeper") and L3 (Herrick-Gibbs spacing wording).
+
 ## [0.9.1] - 2026-12-11
 
 ### Fixed
