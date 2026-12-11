@@ -605,7 +605,7 @@ class Lecture(LectureScene):
     def intro(self):
         card = self.title_card("")
         card.remove(card[2])
-        sub = Text("Module 7 · about 9 minutes", font_size=TS, color=GREY_B)
+        sub = Text("Module 7 · about 8 minutes", font_size=TS, color=GREY_B)
         card.add(sub)
         card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
         card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
@@ -835,6 +835,7 @@ class Lecture(LectureScene):
             self.play(Create(true), FadeIn(lt), run_time=1.5)
             self.at(t, T[2][0])
             self.play(Create(noisy), FadeIn(ld), run_time=2.0)
+            self.bring_to_front(true)
         noise = VGroup(MathTex(r"\sigma_\theta = 0.05^\circ,\ \ 200\ \mathrm{Hz}", font_size=MS, color=WHITE),
                        MathTex(rf"\to\ \sigma_\omega \approx {NOISE1_TH:.0f}^\circ/\mathrm s", font_size=MS, color=CRIT),
                        MathTex(rf"\text{{true peak}}\ {W1.max():.0f}^\circ/\mathrm s", font_size=MS, color=TGT)
@@ -1006,7 +1007,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to(P3(4.0, 0.6))
         yl = Text("attitude", font_size=TS, color=GREY_B).move_to(P3(-4.7, 2.35))
         xl = MathTex(rf"t,\ {T2:.0f}\ \mathrm s", font_size=MS, color=GREY_B).move_to(P3(ps.box[1] - 0.2, ps.box[2] - 0.45))
-        mdl = MathTex(r"T_{in} \approx \frac{\omega_i}{s + \omega_i}", font_size=MS, color=BODY).move_to(P3(4.0, -1.9))
+        mdl = MathTex(r"T_{in} \approx \frac{\omega_i}{s + \omega_i}", font_size=MS, color=BODY).move_to(P3(4.0, -1.4))
         txt = ("Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles "
                "smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly.")
         with self.S(txt, cite="lesson L5 (inner-loop model)") as t:
@@ -1016,8 +1017,8 @@ class Lecture(LectureScene):
                 self.at(t, T[i + 1][0])
                 self.play(Create(cs[r]), FadeIn(leg[i]), run_time=1.6)
 
-        d8 = Text("damping ratio: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.0, -2.85))
-        self.fitw(d8, 5.0)
+        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.2, -2.75))
+        self.fitw(d8, 4.6)
         txt = ("The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks "
                "you for the damping ratio.")
         with self.S(txt, cite="lesson L5 (D8)") as t:
@@ -1370,7 +1371,7 @@ class Lecture(LectureScene):
         idx = np.r_[np.arange(0, STEPS[10].shape[0], 40), STEPS[10].shape[0] - 1]
         g = VGroup(ps.frame(), ps.curve(STEPS[10][idx, 0], STEPS[10][idx, 1], TGT, 5),
                    ps.curve(STEPS[1][idx, 0], STEPS[1][idx, 1], CRIT, 5))
-        out.append(VGroup(g, cap(m, "inner about 10 × faster")))
+        out.append(VGroup(g, cap(m, "inner 10 × faster")))
         # 3 mixer
         m = cell(2, 0)
         q = quad_top(m + 0.1 * UP, a=0.55, r=0.24, nums=False, sw=6)
