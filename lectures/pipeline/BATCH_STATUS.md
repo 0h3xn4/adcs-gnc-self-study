@@ -63,5 +63,5 @@ m01/L1_frames_and_dcms: re-rendered with the current voice (2026-12-09): 11.2 mi
 Module 6 SHIPPED: PR 58 -> a604776; release 0.7.0 merged ae0ce61 (PR 59); tag v0.7.0 must be made by hand, L1-L5 + lesson fixes L1, L2, L3, L5.
 m01/L3_quaternions: re-rendered with the current voice (2026-12-09): 9.6 min, 0/0/0, frames and 3 listen-checks clean. media/M01_L3_Quaternions.mp4.
 m01/L2_euler_angles: re-rendered with the current voice (2026-12-09): 8.7 min, 0/0/0; "At eighty, three point five" (heard 83.5) reworded to "At eighty degrees, it is three point five", listen-checked. media/M01_L2_Euler_Angles.mp4.
-M01 wording fixes SHIPPED: PR 60 -> a95283e; release PR 61 (0.7.1) open. (2026-12-11, after a container restart)
+M01 wording fixes SHIPPED: PR 60 -> a95283e; release 0.7.1 merged 1222bb7 (PR 61); tag v0.7.1 by hand. (2026-12-11, after a container restart)
 Note for M08 ship: the child added PHONON_RESPELL Phi -> "fee" (heard 6/6). It applies to all later renders (M06 L4 says "Phi" and was rendered without it); both pronunciations are standard, so accepted.
