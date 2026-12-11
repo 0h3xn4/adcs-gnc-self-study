@@ -61,7 +61,7 @@ orbit moves ahead because of the shorter period; zero failures bound the rate).
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | Real case: a 1978 NASA report on Shuttle retrieval of LDEF. In Gemini/Apollo rendezvous the target suffered plume impingement during the braking sequence (p. 1). The Orbiter (≈ 180,000 lb) is about an order of magnitude heavier than the 18,000 lb LDEF; simulations showed that with the Gemini/Apollo direct approach the momentum transfer to the target "can be significant" (narration: "could disturb LDEF significantly") (p. 3). Screen: sketch, captioned. | Hall, NASA TM-78668, pp. 1, 3 | text |
+| 1 | Real case: a 1978 NASA report on Shuttle retrieval of LDEF. In Gemini/Apollo rendezvous the target suffered plume impingement during the braking sequence (p. 1). The Orbiter (≈ 180,000 lb) is about an order of magnitude heavier than the 18,000 lb LDEF; simulations showed that with the Gemini/Apollo direct approach the momentum transfer to the target "can be significant" (narration: "could disturb LDEF significantly") (p. 3). Screen: sketch, captioned; the plume onto LDEF appears only with the "Simulations showed" sentence and is labelled "simulated". | Hall, NASA TM-78668, pp. 1, 3 | text |
 | 2 | One proposal (of several studied) was the R-bar approach; orbital mechanics forces brake the final closing velocity (p. 4); the Orbiter approaches from below LDEF on R-bar (p. 41: station keeping on R-bar 1000 ft below LDEF). Narration: "One answer". | Hall, NASA TM-78668, pp. 4, 41 | text |
 | 3 | Where you are: L5 is the last lesson of the module; L4 batch least squares; next the module project and the exam ("gnclab next leads you to the project and the exam"). | lesson m08 L5 ("Drill it") | lesson text |
 | 4 | Recap of M08 L4: the STM carries a small deviation from the epoch to later times (Eq. 10-16, δx = Φ δx0 in the lesson); the normal equations collect all measurements (Eq. 10-14); P = Λ⁻¹ is accurate only if the models match reality (p. 757). | Vallado §10.4.1, Eq. (10-16); §10.3, pp. 756–757, Eq. (10-14) | as in the L4 lecture's table; text (756–757) |
@@ -93,7 +93,7 @@ orbit moves ahead because of the shorter period; zero failures bound the rate).
 | 30 | Zero failures in N runs: P(0 | N, p) = (1 − p)^N. (Computed) p = 2 %, N = 150: 4.8 %. | Hanson & Beard, App. A.4.1, p. 54, Eq. (26) | page image |
 | 31 | Clean runs only bound the failure probability at a chosen risk (p. 54: "upper bound … given the willingness to accept 10 % CR"); the lesson gives the rule, the drill uses it. | Hanson & Beard, App. A.4.1, p. 54; lesson | page image; lesson text |
 | 32 | Key: fix and record the seed; reusing the seed regenerates the whole sequence (p. 29); a Monte Carlo that cannot be repeated cannot be reviewed (lesson). Screen: the same seed twice gives the same cloud (asserted). | Hanson & Beard, §4.5, p. 29; lesson | text; numeric |
-| 33 | Recap (one key block, five pictures) of rows 7–10, 14–17, 18–21, 25–27, 29. | lesson; Vallado §6.8, pp. 389, 401, 407; Hanson & Beard, pp. 2–3 | as above |
+| 33 | Recap (one key block, five pictures) of rows 7–10, 14–17, 18–21, 25–27, 29. Wording: "A deputy on a lower circular orbit moves ahead. And any deputy drifts unless one condition holds." | lesson; Vallado §6.8, pp. 389, 401, 407; Hanson & Beard, pp. 2–3 | as above |
 
 ## Computed on screen (no citation needed)
 
@@ -171,8 +171,15 @@ Hanson & Beard Eqs. (24)–(26) agree. Remarks, no disagreement in substance:
   signal hiccup in three wordings and now reads "Less, in this example. With
   two thirds of an orbit, you need under one meter per second in total. …";
   "through Phi r v" at the end of a clause was transcribed "Rv, Rv" and now
-  reads "one matrix, Phi r v, maps a velocity error …" ("the block Phi r v" was
-  heard "the block Vrv").
+  reads "the r v block of Phi maps a velocity error …" ("Phi r v" was heard
+  "V R V"; the verifier heard "the r v block of Phi" right 6 of 6). The same
+  wording is used in the singular-flight-time block. "the in track sigma" was
+  heard "intract"; it now reads "the sigma along the track".
+- Changes after the independent claim check (verification v1): plume shown
+  only with the simulation sentence ("simulated"); recap wording for the lower
+  circular orbit and the drift; deputy label moved off the orbit arc; the
+  (1 − p)^N plot uses a log scale (0.001 to 1) so the curve stays apart from
+  the N axis; the cost plot's flight-time axis starts at 0 with an origin label.
 - Listen check (faster-whisper small.en, cut clips): LDEF, Orbiter, Gemini,
   Apollo, R-bar, Hill's, Coriolis, oscillator, secular drift, phi (fee),
   D seven / D eight, "one minus p, raised to the power N" are heard right.

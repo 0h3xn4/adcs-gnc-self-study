@@ -1072,8 +1072,7 @@ class Lecture(LectureScene):
         self.req(aa.get_bottom()[1] > y1 + 0.35 and aa.get_right()[0] < q.get_left()[0] - 0.1, 11)
         txt = ("The answer is one, to ten decimal places. Two body motion is a Hamiltonian flow. So Phi is symplectic, and its "
                "determinant stays one. That gives you a free test for your code.")
-        with self.S(txt, cite="Cunningham, Margolis & Woffinden, AAS 26-795 (NTRS 20260005716), p. 4, Eqs. (9)–(11); "
-                              "lesson m08 L4", tone="key") as t:
+        with self.S(txt, cite="Cunningham et al., AAS 26-795, NTRS 20260005716, p. 4, Eqs. (9)–(11); lesson m08 L4", tone="key") as t:
             self.swap([ReplacementTransform(qq, aa)], keep=pic + [qq], rt=1.0)
             self.play(Circumscribe(aa[1], color=OKC, stroke_width=5, buff=0.12), run_time=1.5)
 
@@ -1423,8 +1422,7 @@ class Lecture(LectureScene):
         txt = ("Second check, in simulation. Repeat the fit with new noise, and compute the NEES. That is e transposed, "
                "times P inverse, times e. For a consistent estimator, it follows a chi square law. Its mean is six, one "
                "for each state element.")
-        with self.S(txt, cite="Chen et al., arXiv:1807.08855, §II, p. 2, Eq. (18); Chen et al., arXiv:2306.07225, "
-                              "§III.A, p. 6, Eqs. (10)–(11); lesson m08 L4") as t:
+        with self.S(txt, cite="Chen 2018 (arXiv:1807.08855), Eq. (18); Chen 2023 (arXiv:2306.07225), p. 6, Eqs. (10)–(11); lesson") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(nees[1])], keep=[hd], rt=1.0)
             self.at(t, T[1][0])

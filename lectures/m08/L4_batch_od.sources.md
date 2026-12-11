@@ -219,8 +219,17 @@ dots drawn on top of the blue ones; Kalman label "updates as the data
 arrive" (arrows step from pass to pass); the divergence axis titled
 "weighted RMS"; "…, unless estimated" on screen.
 
-Final render: 8.6 min (514 s), 46 blocks, 1333 words, 32 citations,
+Final render (after the conductor check: "With one pass, the state is not fully determined."): 8.6 min (514.0 s), 46 blocks, 1332 words, 32 citations,
 0 visual findings, 0 style warnings, 6 intended pauses (2.7–4.2 s). Audio
 audit: 46 cues, peak 0.779, no clipping, clicks or overlaps; 2 items, both
 recogniser number normalisation ("nineteen ninety five" heard "1995",
 "twelve thousand" heard "12,000"). Changed blocks heard as written.
+
+On-screen citation strings were measured (manim Text, font 18) after the
+conductor check: the NEES block's citation was 15.5 units wide and was
+clipped at the left edge; it now reads "Chen 2018 (arXiv:1807.08855),
+Eq. (18); Chen 2023 (arXiv:2306.07225), p. 6, Eqs. (10)–(11); lesson"
+(12.7 units; Chen 2018 Eq. 18 is on p. 2, see row 32). The symplectic block
+now cites "Cunningham et al., AAS 26-795, NTRS 20260005716, p. 4,
+Eqs. (9)–(11); lesson m08 L4" (11.1 units). Every other citation is at most
+10.5 units wide (the frame allows about 13.9).
