@@ -388,3 +388,54 @@ def test_content_integrity():
         assert d.id in text
     assert 10 <= len(M04.interview) <= 12
     assert all(3 <= len(q.key_points) <= 4 for q in M04.interview)
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def test_ltan_drift_drill_vs_local_time_of_node():
+    from gnclab.content.m04 import g_ltan_drift
+    tropical_year = 365.24219                     # days (mean Sun returns to the equinox)
+
+    def ltan_hours(t, rate):
+        node = rate * t                           # deg, from the node at t = 0
+        sun = 360.0 * t / tropical_year           # mean Sun right ascension, deg
+        return 12.0 + (node - sun) / 15.0         # local solar time at the node
+
+    for p in _each(g_ltan_drift):
+        rate, days = _nums(p.prompt)[:2]
+        dt_min = (ltan_hours(days, rate) - ltan_hours(0.0, rate)) * 60
+        assert _accepts(p, dt_min)
+
+
+def test_scale_height_drill_vs_exponential_fit():
+    from scipy.optimize import brentq
+    from gnclab.content.m04 import g_scale_height
+    for p in _each(g_scale_height):
+        fac, dh = _nums(p.prompt)[:2]
+        H = brentq(lambda H: np.exp(-dh / H) - 1 / fac, 1.0, 1e4, xtol=1e-12)
+        assert _accepts(p, H)
+
+
+def test_drag_mag_drill_vs_force_over_mass():
+    from gnclab.content.m04 import g_drag_mag
+    for p in _each(g_drag_mag):
+        rho = _nums(p.prompt.split("rho = ")[1])[0]
+        v = _nums(p.prompt.split("air ")[1])[0]
+        B = _nums(p.prompt.split("A) = ")[1])[0]
+        cd, area = 2.2, 1.7                       # any split of B = m / (C_D A)
+        mass = B * cd * area
+        force = 0.5 * rho * (v * 1e3) ** 2 * cd * area
+        assert _accepts(p, force / mass * 1e6)

@@ -296,3 +296,183 @@ def test_lessons_mention_their_derivations():
         lesson = next(item for item in M05.lessons if item.id == d.lesson)
         text = (repo_root() / lesson.notebook).with_suffix(".md").read_text()
         assert f'derive("{d.id}"' in text, d.id
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def _nums(text):
+    return [float(x) for x in re.findall(r"[-+]?\d+\.?\d*(?:e[-+]?\d+)?", text)]
+
+
+def _ij(prompt):
+    return [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", prompt)[0]]
+
+
+def test_transform_elem_drill_vs_eigen_sum():
+    from gnclab.content.m05 import g_transform_elem
+    for p in _each(g_transform_elem):
+        rows = _matrix(p.prompt)
+        P, A = np.array(rows[:2]), np.array(rows[2:4])
+        lam, U = np.linalg.eigh(P)
+        cov = sum(l * np.outer(A @ u, A @ u) for l, u in zip(lam, U.T))
+        i, j = _ij(p.prompt)
+        assert _accepts(p, cov[i, j])
+
+
+def test_sample_drill_vs_triangular_solve():
+    from gnclab.content.m05 import g_sample
+    for p in _each(g_sample):
+        m = np.array(_nums(p.prompt.split("m = ")[1].split("]")[0]))
+        L = np.array(_matrix(p.prompt.split("L =")[1])[:2])
+        z = np.array(_nums(p.prompt.split("z = ")[1].split("]")[0]))
+        x = np.array(p.answer)
+        assert np.allclose(sla.solve_triangular(L, x - m, lower=True), z, atol=1e-9)
+        assert _accepts(p, x)
+
+
+def test_mean_std_drill_vs_weight_vector():
+    from gnclab.content.m05 import g_mean_std
+    for p in _each(g_mean_std):
+        n, s = _nums(p.prompt)[:2]
+        w = np.full(int(n), 1 / n)
+        assert _accepts(p, np.sqrt(w @ (s ** 2 * np.eye(int(n))) @ w))
+
+
+def test_line_slope_var_drill_vs_closed_form():
+    from gnclab.content.m05 import g_line_slope_var
+    for p in _each(g_line_slope_var):
+        t = np.array(_nums(p.prompt.split("t = [")[1].split("]")[0]))
+        s = _nums(p.prompt.split("deviation")[1])[0]
+        assert _accepts(p, s ** 2 / np.sum((t - t.mean()) ** 2))
+
+
+def test_cond_square_drill_vs_exact_eigenvalues():
+    from gnclab.content.m05 import g_cond_square
+    U = sp.Matrix([[3, -4], [4, 3]]) / 5                 # exact rotation (3-4-5)
+    for p in _each(g_cond_square, n=20):
+        k = int(re.search(r"1e(\d)", p.prompt).group(1))
+        H = U * sp.diag(1, sp.Rational(1, 10 ** k)) * U.T
+        assert sp.Abs(sp.log(max(H.singular_values()) / min(H.singular_values()), 10) - k) == 0
+        ev = list((H.T * H).eigenvals())
+        assert _accepts(p, float(sp.log(max(ev) / min(ev), 10)))
+
+
+def test_cv_predict_drill_vs_scalar_algebra():
+    from gnclab.content.m05 import g_cv_predict
+    for p in _each(g_cv_predict):
+        dt = _nums(p.prompt.split("with dt = ")[1])[0]
+        (p11, p12), (_, p22) = _matrix(p.prompt.split("P =")[1])[:2]
+        # position' = position + dt velocity, velocity' = velocity
+        ref = {(0, 0): p11 + 2 * dt * p12 + dt * dt * p22, (0, 1): p12 + dt * p22}
+        assert _accepts(p, ref[tuple(_ij(p.prompt))])
+
+
+def test_joseph_scalar_drill_vs_error_propagation():
+    from gnclab.content.m05 import g_joseph_scalar
+    for p in _each(g_joseph_scalar):
+        pp, r, k = [_after(p.prompt, key) for key in ("variance p", "r", "k")]
+        # posterior error = (1 - k) * prior error - k * measurement noise (independent)
+        a = np.array([1 - k, -k])
+        assert _accepts(p, a @ np.diag([pp, r]) @ a)
+
+
+def test_random_constant_drill_vs_recursive_filter():
+    from gnclab.content.m05 import g_random_constant
+    for p in _each(g_random_constant):
+        P, r = _after(p.prompt, "P0"), _after(p.prompt, "R")
+        n = int(_nums(p.prompt.split("after ")[1])[0])
+        for _ in range(n):
+            K = P / (P + r)
+            P = (1 - K) * P
+        assert _accepts(p, P)
+
+
+def test_gm_qc_drill_vs_lyapunov():
+    from scipy.optimize import brentq
+    from gnclab.content.m05 import g_gm_qc
+    for p in _each(g_gm_qc):
+        tau = _after(p.prompt, "tau")
+        sigma = _nums(p.prompt.split("of x is")[1])[0]
+
+        def stationary_var(q):
+            return sla.solve_continuous_lyapunov(np.array([[-1 / tau]]), -np.array([[q]]))[0, 0]
+
+        assert _accepts(p, brentq(lambda q: stationary_var(q) - sigma ** 2, 1e-12, 1e6, xtol=1e-14))
+
+
+def test_arw_drill_vs_random_walk_growth():
+    from scipy.optimize import brentq
+    from gnclab.content.m05 import g_arw
+    for p in _each(g_arw):
+        N = _nums(p.prompt.split("N = ")[1])[0]
+        f = _nums(p.prompt.split("at ")[1])[0]
+        T = 3600.0                                       # after 1 h, the angle std is N deg
+
+        def angle_std(sig):                              # sum of T*f samples, each sig/f deg
+            return np.sqrt(T * f) * sig / f
+
+        assert _accepts(p, brentq(lambda s: angle_std(s) - N, 1e-9, 1e3, xtol=1e-14))
+
+
+def test_rrw_drill_vs_summed_steps():
+    from gnclab.content.m05 import g_rrw
+    for p in _each(g_rrw):
+        K = _nums(p.prompt.split("K = ")[1])[0]
+        T = _nums(p.prompt.split("after ")[1])[0]
+        dt = 1 / 3600                                    # 1 s steps, in hours
+        steps = int(round(T / dt))
+        assert _accepts(p, np.sqrt(steps * K ** 2 * dt))
+
+
+def test_nees_dof_drill_vs_chi2():
+    from scipy import stats
+    from gnclab.content.m05 import g_nees_dof
+    for p in _each(g_nees_dof):
+        n, runs = [int(x) for x in _nums(p.prompt)[:2]]
+        if "SUM" in p.prompt:
+            ref = sum(stats.chi2(n).mean() for _ in range(runs))   # dof of a chi2 = its mean
+        else:
+            ref = stats.chi2(n * runs).mean() / runs
+        assert _accepts(p, ref)
+
+
+_OBS_MODELS = {
+    "1-D constant velocity [p, v]; you measure p.": ([[0, 1], [0, 0]], [[1, 0]]),
+    "1-D constant velocity [p, v]; you measure v only.": ([[0, 1], [0, 0]], [[0, 1]]),
+    "2-D constant velocity [x, y, vx, vy]; you measure x only.":
+        ([[0, 0, 1, 0], [0, 0, 0, 1], [0] * 4, [0] * 4], [[1, 0, 0, 0]]),
+    "2-D constant velocity [x, y, vx, vy]; you measure x and y.":
+        ([[0, 0, 1, 0], [0, 0, 0, 1], [0] * 4, [0] * 4], [[1, 0, 0, 0], [0, 1, 0, 0]]),
+    "Angle and gyro bias [theta, b], dtheta/dt = w_meas - b; you measure theta.":
+        ([[0, -1], [0, 0]], [[1, 0]]),
+    "Two constants [a, b]; you measure only their sum a + b.": ([[0, 0], [0, 0]], [[1, 1]]),
+    "1-D constant acceleration [p, v, a]; you measure p.":
+        ([[0, 1, 0], [0, 0, 1], [0, 0, 0]], [[1, 0, 0]]),
+    "1-D constant acceleration [p, v, a]; you measure a only.":
+        ([[0, 1, 0], [0, 0, 1], [0, 0, 0]], [[0, 0, 1]]),
+}
+
+
+def test_obs_rank_drill_vs_observability_matrix():
+    from gnclab.content.m05 import g_obs_rank
+    seen = set()
+    for p in _each(g_obs_rank):
+        text = p.prompt.splitlines()[0]
+        A, C = [np.array(x, dtype=float) for x in _OBS_MODELS[text]]
+        O = np.vstack([C @ np.linalg.matrix_power(A, k) for k in range(A.shape[0])])
+        assert _accepts(p, np.linalg.matrix_rank(O))
+        seen.add(text)
+    assert seen == set(_OBS_MODELS)
