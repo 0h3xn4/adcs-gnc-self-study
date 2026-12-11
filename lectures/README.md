@@ -29,7 +29,7 @@ recomputed.
 
 ## Build (maintainers)
 
-Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.10.
+Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.11.
 
 ```bash
 pip install -e ".[lectures]"

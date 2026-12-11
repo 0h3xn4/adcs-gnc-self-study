@@ -38,7 +38,7 @@ Read every lab's safety section before you power anything with props on.
 ## Start (under 1 hour to your first green check)
 
 Platforms: Linux, macOS, or Windows through WSL (see
-[Platforms](#platforms)). You need Python ≥ 3.10.
+[Platforms](#platforms)). You need Python ≥ 3.11 (3.11.5 or newer).
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
