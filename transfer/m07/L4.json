@@ -1,0 +1,537 @@
+{
+ "id": "m07.L4",
+ "title": "Attitude control",
+ "duration": 506.7,
+ "chapters": [
+  {
+   "title": "Attitude control",
+   "start": 0.0
+  },
+  {
+   "title": "1 · The error quaternion",
+   "start": 75.4
+  },
+  {
+   "title": "2 · A spring and a damper",
+   "start": 145.9
+  },
+  {
+   "title": "3 · Unwinding",
+   "start": 239.2
+  },
+  {
+   "title": "4 · Noise at 180°: hysteresis",
+   "start": 311.9
+  },
+  {
+   "title": "5 · Real hardware: gyro term, limits",
+   "start": 396.6
+  },
+  {
+   "title": "Recap",
+   "start": 464.4
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 125.1,
+   "length": 3.7
+  },
+  {
+   "start": 192.0,
+   "length": 2.7
+  },
+  {
+   "start": 251.5,
+   "length": 2.7
+  },
+  {
+   "start": 298.9,
+   "length": 4.1
+  },
+  {
+   "start": 365.1,
+   "length": 2.7
+  },
+  {
+   "start": 448.4,
+   "length": 4.2
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "M&C §7.2, p. 289; §7.3, p. 294",
+   "text": "Welcome to Module seven, lesson four. A space telescope such as Hubble must point at a fixed spot in the sky, and hold still. Markley and Crassidis name it as a case of regulation. You bring the attitude to a fixed target, and the rate to zero."
+  },
+  {
+   "time": 15.6,
+   "cite": "M&C §7.1, p. 287",
+   "text": "Large turns are the hard part. The equations are nonlinear, and the actuators have limits. Today you build a controller that copes with both."
+  },
+  {
+   "time": 36.1,
+   "cite": "FBS §7.2, p. 7-15, Thm 7.3; §7.5, p. 7-28, Eqs. (7.29)–(7.30); §8.3, p. 8-13, Thm 8.3",
+   "text": "First, a short look back. Feed back the whole state, u equals minus K times x, and the closed loop poles are the eigenvalues of A minus B times K. The LQR chooses K by trading state error against input effort. And with an observer, its poles simply join those of the state feedback."
+  },
+  {
+   "time": 75.4,
+   "cite": "M&C §7.2, p. 289, Eq. (7.2)",
+   "text": "Your spacecraft points one way, and the target lies another way. The error quaternion tells you how far to turn, and about which axis. It is q times the inverse of q ref."
+  },
+  {
+   "time": 87.2,
+   "cite": "M&C §2.9.3, p. 45, Eq. (2.124); §7.2, p. 289, Eq. (7.2)",
+   "text": "Its vector part points along the error axis, and its length is the sine of half the error angle. Its last part is the cosine of half the angle."
+  },
+  {
+   "time": 108.6,
+   "cite": "M&C §6.2.1.1, p. 241, Eq. (6.16)",
+   "text": "Now take half the angle, five degrees, in radians. That is zero point zero eight seven as well. For small errors, the vector part is half the error angle."
+  },
+  {
+   "time": 128.8,
+   "cite": "M&C §2.9.3, p. 45, Eq. (2.124)",
+   "text": "Zero. Half of one hundred eighty is ninety degrees, and its cosine is zero. Keep this point in mind for chapter four."
+  },
+  {
+   "time": 137.1,
+   "cite": "M&C §2.9.3, p. 45, Eq. (2.124)",
+   "text": "The vector part points along the axis of the turn. The last part is one at the target, and falls to zero at one hundred eighty degrees."
+  },
+  {
+   "time": 145.9,
+   "cite": "M&C §7.2, p. 289, Eq. (7.1)",
+   "text": "Your plant is the rigid body from Module two. A torque changes the rate, through Euler's equation. And the rate turns the attitude, as in Module one."
+  },
+  {
+   "time": 156.0,
+   "cite": "M&C §7.2, p. 290, Eq. (7.7)",
+   "text": "Here is the law. Push back toward the target, like a spring. And slow the rate down, like a damper. The torque is minus k p times the vector part, minus k d times omega. Both gains are positive."
+  },
+  {
+   "time": 169.4,
+   "cite": "M&C §12.2.1.1, pp. 438–439, Eqs. (12.55)–(12.58); §6.2.1.1, p. 241, Eq. (6.16)",
+   "text": "On one axis, with small errors, this is the classic mass, spring and damper. But here is the trap. The spring pulls on the vector part, and that is only half the angle. Keep the one half when you choose the gains. Derivation D six asks you for the damping ratio."
+  },
+  {
+   "time": 194.7,
+   "cite": "M&C §7.2, pp. 290–291, Eqs. (7.7)–(7.11)",
+   "text": "Yes. Here is a simulation, with a turn about a tilted axis. The book proves it with an energy function. Kinetic energy plus a spring energy can never grow. So the body comes to rest at the target, from any starting attitude."
+  },
+  {
+   "time": 209.0,
+   "cite": "M&C §7.2, p. 290, Eqs. (7.9)–(7.11)",
+   "text": "In plain words, picture a ball that rolls in a bowl, with friction. The spring energy is its height, and the kinetic energy is its speed. The damper only takes energy away, so the ball settles at the bottom."
+  },
+  {
+   "time": 232.5,
+   "cite": "M&C §7.2, p. 290, Eqs. (7.7), (7.9)–(7.11)",
+   "text": "The PD law is a spring on the error and a damper on the rate. And its energy never grows."
+  },
+  {
+   "time": 239.2,
+   "cite": "M&C §2.9.3, p. 47",
+   "text": "Now a trap. q and minus q describe the same attitude. One full turn changes the sign of q, but not the attitude."
+  },
+  {
+   "time": 254.2,
+   "cite": "M&C §7.2, p. 291; Su & Zhang, arXiv:2206.15077, §III-A, p. 8",
+   "text": "The short way is sixty degrees forward, to three hundred sixty, which is the same attitude as zero. But the law without the sign turns the body three hundred degrees back. That is five times farther. This is called unwinding."
+  },
+  {
+   "time": 268.7,
+   "cite": "Su & Zhang, arXiv:2206.15077, §III-A, p. 8; M&C §7.2, p. 291",
+   "text": "At three hundred degrees, the last part of the error is negative. On the half-angle circle, the law without the sign treats minus one as a separate balance point. That point is unstable, so the body runs away from it, the long way round."
+  },
+  {
+   "time": 282.9,
+   "cite": "M&C §7.2, p. 291, Eq. (7.12)",
+   "text": "You fix it with one sign. Multiply the spring term by the sign of delta q four. When it is negative, the push turns around, and the body takes the sixty degree path."
+  },
+  {
+   "time": 302.6,
+   "cite": "M&C §7.2, p. 291, Eq. (7.12)",
+   "text": "No. The sign and the vector part both flip, so the torque stays the same. With the sign, the law sees one attitude, not two."
+  },
+  {
+   "time": 311.9,
+   "cite": "Su & Zhang, arXiv:2206.15077, §III-A, p. 9; M&C §7.2, p. 291",
+   "text": "The sign has a price. At exactly one hundred eighty degrees, delta q four is zero, and the sign jumps. With sensor noise there, the torque can switch back and forth. That is called chattering."
+  },
+  {
+   "time": 324.4,
+   "cite": "M&C §7.2, p. 291; Su & Zhang, arXiv:2206.15077, §III-A, p. 9",
+   "text": "Markley and Crassidis note that an error of exactly one hundred eighty degrees is no concern in practice. The trouble is noise near it."
+  },
+  {
+   "time": 332.6,
+   "cite": "Su & Zhang, arXiv:2206.15077, §I, p. 2",
+   "text": "This is not a tuning problem. No law that is continuous in the attitude can pull every starting attitude to the target. There is always a second balance point. And a simple switch cannot be both global and robust to small noise."
+  },
+  {
+   "time": 345.9,
+   "cite": "Su & Zhang, arXiv:2206.15077, §III-A, p. 9",
+   "text": "You fix it with memory. Keep a variable h, plus one or minus one, and use it in place of the sign. Switch h only when h times delta q four falls below minus delta. Delta is a band between zero and one."
+  },
+  {
+   "time": 376.8,
+   "cite": "Su & Zhang, arXiv:2206.15077, §III-A, p. 9",
+   "text": "In plain words, h remembers which way the body was told to turn. It changes its mind only when delta q four is clearly past the band."
+  },
+  {
+   "time": 385.6,
+   "cite": "Su & Zhang, arXiv:2206.15077, §I, p. 2; §III-B, p. 9",
+   "text": "This fix has a small price, a detour. Inside the band, the body may take the longer way by a little. The width delta trades that against robustness to noise."
+  },
+  {
+   "time": 396.6,
+   "cite": "M&C §7.2, pp. 289–290, Eqs. (7.1b), (7.8)–(7.11)",
+   "text": "Euler's equation has one more term, omega cross J omega. It couples one axis to the others. It is always at right angles to omega, so it does no work. That is why it drops out of the energy, and the PD law converges without it."
+  },
+  {
+   "time": 423.6,
+   "cite": "lesson L4 form; M&C Problems 7.1–7.2, pp. 337–338 (gains × J); §7.3, p. 294",
+   "text": "So the book's exercises add this term to the law, which cancels it. The cancellation is only as good as your inertia matrix."
+  },
+  {
+   "time": 431.2,
+   "cite": "M&C §7.1, p. 287",
+   "text": "Now the limits. A big error with stiff gains asks for more torque than the actuator can give. Clip each axis, and the direction of the torque turns. Scale the whole vector, and the direction stays."
+  },
+  {
+   "time": 452.1,
+   "cite": "M&C §7.2, pp. 290–291, Eqs. (7.7)–(7.11)",
+   "text": "No. The proof assumes the exact law, without any limits. So the proof cannot vouch for that loop. In the notebook, you test large turns in a simulation with the real limits."
+  },
+  {
+   "time": 467.8,
+   "cite": "M&C §7.2, pp. 289–291; Su & Zhang §I, §III-A; M&C §7.1, p. 287",
+   "text": "The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, take care with the gyroscopic term, and with the torque limits."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 15.02,
+   "text": "Welcome to Module seven, lesson four. A space telescope such as Hubble must point at a fixed spot in the sky, and hold still. Markley and Crassidis name it as a case of regulation. You bring the attitude to a fixed target, and the rate to zero.",
+   "tone": "normal",
+   "wav": "e14981ccc045baa0.wav"
+  },
+  {
+   "start": 15.567,
+   "end": 23.237,
+   "text": "Large turns are the hard part. The equations are nonlinear, and the actuators have limits. Today you build a controller that copes with both.",
+   "tone": "normal",
+   "wav": "dd7dd30ed46a413e.wav"
+  },
+  {
+   "start": 23.767,
+   "end": 35.547,
+   "text": "This is lesson four of the control module. Lesson three fed back the whole state of a linear model. Now the plant is a rotating rigid body. Lesson five then splits the job into an inner and an outer loop.",
+   "tone": "normal",
+   "wav": "c380b67c8da138ac.wav"
+  },
+  {
+   "start": 36.067,
+   "end": 54.637,
+   "text": "First, a short look back. Feed back the whole state, u equals minus K times x, and the closed loop poles are the eigenvalues of A minus B times K. The LQR chooses K by trading state error against input effort. And with an observer, its poles simply join those of the state feedback.",
+   "tone": "normal",
+   "wav": "2d272c09a2d3ba21.wav"
+  },
+  {
+   "start": 55.617,
+   "end": 70.547,
+   "text": "By the end, you can do three things. First, write the quaternion PD law, and know what its gains do. Second, explain unwinding, and stop it with a sign and with hysteresis. Third, handle the gyroscopic term and the torque limits.",
+   "tone": "key",
+   "wav": "2001b4f364324a08.wav"
+  },
+  {
+   "start": 71.433,
+   "end": 74.883,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 75.433,
+   "end": 86.673,
+   "text": "Your spacecraft points one way, and the target lies another way. The error quaternion tells you how far to turn, and about which axis. It is q times the inverse of q ref.",
+   "tone": "normal",
+   "wav": "2da3f61185aa0fd1.wav"
+  },
+  {
+   "start": 87.2,
+   "end": 95.96,
+   "text": "Its vector part points along the error axis, and its length is the sine of half the error angle. Its last part is the cosine of half the angle.",
+   "tone": "normal",
+   "wav": "2f012331e60b2f3b.wav"
+  },
+  {
+   "start": 96.5,
+   "end": 108.02,
+   "text": "Let's compute it for a ten degree error. Half the angle is five degrees. The vector part has length zero point zero eight seven, and the last part is zero point nine nine six.",
+   "tone": "normal",
+   "wav": "bd0ada6233636666.wav"
+  },
+  {
+   "start": 108.817,
+   "end": 118.877,
+   "text": "Now take half the angle, five degrees, in radians. That is zero point zero eight seven as well. For small errors, the vector part is half the error angle.",
+   "tone": "plain",
+   "wav": "278655dede128cc1.wav"
+  },
+  {
+   "start": 119.8,
+   "end": 125.16,
+   "text": "Time for a quick check. The error grows to one hundred eighty degrees. What is the last part now?",
+   "tone": "question",
+   "wav": "848b67673faaad7c.wav"
+  },
+  {
+   "start": 128.8,
+   "end": 136.53,
+   "text": "Zero. Half of one hundred eighty is ninety degrees, and its cosine is zero. Keep this point in mind for chapter four.",
+   "tone": "normal",
+   "wav": "2a435a14b8aa1093.wav"
+  },
+  {
+   "start": 137.517,
+   "end": 144.987,
+   "text": "The vector part points along the axis of the turn. The last part is one at the target, and falls to zero at one hundred eighty degrees.",
+   "tone": "key",
+   "wav": "8c8f018c2cf0215e.wav"
+  },
+  {
+   "start": 145.867,
+   "end": 155.427,
+   "text": "Your plant is the rigid body from Module two. A torque changes the rate, through Euler's equation. And the rate turns the attitude, as in Module one.",
+   "tone": "normal",
+   "wav": "046493b49b1c78b6.wav"
+  },
+  {
+   "start": 155.967,
+   "end": 168.867,
+   "text": "Here is the law. Push back toward the target, like a spring. And slow the rate down, like a damper. The torque is minus k p times the vector part, minus k d times omega. Both gains are positive.",
+   "tone": "normal",
+   "wav": "aad32a79e5a83c67.wav"
+  },
+  {
+   "start": 169.4,
+   "end": 186.26,
+   "text": "On one axis, with small errors, this is the classic mass, spring and damper. But here is the trap. The spring pulls on the vector part, and that is only half the angle. Keep the one half when you choose the gains. Derivation D six asks you for the damping ratio.",
+   "tone": "normal",
+   "wav": "af88af9b9b817461.wav"
+  },
+  {
+   "start": 187.0,
+   "end": 192.1,
+   "text": "Before I show it. Does this law still work for a large error, say one hundred fifty degrees?",
+   "tone": "question",
+   "wav": "e93a9d61782ba82b.wav"
+  },
+  {
+   "start": 194.733,
+   "end": 208.463,
+   "text": "Yes. Here is a simulation, with a turn about a tilted axis. The book proves it with an energy function. Kinetic energy plus a spring energy can never grow. So the body comes to rest at the target, from any starting attitude.",
+   "tone": "normal",
+   "wav": "c80e973bb36e14a4.wav"
+  },
+  {
+   "start": 209.25,
+   "end": 221.51,
+   "text": "In plain words, picture a ball that rolls in a bowl, with friction. The spring energy is its height, and the kinetic energy is its speed. The damper only takes energy away, so the ball settles at the bottom.",
+   "tone": "plain",
+   "wav": "6287f9efcf347468.wav"
+  },
+  {
+   "start": 222.233,
+   "end": 231.923,
+   "text": "Now look at the torque this asked for. At the start, it is about one point nine newton meters. That is almost forty times the torque limit of the small satellite in chapter five.",
+   "tone": "normal",
+   "wav": "623d5d14625d953d.wav"
+  },
+  {
+   "start": 232.917,
+   "end": 238.267,
+   "text": "The PD law is a spring on the error and a damper on the rate. And its energy never grows.",
+   "tone": "key",
+   "wav": "d585422bc2d7e936.wav"
+  },
+  {
+   "start": 239.167,
+   "end": 246.797,
+   "text": "Now a trap. q and minus q describe the same attitude. One full turn changes the sign of q, but not the attitude.",
+   "tone": "normal",
+   "wav": "1a4325fb4acb7f0e.wav"
+  },
+  {
+   "start": 247.533,
+   "end": 251.583,
+   "text": "Start at three hundred degrees on one axis. Which way should the body turn?",
+   "tone": "question",
+   "wav": "1e21f0ddf40d2fb3.wav"
+  },
+  {
+   "start": 254.2,
+   "end": 268.14,
+   "text": "The short way is sixty degrees forward, to three hundred sixty, which is the same attitude as zero. But the law without the sign turns the body three hundred degrees back. That is five times farther. This is called unwinding.",
+   "tone": "normal",
+   "wav": "02fa60d9191fc13c.wav"
+  },
+  {
+   "start": 268.667,
+   "end": 282.407,
+   "text": "At three hundred degrees, the last part of the error is negative. On the half-angle circle, the law without the sign treats minus one as a separate balance point. That point is unstable, so the body runs away from it, the long way round.",
+   "tone": "normal",
+   "wav": "e4de954fe261d162.wav"
+  },
+  {
+   "start": 282.933,
+   "end": 292.513,
+   "text": "You fix it with one sign. Multiply the spring term by the sign of delta q four. When it is negative, the push turns around, and the body takes the sixty degree path.",
+   "tone": "normal",
+   "wav": "e1159d4662cfdbb2.wav"
+  },
+  {
+   "start": 293.233,
+   "end": 298.923,
+   "text": "Time for a quick check. Your software flips the sign of q. Does the law with the sign change its torque?",
+   "tone": "question",
+   "wav": "6d876168a8cc0b1c.wav"
+  },
+  {
+   "start": 303.017,
+   "end": 311.057,
+   "text": "No. The sign and the vector part both flip, so the torque stays the same. With the sign, the law sees one attitude, not two.",
+   "tone": "key",
+   "wav": "39d90c75155371d5.wav"
+  },
+  {
+   "start": 311.933,
+   "end": 323.903,
+   "text": "The sign has a price. At exactly one hundred eighty degrees, delta q four is zero, and the sign jumps. With sensor noise there, the torque can switch back and forth. That is called chattering.",
+   "tone": "normal",
+   "wav": "d879d95bf3cf34aa.wav"
+  },
+  {
+   "start": 324.433,
+   "end": 332.083,
+   "text": "Markley and Crassidis note that an error of exactly one hundred eighty degrees is no concern in practice. The trouble is noise near it.",
+   "tone": "normal",
+   "wav": "b38a1edabc1d0664.wav"
+  },
+  {
+   "start": 332.6,
+   "end": 345.36,
+   "text": "This is not a tuning problem. No law that is continuous in the attitude can pull every starting attitude to the target. There is always a second balance point. And a simple switch cannot be both global and robust to small noise.",
+   "tone": "normal",
+   "wav": "8458169d27b2bd9f.wav"
+  },
+  {
+   "start": 345.9,
+   "end": 359.27,
+   "text": "You fix it with memory. Keep a variable h, plus one or minus one, and use it in place of the sign. Switch h only when h times delta q four falls below minus delta. Delta is a band between zero and one.",
+   "tone": "normal",
+   "wav": "fca5c6e18423a06b.wav"
+  },
+  {
+   "start": 360.0,
+   "end": 365.13,
+   "text": "Before I show it. With a band of zero point zero five, how often does h flip here?",
+   "tone": "question",
+   "wav": "efe8fec8bb0bf0b1.wav"
+  },
+  {
+   "start": 367.767,
+   "end": 376.277,
+   "text": "Not once. Let's count. The simple sign flips ninety five times in twenty seconds. h stays at plus one, so the torque keeps one direction.",
+   "tone": "normal",
+   "wav": "630f7728a632bae4.wav"
+  },
+  {
+   "start": 376.8,
+   "end": 385.1,
+   "text": "In plain words, h remembers which way the body was told to turn. It changes its mind only when delta q four is clearly past the band.",
+   "tone": "normal",
+   "wav": "4a6143d1520e1232.wav"
+  },
+  {
+   "start": 386.083,
+   "end": 395.763,
+   "text": "This fix has a small price, a detour. Inside the band, the body may take the longer way by a little. The width delta trades that against robustness to noise.",
+   "tone": "key",
+   "wav": "12c4434f8c61dbd9.wav"
+  },
+  {
+   "start": 396.633,
+   "end": 411.263,
+   "text": "Euler's equation has one more term, omega cross J omega. It couples one axis to the others. It is always at right angles to omega, so it does no work. That is why it drops out of the energy, and the PD law converges without it.",
+   "tone": "normal",
+   "wav": "092852b548405d6f.wav"
+  },
+  {
+   "start": 411.8,
+   "end": 423.11,
+   "text": "But it grows with the square of the rate. Let's compute it for the small satellite of the lesson. Near ten degrees per second, it is already as large as a torque limit of zero point zero five newton meters.",
+   "tone": "normal",
+   "wav": "9a948acbed6f2f6a.wav"
+  },
+  {
+   "start": 423.633,
+   "end": 430.703,
+   "text": "So the book's exercises add this term to the law, which cancels it. The cancellation is only as good as your inertia matrix.",
+   "tone": "normal",
+   "wav": "35d5c9f6cf22552c.wav"
+  },
+  {
+   "start": 431.233,
+   "end": 443.253,
+   "text": "Now the limits. A big error with stiff gains asks for more torque than the actuator can give. Clip each axis, and the direction of the torque turns. Scale the whole vector, and the direction stays.",
+   "tone": "normal",
+   "wav": "1c2ae7cec4a10589.wav"
+  },
+  {
+   "start": 444.0,
+   "end": 448.48,
+   "text": "Time for a quick check. Does the energy proof still cover a loop with torque limits?",
+   "tone": "question",
+   "wav": "520b7d819cab40d8.wav"
+  },
+  {
+   "start": 452.55,
+   "end": 463.51,
+   "text": "No. The proof assumes the exact law, without any limits. So the proof cannot vouch for that loop. In the notebook, you test large turns in a simulation with the real limits.",
+   "tone": "key",
+   "wav": "50c965f3dd26d4ef.wav"
+  },
+  {
+   "start": 464.4,
+   "end": 467.24,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 468.217,
+   "end": 490.137,
+   "text": "The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, take care with the gyroscopic term, and with the torque limits.",
+   "tone": "key",
+   "wav": "1ca370fe0fa34b78.wav"
+  },
+  {
+   "start": 491.033,
+   "end": 505.673,
+   "text": "Next, open the lesson notebook. Build the PD torque, the hysteresis sign, the saturation and the closed loop simulation, and run the lesson check. Test large turns there, with the torque limits. Then derive D six on paper.",
+   "tone": "normal",
+   "wav": "3853594f8e976e8b.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [],
+ "video": "m07/L4.mp4",
+ "subtitles": "m07/L4.vtt",
+ "poster": "m07/L4.jpg",
+ "size_bytes": 12630302
+}

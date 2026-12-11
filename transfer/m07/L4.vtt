@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.020
+Welcome to Module seven, lesson four. A space telescope such as Hubble must point at a fixed spot in the sky, and hold still. Markley and Crassidis name it as a case of regulation. You bring the attitude to a fixed target, and the rate to zero.
+
+00:00:15.567 --> 00:00:23.237
+Large turns are the hard part. The equations are nonlinear, and the actuators have limits. Today you build a controller that copes with both.
+
+00:00:23.767 --> 00:00:35.547
+This is lesson four of the control module. Lesson three fed back the whole state of a linear model. Now the plant is a rotating rigid body. Lesson five then splits the job into an inner and an outer loop.
+
+00:00:36.067 --> 00:00:54.637
+First, a short look back. Feed back the whole state, u equals minus K times x, and the closed loop poles are the eigenvalues of A minus B times K. The LQR chooses K by trading state error against input effort. And with an observer, its poles simply join those of the state feedback.
+
+00:00:55.617 --> 00:01:10.547
+By the end, you can do three things. First, write the quaternion PD law, and know what its gains do. Second, explain unwinding, and stop it with a sign and with hysteresis. Third, handle the gyroscopic term and the torque limits.
+
+00:01:11.433 --> 00:01:14.883
+Here is the plan. Five ideas, then a short recap.
+
+00:01:15.433 --> 00:01:26.673
+Your spacecraft points one way, and the target lies another way. The error quaternion tells you how far to turn, and about which axis. It is q times the inverse of q ref.
+
+00:01:27.200 --> 00:01:35.960
+Its vector part points along the error axis, and its length is the sine of half the error angle. Its last part is the cosine of half the angle.
+
+00:01:36.500 --> 00:01:48.020
+Let's compute it for a ten degree error. Half the angle is five degrees. The vector part has length zero point zero eight seven, and the last part is zero point nine nine six.
+
+00:01:48.817 --> 00:01:58.877
+Now take half the angle, five degrees, in radians. That is zero point zero eight seven as well. For small errors, the vector part is half the error angle.
+
+00:01:59.800 --> 00:02:05.160
+Time for a quick check. The error grows to one hundred eighty degrees. What is the last part now?
+
+00:02:08.800 --> 00:02:16.530
+Zero. Half of one hundred eighty is ninety degrees, and its cosine is zero. Keep this point in mind for chapter four.
+
+00:02:17.517 --> 00:02:24.987
+The vector part points along the axis of the turn. The last part is one at the target, and falls to zero at one hundred eighty degrees.
+
+00:02:25.867 --> 00:02:35.427
+Your plant is the rigid body from Module two. A torque changes the rate, through Euler's equation. And the rate turns the attitude, as in Module one.
+
+00:02:35.967 --> 00:02:48.867
+Here is the law. Push back toward the target, like a spring. And slow the rate down, like a damper. The torque is minus k p times the vector part, minus k d times omega. Both gains are positive.
+
+00:02:49.400 --> 00:03:06.260
+On one axis, with small errors, this is the classic mass, spring and damper. But here is the trap. The spring pulls on the vector part, and that is only half the angle. Keep the one half when you choose the gains. Derivation D six asks you for the damping ratio.
+
+00:03:07.000 --> 00:03:12.100
+Before I show it. Does this law still work for a large error, say one hundred fifty degrees?
+
+00:03:14.733 --> 00:03:28.463
+Yes. Here is a simulation, with a turn about a tilted axis. The book proves it with an energy function. Kinetic energy plus a spring energy can never grow. So the body comes to rest at the target, from any starting attitude.
+
+00:03:29.250 --> 00:03:41.510
+In plain words, picture a ball that rolls in a bowl, with friction. The spring energy is its height, and the kinetic energy is its speed. The damper only takes energy away, so the ball settles at the bottom.
+
+00:03:42.233 --> 00:03:51.923
+Now look at the torque this asked for. At the start, it is about one point nine newton meters. That is almost forty times the torque limit of the small satellite in chapter five.
+
+00:03:52.917 --> 00:03:58.267
+The PD law is a spring on the error and a damper on the rate. And its energy never grows.
+
+00:03:59.167 --> 00:04:06.797
+Now a trap. q and minus q describe the same attitude. One full turn changes the sign of q, but not the attitude.
+
+00:04:07.533 --> 00:04:11.583
+Start at three hundred degrees on one axis. Which way should the body turn?
+
+00:04:14.200 --> 00:04:28.140
+The short way is sixty degrees forward, to three hundred sixty, which is the same attitude as zero. But the law without the sign turns the body three hundred degrees back. That is five times farther. This is called unwinding.
+
+00:04:28.667 --> 00:04:42.407
+At three hundred degrees, the last part of the error is negative. On the half-angle circle, the law without the sign treats minus one as a separate balance point. That point is unstable, so the body runs away from it, the long way round.
+
+00:04:42.933 --> 00:04:52.513
+You fix it with one sign. Multiply the spring term by the sign of delta q four. When it is negative, the push turns around, and the body takes the sixty degree path.
+
+00:04:53.233 --> 00:04:58.923
+Time for a quick check. Your software flips the sign of q. Does the law with the sign change its torque?
+
+00:05:03.017 --> 00:05:11.057
+No. The sign and the vector part both flip, so the torque stays the same. With the sign, the law sees one attitude, not two.
+
+00:05:11.933 --> 00:05:23.903
+The sign has a price. At exactly one hundred eighty degrees, delta q four is zero, and the sign jumps. With sensor noise there, the torque can switch back and forth. That is called chattering.
+
+00:05:24.433 --> 00:05:32.083
+Markley and Crassidis note that an error of exactly one hundred eighty degrees is no concern in practice. The trouble is noise near it.
+
+00:05:32.600 --> 00:05:45.360
+This is not a tuning problem. No law that is continuous in the attitude can pull every starting attitude to the target. There is always a second balance point. And a simple switch cannot be both global and robust to small noise.
+
+00:05:45.900 --> 00:05:59.270
+You fix it with memory. Keep a variable h, plus one or minus one, and use it in place of the sign. Switch h only when h times delta q four falls below minus delta. Delta is a band between zero and one.
+
+00:06:00.000 --> 00:06:05.130
+Before I show it. With a band of zero point zero five, how often does h flip here?
+
+00:06:07.767 --> 00:06:16.277
+Not once. Let's count. The simple sign flips ninety five times in twenty seconds. h stays at plus one, so the torque keeps one direction.
+
+00:06:16.800 --> 00:06:25.100
+In plain words, h remembers which way the body was told to turn. It changes its mind only when delta q four is clearly past the band.
+
+00:06:26.083 --> 00:06:35.763
+This fix has a small price, a detour. Inside the band, the body may take the longer way by a little. The width delta trades that against robustness to noise.
+
+00:06:36.633 --> 00:06:51.263
+Euler's equation has one more term, omega cross J omega. It couples one axis to the others. It is always at right angles to omega, so it does no work. That is why it drops out of the energy, and the PD law converges without it.
+
+00:06:51.800 --> 00:07:03.110
+But it grows with the square of the rate. Let's compute it for the small satellite of the lesson. Near ten degrees per second, it is already as large as a torque limit of zero point zero five newton meters.
+
+00:07:03.633 --> 00:07:10.703
+So the book's exercises add this term to the law, which cancels it. The cancellation is only as good as your inertia matrix.
+
+00:07:11.233 --> 00:07:23.253
+Now the limits. A big error with stiff gains asks for more torque than the actuator can give. Clip each axis, and the direction of the torque turns. Scale the whole vector, and the direction stays.
+
+00:07:24.000 --> 00:07:28.480
+Time for a quick check. Does the energy proof still cover a loop with torque limits?
+
+00:07:32.550 --> 00:07:43.510
+No. The proof assumes the exact law, without any limits. So the proof cannot vouch for that loop. In the notebook, you test large turns in a simulation with the real limits.
+
+00:07:44.400 --> 00:07:47.240
+Here are the five ideas again, one picture each.
+
+00:07:48.217 --> 00:08:10.137
+The error quaternion gives the axis and the size of the turn. The PD law is a spring and a damper, and its energy never grows. Use the sign of delta q four, so the body does not unwind the long way. With hysteresis, noise near one hundred eighty degrees cannot flip it. Finally, take care with the gyroscopic term, and with the torque limits.
+
+00:08:11.033 --> 00:08:25.673
+Next, open the lesson notebook. Build the PD torque, the hysteresis sign, the saturation and the closed loop simulation, and run the lesson check. Test large turns there, with the torque limits. Then derive D six on paper.
