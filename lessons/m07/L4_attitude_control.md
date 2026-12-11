@@ -74,7 +74,8 @@ the law takes the shorter path (M&C §7.2).
 The sign has a price. At $\delta q_4 = 0$ (exactly 180° error) it jumps.
 With measurement noise near 180°, the torque can switch back and forth
 (chattering) (Su & Zhang, §III-A). This is not a tuning problem. No
-continuous feedback can make an attitude globally asymptotically stable;
+feedback that is continuous on SO(3), that is, a continuous function of
+the attitude, can make an attitude globally asymptotically stable;
 continuous laws leave other equilibria or unwind (Bhat & Bernstein 2000,
 as summarised by Su & Zhang, §I). A plain discontinuous switch is not
 robust to small noise either. A hybrid law with memory solves both
@@ -99,7 +100,8 @@ so the PD law converges without it (it drops out of $\dot V$ in M&C
 §7.2). But it is quadratic in the rate, so at high rates the axes no
 longer behave like your three second-order designs. M&C's tracking law
 cancels it (§7.3), and their end-of-chapter problems for §7.2 add it to
-the PD law:
+the PD law, with both gains multiplied by $J$ (M&C Problems 7.1–7.2,
+pp. 337–338). With plain gains, as in the workspace:
 
 $$ \boldsymbol\tau = \boldsymbol\omega\times(J\boldsymbol\omega) - K_p s\,\delta\mathbf q_v - K_d\boldsymbol\omega . $$
 
@@ -119,7 +121,9 @@ more torque than a wheel can give. Two ways to saturate:
 The Lyapunov argument above assumes the unsaturated law, so it does not
 cover a saturated loop. Other options are a limit on the commanded rate
 (Lesson 5) or a planned slew (M&C §7.3 mentions optimal re-pointing).
-Always check large slews in a nonlinear simulation with the real limits.
+Check large slews in a nonlinear simulation with the real limits (course
+advice: the Lyapunov argument does not cover the saturated loop, and M&C
+§7.1, p. 287, name saturation constraints as a difficulty of large slews).
 
 ### Simulating a sampled controller
 

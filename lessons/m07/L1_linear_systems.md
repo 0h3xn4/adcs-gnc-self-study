@@ -84,7 +84,7 @@ $e^{\lambda_i t}$ (times polynomials in $t$ when eigenvalues repeat). So:
   p. 5-13; Proposition 6.3).
 
 In **discrete time**, $\mathbf x_{k+1} = A_d\mathbf x_k$ gives
-$\mathbf x_k = A_d^k\mathbf x_0$. The test is $|\lambda_i| < 1$: inside the
+$\mathbf x_k = A_d^k\mathbf x_0$. It is stable if every $|\lambda_i| < 1$: inside the
 unit circle (M&C §12.1.3, p. 436). Do not mix the two tests up. A discrete system with
 $\lambda = -0.5$ is stable. A continuous one with $\lambda = 0.5$ is not.
 
