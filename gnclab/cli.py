@@ -5,9 +5,37 @@ from __future__ import annotations
 import argparse
 import sys
 
+from gnclab import __version__
+
+
+def _utf8_console() -> None:
+    """Write UTF-8 so that ✓ ✗ ⬜ █ θ do not crash a cp1252 console.
+
+    A stream that cannot show a character prints a replacement instead of
+    stopping the command (and losing the result it was about to record).
+    """
+    for stream in (sys.stdout, sys.stderr):
+        enc = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+        if enc != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):   # stream already in use or not text
+                pass
+
 
 def main(argv: list[str] | None = None) -> int:
+    _utf8_console()
+    from gnclab.paths import CourseFilesNotFound
+    try:
+        return _main(argv)
+    except CourseFilesNotFound as exc:
+        print(f"gnclab: {exc}", file=sys.stderr)
+        return 2
+
+
+def _main(argv: list[str] | None) -> int:
     p = argparse.ArgumentParser(prog="gnclab", description=__doc__)
+    p.add_argument("--version", action="version", version=f"gnclab {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("next", help="what to do now (start here)")
@@ -58,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{i}. {step}\n")
     elif a.cmd == "status":
         from gnclab.progress import status_text, write_progress_md
+        print(f"gnclab {__version__}\n")
         print(status_text())
         if a.write:
             print(f"\nWrote {write_progress_md()}")

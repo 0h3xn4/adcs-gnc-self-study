@@ -94,10 +94,11 @@ Version facts:
 
 - Version files (keep them equal): `pyproject.toml` (`version = "..."`)
   and `gnclab/__init__.py` (`__version__ = "..."`).
-- Tag format: `vX.Y.Z` (for example `v0.2.0`). No tag existed when this
-  rule was written; the untagged baseline is `0.1.0` at the squash commit
-  "chore: autonomous workflow rules and narrow Claude permissions".
-  Until the first tag exists, count the commits after that commit.
+- Tag format: `vX.Y.Z` (for example `v0.2.0`). The owner creates tags
+  and GitHub releases by hand: sessions cannot (the proxy rejects tag
+  pushes and the release API answers HTTP 403). Until tags exist, find
+  the latest release from the newest `chore(release): X.Y.Z` commit on
+  `main`.
 - Changelog: `CHANGELOG.md` in "Keep a Changelog" format (newest version
   first, `## [X.Y.Z] - YYYY-MM-DD`, groups `Added`, `Changed`, `Fixed`).
   Create the file with the first release.
@@ -113,16 +114,12 @@ Steps:
   or `perf` = patch.
 - Open a release PR named "chore(release): <version>". In it, update both
   version files and add a `CHANGELOG.md` entry. Merge it when CI passes.
-- The proxy rejects tag pushes. Never run `git push` with a tag. Create
-  the tag and the release in one REST call on the merge commit of the
-  release PR:
-  `gh api repos/0h3xn4/adcs-gnc-self-study/releases -X POST -f tag_name=<tag> -f target_commitish=<merge sha> -f name=<tag> -f body="<changelog entry>"`
-  Add `-F prerelease=true` for versions like `1.3.0-rc.1`.
-- Verify the result: `gh api repos/0h3xn4/adcs-gnc-self-study/releases/tags/<tag>`.
-  Then check that the workflows triggered by the release succeed:
-  `gh api "repos/0h3xn4/adcs-gnc-self-study/actions/runs?event=release"`.
-  If a publish workflow fails, read the logs and report the cause. If the
-  cause is a missing secret, tell the learner: Claude cannot add secrets.
+- The proxy rejects tag pushes and the release API answers HTTP 403.
+  Never run `git push` with a tag and do not try the release API. In the
+  final report, list the tag for the owner to create by hand: tag name
+  and the merge commit of the release PR (for example
+  "`v0.10.0` on `0bac946`"). The owner creates it in GitHub under
+  Releases, "Draft a new release", with the changelog entry as text.
 - Never delete, move, or overwrite a published tag or release. If a
   release is wrong, fix the problem and publish a new patch version.
 
