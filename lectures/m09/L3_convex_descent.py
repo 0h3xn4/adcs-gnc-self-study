@@ -23,9 +23,9 @@ Taylor polynomial of the lower thrust bound (derivation D5), the reference log-m
 the closed-form one-step update of a drill (m09.zoh-mass), the mass after a constant sigma (drill
 g_mass_final), any sigma-bound or glide-slope altitude exercise (drills g_sigma_bounds,
 g_glide_slope), and it does not use the lesson's notebook case (the grader's MARS case). The
-scene code does not contain D5 or D6 either: the lower bound rho1 exp(-z) is kept exact as an
-exponential cone, the upper bound is linearised about the PREVIOUS solution and the problem is
-solved again until the solution stops changing; the step matrices come from a matrix exponential.
+scene code does not contain D5 or D6 either: the minimum-fuel SOCP (Malyuta Tutorial Problem 104,
+with its Taylor bounds and z bounds) was solved outside the repository, and only its output is stored
+below and checked with numpy; the step matrices come from a matrix exponential.
 It names D5, D6, the notebook and "gnclab check m09.L3" instead.
 
 Course conventions (lesson m09 L3): landing-site frame, axis 3 up (here a vertical plane:
@@ -255,6 +255,7 @@ assert np.all(np.linalg.norm(_U, axis=0) <= _SIG * (1 + 1e-6))                  
 assert np.all(_SIG >= RHO1 * np.exp(-_Z[:N]) * (1 - 1e-6)) and np.all(_SIG <= RHO2 * np.exp(-_Z[:N]) * (1 + 1e-6))
 FUEL_STAR = SOL["fuel"]
 assert f"{FUEL_STAR:.0f}" == "243" and FUEL_STAR < FUEL[I_G]     # "about two hundred forty three kilograms"
+LVL_END = (M_WET - FUEL_STAR - M_DRY) / (M_WET - M_DRY)            # gauge: propellant left by the optimum
 TT = np.arange(N) * SOL["dt"]                                    # node times
 T_N, GAM_N = SOL["T"], SOL["Gam"]
 SLACK_GAP = np.abs(T_N - GAM_N).max()
@@ -707,7 +708,7 @@ class Lecture(LectureScene):
             cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
         cmap.move_to(center_of(CBOX))
         mods, ltitle, lessons = cmap
-        txt = ("Here is where you are. Lesson two gave you polynomial guidance, with no engine limits. This lesson adds "
+        txt = ("Here is where you are. Lesson two gave you polynomial guidance. Its law has no thrust limits built in. This lesson adds "
                "those limits, using convex optimization. The module project then compares the two.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
@@ -811,7 +812,7 @@ class Lecture(LectureScene):
         lmin = VGroup(Text("min thrust", font_size=TX, color=WHITE),
                       Text("stable combustion", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12).move_to([RX, -0.6, 0])
         rr = MathTex(r"\rho_1 \le \|\mathbf T\| \le \rho_2", font_size=MT, color=SET).move_to([RX, -2.3, 0])
-        txt = ("Lesson two ignored the engine. A real engine has a maximum thrust. It also has a minimum, because "
+        txt = ("Lesson two treated the engine as one acceleration limit. A real engine has a maximum thrust. It also has a minimum, because "
                "combustion becomes unstable at small thrust. So the thrust vector must lie in a ring, between two circles.")
         with self.S(txt, cite="Malyuta Survey §2.3, p. 20, Eq. (37); Malyuta Tutorial p. 8, Eq. (S1), Fig. S1") as t:
             T = self.sent_times(t, txt)
@@ -935,7 +936,7 @@ class Lecture(LectureScene):
         assert rel.get_left()[0] > P(RHO2, 0)[0] + 0.3 and l_old.get_left()[0] > P(RHO2 + 1500, 0)[0] + 0.1
         assert l_g.get_top()[1] < CY1
         txt = ("Now here is the trick. Across, you see one thrust component, and the old allowed set with its hole. Now add one "
-               "more number, a slack called gamma, going up. Bound gamma between the minimum and the maximum thrust. "
+               "more number, a slack called gamma, going up. Keep gamma between the minimum and the maximum thrust. "
                "Then ask only that the thrust magnitude is at most gamma.")
         with self.S(txt, cite="Malyuta Survey §2.3, p. 20, Eq. (38), Fig. 4; Malyuta Tutorial p. 8, Eq. (S2)") as t:
             T = self.sent_times(t, txt)
@@ -1045,7 +1046,7 @@ class Lecture(LectureScene):
             self.swap([FadeIn(hd), FadeIn(frame), FadeIn(fl), FadeIn(dry), FadeIn(lw), FadeIn(ld), FadeIn(mlab),
                        FadeIn(f0)], rt=1.0)
             self.at(t, T[1][0])
-            self.play(lvl.animate.set_value(0.35), run_time=2.0)
+            self.play(lvl.animate.set_value(LVL_END), run_time=2.0)
             self.at(t, T[2][0])
             self.play(Create(box), FadeIn(nl), run_time=1.0)
         keepg = [hd, frame, fl, dry, lw, ld, mlab]
@@ -1091,7 +1092,7 @@ class Lecture(LectureScene):
                "times the integral of sigma. So you minimize the integral of sigma.")
         with self.S(txt, cite="Malyuta Tutorial p. 45, Eq. (99) and text after it") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(lg), lvl.animate.set_value(0.6)], keep=keepg + [defs], rt=1.2)
+            self.swap([FadeIn(lg), Indicate(fl, color=SET, scale_factor=1.05)], keep=keepg + [defs], rt=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(zf), run_time=1.0)
             self.at(t, T[3][0])
@@ -1103,14 +1104,15 @@ class Lecture(LectureScene):
                      Text("derivations D5 and D6", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.18)
         self.fitw(tay, 7.0)
         tay.move_to([2.2, -0.75, 0])
-        cons = VGroup(Text("conservative:", font_size=TS, color=SLK),
+        cons = VGroup(Text("conservative, with bounds on z:", font_size=TS, color=SLK),
                       Text("never outside the true limits", font_size=TS, color=SLK)).arrange(DOWN, buff=0.12)
         self.fitw(cons, 7.6)
         cons.move_to([2.2, -2.45, 0])
         txt = ("One catch remains. The thrust bounds become rho times e to the minus z. Malyuta and coauthors replace "
                "these exponentials by Taylor polynomials around a reference mass. Finding them is derivations D five "
-               "and D six. The result is conservative. It never allows a thrust outside the true limits.")
-        with self.S(txt, cite="Malyuta Tutorial pp. 45–46, Eqs. (100)–(103) (polynomials withheld: D5, D6)") as t:
+               "and D six. Together with bounds on z, the result is conservative. It never allows a thrust outside the "
+               "true limits.")
+        with self.S(txt, cite="Malyuta Tutorial pp. 45–46, Eqs. (100)–(103), Lemma 2 as cited (D5, D6 withheld)") as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=keepg + [defs], rt=0.8)
             self.at(t, T[1][0])
@@ -1249,7 +1251,7 @@ class Lecture(LectureScene):
         mmm = Text("max · min · max", font_size=TX, color=AC).move_to([RX + 1.0, 2.45, 0])
         txt = ("Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust stays on its bounds, "
                "except for brief switches. Researchers proved this shape optimal for point mass landing.")
-        with self.S(txt, cite="Malyuta Survey §3.1, p. 33, Fig. 11 (p. 34); Malyuta Tutorial p. 47") as t:
+        with self.S(txt, cite="Malyuta Survey §3.1, p. 33, Fig. 11 (p. 34); Malyuta Tutorial pp. 44, 47") as t:
             T = self.sent_times(t, txt)
             self.swap([Create(path), FadeIn(axt), FadeIn(b1), FadeIn(b2), FadeIn(l1), FadeIn(l2), FadeIn(lt)],
                       keep=keep4, rt=1.5)
@@ -1258,19 +1260,31 @@ class Lecture(LectureScene):
             self.play(FadeIn(mmm), run_time=0.8)
         keep5 = keep4 + [path, axt, b1, b2, l1, l2, lt, tc, mmm]
 
-        touch = VGroup(*[Dot(W(X[:2, k]), radius=0.09, color=CONE) for k in GS_ACTIVE])
+        touch = VGroup(*[Dot(W(X[:2, k]), radius=0.12, color=YELLOW, stroke_color=WHITE, stroke_width=3)
+                         for k in GS_ACTIVE])
+        c1, c2 = W(X[:2, GS_FIRST].mean(axis=1)), W(X[:2, GS_ACTIVE[GS_ACTIVE > N / 2]].mean(axis=1))
+        tl1 = Text("contact 1", font_size=TS, color=YELLOW).move_to([-3.2, 1.0, 0])
+        tl2 = Text("contact 2", font_size=TS, color=YELLOW).move_to([-5.0, -0.72, 0])
+        ld1 = dashed(tl1.get_right() + 0.1 * RIGHT, c1 + 0.15 * LEFT, YELLOW, 4)
+        ld2 = dashed(tl2.get_bottom() + 0.08 * DOWN, c2 + 0.18 * UP, YELLOW, 4)
+        for lab_ in (tl1, tl2):
+            _q = np.array([W(p_) for p_ in FP])
+            _q = _q[(_q[:, 0] > lab_.get_left()[0] - 0.15) & (_q[:, 0] < lab_.get_right()[0] + 0.15)]
+            assert _q[:, 1].max() < lab_.get_bottom()[1] - 0.12 or _q[:, 1].min() > lab_.get_top()[1] + 0.12
+        assert tl1.get_right()[0] < ldr.get_left()[0] - 0.1 or tl1.get_bottom()[1] > ldr.get_top()[1] + 0.1
+        touch.add(tl1, tl2, ld1, ld2)
         chk = VGroup(MathTex(r"\|\mathbf T\| = \Gamma\ \text{at every node}", font_size=MS, color=SLK))
         self.fitw(chk, RW - 0.2)
         chk.move_to([RX, -2.75, 0])
         txt = ("Now the slack check. At every node, the thrust magnitude equals gamma, to a hundredth of a newton. The path "
-               "touches the glide slope cone in mid flight, and again near the end.")
+               "touches the glide slope cone early in the flight, and again near the end.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=keep5, rt=0.5)
             self.at(t, T[1][0])
             self.play(FadeIn(chk), run_time=0.8)
             self.at(t, T[2][0])
-            self.play(FadeIn(touch, scale=1.4), run_time=1.0)
+            self.play(FadeIn(touch), run_time=1.0)
 
         egc = polyline([Pt(t_, v_) for t_, v_ in zip(E_T[::10], E_THR[::10])], EGC, 6)
         lab_e = Text("lesson 2: minimum energy", font_size=TS, color=EGC)
@@ -1288,7 +1302,7 @@ class Lecture(LectureScene):
             self.play(Create(nob), run_time=1.0)
             self.play(Indicate(egc, color=GC, scale_factor=1.0), run_time=1.2)
         with self.S("Hold the inputs, impose the cones at the nodes, and one solver call gives the minimum fuel path.",
-                    cite="Malyuta Tutorial pp. 45–47", tone="key") as t:
+                    cite="Malyuta Tutorial pp. 3, 45–47", tone="key") as t:
             self.swap([FadeOut(egc), FadeOut(nob), FadeOut(lab_e)], keep=keep5 + [touch], rt=0.8)
             self.play(Indicate(tc, color=AC, scale_factor=1.0), run_time=1.5)
 
@@ -1409,11 +1423,13 @@ class Lecture(LectureScene):
             self.play(FadeIn(br), FadeIn(evd), FadeIn(cnt_t), run_time=1.0)
             self.at(t, T[2][0])
             steps = GOLD_HIST[1:]
+            old_d = list(evd)
             room = max(0.6, (t.start + T[3][0] - self.renderer.time - 0.2) / len(steps))
             for a_, b_, ev in steps:
-                nd_ = Dot(Pz(ev[0][0], ev[0][1]), radius=0.1, color=WHITE)
+                nd_ = Dot(Pz(ev[0][0], ev[0][1]), radius=0.07, color=WHITE)
                 self.play(Transform(br, band(a_, b_)), FadeIn(nd_), cnt.animate.set_value(cnt.get_value() + 1),
-                          run_time=min(1.2, room))
+                          *[o.animate.scale_to_fit_width(0.08).set_color(GREY_B) for o in old_d], run_time=min(1.2, room))
+                old_d.append(nd_)
             assert int(round(cnt.get_value())) == N_GOLD
         with self.S("Search the final time outside the solver. Every point on that curve is a full convex solve.",
                     cite="lesson m09 L3; Malyuta Tutorial p. 47", tone="key") as t:
