@@ -15,6 +15,8 @@ def lesson_status(lesson: Lesson, st: dict) -> dict:
         "started": lesson.id in st["lessons"],
         "grader": grader.get("grader"),
         "grader_done": "grader_done" in grader,
+        "first_passed": grader.get("first_passed"),
+        "regressed": "grader_done" not in grader and "first_passed" in grader,
         "derivations": [(d.id, "done" in st["derivations"].get(d.id, {})) for d in ders],
         "drilled": [(c, st["concepts"].get(c, {}).get("right", 0) > 0) for c in lesson.concepts],
     }
@@ -40,6 +42,9 @@ def next_steps() -> list[str]:
             if not s["grader_done"]:
                 g = s["grader"]
                 where = f" — grader at {g['passed']}/{g['total']}" if g else ""
+                if s["regressed"]:
+                    where += (f". It passed on {s['first_passed']}: a later change broke "
+                              "it, and later modules use this code.")
                 steps.append(
                     f"{lesson.id} {lesson.title}{where}\n"
                     f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read).\n"
@@ -53,14 +58,26 @@ def next_steps() -> list[str]:
                 if not all(ok for _, ok in s["drilled"]):
                     steps.append(f"Drill: `gnclab drill {lesson.id}`  (about 10 min)")
             return steps
-        exams = [e for e in st["exams"] if e["module"] == mod.id]
-        if not exams:
+        if not state.exam_passed(st, mod.id):
+            orals = state.oral_exams(st, mod.id)
+            if orals:
+                last = orals[-1]
+                notes = f"\n      Weak points: {last['notes']}" if last.get("notes") else ""
+                steps.append(
+                    f"Module {mod.id} oral exam: {last['score']}/10 on {last['date']}. "
+                    f"The pass mark is {state.PASS_MARK}/10, so the next module "
+                    f"stays closed.{notes}\n"
+                    f"    • Re-read the lesson sections for the weak points.\n"
+                    f"    • Drill: `gnclab drill {mod.id}`\n"
+                    f"    • Exam again: open Claude Code here and run `/examine {mod.id}`")
+                return steps
             lab = f"    • Drone lab: {mod.hardware}\n" if mod.hardware else ""
             steps.append(
                 f"Module {mod.id} lessons are done. Now:\n"
                 f"    • Portfolio project: {mod.project}\n{lab}"
                 f"    • Interview drill: `gnclab interview {mod.id}`\n"
-                f"    • Exam: open Claude Code here and run `/examine {mod.id}`")
+                f"    • Exam: open Claude Code here and run `/examine {mod.id}` "
+                f"(pass mark {state.PASS_MARK}/10 opens the next module)")
             return steps
     steps.append("All available modules are done. The next module is on the roadmap "
                  "(docs/roadmap.md): ask Claude Code to build it.")
@@ -84,26 +101,34 @@ def status_text(markdown: bool = False) -> str:
             s = lesson_status(lesson, st)
             g = s["grader"]
             grader = f"{g['passed']}/{g['total']}" if g else "–"
+            flag = " REGRESSED" if s["regressed"] else ""
             d_done = sum(ok for _, ok in s["derivations"])
             c_done = sum(ok for _, ok in s["drilled"])
             mark = "✅" if lesson_done(s) else ("🟨" if s["started"] or c_done or d_done else "⬜")
             if markdown:
-                lines.append(f"| {mark} {lesson.id} {lesson.title} | {grader} | "
+                lines.append(f"| {mark} {lesson.id} {lesson.title} | {grader}{flag} | "
                              f"{d_done}/{len(s['derivations'])} | {c_done}/{len(s['drilled'])} |")
             else:
                 lines.append(f"  {mark} {lesson.id:7} {lesson.title:42} grader {grader:6} "
                              f"deriv {d_done}/{len(s['derivations'])}  drilled "
-                             f"{c_done}/{len(s['drilled'])}")
+                             f"{c_done}/{len(s['drilled'])}{flag}")
         lines.append("")
         boxes = [st["concepts"].get(c, {}).get("box", 0) for c in mod.concepts]
         strong = sum(b >= 3 for b in boxes)
         lines.append(f"{'**Retention**' if markdown else '  Retention'}: {_bar(strong, len(boxes))} "
-                     f"{strong}/{len(boxes)} concepts in box 3 or higher (reviewed over ≥ 1 week)")
+                     f"{strong}/{len(boxes)} concepts in box 3 or higher (next review in 7 days or more)")
         exams = [e for e in st["exams"] if e["module"] == mod.id]
         if exams:
             last = exams[-1]
             lines.append(f"{'**Last exam**' if markdown else '  Last exam'}: {last['kind']} "
                          f"{last['score']}/10 on {last['date']}")
+        orals = state.oral_exams(st, mod.id)
+        if orals:
+            label = "**Oral exam**" if markdown else "  Oral exam"
+            best = max(orals, key=lambda e: e["score"])
+            verdict = "PASS" if state.exam_passed(st, mod.id) else "FAIL"
+            lines.append(f"{label}: {verdict}, best {best['score']}/10 on {best['date']} "
+                         f"(pass mark {state.PASS_MARK}/10)")
         lines.append("")
     lines.append(f"Due for review today: {len(state.due_concepts())} concept(s)")
     return "\n".join(lines)

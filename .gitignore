@@ -3,6 +3,8 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 progress/*.tmp
+progress/*.bak
+progress/state.lock
 .pytest_cache/
 media/
 lectures/build/
