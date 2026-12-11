@@ -1,0 +1,562 @@
+{
+ "id": "m08.L5",
+ "title": "Relative motion and Monte Carlo",
+ "duration": 486.7,
+ "chapters": [
+  {
+   "title": "Relative motion and Monte Carlo",
+   "start": 0.0
+  },
+  {
+   "title": "1 · The RIC frame",
+   "start": 88.2
+  },
+  {
+   "title": "2 · The CW equations",
+   "start": 167.9
+  },
+  {
+   "title": "3 · Two-burn targeting",
+   "start": 247.7
+  },
+  {
+   "title": "4 · Burn errors and Monte Carlo",
+   "start": 316.3
+  },
+  {
+   "title": "5 · How many runs?",
+   "start": 395.5
+  },
+  {
+   "title": "Recap",
+   "start": 445.9
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 143.4,
+   "length": 2.7
+  },
+  {
+   "start": 213.5,
+   "length": 2.7
+  },
+  {
+   "start": 290.0,
+   "length": 3.7
+  },
+  {
+   "start": 369.3,
+   "length": 2.7
+  },
+  {
+   "start": 417.1,
+   "length": 2.8
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Hall, NASA TM-78668, pp. 1, 3",
+   "text": "Welcome to Module eight, lesson five. In nineteen seventy eight, a NASA report described how the Space Shuttle could retrieve a satellite called LDEF. On Gemini and Apollo, the chaser braked with its jets near the target, and the plume hit the target. The Orbiter is about ten times heavier than LDEF. Simulations showed that braking the same way could disturb LDEF significantly."
+  },
+  {
+   "time": 25.7,
+   "cite": "Hall, NASA TM-78668, pp. 4, 41",
+   "text": "One answer was the R bar approach, from below the target. There, orbital mechanics itself brakes the closing speed. To plan such an approach, you need relative motion. That is today's topic."
+  },
+  {
+   "time": 38.1,
+   "cite": "lesson m08 L5",
+   "text": "This is Module eight, lesson five, the last lesson of the module. Lesson four fitted an orbit to tracking data, with batch least squares. Today, a second spacecraft flies close to a first one. After this, the module project and the exam follow."
+  },
+  {
+   "time": 54.0,
+   "cite": "Vallado §10.4.1, Eq. (10-16); §10.3, pp. 756–757, Eq. (10-14)",
+   "text": "First, a short look back. The state transition matrix carries a small error from the epoch to a later time. The normal equations collect all measurements into one system. And the covariance, P, says how well you know the state, if your models are right."
+  },
+  {
+   "time": 88.2,
+   "cite": "lesson m08 L5; Vallado §6.8, pp. 388–389",
+   "text": "Rendezvous happens close to a target, the chief. You describe the chaser, the deputy, relative to it, in a frame that turns with the chief's orbit."
+  },
+  {
+   "time": 97.7,
+   "cite": "lesson m08 L5; Vallado §6.8, p. 389, Fig. 6-25",
+   "text": "This module calls it RIC. R points radially, away from the Earth. C points along the chief's angular momentum, across the track. And I completes the set. For a circular chief, it points along the velocity."
+  },
+  {
+   "time": 111.9,
+   "cite": "Hall, NASA TM-78668, p. 12; Vallado §6.8, p. 389 (footnote)",
+   "text": "Here is the trap. The Shuttle's frame put plus Z toward the Earth, and plus X along the direction of travel. Clohessy and Wiltshire used yet other axes, and several signs change. So always state your axes."
+  },
+  {
+   "time": 125.2,
+   "cite": "lesson m08 L5; Vallado §1.3.2, p. 24, Eq. (1-18); §3.4.2, p. 167, Eq. (3-25)",
+   "text": "Now the velocity. The frame turns with omega, the chief's h over r squared. So the velocity you see in RIC is the inertial difference, minus omega cross rho."
+  },
+  {
+   "time": 158.8,
+   "cite": "lesson m08 L5",
+   "text": "Forget omega cross rho, and you are off by about one meter per second, at one kilometer. The lesson calls this the most common bug."
+  },
+  {
+   "time": 167.9,
+   "cite": "lesson m08 L5; Vallado §6.8, pp. 388, 393; p. 411",
+   "text": "Now the motion. Linearize the deputy's two body motion about a circular chief orbit, with mean motion n. This holds while the two stay within a few kilometers, with no other forces."
+  },
+  {
+   "time": 179.8,
+   "cite": "Vallado §6.8, p. 393, Eq. (6-61); §6.8.1; lesson m08 L5",
+   "text": "You get the CW equations, also called Hill's equations. The yellow terms are Coriolis terms. Cross track motion is a separate oscillator. The in plane motion is coupled."
+  },
+  {
+   "time": 191.6,
+   "cite": "lesson m08 L5; Vallado §6.8.1, pp. 396–397 (Algorithm 48)",
+   "text": "The equations are linear, and they do not change with time. So one matrix, Phi of t, carries the state forward, written with sine and cosine of n t. Its radial row is your derivation, D seven."
+  },
+  {
+   "time": 216.2,
+   "cite": "Vallado §6.8.2, pp. 401, 407; Hall, NASA TM-78668, p. 41",
+   "text": "It moves ahead. The lower orbit has the shorter period, so the deputy gains on the chief."
+  },
+  {
+   "time": 222.0,
+   "cite": "Vallado §6.8.2, p. 400, Eq. (6-64); p. 405",
+   "text": "Give it a different start, and the deputy loops around the chief instead. This closed path is an ellipse, twice as long in track as it is tall."
+  },
+  {
+   "time": 230.2,
+   "cite": "Vallado §6.8.1, p. 396; §6.8.2, p. 407; lesson m08 L5",
+   "text": "In general, the in track position also has a term that grows with time. That is the secular drift. One condition on the initial in track rate removes it. That condition is your derivation, D eight."
+  },
+  {
+   "time": 243.5,
+   "cite": "lesson m08 L5; Vallado §6.8.2, p. 407",
+   "text": "Without that one condition, the deputy drifts away."
+  },
+  {
+   "time": 255.9,
+   "cite": "lesson m08 L5; Vallado §6.8.2, pp. 408–410, Eq. (6-66)",
+   "text": "Split Phi into three by three blocks. The final position is Phi r r times the start position, plus Phi r v times the new start velocity. Solve that for the velocity. The first burn is the change to it, and the second burn cancels the velocity on arrival."
+  },
+  {
+   "time": 293.6,
+   "cite": "lesson m08 L5",
+   "text": "Less, in this example. With two thirds of an orbit, you need under one meter per second in total. Watch out, though. For some flight times, the r v block of Phi is singular, and one full orbit is such a time. Avoid those times."
+  },
+  {
+   "time": 309.4,
+   "cite": "lesson m08 L5",
+   "text": "So targeting is one linear solve, as long as the flight time stays away from those singular points."
+  },
+  {
+   "time": 316.3,
+   "cite": "Vallado §8.6.4, p. 591",
+   "text": "No thruster gives exactly the commanded delta v. The thrust profile is never ideal."
+  },
+  {
+   "time": 322.0,
+   "cite": "lesson m08 L5",
+   "text": "This lesson models two independent errors. The size is off by a small fraction. And the direction tilts by a small angle, perpendicular to the burn."
+  },
+  {
+   "time": 343.7,
+   "cite": "lesson m08 L5",
+   "text": "In plain words, each dot is one possible burn. A Monte Carlo flies the transfer once with each of them, and then computes statistics."
+  },
+  {
+   "time": 352.9,
+   "cite": "lesson m08 L5; Vallado §10.6, p. 781, Eq. (10-29); §10.8.4, p. 825",
+   "text": "Because the CW model is linear, the r v block of Phi maps a velocity error at the start to a position error at arrival. The same matrix maps the covariance. That is linear covariance analysis."
+  },
+  {
+   "time": 386.0,
+   "cite": "lesson m08 L5",
+   "text": "Use both. The linear result checks the Monte Carlo. And when the Monte Carlo runs a nonlinear simulation, it checks the linearization."
+  },
+  {
+   "time": 395.5,
+   "cite": "Hanson & Beard, NASA/TP-2010-216447, §1, p. 2",
+   "text": "Monte Carlo results are random too. Run the same study with forty different seeds, and the sigma along the track comes out different every time."
+  },
+  {
+   "time": 403.8,
+   "cite": "Hanson & Beard, NASA/TP-2010-216447, §1, pp. 2–3",
+   "text": "With a hundred runs, the estimates scatter by about four meters. Four times the runs cut the scatter in half, and four times again cut it in half again."
+  },
+  {
+   "time": 419.8,
+   "cite": "Hanson & Beard, NASA/TP-2010-216447, App. A.4.1, p. 54, Eq. (26)",
+   "text": "No. If the true failure rate is p, all N runs still succeed with probability, one minus p, raised to the power N. At two percent, one hundred fifty runs all succeed about five percent of the time."
+  },
+  {
+   "time": 433.8,
+   "cite": "Hanson & Beard, App. A.4.1, p. 54; lesson m08 L5",
+   "text": "So clean runs only bound the failure rate, at a stated confidence. The lesson gives the rule for the number of runs, and the drill makes you use it."
+  },
+  {
+   "time": 442.0,
+   "cite": "Hanson & Beard, §4.5, p. 29; lesson m08 L5",
+   "text": "And always fix and record the seed. The same seed regenerates the whole sequence, so your runs can be repeated, and reviewed."
+  },
+  {
+   "time": 450.3,
+   "cite": "lesson m08 L5; Vallado §6.8, pp. 389, 401, 407; Hanson & Beard, pp. 2–3",
+   "text": "Here are the five ideas. State your axes, and subtract omega cross rho. A deputy on a lower circular orbit moves ahead. And any deputy drifts unless one condition holds. Two burns come from one linear solve. Burn errors map linearly to a miss, and a Monte Carlo checks that map. And four times the runs only cut the scatter in half, so size your Monte Carlo."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 25.18,
+   "text": "Welcome to Module eight, lesson five. In nineteen seventy eight, a NASA report described how the Space Shuttle could retrieve a satellite called LDEF. On Gemini and Apollo, the chaser braked with its jets near the target, and the plume hit the target. The Orbiter is about ten times heavier than LDEF. Simulations showed that braking the same way could disturb LDEF significantly.",
+   "tone": "normal",
+   "wav": "00ae245671bbfa3a.wav"
+  },
+  {
+   "start": 25.7,
+   "end": 37.58,
+   "text": "One answer was the R bar approach, from below the target. There, orbital mechanics itself brakes the closing speed. To plan such an approach, you need relative motion. That is today's topic.",
+   "tone": "normal",
+   "wav": "f33192244aa5db75.wav"
+  },
+  {
+   "start": 38.1,
+   "end": 53.42,
+   "text": "This is Module eight, lesson five, the last lesson of the module. Lesson four fitted an orbit to tracking data, with batch least squares. Today, a second spacecraft flies close to a first one. After this, the module project and the exam follow.",
+   "tone": "normal",
+   "wav": "a0389701cc245b9c.wav"
+  },
+  {
+   "start": 53.967,
+   "end": 69.117,
+   "text": "First, a short look back. The state transition matrix carries a small error from the epoch to a later time. The normal equations collect all measurements into one system. And the covariance, P, says how well you know the state, if your models are right.",
+   "tone": "normal",
+   "wav": "dd52f862a3b15291.wav"
+  },
+  {
+   "start": 70.117,
+   "end": 83.327,
+   "text": "By the end, you can do three things. First, describe the motion of a nearby spacecraft in the RIC frame. Second, target a rendezvous with two burns. Third, run a Monte Carlo of burn errors, and size it.",
+   "tone": "key",
+   "wav": "35ba36ec275df172.wav"
+  },
+  {
+   "start": 84.2,
+   "end": 87.65,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 88.2,
+   "end": 97.13,
+   "text": "Rendezvous happens close to a target, the chief. You describe the chaser, the deputy, relative to it, in a frame that turns with the chief's orbit.",
+   "tone": "normal",
+   "wav": "f94d77a7ef8349c2.wav"
+  },
+  {
+   "start": 97.667,
+   "end": 111.337,
+   "text": "This module calls it RIC. R points radially, away from the Earth. C points along the chief's angular momentum, across the track. And I completes the set. For a circular chief, it points along the velocity.",
+   "tone": "normal",
+   "wav": "e74b8f8b811d28b1.wav"
+  },
+  {
+   "start": 111.867,
+   "end": 124.697,
+   "text": "Here is the trap. The Shuttle's frame put plus Z toward the Earth, and plus X along the direction of travel. Clohessy and Wiltshire used yet other axes, and several signs change. So always state your axes.",
+   "tone": "normal",
+   "wav": "ff86bc091efa0f0d.wav"
+  },
+  {
+   "start": 125.233,
+   "end": 135.833,
+   "text": "Now the velocity. The frame turns with omega, the chief's h over r squared. So the velocity you see in RIC is the inertial difference, minus omega cross rho.",
+   "tone": "normal",
+   "wav": "eac72b9925f79cbd.wav"
+  },
+  {
+   "start": 136.567,
+   "end": 143.337,
+   "text": "Two satellites share one circular orbit, one kilometer apart. Seen from the chief, how fast does the deputy move?",
+   "tone": "question",
+   "wav": "7ee7b93bd0360339.wav"
+  },
+  {
+   "start": 145.967,
+   "end": 158.217,
+   "text": "Let's compute it. The inertial velocities differ by one point one three meters per second. Omega cross rho is just as large. Subtract it, and you get zero. The deputy simply sits there.",
+   "tone": "normal",
+   "wav": "a631a63764289fab.wav"
+  },
+  {
+   "start": 159.217,
+   "end": 166.967,
+   "text": "Forget omega cross rho, and you are off by about one meter per second, at one kilometer. The lesson calls this the most common bug.",
+   "tone": "key",
+   "wav": "9153a2157a6ed617.wav"
+  },
+  {
+   "start": 167.867,
+   "end": 179.267,
+   "text": "Now the motion. Linearize the deputy's two body motion about a circular chief orbit, with mean motion n. This holds while the two stay within a few kilometers, with no other forces.",
+   "tone": "normal",
+   "wav": "016f9d2917a50285.wav"
+  },
+  {
+   "start": 179.8,
+   "end": 191.08,
+   "text": "You get the CW equations, also called Hill's equations. The yellow terms are Coriolis terms. Cross track motion is a separate oscillator. The in plane motion is coupled.",
+   "tone": "normal",
+   "wav": "9738594b635c82f4.wav"
+  },
+  {
+   "start": 191.6,
+   "end": 205.29,
+   "text": "The equations are linear, and they do not change with time. So one matrix, Phi of t, carries the state forward, written with sine and cosine of n t. Its radial row is your derivation, D seven.",
+   "tone": "normal",
+   "wav": "c0cd94289673e78b.wav"
+  },
+  {
+   "start": 206.033,
+   "end": 213.583,
+   "text": "Here is a question for you. A deputy flies on a circular orbit, one kilometer below. Does it fall behind, or move ahead?",
+   "tone": "question",
+   "wav": "237498399eb92b73.wav"
+  },
+  {
+   "start": 216.2,
+   "end": 221.51,
+   "text": "It moves ahead. The lower orbit has the shorter period, so the deputy gains on the chief.",
+   "tone": "normal",
+   "wav": "82f52987aeba3a2e.wav"
+  },
+  {
+   "start": 222.033,
+   "end": 229.693,
+   "text": "Give it a different start, and the deputy loops around the chief instead. This closed path is an ellipse, twice as long in track as it is tall.",
+   "tone": "normal",
+   "wav": "d9ddb256c17419ea.wav"
+  },
+  {
+   "start": 230.233,
+   "end": 242.973,
+   "text": "In general, the in track position also has a term that grows with time. That is the secular drift. One condition on the initial in track rate removes it. That condition is your derivation, D eight.",
+   "tone": "normal",
+   "wav": "8af5cf73babdee46.wav"
+  },
+  {
+   "start": 243.95,
+   "end": 246.85,
+   "text": "Without that one condition, the deputy drifts away.",
+   "tone": "key",
+   "wav": "e29eeccfb1d7c603.wav"
+  },
+  {
+   "start": 247.733,
+   "end": 255.323,
+   "text": "Now a rendezvous. The deputy waits three kilometers behind the chief. You want it two hundred meters behind, thirty two minutes later.",
+   "tone": "normal",
+   "wav": "e34647dfc9883a24.wav"
+  },
+  {
+   "start": 255.867,
+   "end": 270.897,
+   "text": "Split Phi into three by three blocks. The final position is Phi r r times the start position, plus Phi r v times the new start velocity. Solve that for the velocity. The first burn is the change to it, and the second burn cancels the velocity on arrival.",
+   "tone": "normal",
+   "wav": "d3b351c73885929b.wav"
+  },
+  {
+   "start": 271.433,
+   "end": 284.233,
+   "text": "Let's compute it. The first burn is one point four one meters per second, mostly downward. On arrival, a second burn of the same size stops the deputy. In total, two point eight two meters per second.",
+   "tone": "normal",
+   "wav": "810b11de9b45b883.wav"
+  },
+  {
+   "start": 284.967,
+   "end": 290.007,
+   "text": "Time for a quick check. Give the transfer more time. Do you need more fuel, or less?",
+   "tone": "question",
+   "wav": "5ce9f843a44ff42d.wav"
+  },
+  {
+   "start": 293.633,
+   "end": 308.873,
+   "text": "Less, in this example. With two thirds of an orbit, you need under one meter per second in total. Watch out, though. For some flight times, the r v block of Phi is singular, and one full orbit is such a time. Avoid those times.",
+   "tone": "normal",
+   "wav": "63f5df727944160d.wav"
+  },
+  {
+   "start": 309.85,
+   "end": 315.41,
+   "text": "So targeting is one linear solve, as long as the flight time stays away from those singular points.",
+   "tone": "key",
+   "wav": "312e8d50017a54de.wav"
+  },
+  {
+   "start": 316.3,
+   "end": 321.46,
+   "text": "No thruster gives exactly the commanded delta v. The thrust profile is never ideal.",
+   "tone": "normal",
+   "wav": "b1b4548f6183a2ef.wav"
+  },
+  {
+   "start": 322.0,
+   "end": 330.51,
+   "text": "This lesson models two independent errors. The size is off by a small fraction. And the direction tilts by a small angle, perpendicular to the burn.",
+   "tone": "normal",
+   "wav": "201f23ad97b54a28.wav"
+  },
+  {
+   "start": 331.033,
+   "end": 343.163,
+   "text": "Let's sample it. Two percent in size and half a degree in pointing, two thousand times, with a fixed seed. The size errors stretch the cloud along the burn. The pointing errors spread it sideways.",
+   "tone": "normal",
+   "wav": "be78db12b0aa12a5.wav"
+  },
+  {
+   "start": 343.95,
+   "end": 352.17,
+   "text": "In plain words, each dot is one possible burn. A Monte Carlo flies the transfer once with each of them, and then computes statistics.",
+   "tone": "plain",
+   "wav": "5f5504632d834c08.wav"
+  },
+  {
+   "start": 352.9,
+   "end": 365.09,
+   "text": "Because the CW model is linear, the r v block of Phi maps a velocity error at the start to a position error at arrival. The same matrix maps the covariance. That is linear covariance analysis.",
+   "tone": "normal",
+   "wav": "d695777a8623aca2.wav"
+  },
+  {
+   "start": 365.833,
+   "end": 369.333,
+   "text": "Before I show it. Which way does the arrival miss spread the most?",
+   "tone": "question",
+   "wav": "56f9ef9ddb50d3f1.wav"
+  },
+  {
+   "start": 371.967,
+   "end": 385.467,
+   "text": "Mostly in track. Here are the two thousand misses, with the linear ellipses on top. The Monte Carlo gives seventy meters, one sigma, in track. The linear result gives seventy one. They agree within two percent.",
+   "tone": "normal",
+   "wav": "b57d8cf3018a62ad.wav"
+  },
+  {
+   "start": 386.45,
+   "end": 394.64,
+   "text": "Use both. The linear result checks the Monte Carlo. And when the Monte Carlo runs a nonlinear simulation, it checks the linearization.",
+   "tone": "key",
+   "wav": "64f6cef8fbbeaabd.wav"
+  },
+  {
+   "start": 395.533,
+   "end": 403.233,
+   "text": "Monte Carlo results are random too. Run the same study with forty different seeds, and the sigma along the track comes out different every time.",
+   "tone": "normal",
+   "wav": "b80fadc2835c909d.wav"
+  },
+  {
+   "start": 403.767,
+   "end": 412.257,
+   "text": "With a hundred runs, the estimates scatter by about four meters. Four times the runs cut the scatter in half, and four times again cut it in half again.",
+   "tone": "normal",
+   "wav": "8aeeeb0f1ece0b2f.wav"
+  },
+  {
+   "start": 413.0,
+   "end": 417.13,
+   "text": "Now failures. Say no run fails. Is the risk then zero?",
+   "tone": "question",
+   "wav": "adc876bfa7aebee6.wav"
+  },
+  {
+   "start": 419.767,
+   "end": 433.267,
+   "text": "No. If the true failure rate is p, all N runs still succeed with probability, one minus p, raised to the power N. At two percent, one hundred fifty runs all succeed about five percent of the time.",
+   "tone": "normal",
+   "wav": "0c7035f837e3883c.wav"
+  },
+  {
+   "start": 433.8,
+   "end": 441.43,
+   "text": "So clean runs only bound the failure rate, at a stated confidence. The lesson gives the rule for the number of runs, and the drill makes you use it.",
+   "tone": "normal",
+   "wav": "bc50cc7adf4e8456.wav"
+  },
+  {
+   "start": 442.417,
+   "end": 449.707,
+   "text": "And always fix and record the seed. The same seed regenerates the whole sequence, so your runs can be repeated, and reviewed.",
+   "tone": "key",
+   "wav": "f288a4253bf2acc1.wav"
+  },
+  {
+   "start": 450.75,
+   "end": 474.38,
+   "text": "Here are the five ideas. State your axes, and subtract omega cross rho. A deputy on a lower circular orbit moves ahead. And any deputy drifts unless one condition holds. Two burns come from one linear solve. Burn errors map linearly to a miss, and a Monte Carlo checks that map. And four times the runs only cut the scatter in half, so size your Monte Carlo.",
+   "tone": "key",
+   "wav": "1d822d807c3d8335.wav"
+  },
+  {
+   "start": 475.267,
+   "end": 485.707,
+   "text": "Next, open the lesson notebook. Write the seven functions, and run the lesson check. Find the four motions in the explorer. Then derive D seven and D eight on paper.",
+   "tone": "normal",
+   "wav": "1ec752b3d97e01d1.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module eight, lesson five. In nineteen seventy eight, a NASA report described how the Space Shuttle could retrieve a satellite called L D E F. On Gemini and Apollo, the chaser braked with its jets near the target, and the plume hit the target. The Orbiter is about ten times heavier than L D E F. Simulations showed that braking the same way could disturb L D E F significantly.",
+   "problems": [
+    "replace: 'nineteen seventy' -> 'one nine seven'"
+   ]
+  },
+  {
+   "time": 25.7,
+   "sentence": "One answer was the R bar approach, from below the target. There, orbital mechanics itself brakes the closing speed. To plan such an approach, you need relative motion. That is today's topic.",
+   "problems": [
+    "replace: 'brakes' -> 'breaks'"
+   ]
+  },
+  {
+   "time": 38.1,
+   "sentence": "This is Module eight, lesson five, the last lesson of the module. Lesson four fitted an orbit to tracking data, with batch least squares. Today, a second spacecraft flies close to a first one. After this, the module project and the exam follow.",
+   "problems": [
+    "replace: 'an' -> 'in'"
+   ]
+  },
+  {
+   "time": 111.9,
+   "sentence": "Here is the trap. The Shuttle's frame put plus Z toward the Earth, and plus X along the direction of travel. Clohessy and Wiltshire used yet other axes, and several signs change. So always state your axes.",
+   "problems": [
+    "replace: 'clohessy' -> 'chlohesi'"
+   ]
+  },
+  {
+   "time": 293.6,
+   "sentence": "Less, in this example. With two thirds of an orbit, you need under one meter per second in total. Watch out, though. For some flight times, the r v block of Phi is singular, and one full orbit is such a time. Avoid those times.",
+   "problems": [
+    "replace: 'phi' -> 'fee'"
+   ]
+  },
+  {
+   "time": 372.0,
+   "sentence": "Mostly in track. Here are the two thousand misses, with the linear ellipses on top. The Monte Carlo gives seventy meters, one sigma, in track. The linear result gives seventy one. They agree within two percent.",
+   "problems": [
+    "replace: 'thousand' -> 'zero zero zero'"
+   ]
+  }
+ ],
+ "video": "m08/L5.mp4",
+ "subtitles": "m08/L5.vtt",
+ "poster": "m08/L5.jpg",
+ "size_bytes": 13239646
+}

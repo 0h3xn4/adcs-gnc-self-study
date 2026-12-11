@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:25.180
+Welcome to Module eight, lesson five. In nineteen seventy eight, a NASA report described how the Space Shuttle could retrieve a satellite called LDEF. On Gemini and Apollo, the chaser braked with its jets near the target, and the plume hit the target. The Orbiter is about ten times heavier than LDEF. Simulations showed that braking the same way could disturb LDEF significantly.
+
+00:00:25.700 --> 00:00:37.580
+One answer was the R bar approach, from below the target. There, orbital mechanics itself brakes the closing speed. To plan such an approach, you need relative motion. That is today's topic.
+
+00:00:38.100 --> 00:00:53.420
+This is Module eight, lesson five, the last lesson of the module. Lesson four fitted an orbit to tracking data, with batch least squares. Today, a second spacecraft flies close to a first one. After this, the module project and the exam follow.
+
+00:00:53.967 --> 00:01:09.117
+First, a short look back. The state transition matrix carries a small error from the epoch to a later time. The normal equations collect all measurements into one system. And the covariance, P, says how well you know the state, if your models are right.
+
+00:01:10.117 --> 00:01:23.327
+By the end, you can do three things. First, describe the motion of a nearby spacecraft in the RIC frame. Second, target a rendezvous with two burns. Third, run a Monte Carlo of burn errors, and size it.
+
+00:01:24.200 --> 00:01:27.650
+Here is the plan. Five ideas, then a short recap.
+
+00:01:28.200 --> 00:01:37.130
+Rendezvous happens close to a target, the chief. You describe the chaser, the deputy, relative to it, in a frame that turns with the chief's orbit.
+
+00:01:37.667 --> 00:01:51.337
+This module calls it RIC. R points radially, away from the Earth. C points along the chief's angular momentum, across the track. And I completes the set. For a circular chief, it points along the velocity.
+
+00:01:51.867 --> 00:02:04.697
+Here is the trap. The Shuttle's frame put plus Z toward the Earth, and plus X along the direction of travel. Clohessy and Wiltshire used yet other axes, and several signs change. So always state your axes.
+
+00:02:05.233 --> 00:02:15.833
+Now the velocity. The frame turns with omega, the chief's h over r squared. So the velocity you see in RIC is the inertial difference, minus omega cross rho.
+
+00:02:16.567 --> 00:02:23.337
+Two satellites share one circular orbit, one kilometer apart. Seen from the chief, how fast does the deputy move?
+
+00:02:25.967 --> 00:02:38.217
+Let's compute it. The inertial velocities differ by one point one three meters per second. Omega cross rho is just as large. Subtract it, and you get zero. The deputy simply sits there.
+
+00:02:39.217 --> 00:02:46.967
+Forget omega cross rho, and you are off by about one meter per second, at one kilometer. The lesson calls this the most common bug.
+
+00:02:47.867 --> 00:02:59.267
+Now the motion. Linearize the deputy's two body motion about a circular chief orbit, with mean motion n. This holds while the two stay within a few kilometers, with no other forces.
+
+00:02:59.800 --> 00:03:11.080
+You get the CW equations, also called Hill's equations. The yellow terms are Coriolis terms. Cross track motion is a separate oscillator. The in plane motion is coupled.
+
+00:03:11.600 --> 00:03:25.290
+The equations are linear, and they do not change with time. So one matrix, Phi of t, carries the state forward, written with sine and cosine of n t. Its radial row is your derivation, D seven.
+
+00:03:26.033 --> 00:03:33.583
+Here is a question for you. A deputy flies on a circular orbit, one kilometer below. Does it fall behind, or move ahead?
+
+00:03:36.200 --> 00:03:41.510
+It moves ahead. The lower orbit has the shorter period, so the deputy gains on the chief.
+
+00:03:42.033 --> 00:03:49.693
+Give it a different start, and the deputy loops around the chief instead. This closed path is an ellipse, twice as long in track as it is tall.
+
+00:03:50.233 --> 00:04:02.973
+In general, the in track position also has a term that grows with time. That is the secular drift. One condition on the initial in track rate removes it. That condition is your derivation, D eight.
+
+00:04:03.950 --> 00:04:06.850
+Without that one condition, the deputy drifts away.
+
+00:04:07.733 --> 00:04:15.323
+Now a rendezvous. The deputy waits three kilometers behind the chief. You want it two hundred meters behind, thirty two minutes later.
+
+00:04:15.867 --> 00:04:30.897
+Split Phi into three by three blocks. The final position is Phi r r times the start position, plus Phi r v times the new start velocity. Solve that for the velocity. The first burn is the change to it, and the second burn cancels the velocity on arrival.
+
+00:04:31.433 --> 00:04:44.233
+Let's compute it. The first burn is one point four one meters per second, mostly downward. On arrival, a second burn of the same size stops the deputy. In total, two point eight two meters per second.
+
+00:04:44.967 --> 00:04:50.007
+Time for a quick check. Give the transfer more time. Do you need more fuel, or less?
+
+00:04:53.633 --> 00:05:08.873
+Less, in this example. With two thirds of an orbit, you need under one meter per second in total. Watch out, though. For some flight times, the r v block of Phi is singular, and one full orbit is such a time. Avoid those times.
+
+00:05:09.850 --> 00:05:15.410
+So targeting is one linear solve, as long as the flight time stays away from those singular points.
+
+00:05:16.300 --> 00:05:21.460
+No thruster gives exactly the commanded delta v. The thrust profile is never ideal.
+
+00:05:22.000 --> 00:05:30.510
+This lesson models two independent errors. The size is off by a small fraction. And the direction tilts by a small angle, perpendicular to the burn.
+
+00:05:31.033 --> 00:05:43.163
+Let's sample it. Two percent in size and half a degree in pointing, two thousand times, with a fixed seed. The size errors stretch the cloud along the burn. The pointing errors spread it sideways.
+
+00:05:43.950 --> 00:05:52.170
+In plain words, each dot is one possible burn. A Monte Carlo flies the transfer once with each of them, and then computes statistics.
+
+00:05:52.900 --> 00:06:05.090
+Because the CW model is linear, the r v block of Phi maps a velocity error at the start to a position error at arrival. The same matrix maps the covariance. That is linear covariance analysis.
+
+00:06:05.833 --> 00:06:09.333
+Before I show it. Which way does the arrival miss spread the most?
+
+00:06:11.967 --> 00:06:25.467
+Mostly in track. Here are the two thousand misses, with the linear ellipses on top. The Monte Carlo gives seventy meters, one sigma, in track. The linear result gives seventy one. They agree within two percent.
+
+00:06:26.450 --> 00:06:34.640
+Use both. The linear result checks the Monte Carlo. And when the Monte Carlo runs a nonlinear simulation, it checks the linearization.
+
+00:06:35.533 --> 00:06:43.233
+Monte Carlo results are random too. Run the same study with forty different seeds, and the sigma along the track comes out different every time.
+
+00:06:43.767 --> 00:06:52.257
+With a hundred runs, the estimates scatter by about four meters. Four times the runs cut the scatter in half, and four times again cut it in half again.
+
+00:06:53.000 --> 00:06:57.130
+Now failures. Say no run fails. Is the risk then zero?
+
+00:06:59.767 --> 00:07:13.267
+No. If the true failure rate is p, all N runs still succeed with probability, one minus p, raised to the power N. At two percent, one hundred fifty runs all succeed about five percent of the time.
+
+00:07:13.800 --> 00:07:21.430
+So clean runs only bound the failure rate, at a stated confidence. The lesson gives the rule for the number of runs, and the drill makes you use it.
+
+00:07:22.417 --> 00:07:29.707
+And always fix and record the seed. The same seed regenerates the whole sequence, so your runs can be repeated, and reviewed.
+
+00:07:30.750 --> 00:07:54.380
+Here are the five ideas. State your axes, and subtract omega cross rho. A deputy on a lower circular orbit moves ahead. And any deputy drifts unless one condition holds. Two burns come from one linear solve. Burn errors map linearly to a miss, and a Monte Carlo checks that map. And four times the runs only cut the scatter in half, so size your Monte Carlo.
+
+00:07:55.267 --> 00:08:05.707
+Next, open the lesson notebook. Write the seven functions, and run the lesson check. Find the four motions in the explorer. Then derive D seven and D eight on paper.
