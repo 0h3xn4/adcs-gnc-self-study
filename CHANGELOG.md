@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.7] - 2026-12-11
+
+### Changed
+
+- Drill answers are checked with a relative tolerance by default. A small
+  answer must now be given to about 3 to 4 significant figures. Each drill
+  states the accepted error before you answer.
+
+### Fixed
+
+- The drill checker no longer accepts 0, half, double or ten times the
+  true value when the answer is small.
+- The "expected" value printed after a wrong answer now has enough digits,
+  and it is always accepted by the checker (before, some values printed as
+  `0.0000` or failed their own check).
+- Every drill generator now has an independent check in the tool tests,
+  and a test fails when a new generator has none. No wrong drill answer
+  was found.
+
 ## [0.10.6] - 2026-12-11
 
 ### Changed
