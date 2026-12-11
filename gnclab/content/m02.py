@@ -70,6 +70,7 @@ def g_parallel_axis(rng) -> Problem:
         prompt=(f"A body of mass {m:.0f} kg has I_cm = diag{_vec(np.diag(I_cm), 0)} kg m^2.\n"
                 f"Its centre of mass is at r = {_vec(r, 1)} m from point O (same axes).\n"
                 f"Give element ({i + 1},{j + 1}) of the inertia about O (kg m^2)."),
+        atol=1e-3,
         answer=I_O[i, j], unit="kg m^2",
         why=("I_O = I_cm + m (|r|^2 I3x3 - r r^T) (M&C Eq. 3.67). Diagonal: + m (sum of the other "
              "two r_k^2). Off-diagonal: - m r_i r_j."),
@@ -103,6 +104,7 @@ def g_rotate_inertia(rng) -> Problem:
     return Problem(
         prompt=(f"I_N = diag{_vec(Id, 0)} kg m^2. Frame B is N rotated by {ang:.0f} deg "
                 f"about axis 3 (A_BN = R3({ang:.0f} deg)).\nGive element ({i + 1},{j + 1}) of I_B."),
+        atol=1e-3,
         answer=I_B[i, j], unit="kg m^2",
         why=("I_B = A_BN I_N A_BN^T. The inertia is a tensor: it transforms with A on both sides "
              "(M&C Eq. 3.66 and p. 80, footnote 5)."),

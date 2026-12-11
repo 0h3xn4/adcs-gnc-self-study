@@ -55,7 +55,8 @@ def test_generators_produce_valid_problems(cid):
             assert p.prompt and p.why
             a = np.atleast_1d(p.answer)
             assert np.all(np.isfinite(a))
-            assert p.atol > 0 and p.rtol > 0
+            assert np.all(np.asarray(p.atol) >= 0) and p.rtol >= 0
+            assert np.any(np.asarray(p.atol) > 0) or p.rtol > 0
 
 
 def test_content_mixer_matches_geometry():

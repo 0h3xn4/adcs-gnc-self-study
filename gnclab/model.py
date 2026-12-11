@@ -15,7 +15,9 @@ class Problem:
     prompt: str
     answer: np.ndarray | float
     why: str                      # shown after the answer: the governing relation
-    atol: float = 2e-3
+    # accepted error per component: rtol * |truth| + atol (see answers.matches);
+    # relative only by default, set atol only where the truth can be zero
+    atol: float | np.ndarray = 0.0
     rtol: float = 2e-3
     sign_ambiguous: bool = False
     unit: str = ""

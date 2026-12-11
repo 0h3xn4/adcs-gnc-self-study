@@ -58,6 +58,7 @@ def g_range_row(rng) -> Problem:
     return Problem(
         prompt=(f"Sensor at s = {_vec(s, 0)} m, target at p = {_vec(p, 0)} m.\n"
                 "Give [d(range)/d(px), d(range)/d(py)] (2 numbers, m/m)."),
+        atol=1e-3,
         answer=d / r,
         why="range = |p - s|, so its gradient is the unit line-of-sight vector (p - s) / range.",
     )
@@ -70,6 +71,7 @@ def g_bearing_row(rng) -> Problem:
         prompt=(f"Sensor at s = {_vec(s, 0)} m, target at p = {_vec(p, 0)} m. "
                 "Bearing = atan2(dy, dx).\n"
                 "Give [d(bearing)/d(px), d(bearing)/d(py)] in mrad per m (2 numbers)."),
+        atol=1e-3,
         answer=1000 * np.array([-d[1], d[0]]) / r2,
         why=("d(atan2(dy, dx)) = (dx d(dy) - dy d(dx)) / (dx^2 + dy^2): the gradient is "
              "perpendicular to the line of sight with magnitude 1 / range."),
@@ -253,6 +255,7 @@ def g_K_parts(rng) -> Problem:
         prompt=(f"Attitude profile matrix B = sum w_i b_i r_i^T:\n{_mat(B, 2)}\n"
                 + ["Give the vector z of Davenport's K (3 numbers; scalar-last, M&C).",
                    "Give K44, the bottom-right element of K (scalar-last)."][ask]),
+        atol=1e-3,
         answer=[z, np.trace(B)][ask],
         why=("K = [[B + B^T - tr(B) I, z], [z^T, tr(B)]], z = [B23 - B32, B31 - B13, B12 - B21] "
              "(scalar-last, M&C convention). Then q^T K q = tr(A(q) B^T)."),
@@ -347,6 +350,7 @@ def g_meas_jacobian(rng) -> Problem:
         prompt=(f"Predicted body vector A(q_est) r = {_vec(b)}.\n"
                 f"Give row {row + 1} of the attitude block of the measurement Jacobian H "
                 "(3 numbers)."),
+        atol=1e-3,
         answer=_skew(b)[row],
         why=("b = A(dq) A(q_est) r ≈ (I - [dtheta x]) b_hat = b_hat + [b_hat x] dtheta, "
              "so H_theta = [b_hat x]; H_beta = 0."),
@@ -398,6 +402,7 @@ def g_ut_weights(rng) -> Problem:
     return Problem(
         prompt=(f"n = {n}, alpha = {a:g}, beta = {b:g}, kappa = {k:g}.\n"
                 "Give [lambda, Wm0, Wc0, Wi] (4 numbers; Wi = weight of every other point)."),
+        atol=1e-3,
         answer=np.array([lam, lam / (n + lam), lam / (n + lam) + 1 - a ** 2 + b,
                          1 / (2 * (n + lam))]),
         why=("lambda = alpha^2 (n + kappa) - n; Wm0 = lambda / (n + lambda); "

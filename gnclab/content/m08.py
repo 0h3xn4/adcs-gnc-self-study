@@ -183,6 +183,7 @@ def g_radec(rng) -> Problem:
     return Problem(
         prompt=(f"Topocentric right ascension {ra:.0f} deg, declination {dec:.0f} deg.\n"
                 "Give the unit line-of-sight vector (3 numbers, inertial axes)."),
+        atol=1e-3,
         answer=u,
         why="L = [cos(dec) cos(ra), cos(dec) sin(ra), sin(dec)] (Vallado §7.3, Eq. 7-4).",
     )
@@ -250,6 +251,7 @@ def g_stm_compose(rng) -> Problem:
     return Problem(
         prompt=(f"Phi(t1, t0) = {A.tolist()}, Phi(t2, t1) = {B.tolist()}.\n"
                 f"Give element ({i + 1},{j + 1}) of Phi(t2, t0)."),
+        atol=1e-3,
         answer=(B @ A)[i, j],
         why="Phi(t2, t0) = Phi(t2, t1) Phi(t1, t0): the later interval stands on the left (Vallado §10.6).",
     )
@@ -280,6 +282,7 @@ def g_cross_track(rng) -> Problem:
     return Problem(
         prompt=(f"n = 0.0011 rad/s. Cross-track z0 = {z0:.0f} m, zdot0 = {zd} m/s.\n"
                 f"Give z (m) after {frac} of an orbit."),
+        atol=0.01,
         answer=z0 * np.cos(n * t) + zd / n * np.sin(n * t), unit="m",
         why="Cross-track is a harmonic oscillator: z = z0 cos(nt) + (zdot0 / n) sin(nt) (Vallado §6.8.1).",
     )

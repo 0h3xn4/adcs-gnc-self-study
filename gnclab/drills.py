@@ -18,6 +18,9 @@ from gnclab.model import Concept, Problem
 def _ask(problem: Problem, concept: Concept, input_fn=input) -> bool:
     print(f"\n── {concept.title} ──")
     print(problem.prompt)
+    size = np.atleast_1d(problem.answer).size
+    each = " for each component" if size > 1 else ""
+    print(f"  (accepted: {answers.tolerance_text(problem.atol, problem.rtol, problem.unit)}{each})")
     start = time.monotonic()
     while True:
         text = input_fn("answer> ")
@@ -29,7 +32,6 @@ def _ask(problem: Problem, concept: Concept, input_fn=input) -> bool:
         except answers.AnswerError as exc:
             print(f"  ({exc}; type a number or a vector like 0.1, 0.2, 0.3, or 'skip')")
             continue
-        size = np.atleast_1d(problem.answer).size
         if given.size == size:
             break
         print(f"  (give {size} number{'s' if size > 1 else ''}; you gave {given.size})")
@@ -41,7 +43,8 @@ def _ask(problem: Problem, concept: Concept, input_fn=input) -> bool:
         print(f"  ✓ correct ({secs:.0f} s)")
     else:
         extra = "  (or its negative)" if problem.sign_ambiguous else ""
-        print(f"  ✗ expected {answers.fmt(problem.answer)}{unit}{extra}")
+        shown = answers.fmt(problem.answer, problem.atol, problem.rtol)
+        print(f"  ✗ expected {shown}{unit}{extra}")
     print(f"  why: {problem.why}")
     return ok
 
