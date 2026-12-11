@@ -1146,8 +1146,8 @@ class Lecture(LectureScene):
                    Text("one full orbit is one", font_size=TX, color=BAD)).arrange(DOWN, buff=0.3)
         self.fitw(a, 4.6)
         a.move_to([4.2, 0.0, 0])
-        txt = ("Here, you need less. At two thirds of an orbit, the total drops below one meter per second. But some flight "
-               "times make Phi r v singular, and a full orbit is one of them. Avoid them.")
+        txt = ("Less, in this example. At two thirds of an orbit, the total is below one meter per second. But some "
+               "flight times make Phi r v singular. A full orbit is one of them, so stay away from those times.")
         with self.S(txt, cite="lesson m08 L5") as t:
             T = self.sent_times(t, txt)
             self.swap([Create(curve), FadeIn(a[0])], keep=[hd, fr, here], rt=1.5)
@@ -1169,7 +1169,7 @@ class Lecture(LectureScene):
         act_end = o + 4.0 * dirv(42)
         cmd = dashed(o, cmd_end, WHITE, 6)
         act = ok(arrow2(o, act_end, BURN, 8, 0.28))
-        lcmd = Text("commanded", font_size=TS, color=WHITE).next_to(cmd_end, DOWN, buff=0.3)
+        lcmd = Text("commanded", font_size=TS, color=WHITE).move_to(o + 1.9 * dirv(35) + 0.95 * dirv(-55))
         lact = Text("actual", font_size=TS, color=BURN).next_to(act_end, UP, buff=0.15)
         tilt = ok(Arc(radius=2.4, start_angle=35 * D2R, angle=7 * D2R, arc_center=o, color=CRS, stroke_width=5))
         sk = Text("sketch, errors enlarged", font_size=TS, color=GREY_B).move_to([-3.7, 2.45, 0])
@@ -1236,7 +1236,7 @@ class Lecture(LectureScene):
         run = VGroup(Text("each sample: one possible burn", font_size=TX, color=WHITE),
                      Text("fly each one, then count", font_size=TX, color=BURN)).arrange(DOWN, buff=0.3)
         self.fitw(run, RW - 0.4)
-        run.move_to([RX + 0.3, -2.3, 0])
+        run.move_to([RX, -2.3, 0])
         self.req(run.get_top()[1] < txt2.get_bottom()[1] - 0.1 and run.get_bottom()[1] > CY0, 33)
         txt = ("In plain words, each dot is one possible burn. A Monte Carlo flies the transfer once with each of "
                "them, and then computes statistics.")

@@ -80,7 +80,7 @@ orbit moves ahead because of the shorter period; zero failures bound the rate).
 | 17 | Key: without that condition the deputy drifts away. | lesson m08 L5; Vallado §6.8.2, p. 407 | text |
 | 18 | Φ in 3 × 3 blocks; r_f = Φ_rr r0 + Φ_rv v0⁺; solve for v0⁺; Δv1 = v0⁺ − v0; the second burn cancels the arrival velocity (lesson). Vallado solves the same rendezvous problem by setting the Hill solution to zero (Eq. 6-66). | lesson m08 L5; Vallado §6.8.2, pp. 408–410, Eq. (6-66) | lesson text; text |
 | 19 | (Computed) chief 400 km circular; deputy 3 km behind at rest → 200 m behind in 0.35 orbit (32 min): |Δv1| = |Δv2| = 1.41 m/s, total 2.82 m/s; Δv1 mostly radial, downward (−1.37 m/s radial, +0.35 m/s in-track). | computed | numeric (asserted) |
-| 20 | (Quick-check answer, computed) total Δv against flight time 0.2–0.9 orbit falls monotonically here; at 2/3 orbit 0.87 m/s (< 1 m/s). Narration says "Here". | computed | numeric (asserted) |
+| 20 | (Quick-check answer, computed) total Δv against flight time 0.2–0.9 orbit falls monotonically here; at 2/3 orbit 0.86 m/s (< 1 m/s). Narration says "in this example". | computed | numeric (asserted) |
 | 21 | Some flight times make Φ_rv singular; one is a full orbit; avoid them (det Φ_rv = 0 at one orbit is also asserted numerically). Key: targeting is one linear solve away from those flight times. | lesson m08 L5 | lesson text; numeric |
 | 22 | Actual motor firings are not ideal: "the thrust profile is never ideal". | Vallado §8.6.4, p. 591 | text |
 | 23 | Course error model: two independent parts; magnitude |Δv_act| = (1 + ε)|Δv|, ε ~ N(0, σm); pointing: tilt by a small rotation vector a e1 + b e2 ⊥ Δv, a, b ~ N(0, σa). | lesson m08 L5 | lesson text |
@@ -99,7 +99,7 @@ orbit moves ahead because of the shorter period; zero failures bound the rate).
 
 - Chapter 1: chief on a 400 km circular orbit (r = 6778.137 km, n = 1.1314 × 10⁻³ rad/s, period 92.6 min); deputy on the same orbit 1 km ahead: |ρ̇|N| = 1.13 m/s, |ω × ρ| = 1.13 m/s, ρ̇|RIC = 0 to 10⁻⁹ m/s (asserted). The orbit pictures are sketches.
 - Chapter 2: Φ(t) = expm(A t) of the CW system. Lower circular deputy (x = −1 km) stays at −1 km and moves ahead (0.4 orbit shown). Closed loop from 1 km ahead: radial ±500 m, in-track ±1000 m, closed after one orbit (asserted). Drift from 250 m above at rest: drifts behind, 1.5 orbits shown, no ticks.
-- Chapter 3: 3 km → 200 m behind in 0.35 orbit (32 min): |Δv1| = |Δv2| = 1.41 m/s, total 2.82 m/s; lowest point of the path about 740 m below; total Δv against flight time (0.2–0.9 orbit) decreasing, 0.87 m/s at 2/3 orbit; det Φ_rv = 0 at one orbit (asserted).
+- Chapter 3: 3 km → 200 m behind in 0.35 orbit (32 min): |Δv1| = |Δv2| = 1.41 m/s, total 2.82 m/s; lowest point of the path about 740 m below; total Δv against flight time (0.2–0.9 orbit) decreasing, 0.86 m/s at 2/3 orbit; det Φ_rv = 0 at one orbit (asserted).
 - Chapter 4: first burn of the transfer; 2000 samples (seed 7) of the lesson error model with σm = 2 %, σa = 0.5° (exact Rodrigues rotation); misses Φ_rv δv; linear covariance Φ_rv P_Δv Φ_rvᵀ; 1σ in-track 70 m (MC) vs 71 m (linear), radial 36 m vs 36 m; 1σ and 3σ ellipses.
 - Chapter 5: in-track 1σ estimated 40 times (seeds 1000–1039) for N = 100, 400, 1600: scatter 4.4, 2.2, 1.1 m; (1 − 0.02)^N for N ≤ 300, 4.8 % at N = 150; the same seed twice gives identical samples (asserted).
 
