@@ -132,7 +132,7 @@ Count: 0 critical, 3 high, 7 medium, 6 low.
   This is the exact failure the program must prevent ("a wrong equation
   would be learned as fact").
 - **Where:** lesson notebooks are tracked in git (42 `.ipynb` files) and
-  the learner works in them; `gnclab/notebooks.py:44-46` skips existing
+  the learner works in them; `gnclab/notebooks.py:47-48` skips existing
   notebooks unless `--force`, and `--force` overwrites the learner's notes
   with no backup. Workspace stubs (`workspace/*.py`) have the same problem
   for convention notes in their docstrings.
