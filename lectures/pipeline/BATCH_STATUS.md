@@ -69,3 +69,5 @@ M01 wording fixes SHIPPED: PR 60 -> a95283e; release 0.7.1 merged 1222bb7 (PR 61
 Note for M08 ship: the child added PHONON_RESPELL Phi -> "fee" (heard 6/6). It applies to all later renders (M06 L4 says "Phi" and was rendered without it); both pronunciations are standard, so accepted.
 Release 0.8.0 merged 0b7d0c8 (PR 63, Module 9); tag v0.8.0 by hand.
 Lone-s respelling (M07 follow-up) and M08 respellings merged into the work branch lecture_anim. Listen-check of shipped M05 L3 found "the letter s is" -> "the letters is" and "Phi" -> "V" (2 blocks): M05 L3 re-render running with the new respellings.
+SHIPPED 0.9.0: release PR 65 merged as ee1d22e (Module 7). Tag v0.9.0 must be made by hand (release API 403).
+M05 L3 re-render 2: "letter S" fixed; "Phi times x" still heard as "V times X" (@185). Reworded to "The transition matrix moves it by one meter."; third render running.
