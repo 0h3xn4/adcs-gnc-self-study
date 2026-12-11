@@ -180,7 +180,9 @@ plt.xlabel("t (s)"); plt.ylabel("|a_cmd| (m/s^2)"); plt.show()
 $v(T) = v_f$. Give the optimal current $a$.
 
 **D4.** Quartic position through $r$, $v$ now and $r_f$, $v_f$, $a_f$ at $T$.
-Give the total acceleration (thrust plus gravity) now.
+Give the total acceleration (thrust plus gravity) now. Here $a_f$ is the
+total final acceleration. (Malyuta Survey Eq. 62 and Everett & Iyer
+Eq. 9 write the law with the final *thrust* acceleration instead.)
 
 ```python
 from gnclab import derive
