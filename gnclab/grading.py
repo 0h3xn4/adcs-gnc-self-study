@@ -70,7 +70,7 @@ def _time_limit(timeout: float | None) -> float:
 
 def _read_json(path: Path):
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -115,6 +115,7 @@ def run_grader(grader: Path, root: Path, timeout: float) -> GraderRun:
             state_file = Path(f"{out}.state")
             env = dict(os.environ)
             env["GNCLAB_RESULTS"] = str(out)
+            env["PYTHONIOENCODING"] = "utf-8"
             env["PYTHONPATH"] = os.pathsep.join(
                 filter(None, [str(root), env.get("PYTHONPATH")]))
             cmd = [sys.executable, "-m", "pytest", *selection,
@@ -124,7 +125,8 @@ def run_grader(grader: Path, root: Path, timeout: float) -> GraderRun:
             remaining = max(deadline - time.monotonic(), 0.01)
             try:
                 proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True,
-                                      text=True, check=False, timeout=remaining)
+                                      encoding="utf-8", errors="replace",
+                                      check=False, timeout=remaining)
             except subprocess.TimeoutExpired as exc:
                 proc = None
                 output = _text(exc.stdout) + _text(exc.stderr)
@@ -220,6 +222,10 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
         print(f"\nTo see the full output, run: python -m pytest {lesson.grader}")
         return False
 
+    # Record before printing: a console that cannot show a symbol must not
+    # lose the result.
+    if record and not result.load_error:
+        state.record_grader(lesson_id, passed, len(results))
     print(f"\n{lesson_id}: {passed}/{len(results)} checks passed\n")
     _print_results(results)
     if result.crashes:
@@ -230,8 +236,6 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
         print("\nPart of the grader could not be loaded, so the check count is "
               "not complete. This run is not recorded.")
         return False
-    if record:
-        state.record_grader(lesson_id, passed, len(results))
     if passed == len(results):
         print("\nAll checks pass. Next: the derivations and `gnclab drill "
               f"{lesson_id}`.")
