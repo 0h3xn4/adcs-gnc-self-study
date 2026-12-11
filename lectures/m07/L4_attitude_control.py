@@ -918,7 +918,7 @@ class Lecture(LectureScene):
         hc, hR = P3(3.3, -0.9), 1.9
         dl = dial(c, R)
         shade = ok(Sector(radius=R, start_angle=PI, angle=PI, arc_center=c, stroke_width=0, fill_color=CRIT, fill_opacity=0.15))
-        shl = MathTex(r"\delta q_4 < 0", font_size=MS, color=CRIT).move_to(P3(c[0] - 1.6, c[1] - R - 0.4))
+        shl = MathTex(r"\delta q_4 < 0", font_size=MS, color=CRIT).move_to(P3(c[0] - 2.2, c[1] - R - 0.55))
         th = ValueTracker(TH0)
         body = always_redraw(lambda: VGroup(sat_sketch(c, th.get_value() * D2R, 0.8),
                                             pointer(c, R, th.get_value() * D2R)))
