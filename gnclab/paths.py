@@ -45,7 +45,7 @@ def repo_root() -> Path:
 
 
 def progress_dir() -> Path:
-    """Folder for the learner's progress files (committed to git)."""
+    """Folder for the learner's progress files (ignored by git)."""
     env = os.environ.get("GNCLAB_PROGRESS_DIR")
     path = Path(env) if env else repo_root() / "progress"
     path.mkdir(parents=True, exist_ok=True)
