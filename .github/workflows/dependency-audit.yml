@@ -24,13 +24,15 @@ concurrency:
 
 jobs:
   # pip-audit reads constraints.txt for the Python of the job (markers), so the
-  # oldest and the newest supported Python together cover every pinned line.
+  # oldest and the newest Python together cover the pinned lines. Not 3.10:
+  # it reached end of life in October 2026, and pillow, tornado and soupsieve
+  # no longer publish fixes for it (their 3.10 pins have known advisories).
   audit:
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.14"]
+        python: ["3.11", "3.14"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

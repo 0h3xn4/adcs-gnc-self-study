@@ -2,6 +2,8 @@
 # CI installs exactly these versions, and the README install uses them:
 #     pip install -e . -c constraints.txt
 # The lines with "; python_full_version ..." apply only to that Python.
+# Python 3.10 is end of life: its pillow, tornado and soupsieve pins have
+# known advisories that are fixed only in versions for Python 3.11.5+.
 #
 # To update (for example when the weekly dependency-audit run fails), run
 #     uv pip compile pyproject.toml --extra test --universal --python-version 3.10 --no-header --no-annotate -o constraints.txt
