@@ -11,4 +11,4 @@ from gnclab.grading import check
 from gnclab.derive import derive
 
 __all__ = ["check", "derive"]
-__version__ = "0.7.1"
+__version__ = "0.8.0"
