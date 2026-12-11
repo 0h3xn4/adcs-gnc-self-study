@@ -13,6 +13,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * SI units everywhere: metres, seconds, radians, m^3/s^2.
   (Only the drills use km and km/s, and they say so.)
 * Vectors are numpy arrays of shape (3,). A state is (r, v) or x = [r, v],

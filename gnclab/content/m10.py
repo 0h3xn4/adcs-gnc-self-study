@@ -441,28 +441,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m10.L1", "The 6-DOF quadrotor model",
-        "lessons/m10/L1_sixdof_model.ipynb", "graders/m10/test_l1_model.py",
+        "notebooks/m10/L1_sixdof_model.ipynb", "graders/m10/test_l1_model.py",
         ["m10.mixer", "m10.hover", "m10.euler-eq"],
         ["Write the 13-state rigid-body model of a quadrotor in NED/FRD with a quaternion.",
          "Build the quad-X mixer from rotor positions and spin directions.",
          "Verify a simulator with equilibria, free fall, conservation laws and convergence order."]),
     Lesson(
         "m10.L2", "Closed-loop software-in-the-loop",
-        "lessons/m10/L2_closed_loop_sil.ipynb", "graders/m10/test_l2_sil.py",
+        "notebooks/m10/L2_closed_loop_sil.ipynb", "graders/m10/test_l2_sil.py",
         ["m10.cascade", "m10.cf", "m10.specific-force"],
         ["Build the position, attitude and rate cascade with a mixer and an attitude filter.",
          "Explain what an accelerometer on a quadrotor measures and what that means for the filter.",
          "Run a noisy SIL and check it against requirements."]),
     Lesson(
         "m10.L3", "Flight code in C",
-        "lessons/m10/L3_flight_code_c.ipynb", "graders/m10/test_l3_flight_code.py",
+        "notebooks/m10/L3_flight_code_c.ipynb", "graders/m10/test_l3_flight_code.py",
         ["m10.pid-discrete", "m10.numerics"],
         ["Write C99 flight functions with fixed-size data, status codes and no allocation.",
          "Implement a rate PID with conditional-integration anti-windup and output limits.",
          "Test C code back-to-back against a Python model, including edge inputs."]),
     Lesson(
         "m10.L4", "Verification and validation",
-        "lessons/m10/L4_verification_validation.ipynb", "graders/m10/test_l4_vv.py",
+        "notebooks/m10/L4_verification_validation.ipynb", "graders/m10/test_l4_vv.py",
         ["m10.success-run", "m10.intervals", "m10.dispersion"],
         ["Write verifiable requirements and trace them to tests.",
          "Run a Monte Carlo dispersion campaign and state pass rates with confidence bounds.",

@@ -14,6 +14,7 @@ Rules
 
 Conventions (Markley & Crassidis, same as Module 1; the graders enforce them)
 ------------------------------------------------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * A_BN maps N components to B components: r_B = A_BN @ r_N (passive DCM).
 * Quaternions are [q1, q2, q3, q4], scalar LAST; A(q ⊗ p) = A(q) @ A(p).
 * omega is the angular velocity of B relative to N, in B components, rad/s.

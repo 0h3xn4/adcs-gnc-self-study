@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from gnclab import content, state
 from gnclab.model import Lesson
+from gnclab.notebooks import lesson_note
 from gnclab.paths import repo_root
 
 
@@ -47,7 +48,8 @@ def next_steps() -> list[str]:
                               "it, and later modules use this code.")
                 steps.append(
                     f"{lesson.id} {lesson.title}{where}\n"
-                    f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read).\n"
+                    f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read)."
+                    f"{lesson_note(lesson.notebook)}\n"
                     f"    2. Implement the {lesson.id} functions in {mod.extra.get('workspace', 'workspace/')}.\n"
                     f"    3. Run `gnclab check {lesson.id}` until all checks pass.")
             else:

@@ -254,7 +254,7 @@ def test_files_exist():
     root = repo_root()
     for lesson in M09.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M09.concepts
     assert (root / M09.project).exists()

@@ -12,6 +12,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * Vectors are 1-D numpy arrays of shape (n,). Matrices are 2-D, also for
   one state or one measurement: H has shape (m, n), R has shape (m, m),
   a scalar measurement z has shape (1,).

@@ -43,13 +43,26 @@ Platforms: Linux, macOS, or Windows through WSL (see
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . -c constraints.txt   # the tested versions
-gnclab lessons            # builds missing notebooks (the repository already includes them)
+gnclab lessons            # builds your lesson notebooks into notebooks/
 gnclab next               # tells you what to do now
-jupyter lab lessons/m01/L1_frames_and_dcms.ipynb
+jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
 ```
 
-`gnclab lessons` prints "Nothing to build" when all notebooks are there.
-That is correct.
+The lesson sources are the `.md` files in `lessons/`. `gnclab lessons`
+builds one notebook per lesson into `notebooks/`. The notebooks are yours:
+git ignores them, so `git pull` never collides with a notebook that you
+ran or edited. Run `gnclab lessons` again after each `git pull`:
+
+- It builds notebooks for new lessons. It never changes a notebook that
+  you already have.
+- It lists the notebooks whose lesson text changed. `gnclab lessons --force
+  --module mXX` rebuilds them. Each old notebook goes to
+  `notebooks/backup/<date_time>/` first, so you can copy your own cells and
+  notes across.
+
+The first cell of each notebook turns on `%autoreload`. When you save a
+change to your workspace file, the next cell that you run uses the new
+code. You do not have to restart the kernel.
 
 Read the short text, implement `skew` and `R3` in
 `workspace/m01_attitude.py`, and run `gnclab check m01.L1`. Watch the first
@@ -61,7 +74,7 @@ checks turn green.
 gnclab next          # what to do now (always start here)
 gnclab review        # due concepts, fresh numbers  (~5–10 min)
   ↓
-lesson notebook      # 10-min read → implement → gnclab check mXX.LN
+lesson notebook      # notebooks/mXX/: 10-min read → implement → gnclab check mXX.LN
 gnclab derive mXX.DN # paper derivation, then type the final result
 gnclab drill mXX.LN  # numeric drills, pen and calculator
   ↓ module done
@@ -81,7 +94,7 @@ gnclab interview     # timed interview questions, self-scored
 | `gnclab drill m01.L1` / `m01` | Numeric drills with new random numbers. Results feed the review queue. |
 | `gnclab review` | Spaced repetition (Leitner boxes: 1, 3, 7, 16, 35, 80 days). |
 | `gnclab interview m01 -n 3 -t 120` | Timed interview questions with key points for self-scoring. |
-| `gnclab lessons [--force]` | Builds notebooks from the Markdown lesson sources. |
+| `gnclab lessons [--force] [--module m01]` | Builds notebooks into `notebooks/` from the Markdown lesson sources and lists the ones whose lesson text changed. `--force` rebuilds them; each old notebook is saved to `notebooks/backup/` first. |
 
 ## Claude as examiner (Claude Code, in this repo)
 
@@ -99,7 +112,8 @@ this repo. You wrote that rule on purpose: the skill must be yours.
 
 ```text
 gnclab/          the tool (CLI, grading, drills, review queue, content)   ⚠ content = spoilers
-lessons/m01/     lesson sources (.md) and notebooks (.ipynb)
+lessons/m01/     lesson sources (.md), tracked in git
+notebooks/m01/   YOUR lesson notebooks (.ipynb), built by `gnclab lessons`, ignored by git
 workspace/       YOUR code — the graders test it
 graders/         auto-graders (pytest)                                     ⚠ spoilers
 projects/        module project briefs (your project files go in projects/mXX/)
@@ -183,12 +197,49 @@ git pull --no-rebase upstream main
 pip install -e . -c constraints.txt
 ```
 
+Then run `gnclab lessons`. It builds the notebooks of new lessons and
+lists the notebooks whose lesson text changed (see
+[Start](#start-under-1-hour-to-your-first-green-check)).
+
 Your own code is in `workspace/` and `projects/mXX/`. If git reports a
 conflict in one of these files, keep your version:
-`git checkout --ours <file>`, then `git add <file>`. A lesson notebook that
-you ran and saved can also conflict. Copy your notes out of it, then take
-the new version: `git checkout --theirs <notebook>`. The changes of each
-version are in [CHANGELOG.md](CHANGELOG.md).
+`git checkout --ours <file>`, then `git add <file>`. The changes of each
+version are in [CHANGELOG.md](CHANGELOG.md). Lesson text corrections have
+their own heading there.
+
+#### Once: update from gnclab 0.10 or older
+
+Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
+`notebooks/` and git ignores them. Your old notebooks are not lost:
+
+- If `git pull` stops with "Your local changes to the following files
+  would be overwritten" for `lessons/.../*.ipynb`, save them, pull, and
+  put them back:
+
+  ```bash
+  tar cf ../my-notebooks.tar lessons/m*/*.ipynb
+  git checkout -- lessons
+  git pull --no-rebase upstream main
+  tar xf ../my-notebooks.tar
+  ```
+
+- If you committed your notebooks, the merge reports a conflict
+  "deleted in upstream" for each one. `git rm --cached <notebook>` keeps
+  the file on disk and ends the conflict. Then `git commit`.
+
+Then run `gnclab lessons`. It moves your old notebooks unchanged from
+`lessons/` to `notebooks/`. Because they have no lesson version, it lists
+them; `gnclab lessons --force` rebuilds them and saves the old ones first.
+
+#### Once: `PROGRESS.md` is no longer in git
+
+git now ignores `PROGRESS.md` and `progress/`: your progress stays on your
+computer. `progress/` is not affected by a pull. If `git pull` stops with
+"Your local changes to the following files would be overwritten" for
+`PROGRESS.md`, run `git checkout -- PROGRESS.md` and pull again. If you
+committed it, the merge reports a conflict "deleted in upstream":
+`git rm --cached PROGRESS.md` ends it. Then run `gnclab status --write` to
+make the file again from `progress/`.
 
 ### Conventions
 

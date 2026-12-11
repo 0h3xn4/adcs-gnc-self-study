@@ -6,6 +6,11 @@ __pycache__/
 media/
 lectures/build/
 transfer/
+# Lesson notebooks are built from lessons/*.md by `gnclab lessons` and are
+# yours to edit, so git never tracks them (a lesson fix then never collides
+# with a notebook you ran).
+/notebooks/
+lessons/**/*.ipynb
 # Your progress (scores, examiner notes) stays on your computer: git never
 # uploads it. `gnclab status --write` makes PROGRESS.md from it.
 /progress/*

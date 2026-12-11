@@ -68,39 +68,46 @@ def test_drills_accept_skips(mod, progress):
     run("drill", mod, "--seed", "7", stdin="skip\n" * 200, env_extra=progress)
 
 
-def _notebooks():
-    return sorted((ROOT / "lessons").rglob("*.ipynb"))
+def _sources():
+    return [p for p in sorted((ROOT / "lessons").rglob("*.md")) if p.name.lower() != "readme.md"]
 
 
-@pytest.mark.parametrize("path", _notebooks(), ids=lambda p: p.stem)
-def test_notebook_executes(path, progress, monkeypatch):
-    """Cells may raise NotImplementedError (the learner has not written the
+@pytest.mark.parametrize("src", _sources(), ids=lambda p: p.stem)
+def test_notebook_executes(src, progress, monkeypatch, tmp_path):
+    """Build each lesson notebook exactly as `gnclab lessons` does, then run it.
+
+    Cells may raise NotImplementedError (the learner has not written the
     code yet). Any other error is a bug in the lesson."""
-    import nbformat
     from nbclient import NotebookClient
+    from gnclab.notebooks import md_to_notebook
 
     monkeypatch.setenv("GNCLAB_PROGRESS_DIR", progress["GNCLAB_PROGRESS_DIR"])
     monkeypatch.setenv("MPLBACKEND", "Agg")
-    nb = nbformat.read(path, 4)
+    nb = md_to_notebook(src.read_text(encoding="utf-8"))
     NotebookClient(nb, timeout=600, kernel_name="python3", allow_errors=True,
-                   resources={"metadata": {"path": str(path.parent)}}).execute()
+                   resources={"metadata": {"path": str(tmp_path)}}).execute()
     errors = [o for c in nb.cells if c.cell_type == "code"
               for o in c.get("outputs", []) if o.output_type == "error"]
     bad = [f"{e.ename}: {e.evalue[:200]}" for e in errors if e.ename != "NotImplementedError"]
     assert not bad, bad
 
 
-def test_notebooks_match_sources():
-    """Every lesson .md has a notebook, and the notebook was built from the current source."""
+def test_notebook_sees_edited_workspace_code(tmp_path, monkeypatch):
+    """AUD-12: after the learner edits and saves a module, the next cell
+    that calls it runs the new code, without a kernel restart."""
     import nbformat
+    from nbclient import NotebookClient
     from gnclab.notebooks import md_to_notebook
 
-    for src in sorted((ROOT / "lessons").rglob("*.md")):
-        if src.name.lower() == "readme.md":
-            continue
-        nb_path = src.with_suffix(".ipynb")
-        assert nb_path.exists(), f"missing notebook for {src}"
-        built = md_to_notebook(src.read_text())
-        stored = nbformat.read(nb_path, 4)
-        assert [c.source for c in built.cells] == [c.source for c in stored.cells], (
-            f"{nb_path} is stale: run `gnclab lessons --force --module {src.parent.name}`")
+    mod = tmp_path / "learner_mod.py"
+    mod.write_text("def f():\n    return 1\n", encoding="utf-8")
+    nb = md_to_notebook("# T\n\n```python\nimport learner_mod\nprint(learner_mod.f())\n```\n")
+    nb.cells.append(nbformat.v4.new_code_cell(
+        "import pathlib, time\ntime.sleep(1.1)\n"
+        "pathlib.Path('learner_mod.py').write_text('def f():\\n    return 2\\n')"))
+    nb.cells.append(nbformat.v4.new_code_cell("print(learner_mod.f())"))
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    NotebookClient(nb, timeout=120, kernel_name="python3",
+                   resources={"metadata": {"path": str(tmp_path)}}).execute()
+    outs = ["".join(o.get("text", "") for o in c.outputs) for c in nb.cells if c.cell_type == "code"]
+    assert outs[1].strip() == "1" and outs[-1].strip() == "2", outs

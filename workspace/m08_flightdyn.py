@@ -15,6 +15,7 @@ Rules
 
 Units and conventions (the graders enforce them)
 ------------------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * SI units everywhere: m, m/s, s, kg, rad. Vectors are numpy arrays of
   shape (3,); states are shape (6,) = [r, v].
 * Inertial frame: Earth-centred inertial (ECI). The two-body model has no
@@ -25,12 +26,14 @@ Units and conventions (the graders enforce them)
 * Standard gravity g0 = 9.80665 m/s^2 (adopted constant, U.S. Standard
   Atmosphere 1976, p. 3).
 * "Prograde" means the angular momentum r x v has a positive z component.
-* RIC / LVLH relative frame (Lesson 5):
+* RIC relative frame (Lesson 5; Hill frame, Vallado's RSW, §6.8):
     x = R, radial, along r_chief (outward),
     z = C, cross-track, along h_chief = r_chief x v_chief,
     y = I, in-track, y = z x x (along the velocity for a circular chief).
   A relative state is [x, y, z, xdot, ydot, zdot], with derivatives taken
   in the rotating RIC frame.
+  This is NOT the course LVLH of Module 3, Lesson 4 (M&C Eq. 2.78: z to
+  the Earth's centre, y = -h). Do not mix the two: the signs differ.
 """
 
 from __future__ import annotations

@@ -117,6 +117,20 @@ Gauss's idea, step by step (Vallado §7.3.2, Algorithm 52):
    (Lesson 2), and repeat steps 3 and 6 until the ranges stop changing
    (Vallado p. 442).
 
+   Vallado's loop (Algorithm 52, p. 442) has no iteration limit, and
+   Vallado gives no convergence guarantee for it. So build your loop with
+   care:
+
+   * Give it a limit on the number of passes. When it reaches the limit
+     and the ranges still change, raise an error that says so. A loop
+     "until the ranges stop changing" without a limit can hang.
+   * Print the three ranges of each pass while you develop it. Do they
+     settle, or do they jump between two sets of values? Test longer arcs
+     and eccentric orbits too, not only one closely spaced LEO pass.
+   * If they do not settle, find out how to make the update converge
+     (for example, damp it). Check that the damped loop still gives the
+     same answer where the plain one converged.
+
 Vallado (p. 439, after Long et al.) says Gauss works best when the
 observations are less than about 60 deg apart and very well at 10 deg or
 less. Laplace's method and the double-r method are alternatives; Vallado

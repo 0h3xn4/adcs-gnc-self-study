@@ -195,7 +195,7 @@ def test_progress_files_use_utf8_not_the_locale(tmp_path):
     assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
     saved = json.loads((tmp_path / "progress" / "state.json").read_text(encoding="utf-8"))
     assert saved["exams"][-1]["notes"] == "θ ≤ 1 ✓"
-    assert "θ ≤ 1" in (root / "lessons" / "m99" / "L1_x.ipynb").read_text(encoding="utf-8")
+    assert "θ ≤ 1" in (root / "notebooks" / "m99" / "L1_x.ipynb").read_text(encoding="utf-8")
 
 
 # ---- AUD-25: dependency floors exclude versions with known advisories -----

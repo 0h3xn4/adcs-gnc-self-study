@@ -496,28 +496,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m04.L1", "Cowell's method and the J2 acceleration",
-        "lessons/m04/L1_cowell_and_j2.ipynb", "graders/m04/test_l1_cowell_j2.py",
+        "notebooks/m04/L1_cowell_and_j2.ipynb", "graders/m04/test_l1_cowell_j2.py",
         ["m04.j2-accel", "m04.j2-energy"],
         ["Write the J2 acceleration in ECI as the gradient of a potential.",
          "Propagate two-body + J2 with solve_ivp and justify rtol and atol.",
          "State which quantities J2 conserves, and under which assumptions."]),
     Lesson(
         "m04.L2", "Secular J2 effects and Sun-synchronous orbits",
-        "lessons/m04/L2_secular_j2.ipynb", "graders/m04/test_l2_secular_j2.py",
+        "notebooks/m04/L2_secular_j2.ipynb", "graders/m04/test_l2_secular_j2.py",
         ["m04.nodal-rates", "m04.sun-sync", "m04.critical-frozen"],
         ["Use the mean-element rates of RAAN, argument of perigee and mean anomaly.",
          "Design a Sun-synchronous orbit and explain the critical inclination.",
          "Measure secular rates from a numerical propagation and compare."]),
     Lesson(
         "m04.L3", "Atmospheric drag and orbit lifetime",
-        "lessons/m04/L3_drag.ipynb", "graders/m04/test_l3_drag.py",
+        "notebooks/m04/L3_drag.ipynb", "graders/m04/test_l3_drag.py",
         ["m04.atmosphere", "m04.drag", "m04.decay"],
         ["Compute drag with an exponential atmosphere and a co-rotating air mass.",
          "Derive the decay rate of a circular orbit and check it numerically.",
          "Estimate an orbit lifetime and name its main uncertainties."]),
     Lesson(
         "m04.L4", "TLEs, SGP4 and ground tracks",
-        "lessons/m04/L4_tle_sgp4.ipynb", "graders/m04/test_l4_tle_sgp4.py",
+        "notebooks/m04/L4_tle_sgp4.ipynb", "graders/m04/test_l4_tle_sgp4.py",
         ["m04.tle", "m04.ground"],
         ["Parse and validate a TLE.",
          "Run SGP4 and compare it with your own J2 propagator, frames included.",

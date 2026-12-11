@@ -385,21 +385,21 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m09.L1", "Ascent guidance: gravity turn and linear tangent steering",
-        "lessons/m09/L1_ascent_guidance.ipynb", "graders/m09/test_l1_ascent.py",
+        "notebooks/m09/L1_ascent_guidance.ipynb", "graders/m09/test_l1_ascent.py",
         ["m09.gravity-turn", "m09.lts", "m09.ascent-budget"],
         ["Write the gravity-turn equations (flat and round planet) and state their assumptions.",
          "Explain why linear tangent steering is optimal for the flat-planet problem.",
          "Target an ascent to altitude and horizontal speed with an iterative (Newton) solver."]),
     Lesson(
         "m09.L2", "Powered descent: polynomial (E-guidance) laws",
-        "lessons/m09/L2_polynomial_descent.ipynb", "graders/m09/test_l2_descent.py",
+        "notebooks/m09/L2_polynomial_descent.ipynb", "graders/m09/test_l2_descent.py",
         ["m09.zem-zev", "m09.e-guidance", "m09.descent-dv"],
         ["Compute ZEM and ZEV and the minimum-energy command for fixed final time.",
          "Show that the feedback law reproduces the open-loop optimal profile.",
          "Choose the time-to-go by a delta-v search under an acceleration limit."]),
     Lesson(
         "m09.L3", "Convex powered-descent guidance",
-        "lessons/m09/L3_convex_descent.ipynb", "graders/m09/test_l3_convex.py",
+        "notebooks/m09/L3_convex_descent.ipynb", "graders/m09/test_l3_convex.py",
         ["m09.convexification", "m09.zoh-mass", "m09.glide-slope"],
         ["Convexify the non-convex thrust bound without loss (Açıkmeşe & Ploen 2007).",
          "Discretise exactly with a zero-order hold and solve a minimum-fuel SOCP with cvxpy.",
