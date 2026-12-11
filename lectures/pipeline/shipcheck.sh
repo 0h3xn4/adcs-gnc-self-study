@@ -13,7 +13,7 @@ BASE=${1:-origin/main}
 fail=0
 say() { echo "SHIPCHECK: $*"; fail=1; }
 
-ALLOWED='^(lectures/m[0-9]{2}/L[0-9]_[a-z0-9_]+\.(py|sources\.md|verification\.md)|lectures/pipeline/[A-Za-z0-9_./-]+|lessons/m[0-9]{2}/L[0-9]_[a-z0-9_]+\.(md|ipynb)|gnclab/lecture_anim\.py|gnclab/audio_audit\.py|tests/test_lectures\.py|CHANGELOG\.md|pyproject\.toml|gnclab/__init__\.py|HANDOFF\.md|\.gitignore)$'
+ALLOWED='^(lectures/m[0-9]{2}/L[0-9]_[a-z0-9_]+\.(py|sources\.md|verification\.md)|lectures/pipeline/[A-Za-z0-9_./-]+|lessons/m[0-9]{2}/L[0-9]_[a-z0-9_]+\.(md|ipynb)|gnclab/lecture_anim\.py|gnclab/audio_audit\.py|tests/test_lectures\.py|CHANGELOG\.md|pyproject\.toml|gnclab/__init__\.py|\.gitignore)$'
 while IFS=$'\t' read -r st path; do
   [[ "$path" =~ $ALLOWED ]] || say "path not allowed in a lecture PR: $st $path"
 done < <(git diff --name-status "$BASE"...HEAD | awk -F'\t' '{print $1"\t"$NF}')
