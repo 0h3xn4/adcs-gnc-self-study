@@ -571,6 +571,7 @@ class Lecture(LectureScene):
         plume = VGroup(*[ok(arrow2(nose + 0.1 * RIGHT, np.array([-1.95, -0.3 + dy, 0]), BAD, 5, 0.18))
                          for dy in (-0.25, 0.0, 0.25)])
         sk = Text("sketch", font_size=TS, color=GREY_B).move_to([-5.6, 2.4, 0])
+        lsim = Text("simulated", font_size=TS, color=BAD).move_to([-2.75, 0.45, 0])
         cap = VGroup(Text("Shuttle retrieves LDEF", font_size=TX, color=WHITE),
                      Text("(NASA report, 1978)", font_size=TS, color=GREY_B),
                      Text("Gemini, Apollo: the braking", font_size=TS, color=BAD),
@@ -590,11 +591,11 @@ class Lecture(LectureScene):
             self.play(FadeOut(card), FadeIn(orb), FadeIn(lorb), FadeIn(tgt), FadeIn(ltgt), FadeIn(sk),
                       FadeIn(cap[0]), FadeIn(cap[1]), run_time=1.2)
             self.at(t, T[2][0])
-            self.play(LaggedStart(*[GrowArrow(a) for a in plume], lag_ratio=0.2), FadeIn(cap[2]), FadeIn(cap[3]),
-                      run_time=1.2)
+            self.play(FadeIn(cap[2]), FadeIn(cap[3]), run_time=1.0)
             self.at(t, T[3][0])
             self.play(FadeIn(cap[4]), FadeIn(cap[5]), run_time=1.0)
             self.at(t, T[4][0])
+            self.play(LaggedStart(*[GrowArrow(a) for a in plume], lag_ratio=0.2), FadeIn(lsim), run_time=1.0)
             self.play(Wiggle(tgt, scale_value=1.15, rotation_angle=0.08 * TAU), run_time=1.5)
 
         # sketch 2: R-bar, coming up from below
@@ -828,8 +829,8 @@ class Lecture(LectureScene):
         pcs, pds = cE + ro2 * dirv(75), cE + ro2 * dirv(100)
         vcs = ok(arrow2(pcs, pcs + 1.3 * dirv(165), WHITE, 6, 0.2))
         vds = ok(arrow2(pds, pds + 1.3 * dirv(190), DEP, 6, 0.2))
-        lc = Text("chief", font_size=TS, color=WHITE).next_to(pcs, DOWN, buff=0.25)
-        ld = Text("deputy", font_size=TS, color=DEP).next_to(pds, DOWN, buff=0.25)
+        lc = Text("chief", font_size=TS, color=WHITE).next_to(pcs, DR, buff=0.2)
+        ld = Text("deputy", font_size=TS, color=DEP).next_to(pds, DR, buff=0.25)
         sk2 = Text("sketch, 1 km enlarged", font_size=TS, color=GREY_B).move_to([-3.4, 2.4, 0])
         pic = VGroup(earth2, orb2, dot(pcs, WHITE, 0.11), dot(pds, DEP, 0.11), vcs, vds, lc, ld, sk2)
         self.req(in_box(arc_pts(cE, ro2, 40, 140), LBOX) and vds.get_left()[0] > CX0, 4)
@@ -1118,15 +1119,16 @@ class Lecture(LectureScene):
         x0, x1, y0, y1 = -4.6, 1.4, -1.8, 1.9
 
         def P(f, c):
-            return np.array([x0 + (x1 - x0) * (f - 0.2) / 0.7, y0 + (y1 - y0) * c / 6.0, 0])
+            return np.array([x0 + (x1 - x0) * f / 0.9, y0 + (y1 - y0) * c / 6.0, 0])
         fr = VGroup(ok(arrow2([x0, y0, 0], [x1 + 0.4, y0, 0], GREY_B, 5, 0.2)),
                     ok(arrow2([x0, y0, 0], [x0, y1 + 0.4, 0], GREY_B, 5, 0.2)))
         for f, tx in ((0.25, "0.25"), (0.5, "0.5"), (0.75, "0.75")):
             fr.add(ok(Line(P(f, 0) + 0.1 * DOWN, P(f, 0) + 0.1 * UP, color=GREY_B, stroke_width=4)),
                    MathTex(tx, font_size=MS, color=GREY_B).move_to(P(f, 0) + 0.45 * DOWN))
         for c, tx in ((2, "2"), (4, "4"), (6, "6")):
-            fr.add(ok(Line(P(0.2, c) + 0.1 * LEFT, P(0.2, c) + 0.1 * RIGHT, color=GREY_B, stroke_width=4)),
-                   MathTex(tx, font_size=MS, color=GREY_B).next_to(P(0.2, c) + 0.12 * LEFT, LEFT, buff=0.1))
+            fr.add(ok(Line(P(0, c) + 0.1 * LEFT, P(0, c) + 0.1 * RIGHT, color=GREY_B, stroke_width=4)),
+                   MathTex(tx, font_size=MS, color=GREY_B).next_to(P(0, c) + 0.12 * LEFT, LEFT, buff=0.1))
+        fr.add(MathTex("0", font_size=MS, color=GREY_B).next_to(P(0, 0), DL, buff=0.1))
         fr.add(Text("flight time (orbits)", font_size=TS, color=GREY_B).move_to([-1.6, -2.9, 0]))
         fr.add(Text("total Δv (m/s)", font_size=TS, color=GREY_B).next_to([x0, y1 + 0.4, 0], RIGHT, buff=0.2))
         here = dot(P(0.35, 2.0 * n1), BURN, 0.12)
@@ -1148,7 +1150,7 @@ class Lecture(LectureScene):
         self.fitw(a, 4.6)
         a.move_to([4.2, 0.0, 0])
         txt = ("Less, in this example. With two thirds of an orbit, you need under one meter per second in total. Watch out, "
-               "though. For some flight times, the block Phi r v is singular, and one full orbit is such a time. "
+               "though. For some flight times, the r v block of Phi is singular, and one full orbit is such a time. "
                "Avoid those times.")
         with self.S(txt, cite="lesson m08 L5") as t:
             T = self.sent_times(t, txt)
@@ -1250,7 +1252,7 @@ class Lecture(LectureScene):
                      MathTex(r"P_{miss} = \Phi_{rv}\,P_{\Delta v}\,\Phi_{rv}^T", font_size=MT, color=LIN),
                      Text("linear covariance analysis", font_size=TX, color=LIN)).arrange(DOWN, buff=0.5)
         lin.move_to([0, 0.3, 0])
-        txt = ("Because the CW model is linear, one matrix, Phi r v, maps a velocity error at the start to a position "
+        txt = ("Because the CW model is linear, the r v block of Phi maps a velocity error at the start to a position "
                "error at arrival. The same matrix maps the covariance. That is linear covariance analysis.")
         with self.S(txt, cite="lesson m08 L5; Vallado §10.6, p. 781, Eq. (10-29); §10.8.4, p. 825") as t:
             T = self.sent_times(t, txt)
@@ -1336,8 +1338,8 @@ class Lecture(LectureScene):
         hdr = Text("in-track 1σ, 40 seeds each", font_size=TS, color=GREY_B).move_to([0.3, 2.45, 0])
         self.req(all(r.get_left()[0] > CX0 and r.get_right()[0] < CX1 for r in rows), 29)
         self.req(axis[-1].get_right()[0] < CX1 and axis[-1].get_bottom()[1] > CY0, 30)
-        txt = ("Monte Carlo results are random too. Run the same study with forty different seeds, and the in track "
-               "sigma comes out different every time.")
+        txt = ("Monte Carlo results are random too. Run the same study with forty different seeds, and the sigma along "
+               "the track comes out different every time.")
         with self.S(txt, cite="Hanson & Beard, NASA/TP-2010-216447, §1, p. 2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(axis), FadeIn(hdr), FadeIn(rows[0][0]), FadeIn(rows[0][2])], rt=1.0)
@@ -1363,20 +1365,23 @@ class Lecture(LectureScene):
 
         gx0, gx1, gy0, gy1 = -5.2, 0.6, -2.1, 1.3
 
-        def G(nn, pr):
-            return np.array([gx0 + (gx1 - gx0) * nn / 300, gy0 + (gy1 - gy0) * pr, 0])
-        fr = VGroup(ok(arrow2(G(0, 0), G(300, 0) + 0.4 * RIGHT, GREY_B, 5, 0.2)),
-                    ok(arrow2(G(0, 0), G(0, 1) + 0.4 * UP, GREY_B, 5, 0.2)))
+        def G(nn, pr):                               # log scale, 0.001 .. 1
+            return np.array([gx0 + (gx1 - gx0) * nn / 300, gy0 + (gy1 - gy0) * (np.log10(pr) + 3) / 3, 0])
+        fr = VGroup(ok(arrow2(G(0, 1e-3), G(300, 1e-3) + 0.4 * RIGHT, GREY_B, 5, 0.2)),
+                    ok(arrow2(G(0, 1e-3), G(0, 1) + 0.4 * UP, GREY_B, 5, 0.2)))
         for nn in (100, 200, 300):
-            fr.add(ok(Line(G(nn, 0) + 0.1 * DOWN, G(nn, 0) + 0.1 * UP, color=GREY_B, stroke_width=4)),
-                   MathTex(rf"{nn}", font_size=MS, color=GREY_B).move_to(G(nn, 0) + 0.45 * DOWN))
-        fr.add(MathTex(r"1", font_size=MS, color=GREY_B).next_to(G(0, 1) + 0.12 * LEFT, LEFT, buff=0.1))
-        fr.add(MathTex(r"N", font_size=MS, color=GREY_B).next_to(G(300, 0) + 0.4 * RIGHT, UP, buff=0.15))
+            fr.add(ok(Line(G(nn, 1e-3) + 0.1 * DOWN, G(nn, 1e-3) + 0.1 * UP, color=GREY_B, stroke_width=4)),
+                   MathTex(rf"{nn}", font_size=MS, color=GREY_B).move_to(G(nn, 1e-3) + 0.45 * DOWN))
+        for pr, tx in ((1.0, "1"), (0.1, "0.1"), (0.01, "0.01"), (0.001, "0.001")):
+            fr.add(ok(Line(G(0, pr) + 0.1 * LEFT, G(0, pr) + 0.1 * RIGHT, color=GREY_B, stroke_width=4)),
+                   MathTex(tx, font_size=MS, color=GREY_B).next_to(G(0, pr) + 0.12 * LEFT, LEFT, buff=0.1))
+        fr.add(MathTex(r"N", font_size=MS, color=GREY_B).next_to(G(300, 1e-3) + 0.4 * RIGHT, UP, buff=0.15))
+        fr.add(Text("log scale", font_size=TS, color=GREY_B).move_to([-1.5, 1.1, 0]))
         eq = MathTex(r"P(\text{0 fail}) = (1-p)^N", font_size=MT, color=WHITE).move_to([-2.3, 2.2, 0])
         nn = np.arange(0, 301)
         curve = polyline([G(k_, (1 - P_FAIL) ** k_) for k_ in nn], BURN, 6)
         five = dashed(G(0, 0.05), G(300, 0.05), BAD, 4)
-        l5 = Text("5 %", font_size=TS, color=BAD).move_to(G(25, 0.05) + 0.35 * UP)
+        l5 = Text("5 %", font_size=TS, color=BAD).move_to(G(270, 0.05) + 0.35 * UP)
         mk = dot(G(N_CLEAN, P_CLEAN), BURN, 0.12)
         side = VGroup(MathTex(r"p = 2\,\%", font_size=MS, color=BURN),
                       MathTex(rf"N = {N_CLEAN}:\ {100 * P_CLEAN:.1f}\,\%", font_size=MS, color=BURN),
@@ -1482,16 +1487,16 @@ class Lecture(LectureScene):
     def ch_recap(self, t_prev):
         hd = self.heading("Recap")
         th = self.thumbs()
-        txt = ("Here are the five ideas. State your axes, and subtract omega cross rho. A lower deputy moves ahead, "
-               "and it drifts unless one condition holds. Two burns come from one linear solve. Burn errors map "
+        txt = ("Here are the five ideas. State your axes, and subtract omega cross rho. A deputy on a lower circular "
+               "orbit moves ahead. And any deputy drifts unless one condition holds. Two burns come from one linear solve. Burn errors map "
                "linearly to a miss, and a Monte Carlo checks that map. And four times the runs only cut the "
                "scatter in half, so size your Monte Carlo.")
         with self.key_after(t_prev, txt, cite="lesson m08 L5; Vallado §6.8, pp. 389, 401, 407; Hanson & Beard, "
                                               "pp. 2–3") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(hd)], rt=0.8)
-            for k in range(5):
-                self.at(t, max(0.0, T[k + 1][0] - 0.3))
+            for k, j in enumerate((1, 2, 4, 5, 6)):
+                self.at(t, max(0.0, T[j][0] - 0.3))
                 self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
 
         self.clear_cite()
