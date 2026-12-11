@@ -1021,7 +1021,7 @@ class Lecture(LectureScene):
                 self.play(Create(cs[r]), FadeIn(leg[i]), run_time=1.6)
 
         d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.0, -2.2))
-        self.fitw(d8, 4.6)
+        self.fitw(d8, 5.2)
         txt = ("The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks "
                "you for the damping ratio.")
         with self.S(txt, cite="lesson L5 (D8)") as t:
@@ -1030,7 +1030,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(d8), run_time=0.8)
 
-        fbs = VGroup(Text("Feedback Systems example:", font_size=TS, color=GREY_B),
+        fbs = VGroup(Text("book example:", font_size=TS, color=GREY_B),
                      Text("inner loop", font_size=TX, color=TGT),
                      Text("10 × outer bandwidth", font_size=TX, color=TGT)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
@@ -1358,12 +1358,12 @@ class Lecture(LectureScene):
         out = []
 
         def cell(i, row):
-            cx = CX0 + cw * i + cw / 2 if row == 0 else CX0 + cw * (i + 0.5) + cw / 2
+            cx = CX0 + cw * i + cw / 2 if row == 0 else (-2.6 if i == 0 else 2.6)
             return np.array([cx, 1.65 if row == 0 else -1.35, 0])
 
-        def cap(m, text, color=WHITE):
+        def cap(m, text, color=WHITE, w=None):
             t = Text(text, font_size=TS, color=color)
-            self.fitw(t, cw - 0.3)
+            self.fitw(t, w or (cw - 0.3))
             return t.move_to(m + np.array([0, -1.2, 0]))
         # 1 nested loops
         m = cell(0, 0)
@@ -1385,12 +1385,12 @@ class Lecture(LectureScene):
         m = cell(0, 1)
         g = VGroup(ok(Rectangle(width=3.2, height=0.35, stroke_width=0, fill_color=BODY, fill_opacity=1).move_to(m + np.array([0, 0.3, 0]))),
                    ok(Rectangle(width=0.1, height=0.35, stroke_width=0, fill_color=DMP, fill_opacity=1).move_to(m + np.array([-1.55, -0.3, 0]))))
-        out.append(VGroup(g, cap(m, "yaw: least authority", DMP)))
+        out.append(VGroup(g, cap(m, "yaw: least authority", DMP, 4.9)))
         # 5 bars, yaw scaled
         m = cell(1, 1)
         B = Bars(x0=m[0] - 2.0, y0=m[1] - 0.75, y1=m[1] + 0.9, w=0.4, gap=0.65)
         g = VGroup(B.bars(GOT5), dashed([m[0] - 2.0, B.Y(TMAX5), 0], [m[0] - 2.0 + 0.75 + 3 * 0.65 + 0.4, B.Y(TMAX5), 0], CRIT, 4))
-        out.append(VGroup(g, cap(m, "at the limit: yaw first")))
+        out.append(VGroup(g, cap(m, "at the limit: yaw first", w=4.9)))
         return out
 
     def ch_recap(self):
