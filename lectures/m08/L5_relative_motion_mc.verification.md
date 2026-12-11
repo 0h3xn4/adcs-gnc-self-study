@@ -1,5 +1,11 @@
 # Verification v1: m08.L5 "Relative motion and Monte Carlo"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m08/L5_relative_motion_mc.py (43 `say` blocks incl. `key_after`; 30 cited, 13 uncited). Render checked: lectures_v4/m08/L5.mp4 + .json (484.6 s; narration in the .json equals the .py; .py older than the render).
 Claims table lectures/m08/L5_relative_motion_mc.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 24, 166, 167, 388, 389, 393, 396, 397, 400, 401, 405, 407, 408, 409, 411, 591, 757, 763, 781, 825; Hall (NASA TM-78668) pp. 1, 3, 12, 41 (p. 4 and the cover from the text layer); Hanson & Beard (NASA/TP-2010-216447) pp. 2, 3, 29, 54. Section numbers checked in the text layer (Vallado §6.8.2 starts p. 398, §6.8.3 p. 411; H&B §4.5 starts p. 28, App. A.4.1 p. 53).

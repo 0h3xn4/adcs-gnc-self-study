@@ -37,54 +37,64 @@ def _matrix_text(A):
     return "\n".join("[" + "  ".join(f"{x:+.3f}" for x in row) + "]" for row in A)
 
 
+def slider(description, *, log=False, **kw):
+    """A FloatSlider whose label names the quantity, its frame and its unit.
+
+    End every label with the unit in parentheses, "(-)" for none. The label
+    is shown in full (long labels are not cut off).
+    """
+    from ipywidgets import FloatLogSlider, FloatSlider, Layout
+
+    cls = FloatLogSlider if log else FloatSlider
+    return cls(description=description, style={"description_width": "initial"},
+               layout=Layout(width="680px"), **kw)
+
+
 def axis_angle_explorer():
     """Sliders: axis (azimuth, elevation) and angle. Shows frames, A, trace."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(azimuth=30.0, elevation=40.0, angle=60.0):
         az, el = np.radians([azimuth, elevation])
         e = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
         A = _A_rotvec(e * np.radians(angle))
-        fig = plt.figure(figsize=(9, 4.5))
-        ax = fig.add_subplot(1, 2, 1, projection="3d")
+        fig = plt.figure(figsize=(5, 5))
+        ax = fig.add_subplot(projection="3d")
         draw_frames(ax, A, axis=e)
-        txt = fig.add_subplot(1, 2, 2)
-        txt.axis("off")
-        txt.text(0, 0.95, f"axis e = {np.round(e, 3)}\nangle = {angle:.1f} deg\n\nA_BN =\n"
-                 f"{_matrix_text(A)}\n\ntrace(A) = {np.trace(A):+.4f}\n"
-                 f"A @ e = {np.round(A @ e, 3)}   (compare with e)\n"
-                 f"det(A) = {np.linalg.det(A):+.4f}", va="top", family="monospace")
         plt.show()
+        print(f"axis e (in N) = {np.round(e, 3)}\nangle = {angle:.1f} deg\n\nA_BN =\n"
+              f"{_matrix_text(A)}\n\ntrace(A) = {np.trace(A):+.4f}\n"
+              f"A @ e = {np.round(A @ e, 3)}   (compare with e)\n"
+              f"det(A) = {np.linalg.det(A):+.4f}")
 
     interact(show,
-             azimuth=FloatSlider(min=-180, max=180, step=5, value=30),
-             elevation=FloatSlider(min=-90, max=90, step=5, value=40),
-             angle=FloatSlider(min=0, max=360, step=5, value=60))
+             azimuth=slider("axis e: azimuth in N, from n1 toward n2 (deg)",
+                            min=-180, max=180, step=5, value=30),
+             elevation=slider("axis e: elevation above the n1-n2 plane (deg)",
+                              min=-90, max=90, step=5, value=40),
+             angle=slider("rotation angle about e (deg)", min=0, max=360, step=5, value=60))
 
 
 def euler_explorer():
     """Sliders for 3-2-1 Euler angles. Watch what happens near pitch = 90 deg."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(yaw=30.0, pitch=20.0, roll=10.0):
         A = Rot.from_euler("ZYX", [yaw, pitch, roll], degrees=True).as_matrix().T
-        fig = plt.figure(figsize=(9, 4.5))
-        ax = fig.add_subplot(1, 2, 1, projection="3d")
+        fig = plt.figure(figsize=(5, 5))
+        ax = fig.add_subplot(projection="3d")
         draw_frames(ax, A)
-        txt = fig.add_subplot(1, 2, 2)
-        txt.axis("off")
         back = Rot.from_matrix(A.T).as_euler("ZYX", degrees=True)
-        txt.text(0, 0.95, f"A_BN =\n{_matrix_text(A)}\n\nangles read back from A:\n"
-                 f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n\n"
-                 "Set pitch to 90 deg, then move yaw and roll.\n"
-                 "Watch the frame and the angles read back.",
-                 va="top", family="monospace")
         plt.show()
+        print(f"A_BN =\n{_matrix_text(A)}\n\nangles read back from A (deg):\n"
+              f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n\n"
+              "Set pitch to 90 deg, then move yaw and roll.\n"
+              "Watch the frame and the angles read back.")
 
     interact(show,
-             yaw=FloatSlider(min=-180, max=180, step=1, value=30),
-             pitch=FloatSlider(min=-90, max=90, step=0.5, value=20),
-             roll=FloatSlider(min=-180, max=180, step=1, value=10))
+             yaw=slider("1st, yaw about axis 3 (deg)", min=-180, max=180, step=1, value=30),
+             pitch=slider("2nd, pitch about the new axis 2 (deg)", min=-90, max=90, step=0.5, value=20),
+             roll=slider("3rd, roll about the new axis 1 (deg)", min=-180, max=180, step=1, value=10))
 
 
 def gimbal_lock_rates():

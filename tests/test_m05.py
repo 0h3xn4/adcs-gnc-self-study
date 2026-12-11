@@ -277,7 +277,7 @@ def test_files_exist_and_ids_are_consistent():
     for lesson in M05.lessons:
         assert lesson.id.startswith("m05.L")
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M05.concepts
     for d in M05.derivations.values():
@@ -294,7 +294,7 @@ def test_lessons_mention_their_derivations():
     from gnclab.paths import repo_root
     for d in M05.derivations.values():
         lesson = next(item for item in M05.lessons if item.id == d.lesson)
-        text = (repo_root() / lesson.notebook).with_suffix(".md").read_text()
+        text = (repo_root() / lesson.source).read_text()
         assert f'derive("{d.id}"' in text, d.id
 
 

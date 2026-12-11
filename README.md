@@ -9,6 +9,8 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Target:** flight-dynamics / GNC roles (including launcher and lander GNC) in 6–12 months.
 - **Pace:** 5–10 h per week, in sessions of 30–90 minutes.
 - **Tools:** Python and Jupyter; flight code in C (Module 10 and the drone labs).
+- **Platforms:** Linux, macOS, or Windows through WSL. No desktop app, no
+  native Windows. Details: [Platforms](#platforms).
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
   sympy-checked derivations, 119 interview questions, 10 portfolio projects
   and 7 drone labs. Plan and rationale: [docs/roadmap.md](docs/roadmap.md).
@@ -34,15 +36,32 @@ Read every lab's safety section before you power anything with props on.
 
 ## Start (under 1 hour to your first green check)
 
-Linux, Python ≥ 3.10:
+Platforms: Linux, macOS, or Windows through WSL (see
+[Platforms](#platforms)). You need Python ≥ 3.10.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-gnclab lessons            # builds the lesson notebooks from lessons/**/*.md
+gnclab lessons            # builds your lesson notebooks into notebooks/
 gnclab next               # tells you what to do now
-jupyter lab lessons/m01/L1_frames_and_dcms.ipynb
+jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
 ```
+
+The lesson sources are the `.md` files in `lessons/`. `gnclab lessons`
+builds one notebook per lesson into `notebooks/`. The notebooks are yours:
+git ignores them, so `git pull` never collides with a notebook that you
+ran or edited. Run `gnclab lessons` again after each `git pull`:
+
+- It builds notebooks for new lessons. It never changes a notebook that
+  you already have.
+- It lists the notebooks whose lesson text changed. `gnclab lessons --force
+  --module mXX` rebuilds them. Each old notebook goes to
+  `notebooks/backup/<date_time>/` first, so you can copy your own cells and
+  notes across.
+
+The first cell of each notebook turns on `%autoreload`. When you save a
+change to your workspace file, the next cell that you run uses the new
+code. You do not have to restart the kernel.
 
 Read the short text, implement `skew` and `R3` in
 `workspace/m01_attitude.py`, and run `gnclab check m01.L1`. Watch the first
@@ -54,7 +73,7 @@ checks turn green.
 gnclab next          # what to do now (always start here)
 gnclab review        # due concepts, fresh numbers  (~5–10 min)
   ↓
-lesson notebook      # 10-min read → implement → gnclab check mXX.LN
+lesson notebook      # notebooks/mXX/: 10-min read → implement → gnclab check mXX.LN
 gnclab derive mXX.DN # paper derivation, then type the final result
 gnclab drill mXX.LN  # numeric drills, pen and calculator
   ↓ module done
@@ -74,7 +93,7 @@ gnclab interview     # timed interview questions, self-scored
 | `gnclab drill m01.L1` / `m01` | Numeric drills with new random numbers. Results feed the review queue. |
 | `gnclab review` | Spaced repetition (Leitner boxes: 1, 3, 7, 16, 35, 80 days). |
 | `gnclab interview m01 -n 3 -t 120` | Timed interview questions with key points for self-scoring. |
-| `gnclab lessons [--force]` | Builds notebooks from the Markdown lesson sources. |
+| `gnclab lessons [--force] [--module m01]` | Builds notebooks into `notebooks/` from the Markdown lesson sources and lists the ones whose lesson text changed. `--force` rebuilds them; each old notebook is saved to `notebooks/backup/` first. |
 
 ## Claude as examiner (Claude Code, in this repo)
 
@@ -92,29 +111,127 @@ this repo. You wrote that rule on purpose: the skill must be yours.
 
 ```text
 gnclab/          the tool (CLI, grading, drills, review queue, content)   ⚠ content = spoilers
-lessons/m01/     lesson sources (.md) and notebooks (.ipynb)
+lessons/m01/     lesson sources (.md), tracked in git
+notebooks/m01/   YOUR lesson notebooks (.ipynb), built by `gnclab lessons`, ignored by git
 workspace/       YOUR code — the graders test it
 graders/         auto-graders (pytest)                                     ⚠ spoilers
 projects/        module project briefs (your project files go in projects/mXX/)
 labs/            drone hardware labs (safety rules first)
-progress/        your progress state and event log (commit it)
+progress/        your progress state and event log (commit it to keep it)
 hardware/        drone track plan and bill of materials
-docs/            roadmap, glossary, module template
+docs/            roadmap, conventions, glossary, module template
 archive/         the old 27-week course (retired, kept as raw material)
 tests/           self-tests of the tool                                    ⚠ spoilers
 ```
 
-## Use this course yourself
+## For colleagues: use this course yourself
 
-Fork or copy the repository. The `progress/` folder and `PROGRESS.md` hold
-the original author's progress, so start clean:
+### Platforms
+
+| Platform | Status |
+| --- | --- |
+| Linux | Supported. CI tests every change on Ubuntu. |
+| macOS | Supported. CI does not test it. |
+| Windows | Supported **only through WSL** (Windows Subsystem for Linux). Native Windows is not supported. |
+
+gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
+means JupyterLab, which runs on your computer. There is no desktop app and
+no installer. Module 10 builds C code with `gcc` and loads it from Python.
+
+### Windows: set up WSL first
+
+1. Open PowerShell as administrator and run `wsl --install`. This installs
+   WSL 2 with Ubuntu. Restart Windows when it asks you to.
+2. Open "Ubuntu" from the Start menu. Make a Linux user name and password.
+3. In Ubuntu, install the tools:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y git python3-venv python3-pip gcc
+   ```
+
+4. Clone the repository into your Linux home folder (for example
+   `~/adcs-gnc-self-study`), not into `/mnt/c/...`. Files under `/mnt/c`
+   are slow from WSL and can get the wrong line endings.
+5. Do the steps in [Start](#start-under-1-hour-to-your-first-green-check)
+   in the Ubuntu terminal. `jupyter lab` prints a `http://localhost:...`
+   link. Open it in your Windows browser.
+
+The drone labs talk to the flight controller over USB (`dfu-util`, serial
+port). WSL does not see USB devices by default. Attach them with
+`usbipd-win` (see Microsoft's guide "Connect USB devices" for WSL).
+
+### Install
+
+The [Start](#start-under-1-hour-to-your-first-green-check) steps install
+everything for the lessons, graders and notebooks. Two parts are extra:
+
+- **C compiler** (Module 10): `gcc` on Linux and WSL; on macOS, the Xcode
+  command line tools (`xcode-select --install`).
+- **Basilisk** (Module 1 project; optional in Module 2): install it with
+  `pip install bsk`, in the same virtual environment. The PyPI package
+  named `basilisk` is a different, unrelated package. Do not install it.
+  Basilisk home: <https://avslab.github.io/basilisk/>.
+
+### Start clean
+
+Fork or copy the repository. If `progress/` or `PROGRESS.md` holds
+someone else's progress, start clean:
 
 ```bash
 gnclab reset --yes
 ```
 
-Requirements: Linux or macOS, Python ≥ 3.10, and `gcc` for the C lessons
-of Module 10. Windows works through WSL.
+`progress/` holds your scores and the examiner's notes. If you commit it
+to a public fork, everyone can read them.
+
+### Update to a new course version
+
+```bash
+git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git   # once
+git pull --no-rebase upstream main
+pip install -e .
+```
+
+Then run `gnclab lessons`. It builds the notebooks of new lessons and
+lists the notebooks whose lesson text changed (see
+[Start](#start-under-1-hour-to-your-first-green-check)).
+
+Your own code is in `workspace/` and `projects/mXX/`. If git reports a
+conflict in one of these files, keep your version:
+`git checkout --ours <file>`, then `git add <file>`. The changes of each
+version are in [CHANGELOG.md](CHANGELOG.md). Lesson text corrections have
+their own heading there.
+
+#### Once: update from gnclab 0.10 or older
+
+Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
+`notebooks/` and git ignores them. Your old notebooks are not lost:
+
+- If `git pull` stops with "Your local changes to the following files
+  would be overwritten" for `lessons/.../*.ipynb`, save them, pull, and
+  put them back:
+
+  ```bash
+  tar cf ../my-notebooks.tar lessons/m*/*.ipynb
+  git checkout -- lessons
+  git pull --no-rebase upstream main
+  tar xf ../my-notebooks.tar
+  ```
+
+- If you committed your notebooks, the merge reports a conflict
+  "deleted in upstream" for each one. `git rm --cached <notebook>` keeps
+  the file on disk and ends the conflict. Then `git commit`.
+
+Then run `gnclab lessons`. It moves your old notebooks unchanged from
+`lessons/` to `notebooks/`. Because they have no lesson version, it lists
+them; `gnclab lessons --force` rebuilds them and saves the old ones first.
+
+### Conventions
+
+The course uses the conventions of Markley & Crassidis. Other books and
+libraries use other ones. [docs/conventions.md](docs/conventions.md) lists
+them and says where each one is taught.
 
 ## Reference books
 

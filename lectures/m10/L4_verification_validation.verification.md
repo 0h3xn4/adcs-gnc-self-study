@@ -1,5 +1,11 @@
 # Verification v1: m10.L4 "Verification and validation"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m10/L4_verification_validation.py (51 `say` blocks; 31 cited, 20 uncited). Rendered video checked: scratchpad lectures_v4/m10/L4.mp4 (534.6 s, rendered after the last edit of the .py).
 Claims table lectures/m10/L4_verification_validation.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: NASA SE Handbook Rev 2 pp. 108, 116, 142, 152, 239; Hanson & Beard 2010 pp. 4, 5, 8, 14, 60; Thulin 2013 pp. 2, 3, 4, 6; O'Neill 2021 p. 4; Gundy-Burlet 2013 pp. 3, 4, 5. Text layer read in addition: SE Handbook pp. 65–66, 150, 236, 240; Hanson & Beard pp. 1–3 (§1.1), 15–16, 19, 29, 58; Thulin p. 1; Gundy-Burlet pp. 6–7. Printed page offsets checked (SE Handbook printed = PDF − 13, Hanson & Beard printed = PDF − 18, Thulin and Gundy-Burlet printed = PDF).

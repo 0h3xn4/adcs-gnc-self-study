@@ -26,9 +26,10 @@ def _utf8_console() -> None:
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
     from gnclab.paths import CourseFilesNotFound
+    from gnclab.state import StateFileError
     try:
         return _main(argv)
-    except CourseFilesNotFound as exc:
+    except (CourseFilesNotFound, StateFileError) as exc:
         print(f"gnclab: {exc}", file=sys.stderr)
         return 2
 
@@ -74,15 +75,18 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
 
     s = sub.add_parser("lessons", help="build lesson notebooks from their Markdown sources")
-    s.add_argument("--force", action="store_true", help="overwrite existing notebooks")
+    s.add_argument("--force", action="store_true",
+                   help="rebuild existing notebooks (each old one is saved to "
+                        "notebooks/backup/ first)")
     s.add_argument("--module", help="only this module, e.g. m02")
 
     a = p.parse_args(argv)
 
     if a.cmd == "next":
         from gnclab.progress import next_steps
+        steps = next_steps()
         print("Next:\n")
-        for i, step in enumerate(next_steps(), 1):
+        for i, step in enumerate(steps, 1):
             print(f"{i}. {step}\n")
     elif a.cmd == "status":
         from gnclab.progress import status_text, write_progress_md
@@ -132,8 +136,7 @@ def _main(argv: list[str] | None) -> int:
         print(f"Deleted {len(files)} progress file(s). Start with `gnclab next`.")
     elif a.cmd == "lessons":
         from gnclab.notebooks import build
-        written = build(a.force, a.module)
-        print("\n".join(written) if written else "Nothing to build (use --force to overwrite).")
+        print("\n".join(build(a.force, a.module).lines(a.module)))
     return 0
 
 

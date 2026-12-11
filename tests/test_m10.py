@@ -363,7 +363,7 @@ def test_files_exist():
     root = repo_root()
     for lesson in M10.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M10.concepts
     for path in [M10.project, M10.hardware, M10.extra["workspace"], "workspace/m10_c/gnc.c",

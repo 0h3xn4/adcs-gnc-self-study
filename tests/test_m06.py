@@ -443,7 +443,7 @@ def test_lessons_reference_existing_files():
     for lesson in M06.lessons:
         assert lesson.id.startswith("m06.L")
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         assert 2 <= len(lesson.concepts) <= 4
         for c in lesson.concepts:
             assert c in M06.concepts

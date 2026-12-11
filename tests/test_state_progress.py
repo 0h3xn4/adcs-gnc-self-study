@@ -1,0 +1,283 @@
+"""Self-tests of the progress state, the review queue and `gnclab next`.
+
+Audit findings AUD-04 (review queue), AUD-05 (exam gate), AUD-11 (grader
+regression) and AUD-20 (damaged or concurrent state.json).
+"""
+
+import datetime as dt
+import json
+import re
+import threading
+from pathlib import Path
+
+import pytest
+
+from gnclab import content, progress, state
+
+REPO = Path(__file__).resolve().parents[1]
+DAY = dt.date(2026, 1, 1)
+
+
+@pytest.fixture(autouse=True)
+def _tmp_progress(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+
+
+def _state_file(tmp_path):
+    return tmp_path / "state.json"
+
+
+# ---- AUD-04: promote only when due, at most one box per day -----------------
+
+def test_two_correct_answers_on_one_day_give_box_1():
+    state.record_concept("x", True, DAY)
+    e = state.record_concept("x", True, DAY)
+    assert e["box"] == 1 and e["due"] == "2026-01-02"
+    assert e["right"] == 2
+
+
+def test_six_correct_answers_in_one_sitting_stay_in_box_1():
+    for _ in range(6):
+        e = state.record_concept("x", True, DAY)
+    assert e["box"] == 1
+
+
+def test_promotion_follows_the_due_dates():
+    state.record_concept("x", True, DAY)                              # box 1, due 01-02
+    e = state.record_concept("x", True, DAY + dt.timedelta(days=1))   # due: box 2
+    assert e["box"] == 2 and e["due"] == "2026-01-05"
+    e = state.record_concept("x", True, DAY + dt.timedelta(days=2))   # early: no change
+    assert e["box"] == 2 and e["due"] == "2026-01-05"
+    e = state.record_concept("x", True, DAY + dt.timedelta(days=4))   # due: box 3
+    assert e["box"] == 3 and e["due"] == "2026-01-12"
+
+
+def test_wrong_answer_resets_and_a_same_day_retry_does_not_promote():
+    state.record_concept("x", True, DAY)
+    state.record_concept("x", True, DAY + dt.timedelta(days=1))       # box 2
+    e = state.record_concept("x", False, DAY + dt.timedelta(days=4))
+    assert e["box"] == 1 and e["due"] == "2026-01-06"
+    e = state.record_concept("x", True, DAY + dt.timedelta(days=4))
+    assert e["box"] == 1 and e["due"] == "2026-01-06"
+
+
+def test_retention_is_zero_after_one_sitting():
+    mod = content.module("m01")
+    for cid in mod.concepts:
+        for _ in range(6):
+            state.record_concept(cid, True)
+    text = progress.status_text()
+    block = text.split("Module m02")[0]
+    assert f"0/{len(mod.concepts)} concepts in box 3 or higher" in block
+    assert "≥ 1 week" not in text
+
+
+# ---- AUD-05: gate the next module on an oral exam >= pass mark ---------------
+
+def _finish_lessons(module_id):
+    """Write a state in which every lesson of the module is done."""
+    st = state.load()
+    mod = content.module(module_id)
+    today = state.today().isoformat()
+    for lesson in mod.lessons:
+        st["lessons"][lesson.id] = {
+            "grader": {"passed": 3, "total": 3, "date": today},
+            "grader_done": today, "first_passed": today}
+        for cid in lesson.concepts:
+            st["concepts"][cid] = {"box": 1, "due": "2999-01-01", "right": 1, "wrong": 0}
+    for d in mod.derivations.values():
+        st["derivations"][d.id] = {"tries": 1, "done": today}
+    state.save(st)
+
+
+def _next_text():
+    return "\n".join(progress.next_steps())
+
+
+def test_no_exam_keeps_the_module_open():
+    _finish_lessons("m01")
+    text = _next_text()
+    assert "/examine m01" in text and "m02.L1" not in text
+
+
+def test_failed_oral_exam_does_not_open_the_next_module():
+    _finish_lessons("m01")
+    state.record_exam("m01", 1.5, "oral", "double cover")
+    text = _next_text()
+    assert "m02.L1" not in text
+    assert "/examine m01" in text
+    assert "1.5/10" in text and "7.0" in text
+
+
+def test_other_exam_kinds_do_not_open_the_next_module():
+    _finish_lessons("m01")
+    state.record_exam("m01", 9.0, "project", "")
+    state.record_exam("m01", 9.0, "mock-interview", "")
+    assert "m02.L1" not in _next_text()
+
+
+@pytest.mark.parametrize("score", [7.0, 9.5])
+def test_passed_oral_exam_opens_the_next_module(score):
+    _finish_lessons("m01")
+    state.record_exam("m01", 5.0, "oral", "")
+    state.record_exam("m01", score, "oral", "")
+    assert "m02.L1" in _next_text()
+
+
+def test_status_shows_pass_or_fail():
+    state.record_exam("m01", 6.9, "oral", "")
+    block = progress.status_text().split("Module m02")[0]
+    assert "FAIL" in block and "PASS" not in block
+    state.record_exam("m01", 8.0, "oral", "")
+    block = progress.status_text().split("Module m02")[0]
+    assert "PASS" in block
+    md = progress.status_text(markdown=True).split("Module m02")[0]
+    assert "PASS" in md
+
+
+def test_examiner_skill_uses_the_same_pass_mark():
+    skill = (REPO / ".claude" / "skills" / "examine" / "SKILL.md").read_text(encoding="utf-8")
+    marks = re.findall(r"Pass mark:\s*([0-9]+(?:\.[0-9]+)?)", skill)
+    assert marks and all(float(m) == state.PASS_MARK for m in marks)
+
+
+# ---- AUD-11: grader_done means "latest run passed" ---------------------------
+
+def test_grader_regression_clears_done():
+    state.record_grader("m01.L1", 10, 10)
+    state.record_grader("m01.L1", 3, 10)
+    lesson = content.lesson("m01.L1")
+    s = progress.lesson_status(lesson, state.load())
+    assert not s["grader_done"]
+    assert s["regressed"]
+    assert not progress.lesson_done(s)
+    text = _next_text()
+    assert "m01.L1" in text and "3/10" in text and "passed" in text
+    assert "REGRESSED" in progress.status_text()
+
+
+def test_grader_pass_after_regression_is_done_again():
+    state.record_grader("m01.L1", 10, 10)
+    state.record_grader("m01.L1", 3, 10)
+    state.record_grader("m01.L1", 10, 10)
+    s = progress.lesson_status(content.lesson("m01.L1"), state.load())
+    assert s["grader_done"] and not s["regressed"]
+
+
+def test_grader_run_that_ran_nothing_changes_nothing():
+    state.record_grader("m01.L1", 10, 10)
+    state.record_grader("m01.L1", 0, 0)
+    s = progress.lesson_status(content.lesson("m01.L1"), state.load())
+    assert s["grader_done"]
+
+
+def test_grader_records_the_version():
+    from gnclab import __version__
+    state.record_grader("m01.L1", 1, 2)
+    assert state.load()["lessons"]["m01.L1"]["grader"]["version"] == __version__
+
+
+def _v1_state():
+    return {
+        "version": 1, "concepts": {}, "derivations": {}, "interview": {}, "exams": [],
+        "lessons": {
+            "m01.L1": {"grader": {"passed": 3, "total": 10, "date": "2026-02-01"},
+                       "grader_done": "2026-01-15"},
+            "m01.L2": {"grader": {"passed": 8, "total": 8, "date": "2026-02-02"},
+                       "grader_done": "2026-01-20"},
+            "m01.L3": {"grader": {"passed": 1, "total": 5, "date": "2026-02-03"}},
+        },
+    }
+
+
+def test_version_1_state_is_migrated(tmp_path):
+    raw = json.dumps(_v1_state(), indent=2)
+    _state_file(tmp_path).write_text(raw, encoding="utf-8")
+    st = state.load()
+    assert st["version"] == state.STATE_VERSION == 2
+    l1, l2, l3 = (st["lessons"][k] for k in ("m01.L1", "m01.L2", "m01.L3"))
+    assert "grader_done" not in l1 and l1["first_passed"] == "2026-01-15"
+    assert l2["grader_done"] == "2026-02-02" and l2["first_passed"] == "2026-01-20"
+    assert "grader_done" not in l3 and "first_passed" not in l3
+    # The original file is kept unchanged as a backup.
+    assert (tmp_path / "state.v1.json.bak").read_text(encoding="utf-8") == raw
+    assert _state_file(tmp_path).read_text(encoding="utf-8") == raw
+    state.record_grader("m01.L3", 5, 5)
+    assert json.loads(_state_file(tmp_path).read_text(encoding="utf-8"))["version"] == 2
+    assert (tmp_path / "state.v1.json.bak").read_text(encoding="utf-8") == raw
+
+
+def test_newer_state_format_is_refused(tmp_path):
+    _state_file(tmp_path).write_text(json.dumps({"version": 99}), encoding="utf-8")
+    with pytest.raises(state.StateFileError, match="newer"):
+        state.load()
+
+
+# ---- AUD-20: damaged state.json, backup, concurrent writes --------------------
+
+def test_truncated_state_gives_a_clear_error(tmp_path):
+    state.record_concept("x", True, DAY)
+    path = _state_file(tmp_path)
+    path.write_text(path.read_text(encoding="utf-8")[:20], encoding="utf-8")
+    with pytest.raises(state.StateFileError) as exc:
+        state.load()
+    msg = str(exc.value)
+    assert str(path) in msg and "state.json.bak" in msg and "log.jsonl" in msg
+
+
+def test_merge_conflict_is_named(tmp_path):
+    _state_file(tmp_path).write_text(
+        '{\n<<<<<<< HEAD\n "version": 2\n=======\n "version": 1\n>>>>>>> other\n}\n',
+        encoding="utf-8")
+    with pytest.raises(state.StateFileError, match="merge conflict"):
+        state.load()
+
+
+@pytest.mark.parametrize("cmd", [["next"], ["status"], ["review"]])
+def test_cli_reports_a_damaged_state_without_traceback(tmp_path, capsys, cmd):
+    from gnclab.cli import main
+    _state_file(tmp_path).write_text("{not json", encoding="utf-8")
+    assert main(cmd) == 2
+    err = capsys.readouterr().err
+    assert "state.json" in err and "Traceback" not in err
+
+
+def test_save_keeps_the_previous_state(tmp_path):
+    state.record_concept("a", True, DAY)
+    first = _state_file(tmp_path).read_text(encoding="utf-8")
+    state.record_concept("b", True, DAY)
+    assert (tmp_path / "state.json.bak").read_text(encoding="utf-8") == first
+
+
+def test_concurrent_writers_lose_no_update():
+    n_threads, n_each = 4, 25
+    barrier = threading.Barrier(n_threads)
+    errors = []
+
+    def work():
+        try:
+            barrier.wait()
+            for _ in range(n_each):
+                state.record_derivation("m01.D1", False)
+        except Exception as exc:   # pragma: no cover - reported below
+            errors.append(exc)
+
+    threads = [threading.Thread(target=work) for _ in range(n_threads)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
+    assert state.load()["derivations"]["m01.D1"]["tries"] == n_threads * n_each
+
+
+def test_stale_lock_is_removed(tmp_path):
+    import os
+    import time
+    lock = tmp_path / "state.lock"
+    lock.write_text("12345", encoding="utf-8")
+    old = time.time() - 3600
+    os.utime(lock, (old, old))
+    state.record_concept("x", True, DAY)
+    assert state.load()["concepts"]["x"]["box"] == 1
+    assert not lock.exists()

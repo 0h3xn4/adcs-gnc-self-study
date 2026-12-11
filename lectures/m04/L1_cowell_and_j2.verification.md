@@ -1,5 +1,11 @@
 # Verification v1: m04.L1 "Cowell's method and the J2 acceleration"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m04/L1_cowell_and_j2.py (48 `say` blocks incl. `key_after`; 32 cited, 16 uncited). Render: scratchpad lectures_v4/m04/L1.mp4 (494.4 s, 48 narration clips).
 Claims table lectures/m04/L1_cowell_and_j2.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 27, 135, 156, 206, 207, 519, 520, 521, 522, 524, 525, 526, 527, 530, 536, 540, 545, 547, 548, 549, 550, 551, 747, 772, 823, 824, and the "Constants & Conversions" table (PDF page 1135, no printed number; the page map gives 1108). Text layer: Vallado pp. 523, 1040 (Table D-2). M&C pp. 32, 34 (images). SciPy 1.18.1 `solve_ivp` docstring (installed version: `rtol, atol`, `method`, `first_step`/`max_step`).

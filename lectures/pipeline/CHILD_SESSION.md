@@ -54,8 +54,8 @@ Run at most 2 lectures at the same time (this machine has 2 render slots).
    other words; record it in your status file. Never respell "fie" for Phi
    (heard "five"); "fee" is a valid pronunciation.
 6. Lesson errors that a verifier finds (wrong page, wrong section, a claim the
-   source does not support): fix the lesson `.md` and `.ipynb` the same way,
-   keep the notebook valid JSON, and record it in your status file.
+   source does not support): fix the lesson `.md` (notebooks are built
+   from it and are not tracked), and record it in your status file.
 
 ## 3. Git
 

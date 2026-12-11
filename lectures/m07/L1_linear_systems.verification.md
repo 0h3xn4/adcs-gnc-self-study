@@ -1,5 +1,11 @@
 # Verification v1: m07.L1 "Linear systems"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m07/L1_linear_systems.py (49 `say` blocks incl. `key_after`; 30 cited, 19 uncited). Render: scratchpad lectures_v4/m07/L1.mp4 (508.3 s, 49 narration clips; the JSON texts match the current .py).
 Claims table lectures/m07/L1_linear_systems.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (rendered by this verifier from the PDFs): FBS (Åström & Murray, Feedback Systems, 2nd ed., scratchpad src/open/fbs/fbs.pdf) pp. 3-12, 3-14, 4-3, 5-12, 5-13, 5-14, 6-11, 6-20, 6-21, 6-24, 6-29, 6-30, 7-18, 7-19, 7-20, 7-21, 9-2, 9-4, 9-23, 9-24; M&C p. 436; Shi et al. arXiv:2110.06380v2 pp. 2, 4, 8, 9; NASA TM-86382 pp. 1, 2, 3; Vedvik & Karlgaard NASA/TM-20240001235 pp. 5, 6. Text layer: FBS full text searched for "unit circle" (no discrete-time stability statement); M&C searched for "unit circle".

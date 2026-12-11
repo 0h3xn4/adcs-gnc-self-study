@@ -13,6 +13,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * World frame N = NED (x north, y east, z DOWN). Altitude h = -z.
   Gravity in N: [0, 0, +g].
 * Body frame B = FRD (x forward, y right, z down).

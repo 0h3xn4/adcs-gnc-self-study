@@ -14,6 +14,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * SI units: s, rad, rad/s, N, N m, kg, kg m^2.
 * State space: dx/dt = A x + B u, y = C x + D u. Arrays are 2-D numpy
   arrays: A (n,n), B (n,m), C (p,n), D (p,m).

@@ -1,5 +1,11 @@
 # Verification v1: m01.L2 "Euler angles and gimbal lock"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m01/L2_euler_angles.py (51 `say` blocks incl. `key_after`; 31 cited, 20 uncited).
 Claims table lectures/m01/L2_euler_angles.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 26, 27, 40, 45, 52, 54, 55, 56, 57, 58, 74, 75, 77, 140, 313; NASA TN D-8227 p. 5 (open/l2_ntrs19760016247, image p5-13.png).

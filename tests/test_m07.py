@@ -232,7 +232,7 @@ def test_files_exist_and_ids_consistent():
     assert len(M07.lessons) == 5
     for lesson in M07.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         assert 2 <= len(lesson.concepts) <= 4
         for c in lesson.concepts:
             assert c in M07.concepts

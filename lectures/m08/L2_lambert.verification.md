@@ -1,5 +1,11 @@
 # Verification v1: m08.L2 "Universal variables and Lambert's problem"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m08/L2_lambert.py (46 `say` blocks incl. `key_after`; 33 cited, 13 uncited). Render checked: lectures_v4/m08/L2.mp4 (532 s, newer than the .py) with L2.json.
 Claims table lectures/m08/L2_lambert.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 27, 58, 62, 63, 65, 69, 71, 83, 84, 92, 93, 94, 323, 343, 373, 467, 468, 469, 470, 471, 489, 490, 491, 492, 493, 954, 955, 956. Text layer read: Vallado pp. 472–473 (minimum-energy semimajor axis, Eq. 7-37), 950 (c3 = 2ξ = v∞²); lessons/m08/L2_lambert.md, lessons/m08/L3_initial_od.md, lessons/m03/L3_kepler_propagation.md.

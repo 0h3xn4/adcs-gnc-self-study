@@ -335,7 +335,7 @@ def test_files_exist_and_ids_consistent():
     for lesson in M03.lessons:
         assert lesson.id.startswith("m03.L")
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M03.concepts
     assert (root / M03.project).exists()

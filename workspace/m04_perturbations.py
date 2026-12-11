@@ -15,6 +15,7 @@ Rules
 
 Conventions (the graders enforce them)
 --------------------------------------
+* All conventions, with the lesson that teaches each: docs/conventions.md
 * SI units everywhere: m, m/s, s, kg, rad. Never km, never degrees,
   unless a name says so.
 * A state is a numpy array y = [x, y, z, vx, vy, vz] (m, m/s).

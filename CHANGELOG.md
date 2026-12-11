@@ -4,6 +4,98 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.5] - 2026-12-11
+
+### Changed
+
+- Lesson notebooks are no longer in git. `gnclab lessons` builds them from
+  the `.md` sources into `notebooks/mXX/`, which git ignores, so
+  `git pull` of a lesson correction never collides with a notebook that
+  you ran. Open them from there, for example
+  `jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb`.
+- `gnclab lessons` lists the notebooks whose lesson text changed.
+  `gnclab lessons --force` saves each old notebook to
+  `notebooks/backup/<date_time>/` before it rebuilds it. `gnclab next`
+  says when the notebook of your lesson is missing or out of date.
+- **Update from 0.10.4 or older:** see "Once: update from gnclab 0.10 or
+  older" in the README. `gnclab lessons` moves your old notebooks from
+  `lessons/` to `notebooks/` unchanged.
+
+### Fixed
+
+- The first cell of each notebook turns on `%autoreload`, so the next cell
+  uses your saved workspace code without a kernel restart.
+
+### Lesson corrections
+
+- M03 L2: `acos` gives the right range for the inclination but loses
+  precision near 0° and 180°. A new cell shows it.
+- M08 L3: the Gauss refinement loop needs a limit on the number of passes
+  and a check that the ranges settle.
+- M08 workspace and content headers: the relative-motion frame is RIC
+  (Hill, Vallado RSW), not the course LVLH of M03 L4. Interview question
+  m03.i10 no longer treats the two as the same.
+- Every workspace header links `docs/conventions.md`.
+
+## [0.10.4] - 2026-12-11
+
+### Fixed
+
+- Every slider in the lesson explorers now names its quantity, its frame
+  where one applies, and its unit, for example "x0, radial, + away from
+  Earth (m)" or "1st, yaw about axis 3 (deg)". Long labels show in full.
+- The axis-angle, Euler and inertia explorers print their matrices as text
+  below the figure, so you can zoom, copy and screen-read them.
+
+## [0.10.3] - 2026-12-11
+
+### Changed
+
+- The review queue moves a concept up one box only when its review is due,
+  so at most one box per day. A correct answer before the due date counts
+  as practice. The retention line now says "next review in 7 days or more".
+- `gnclab next` opens the next module only after an oral exam score of at
+  least 7.0 (the examiner's pass mark). `gnclab status` shows the oral exam
+  as PASS or FAIL.
+- `grader_done` in `state.json` now means "the latest grader run passed"
+  (state format version 2). `first_passed` keeps the first passing date.
+  Version 1 files are migrated on load; the original is kept as
+  `progress/state.v1.json.bak`. Grader records now include the gnclab version.
+
+### Fixed
+
+- A grader run that fails after an earlier pass now shows the lesson as
+  REGRESSED in `status`, and `next` sends you back to it.
+- A damaged `state.json` (invalid JSON, git merge conflict markers, newer
+  format) now stops with the file name and recovery steps instead of a
+  traceback. Each save keeps the previous state in `state.json.bak`.
+- A notebook and a terminal that record results at the same time no longer
+  lose an update (lock file `progress/state.lock`).
+- `gnclab check` reads and writes its grader files and output as UTF-8, so a
+  non-UTF-8 locale cannot break a grader run. The result is recorded before
+  the check marks are printed, so a console that cannot show them no longer
+  loses the result.
+
+## [0.10.2] - 2026-12-11
+
+### Added
+
+- `gnclab check` prints "Running the <lesson> grader..." at once and has a
+  time limit: `GNCLAB_CHECK_TIMEOUT` (default 300 s) or
+  `check(lesson, timeout=...)` in a notebook.
+
+### Fixed
+
+- A grader that hangs (for example a solver that does not converge) now
+  stops at the time limit, names the check that did not finish, and is not
+  recorded.
+- A grader file that cannot load now shows its error as a failed check, and
+  a run in which no check ran shows pytest's output. Neither is recorded,
+  so "0/0 checks passed" no longer appears.
+- A crash of the grader process (for example a segmentation fault in the
+  M10 C code) now fails only the check that crashed; the other checks still
+  run.
+
 ## [0.10.1] - 2026-12-11
 
 ### Added

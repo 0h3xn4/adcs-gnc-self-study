@@ -50,12 +50,31 @@ $\mathbf n$ is the **node vector**. It points to the ascending node. Then
 
 $$ a = -\frac{\mu}{2\varepsilon}, \quad \cos i = \frac{h_z}{h}, \quad \cos\Omega = \frac{n_x}{n}, \quad \cos\omega = \frac{\mathbf n\cdot\mathbf e}{n\,e}, \quad \cos\nu = \frac{\mathbf e\cdot\mathbf r}{e\,r} . $$
 
-`acos` returns $[0, \pi]$. That is enough for $i$. The other three angles
-cover $[0, 2\pi)$, so each needs a **quadrant check**: one sign test that
-tells you whether the angle is past 180°. Find the right test for each
-angle yourself. Think about which component of $\mathbf n$, $\mathbf e$
-or the motion changes sign at 180°. (`atan2` with a suitable sine term is
-an alternative without separate checks; Vallado p. 100, footnote.)
+`acos` returns $[0, \pi]$, which is the right range for $i$. The other
+three angles cover $[0, 2\pi)$, so each needs a **quadrant check**: one
+sign test that tells you whether the angle is past 180°. Find the right
+test for each angle yourself. Think about which component of $\mathbf n$,
+$\mathbf e$ or the motion changes sign at 180°. (`atan2` with a suitable
+sine term is an alternative without separate checks; Vallado p. 100,
+footnote.)
+
+The range of `acos` is right, but its precision near $i = 0$ and
+$i = \pi$ is not. Run this cell: it takes the cosine of a small
+inclination, as $h_z/h$ gives it to you, and gets the angle back.
+
+```python
+import numpy as np
+
+i_true = 1e-6                    # rad: a nearly equatorial orbit
+cos_i = np.cos(i_true)           # what h_z/h gives you
+i_acos = np.arccos(cos_i)
+print(f"acos: i = {i_acos:.15e} rad, relative error {i_acos / i_true - 1:.1e}")
+```
+
+The relative error is far above the 1e-16 that a double can hold.
+Geostationary orbits are equatorial (Vallado p. 30), so this case is
+common. Find a way to compute $i$ that keeps full precision near 0 and
+$\pi$, and test it in the same cell. Your `rv2coe` must be precise there.
 
 ### From elements to state (coe2rv)
 

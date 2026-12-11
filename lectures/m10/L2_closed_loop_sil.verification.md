@@ -1,5 +1,11 @@
 # Verification v1: m10.L2 "Closed-loop software-in-the-loop"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m10/L2_closed_loop_sil.py (45 `say` blocks; 21 cited, 24 uncited). Render checked: lectures_v4/m10/L2.mp4 (511.4 s), its .json is newer than the .py and its narration matches the .py text.
 Claims table lectures/m10/L2_closed_loop_sil.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 27, 55, 79, 184, 251, 289, 291. Open sources read (text layer, layout checked): FBS pp. 11-4, 12-27, 12-28, 15-18, 15-19, 15-23, 15-24 (Eq. 15.9 read from the page with its layout); Martin & Sarras 2016 pp. 1–2 (§I, §II, accelerometer model (a_x, a_y, a_z) = (−cu, −cv, −T/m) and the "crude approximation"); Gundy-Burlet 2013 abstract, §I p. 1, §V pp. 4–5; NPO-30689 (whole item, NASA Tech Briefs Feb. 2004, p. 5).

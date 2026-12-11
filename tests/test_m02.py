@@ -336,7 +336,7 @@ def test_lessons_reference_existing_files():
     root = repo_root()
     for lesson in M02.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M02.concepts
     assert (root / M02.project).exists()
@@ -352,7 +352,7 @@ def test_lessons_mention_their_derivations():
     from gnclab.paths import repo_root
     for d in M02.derivations.values():
         lesson = next(l for l in M02.lessons if l.id == d.lesson)
-        text = (repo_root() / lesson.notebook).with_suffix(".md").read_text()
+        text = (repo_root() / lesson.source).read_text()
         assert f'derive("{d.id}"' in text, d.id
 
 

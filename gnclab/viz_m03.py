@@ -11,6 +11,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
+from gnclab.viz import slider
+
 MU = 3.986004418e14
 RE = 6378137.0
 
@@ -36,7 +38,7 @@ def conic_explorer():
 
     Shows the resulting conic, its energy, a and e.
     """
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     r0 = 7.0e6
     vc = np.sqrt(MU / r0)
@@ -81,13 +83,15 @@ def conic_explorer():
                    va="top", family="monospace")
         plt.show()
 
-    interact(show, speed_ratio=FloatSlider(min=0.75, max=1.6, step=0.01, value=1.0),
-             fpa_deg=FloatSlider(min=-40, max=40, step=1, value=0))
+    interact(show, speed_ratio=slider("speed at r0 = 7000 km, v / v_circ (-)",
+                                      min=0.75, max=1.6, step=0.01, value=1.0),
+             fpa_deg=slider("flight-path angle above the local horizontal (deg)",
+                            min=-40, max=40, step=1, value=0))
 
 
 def elements_explorer():
     """Sliders for the classical elements. Shows the orbit in 3-D with the node line."""
-    from ipywidgets import FloatSlider, interact
+    from ipywidgets import interact
 
     def show(e=0.3, i_deg=50.0, raan_deg=40.0, argp_deg=60.0, nu_deg=30.0):
         a = 2.0e7
@@ -117,11 +121,12 @@ def elements_explorer():
         ax.legend(loc="upper left")
         plt.show()
 
-    interact(show, e=FloatSlider(min=0, max=0.9, step=0.01, value=0.3),
-             i_deg=FloatSlider(min=0, max=180, step=1, value=50),
-             raan_deg=FloatSlider(min=0, max=360, step=5, value=40),
-             argp_deg=FloatSlider(min=0, max=360, step=5, value=60),
-             nu_deg=FloatSlider(min=0, max=360, step=5, value=30))
+    interact(show, e=slider("eccentricity e (-)", min=0, max=0.9, step=0.01, value=0.3),
+             i_deg=slider("inclination i to the ECI equator (deg)", min=0, max=180, step=1, value=50),
+             raan_deg=slider("RAAN, from the vernal equinox x (deg)", min=0, max=360, step=5, value=40),
+             argp_deg=slider("argument of perigee, from the node (deg)",
+                             min=0, max=360, step=5, value=60),
+             nu_deg=slider("true anomaly, from perigee (deg)", min=0, max=360, step=5, value=30))
 
 
 def kepler_equation_plot():

@@ -1,5 +1,11 @@
 # Verification v1: m05.L4 "Tuning, consistency and smoothing"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m05/L4_consistency.py (47 `say` blocks; 35 cited, 12 uncited). Render checked: lectures_v4/m05/L4.mp4 (495.5 s), its .json written after the last change to the .py file.
 Claims table lectures/m05/L4_consistency.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (rendered by the verifier): NFBP pp. 3, 4, 6, 27, 33, 34, 41, 42, 43, 44, 45, 93, 95; Chen 2018 pp. 2, 3; Chen 2023 pp. 6, 7; Åström & Murray pp. 8-2, 8-3; M&C pp. 213, 246, 435, 450, 454, 463, 468.

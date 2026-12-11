@@ -2,39 +2,69 @@
 
 The state lives in ``progress/state.json``. Every event is also appended to
 ``progress/log.jsonl``, so the examiner (Claude) and you can see the history.
+Each save keeps the previous state in ``progress/state.json.bak``. A lock
+file (``progress/state.lock``) stops a notebook and a terminal from
+overwriting each other's updates.
 
 The review queue is a Leitner system. Each concept sits in a box. A correct
-answer moves the concept one box up, so the next review comes later. A wrong
-answer moves it back to box 1 (review tomorrow).
+answer on or after the review date moves the concept one box up, so the
+next review comes later. A correct answer before the review date counts as
+practice: the box stays. A wrong answer moves it back to box 1 (review
+tomorrow).
+
+A lesson's ``grader_done`` is the date of the latest grader run, if that run
+passed. A failed run removes it. ``first_passed`` keeps the date of the first
+passing run (format version 2; version 1 kept the first date in
+``grader_done`` and never removed it).
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
-from typing import Any
+import os
+import shutil
+import time
+from pathlib import Path
+from typing import Any, Iterator
 
 from gnclab.paths import progress_dir
 
 # Days until the next review for each box. Box 0 means "new / due now".
 INTERVALS = [0, 1, 3, 7, 16, 35, 80]
 
+# Oral exam score (0..10) that opens the next module. The examiner skill
+# (.claude/skills/examine/SKILL.md) states the same mark; a test checks it.
+PASS_MARK = 7.0
+
+# Format of state.json. load() migrates older formats.
+STATE_VERSION = 2
+
+# A lock older than this (seconds) is left over from a stopped process.
+_STALE_LOCK = 30.0
+_LOCK_TIMEOUT = 15.0
+
+
+class StateFileError(RuntimeError):
+    """state.json cannot be used (damaged, newer format, or locked)."""
+
 
 def today() -> dt.date:
     return dt.date.today()
 
 
-def _state_path():
+def _state_path() -> Path:
     return progress_dir() / "state.json"
 
 
-def _log_path():
+def _log_path() -> Path:
     return progress_dir() / "log.jsonl"
 
 
 def _empty() -> dict[str, Any]:
     return {
-        "version": 1,
+        "version": STATE_VERSION,
         "concepts": {},
         "lessons": {},
         "derivations": {},
@@ -43,11 +73,60 @@ def _empty() -> dict[str, Any]:
     }
 
 
+def _damaged(path: Path, reason: str) -> StateFileError:
+    return StateFileError(
+        f"{path} is damaged ({reason}). No command can use it until it is "
+        "repaired. Your answers are not lost:\n"
+        f"  - {path.name}.bak in the same folder is the state before the last save.\n"
+        "  - log.jsonl in the same folder lists every recorded event.\n"
+        f"To recover, repair {path.name} in a text editor, or replace it with "
+        f"a copy of {path.name}.bak.")
+
+
+def _migrate(data: dict[str, Any], path: Path) -> dict[str, Any]:
+    version = data.get("version", 1)
+    if not isinstance(version, int) or version > STATE_VERSION:
+        raise StateFileError(
+            f"{path} has format version {version!r}, which a newer gnclab wrote. "
+            f"This gnclab reads up to version {STATE_VERSION}. Update gnclab "
+            "(git pull, then pip install -e .).")
+    if version < 2:
+        # Keep the original file unchanged before the format changes.
+        backup = path.with_name(f"state.v{version}.json.bak")
+        if not backup.exists():
+            shutil.copyfile(path, backup)
+        for entry in data.get("lessons", {}).values():
+            if "grader_done" not in entry:
+                continue
+            entry.setdefault("first_passed", entry["grader_done"])
+            g = entry.get("grader")
+            if g and g.get("total", 0) > 0 and g.get("passed") == g.get("total"):
+                entry["grader_done"] = g.get("date", entry["grader_done"])
+            else:
+                del entry["grader_done"]
+        data["version"] = 2
+    return data
+
+
 def load() -> dict[str, Any]:
     path = _state_path()
     if not path.exists():
         return _empty()
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise _damaged(path, f"not UTF-8 text: {exc.reason}") from None
+    if any(line.startswith(("<<<<<<<", ">>>>>>>")) for line in text.splitlines()):
+        raise _damaged(path, "it contains git merge conflict markers <<<<<<< and >>>>>>>; "
+                             "keep one side, or join the two sides by hand")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise _damaged(path, f"invalid JSON at line {exc.lineno}, column {exc.colno}: "
+                             f"{exc.msg}") from None
+    if not isinstance(data, dict):
+        raise _damaged(path, "the top level is not a JSON object")
+    data = _migrate(data, path)
     for key, value in _empty().items():
         data.setdefault(key, value)
     return data
@@ -57,7 +136,41 @@ def save(state: dict[str, Any]) -> None:
     path = _state_path()
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if path.exists():
+        shutil.copyfile(path, path.with_name(path.name + ".bak"))
     tmp.replace(path)
+
+
+@contextlib.contextmanager
+def _lock() -> Iterator[None]:
+    """Hold ``progress/state.lock`` while the state is read, changed and saved."""
+    path = progress_dir() / "state.lock"
+    deadline = time.monotonic() + _LOCK_TIMEOUT
+    while True:
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                age = time.time() - path.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            if age > _STALE_LOCK:
+                path.unlink(missing_ok=True)
+                continue
+            if time.monotonic() > deadline:
+                raise StateFileError(
+                    f"{path} is held by another gnclab process (a notebook or a "
+                    "terminal). Wait for it to finish, then try again. If no other "
+                    f"gnclab runs, delete {path}.") from None
+            time.sleep(0.005)
+        else:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(str(os.getpid()))
+            break
+    try:
+        yield
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def log_event(event_type: str, **fields: Any) -> None:
@@ -76,22 +189,30 @@ def log_event(event_type: str, **fields: Any) -> None:
 # --------------------------------------------------------------------------
 
 def record_concept(concept: str, correct: bool, day: dt.date | None = None) -> dict[str, Any]:
-    """Update the Leitner box of a concept after one drill answer."""
+    """Update the Leitner box of a concept after one drill answer.
+
+    A correct answer moves the concept up one box only if its review date
+    has come. Because every box from 1 up waits at least one day, this
+    promotes a concept by at most one box per day.
+    """
     day = day or today()
-    state = load()
-    entry = state["concepts"].setdefault(
-        concept, {"box": 0, "due": day.isoformat(), "right": 0, "wrong": 0}
-    )
-    if correct:
-        entry["box"] = min(entry["box"] + 1, len(INTERVALS) - 1)
-        entry["right"] += 1
-    else:
-        entry["box"] = 1
-        entry["wrong"] += 1
-    entry["due"] = (day + dt.timedelta(days=INTERVALS[entry["box"]])).isoformat()
-    entry["last"] = day.isoformat()
-    save(state)
-    log_event("drill", concept=concept, correct=correct, box=entry["box"])
+    with _lock():
+        state = load()
+        entry = state["concepts"].setdefault(
+            concept, {"box": 0, "due": day.isoformat(), "right": 0, "wrong": 0}
+        )
+        if correct:
+            entry["right"] += 1
+            if dt.date.fromisoformat(entry["due"]) <= day:
+                entry["box"] = min(entry["box"] + 1, len(INTERVALS) - 1)
+                entry["due"] = (day + dt.timedelta(days=INTERVALS[entry["box"]])).isoformat()
+        else:
+            entry["box"] = 1
+            entry["wrong"] += 1
+            entry["due"] = (day + dt.timedelta(days=INTERVALS[1])).isoformat()
+        entry["last"] = day.isoformat()
+        save(state)
+        log_event("drill", concept=concept, correct=correct, box=entry["box"])
     return entry
 
 
@@ -112,39 +233,64 @@ def due_concepts(day: dt.date | None = None) -> list[str]:
 # --------------------------------------------------------------------------
 
 def record_grader(lesson: str, passed: int, total: int) -> None:
-    state = load()
-    entry = state["lessons"].setdefault(lesson, {})
-    entry["grader"] = {"passed": passed, "total": total, "date": today().isoformat()}
-    if passed == total and total > 0:
-        entry.setdefault("grader_done", today().isoformat())
-    save(state)
-    log_event("grader", lesson=lesson, passed=passed, total=total)
+    """Record a grader run. ``grader_done`` follows the latest run.
+
+    A run with no checks (``total == 0``) says nothing about the code, so it
+    does not change ``grader_done``.
+    """
+    from gnclab import __version__
+    with _lock():
+        state = load()
+        entry = state["lessons"].setdefault(lesson, {})
+        entry["grader"] = {"passed": passed, "total": total, "date": today().isoformat(),
+                           "version": __version__}
+        if total > 0 and passed == total:
+            entry["grader_done"] = today().isoformat()
+            entry.setdefault("first_passed", today().isoformat())
+        elif total > 0:
+            entry.pop("grader_done", None)
+        save(state)
+        log_event("grader", lesson=lesson, passed=passed, total=total)
 
 
 def record_derivation(item: str, correct: bool) -> None:
-    state = load()
-    entry = state["derivations"].setdefault(item, {"tries": 0})
-    entry["tries"] += 1
-    if correct:
-        entry.setdefault("done", today().isoformat())
-    save(state)
-    log_event("derivation", item=item, correct=correct)
+    with _lock():
+        state = load()
+        entry = state["derivations"].setdefault(item, {"tries": 0})
+        entry["tries"] += 1
+        if correct:
+            entry.setdefault("done", today().isoformat())
+        save(state)
+        log_event("derivation", item=item, correct=correct)
 
 
 def record_interview(qid: str, score: int, seconds: float) -> None:
-    state = load()
-    entry = state["interview"].setdefault(qid, {"scores": []})
-    entry["scores"].append(score)
-    entry["last"] = today().isoformat()
-    save(state)
-    log_event("interview", question=qid, score=score, seconds=round(seconds))
+    with _lock():
+        state = load()
+        entry = state["interview"].setdefault(qid, {"scores": []})
+        entry["scores"].append(score)
+        entry["last"] = today().isoformat()
+        save(state)
+        log_event("interview", question=qid, score=score, seconds=round(seconds))
 
 
 def record_exam(module: str, score: float, kind: str, notes: str) -> None:
-    state = load()
-    state["exams"].append(
-        {"module": module, "kind": kind, "score": score, "notes": notes,
-         "date": today().isoformat()}
-    )
-    save(state)
-    log_event("exam", module=module, kind=kind, score=score, notes=notes)
+    with _lock():
+        state = load()
+        state["exams"].append(
+            {"module": module, "kind": kind, "score": score, "notes": notes,
+             "date": today().isoformat()}
+        )
+        save(state)
+        log_event("exam", module=module, kind=kind, score=score, notes=notes)
+
+
+def oral_exams(state: dict[str, Any], module: str) -> list[dict[str, Any]]:
+    """The module's oral exams, oldest first."""
+    return [e for e in state["exams"]
+            if e.get("module") == module and e.get("kind", "oral") == "oral"]
+
+
+def exam_passed(state: dict[str, Any], module: str) -> bool:
+    """True if an oral exam of the module scored at least ``PASS_MARK``."""
+    return any(e["score"] >= PASS_MARK for e in oral_exams(state, module))

@@ -56,11 +56,17 @@ class Derivation:
 class Lesson:
     id: str
     title: str
-    notebook: str                 # path relative to repo root
+    notebook: str                 # built notebook (notebooks/...), relative to repo root
     grader: str                   # pytest file relative to repo root
     concepts: list[str]
     objectives: list[str]
     minutes_read: int = 10
+
+    @property
+    def source(self) -> str:
+        """Tracked lesson source: notebooks/mXX/LN.ipynb -> lessons/mXX/LN.md."""
+        parts = self.notebook.split("/")
+        return "/".join(["lessons", *parts[1:]]).removesuffix(".ipynb") + ".md"
 
 
 @dataclass

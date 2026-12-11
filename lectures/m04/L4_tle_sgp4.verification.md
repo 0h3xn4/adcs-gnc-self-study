@@ -1,5 +1,11 @@
 # Verification v1: m04.L4 "TLEs, SGP4 and ground tracks"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m04/L4_tle_sgp4.py (46 `say` blocks incl. `key_after`; 33 cited, 13 uncited). Render: scratchpad lectures_v4/m04/L4.mp4 (521.3 s = 8.7 min, 46 narration clips; title card "about 9 minutes" correct).
 Claims table lectures/m04/L4_tle_sgp4.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Vallado pp. 105, 106, 107, 120, 121, 122, 132, 134, 135, 136, 140, 169, 170, 180, 183, 188, 220, 231, 232, 233, 247, 262, 263, 551, 565, 659, 676, 692, 693, 696, 697, 698; Vallado table of contents (section page ranges). Open sources (pdftotext per page): Levit & Marshall 2010 (arXiv:1002.2277v1) pp. 1–6; Acciarini et al. 2024 (arXiv:2402.04830v5) pp. 1–3. Package files: sgp4 2.27 README (`sgp4-2.27.dist-info/METADATA`, introduction and "Usage"), `sgp4/io.py` (`twoline2rv`, `compute_checksum`).

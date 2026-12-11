@@ -373,7 +373,7 @@ def test_content_integrity():
     assert M04.id == "m04" and len(M04.lessons) == 4
     for lesson in M04.lessons:
         assert (root / lesson.grader).exists(), lesson.grader
-        assert (root / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (root / lesson.source).exists(), lesson.notebook
         assert 2 <= len(lesson.concepts) <= 4
         for c in lesson.concepts:
             assert c in M04.concepts
@@ -384,7 +384,7 @@ def test_content_integrity():
     lesson_ids = {lesson.id for lesson in M04.lessons}
     for d in M04.derivations.values():
         assert d.lesson in lesson_ids
-        text = (root / content.lesson(d.lesson).notebook).with_suffix(".md").read_text()
+        text = (root / content.lesson(d.lesson).source).read_text()
         assert d.id in text
     assert 10 <= len(M04.interview) <= 12
     assert all(3 <= len(q.key_points) <= 4 for q in M04.interview)

@@ -1,5 +1,11 @@
 # Verification v1: m02.L3 "Axisymmetric torque-free motion"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m02/L3_axisymmetric.py (52 `say` blocks incl. `key_after`; 36 cited, 16 uncited).
 Claims table lectures/m02/L3_axisymmetric.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 6, 7, 8, 79, 84, 85, 86, 87, 88, 90, 91, 92, 93, 94, 100, 114, 116.

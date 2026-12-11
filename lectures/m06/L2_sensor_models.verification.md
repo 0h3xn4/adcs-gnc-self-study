@@ -1,5 +1,11 @@
 # Verification v1: m06.L2 "Sensor models and Allan variance"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m06/L2_sensor_models.py (47 `say` blocks; 33 cited, 14 uncited). Render checked: scratchpad `lectures_v4/m06/L2.mp4` + `.json` (491.2 s, rendered after the last edit of the .py).
 Claims table lectures/m06/L2_sensor_models.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 125, 128, 135, 136, 143, 144, 145, 146, 147, 184, 239, 242, 261, 467, 469; Wheeler et al. 2022 (arXiv:2202.09360) pp. 1, 2, 3, 4; Malkin 2016 (arXiv:1607.04712) pp. 5, 6; Solà 2017 (arXiv:1711.02508) p. 55; De Silva & Mann 2016 (arXiv:1611.10346) PDF p. 3; NFBP (NASA/TP-2018-219822) p. 2 (PDF p. 20). Text layer: M&C pp. 139, 140, 141, 260; De Silva & Mann PDF p. 10; NFBP §6.6.3 (Eq. 6.23); Malkin and Wheeler full text (searched for "overlap", "gyro", "flicker", "specific force").

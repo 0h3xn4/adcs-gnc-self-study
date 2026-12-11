@@ -168,3 +168,36 @@ def test_run_returns_results(grader):
     grader(GOOD)
     results = grading.run(LESSON)
     assert [r["ok"] for r in results] == [True, False]
+
+
+def test_result_is_recorded_before_a_console_error(grader, monkeypatch):
+    """A console that cannot show the check marks must not lose the result."""
+    import io
+    grader(GOOD)
+    console = io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="strict")
+    monkeypatch.setattr(sys, "stdout", console)
+    with pytest.raises(UnicodeEncodeError):
+        grading.check(LESSON)
+    assert _recorded()["passed"] == 1 and _recorded()["total"] == 2
+
+
+def test_grading_io_does_not_depend_on_the_locale(tmp_path):
+    """No file or pipe in grading.py or the plugin uses the locale encoding."""
+    import os
+    import subprocess
+    graders = tmp_path / "graders"
+    graders.mkdir()
+    (graders / "test_e.py").write_text(
+        'def test_a():\n    """Check a."""\n    assert 0, "\\u03c9 is wrong"\n',
+        encoding="utf-8")
+    env = dict(os.environ, PYTHONWARNDEFAULTENCODING="1",
+               PYTHONWARNINGS="error::EncodingWarning:gnclab.pytest_plugin,"
+                              "error::EncodingWarning:gnclab.grading")
+    code = ("import sys; from pathlib import Path; from gnclab.grading import run_grader; "
+            "r = run_grader(Path(sys.argv[1]), Path(sys.argv[2]), 60); "
+            "print(r.status, [x['message'] for x in r.results])")
+    proc = subprocess.run([sys.executable, "-c", code, str(graders / "test_e.py"),
+                           str(tmp_path)], env=env, capture_output=True,
+                          encoding="utf-8", errors="replace", check=False)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    assert proc.stdout.strip() == "done ['\u03c9 is wrong']"

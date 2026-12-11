@@ -96,8 +96,9 @@ def test_leitner_schedule():
     day = dt.date(2026, 1, 1)
     e = state.record_concept("x", True, day)
     assert e["box"] == 1 and e["due"] == "2026-01-02"
-    e = state.record_concept("x", True, day)
-    assert e["box"] == 2 and e["due"] == "2026-01-04"
+    day2 = day + dt.timedelta(days=1)
+    e = state.record_concept("x", True, day2)
+    assert e["box"] == 2 and e["due"] == "2026-01-05"
     e = state.record_concept("x", False, day)
     assert e["box"] == 1 and e["due"] == "2026-01-02"
     assert state.due_concepts(dt.date(2026, 1, 2)) == ["x"]
@@ -191,7 +192,7 @@ def test_lessons_reference_existing_files():
     from gnclab.paths import repo_root
     for lesson in M01.lessons:
         assert (repo_root() / lesson.grader).exists(), lesson.grader
-        assert (repo_root() / lesson.notebook).with_suffix(".md").exists(), lesson.notebook
+        assert (repo_root() / lesson.source).exists(), lesson.notebook
         for c in lesson.concepts:
             assert c in M01.concepts
     assert (repo_root() / M01.project).exists()
@@ -199,9 +200,9 @@ def test_lessons_reference_existing_files():
 
 def test_notebook_conversion():
     nb = notebooks.md_to_notebook("# T\n\ntext\n\n```python\nx = 1\n```\n\nmore\n")
-    kinds = [c.cell_type for c in nb.cells]
+    kinds = [c.cell_type for c in nb.cells[1:]]       # cell 0: autoreload (AUD-12)
     assert kinds == ["markdown", "code", "markdown"]
-    assert nb.cells[1].source == "x = 1"
+    assert nb.cells[2].source == "x = 1"
 
 
 def test_next_steps_on_fresh_state():

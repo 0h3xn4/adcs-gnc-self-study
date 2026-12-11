@@ -1,5 +1,11 @@
 # Verification v1: m09.L2 "Powered descent: polynomial guidance"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m09/L2_polynomial_descent.py (45 `say` blocks incl. `key_after`; 27 cited, 18 uncited). Render: scratchpad lectures_v4/m09/L2.mp4 (536.3 s = 8.9 min, "about 9 minutes" correct; 45 narration clips; rendered after the last change of the .py; every narration text matches the .py).
 Claims table lectures/m09/L2_polynomial_descent.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES (own pdftoppm renders, 130 dpi): Malyuta Survey (arXiv:2108.02335v2) pp. 30, 31, 32; Everett & Iyer 2020 (NTRS 20230009339) pp. 2, 3, 4; Kraft et al. 1970 (NASA TM X-58038) printed pp. 2, 3 (PDF 8, 9); Han et al. 2024 (arXiv:2409.01465) p. 4; Mahajan & Condon 2025 (AAS 25-844) pp. 2, 6; Vallado p. 373 (§6.7, Eq. 6-42). Text layer: Vallado p. 1041 (Table D-3, μ_Moon = 4902.799 km³/s²; used only in code).

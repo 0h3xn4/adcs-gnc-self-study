@@ -498,28 +498,28 @@ DERIVATIONS = {d.id: d for d in [
 LESSONS = [
     Lesson(
         "m02.L1", "Inertia: composite bodies and principal axes",
-        "lessons/m02/L1_inertia.ipynb", "graders/m02/test_l1_inertia.py",
+        "notebooks/m02/L1_inertia.ipynb", "graders/m02/test_l1_inertia.py",
         ["m02.parallel-axis", "m02.inertia-rotation", "m02.principal-axes"],
         ["Build the inertia of a spacecraft from parts with the parallel-axis theorem.",
          "Transform an inertia matrix between frames: I_B = A_BN I_N A_BN^T.",
          "Find principal moments and a right-handed principal frame, and test validity."]),
     Lesson(
         "m02.L2", "Euler's equations and spin stability",
-        "lessons/m02/L2_euler_equations.ipynb", "graders/m02/test_l2_euler.py",
+        "notebooks/m02/L2_euler_equations.ipynb", "graders/m02/test_l2_euler.py",
         ["m02.euler-equations", "m02.energy-momentum", "m02.spin-stability"],
         ["Derive Euler's equations from dH/dt in a rotating frame, with wheels.",
          "Use |H| and T to predict the polhode.",
          "Predict spin stability for a rigid body and for a body with energy loss."]),
     Lesson(
         "m02.L3", "Axisymmetric torque-free motion",
-        "lessons/m02/L3_axisymmetric.ipynb", "graders/m02/test_l3_axisymmetric.py",
+        "notebooks/m02/L3_axisymmetric.ipynb", "graders/m02/test_l3_axisymmetric.py",
         ["m02.nutation", "m02.precession", "m02.gyro-stiffness"],
         ["Solve the axisymmetric torque-free problem in closed form.",
          "Give nutation rate (with sign), precession rate and nutation angle.",
          "Explain gyroscopic stiffness with dH/dt = tau."]),
     Lesson(
         "m02.L4", "Numerics and the gravity-gradient torque",
-        "lessons/m02/L4_numerics.ipynb", "graders/m02/test_l4_numerics.py",
+        "notebooks/m02/L4_numerics.ipynb", "graders/m02/test_l4_numerics.py",
         ["m02.step-size", "m02.gravity-gradient"],
         ["Propagate (q, omega) together with RK4 and pick the step size from an error estimate.",
          "Measure conservation drift as a numerical health check.",

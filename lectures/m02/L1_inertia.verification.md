@@ -1,5 +1,11 @@
 # Verification v1: m02.L1 "Inertia: composite bodies and principal axes"
 
+> **Note (2026-12-11):** the scratchpad scripts that this record cites
+> were not kept, so the numeric checks cannot be re-run from the
+> repository. To re-check a number, recompute it independently. New
+> verification scripts are kept in the private `gnclab-sources`
+> repository (see `lectures/README.md`).
+
 Verifier: independent agent. Lecture: lectures/m02/L1_inertia.py (50 `say` blocks incl. `key_after`; 27 cited, 23 uncited). Render checked: scratchpad lectures_v4/m02/L1.mp4 (540.3 s; JSON narration identical to the .py; 0 style warnings, 0 visual findings, long silences = the 11 intended think pauses plus three 1.2–1.5 s gaps before key blocks).
 Claims table lectures/m02/L1_inertia.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: M&C pp. 20, 27, 28, 29, 40, 67 (unnumbered chapter opening, PDF p. 81), 71, 78, 80, 81, 82, 83, 87, 88; Vallado p. 529.
