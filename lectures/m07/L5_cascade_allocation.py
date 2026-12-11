@@ -175,6 +175,8 @@ assert BASE5.max() < TMAX5 and BASE5.min() > TMIN5            # without yaw it f
 assert abs(GOT5.max() - TMAX5) < 1e-9 and GOT5.min() >= TMIN5 - 1e-9
 assert np.allclose(ACH5[:3], CMD5[:3]) and 0.45 < ACH5[3] / CMD5[3] < 0.55  # "about half"
 assert np.allclose(np.linalg.solve(M5, M5 @ FULL5), FULL5)
+for _a in np.linspace(ALPHA5, 1.0, 50):                       # sorted bar order never changes while yaw shrinks
+    assert list(np.argsort(-(BASE5 + _a * DYAW5))) == list(np.argsort(-FULL5))
 
 # ----------------------------------------------------------------------------
 # drawing helpers (as in M01-M07)
@@ -403,6 +405,7 @@ class Bars:
         return self.x0 + 0.75 + i * self.gap
 
     def bars(self, vals):
+        vals = sorted(vals, reverse=True)          # sorted by size: no motor identity on screen
         g = VGroup()
         for i, v in enumerate(vals):
             vin = min(v, TMAX5)
@@ -854,7 +857,7 @@ class Lecture(LectureScene):
             self.play(FadeIn(noise[2]), run_time=0.9)
 
         txt = ("In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it "
-               "fakes. A gyro skips that step, so the inner loop gets a clean rate.")
+               "fakes. A gyro skips that step, so the inner loop gets a rate without that boost.")
         with self.S(txt, cite="M&C §12.2.1.1, p. 440", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.play(Indicate(noisy, color=CRIT, scale_factor=1.03), run_time=1.2)
@@ -924,7 +927,7 @@ class Lecture(LectureScene):
         pb = Plot(-5.9, 0.3, -2.3, 1.9, -1, 3, -2, 2, logx=True, logy=True)
         ws = np.logspace(-1, 3, 200)
         cT = pb.curve(ws, tin_mag(ws, WI2), BODY, 7)
-        wl = np.logspace(-1, np.log10(120), 160)
+        wl = np.logspace(-1, 2, 160)
         cL = pb.curve(wl, lout_mag(wl, K2, WI2), OUT, 7)
         fr = VGroup(pb.frame(), pb.hline(1.0))
         ticks = VGroup(*[MathTex(s, font_size=MS, color=GREY_B).move_to(P3(pb.X(v), pb.box[2] - 0.42))
@@ -1007,7 +1010,7 @@ class Lecture(LectureScene):
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to(P3(4.0, 0.6))
         yl = Text("attitude", font_size=TS, color=GREY_B).move_to(P3(-4.7, 2.35))
         xl = MathTex(rf"t,\ {T2:.0f}\ \mathrm s", font_size=MS, color=GREY_B).move_to(P3(ps.box[1] - 0.2, ps.box[2] - 0.45))
-        mdl = MathTex(r"T_{in} \approx \frac{\omega_i}{s + \omega_i}", font_size=MS, color=BODY).move_to(P3(4.0, -1.4))
+        mdl = MathTex(r"T_{in} \approx \frac{\omega_i}{s + \omega_i}", font_size=MS, color=BODY).move_to(P3(4.0, -1.2))
         txt = ("Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles "
                "smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly.")
         with self.S(txt, cite="lesson L5 (inner-loop model)") as t:
@@ -1017,7 +1020,7 @@ class Lecture(LectureScene):
                 self.at(t, T[i + 1][0])
                 self.play(Create(cs[r]), FadeIn(leg[i]), run_time=1.6)
 
-        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.2, -2.75))
+        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.0, -2.2))
         self.fitw(d8, 4.6)
         txt = ("The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks "
                "you for the damping ratio.")
@@ -1027,20 +1030,21 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(d8), run_time=0.8)
 
-        fbs = VGroup(Text("Feedback Systems:", font_size=TS, color=GREY_B),
+        fbs = VGroup(Text("Feedback Systems example:", font_size=TS, color=GREY_B),
                      Text("inner loop", font_size=TX, color=TGT),
                      Text("10 × outer bandwidth", font_size=TX, color=TGT)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         self.fitw(fbs, 5.0)
-        fbs.move_to(P3(4.0, -1.95))
-        txt = ("Feedback Systems designs an inner loop with ten times the bandwidth of the outer loop. And it treats "
+        fbs.move_to(P3(4.0, -1.35))
+        txt = ("In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. "
+               "And it treats "
                "the split as valid only when the inner loop is fast compared to the outer one.")
         with self.S(txt, cite="FBS §12.6, pp. 12-27–12-28") as t:
             T = self.sent_times(t, txt)
             self.play(FadeOut(mdl), FadeOut(d8), FadeIn(fbs), run_time=1.0)
             self.play(Indicate(VGroup(cs[10], leg[0]), color=TGT, scale_factor=1.04), run_time=1.2)
 
-        txt = "Keep the outer loop well below the inner one. Feedback Systems uses a factor of ten."
+        txt = "Keep the outer loop well below the inner one. The book's example uses a factor of ten."
         with self.S(txt, cite="FBS §12.6, pp. 12-27–12-28", tone="key") as t:
             self.play(Indicate(fbs[1:], color=TGT, scale_factor=1.08), run_time=1.2)
 
@@ -1104,9 +1108,10 @@ class Lecture(LectureScene):
             self.play(Create(quad.arcs[2]), Create(quad.arcs[3]), FadeIn(spin), run_time=1.2)
 
         p1 = motor_pos(c, 0)
-        thr = out_of_page(p1 + np.array([1.0, 0.0, 0]), TGT)
-        thl = MathTex("T_1", font_size=MS, color=TGT).move_to(p1 + np.array([1.0, 0.6, 0]))
-        lever = ok(DashedLine(c, p1, color=TGT, stroke_width=6, dash_length=0.15))
+        thr = out_of_page(p1 + np.array([1.35, -0.35, 0]), TGT)
+        thl = MathTex("T_1", font_size=MS, color=TGT).move_to(p1 + np.array([1.4, 0.3, 0]))
+        lever = ok(DashedLine(c, p1 - 0.52 * np.array([1, 1, 0]) / np.sqrt(2), color=TGT, stroke_width=6,
+                              dash_length=0.15))
         f_tau = MathTex(r"\boldsymbol\tau_i = \mathbf r_i \times (0,\,0,\,-T_i)", font_size=MT, color=TGT
                         ).move_to(P3(3.0, -2.4))
         self.fitw(f_tau, 6.6)
@@ -1129,14 +1134,13 @@ class Lecture(LectureScene):
                     ).add_tip(tip_length=0.24))
         re_ = ok(Arc(radius=1.65, start_angle=160 * D2R, angle=-120 * D2R, arc_center=rc, color=DMP, stroke_width=7
                      ).add_tip(tip_length=0.24))
-        lsp = Text("rotor spin", font_size=TS, color=BODY).move_to(rc + np.array([0, -2.15, 0]))
-        lre = Text("torque on the body", font_size=TS, color=DMP).move_to(rc + np.array([0, 2.15, 0]))
+        lre = Text("drag torque", font_size=TS, color=DMP).move_to(rc + np.array([0, 2.15, 0]))
         f_yaw = MathTex(r"|\tau_{z,i}| = k_{yaw}\,T_i", font_size=MT, color=DMP).move_to(P3(3.0, 1.4))
-        txt = ("Yaw comes from drag. Each rotor needs a shaft torque to turn against the air, and the body feels the "
-               "opposite torque. Its size is k yaw times the thrust.")
-        with self.S(txt, cite="lesson L5; Lee et al. §II, p. 2") as t:
+        txt = ("Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times "
+               "the thrust.")
+        with self.S(txt, cite="Demirbilek §II, p. 2; Lee et al. §II, p. 2; lesson L5") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(rotor), FadeIn(sp), FadeIn(lsp)], keep=[hd], rt=1.2)
+            self.swap([FadeIn(rotor)], keep=[hd], rt=1.2)
             self.at(t, T[1][0])
             self.play(Create(re_), FadeIn(lre), run_time=1.2)
             self.at(t, T[2][0])
@@ -1149,7 +1153,7 @@ class Lecture(LectureScene):
         self.fitw(d7, 6.4)
         txt = ("Why a fixed ratio? Thrust and drag torque both grow with the square of the rotor speed. Find the sign "
                "for each spin yourself. Derivation D seven needs it.")
-        with self.S(txt, cite="Demirbilek §II, p. 1; Lee et al. §II, p. 2") as t:
+        with self.S(txt, cite="Demirbilek §II, pp. 1–2; Lee et al. §II, p. 2") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
             self.play(FadeIn(sq), run_time=1.0)
@@ -1168,8 +1172,8 @@ class Lecture(LectureScene):
         ans = VGroup(Text("counter-clockwise pair", font_size=TS, color=BODY),
                      Text("cancels the clockwise pair", font_size=TS, color=DMP),
                      MathTex(r"\tau_z = 0", font_size=MT, color=WHITE)).arrange(DOWN, buff=0.25).move_to(P3(3.0, -1.0))
-        txt = ("There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why the diagonals share "
-               "a spin.")
+        txt = ("There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why two "
+               "rotors spin each way.")
         with self.S(txt, cite="lesson L5; Lee et al. §II, p. 2") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(VGroup(quad.arcs[0], quad.arcs[1]), color=BODY, scale_factor=1.1), run_time=1.0)
@@ -1180,7 +1184,7 @@ class Lecture(LectureScene):
         self.fitw(key, 12.4)
         txt = "Four thrusts go in. Total thrust and three torques come out. One linear mapping links them."
         with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)", tone="key") as t:
-            self.play(FadeOut(ans), FadeIn(key), run_time=1.0)
+            self.play(FadeOut(ans), FadeOut(q), FadeIn(key), run_time=1.0)
 
     # ==================================================================
     # 4 · Yaw: the weak axis
@@ -1226,8 +1230,8 @@ class Lecture(LectureScene):
             self.play(Write(rt), run_time=1.5)
 
         key = Text("yaw has the least authority", font_size=TX, color=DMP).move_to(P3(-2.6, -2.75))
-        txt = ("Yaw has the least authority, by far. The same thrust change buys you about thirty nine times less "
-               "torque.")
+        txt = ("Yaw has the least authority, by far. The same change in one motor's thrust gives about thirty nine "
+               "times less yaw torque than roll torque.")
         with self.S(txt, cite="lesson L5; Lee et al. §VII, p. 7", tone="key") as t:
             self.play(FadeIn(key), run_time=1.0)
 
@@ -1238,8 +1242,8 @@ class Lecture(LectureScene):
         hd = self.heading("5 · Allocation at the limits")
         B = Bars()
         axes = B.axes()
-        lab = Text("motor thrusts", font_size=TS, color=GREY_B).move_to(P3(B.xc(1.5), 2.5))
-        txt = ("Motors can only push, and only up to a maximum. So every thrust must stay inside a box, between a "
+        lab = Text("motor thrusts, sorted", font_size=TS, color=GREY_B).move_to(P3(B.xc(1.5), 2.5))
+        txt = ("In the workspace model, each motor only pushes, and only up to a maximum. So every thrust must stay inside a box, between a "
                "minimum and a maximum thrust.")
         with self.S(txt, cite="lesson L5") as t:
             T = self.sent_times(t, txt)
@@ -1251,8 +1255,9 @@ class Lecture(LectureScene):
         a = ValueTracker(1.0)
         g = ValueTracker(0.0)
         bars = always_redraw(lambda: B.bars(g.get_value() * (BASE5 + a.get_value() * DYAW5)))
-        cmd = VGroup(MathTex(rf"T = {CMD5[0]:.0f}\ \mathrm N", font_size=MS, color=WHITE),
-                     MathTex(rf"\tau = ({CMD5[1]:.2f},\ {CMD5[2]:.2f},\ {CMD5[3]:.2f})\ \mathrm{{N\,m}}",
+        cmd = VGroup(MathTex(rf"T = {CMD5[0]:.0f}\ \mathrm N,\ \ |\tau_z| = {abs(CMD5[3]):.2f}\ \mathrm{{N\,m}}",
+                             font_size=MS, color=WHITE),
+                     MathTex(rf"\tau_x = {CMD5[1]:.2f},\ \tau_y = {CMD5[2]:.2f}\ \mathrm{{N\,m}}",
                              font_size=MS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
         self.fitw(cmd, 5.4)
         cmd.move_to(P3(3.75, 2.15))
@@ -1371,7 +1376,7 @@ class Lecture(LectureScene):
         idx = np.r_[np.arange(0, STEPS[10].shape[0], 40), STEPS[10].shape[0] - 1]
         g = VGroup(ps.frame(), ps.curve(STEPS[10][idx, 0], STEPS[10][idx, 1], TGT, 5),
                    ps.curve(STEPS[1][idx, 0], STEPS[1][idx, 1], CRIT, 5))
-        out.append(VGroup(g, cap(m, "inner 10 × faster")))
+        out.append(VGroup(g, cap(m, "inner much faster")))
         # 3 mixer
         m = cell(2, 0)
         q = quad_top(m + 0.1 * UP, a=0.55, r=0.24, nums=False, sw=6)
@@ -1396,7 +1401,7 @@ class Lecture(LectureScene):
             self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
 
         txt = ("The inner loop holds the rate from the gyro, and the outer loop turns attitude error into a rate "
-               "command. Keep the inner loop about ten times faster, or the damping drops. The mixer maps four "
+               "command. Keep the inner loop much faster, ten times in the book's example, or the damping drops. The mixer maps four "
                "thrusts to thrust and three torques. Yaw is its weakest axis. And at the limits, yaw gives way first.")
         with self.S(txt, cite="FBS §1.5, p. 1-17; §12.6, p. 12-28; M&C p. 440; Lee et al. §II, §VII; lesson L5",
                     tone="key") as t:
