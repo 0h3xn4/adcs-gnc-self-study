@@ -636,7 +636,18 @@ PHONON_RESPELL = {
     r"([Oo])blate(\w*)": r"\1h-blate\2",   # oblate, oblateness
     r"([Pp])erifocal": r"\1erry-focal",
     r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
+    r"([Cc])ostate(s?)": r"\1o state\2",   # M09 L1: "cost state" without it; "co state(s)" 6 of 6 and 6 of 6
     r"Gauss": "Gowss",   # M05 L3: "Goss Markov" in 2 clips; "Gowss" heard as "Gauss" 6 of 6 ("Gaussian" is not touched)
+    r"\bAres\b": "Airies",   # M10 L4: "RS-1", "a Res1" without it; "Airies" heard as "Ares I" 6 of 6
+    # M08 L1 (3 seeds x 2 sentences): "home in", "holman" and "bioliptic" without these
+    r"Hohmann": "Hoe-man",                     # heard "Ho-Man" 6 of 6
+    r"([Bb])i-elliptic": r"\1y-ee-liptic",     # heard "bi-eliptic" 6 of 6
+    r"chi": "kye", r"Chi": "Kye",            # M08 L2: "qi", "g", "she" without it; "kye" heard "chi"/"Kai" 6 of 6
+    r"Phi": "Fee", r"phi": "fee",            # M08 L4: "pi", "by", "fehse" without it; "fee" heard "phi" 6 of 6 (never "fie": heard "five")
+    # M07 (2026-12-11): a lone lowercase "s" (the Laplace variable, a sensor position) was dropped or merged
+    # ("in s" -> "incest", "the letter s is" -> "the letters is", "sits at s," -> "sits at"). Capital "S" was
+    # heard as the letter in 30 of 30 takes over 5 contexts. Possessives ("Ackermann's") are not touched.
+    r"(?<!['’])s": "S",
 }
 
 
