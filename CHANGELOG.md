@@ -4,6 +4,39 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.5] - 2026-12-11
+
+### Changed
+
+- Lesson notebooks are no longer in git. `gnclab lessons` builds them from
+  the `.md` sources into `notebooks/mXX/`, which git ignores, so
+  `git pull` of a lesson correction never collides with a notebook that
+  you ran. Open them from there, for example
+  `jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb`.
+- `gnclab lessons` lists the notebooks whose lesson text changed.
+  `gnclab lessons --force` saves each old notebook to
+  `notebooks/backup/<date_time>/` before it rebuilds it. `gnclab next`
+  says when the notebook of your lesson is missing or out of date.
+- **Update from 0.10.4 or older:** see "Once: update from gnclab 0.10 or
+  older" in the README. `gnclab lessons` moves your old notebooks from
+  `lessons/` to `notebooks/` unchanged.
+
+### Fixed
+
+- The first cell of each notebook turns on `%autoreload`, so the next cell
+  uses your saved workspace code without a kernel restart.
+
+### Lesson corrections
+
+- M03 L2: `acos` gives the right range for the inclination but loses
+  precision near 0° and 180°. A new cell shows it.
+- M08 L3: the Gauss refinement loop needs a limit on the number of passes
+  and a check that the ranges settle.
+- M08 workspace and content headers: the relative-motion frame is RIC
+  (Hill, Vallado RSW), not the course LVLH of M03 L4. Interview question
+  m03.i10 no longer treats the two as the same.
+- Every workspace header links `docs/conventions.md`.
+
 ## [0.10.4] - 2026-12-11
 
 ### Fixed
