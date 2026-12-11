@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-11
+
+### Added
+
+- Video lectures for Module 9: L1 (ascent guidance), L2 (polynomial
+  powered descent) and L3 (convex powered-descent guidance), each with a
+  sources file and a verification record.
+
+### Fixed
+
+- Module 9 lessons and `sources/m09.md`: corrected citations (Hanson
+  p. 319, Malyuta Fig. 11 on p. 34) and wording found in verification.
+
 ## [0.7.1] - 2026-12-11
 
 ### Fixed
