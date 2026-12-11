@@ -32,7 +32,7 @@ offer the allowed alternative. The learner wrote these rules on purpose.
 
 Follow `docs/module-template.md`. In short: content file
 `gnclab/content/mXX.py`, lesson Markdown in `lessons/mXX/`, a workspace
-stub, graders in `graders/mXX/`, project brief in `projects/`, tool tests
+stub (and the same file in `gnclab/stubs/`, which the tool tests use), graders in `graders/mXX/`, project brief in `projects/`, tool tests
 in `tests/`. Validate every grader against a reference solution **kept
 outside the repository** (scratchpad), plus deliberately wrong variants
 that each must fail. Never commit a reference solution.
@@ -52,13 +52,19 @@ The hard rules above always win: no tutoring, no spoilers, never write to
 Repository facts:
 
 - GitHub: `0h3xn4/adcs-gnc-self-study`. Default branch: `main`.
-- Install/build: `pip install -e .` (lectures: `pip install -e ".[lectures]"`).
+- Install/build: `pip install -e ".[test]" -c constraints.txt` (tested
+  versions; update them with the command in the `constraints.txt` header).
+  Lectures: `pip install -e ".[lectures]"`.
 - Test: `GNCLAB_PROGRESS_DIR=<scratch>/prog python -m pytest tests -q`.
   Set `GNCLAB_PROGRESS_DIR` so that tests never touch `progress/`.
 - End-to-end test: `GNCLAB_E2E=1 MPLBACKEND=Agg python -m pytest tests/test_e2e.py -q`.
 - Lint: none is configured. Do not add a linter without a request.
 - CI on pull requests (`.github/workflows/tool-tests.yml`): jobs `unit`
-  and `e2e`.
+  (Python 3.10, 3.12, 3.14 on Ubuntu; 3.12 on macOS), `e2e` and
+  `lectures`. `dependency-audit.yml` (`audit`: pip-audit on
+  `constraints.txt`) runs when dependencies change, on `main` and weekly.
+  `lectures/pipeline/safemerge.sh` needs `unit`, `e2e` and `lectures` green
+  and no failed check.
 
 Rules:
 

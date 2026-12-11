@@ -22,6 +22,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Tool self-tests (tests/). nbclient runs the lesson notebooks in tests/test_e2e.py.
+test = ["nbclient>=0.10"]
 lectures = ["markdown>=3.8.1", "piper-tts>=1.3", "manim>=0.18", "kokoro-onnx>=0.4", "soundfile>=0.12", "faster-whisper>=1.0"]
 
 [project.scripts]
@@ -29,6 +31,10 @@ gnclab = "gnclab.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["gnclab*", "workspace*"]
+
+[tool.setuptools.package-data]
+# The C stub of Module 10 (pristine copy, see gnclab/stubs/__init__.py).
+"gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

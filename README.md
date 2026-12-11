@@ -14,7 +14,8 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
   sympy-checked derivations, 119 interview questions, 10 portfolio projects
   and 7 drone labs. Plan and rationale: [docs/roadmap.md](docs/roadmap.md).
-- **Progress:** [PROGRESS.md](PROGRESS.md) (generated).
+- **Progress:** `gnclab status`, or `gnclab status --write` for a local
+  `PROGRESS.md`. Your progress stays on your computer (git ignores it).
 
 ## Modules
 
@@ -41,7 +42,7 @@ Platforms: Linux, macOS, or Windows through WSL (see
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e .
+pip install -e . -c constraints.txt   # the tested versions
 gnclab lessons            # builds your lesson notebooks into notebooks/
 gnclab next               # tells you what to do now
 jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
@@ -117,7 +118,7 @@ workspace/       YOUR code — the graders test it
 graders/         auto-graders (pytest)                                     ⚠ spoilers
 projects/        module project briefs (your project files go in projects/mXX/)
 labs/            drone hardware labs (safety rules first)
-progress/        your progress state and event log (commit it to keep it)
+progress/        your progress state and event log (ignored by git; back it up yourself)
 hardware/        drone track plan and bill of materials
 docs/            roadmap, conventions, glossary, module template
 archive/         the old 27-week course (retired, kept as raw material)
@@ -175,22 +176,25 @@ everything for the lessons, graders and notebooks. Two parts are extra:
 
 ### Start clean
 
-Fork or copy the repository. If `progress/` or `PROGRESS.md` holds
-someone else's progress, start clean:
+Fork or copy the repository. git ignores `progress/` and `PROGRESS.md`,
+so a fresh clone holds no one's progress. If you copied a folder that
+already has progress in it, start clean:
 
 ```bash
 gnclab reset --yes
 ```
 
-`progress/` holds your scores and the examiner's notes. If you commit it
-to a public fork, everyone can read them.
+`progress/` holds your scores and the examiner's notes. It stays on your
+computer and git does not upload it. Copy the folder to keep a backup, or
+set `GNCLAB_PROGRESS_DIR` to a folder that you back up. Do not commit it
+to a public fork: everyone could read it.
 
 ### Update to a new course version
 
 ```bash
 git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git   # once
 git pull --no-rebase upstream main
-pip install -e .
+pip install -e . -c constraints.txt
 ```
 
 Then run `gnclab lessons`. It builds the notebooks of new lessons and
@@ -226,6 +230,16 @@ Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
 Then run `gnclab lessons`. It moves your old notebooks unchanged from
 `lessons/` to `notebooks/`. Because they have no lesson version, it lists
 them; `gnclab lessons --force` rebuilds them and saves the old ones first.
+
+#### Once: `PROGRESS.md` is no longer in git
+
+git now ignores `PROGRESS.md` and `progress/`: your progress stays on your
+computer. `progress/` is not affected by a pull. If `git pull` stops with
+"Your local changes to the following files would be overwritten" for
+`PROGRESS.md`, run `git checkout -- PROGRESS.md` and pull again. If you
+committed it, the merge reports a conflict "deleted in upstream":
+`git rm --cached PROGRESS.md` ends it. Then run `gnclab status --write` to
+make the file again from `progress/`.
 
 ### Conventions
 

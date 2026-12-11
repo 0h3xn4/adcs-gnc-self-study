@@ -1,9 +1,16 @@
 """Self-tests of the lecture audio pipeline (no rendering, no voice model)."""
 
+import os
+
 import numpy as np
 import pytest
 
-pytest.importorskip("manim")
+# CI's "lectures" job sets GNCLAB_LECTURES=1: there a missing manim is an
+# error, so the job cannot pass by skipping every test.
+if os.environ.get("GNCLAB_LECTURES") == "1":
+    import manim  # noqa: F401
+else:
+    pytest.importorskip("manim")
 
 from gnclab import audio_audit as aa  # noqa: E402
 from gnclab import lecture_anim as la  # noqa: E402

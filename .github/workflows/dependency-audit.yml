@@ -1,0 +1,57 @@
+name: dependency-audit
+# Checks the tested dependency set (constraints.txt) for known vulnerabilities,
+# and tests the tool with the newest versions of the day. Runs when the
+# dependencies change, on main, and once a week (a failed weekly run e-mails
+# the repository owner).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - pyproject.toml
+      - constraints.txt
+      - .github/workflows/dependency-audit.yml
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # pip-audit reads constraints.txt for the Python of the job (markers), so the
+  # oldest and the newest Python together cover the pinned lines. Not 3.10:
+  # it reached end of life in October 2026, and pillow, tornado and soupsieve
+  # no longer publish fixes for it (their 3.10 pins have known advisories).
+  audit:
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install "pip-audit>=2.7"
+      - run: pip-audit --requirement constraints.txt --no-deps --disable-pip --progress-spinner off
+
+  # Not on pull requests: a new upstream release must not block unrelated work.
+  # When this fails, update constraints.txt (command in its header) in a PR.
+  latest-deps:
+    if: github.event_name != 'pull_request'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.14"
+      - run: pip install --upgrade -e ".[test]"
+      - run: python -m pytest tests -q

@@ -2,9 +2,6 @@
 __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
-progress/*.tmp
-progress/*.bak
-progress/state.lock
 .pytest_cache/
 media/
 lectures/build/
@@ -14,3 +11,8 @@ transfer/
 # with a notebook you ran).
 /notebooks/
 lessons/**/*.ipynb
+# Your progress (scores, examiner notes) stays on your computer: git never
+# uploads it. `gnclab status --write` makes PROGRESS.md from it.
+/progress/*
+!/progress/.gitkeep
+/PROGRESS.md
