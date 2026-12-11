@@ -8,10 +8,13 @@ marked correct, and the "expected" value the tool prints must itself be
 accepted.
 """
 
+import re
+
 import numpy as np
 import pytest
 
 from gnclab import answers, content, drills
+from gnclab.paths import repo_root
 
 GENERATORS = [
     pytest.param(cid, gen, id=f"{cid}:{gen.__name__}")
@@ -118,3 +121,20 @@ def test_miss_shows_value_that_passes(monkeypatch, capsys):
     p, out = _session(monkeypatch, capsys, "0")
     shown = out.split("expected ")[1].split()[0]
     assert _ok(p, answers.parse(shown))
+
+
+@pytest.mark.parametrize("cid,gen", GENERATORS)
+def test_every_generator_has_an_independent_check(cid, gen):
+    """AUD-03: each generator is named in a test of its module.
+
+    The test must recompute the answer by an independent method (another
+    formula, scipy, python-control, simulation) from the printed prompt.
+    "Prompt not empty, answer finite" is not a check.
+    """
+    mid = cid.split(".")[0]
+    files = [repo_root() / "tests" / f"test_{mid}.py"]
+    if mid == "m01":
+        files.append(repo_root() / "tests" / "test_tool.py")
+    text = "\n".join(f.read_text(encoding="utf-8") for f in files if f.exists())
+    assert re.search(rf"\b{gen.__name__}\b", text), (
+        f"{cid}: no test in {', '.join(f.name for f in files)} names {gen.__name__}")

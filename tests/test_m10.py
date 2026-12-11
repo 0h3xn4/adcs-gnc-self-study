@@ -394,3 +394,25 @@ def test_workspace_stub_raises_not_implemented():
 def test_lesson_text_mentions_c_files():
     text = (repo_root() / "lessons/m10/L3_flight_code_c.md").read_text()
     assert "workspace/m10_c/gnc.c" in text and "workspace/m10_c/gnc.h" in text
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def test_hover_thrust_drill_vs_wrench_balance():
+    from gnclab import answers
+    from gnclab.content.m10 import g_hover_thrust
+    rng = np.random.default_rng(0)
+    for _ in range(100):
+        p = g_hover_thrust(rng)
+        m = _val(p.prompt, "mass")
+        weight = m * 9.81
+        # equal rotor thrusts with zero torque: solve the wrench balance by cross products
+        f = np.full(4, weight / 4)
+        total, torque = _wrench_by_cross_products(f, 0.12, 0.016)
+        assert np.isclose(total, weight) and np.allclose(torque, 0)
+        if "thrust-to-weight" in p.prompt:
+            fmax = _val(p.prompt, "maximum thrust")
+            ref = _wrench_by_cross_products(np.full(4, fmax), 0.12, 0.016)[0] / weight
+        else:
+            ref = f[0]
+        assert answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol)
