@@ -1197,7 +1197,7 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(fr), FadeIn(ans[3]), FadeIn(cmp_), run_time=1.0)
             self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.3), run_time=2.2)
-        txt = ("With one pass, the position is not determined at all. Two passes give about one hundred ten meters. "
+        txt = ("With one pass, the state is not fully determined. Two passes give about one hundred ten meters. "
                "All six give about ten.")
         with self.S(txt, tone="key") as t:
             T = self.sent_times(t, txt, "key")
