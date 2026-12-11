@@ -897,7 +897,7 @@ class Lecture(LectureScene):
         assert rcol.height < CY1 - CY0 - 0.3, rcol.height
         rcol.move_to([RX, -0.15, 0])
         txt = ("Let's compute it. The cart moves at one meter per second, from position zero. A thrust of two meters per "
-               "second squared is held for one second. Phi times x moves it by one meter. Gamma times u adds one more meter, and two "
+               "second squared is held for one second. The transition matrix moves it by one meter. Gamma times u adds one more meter, and two "
                "meters per second.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
