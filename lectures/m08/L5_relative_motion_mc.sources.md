@@ -171,19 +171,23 @@ Hanson & Beard Eqs. (24)–(26) agree. Remarks, no disagreement in substance:
   signal hiccup in three wordings and now reads "Less, in this example. With
   two thirds of an orbit, you need under one meter per second in total. …";
   "through Phi r v" at the end of a clause was transcribed "Rv, Rv" and now
-  reads "the block Phi r v maps a velocity error …".
+  reads "one matrix, Phi r v, maps a velocity error …" ("the block Phi r v" was
+  heard "the block Vrv").
 - Listen check (faster-whisper small.en, cut clips): LDEF, Orbiter, Gemini,
   Apollo, R-bar, Hill's, Coriolis, oscillator, secular drift, phi (fee),
   D seven / D eight, "one minus p, raised to the power N" are heard right.
   "Clohessy" is transcribed "Chlohesi" (the sound is close; spelling only).
 - Remaining take-check items are recogniser ambiguities: "nineteen seventy
   eight" written 1978, "brakes" written "breaks", "an" / "in", "two thousand"
-  written 2,000.
+  written 2,000, "simulations" / "simulation", "braking" / "breaking".
+  Open: "one matrix, Phi r v," is transcribed "Vrv" in this one clip (three
+  wordings tried; "Phi r v" is heard "phi rv" in the other clips). Audio audit
+  (43 cues): no clipping, clicks or overlaps, peak 0.766.
 
 ## Render
 
-Final render (scratchpad `lectures_v4/m08/L5.mp4`): see the summary line in
-the final report. 0 visual findings, 0 style warnings, five intended pauses
+Final render (scratchpad `lectures_v4/m08/L5.mp4`): 8.1 min (484 s), 43
+narration blocks, 1282 words, 30 citations. 0 visual findings, 0 style warnings, five intended pauses
 (2.7 s prediction pauses in chapters 1, 2, 4, 5; 3.7 s quick-check pause in
 chapter 3). Frame review: a frame at the end of every block (contact sheets)
 after each full render; fixes made: label overlaps (deputy/chief, +Y and C

@@ -1250,7 +1250,7 @@ class Lecture(LectureScene):
                      MathTex(r"P_{miss} = \Phi_{rv}\,P_{\Delta v}\,\Phi_{rv}^T", font_size=MT, color=LIN),
                      Text("linear covariance analysis", font_size=TX, color=LIN)).arrange(DOWN, buff=0.5)
         lin.move_to([0, 0.3, 0])
-        txt = ("Because the CW model is linear, the block Phi r v maps a velocity error at the start to a position "
+        txt = ("Because the CW model is linear, one matrix, Phi r v, maps a velocity error at the start to a position "
                "error at arrival. The same matrix maps the covariance. That is linear covariance analysis.")
         with self.S(txt, cite="lesson m08 L5; Vallado §10.6, p. 781, Eq. (10-29); §10.8.4, p. 825") as t:
             T = self.sent_times(t, txt)

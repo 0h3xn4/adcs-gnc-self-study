@@ -1176,10 +1176,9 @@ class Lecture(LectureScene):
                              Text("position sigma (m)", font_size=TS, color=OKC), xlab_right=True,
                              xticks=[(xs[i], str(i + 1)) for i in range(NPASS)],
                              yticks=[(Y(1), "1"), (Y(10), "10"), (Y(100), "100"), (Y(1000), "1000")])
-        top1 = VGroup(Text("not determined", font_size=TS, color=BAD), Text("(Λ singular)", font_size=TS, color=BAD)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
-        top1.next_to([xs[0] + 0.35, y1 - 0.3, 0], RIGHT, buff=0.1).align_to([0, y1 - 0.2, 0], UP)
-        self.req(top1.get_left()[0] > xs[0] and top1.get_right()[0] < x1, 14)
+        top1 = Text("not determined (Λ singular)", font_size=TS, color=BAD)
+        top1.next_to([xs[0] + 0.35, y1 - 0.25, 0], RIGHT, buff=0.1)
+        self.req(top1.get_left()[0] > xs[0] and top1.get_right()[0] < 2.6, 14)
         vals = VGroup(MathTex(f"{SIGPOS_K[1]:.0f}", font_size=MS, color=OKC).next_to(bars[1], UP, buff=0.12),
                       MathTex(f"{SIGPOS_K[-1]:.0f}", font_size=MS, color=OKC).next_to(bars[-1], UP, buff=0.12))
         ans = VGroup(Text("No.", font_size=TX, color=OKC),
