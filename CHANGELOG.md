@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-12-11
+
+### Added
+
+- `gnclab --version`. `gnclab status` and `PROGRESS.md` show the version;
+  each `progress/log.jsonl` event records the version and a local time with
+  its UTC offset.
+
+### Changed
+
+- Minimum versions: `jupyterlab>=4.6.4`, `pytest>=9.0.3` and, for lectures,
+  `markdown>=3.8.1`, past known security advisories.
+
+### Fixed
+
+- The package docstring (`help(gnclab)`) no longer shows a derivation answer.
+- The CLI no longer crashes in a console that is not UTF-8 (for example
+  cp1252); progress files and lesson sources are read and written as UTF-8.
+- After a non-editable install (`pip install .`), commands now stop with a
+  message to install with `pip install -e .`, instead of reporting
+  "0/0 checks passed".
+
 ## [0.10.0] - 2026-12-11
 
 ### Added
