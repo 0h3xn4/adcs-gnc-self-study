@@ -637,6 +637,10 @@ PHONON_RESPELL = {
     r"([Pp])erifocal": r"\1erry-focal",
     r"([Oo])sculat(\w*)": r"\1sk-you-lat\2",   # M04 L2: "oscillating" in 2 of 3 takes without it
     r"Gauss": "Gowss",   # M05 L3: "Goss Markov" in 2 clips; "Gowss" heard as "Gauss" 6 of 6 ("Gaussian" is not touched)
+    # M07 (2026-12-11): a lone lowercase "s" (the Laplace variable, a sensor position) was dropped or merged
+    # ("in s" -> "incest", "the letter s is" -> "the letters is", "sits at s," -> "sits at"). Capital "S" was
+    # heard as the letter in 30 of 30 takes over 5 contexts. Possessives ("Ackermann's") are not touched.
+    r"(?<!['’])s": "S",
 }
 
 
