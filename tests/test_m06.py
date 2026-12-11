@@ -465,7 +465,7 @@ def test_ids_and_bank_sizes():
 
 
 def test_graders_only_call_stub_functions():
-    stub = importlib.import_module("workspace.m06_nav")
+    stub = importlib.import_module("gnclab.stubs.m06_nav")
     names = {n for n, f in inspect.getmembers(stub, inspect.isfunction)
              if f.__module__ == stub.__name__}
     used = set()
@@ -475,7 +475,7 @@ def test_graders_only_call_stub_functions():
 
 
 def test_stub_functions_raise_not_implemented():
-    stub = importlib.import_module("workspace.m06_nav")
+    stub = importlib.import_module("gnclab.stubs.m06_nav")
     for name, fn in inspect.getmembers(stub, inspect.isfunction):
         if fn.__module__ != stub.__name__:
             continue

@@ -380,7 +380,7 @@ def test_contract_header_copies_are_identical():
 
 
 def test_workspace_stub_raises_not_implemented():
-    ws = importlib.import_module("workspace.m10_sixdof")
+    ws = importlib.import_module("gnclab.stubs.m10_sixdof")
     given = {"default_params", "default_scenario"}
     for name, fn in inspect.getmembers(ws, inspect.isfunction):
         if fn.__module__ != ws.__name__ or name in given:
