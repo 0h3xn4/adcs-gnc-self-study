@@ -1020,7 +1020,7 @@ class Lecture(LectureScene):
                 self.at(t, T[i + 1][0])
                 self.play(Create(cs[r]), FadeIn(leg[i]), run_time=1.6)
 
-        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.0, -2.2))
+        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.1, -2.05))
         self.fitw(d8, 5.2)
         txt = ("The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks "
                "you for the damping ratio.")
@@ -1030,12 +1030,11 @@ class Lecture(LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(d8), run_time=0.8)
 
-        fbs = VGroup(Text("book example:", font_size=TS, color=GREY_B),
-                     Text("inner loop", font_size=TX, color=TGT),
+        fbs = VGroup(Text("book example: inner loop", font_size=TS, color=GREY_B),
                      Text("10 × outer bandwidth", font_size=TX, color=TGT)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        self.fitw(fbs, 5.0)
-        fbs.move_to(P3(4.0, -1.35))
+        self.fitw(fbs, 5.3)
+        fbs.move_to(P3(3.95, -1.3))
         txt = ("In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. "
                "And it treats "
                "the split as valid only when the inner loop is fast compared to the outer one.")
@@ -1046,7 +1045,7 @@ class Lecture(LectureScene):
 
         txt = "Keep the outer loop well below the inner one. The book's example uses a factor of ten."
         with self.S(txt, cite="FBS §12.6, pp. 12-27–12-28", tone="key") as t:
-            self.play(Indicate(fbs[1:], color=TGT, scale_factor=1.08), run_time=1.2)
+            self.play(Indicate(fbs[1], color=TGT, scale_factor=1.08), run_time=1.2)
 
     # ==================================================================
     # 3 · The mixer
