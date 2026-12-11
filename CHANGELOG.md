@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.2] - 2026-12-11
+
+### Added
+
+- `gnclab check` prints "Running the <lesson> grader..." at once and has a
+  time limit: `GNCLAB_CHECK_TIMEOUT` (default 300 s) or
+  `check(lesson, timeout=...)` in a notebook.
+
+### Fixed
+
+- A grader that hangs (for example a solver that does not converge) now
+  stops at the time limit, names the check that did not finish, and is not
+  recorded.
+- A grader file that cannot load now shows its error as a failed check, and
+  a run in which no check ran shows pytest's output. Neither is recorded,
+  so "0/0 checks passed" no longer appears.
+- A crash of the grader process (for example a segmentation fault in the
+  M10 C code) now fails only the check that crashed; the other checks still
+  run.
+
 ## [0.10.1] - 2026-12-11
 
 ### Added
