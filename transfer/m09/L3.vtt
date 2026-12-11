@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.260
+Welcome to Module nine, lesson three. Picture a test rocket built by Masten Space Systems. Over three years, it made seven test flights with NASA's Jet Propulsion Laboratory. One flight included a divert of seven hundred fifty meters.
+
+00:00:15.800 --> 00:00:31.220
+The campaign showed that real time optimization on board is feasible on spaceflight processors. Its algorithm computes a landing trajectory in about a tenth of a second, on a one point four gigahertz processor. Today you build the basic problem behind it.
+
+00:00:31.767 --> 00:00:44.667
+Here is where you are. Lesson two gave you polynomial guidance. Its law has no thrust limits built in. This lesson adds those limits, using convex optimization. The module project then compares the two.
+
+00:00:45.200 --> 00:00:57.630
+Let's look back at lesson two. ZEM is the miss of a coast, with gravity inside. The minimum energy command is a straight line in time. And the final time came from a search for the least delta v.
+
+00:00:58.617 --> 00:01:12.557
+By the end, you can do three things. First, explain why the thrust limits are not convex, and how a slack fixes that without loss. Second, build the minimum fuel problem as a cone program. Third, search the time of flight.
+
+00:01:13.433 --> 00:01:16.883
+Here is the plan. Five ideas, then a short recap.
+
+00:01:17.433 --> 00:01:32.723
+Lesson two treated the engine as one acceleration limit. A real engine has a maximum thrust. It also has a minimum, because combustion becomes unstable at small thrust. So the thrust vector must lie in a ring, between two circles.
+
+00:01:33.267 --> 00:01:49.077
+Here is the full problem. Minimize the integral of the thrust magnitude. The mass drops at a rate alpha times the thrust, where alpha is one over specific impulse times g zero. The lander must stop at the site, and stay inside a glide slope cone above it.
+
+00:01:49.800 --> 00:01:56.560
+Here is a question for you. Take two allowed thrust vectors, on opposite sides of the ring. Is their average allowed?
+
+00:01:59.200 --> 00:02:09.380
+No. The average lands in the hole, below the minimum thrust. A set is convex when the line between any two of its points stays inside. The ring fails this test.
+
+00:02:09.900 --> 00:02:24.150
+Why care? In a convex problem, every local minimum is a global minimum. And interior point solvers need a number of steps that grows only polynomially with the problem size. That makes convex methods safer for autonomous vehicles.
+
+00:02:25.150 --> 00:02:29.650
+The ring of allowed thrust is not convex. Our first job is to remove the hole.
+
+00:02:30.533 --> 00:02:47.583
+Now here is the trick. Across, you see one thrust component, and the old allowed set with its hole. Now add one more number, a slack called gamma, going up. Keep gamma between the minimum and the maximum thrust. Then ask only that the thrust magnitude is at most gamma.
+
+00:02:48.133 --> 00:03:04.043
+The new set is a solid wedge, with no hole, so it is convex. Points on its slanted edges, where the thrust equals gamma, were allowed before. Points inside are new. There, the engine burns for gamma but delivers less, so it wastes fuel.
+
+00:03:04.767 --> 00:03:08.307
+Before I show it. Where on the wedge will the optimal solution sit?
+
+00:03:10.933 --> 00:03:24.793
+On the edge. A paper from two thousand seven proved it, with the maximum principle. At the optimum, the thrust magnitude equals gamma. So the relaxed problem solves the original one. That is called lossless convexification.
+
+00:03:25.583 --> 00:03:32.013
+In plain words, the relaxed engine may claim more thrust than it delivers. At the optimum, it never does.
+
+00:03:32.733 --> 00:03:38.853
+This proof needs conditions on the problem. Malyuta and coauthors check each of them for a Mars landing example.
+
+00:03:39.850 --> 00:03:44.720
+Fill the hole with a slack. The optimum still sits on the edge, so nothing is lost.
+
+00:03:45.600 --> 00:03:54.640
+One problem is left. The acceleration is thrust over mass, and the mass keeps changing as fuel burns. That ratio of two unknowns is not linear.
+
+00:03:55.167 --> 00:04:11.737
+So change variables. Let u be thrust over mass, sigma be gamma over mass, and z the log of the mass. Now the acceleration is u plus g, which is linear. The rate of z is minus alpha times sigma. And the length of u stays below sigma.
+
+00:04:12.517 --> 00:04:22.017
+So the hard part, the division by the mass, is gone. The mass now lives only in z. And while sigma is constant, z falls along a straight line.
+
+00:04:22.967 --> 00:04:27.577
+Here is a question for you. You want the least fuel. Which final z do you want?
+
+00:04:31.200 --> 00:04:42.150
+The largest one. Minimum fuel means the most mass left, so the largest final z. And z falls by alpha times the integral of sigma. So you minimize the integral of sigma.
+
+00:04:42.667 --> 00:05:02.967
+One catch remains. The thrust bounds become rho times e to the minus z. Malyuta and coauthors replace these exponentials by Taylor polynomials around a reference mass. Finding them is derivations D five and D six. Together with bounds on z, the result is conservative. It never allows a thrust outside the true limits.
+
+00:05:03.950 --> 00:05:08.740
+Thrust and slack per unit mass, and the log of the mass, make the dynamics linear.
+
+00:05:09.633 --> 00:05:21.073
+Now make it finite. Split the flight into N equal steps, and hold u and sigma constant on each step. That is a zero order hold. Then the discrete steps are exact at the nodes.
+
+00:05:21.600 --> 00:05:32.490
+Find the two matrices of each step yourself, in the notebook. Constraints hold at the nodes only. Between nodes, the path can cut a little through a constraint. More nodes reduce that.
+
+00:05:33.033 --> 00:05:39.633
+Malyuta and coauthors use this same method for their own Mars example, with a zero order hold and one second steps.
+
+00:05:40.167 --> 00:05:59.657
+Now everything is a second order cone program. Let's solve one. The vehicle is the Mars lander from Malyuta and coauthors, with a thrust between about five and thirteen kilonewtons. The start is our own. Two kilometers out, one and a half up, moving away at forty meters per second, and sinking at thirty.
+
+00:06:00.400 --> 00:06:03.700
+Before I show it. What shape will the thrust magnitude have?
+
+00:06:06.333 --> 00:06:19.353
+Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust stays on its bounds, except for brief switches. Researchers proved this shape optimal for point mass landing.
+
+00:06:19.900 --> 00:06:30.470
+Now the slack check. At every node, the thrust magnitude equals gamma, to a hundredth of a newton. The path touches the glide slope cone early in the flight, and again near the end.
+
+00:06:31.200 --> 00:06:36.280
+Time for a quick check. Does the minimum energy law of lesson two stay within these limits?
+
+00:06:39.900 --> 00:06:49.200
+No. With the same flight time, its smooth thrust starts above the maximum. Closed form polynomial guidance cannot handle many such constraints.
+
+00:06:50.183 --> 00:06:55.773
+Hold the inputs, impose the cones at the nodes, and one solver call gives the minimum fuel path.
+
+00:06:56.667 --> 00:07:05.227
+One number is still fixed inside the program, the final time. Too short, and the problem has no solution. The solver reports it as infeasible.
+
+00:07:05.967 --> 00:07:10.397
+Here is a question for you. How does the fuel change as the final time grows?
+
+00:07:13.033 --> 00:07:19.543
+Let's compute it, solving once every two seconds. Below about forty eight seconds, the problem has no solution.
+
+00:07:20.067 --> 00:07:26.617
+The fuel falls to a minimum near fifty six seconds, about two hundred forty three kilograms. Then it rises again.
+
+00:07:27.383 --> 00:07:40.483
+Why does it climb for long flights? The engine can never switch off. So every extra second burns at least the minimum thrust. Here the fuel grows by about two point two kilograms per second, close to that minimum burn rate.
+
+00:07:41.200 --> 00:07:57.610
+Malyuta and coauthors note that the fuel is unimodal in the final time, so they use a golden section search. Start from the best bracket of the coarse grid. Each step costs one full solve, and the bracket shrinks. Nine solves pin the minimum near fifty five and a half seconds.
+
+00:07:58.583 --> 00:08:03.573
+Search the final time outside the solver. Every point on that curve is a full convex solve.
+
+00:08:04.467 --> 00:08:07.307
+Here are the five ideas again, one picture each.
+
+00:08:08.283 --> 00:08:26.303
+First, the thrust ring has a hole, so it is not convex. A slack fills the hole, and the optimum stays on the edge. New variables make the dynamics linear. A zero order hold and one cone program give a max, min, max thrust. And the final time is a search outside the solver.
+
+00:08:27.200 --> 00:08:35.180
+Next, open the lesson notebook. Write the three functions, and run the lesson check. Then derive D five and D six on paper.

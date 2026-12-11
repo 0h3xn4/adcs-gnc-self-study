@@ -1,0 +1,605 @@
+{
+ "id": "m09.L3",
+ "title": "Convex powered-descent guidance",
+ "duration": 516.2,
+ "chapters": [
+  {
+   "title": "Convex powered-descent guidance",
+   "start": 0.0
+  },
+  {
+   "title": "1 · The engine breaks convexity",
+   "start": 77.4
+  },
+  {
+   "title": "2 · A slack that costs nothing",
+   "start": 150.5
+  },
+  {
+   "title": "3 · New variables: linear dynamics",
+   "start": 225.6
+  },
+  {
+   "title": "4 · Discretize and solve",
+   "start": 309.6
+  },
+  {
+   "title": "5 · Search the time of flight",
+   "start": 416.7
+  },
+  {
+   "title": "Recap",
+   "start": 484.5
+  }
+ ],
+ "long_silences": [
+  {
+   "start": 116.5,
+   "length": 2.8
+  },
+  {
+   "start": 188.2,
+   "length": 2.7
+  },
+  {
+   "start": 267.5,
+   "length": 3.7
+  },
+  {
+   "start": 363.7,
+   "length": 2.7
+  },
+  {
+   "start": 396.2,
+   "length": 3.7
+  },
+  {
+   "start": 430.4,
+   "length": 2.7
+  }
+ ],
+ "style_warnings": [],
+ "citations": [
+  {
+   "time": 0.0,
+   "cite": "Malyuta Survey §3.1, p. 34; Malyuta Tutorial p. 44, Fig. 18",
+   "text": "Welcome to Module nine, lesson three. Picture a test rocket built by Masten Space Systems. Over three years, it made seven test flights with NASA's Jet Propulsion Laboratory. One flight included a divert of seven hundred fifty meters."
+  },
+  {
+   "time": 15.8,
+   "cite": "Malyuta Survey §3.1, pp. 33–34",
+   "text": "The campaign showed that real time optimization on board is feasible on spaceflight processors. Its algorithm computes a landing trajectory in about a tenth of a second, on a one point four gigahertz processor. Today you build the basic problem behind it."
+  },
+  {
+   "time": 45.2,
+   "cite": "Malyuta Survey §3.1, pp. 31–32, Eqs. (60)–(61); lesson m09 L2",
+   "text": "Let's look back at lesson two. ZEM is the miss of a coast, with gravity inside. The minimum energy command is a straight line in time. And the final time came from a search for the least delta v."
+  },
+  {
+   "time": 77.4,
+   "cite": "Malyuta Survey §2.3, p. 20, Eq. (37); Malyuta Tutorial p. 8, Eq. (S1), Fig. S1",
+   "text": "Lesson two treated the engine as one acceleration limit. A real engine has a maximum thrust. It also has a minimum, because combustion becomes unstable at small thrust. So the thrust vector must lie in a ring, between two circles."
+  },
+  {
+   "time": 93.3,
+   "cite": "Malyuta Survey §3.1, pp. 32–33, Problem (63); Malyuta Tutorial p. 45, Eqs. (95)–(96)",
+   "text": "Here is the full problem. Minimize the integral of the thrust magnitude. The mass drops at a rate alpha times the thrust, where alpha is one over specific impulse times g zero. The lander must stop at the site, and stay inside a glide slope cone above it."
+  },
+  {
+   "time": 119.2,
+   "cite": "Malyuta Tutorial p. 5, Eq. (2); p. 8, Fig. S1",
+   "text": "No. The average lands in the hole, below the minimum thrust. A set is convex when the line between any two of its points stays inside. The ring fails this test."
+  },
+  {
+   "time": 129.9,
+   "cite": "Malyuta Tutorial pp. 3, 5–6",
+   "text": "Why care? In a convex problem, every local minimum is a global minimum. And interior point solvers need a number of steps that grows only polynomially with the problem size. That makes convex methods safer for autonomous vehicles."
+  },
+  {
+   "time": 144.7,
+   "cite": "Malyuta Tutorial p. 8, Fig. S1",
+   "text": "The ring of allowed thrust is not convex. Our first job is to remove the hole."
+  },
+  {
+   "time": 150.5,
+   "cite": "Malyuta Survey §2.3, p. 20, Eq. (38), Fig. 4; Malyuta Tutorial p. 8, Eq. (S2)",
+   "text": "Now here is the trick. Across, you see one thrust component, and the old allowed set with its hole. Now add one more number, a slack called gamma, going up. Keep gamma between the minimum and the maximum thrust. Then ask only that the thrust magnitude is at most gamma."
+  },
+  {
+   "time": 168.1,
+   "cite": "Malyuta Tutorial p. 8, Eqs. (S2)–(S4); p. 45, Eq. (97d)",
+   "text": "The new set is a solid wedge, with no hole, so it is convex. Points on its slanted edges, where the thrust equals gamma, were allowed before. Points inside are new. There, the engine burns for gamma but delivers less, so it wastes fuel."
+  },
+  {
+   "time": 190.9,
+   "cite": "Malyuta Survey §2.3, pp. 20–21, Eq. (38), Fig. 4; Malyuta Tutorial pp. 3, 8",
+   "text": "On the edge. A paper from two thousand seven proved it, with the maximum principle. At the optimum, the thrust magnitude equals gamma. So the relaxed problem solves the original one. That is called lossless convexification."
+  },
+  {
+   "time": 205.3,
+   "cite": "Malyuta Survey §2.3, pp. 20–21; Malyuta Tutorial p. 8",
+   "text": "In plain words, the relaxed engine may claim more thrust than it delivers. At the optimum, it never does."
+  },
+  {
+   "time": 212.7,
+   "cite": "Malyuta Tutorial pp. 46–47",
+   "text": "This proof needs conditions on the problem. Malyuta and coauthors check each of them for a Mars landing example."
+  },
+  {
+   "time": 219.4,
+   "cite": "Malyuta Survey §2.3, pp. 20–21",
+   "text": "Fill the hole with a slack. The optimum still sits on the edge, so nothing is lost."
+  },
+  {
+   "time": 225.6,
+   "cite": "Malyuta Tutorial p. 45, Eq. (97c)",
+   "text": "One problem is left. The acceleration is thrust over mass, and the mass keeps changing as fuel burns. That ratio of two unknowns is not linear."
+  },
+  {
+   "time": 235.2,
+   "cite": "Malyuta Tutorial p. 45, Eqs. (98)–(99), (104c)–(104g)",
+   "text": "So change variables. Let u be thrust over mass, sigma be gamma over mass, and z the log of the mass. Now the acceleration is u plus g, which is linear. The rate of z is minus alpha times sigma. And the length of u stays below sigma."
+  },
+  {
+   "time": 252.3,
+   "cite": "Malyuta Tutorial p. 45, Eqs. (98)–(99)",
+   "text": "So the hard part, the division by the mass, is gone. The mass now lives only in z. And while sigma is constant, z falls along a straight line."
+  },
+  {
+   "time": 271.2,
+   "cite": "Malyuta Tutorial p. 45, Eq. (99) and text after it",
+   "text": "The largest one. Minimum fuel means the most mass left, so the largest final z. And z falls by alpha times the integral of sigma. So you minimize the integral of sigma."
+  },
+  {
+   "time": 282.7,
+   "cite": "Malyuta Tutorial pp. 45–46, Eqs. (100)–(103), Lemma 2 as cited (D5, D6 withheld)",
+   "text": "One catch remains. The thrust bounds become rho times e to the minus z. Malyuta and coauthors replace these exponentials by Taylor polynomials around a reference mass. Finding them is derivations D five and D six. Together with bounds on z, the result is conservative. It never allows a thrust outside the true limits."
+  },
+  {
+   "time": 303.5,
+   "cite": "Malyuta Tutorial p. 45, Eqs. (98)–(99)",
+   "text": "Thrust and slack per unit mass, and the log of the mass, make the dynamics linear."
+  },
+  {
+   "time": 309.6,
+   "cite": "lesson m09 L3; Malyuta Tutorial p. 30",
+   "text": "Now make it finite. Split the flight into N equal steps, and hold u and sigma constant on each step. That is a zero order hold. Then the discrete steps are exact at the nodes."
+  },
+  {
+   "time": 321.6,
+   "cite": "lesson m09 L3; Malyuta Tutorial p. 52",
+   "text": "Find the two matrices of each step yourself, in the notebook. Constraints hold at the nodes only. Between nodes, the path can cut a little through a constraint. More nodes reduce that."
+  },
+  {
+   "time": 333.0,
+   "cite": "Malyuta Tutorial p. 47",
+   "text": "Malyuta and coauthors use this same method for their own Mars example, with a zero order hold and one second steps."
+  },
+  {
+   "time": 340.2,
+   "cite": "Malyuta Tutorial pp. 45–47, Problem (104), Eq. (108); start: computed example",
+   "text": "Now everything is a second order cone program. Let's solve one. The vehicle is the Mars lander from Malyuta and coauthors, with a thrust between about five and thirteen kilonewtons. The start is our own. Two kilometers out, one and a half up, moving away at forty meters per second, and sinking at thirty."
+  },
+  {
+   "time": 366.3,
+   "cite": "Malyuta Survey §3.1, p. 33, Fig. 11 (p. 34); Malyuta Tutorial pp. 44, 47",
+   "text": "Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust stays on its bounds, except for brief switches. Researchers proved this shape optimal for point mass landing."
+  },
+  {
+   "time": 399.9,
+   "cite": "Malyuta Survey §3.1, pp. 32–33; computed",
+   "text": "No. With the same flight time, its smooth thrust starts above the maximum. Closed form polynomial guidance cannot handle many such constraints."
+  },
+  {
+   "time": 409.7,
+   "cite": "Malyuta Tutorial pp. 3, 45–47",
+   "text": "Hold the inputs, impose the cones at the nodes, and one solver call gives the minimum fuel path."
+  },
+  {
+   "time": 416.7,
+   "cite": "lesson m09 L3; Malyuta Survey §2.3, p. 20",
+   "text": "One number is still fixed inside the program, the final time. Too short, and the problem has no solution. The solver reports it as infeasible."
+  },
+  {
+   "time": 447.1,
+   "cite": "Malyuta Survey §3.1, p. 33, Eqs. (63c)–(63d); computed",
+   "text": "Why does it climb for long flights? The engine can never switch off. So every extra second burns at least the minimum thrust. Here the fuel grows by about two point two kilograms per second, close to that minimum burn rate."
+  },
+  {
+   "time": 461.2,
+   "cite": "Malyuta Tutorial p. 47 (golden search; unimodal, citing Blackmore et al. 2010); lesson m09 L3",
+   "text": "Malyuta and coauthors note that the fuel is unimodal in the final time, so they use a golden section search. Start from the best bracket of the coarse grid. Each step costs one full solve, and the bracket shrinks. Nine solves pin the minimum near fifty five and a half seconds."
+  },
+  {
+   "time": 478.1,
+   "cite": "lesson m09 L3; Malyuta Tutorial p. 47",
+   "text": "Search the final time outside the solver. Every point on that curve is a full convex solve."
+  },
+  {
+   "time": 487.8,
+   "cite": "Malyuta Survey §2.3, pp. 20–21; §3.1, p. 33; Malyuta Tutorial pp. 45–47",
+   "text": "First, the thrust ring has a hole, so it is not convex. A slack fills the hole, and the optimum stays on the edge. New variables make the dynamics linear. A zero order hold and one cone program give a max, min, max thrust. And the final time is a search outside the solver."
+  }
+ ],
+ "narration": [
+  {
+   "start": 0.0,
+   "end": 15.26,
+   "text": "Welcome to Module nine, lesson three. Picture a test rocket built by Masten Space Systems. Over three years, it made seven test flights with NASA's Jet Propulsion Laboratory. One flight included a divert of seven hundred fifty meters.",
+   "tone": "normal",
+   "wav": "04d24ae5d09118e8.wav"
+  },
+  {
+   "start": 15.8,
+   "end": 31.22,
+   "text": "The campaign showed that real time optimization on board is feasible on spaceflight processors. Its algorithm computes a landing trajectory in about a tenth of a second, on a one point four gigahertz processor. Today you build the basic problem behind it.",
+   "tone": "normal",
+   "wav": "104752886978d62c.wav"
+  },
+  {
+   "start": 31.767,
+   "end": 44.667,
+   "text": "Here is where you are. Lesson two gave you polynomial guidance. Its law has no thrust limits built in. This lesson adds those limits, using convex optimization. The module project then compares the two.",
+   "tone": "normal",
+   "wav": "16c89f0ca19352aa.wav"
+  },
+  {
+   "start": 45.2,
+   "end": 57.63,
+   "text": "Let's look back at lesson two. ZEM is the miss of a coast, with gravity inside. The minimum energy command is a straight line in time. And the final time came from a search for the least delta v.",
+   "tone": "normal",
+   "wav": "da4200ee6f2985a3.wav"
+  },
+  {
+   "start": 58.617,
+   "end": 72.557,
+   "text": "By the end, you can do three things. First, explain why the thrust limits are not convex, and how a slack fixes that without loss. Second, build the minimum fuel problem as a cone program. Third, search the time of flight.",
+   "tone": "key",
+   "wav": "deac257f67513d96.wav"
+  },
+  {
+   "start": 73.433,
+   "end": 76.883,
+   "text": "Here is the plan. Five ideas, then a short recap.",
+   "tone": "normal",
+   "wav": "419f5946000f4e39.wav"
+  },
+  {
+   "start": 77.433,
+   "end": 92.723,
+   "text": "Lesson two treated the engine as one acceleration limit. A real engine has a maximum thrust. It also has a minimum, because combustion becomes unstable at small thrust. So the thrust vector must lie in a ring, between two circles.",
+   "tone": "normal",
+   "wav": "d600f57851fe3f58.wav"
+  },
+  {
+   "start": 93.267,
+   "end": 109.077,
+   "text": "Here is the full problem. Minimize the integral of the thrust magnitude. The mass drops at a rate alpha times the thrust, where alpha is one over specific impulse times g zero. The lander must stop at the site, and stay inside a glide slope cone above it.",
+   "tone": "normal",
+   "wav": "2713832030892115.wav"
+  },
+  {
+   "start": 109.8,
+   "end": 116.56,
+   "text": "Here is a question for you. Take two allowed thrust vectors, on opposite sides of the ring. Is their average allowed?",
+   "tone": "question",
+   "wav": "7064cabe352c4058.wav"
+  },
+  {
+   "start": 119.2,
+   "end": 129.38,
+   "text": "No. The average lands in the hole, below the minimum thrust. A set is convex when the line between any two of its points stays inside. The ring fails this test.",
+   "tone": "normal",
+   "wav": "83d6dc6375fce913.wav"
+  },
+  {
+   "start": 129.9,
+   "end": 144.15,
+   "text": "Why care? In a convex problem, every local minimum is a global minimum. And interior point solvers need a number of steps that grows only polynomially with the problem size. That makes convex methods safer for autonomous vehicles.",
+   "tone": "normal",
+   "wav": "6a0345a4fb8781ef.wav"
+  },
+  {
+   "start": 145.15,
+   "end": 149.65,
+   "text": "The ring of allowed thrust is not convex. Our first job is to remove the hole.",
+   "tone": "key",
+   "wav": "fb98bd5c8a874b1a.wav"
+  },
+  {
+   "start": 150.533,
+   "end": 167.583,
+   "text": "Now here is the trick. Across, you see one thrust component, and the old allowed set with its hole. Now add one more number, a slack called gamma, going up. Keep gamma between the minimum and the maximum thrust. Then ask only that the thrust magnitude is at most gamma.",
+   "tone": "normal",
+   "wav": "1c4cc4553273773f.wav"
+  },
+  {
+   "start": 168.133,
+   "end": 184.043,
+   "text": "The new set is a solid wedge, with no hole, so it is convex. Points on its slanted edges, where the thrust equals gamma, were allowed before. Points inside are new. There, the engine burns for gamma but delivers less, so it wastes fuel.",
+   "tone": "normal",
+   "wav": "ec48d02b11acce47.wav"
+  },
+  {
+   "start": 184.767,
+   "end": 188.307,
+   "text": "Before I show it. Where on the wedge will the optimal solution sit?",
+   "tone": "question",
+   "wav": "a8829d5d81c1aa46.wav"
+  },
+  {
+   "start": 190.933,
+   "end": 204.793,
+   "text": "On the edge. A paper from two thousand seven proved it, with the maximum principle. At the optimum, the thrust magnitude equals gamma. So the relaxed problem solves the original one. That is called lossless convexification.",
+   "tone": "normal",
+   "wav": "e9c5aa99d2a9e42c.wav"
+  },
+  {
+   "start": 205.583,
+   "end": 212.013,
+   "text": "In plain words, the relaxed engine may claim more thrust than it delivers. At the optimum, it never does.",
+   "tone": "plain",
+   "wav": "6599a56e97f396f5.wav"
+  },
+  {
+   "start": 212.733,
+   "end": 218.853,
+   "text": "This proof needs conditions on the problem. Malyuta and coauthors check each of them for a Mars landing example.",
+   "tone": "normal",
+   "wav": "122f8ad9b0a479b5.wav"
+  },
+  {
+   "start": 219.85,
+   "end": 224.72,
+   "text": "Fill the hole with a slack. The optimum still sits on the edge, so nothing is lost.",
+   "tone": "key",
+   "wav": "7a4ab670fcbebb09.wav"
+  },
+  {
+   "start": 225.6,
+   "end": 234.64,
+   "text": "One problem is left. The acceleration is thrust over mass, and the mass keeps changing as fuel burns. That ratio of two unknowns is not linear.",
+   "tone": "normal",
+   "wav": "b2bb71ff22fe4cd5.wav"
+  },
+  {
+   "start": 235.167,
+   "end": 251.737,
+   "text": "So change variables. Let u be thrust over mass, sigma be gamma over mass, and z the log of the mass. Now the acceleration is u plus g, which is linear. The rate of z is minus alpha times sigma. And the length of u stays below sigma.",
+   "tone": "normal",
+   "wav": "5966fe9f799db619.wav"
+  },
+  {
+   "start": 252.517,
+   "end": 262.017,
+   "text": "So the hard part, the division by the mass, is gone. The mass now lives only in z. And while sigma is constant, z falls along a straight line.",
+   "tone": "plain",
+   "wav": "cfd8b5807cc9ab13.wav"
+  },
+  {
+   "start": 262.967,
+   "end": 267.577,
+   "text": "Here is a question for you. You want the least fuel. Which final z do you want?",
+   "tone": "question",
+   "wav": "6a170831a3cfaf32.wav"
+  },
+  {
+   "start": 271.2,
+   "end": 282.15,
+   "text": "The largest one. Minimum fuel means the most mass left, so the largest final z. And z falls by alpha times the integral of sigma. So you minimize the integral of sigma.",
+   "tone": "normal",
+   "wav": "e4cdca1412d0820c.wav"
+  },
+  {
+   "start": 282.667,
+   "end": 302.967,
+   "text": "One catch remains. The thrust bounds become rho times e to the minus z. Malyuta and coauthors replace these exponentials by Taylor polynomials around a reference mass. Finding them is derivations D five and D six. Together with bounds on z, the result is conservative. It never allows a thrust outside the true limits.",
+   "tone": "normal",
+   "wav": "9dfc071a05a6c1ac.wav"
+  },
+  {
+   "start": 303.95,
+   "end": 308.74,
+   "text": "Thrust and slack per unit mass, and the log of the mass, make the dynamics linear.",
+   "tone": "key",
+   "wav": "939635ac46200ac9.wav"
+  },
+  {
+   "start": 309.633,
+   "end": 321.073,
+   "text": "Now make it finite. Split the flight into N equal steps, and hold u and sigma constant on each step. That is a zero order hold. Then the discrete steps are exact at the nodes.",
+   "tone": "normal",
+   "wav": "00025ecbbf886c25.wav"
+  },
+  {
+   "start": 321.6,
+   "end": 332.49,
+   "text": "Find the two matrices of each step yourself, in the notebook. Constraints hold at the nodes only. Between nodes, the path can cut a little through a constraint. More nodes reduce that.",
+   "tone": "normal",
+   "wav": "abe7f001ca32fdb8.wav"
+  },
+  {
+   "start": 333.033,
+   "end": 339.633,
+   "text": "Malyuta and coauthors use this same method for their own Mars example, with a zero order hold and one second steps.",
+   "tone": "normal",
+   "wav": "9d4c63b1955e1fd1.wav"
+  },
+  {
+   "start": 340.167,
+   "end": 359.657,
+   "text": "Now everything is a second order cone program. Let's solve one. The vehicle is the Mars lander from Malyuta and coauthors, with a thrust between about five and thirteen kilonewtons. The start is our own. Two kilometers out, one and a half up, moving away at forty meters per second, and sinking at thirty.",
+   "tone": "normal",
+   "wav": "7442194124f8f268.wav"
+  },
+  {
+   "start": 360.4,
+   "end": 363.7,
+   "text": "Before I show it. What shape will the thrust magnitude have?",
+   "tone": "question",
+   "wav": "8a5ef13b07952f02.wav"
+  },
+  {
+   "start": 366.333,
+   "end": 379.353,
+   "text": "Max, min, max. Full thrust, then minimum thrust, then full thrust again. The thrust stays on its bounds, except for brief switches. Researchers proved this shape optimal for point mass landing.",
+   "tone": "normal",
+   "wav": "aff04eaa32975259.wav"
+  },
+  {
+   "start": 379.9,
+   "end": 390.47,
+   "text": "Now the slack check. At every node, the thrust magnitude equals gamma, to a hundredth of a newton. The path touches the glide slope cone early in the flight, and again near the end.",
+   "tone": "normal",
+   "wav": "ffcdf4bcd1630542.wav"
+  },
+  {
+   "start": 391.2,
+   "end": 396.28,
+   "text": "Time for a quick check. Does the minimum energy law of lesson two stay within these limits?",
+   "tone": "question",
+   "wav": "da31b98faaa891df.wav"
+  },
+  {
+   "start": 399.9,
+   "end": 409.2,
+   "text": "No. With the same flight time, its smooth thrust starts above the maximum. Closed form polynomial guidance cannot handle many such constraints.",
+   "tone": "normal",
+   "wav": "3f2d3d9653de49f8.wav"
+  },
+  {
+   "start": 410.183,
+   "end": 415.773,
+   "text": "Hold the inputs, impose the cones at the nodes, and one solver call gives the minimum fuel path.",
+   "tone": "key",
+   "wav": "04b0c053b15c1a7d.wav"
+  },
+  {
+   "start": 416.667,
+   "end": 425.227,
+   "text": "One number is still fixed inside the program, the final time. Too short, and the problem has no solution. The solver reports it as infeasible.",
+   "tone": "normal",
+   "wav": "79e5d0d63496c22b.wav"
+  },
+  {
+   "start": 425.967,
+   "end": 430.397,
+   "text": "Here is a question for you. How does the fuel change as the final time grows?",
+   "tone": "question",
+   "wav": "cbc80f7810a88b5a.wav"
+  },
+  {
+   "start": 433.033,
+   "end": 439.543,
+   "text": "Let's compute it, solving once every two seconds. Below about forty eight seconds, the problem has no solution.",
+   "tone": "normal",
+   "wav": "e691e8acbbeb24d4.wav"
+  },
+  {
+   "start": 440.067,
+   "end": 446.617,
+   "text": "The fuel falls to a minimum near fifty six seconds, about two hundred forty three kilograms. Then it rises again.",
+   "tone": "normal",
+   "wav": "a2bdd99ec0c4e0ba.wav"
+  },
+  {
+   "start": 447.383,
+   "end": 460.483,
+   "text": "Why does it climb for long flights? The engine can never switch off. So every extra second burns at least the minimum thrust. Here the fuel grows by about two point two kilograms per second, close to that minimum burn rate.",
+   "tone": "plain",
+   "wav": "1c3ce3fbe289837b.wav"
+  },
+  {
+   "start": 461.2,
+   "end": 477.61,
+   "text": "Malyuta and coauthors note that the fuel is unimodal in the final time, so they use a golden section search. Start from the best bracket of the coarse grid. Each step costs one full solve, and the bracket shrinks. Nine solves pin the minimum near fifty five and a half seconds.",
+   "tone": "normal",
+   "wav": "40d811c1aa43a0a5.wav"
+  },
+  {
+   "start": 478.583,
+   "end": 483.573,
+   "text": "Search the final time outside the solver. Every point on that curve is a full convex solve.",
+   "tone": "key",
+   "wav": "192f28f6b4bb7e64.wav"
+  },
+  {
+   "start": 484.467,
+   "end": 487.307,
+   "text": "Here are the five ideas again, one picture each.",
+   "tone": "normal",
+   "wav": "1c5acc548d1db155.wav"
+  },
+  {
+   "start": 488.283,
+   "end": 506.303,
+   "text": "First, the thrust ring has a hole, so it is not convex. A slack fills the hole, and the optimum stays on the edge. New variables make the dynamics linear. A zero order hold and one cone program give a max, min, max thrust. And the final time is a search outside the solver.",
+   "tone": "key",
+   "wav": "000f9b9c932f4b0c.wav"
+  },
+  {
+   "start": 507.2,
+   "end": 515.18,
+   "text": "Next, open the lesson notebook. Write the three functions, and run the lesson check. Then derive D five and D six on paper.",
+   "tone": "normal",
+   "wav": "a05d6678b5d92676.wav"
+  }
+ ],
+ "visual_findings": [],
+ "take_warnings": [
+  {
+   "time": 0.0,
+   "sentence": "Welcome to Module nine, lesson three. Picture a test rocket built by Masten Space Systems. Over three years, it made seven test flights with NASA's Jet Propulsion Laboratory. One flight included a divert of seven hundred fifty meters.",
+   "problems": [
+    "replace: 'masten' -> 'mastin'"
+   ]
+  },
+  {
+   "time": 15.8,
+   "sentence": "The campaign showed that real time optimization on board is feasible on spaceflight processors. Its algorithm computes a landing trajectory in about a tenth of a second, on a one point four gigahertz processor. Today you build the basic problem behind it.",
+   "problems": [
+    "replace: 'gigahertz' -> 'ghz'"
+   ]
+  },
+  {
+   "time": 190.9,
+   "sentence": "On the edge. A paper from two thousand seven proved it, with the maximum principle. At the optimum, the thrust magnitude equals gamma. So the relaxed problem solves the original one. That is called lossless convexification.",
+   "problems": [
+    "replace: 'thousand' -> 'zero zero'"
+   ]
+  },
+  {
+   "time": 340.2,
+   "sentence": "Now everything is a second order cone program. Let's solve one. The vehicle is the Mars lander from Malyuta and coauthors, with a thrust between about five and thirteen kilonewtons. The start is our own. Two kilometers out, one and a half up, moving away at forty meters per second, and sinking at thirty.",
+   "problems": [
+    "replace: 'kilonewtons' -> 'kn'"
+   ]
+  },
+  {
+   "time": 440.1,
+   "sentence": "The fuel falls to a minimum near fifty six seconds, about two hundred forty three kilograms. Then it rises again.",
+   "problems": [
+    "hiccup at 0.35s (70 ms)",
+    "replace: 'kilograms' -> 'kg'"
+   ]
+  },
+  {
+   "time": 447.1,
+   "sentence": "Why does it climb for long flights? The engine can never switch off. So every extra second burns at least the minimum thrust. Here the fuel grows by about two point two kilograms per second, close to that minimum burn rate.",
+   "problems": [
+    "replace: 'kilograms' -> 'kg'"
+   ]
+  },
+  {
+   "time": 461.2,
+   "sentence": "Malyuta and coauthors note that the fuel is unimodal in the final time, so they use a golden section search. Start from the best bracket of the coarse grid. Each step costs one full solve, and the bracket shrinks. Nine solves pin the minimum near fifty five and a half seconds.",
+   "problems": [
+    "replace: 'and a half' -> 'point five'"
+   ]
+  }
+ ],
+ "video": "m09/L3.mp4",
+ "subtitles": "m09/L3.vtt",
+ "poster": "m09/L3.jpg",
+ "size_bytes": 13101085
+}
