@@ -263,3 +263,112 @@ def test_files_exist():
     lessons = {lesson.id for lesson in M09.lessons}
     assert all(d.lesson in lessons for d in M09.derivations.values())
     assert 10 <= len(M09.interview) <= 12
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+m09 = importlib.import_module("gnclab.content.m09")
+G0 = 9.80665
+
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def test_gt_rates_drill_vs_velocity_vector_step():
+    h = 1e-6
+    for p in _each(m09.g_gt_rates):
+        V, gam = _val(p.prompt, "V ="), _val(p.prompt, "gamma =")
+        a, g = _val(p.prompt, "acceleration"), _val(p.prompt, "g =")
+        v = V * np.array([np.cos(np.radians(gam)), np.sin(np.radians(gam))])
+        acc = a * v / V + np.array([0.0, -g])       # thrust along v, gravity down
+        v1 = v + acc * h
+        Vdot = (np.linalg.norm(v1) - V) / h
+        gdot = np.degrees(np.arctan2(v1[1], v1[0]) - np.arctan2(v[1], v[0])) / h
+        assert _accepts(p, [Vdot, gdot])
+
+
+def test_lts_angle_drill_vs_pitch_rate_integration():
+    for p in _each(m09.g_lts_angle):
+        th0, c, t = _val(p.prompt, "theta0 ="), _val(p.prompt, "c ="), _val(p.prompt, "at t =")
+        # d(tan theta)/dt = -c  <=>  d(theta)/dt = -c cos^2(theta)
+        sol = solve_ivp(lambda s, th: -c * np.cos(th) ** 2, (0, t), [np.radians(th0)],
+                        rtol=1e-12, atol=1e-12)
+        assert _accepts(p, np.degrees(sol.y[0, -1]))
+
+
+def test_lts_linear_drill_vs_polyfit():
+    for p in _each(m09.g_lts_linear):
+        th1 = _val(p.prompt, "pitch")
+        th2 = _val(p.prompt, "s and")
+        t2 = float(re.findall(r"at t = (\d+) s", p.prompt)[1])
+        t3 = float(re.findall(r"at t = (\d+) s", p.prompt)[2])
+        line = np.polyfit([0.0, t2], np.tan(np.radians([th1, th2])), 1)
+        assert _accepts(p, np.degrees(np.arctan(np.polyval(line, t3))))
+
+
+def _burn_dv(isp, m0, mf):
+    dv, _ = quad(lambda t: isp * G0 / (m0 - t), 0, m0 - mf, epsabs=1e-10, epsrel=1e-12)
+    return dv
+
+
+def test_rocket_eq_drill_vs_burn_integration():
+    for p in _each(m09.g_rocket_eq):
+        isp, m0, mf = _val(p.prompt, "Isp ="), _val(p.prompt, "initial mass"), _val(p.prompt, "final mass")
+        assert _accepts(p, _burn_dv(isp, m0, mf))
+
+
+def test_gravity_loss_drill_vs_thrust_integration():
+    for p in _each(m09.g_gravity_loss):
+        F, isp = _val(p.prompt, "thrust"), _val(p.prompt, "Isp =")
+        m0, tf, vx = _val(p.prompt, "m0 ="), _val(p.prompt, "burn"), _val(p.prompt, "vx =")
+        mdot = F / (isp * G0)
+        ideal, _ = quad(lambda t: F / (m0 - mdot * t), 0, tf, epsabs=1e-10, epsrel=1e-12)
+        assert _accepts(p, ideal - vx)
+
+
+def test_zem_drill_vs_coasting_simulation():
+    for p in _each(m09.g_zem):
+        h, vh, hf, vf = [_val(p.prompt, k) for k in ("h =", "vh =", "h_f =", "vh_f =")]
+        g, T = _val(p.prompt, "acceleration"), _val(p.prompt, "t_go =")
+        sol = solve_ivp(lambda t, y: [y[1], g], (0, T), [h, vh], rtol=1e-12, atol=1e-12)
+        assert _accepts(p, [hf - sol.y[0, -1], vf - sol.y[1, -1]])
+
+
+def test_hover_dv_drill_vs_thrust_integration():
+    for p in _each(m09.g_hover_dv):
+        T, g = _val(p.prompt, "for"), _val(p.prompt, "gravity")
+        dv, _ = quad(lambda t: g, 0, T)              # thrust acceleration = g all the time
+        assert _accepts(p, dv)
+
+
+def test_sigma_bounds_drill_vs_newton():
+    for p in _each(m09.g_sigma_bounds):
+        r1, r2 = [float(x) for x in re.findall(r"(\d+) N", p.prompt)[:2]]
+        m = _val(p.prompt, "mass")
+        assert _accepts(p, np.linalg.solve(np.array([[m]]), [[r1, r2]]).ravel())
+
+
+def test_taylor_lower_drill_vs_sympy_series():
+    z, z0, r = sp.symbols("z z0 rho1")
+    series = sp.series(r * sp.exp(-z), z, z0, 3).removeO()
+    f = sp.lambdify((r, z0, z), series)
+    for p in _each(m09.g_taylor_lower):
+        r1, m_ref, m = _val(p.prompt, "rho1 ="), _val(p.prompt, "exp(z0) ="), _val(p.prompt, "exp(z) =")
+        assert _accepts(p, f(r1, np.log(m_ref), np.log(m)))
+
+
+def test_glide_slope_drill_vs_cone_geometry():
+    for p in _each(m09.g_glide_slope):
+        gs, d = _val(p.prompt, "angle"), _val(p.prompt, "site")
+        half_angle = np.radians(90 - gs)             # cone half-angle from the vertical
+        assert _accepts(p, d / np.tan(half_angle))

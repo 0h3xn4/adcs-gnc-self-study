@@ -69,6 +69,7 @@ def g_transform_elem(rng) -> Problem:
     return Problem(
         prompt=(f"x has covariance\n{_mat(P, 1)}\ny = A x + b with A =\n{_mat(A, 0)}\n"
                 f"Give element ({i + 1},{j + 1}) of cov(y)."),
+        atol=1e-3,
         answer=float(Py[i, j]),
         why="cov(A x + b) = A P A^T. The constant b changes the mean only.",
     )
@@ -82,6 +83,7 @@ def g_chol_entry(rng) -> Problem:
     return Problem(
         prompt=(f"P =\n{_mat(P, 1)}\nP = L L^T with L lower triangular and a positive "
                 f"diagonal. Give {name}."),
+        atol=1e-3,
         answer=float(val),
         why="L11 = sqrt(P11), L21 = P21 / L11, L22 = sqrt(P22 - L21^2).",
     )
@@ -95,6 +97,7 @@ def g_sample(rng) -> Problem:
     return Problem(
         prompt=(f"m = {_vec(m, 1)}, Cholesky factor L =\n{_mat(L, 1)}\n"
                 f"Standard normal draw z = {_vec(z)}. Give the sample x of N(m, L L^T)."),
+        atol=1e-3,
         answer=m + L @ z,
         why="x = m + L z has mean m and covariance L E[z z^T] L^T = L L^T = P.",
     )
@@ -170,6 +173,7 @@ def g_scalar_update(rng) -> Problem:
     return Problem(
         prompt=(f"Prior x_hat = {x}, variance p = {p}. Measurement of x: z = {z}, variance r = {r}.\n"
                 "Give the posterior [x_hat, variance]."),
+        atol=1e-3,
         answer=np.array([x + K * (z - x), (1 - K) * p]),
         why="K = p / (p + r); x+ = x + K (z - x); p+ = (1 - K) p = p r / (p + r).",
     )
@@ -183,6 +187,7 @@ def g_cv_predict(rng) -> Problem:
     return Problem(
         prompt=(f"State [position, velocity], F = [[1, dt], [0, 1]] with dt = {dt}, Q = 0.\n"
                 f"P =\n{_mat(P, 1)}\nGive element ({i + 1},{j + 1}) of the predicted covariance."),
+        atol=1e-3,
         answer=float((F @ P @ F.T)[i, j]),
         why="P- = F P F^T + Q. Element (1,1) = P11 + 2 dt P12 + dt^2 P22.",
     )
@@ -224,6 +229,7 @@ def g_zoh_scalar(rng) -> Problem:
     return Problem(
         prompt=(f"dx/dt = a x + b u with a = {a}, b = {b}. u is held constant over dt = {dt}.\n"
                 "Give [phi, gamma] with x_(k+1) = phi x_k + gamma u_k."),
+        atol=1e-3,
         answer=np.array([phi, (phi - 1) / a * b]),
         why="phi = exp(a dt); gamma = integral_0^dt exp(a s) ds b = (exp(a dt) - 1) b / a.",
     )

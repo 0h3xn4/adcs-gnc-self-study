@@ -289,3 +289,206 @@ def test_workspace_stub_names_match_graders():
         used = set(re.findall(r"ws\.(\w+)\(", (root / lesson.grader).read_text()))
         for name in used:
             assert f"def {name}(" in stub, name
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+G0 = 9.80665
+MU_KM = 398600.4418
+
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def _after(text, key):
+    return _numbers(text.split(key, 1)[1])[0]
+
+
+def _bracket(text, key):
+    return np.array(_numbers(text.split(key, 1)[1].split("[", 1)[1].split("]", 1)[0]))
+
+
+def _burn_dv(isp, m0, mf):
+    """Integrate a = Isp g0 mdot / m over a constant-flow burn (mdot = 1 kg/s)."""
+    from scipy.integrate import quad
+    dv, _ = quad(lambda t: isp * G0 / (m0 - t), 0, m0 - mf, epsabs=1e-10, epsrel=1e-12)
+    return dv
+
+
+def test_rocket_dv_drill_vs_burn_integration():
+    from gnclab.content.m08 import g_rocket_dv
+    for p in _each(g_rocket_dv):
+        isp, m0, mf = _after(p.prompt, "Isp = "), _after(p.prompt, "from "), _after(p.prompt, "down to ")
+        assert _accepts(p, _burn_dv(isp, m0, mf))
+
+
+def test_prop_mass_drill_vs_burn_integration():
+    from scipy.optimize import brentq
+    from gnclab.content.m08 import g_prop_mass
+    for p in _each(g_prop_mass):
+        m0, isp, dv = _after(p.prompt, "of "), _after(p.prompt, "Isp = "), _after(p.prompt, "needs a ")
+        mp = brentq(lambda mp: _burn_dv(isp, m0, m0 - mp) - dv, 1e-9, m0 * 0.999, xtol=1e-12)
+        assert _accepts(p, mp)
+
+
+def test_hohmann_tof_drill_by_propagation():
+    from gnclab.content.m08 import g_hohmann_tof
+    RE = 6378.137
+    for p in _each(g_hohmann_tof, n=20):
+        h1, h2 = _after(p.prompt, "from "), _after(p.prompt, "to ")
+        r1, r2 = RE + h1, RE + h2
+        vp = np.sqrt(2 * MU_KM * r2 / (r1 * (r1 + r2)))  # reaches r2 at apogee
+
+        def apogee(t, y):
+            return y[:3] @ y[3:] if t > 1 else 1.0
+        apogee.terminal, apogee.direction = True, -1
+        sol = solve_ivp(lambda t, y: _f2b(t, y, MU_KM), (0, 1e7), [r1, 0, 0, 0, vp, 0],
+                        events=apogee, rtol=1e-12, atol=1e-9)
+        assert np.linalg.norm(sol.y_events[0][0][:3]) == pytest.approx(r2, rel=1e-6)
+        assert _accepts(p, sol.t_events[0][0] / 60)
+
+
+def _rot_z(v, ang):
+    c, s = np.cos(ang), np.sin(ang)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ v
+
+
+def test_pure_plane_change_drill_vs_velocity_vectors():
+    from gnclab.content.m08 import g_pure_plane_change
+    for p in _each(g_pure_plane_change):
+        h, di = _after(p.prompt, "at "), _after(p.prompt, "change of ")
+        v = np.sqrt(MU / (6378137.0 + h * 1e3))
+        v1 = np.array([v, 0, 0])
+        v2 = v * np.array([np.cos(np.radians(di)), 0, np.sin(np.radians(di))])
+        assert _accepts(p, np.linalg.norm(v2 - v1))
+
+
+def test_combined_burn_drill_vs_velocity_vectors():
+    from gnclab.content.m08 import g_combined_burn
+    for p in _each(g_combined_burn):
+        v1, v2, di = _after(p.prompt, "speed "), _after(p.prompt, "GEO speed "), _after(p.prompt, "remove ")
+        a = np.radians(di)
+        dv = v2 * np.array([np.cos(a), 0, np.sin(a)]) - np.array([v1, 0, 0])
+        assert _accepts(p, np.linalg.norm(dv))
+
+
+def test_transfer_angle_drill_vs_polar_angles():
+    from gnclab.content.m08 import g_transfer_angle
+    for p in _each(g_transfer_angle):
+        r1, r2 = _bracket(p.prompt, "r1 ="), _bracket(p.prompt, "r2 =")
+        a1, a2 = np.degrees(np.arctan2(r1[1], r1[0])), np.degrees(np.arctan2(r2[1], r2[0]))
+        swept = (a2 - a1) % 360 if "PROGRADE" in p.prompt else (a1 - a2) % 360
+        assert _accepts(p, swept)
+
+
+def test_amin_drill_vs_empty_focus_search():
+    from scipy.optimize import minimize as smin
+    from gnclab.content.m08 import g_amin
+    for p in _each(g_amin, n=40):
+        r1, r2, dth = _after(p.prompt, "|r1| = "), _after(p.prompt, "|r2| = "), _after(p.prompt, "angle ")
+        P1 = np.array([r1, 0.0])
+        P2 = r2 * np.array([np.cos(np.radians(dth)), np.sin(np.radians(dth))])
+        # an ellipse with one focus at 0 through P1 and P2: 2a = r1 + |P1 - F2| = r2 + |P2 - F2|
+        cons = {"type": "eq", "fun": lambda F: (r1 + np.linalg.norm(P1 - F))
+                - (r2 + np.linalg.norm(P2 - F))}
+        best = smin(lambda F: (r1 + np.linalg.norm(P1 - F)) / 2, (P1 + P2) / 2,
+                    constraints=[cons], method="SLSQP", options={"ftol": 1e-13, "maxiter": 500})
+        assert _accepts(p, best.fun)
+
+
+def test_c3_drill_vs_escape_integration():
+    from scipy.optimize import brentq
+    from gnclab.content.m08 import g_c3
+    for p in _each(g_c3, n=15):
+        h, c3 = _after(p.prompt, "at "), _after(p.prompt, "C3 = ")
+        r = 6378.137 + h
+        vc = np.sqrt(MU_KM / r)
+
+        def far_speed_sq(dv):
+            far = lambda t, y: y[0] - 1e9           # noqa: E731
+            far.terminal = True
+            sol = solve_ivp(lambda t, y: [y[1], -MU_KM / y[0] ** 2], (0, 1e12), [r, vc + dv],
+                            events=far, rtol=1e-12, atol=1e-9)
+            if not len(sol.y_events[0]):
+                return -1.0                         # bound orbit: never gets far
+            return sol.y_events[0][0][1] ** 2
+
+        assert _accepts(p, brentq(lambda dv: far_speed_sq(dv) - c3, 2.5, 6.0, xtol=1e-10))
+
+
+def test_lagrange_g_drill_vs_series_of_circular_orbit():
+    from gnclab.content.m08 import g_lagrange_g
+    t, n = sp.symbols("tau n", positive=True)
+    series = sp.series(sp.sin(n * t) / n, t, 0, 4).removeO()   # exact g of a circular orbit
+    g3 = sp.lambdify((t, n), series)
+    for p in _each(g_lagrange_g):
+        r, tau = _after(p.prompt, "|r2| = "), _after(p.prompt, "tau = ")
+        assert _accepts(p, g3(tau, np.sqrt(MU_KM / r ** 3)))
+
+
+def test_coplanar_drill_vs_projection():
+    from gnclab.content.m08 import g_coplanar
+    for p in _each(g_coplanar):
+        r1, r2, r3 = _bracket(p.prompt, "r1 ="), _bracket(p.prompt, "r2 ="), _bracket(p.prompt, "r3 =")
+        n = np.cross(r2, r3)
+        n /= np.linalg.norm(n)
+        out = r1 @ n
+        in_plane = np.linalg.norm(r1 - out * n)
+        assert _accepts(p, np.degrees(np.arctan2(out, in_plane)))
+
+
+def test_weighted_mean_drill_vs_batch_least_squares():
+    from gnclab.content.m08 import g_weighted_mean
+    for p in _each(g_weighted_mean):
+        n = int(_after(p.prompt, "gives "))
+        s1, s2 = _after(p.prompt, "sigma = "), _after(p.prompt.split("Sensor B")[1], "sigma = ")
+        H = np.ones((n + 1, 1))
+        W = np.diag([1 / s1 ** 2] * n + [1 / s2 ** 2])
+        assert _accepts(p, np.sqrt(np.linalg.inv(H.T @ W @ H)[0, 0]))
+
+
+def test_range_rate_drill_vs_finite_difference():
+    from gnclab.content.m08 import g_range_rate
+    h = 1e-4
+    for p in _each(g_range_rate):
+        d, dv = _bracket(p.prompt, "position"), _bracket(p.prompt, "velocity")
+        rate = (np.linalg.norm(d + dv * h) - np.linalg.norm(d - dv * h)) / (2 * h)
+        assert _accepts(p, rate)
+
+
+def test_mc_std_err_drill_vs_binomial():
+    from scipy import stats
+    from gnclab.content.m08 import g_mc_std_err
+    for p in _each(g_mc_std_err):
+        k, N = [int(x) for x in _numbers(p.prompt)[:2]]
+        assert _accepts(p, stats.binom(N, k / N).std() / N)
+
+
+def test_radec_drill_vs_scipy_rotation():
+    from scipy.spatial.transform import Rotation as Rot
+    from gnclab.content.m08 import g_radec
+    for p in _each(g_radec):
+        ra, dec = _after(p.prompt, "ascension "), _after(p.prompt, "declination ")
+        u = Rot.from_euler("ZY", [ra, -dec], degrees=True).apply([1.0, 0, 0])
+        assert _accepts(p, u)
+
+
+def test_stm_compose_drill_vs_sequential_propagation():
+    from gnclab.content.m08 import g_stm_compose
+    for p in _each(g_stm_compose):
+        nums = _numbers(p.prompt.split("Phi(t1, t0) = ")[1])
+        A, B = np.array(nums[:4]).reshape(2, 2), np.array(nums[4 + 2:4 + 6]).reshape(2, 2)
+        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        x0 = np.eye(2)[j]                        # propagate column j: t0 -> t1 -> t2
+        x2 = B.dot(A.dot(x0))
+        assert _accepts(p, x2[i])

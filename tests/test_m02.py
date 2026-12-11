@@ -364,3 +364,166 @@ def test_workspace_stub_defines_graded_functions():
     for lesson in M02.lessons:
         used = set(re.findall(r"ws\.(\w+)\(", (repo_root() / lesson.grader).read_text()))
         assert used <= defined, used - defined
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def _cloud_inertia(m, pts, origin=np.zeros(3)):
+    r = pts - origin
+    return sum(mk * ((rk @ rk) * np.eye(3) - np.outer(rk, rk)) for mk, rk in zip(m, r))
+
+
+def test_parallel_axis_drill_vs_point_masses():
+    from gnclab.content.m02 import g_parallel_axis
+    n_ok = 0
+    for p in _each(g_parallel_axis, n=200):
+        mass = _nums(p.prompt)[0]
+        Id = _bracket(p.prompt, "diag")
+        r = _bracket(p.prompt, "r =")
+        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        if not (Id.max() < Id.sum() - Id.max()):
+            continue
+        m, pts = _dumbbell_cloud(Id)
+        scale = np.sqrt(2 * m.sum() / mass)      # spread the six points out so they weigh less
+        m, pts = m / scale ** 2, pts * scale
+        m = np.r_[m, mass - m.sum()]             # the rest of the mass sits at the CM
+        pts = np.vstack([pts, np.zeros(3)])
+        assert np.allclose(_cloud_inertia(m, pts), np.diag(Id))
+        assert _accepts(p, _cloud_inertia(m, pts + r)[i, j])
+        n_ok += 1
+    assert n_ok > 50
+
+
+def test_composite_cm_drill_vs_point_masses():
+    from gnclab.content.m02 import g_composite_cm
+    for p in _each(g_composite_cm):
+        (m1, I1), (m2, I2) = [map(float, x) for x in re.findall(
+            r"(\d+) kg, I22 about its own CM = (\d+)", p.prompt)]
+        d = float(re.search(r"(\d+) m apart", p.prompt).group(1))
+        # each part: two half masses at +-s on axis 3 give I22 = m s^2 about its own CM
+        s1, s2 = np.sqrt(I1 / m1), np.sqrt(I2 / m2)
+        pts = np.array([[0, 0, s1], [0, 0, -s1], [d, 0, s2], [d, 0, -s2]])
+        m = np.array([m1, m1, m2, m2]) / 2
+        cm = m @ pts / m.sum()
+        assert _accepts(p, _cloud_inertia(m, pts, cm)[1, 1])
+
+
+def test_rotate_inertia_drill_vs_scipy():
+    from gnclab.content.m02 import g_rotate_inertia
+    for p in _each(g_rotate_inertia):
+        Id = _bracket(p.prompt, "diag")
+        ang = _nums(p.prompt.split("rotated by")[1])[0]
+        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        A_BN = Rot.from_euler("z", ang, degrees=True).as_matrix().T
+        assert _accepts(p, (A_BN @ np.diag(Id) @ A_BN.T)[i, j])
+
+
+def test_principal_moment_drill_vs_closed_form():
+    from gnclab.content.m02 import g_principal_moment
+    for p in _each(g_principal_moment):
+        a, c, _, _, b = _nums(p.prompt)[:5]
+        mid, rad = (a + b) / 2, np.hypot((a - b) / 2, c)
+        assert _accepts(p, mid + rad if "larger" in p.prompt else mid - rad)
+
+
+def test_triangle_drill_vs_flat_plate():
+    from gnclab.content.m02 import g_triangle
+    rng = np.random.default_rng(1)
+    for p in _each(g_triangle, n=50):
+        a, b = _nums(p.prompt)[:2]
+        # a flat plate in the 1-2 plane reaches the bound ...
+        m, pts = np.ones(2), np.array([[np.sqrt(b), 0, 0], [0, np.sqrt(a), 0]])
+        I = _cloud_inertia(m, pts)
+        assert np.allclose([I[0, 0], I[1, 1]], [a, b])
+        assert _accepts(p, I[2, 2])
+        # ... and no body with mass off the plane exceeds it
+        for _ in range(20):
+            pts = rng.normal(size=(5, 3))
+            I = np.linalg.eigvalsh(_cloud_inertia(np.ones(5), pts))
+            assert I[2] <= I[0] + I[1] + 1e-12
+
+
+def test_energy_drill_vs_point_masses():
+    from gnclab.content.m02 import g_energy
+    n_ok = 0
+    for p in _each(g_energy, n=200):
+        Id = _bracket(p.prompt, "diag")
+        w = _bracket(p.prompt, "omega =")
+        if not (Id.max() < Id.sum() - Id.max()):
+            continue
+        m, pts = _dumbbell_cloud(Id)
+        vel = np.cross(w, pts)
+        if "kinetic energy" in p.prompt:
+            ref = 0.5 * np.sum(m * np.sum(vel ** 2, axis=1))
+        else:
+            ref = np.linalg.norm(np.sum(m[:, None] * np.cross(pts, vel), axis=0))
+        assert _accepts(p, ref)
+        n_ok += 1
+    assert n_ok > 50
+
+
+def test_dissipation_axis_drill_vs_minimum_energy():
+    from gnclab.content.m02 import g_dissipation_axis
+    for p in _each(g_dissipation_axis, n=50):
+        Id = _bracket(p.prompt, "diag")
+        H = 10.0
+        energies = [0.5 * (H / I) ** 2 * I for I in Id]     # spin about each axis, same |H|
+        assert _accepts(p, np.argmin(energies) + 1)
+
+
+def test_nutation_period_drill_vs_simulation():
+    from gnclab.content.m02 import g_nutation_period
+    for p in _each(g_nutation_period, n=5, seed=6):
+        It = _nums(p.prompt.split("It = ")[1])[0]
+        Ia = _nums(p.prompt.split("Ia = ")[1])[0]
+        w3 = _nums(p.prompt.split("omega3 = ")[1])[0]
+        sol = _sim(It, Ia, np.array([0.1, 0.0, w3]), 10.0)
+        rate = np.polyfit(sol.t, np.unwrap(np.arctan2(sol.y[5], sol.y[4])), 1)[0]
+        assert _accepts(p, 2 * np.pi / abs(rate))
+
+
+def test_gyro_stiffness_drill_vs_momentum_change():
+    from gnclab.content.m02 import g_gyro_stiffness
+    dt = 1e-3
+    for p in _each(g_gyro_stiffness):
+        Ia = _nums(p.prompt.split("Ia = ")[1])[0]
+        rpm = _nums(p.prompt.split("spins at ")[1])[0]
+        tau = _nums(p.prompt.split("torque of ")[1])[0]
+        H0 = np.array([0, 0, Ia * rpm / 60 * 2 * np.pi])
+        H1 = H0 + np.array([tau, 0, 0]) * dt             # dH/dt = tau
+        turn = np.arctan2(np.linalg.norm(np.cross(H0, H1)), H0 @ H1)
+        assert _accepts(p, np.degrees(turn / dt))
+
+
+def test_richardson_drill_vs_solved_error_model():
+    from gnclab.content.m02 import g_richardson
+    for p in _each(g_richardson):
+        order, xc, xf = _nums(p.prompt)[:3]
+        # x_h = x + C h^p and x_h/2 = x + C (h/2)^p with h = 1: solve for x and C
+        x, C = np.linalg.solve([[1, 1], [1, 0.5 ** order]], [xc, xf])
+        assert _accepts(p, abs(xf - x))
+
+
+def test_gg_pitch_drill_vs_point_masses():
+    from gnclab.content.m02 import g_gg_pitch
+    for p in _each(g_gg_pitch, n=60):
+        alt, R_E, I1, I3, th = [_nums(p.prompt.split(k)[1])[0] for k in
+                                ("at ", "R_E = ", "I1 = ", "I3 = ", "tilted by ")]
+        I2 = max(I1, I3)                                 # any valid I2: it does not enter
+        m, pts = _dumbbell_cloud(np.array([I1, I2, I3]))
+        n_B = np.array([np.sin(np.radians(th)), 0, np.cos(np.radians(th))])
+        tau = _cloud_torque(m, pts, (R_E + alt) * 1e3 * n_B)
+        assert _accepts(p, np.linalg.norm(tau) * 1e6)

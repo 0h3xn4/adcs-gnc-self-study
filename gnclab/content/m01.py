@@ -92,6 +92,7 @@ def g_transform_vector(rng) -> Problem:
     return Problem(
         prompt=(f"Frame B is frame N rotated by {ang:.0f} deg about axis {axis + 1}.\n"
                 f"r_N = {_vec(r_N, 1)}.  Give r_B (3 numbers)."),
+        atol=1e-3,
         answer=A @ r_N,
         why=("r_B = A_BN r_N with A_BN = R_k(angle): the passive matrix acts on components "
              "(M&C Eqs. 2.42, 2.99)."),
@@ -108,6 +109,7 @@ def g_compose(rng) -> Problem:
     return Problem(
         prompt=(f"A_BN = R{a1 + 1}({t1:.0f} deg), A_CB = R{a2 + 1}({t2:.0f} deg).\n"
                 f"Give element ({i + 1},{j + 1}) of A_CN."),
+        atol=1e-3,
         answer=A_CN[i, j],
         why=("A_CN = A_CB A_BN: the newest rotation stands on the left (subscripts cancel "
              "inside; M&C Eq. 2.47)."),
@@ -182,6 +184,7 @@ def g_quat_from_axis_angle(rng) -> Problem:
     return Problem(
         prompt=(f"Rotation of {phi:.0f} deg about e = {_vec(e, 0)}.\n"
                 "Give q = [q1, q2, q3, q4] (scalar last)."),
+        atol=1e-3,
         answer=q, sign_ambiguous=True,
         why="q = [e sin(phi/2); cos(phi/2)] (M&C Eq. 2.124). q and -q are the same attitude (M&C p. 47).",
     )
@@ -197,6 +200,7 @@ def g_quat_product(rng) -> Problem:
     return Problem(
         prompt=(f"q = {_vec(q)}\np = {_vec(p)}\n"
                 "Give q ⊗ p in the M&C convention, where A(q ⊗ p) = A(q) A(p)."),
+        atol=1e-3,
         answer=ans,
         why=("q ⊗ p = [q4 p_v + p4 q_v - q_v x p_v ;  q4 p4 - q_v . p_v] (M&C Eq. 2.82a). "
              "The minus sign on the cross product is the M&C convention; Hamilton's product "
@@ -254,6 +258,7 @@ def g_constant_spin(rng) -> Problem:
     return Problem(
         prompt=(f"The body starts aligned with N (q = [0,0,0,1]) and spins at a constant "
                 f"{rate:.0f} deg/s about body axis {axis + 1} for {t:.0f} s.\nGive q at the end."),
+        atol=1e-3,
         answer=q, sign_ambiguous=True,
         why=("Constant omega about a fixed axis: total angle = |omega| t (M&C Eq. 2.134), "
              "q = [e sin(phi/2); cos(phi/2)] (M&C Eq. 2.124)."),

@@ -254,7 +254,7 @@ def g_float_spacing(rng) -> Problem:
     return Problem(
         prompt=(f"Flight time is kept in a float32 counter of seconds. After {hours:g} h, give the "
                 "spacing between neighbouring float32 values (s)."),
-        answer=float(np.spacing(np.float32(t))), rtol=1e-6, unit="s",
+        answer=float(np.spacing(np.float32(t))), unit="s",
         why=("float32 has a 24-bit significand: spacing = 2^(floor(log2 t) - 23). Adding dt = 1 ms "
              "to a counter whose spacing is near 1 ms loses time. Use an integer tick counter."),
     )

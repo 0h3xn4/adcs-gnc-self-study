@@ -53,7 +53,8 @@ def test_generators_produce_valid_problems(cid):
             assert p.prompt and p.why
             a = np.atleast_1d(p.answer)
             assert np.all(np.isfinite(a))
-            assert p.atol > 0 and p.rtol > 0
+            assert np.all(np.asarray(p.atol) >= 0) and p.rtol >= 0
+            assert np.any(np.asarray(p.atol) > 0) or p.rtol > 0
 
 
 def test_bearing_row_against_finite_differences():
@@ -481,3 +482,69 @@ def test_stub_functions_raise_not_implemented():
         args = [None] * len(inspect.signature(fn).parameters)
         with pytest.raises(NotImplementedError):
             fn(*args)
+
+
+# ---- independent checks of the remaining drill generators (AUD-03) -----------
+
+def _each(gen, n=100, seed=0):
+    rng = np.random.default_rng(seed)
+    for _ in range(n):
+        yield gen(rng)
+
+
+def _accepts(p, ref):
+    """A learner who computes ``ref`` from the printed prompt is marked correct."""
+    from gnclab import answers
+    return answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol,
+                           p.sign_ambiguous)
+
+
+def test_angle_rw_drill_vs_summed_steps():
+    for p in _each(m06.g_angle_rw):
+        arw = _nums(p.prompt.split("ARW ")[1])[0]
+        t_h = _nums(p.prompt.split("for ")[1])[0]
+        dt = 1.0                                          # s
+        rate_psd = (arw / 60.0) ** 2                      # (deg/s)^2 per Hz, from deg/sqrt(h)
+        steps = int(round(t_h * 3600 / dt))
+        assert _accepts(p, np.sqrt(steps * rate_psd * dt))
+
+
+def _davenport_K(w, b, r):
+    B = sum(wi * np.outer(bi, ri) for wi, bi, ri in zip(w, b, r))
+    z = np.array([B[1, 2] - B[2, 1], B[2, 0] - B[0, 2], B[0, 1] - B[1, 0]])
+    S = B + B.T
+    return np.block([[S - np.trace(B) * np.eye(3), z[:, None]], [z[None, :], np.trace(B)]])
+
+
+def test_wahba_loss_drill_vs_direct_minimisation():
+    rng = np.random.default_rng(4)
+    # the relation L_min = sum w - lambda_max, checked by minimising the loss directly
+    for _ in range(10):
+        n = int(rng.integers(2, 5))
+        w = rng.uniform(0.1, 1.0, n)
+        r = rng.normal(size=(n, 3))
+        r /= np.linalg.norm(r, axis=1)[:, None]
+        A_true = Rot.random(random_state=int(rng.integers(1e6))).as_matrix()
+        b = (A_true @ r.T).T + 0.05 * rng.normal(size=(n, 3))
+        b /= np.linalg.norm(b, axis=1)[:, None]
+
+        def loss(x):
+            A = Rot.from_rotvec(x).as_matrix()
+            return 0.5 * sum(wi * np.sum((bi - A @ ri) ** 2) for wi, bi, ri in zip(w, b, r))
+
+        x0 = Rot.from_matrix(A_true).as_rotvec()
+        best = least_squares(lambda x: [np.sqrt(2 * loss(x))], x0, xtol=1e-14, ftol=1e-14)
+        lam = np.linalg.eigvalsh(_davenport_K(w, b, r))[-1]
+        assert loss(best.x) == pytest.approx(w.sum() - lam, abs=1e-8)
+    for p in _each(m06.g_wahba_loss):
+        w = _vec_after(p.prompt, "w =")
+        lam = _nums(p.prompt.split("K is ")[1])[0]
+        assert _accepts(p, w.sum() - lam)
+
+
+def test_nees_value_drill_vs_linear_solve():
+    for p in _each(m06.g_nees_value):
+        e = _vec_after(p.prompt, "e =")
+        s = _vec_after(p.prompt, "deviations")
+        P = np.diag(s ** 2)
+        assert _accepts(p, e @ np.linalg.solve(P, e))

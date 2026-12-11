@@ -119,6 +119,7 @@ def g_char_poly(rng) -> Problem:
     A = rng.integers(-6, 6, size=(2, 2)).astype(float)
     return Problem(
         prompt=(f"A =\n{_mat(A, 0)}\nThe characteristic polynomial is s^2 + a1 s + a0. Give [a1, a0]."),
+        atol=1e-3,
         answer=np.array([-np.trace(A), np.linalg.det(A)]),
         why="det(sI - A) = s^2 - trace(A) s + det(A) for a 2x2 matrix.",
     )
@@ -137,6 +138,7 @@ def g_dc_gain(rng) -> Problem:
     return Problem(
         prompt=(f"Stable SISO system: A =\n{_mat(A, 0)}\nB = {B.ravel().tolist()}^T, "
                 f"C = {C.ravel().tolist()}, D = {D:.0f}.\nGive the DC gain G(0)."),
+        atol=1e-3,
         answer=float(-(C @ np.linalg.solve(A, B))[0, 0] + D),
         why="G(s) = C (sI - A)^-1 B + D, so G(0) = -C A^-1 B + D (final value of the unit step response).",
     )
@@ -277,6 +279,7 @@ def g_ctrb_det(rng) -> Problem:
     return Problem(
         prompt=(f"A =\n{_mat(A, 0)}\nB = {B.ravel().tolist()}^T. Give det of the controllability "
                 "matrix [B, AB] (zero means uncontrollable)."),
+        atol=1e-3,
         answer=float(np.linalg.det(W)),
         why="W_c = [B, AB, ..., A^(n-1) B]; (A, B) is controllable iff W_c has full rank.",
     )
@@ -289,6 +292,7 @@ def g_companion_K(rng) -> Problem:
     return Problem(
         prompt=(f"Companion form: A =\n{_mat(np.array([[0.0, 1.0], [-a0, -a1]]), 0)}\nB = [0, 1]^T, "
                 f"u = -K x. Place the poles at wn = {wn:.0f} rad/s, zeta = {zeta}.\nGive K = [k1, k2]."),
+        atol=1e-3,
         answer=np.array([wn ** 2 - a0, 2 * zeta * wn - a1]),
         why=("Closed loop: s^2 + (a1 + k2) s + (a0 + k1). Match s^2 + 2 zeta wn s + wn^2."),
     )
@@ -384,6 +388,7 @@ def g_pd_torque_sign(rng) -> Problem:
     return Problem(
         prompt=(f"q = {_vec(q)}, q_ref = [0, 0, 0, 1], omega = 0, Kp = {Kp}.\n"
                 "Give tau = -Kp sign(dq4) dq_v - Kd omega (3 numbers, N m)."),
+        atol=1e-3,
         answer=-Kp * np.sign(dq[3]) * dq[:3],
         why=("dq = q ⊗ q_ref^-1 = q here, with dq4 < 0: the same attitude as -q. sign(dq4) makes the torque "
              "point the short way round."),
@@ -421,6 +426,7 @@ def g_torque_saturation(rng) -> Problem:
     return Problem(
         prompt=(f"Commanded tau = {_vec(tau, 2)} N m, limit |tau| <= {tmax} N m (2-norm).\n"
                 "Give the torque after direction-preserving saturation."),
+        atol=1e-3,
         answer=tau * tmax / np.linalg.norm(tau),
         why="Scale the whole vector by tau_max/|tau|; per-axis clipping can turn the torque direction.",
     )

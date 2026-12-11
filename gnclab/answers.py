@@ -43,11 +43,17 @@ def parse(text: str) -> np.ndarray:
 def matches(
     given: np.ndarray,
     expected: np.ndarray | float,
-    atol: float = 2e-3,
+    atol: float | np.ndarray = 0.0,
     rtol: float = 2e-3,
     sign_ambiguous: bool = False,
 ) -> bool:
     """True if ``given`` equals ``expected`` within tolerance.
+
+    Each component may differ from the truth by ``rtol * |truth| + atol``.
+    The default is relative only (``atol = 0``): a wrong order of magnitude
+    or a lost factor of 2 is never accepted, however small the answer.
+    Give an ``atol`` only where the truth can be zero (or a component of a
+    vector answer can be much smaller than the others).
 
     ``sign_ambiguous`` accepts ``-expected`` too (a quaternion and its
     negative describe the same attitude).
@@ -61,7 +67,45 @@ def matches(
     return sign_ambiguous and np.allclose(given, -expected, atol=atol, rtol=rtol)
 
 
-def fmt(value: np.ndarray | float, digits: int = 4) -> str:
+def _fmt_one(x: float, tol: float) -> str:
+    """Print ``x`` with enough digits that rounding uses at most tol / 10."""
+    if x == 0 or (tol > 0 and abs(x) <= tol / 10):
+        return "0"
+    exp = int(np.floor(np.log10(abs(x))))
+    decimals = int(np.ceil(np.log10(5.0 / tol))) if tol > 0 else 15
+    sig = min(max(exp + decimals + 1, 4), 16)
+    if -4 <= exp < 7:
+        return f"{x:.{max(sig - exp - 1, 0)}f}"
+    return f"{x:.{sig - 1}e}"
+
+
+def fmt(
+    value: np.ndarray | float,
+    atol: float | np.ndarray = 0.0,
+    rtol: float = 2e-3,
+) -> str:
+    """Print an answer precisely enough that the printed value is accepted."""
     arr = np.atleast_1d(np.asarray(value, dtype=float))
-    parts = [f"{x:.{digits}f}" for x in arr]
+    tol = np.broadcast_to(np.asarray(atol, dtype=float), arr.shape) + rtol * np.abs(arr)
+    parts = [_fmt_one(float(x), float(t)) for x, t in zip(arr, tol)]
     return parts[0] if len(parts) == 1 else "[" + ", ".join(parts) + "]"
+
+
+def _num(x: float) -> str:
+    return f"{x:g}"
+
+
+def tolerance_text(atol: float | np.ndarray, rtol: float, unit: str = "") -> str:
+    """The accepted error in words, for example "within 0.2 % of the answer"."""
+    arr = np.atleast_1d(np.asarray(atol, dtype=float))
+    unit = f" {unit}" if unit else ""
+    if arr.size > 1 and np.any(arr != arr[0]):
+        abs_part = "[" + ", ".join(_num(a) for a in arr) + "]" + unit
+    else:
+        abs_part = _num(float(arr[0])) + unit
+    has_abs = bool(np.any(arr > 0))
+    if rtol > 0 and has_abs:
+        return f"within {_num(rtol * 100)} % of the answer + {abs_part}"
+    if rtol > 0:
+        return f"within {_num(rtol * 100)} % of the answer"
+    return f"within ±{abs_part}"
