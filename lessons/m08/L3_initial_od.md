@@ -63,7 +63,8 @@ $$ \mathbf v_2 = -\Delta t_{32}\left(\frac{1}{\Delta t_{21}\Delta t_{31}} + \fra
 
 Without the $\mu$ terms this is a finite-difference formula. The $\mu$
 terms put the physics in. It is only a Taylor-series approximation:
-Vallado (p. 462) calls 3 deg spacing acceptable and 70 deg erroneous, and
+Vallado (p. 462) says 3 deg spacing may be acceptable and 70 deg gives
+erroneous results, and
 notes that the closer the vectors, the larger the effect of observation
 errors. You will **measure** how the error grows.
 
