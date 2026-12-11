@@ -654,7 +654,7 @@ INTERVIEW = [
         "The difference reaches about 0.19 deg (about 11.5 arcmin) near 45 deg latitude on WGS-84 (M&C p. 35: 12 arcmin at most).",
         "Geodetic from ECEF needs iteration or a closed-form method; watch the poles (x = y = 0).",
     ]),
-    InterviewQuestion("m03.i10", "Define the RIC (or LVLH) frame and give a use.", [
+    InterviewQuestion("m03.i10", "Define the RIC frame, say how it differs from the course LVLH, and give a use.", [
         "R along r, C along h = r x v, I = C x R completes the right-handed frame.",
         "I equals the velocity direction only where the flight-path angle is zero: circular orbits, periapsis, apoapsis (Vallado p. 156).",
         "Uses: relative motion (Clohessy-Wiltshire, a rotated RSW, Vallado p. 389), rendezvous, describing orbital errors (radial/along/cross-track).",

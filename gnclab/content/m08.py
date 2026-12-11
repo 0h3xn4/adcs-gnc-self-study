@@ -7,8 +7,9 @@ Conventions:
 * SI units (m, m/s, s, kg, rad) unless a prompt says km or deg.
 * mu = 3.986004418e14 m^3/s^2, R_E = 6378137.0 m, g0 = 9.80665 m/s^2.
 * Prograde: (r x v)_z > 0.
-* RIC (LVLH/Hill) frame: x radial out, z along the chief's angular momentum,
-  y = z x x (in-track). CW equations:
+* RIC frame (Hill, Vallado RSW): x radial out, z along the chief's angular
+  momentum, y = z x x (in-track). Not the course LVLH of M03 L4 (M&C Eq. 2.78).
+  CW equations:
       xdd - 3 n^2 x - 2 n yd = 0,  ydd + 2 n xd = 0,  zdd + n^2 z = 0.
 """
 
