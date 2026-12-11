@@ -44,6 +44,7 @@ yaw factor α (drill m07.allocation; the example says "about half").
 | 4 | Cascade: outer loop attitude error → rate command; inner loop rate error → torque (structure of nested loops with setpoints from the next outer loop). | FBS §1.5, pp. 1-16–1-17, Fig. 1.13 (generic nested loops, setpoints); lesson L5 (attitude/rate split) | page image |
 | 5 | Derivative (rate) information comes from gyros or from a finite difference of the attitude; a finite difference amplifies noise (higher frequencies amplified). | M&C §12.2.1.1, p. 440 | page image |
 | 6 | Worked example: σ_θ = 0.05° at 200 Hz → differenced-rate noise ≈ √2 σ/Δt ≈ 14°/s; true rate peak 16°/s. | computed | numeric (asserted; sample std 14.6°/s) |
+| 6a | Plain words: a difference boosts fast jitter (the faster the wiggle, the larger the false rate); the gyro avoids the step. | M&C §12.2.1.1, p. 440 (finite difference amplifies higher frequencies; magnitude of s rises 20 dB per decade) | page image |
 | 7 | With a well-designed inner (current) loop, the next loop sees approximately an integrator; same idea for the rate loop ("almost ideal rate actuator, then one integrator"). | FBS §1.5, p. 1-17 | page image |
 | 8 | The loops can be tuned sequentially, starting with the inner loop. ("Rate mode on the test stand" = the course's test-stand lab.) | FBS §1.5, p. 1-17 | page image |
 | 9 | Quick check: the outer loop sends a rate command to the inner loop; it does not set the torque. | lesson L5 (structure); FBS Fig. 1.13 (setpoint of the inner loop) | as rows 4 |
@@ -52,6 +53,7 @@ yaw factor α (drill m07.allocation; the example says "about half").
 | 12 | Where the loop gain is large, T ≈ 1 (good tracking); at high frequency T → 0 (falls away above crossover). | FBS §12.1, p. 12-4; §12.3, p. 12-13, Fig. 12.8; p. 12-14 (|L| > 100 → tracking error < 1 %) | page images |
 | 13 | With T_in = 1 the outer loop sees k/s; |k/(jω)| = 1 at ω = k (outer crossover ≈ k). | lesson L5; FBS §1.5, p. 1-17 (integrator approximation); crossover computed | numeric |
 | 14 | With the real lag (k = 4, ω_i = 40 rad/s): crossover 3.98 rad/s. | computed | numeric (asserted, bisection) |
+| 14a | Plain words: with a fast inner loop the outer design is one gain on an integrator, outer speed ≈ k; holds only while k ≪ ω_i. | lesson L5 "Bandwidth separation" | text |
 | 15 | Simulation with T_in = ω_i/(s + ω_i), k = 4: ω_i = 10k settles without overshoot, 2k overshoots a little, k overshoots clearly. | lesson L5 (model); computed | numeric (asserted: 0 %, 4.3 %, 16.3 %; numbers not shown) |
 | 16 | The damping falls as k approaches ω_i; D8 asks for the damping ratio. | lesson L5 "Bandwidth separation"; consistent with row 15 | numeric |
 | 17 | FBS designs an inner loop with 10 times the bandwidth of the outer loop (vectored thrust aircraft) and uses the split under the assumption that the inner loop is fast relative to the outer loop. | FBS §12.6, pp. 12-27–12-28 (Example 12.9) | page image (12-28); text (12-27) |
@@ -72,6 +74,7 @@ yaw factor α (drill m07.allocation; the example says "about half").
 | 32 | Thrust vector along the body z axis (−b3); roll/pitch tilt it; yaw rotates about it and leaves its direction unchanged → give up yaw first. | Lee et al. §II, pp. 1–2 (thrust −f R e3); lesson L5 | page image |
 | 33 | Keep T, τ_x, τ_y; scale τ_z by the largest α ∈ [0, 1] that fits; each motor thrust linear in α → minimum over four motors. | lesson L5 (allocation steps 3) | text; numeric |
 | 34 | Example result: T, τ_x, τ_y exact; about half the yaw kept. | computed | numeric (α = 0.507, asserted 0.45–0.55) |
+| 34a | Plain words: the drone still goes where it is steered (thrust direction kept); only the heading turns more slowly. | lesson L5 (yaw does not change the thrust direction); Lee et al. §II | as row 32 |
 | 35 | Quick check / order: 1 clip T, 2 full command if it fits, 3 scale yaw, 4 scale roll and pitch together. | lesson L5 | text |
 | 36 | Key: yaw gives way first, roll and pitch together only when needed. | lesson L5 | text |
 | 37 | Recap (key): the five takeaways. | as rows 4–10, 11–18, 19–26, 27–29, 30–36 | as above |
@@ -125,6 +128,28 @@ Checked `lessons/m07/L5_cascade_allocation.md` against the pages above. Remarks:
   checked: docs.px4.io is not an allowed host. The lecture leaves PX4 out.
 - Lee et al. use a "+" layout (d = rotor distance, c_τf); the lesson's X layout has
   d = l/√2. The lecture's ratio d/k_yaw is quoted for Lee's vehicle only.
+
+## Narration changes for the voice (Phonon, Preston)
+
+- "Why two loops?" (heard "Y") → "Why use two loops?"; "differenced rate" (heard
+  "difference") → "the rate from those differences".
+- "T in", "L in" (heard "tn", "ln") → "the closed loop … the loop gain, over one plus the
+  loop gain"; "k over s" (lone "s" heard "ses") → "the gain k times an integrator".
+- "r cross the thrust" (heard "across") → "the arm vector crossed with the thrust";
+  "expand the cross product" → "expand this product".
+- "One linear map" (heard "math") → "One linear mapping links them".
+- "t min and t max" (heard "maxx") → "a minimum and a maximum thrust".
+- "Thrust, roll and pitch come out…" (heard "For us") → "The thrust, the roll and the
+  pitch…"; "x points forward" at sentence start (heard "dot x") → "The x axis points forward".
+- Clips starting with one-word sentences ("Yaw.", "No.") reworded ("The answer is yaw.",
+  "Give up the yaw first.", "There is no yaw torque.").
+- Clips with short detached sounds (hiccups) reworded at the flagged place.
+- "Lee and co-authors" (heard "ly") → "A paper by Lee and colleagues".
+- Listen check (faster-whisper small.en on every clip cut from the final render): all 52
+  clips heard as written (numbers as digits). The whole-file audit hears "quadrotor" as
+  "quadruder", "thrust" as "frust"/"thrusts", "yaw" as "ja" and "its" as "it's" once each;
+  the per-clip check hears all of them correctly (recogniser ambiguities).
+- A plain-words block in chapter 4 was dropped (it left a 1.3 s gap before the key).
 
 ## Left out (no source read, or a spoiler)
 

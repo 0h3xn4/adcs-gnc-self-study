@@ -656,8 +656,8 @@ class Lecture(LectureScene):
         h_back = band_title("From lesson 4")
         th4 = self.l4_thumbs()
         txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of "
-               "delta q four keeps the turn on the shorter path. With torque limits, the proof no longer covers the "
-               "loop. Lesson four named one option, a limit on the commanded rate.")
+               "delta q four keeps the turn on the shorter path. Torque limits take the loop outside that "
+               "proof. Lesson four named one option, a limit on the commanded rate.")
         with self.S(txt, cite="M&C §7.2, pp. 290–291, Eqs. (7.7), (7.12); lesson L4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
@@ -939,7 +939,7 @@ class Lecture(LectureScene):
         lT = MathTex(r"|T_{in}|", font_size=MS, color=BODY).move_to(P3(pb.X(0.4), pb.Y(1.0) - 0.45))
         f1 = MathTex(r"T_{in} = \frac{L_{in}}{1 + L_{in}}", font_size=MT, color=BODY).move_to(P3(3.6, 1.9))
         txt = ("How much faster must the inner loop be? Start with the closed inner loop. Its rate follows the command "
-               "through T in, which is L in over one plus L in.")
+               "through the closed loop. That is the loop gain, over one plus the loop gain.")
         with self.S(txt, cite="FBS §12.1, p. 12-3, Eq. (12.2)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), FadeIn(fr)], rt=1.0)
@@ -965,8 +965,8 @@ class Lecture(LectureScene):
         f4 = MathTex(rf"k = {K2:.0f},\ \omega_i = {WI2:.0f}:\ \ \omega_c = {WC2:.2f}", font_size=MS, color=OUT
                      ).move_to(P3(3.6, -2.2))
         self.fitw(f4, 5.8)
-        txt = ("Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see k "
-               "over s. That gain is one at omega equals k, which is the outer crossover.")
+        txt = ("Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see the "
+               "gain k times an integrator. Its loop gain falls to one at omega equals k, which is the outer crossover.")
         with self.S(txt, cite="lesson L5; FBS §1.5, p. 1-17") as t:
             T = self.sent_times(t, txt)
             self.at(t, T[1][0])
@@ -1083,7 +1083,7 @@ class Lecture(LectureScene):
         geo = VGroup(MathTex(r"\text{motors at } (\pm d,\ \pm d)", font_size=MS, color=WHITE),
                      MathTex(r"d = l/\sqrt{2}", font_size=MS, color=WHITE)
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(P3(3.0, 0.55))
-        txt = ("Here is the workspace layout, seen from above. x points forward, y to the right, and z down. The "
+        txt = ("Here is the workspace layout, seen from above. The x axis points forward, y to the right, and z down. The "
                "motors sit on the diagonals, at plus or minus d, with d equal to l over root two.")
         with self.S(txt, cite="lesson L5 (workspace geometry)") as t:
             T = self.sent_times(t, txt)
@@ -1178,7 +1178,7 @@ class Lecture(LectureScene):
 
         key = Text("four thrusts ↔ thrust and three torques", font_size=TX, color=OUT).move_to(P3(0, -2.75))
         self.fitw(key, 12.4)
-        txt = "Four thrusts go in. Total thrust and three torques come out. It is a single linear map."
+        txt = "Four thrusts go in. Total thrust and three torques come out. One linear mapping links them."
         with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)", tone="key") as t:
             self.play(FadeOut(ans), FadeIn(key), run_time=1.0)
 
@@ -1305,7 +1305,7 @@ class Lecture(LectureScene):
         kept = VGroup(MathTex(r"T,\ \tau_x,\ \tau_y:\ \text{exact}", font_size=MS, color=TGT),
                       MathTex(r"\tau_z:\ \text{about half}", font_size=MS, color=DMP)
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to(P3(3.75, -1.2))
-        txt = "Here, about half the yaw survives. Thrust, roll and pitch come out exactly as commanded."
+        txt = "In this example, about half of the yaw survives. Total thrust, roll and pitch stay exactly as commanded."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(kept[1]), run_time=0.9)
