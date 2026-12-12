@@ -105,7 +105,7 @@ def cw_explorer():
             ax.plot(X[j, 1], X[j, 0], "k+", ms=10)
         ax.plot(0, 0, "r*", ms=12, label="target")
         ax.set(xlabel="in-track y (m)", ylabel="radial x (m)",
-               title=f"CW, 400 km orbit, 3 orbits (+ = each orbit). n x0 = {n * x0:.3f} m/s")
+               title="CW, 400 km orbit, 3 orbits (+ = each orbit)")
         ax.grid(alpha=0.3)
         ax.legend()
         ax.set_aspect("equal", adjustable="datalim")

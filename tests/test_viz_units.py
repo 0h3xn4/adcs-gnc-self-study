@@ -51,7 +51,10 @@ def test_every_slider_names_its_unit(monkeypatch, explorer):
     assert widgets, "explorer built no sliders"
     for kwarg, w in widgets.items():
         assert isinstance(w, ipywidgets.ValueWidget), kwarg
-        assert UNIT.match(w.description), f"{kwarg}: label {w.description!r} has no unit"
+        if isinstance(w, ipywidgets.Checkbox):   # a tick box has no unit, but needs a label
+            assert w.description.strip(), f"{kwarg}: tick box has no label"
+        else:
+            assert UNIT.match(w.description), f"{kwarg}: label {w.description!r} has no unit"
         assert w.style.description_width == "initial", f"{kwarg}: long label is cut off"
 
 
@@ -71,7 +74,10 @@ def test_interact_keeps_the_label(explorer):
         mp.undo()
         plt.close("all")
     for child in calls["w"].children[:-1]:
-        assert UNIT.match(child.description), child.description
+        if isinstance(child, ipywidgets.Checkbox):
+            assert child.description.strip() and child.description != "count", child.description
+        else:
+            assert UNIT.match(child.description), child.description
 
 
 MATRIX_ROW = re.compile(r"^\[\s*[+-]?\d+\.\d+(\s+[+-]?\d+\.\d+){2}\s*\]$", re.M)
