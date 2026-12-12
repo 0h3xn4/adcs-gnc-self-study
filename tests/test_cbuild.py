@@ -77,6 +77,13 @@ def test_gnclab_cc_overrides(monkeypatch):
         cbuild.find_compiler()
 
 
+def test_gnclab_cc_with_a_quoted_path(monkeypatch):
+    """A quoted interpreter path (spaces, Windows backslashes) plus arguments."""
+    monkeypatch.setenv("GNCLAB_CC", f'"{sys.executable}" -m ziglang cc')
+    cc = cbuild.find_compiler()
+    assert cc.cmd == (sys.executable, "-m", "ziglang", "cc") and cc.is_zig
+
+
 def test_no_compiler_names_the_fix(monkeypatch):
     monkeypatch.delenv("GNCLAB_CC", raising=False)
     monkeypatch.setattr(cbuild.shutil, "which", lambda exe: None)

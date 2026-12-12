@@ -62,10 +62,14 @@ def find_compiler() -> Compiler:
     """Return the C compiler to use (see the module docstring for the order)."""
     env = os.environ.get("GNCLAB_CC", "").strip()
     if env:
-        cmd = tuple(shlex.split(env, posix=not WINDOWS))
+        # Windows paths keep their backslashes (posix=False), but then shlex
+        # also keeps the quotes around a path with spaces: remove them.
+        cmd = tuple(t[1:-1] if len(t) > 1 and t[0] == t[-1] == '"' else t
+                    for t in shlex.split(env, posix=not WINDOWS))
         if shutil.which(cmd[0]) is None and not Path(cmd[0]).is_file():
             raise CompilerNotFound(f"GNCLAB_CC is set to {env!r}, but {cmd[0]!r} was not found")
-        name = "zig cc" if Path(cmd[0]).stem == "zig" and cmd[1:2] == ("cc",) else Path(cmd[0]).stem
+        is_zig = (Path(cmd[0]).stem == "zig" and cmd[1:2] == ("cc",)) or cmd[1:3] == ("-m", "ziglang")
+        name = "zig cc" if is_zig else Path(cmd[0]).stem
         return Compiler(cmd, name)
     # On Windows, clang and cc usually target MSVC, whose DLLs export no
     # function without __declspec(dllexport): use MinGW gcc or zig there.
