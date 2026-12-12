@@ -113,7 +113,7 @@ def _session(monkeypatch, capsys, reply):
 def test_prompt_states_the_precision(monkeypatch, capsys):
     """AUD-13: the required precision is shown before the learner answers."""
     p, out = _session(monkeypatch, capsys, "skip")
-    before_answer = out.split("✗")[0]
+    before_answer = out.split("skipped")[0]
     assert answers.tolerance_text(p.atol, p.rtol, p.unit) in before_answer
 
 

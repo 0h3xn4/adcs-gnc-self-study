@@ -192,6 +192,7 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
     variable ``GNCLAB_CHECK_TIMEOUT``, else 300 s).
     """
     lesson = content.lesson(lesson_id)
+    lesson_id = lesson.id
     limit = _time_limit(timeout)
     root = repo_root()
     print(f"Running the {lesson_id} grader (time limit {limit:g} s)...", flush=True)

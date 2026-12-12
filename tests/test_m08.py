@@ -488,7 +488,7 @@ def test_stm_compose_drill_vs_sequential_propagation():
     for p in _each(g_stm_compose):
         nums = _numbers(p.prompt.split("Phi(t1, t0) = ")[1])
         A, B = np.array(nums[:4]).reshape(2, 2), np.array(nums[4 + 2:4 + 6]).reshape(2, 2)
-        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        i, j = [int(x) - 1 for x in re.findall(r"row (\d), column (\d)", p.prompt)[0]]
         x0 = np.eye(2)[j]                        # propagate column j: t0 -> t1 -> t2
         x2 = B.dot(A.dot(x0))
         assert _accepts(p, x2[i])

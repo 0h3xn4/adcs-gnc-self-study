@@ -91,7 +91,7 @@ gnclab interview     # timed interview questions, self-scored
 | `gnclab status [--write]` | Progress per lesson and retention; `--write` updates `PROGRESS.md`. |
 | `gnclab check m01.L1` | Auto-grader for a lesson. Says *what* is wrong, never how to fix it. |
 | `gnclab derive [m01.D1] ["expr"]` | Checks the final result of a paper derivation with sympy. Any equivalent form passes. |
-| `gnclab drill m01.L1` / `m01` | Numeric drills with new random numbers. Results feed the review queue. |
+| `gnclab drill m01.L1` / `m01` | Numeric drills with new random numbers. Results feed the review queue. Type `skip` to pass a problem without a score, `q` to stop. |
 | `gnclab review` | Spaced repetition (Leitner boxes: 1, 3, 7, 16, 35, 80 days). |
 | `gnclab interview m01 -n 3 -t 120` | Timed interview questions with key points for self-scoring. |
 | `gnclab lessons [--force] [--module m01]` | Builds notebooks into `notebooks/` from the Markdown lesson sources and lists the ones whose lesson text changed. `--force` rebuilds them; each old notebook is saved to `notebooks/backup/` first. |
@@ -183,6 +183,9 @@ already has progress in it, start clean:
 ```bash
 gnclab reset --yes
 ```
+
+`reset` deletes only the files that gnclab writes (`state.json`, its
+backups, `log.jsonl`) and `PROGRESS.md`. Other files in `progress/` stay.
 
 `progress/` holds your scores and the examiner's notes. It stays on your
 computer and git does not upload it. Copy the folder to keep a backup, or

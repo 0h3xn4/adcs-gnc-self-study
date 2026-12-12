@@ -21,6 +21,8 @@ class Problem:
     rtol: float = 2e-3
     sign_ambiguous: bool = False
     unit: str = ""
+    # angles that wrap (e.g. 360 for deg): 180 and -179.99 are 0.01 apart
+    period: float | None = None
 
 
 Generator = Callable[[np.random.Generator], Problem]

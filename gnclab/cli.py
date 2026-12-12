@@ -25,13 +25,50 @@ def _utf8_console() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
+    from gnclab.content import UnknownId
     from gnclab.paths import CourseFilesNotFound
     from gnclab.state import StateFileError
     try:
         return _main(argv)
-    except (CourseFilesNotFound, StateFileError) as exc:
+    except (CourseFilesNotFound, StateFileError, UnknownId) as exc:
         print(f"gnclab: {exc}", file=sys.stderr)
         return 2
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped.", file=sys.stderr)
+        return 130
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, not {value}")
+    return value
+
+
+def _score(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if not 0.0 <= value <= 10.0:
+        raise argparse.ArgumentTypeError(f"a score is 0 to 10, not {text}")
+    return value
+
+
+def _module_id(text: str) -> str:
+    from gnclab import content
+    try:
+        return content.module(text).id
+    except content.UnknownId as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+
+
+# Files that gnclab writes in the progress folder. `reset` deletes only these.
+_PROGRESS_FILES = ("state.json", "state.json.bak", "state.v1.json.bak", "log.jsonl",
+                   "state.lock", "state.tmp")
 
 
 def _main(argv: list[str] | None) -> int:
@@ -54,20 +91,22 @@ def _main(argv: list[str] | None) -> int:
 
     s = sub.add_parser("drill", help="random numeric drills for a lesson or module")
     s.add_argument("target", help="m01.L1, m01, or a concept id such as m01.quat-error")
-    s.add_argument("-r", "--rounds", type=int, default=1)
+    s.add_argument("-r", "--rounds", type=_positive_int, default=1)
     s.add_argument("--seed", type=int)
 
     s = sub.add_parser("review", help="spaced-repetition review of due concepts")
-    s.add_argument("-n", "--limit", type=int, default=15)
+    s.add_argument("-n", "--limit", type=_positive_int, default=15,
+                   help="most concepts per session (default 15)")
 
     s = sub.add_parser("interview", help="timed interview questions")
-    s.add_argument("modules", nargs="*", default=["m01"])
-    s.add_argument("-n", type=int, default=3)
-    s.add_argument("-t", "--seconds", type=int, default=120)
+    s.add_argument("modules", nargs="*", default=["m01"], type=_module_id)
+    s.add_argument("-n", type=_positive_int, default=3, help="number of questions")
+    s.add_argument("-t", "--seconds", type=_positive_int, default=120,
+                   help="time limit per question")
 
     s = sub.add_parser("exam-log", help="record an exam result (used by the Claude examiner)")
-    s.add_argument("module")
-    s.add_argument("score", type=float, help="0..10")
+    s.add_argument("module", type=_module_id)
+    s.add_argument("score", type=_score, help="0..10")
     s.add_argument("--kind", default="oral", choices=["oral", "mock-interview", "derivation", "project"])
     s.add_argument("--notes", default="")
 
@@ -78,7 +117,7 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--force", action="store_true",
                    help="rebuild existing notebooks (each old one is saved to "
                         "notebooks/backup/ first)")
-    s.add_argument("--module", help="only this module, e.g. m02")
+    s.add_argument("--module", type=_module_id, help="only this module, e.g. m02")
 
     a = p.parse_args(argv)
 
@@ -108,7 +147,11 @@ def _main(argv: list[str] | None) -> int:
         expr = " ".join(a.expr) if a.expr else None
         if expr is None:
             derive(a.item)
-            expr = input("your result> ")
+            try:
+                expr = input("your result> ")
+            except (EOFError, KeyboardInterrupt):
+                print("\nStopped. Nothing recorded.")
+                return 1
         return 0 if derive(a.item, expr) else 1
     elif a.cmd == "drill":
         from gnclab.drills import drill
@@ -125,15 +168,23 @@ def _main(argv: list[str] | None) -> int:
         print("Recorded.")
     elif a.cmd == "reset":
         from gnclab.paths import progress_dir, repo_root
-        files = [p for p in progress_dir().glob("*") if p.name != ".gitkeep"]
+        folder = progress_dir()
+        files = [folder / n for n in _PROGRESS_FILES if (folder / n).is_file()]
+        summary = repo_root() / "PROGRESS.md"
+        if summary.is_file():
+            files.append(summary)
+        others = sorted(p.name for p in folder.glob("*")
+                        if p.name not in _PROGRESS_FILES and p.name != ".gitkeep")
         if not a.yes:
+            print(f"Progress folder: {folder}")
             print("This deletes:", ", ".join(p.name for p in files) or "(nothing)")
+            if others:
+                print("It keeps your other files there:", ", ".join(others))
             print("Run `gnclab reset --yes` to confirm.")
             return 1
         for p in files:
-            p.unlink()
-        (repo_root() / "PROGRESS.md").unlink(missing_ok=True)
-        print(f"Deleted {len(files)} progress file(s). Start with `gnclab next`.")
+            p.unlink(missing_ok=True)
+        print(f"Deleted {len(files)} progress file(s) in {folder}. Start with `gnclab next`.")
     elif a.cmd == "lessons":
         from gnclab.notebooks import build
         print("\n".join(build(a.force, a.module).lines(a.module)))

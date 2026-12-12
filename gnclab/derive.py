@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 import sympy as sp
 
-from gnclab import content, state
+from gnclab import content, safeparse, state
 
 _FUNCS = {name: getattr(sp, name) for name in
           ("sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sqrt", "exp", "log", "pi")}
@@ -18,14 +18,16 @@ _FUNCS = {name: getattr(sp, name) for name in
 def _parse(expr: str, names: list[str]) -> sp.Expr:
     local = dict(_FUNCS)
     local.update({n: sp.Symbol(n, real=True) for n in names})
-    parsed = sp.sympify(expr.replace("^", "**"), locals=local)
-    if not isinstance(parsed, sp.Expr):
-        raise ValueError(f"{expr!r} is not a mathematical expression")
+    parsed = safeparse.parse(expr, local)
     unknown = {str(s) for s in parsed.free_symbols} - set(names)
     if unknown:
-        raise ValueError(
-            f"unknown symbol(s) {sorted(unknown)}; use only {names}")
+        raise safeparse.ParseError(
+            f"unknown symbol(s) {', '.join(sorted(unknown))}; use only {', '.join(names)}")
     return parsed
+
+
+def _has_decimals(expr: sp.Expr) -> bool:
+    return bool(expr.atoms(sp.Float))
 
 
 def is_correct(item_id: str, expr: str, samples: int = 25, seed: int = 0) -> bool:
@@ -49,6 +51,7 @@ def is_correct(item_id: str, expr: str, samples: int = 25, seed: int = 0) -> boo
 def derive(item_id: str, expr: str | None = None, record: bool = True) -> bool | None:
     """Show the task (no ``expr``) or check your final expression."""
     item = content.derivation(item_id)
+    item_id = item.id
     if expr is None or expr.strip() in {"", "..."}:
         if expr is not None:
             print("Replace \"...\" with your final expression.\n")
@@ -56,10 +59,23 @@ def derive(item_id: str, expr: str | None = None, record: bool = True) -> bool |
         print(f"Allowed symbols: {', '.join(item.symbols)}. Write Python/sympy syntax, "
               "e.g. 2*sin(phi)**2.")
         return None
+    if item.mode == "exact":
+        try:
+            if _has_decimals(_parse(expr, item.symbols)):
+                print(f"✗ {item_id}: this item is checked exactly. Use exact fractions "
+                      "such as z/24, not decimals such as 0.0417*z. This try is not recorded.")
+                return False
+        except safeparse.ParseError:
+            pass                       # reported below
     try:
         ok = is_correct(item_id, expr)
-    except (sp.SympifyError, ValueError, TypeError, SyntaxError) as exc:
-        print(f"✗ Could not read the expression: {exc}")
+    except safeparse.ParseError as exc:
+        print(f"✗ Could not read the expression: {exc}. This try is not recorded.")
+        return False
+    except (sp.SympifyError, ValueError, TypeError, AttributeError, KeyError,
+            OverflowError, ZeroDivisionError) as exc:
+        print(f"✗ Could not evaluate the expression ({type(exc).__name__}). "
+              "Check the brackets and the function names. This try is not recorded.")
         return False
     if record:
         state.record_derivation(item_id, ok)

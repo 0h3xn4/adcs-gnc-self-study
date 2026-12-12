@@ -68,7 +68,7 @@ def g_transform_elem(rng) -> Problem:
     Py = A @ P @ A.T
     return Problem(
         prompt=(f"x has covariance\n{_mat(P, 1)}\ny = A x + b with A =\n{_mat(A, 0)}\n"
-                f"Give element ({i + 1},{j + 1}) of cov(y)."),
+                f"Give the element in row {i + 1}, column {j + 1} (counting from one) of cov(y)."),
         atol=1e-3,
         answer=float(Py[i, j]),
         why="cov(A x + b) = A P A^T. The constant b changes the mean only.",
@@ -186,7 +186,7 @@ def g_cv_predict(rng) -> Problem:
     i, j = [(0, 0), (0, 1)][int(rng.integers(0, 2))]
     return Problem(
         prompt=(f"State [position, velocity], F = [[1, dt], [0, 1]] with dt = {dt}, Q = 0.\n"
-                f"P =\n{_mat(P, 1)}\nGive element ({i + 1},{j + 1}) of the predicted covariance."),
+                f"P =\n{_mat(P, 1)}\nGive the element in row {i + 1}, column {j + 1} (counting from one) of the predicted covariance."),
         atol=1e-3,
         answer=float((F @ P @ F.T)[i, j]),
         why="P- = F P F^T + Q. Element (1,1) = P11 + 2 dt P12 + dt^2 P22.",
@@ -242,7 +242,7 @@ def g_cv_qd(rng) -> Problem:
     i, j = [(0, 0), (0, 1), (1, 1)][int(rng.integers(0, 3))]
     return Problem(
         prompt=(f"Constant-velocity model, state [p, v]. Acceleration is continuous white noise "
-                f"with spectral density q = {q} m^2/s^3.\nGive element ({i + 1},{j + 1}) of Q_d "
+                f"with spectral density q = {q} m^2/s^3.\nGive the element in row {i + 1}, column {j + 1} (counting from one) of Q_d "
                 f"for dt = {dt} s."),
         answer=float(Q[i, j]),
         why="Q_d = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (integral of Phi G G^T Phi^T q).",
@@ -456,7 +456,7 @@ DERIVATIONS = {d.id: d for d in [
     Derivation(
         "m05.D5", "m05.L3",
         "Double integrator dp/dt = v, dv/dt = w with w white, spectral density q. "
-        "Give element (1,1) of Q_d (the position variance) for step dt.",
+        "Give the element in row 1, column 1 of Q_d (the position variance) for step dt.",
         ["q", "dt"], "q*dt**3/3", _s_qd),
     Derivation(
         "m05.D6", "m05.L3",

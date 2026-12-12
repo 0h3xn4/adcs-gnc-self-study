@@ -82,7 +82,7 @@ def test_quat_product_answer_obeys_composition():
 
 def test_drill_session_updates_queue(monkeypatch):
     from gnclab import drills
-    replies = iter(["skip"] * 10)
+    replies = iter(["0 0 0 0", "0"])
     right, total = drills.run_concepts(["m01.quat-def", "m01.euler321"], seed=0,
                                        input_fn=lambda _: next(replies))
     assert (right, total) == (0, 2)
