@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.2] - 2026-12-12
+
+### Changed
+
+- `gnclab check`: a check that the grader could not run (skipped) is left out of the total, so it no longer keeps a lesson from counting as done (AUD-40).
+
+### Fixed
+
+- Lecture rendering: the speech check no longer reports correct narration as
+  wrong. Numbers compare by value ("7,000" = "seven thousand", "2026" =
+  "twenty twenty six"), units and same-sounding spellings match ("km",
+  "Allen"), and a short word that starts a phrase after a pause is not a
+  click. A narration block without a clean take now tries up to 20 takes
+  instead of 6.
+
 ## [0.11.1] - 2026-12-12
 
 ### Changed
