@@ -520,7 +520,7 @@ DERIVATIONS = {d.id: d for d in [
     Derivation(
         "m06.D7", "m06.L4",
         "MEKF vector measurement b = A(q_true) r with q_true = dq(dtheta) ⊗ q_est. Let "
-        "[b1, b2, b3] = A(q_est) r. Give the element (row 1, column 2) of db/d(dtheta) at "
+        "[b1, b2, b3] = A(q_est) r. Give the element in row 1, column 2 of db/d(dtheta) at "
         "dtheta = 0.",
         ["b1", "b2", "b3"], "-b3", _s_b),
     Derivation(

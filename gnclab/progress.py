@@ -30,7 +30,7 @@ def lesson_done(s: dict) -> bool:
 
 def next_steps() -> list[str]:
     st = state.load()
-    due = state.due_concepts()
+    due = [c for c in state.due_concepts() if content.has_concept(c)]
     steps = []
     if due:
         steps.append(f"Review first: `gnclab review`  ({len(due)} concept(s) due, about "
@@ -91,9 +91,17 @@ def _bar(done: int, total: int, width: int = 10) -> str:
     return "█" * n + "░" * (width - n)
 
 
+TITLE_WIDTH = 44   # longer lesson titles are shortened with "…" in the terminal table
+
+
+def _fit(text: str, width: int) -> str:
+    return text if len(text) <= width else text[:width - 1].rstrip() + "…"
+
+
 def status_text(markdown: bool = False) -> str:
     st = state.load()
     lines = []
+    width = min(max(len(lesson.title) for lesson in content.all_lessons()), TITLE_WIDTH)
     for mod in content.MODULES.values():
         lines.append(f"## Module {mod.id} — {mod.title}" if markdown else
                      f"Module {mod.id} — {mod.title}")
@@ -111,7 +119,7 @@ def status_text(markdown: bool = False) -> str:
                 lines.append(f"| {mark} {lesson.id} {lesson.title} | {grader}{flag} | "
                              f"{d_done}/{len(s['derivations'])} | {c_done}/{len(s['drilled'])} |")
             else:
-                lines.append(f"  {mark} {lesson.id:7} {lesson.title:42} grader {grader:6} "
+                lines.append(f"  {mark} {lesson.id:7} {_fit(lesson.title, width):{width}} grader {grader:6} "
                              f"deriv {d_done}/{len(s['derivations'])}  drilled "
                              f"{c_done}/{len(s['drilled'])}{flag}")
         lines.append("")
@@ -132,7 +140,8 @@ def status_text(markdown: bool = False) -> str:
             lines.append(f"{label}: {verdict}, best {best['score']}/10 on {best['date']} "
                          f"(pass mark {state.PASS_MARK}/10)")
         lines.append("")
-    lines.append(f"Due for review today: {len(state.due_concepts())} concept(s)")
+    due = [c for c in state.due_concepts() if content.has_concept(c)]
+    lines.append(f"Due for review today: {len(due)} concept(s)")
     return "\n".join(lines)
 
 

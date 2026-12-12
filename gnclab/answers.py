@@ -7,6 +7,8 @@ import re
 import numpy as np
 import sympy as sp
 
+from gnclab import safeparse
+
 _ALLOWED = {
     "pi": sp.pi, "sqrt": sp.sqrt, "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
     "asin": sp.asin, "acos": sp.acos, "atan": sp.atan, "atan2": sp.atan2,
@@ -20,15 +22,28 @@ class AnswerError(ValueError):
 
 def _to_float(token: str) -> float:
     try:
-        value = sp.sympify(token.replace("^", "**"), locals=_ALLOWED)
-        return float(sp.N(value))
-    except (sp.SympifyError, TypeError, ValueError) as exc:
+        value = safeparse.parse(token, _ALLOWED)
+    except safeparse.ParseError as exc:
+        raise AnswerError(str(exc)) from None
+    if value.free_symbols:
+        names = ", ".join(sorted(str(s) for s in value.free_symbols))
+        raise AnswerError(f"unknown name(s) {names}; allowed: {', '.join(_ALLOWED)}")
+    try:
+        number = complex(sp.N(value))
+    except (TypeError, ValueError, OverflowError) as exc:
         raise AnswerError(f"cannot read {token!r} as a number") from exc
+    if number.imag != 0 or not np.isfinite(number.real):
+        raise AnswerError(f"{token!r} is not a finite real number")
+    return number.real
+
+
+# "30 deg" and "30deg" mean 30*deg.
+_DEG = re.compile(r"(?<=[0-9.)])\s*deg\b")
 
 
 def parse(text: str) -> np.ndarray:
     """Read '0.5', 'sqrt(2)/2', '[1, 2, 3]' or '1 2 3' as a float array."""
-    text = text.strip()
+    text = _DEG.sub("*deg", text.strip())
     if text.startswith("[") and text.endswith("]"):
         text = text[1:-1].strip()
     if not text:
@@ -46,6 +61,7 @@ def matches(
     atol: float | np.ndarray = 0.0,
     rtol: float = 2e-3,
     sign_ambiguous: bool = False,
+    period: float | None = None,
 ) -> bool:
     """True if ``given`` equals ``expected`` within tolerance.
 
@@ -57,14 +73,23 @@ def matches(
 
     ``sign_ambiguous`` accepts ``-expected`` too (a quaternion and its
     negative describe the same attitude).
+
+    ``period`` (for example 360 for an angle in deg) compares angles on the
+    circle: 180 and -179.995 differ by 0.005, not by 359.995. The tolerance
+    is still ``rtol * |truth| + atol``.
     """
     expected = np.atleast_1d(np.asarray(expected, dtype=float))
     given = np.atleast_1d(np.asarray(given, dtype=float))
     if given.shape != expected.shape:
         return False
-    if np.allclose(given, expected, atol=atol, rtol=rtol):
-        return True
-    return sign_ambiguous and np.allclose(given, -expected, atol=atol, rtol=rtol)
+    for target in ([expected, -expected] if sign_ambiguous else [expected]):
+        if period:
+            diff = (given - target + period / 2) % period - period / 2
+            if np.all(np.abs(diff) <= atol + rtol * np.abs(target)):
+                return True
+        elif np.allclose(given, target, atol=atol, rtol=rtol):
+            return True
+    return False
 
 
 def _fmt_one(x: float, tol: float) -> str:

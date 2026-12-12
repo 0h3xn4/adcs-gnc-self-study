@@ -115,7 +115,7 @@ def test_cv_qd_matches_ode():
         p = C.g_cv_qd(rng)
         q = _after(p.prompt, "q")
         dt = _after(p.prompt, "dt")
-        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        i, j = [int(x) - 1 for x in re.findall(r"row (\d), column (\d)", p.prompt)[0]]
         Q = _lyap(A, np.array([[0, 0], [0, q]]), dt)
         assert np.isclose(p.answer, Q[i, j], rtol=1e-8)
 
@@ -318,7 +318,7 @@ def _nums(text):
 
 
 def _ij(prompt):
-    return [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", prompt)[0]]
+    return [int(x) - 1 for x in re.findall(r"row (\d), column (\d)", prompt)[0]]
 
 
 def test_transform_elem_drill_vs_eigen_sum():

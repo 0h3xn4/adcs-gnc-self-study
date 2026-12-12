@@ -376,7 +376,7 @@ def g_longitude(rng) -> Problem:
     return Problem(
         prompt=(f"GMST = {gm:.2f} deg. The satellite's right ascension in TEME is {ra:.2f} deg.\n"
                 "Give its longitude in deg (-180..180)."),
-        answer=_wrap180(ra - gm), atol=0.01, unit="deg",
+        answer=_wrap180(ra - gm), atol=0.01, unit="deg", period=360,
         why="Earth-fixed = R3(GMST) TEME, so longitude = right ascension - GMST (wrapped).",
     )
 

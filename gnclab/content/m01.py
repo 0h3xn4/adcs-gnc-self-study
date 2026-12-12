@@ -75,7 +75,7 @@ def g_elem_entry(rng) -> Problem:
     A = _A_elem(axis, ang * D2R)
     return Problem(
         prompt=(f"Passive elementary rotation R{axis + 1}({ang:.0f} deg).\n"
-                f"Give the element in row {i + 1}, column {j + 1}."),
+                f"Give the element in row {i + 1}, column {j + 1} (counting from one)."),
         answer=A[i, j],
         why=("R_k(a) has 1 at (k,k), cos a on the other two diagonal places, +sin a at the "
              "cyclic position (1,2), (2,3) or (3,1), and -sin a at its mirror place "
@@ -108,7 +108,7 @@ def g_compose(rng) -> Problem:
     i, j = int(rng.integers(0, 3)), int(rng.integers(0, 3))
     return Problem(
         prompt=(f"A_BN = R{a1 + 1}({t1:.0f} deg), A_CB = R{a2 + 1}({t2:.0f} deg).\n"
-                f"Give element ({i + 1},{j + 1}) of A_CN."),
+                f"Give the element in row {i + 1}, column {j + 1} (counting from one) of A_CN."),
         atol=1e-3,
         answer=A_CN[i, j],
         why=("A_CN = A_CB A_BN: the newest rotation stands on the left (subscripts cancel "
@@ -157,7 +157,7 @@ def g_euler_yaw(rng) -> Problem:
     A = Rot.from_euler("ZYX", [psi, th, ph], degrees=True).as_matrix().T
     return Problem(
         prompt=f"This DCM comes from a 3-2-1 Euler sequence. Give the yaw psi (deg, -180..180):\n{_mat(A)}",
-        answer=psi, atol=0.05, unit="deg",
+        answer=psi, atol=0.05, unit="deg", period=360,
         why=("For 3-2-1, psi = atan2(A12, A11) when cos(theta) > 0. atan2 keeps the quadrant. "
              "(M&C Eq. 2.172a, where this first angle is called phi.)"),
     )

@@ -140,7 +140,7 @@ def g_transfer_angle(rng) -> Problem:
         prompt=(f"r1 = {_vec(r1)} (1000 km), r2 = {_vec(r2)} (1000 km), both in the "
                 f"equatorial plane.\nTransfer is {'PROGRADE' if prograde else 'RETROGRADE'}. "
                 "Give the transfer angle (deg, 0..360)."),
-        answer=th / D2R, atol=0.05, unit="deg",
+        answer=th / D2R, atol=0.05, unit="deg", period=360,
         why=("cos(dth) = r1.r2 / (|r1||r2|) gives dth in [0, 180]. If the sign of (r1 x r2)_z "
              "disagrees with the direction of motion, use 360 deg - dth (short/long way, Vallado §7.6)."),
     )
@@ -251,7 +251,7 @@ def g_stm_compose(rng) -> Problem:
     i, j = int(rng.integers(0, 2)), int(rng.integers(0, 2))
     return Problem(
         prompt=(f"Phi(t1, t0) = {A.tolist()}, Phi(t2, t1) = {B.tolist()}.\n"
-                f"Give element ({i + 1},{j + 1}) of Phi(t2, t0)."),
+                f"Give the element in row {i + 1}, column {j + 1} (counting from one) of Phi(t2, t0)."),
         atol=1e-3,
         answer=(B @ A)[i, j],
         why="Phi(t2, t0) = Phi(t2, t1) Phi(t1, t0): the later interval stands on the left (Vallado §10.6).",

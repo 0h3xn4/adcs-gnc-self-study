@@ -393,7 +393,7 @@ def test_parallel_axis_drill_vs_point_masses():
         mass = _nums(p.prompt)[0]
         Id = _bracket(p.prompt, "diag")
         r = _bracket(p.prompt, "r =")
-        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        i, j = [int(x) - 1 for x in re.findall(r"row (\d), column (\d)", p.prompt)[0]]
         if not (Id.max() < Id.sum() - Id.max()):
             continue
         m, pts = _dumbbell_cloud(Id)
@@ -426,7 +426,7 @@ def test_rotate_inertia_drill_vs_scipy():
     for p in _each(g_rotate_inertia):
         Id = _bracket(p.prompt, "diag")
         ang = _nums(p.prompt.split("rotated by")[1])[0]
-        i, j = [int(x) - 1 for x in re.findall(r"element \((\d),(\d)\)", p.prompt)[0]]
+        i, j = [int(x) - 1 for x in re.findall(r"row (\d), column (\d)", p.prompt)[0]]
         A_BN = Rot.from_euler("z", ang, degrees=True).as_matrix().T
         assert _accepts(p, (A_BN @ np.diag(Id) @ A_BN.T)[i, j])
 

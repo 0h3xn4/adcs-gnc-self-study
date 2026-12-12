@@ -6,6 +6,7 @@ automatically, in module-number order.
 
 from __future__ import annotations
 
+import difflib
 import importlib
 import pkgutil
 import re
@@ -26,11 +27,56 @@ def _discover() -> dict[str, Module]:
 MODULES: dict[str, Module] = _discover()
 
 
+class UnknownId(LookupError):
+    """An id (module, lesson, concept or derivation) that the course does not have.
+
+    The message names the closest known ids. The command line prints it as
+    one line; in a notebook it is a normal exception.
+    """
+
+    def __str__(self) -> str:
+        return str(self.args[0]) if self.args else ""
+
+
+def normalize_id(text: str) -> str:
+    """Accept case and padding slips: ``M1.l1`` -> ``m01.L1``, ``m3.d2`` -> ``m03.D2``."""
+    text = text.strip()
+    m = re.fullmatch(r"[mM](\d{1,2})(?:\.(.*))?", text)
+    if not m:
+        return text
+    mid = f"m{int(m.group(1)):02d}"
+    rest = m.group(2)
+    if rest is None:
+        return mid
+    kind = re.fullmatch(r"([lLdD])(\d+)", rest)
+    if kind:
+        return f"{mid}.{kind.group(1).upper()}{int(kind.group(2))}"
+    return f"{mid}.{rest.lower()}"
+
+
+def _unknown(kind: str, given: str, known: list[str]) -> UnknownId:
+    key = normalize_id(given)
+    mid = key.split(".")[0]
+    same = [k for k in known if k.split(".")[0] == mid] if "." in key else []
+    close = difflib.get_close_matches(key, same or known, n=3, cutoff=0.6)
+    if close:
+        hint = f" Did you mean {', '.join(close)}?"
+    elif same and len(same) <= 15:
+        hint = f" Known in {mid}: {', '.join(same)}."
+    elif kind == "module":
+        hint = f" Known: {', '.join(known)}."
+    elif kind == "lesson":
+        hint = " Run `gnclab status` to see the lesson ids."
+    else:
+        hint = ""
+    return UnknownId(f"Unknown {kind} {given!r}.{hint}")
+
+
 def module(mid: str) -> Module:
-    try:
-        return MODULES[mid]
-    except KeyError:
-        raise SystemExit(f"Unknown module {mid!r}. Known: {', '.join(MODULES)}") from None
+    key = normalize_id(mid)
+    if key in MODULES:
+        return MODULES[key]
+    raise _unknown("module", mid, list(MODULES))
 
 
 def all_lessons() -> list[Lesson]:
@@ -38,24 +84,34 @@ def all_lessons() -> list[Lesson]:
 
 
 def lesson(lid: str) -> Lesson:
+    key = normalize_id(lid)
     for item in all_lessons():
-        if item.id == lid:
+        if item.id == key:
             return item
-    raise SystemExit(f"Unknown lesson {lid!r}. Known: {', '.join(l.id for l in all_lessons())}")
+    if key in MODULES:
+        ids = ", ".join(item.id for item in MODULES[key].lessons)
+        raise UnknownId(f"{lid!r} is a module. Give one of its lessons: {ids}.")
+    raise _unknown("lesson", lid, [item.id for item in all_lessons()])
+
+
+def has_concept(cid: str) -> bool:
+    return any(cid in m.concepts for m in MODULES.values())
 
 
 def concept(cid: str) -> Concept:
+    key = normalize_id(cid)
     for m in MODULES.values():
-        if cid in m.concepts:
-            return m.concepts[cid]
-    raise KeyError(cid)
+        if key in m.concepts:
+            return m.concepts[key]
+    raise _unknown("concept", cid, [c for m in MODULES.values() for c in m.concepts])
 
 
 def derivation(did: str) -> Derivation:
+    key = normalize_id(did)
     for m in MODULES.values():
-        if did in m.derivations:
-            return m.derivations[did]
-    raise SystemExit(f"Unknown derivation {did!r}.")
+        if key in m.derivations:
+            return m.derivations[key]
+    raise _unknown("derivation", did, [d for m in MODULES.values() for d in m.derivations])
 
 
 def module_of(item_id: str) -> Module:

@@ -173,7 +173,7 @@ def g_raan(rng) -> Problem:
     h = _h_vector(rng)
     return Problem(
         prompt=f"h = {_vec(h, 0)} km^2/s (ECI). Give the RAAN (deg, 0..360).",
-        answer=np.degrees(np.arctan2(h[0], -h[1])) % 360, atol=0.01, rtol=0.0, unit="deg",
+        answer=np.degrees(np.arctan2(h[0], -h[1])) % 360, atol=0.01, rtol=0.0, unit="deg", period=360,
         why=("Node vector n = k x h = [-h_y, h_x, 0]. cos(RAAN) = n_x/|n|; "
              "if n_y < 0 then RAAN = 360 deg - acos(...)."),
     )
@@ -192,7 +192,7 @@ def g_true_anomaly(rng) -> Problem:
     return Problem(
         prompt=(f"p = {p:.0f} km, e = {e:.3f}, r = {r:.1f} km, and r . v is {sign}.\n"
                 "Give the true anomaly nu (deg, 0..360)."),
-        answer=nu, atol=0.05, rtol=0.0, unit="deg",
+        answer=nu, atol=0.05, rtol=0.0, unit="deg", period=360,
         why=("cos nu = (p/r - 1)/e. r . v > 0 means moving away from periapsis: nu in (0, 180). "
              "r . v < 0: nu = 360 deg - acos(...)."),
     )
@@ -210,7 +210,7 @@ def g_argp(rng) -> Problem:
     return Problem(
         prompt=(f"RAAN = {raan:.0f} deg, i = {inc:.0f} deg, eccentricity vector "
                 f"e = {_vec(ev)} (ECI).\nGive the argument of periapsis (deg, 0..360)."),
-        answer=ans, atol=0.05, rtol=0.0, unit="deg",
+        answer=ans, atol=0.05, rtol=0.0, unit="deg", period=360,
         why=("cos(argp) = n . e / (|n| |e|) with n the node vector. If e_z < 0, periapsis is "
              "south of the equator: argp = 360 deg - acos(...)."),
     )
@@ -228,7 +228,7 @@ def g_arg_latitude(rng) -> Problem:
     return Problem(
         prompt=(f"Circular orbit, RAAN = {raan:.0f} deg, i = {inc:.0f} deg.\n"
                 f"r = {_vec(r, 1)} km (ECI). Give the argument of latitude u (deg, 0..360)."),
-        answer=ans, atol=0.05, rtol=0.0, unit="deg",
+        answer=ans, atol=0.05, rtol=0.0, unit="deg", period=360,
         why=("u is the angle from the ascending node to r: cos u = n . r / (|n| |r|). "
              "If r_z < 0 the satellite is south of the equator: u = 360 deg - acos(...)."),
     )
@@ -247,7 +247,7 @@ def g_true_longitude(rng) -> Problem:
         prompt=(f"Circular equatorial orbit, {kind}.\nr = {_vec(r, 1)} km (ECI). "
                 "Give the true longitude (deg, 0..360), measured from the x axis in the "
                 "direction of motion."),
-        answer=ans, atol=0.05, rtol=0.0, unit="deg",
+        answer=ans, atol=0.05, rtol=0.0, unit="deg", period=360,
         why=("Course convention: true longitude = angle from the x axis to r in the direction "
              "of motion. Prograde: atan2(y, x). Retrograde: the motion is clockwise seen from +z, "
              "so the angle is -atan2(y, x), wrapped to 0..360. (Vallado Eq. 2-92 measures it "
@@ -297,7 +297,7 @@ def g_E_from_nu(rng) -> Problem:
     E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu * D2R / 2), np.sqrt(1 + e) * np.cos(nu * D2R / 2))
     return Problem(
         prompt=f"e = {e:.2f}, true anomaly nu = {nu:.0f} deg. Give the eccentric anomaly E (deg, 0..360).",
-        answer=np.degrees(E) % 360, atol=0.01, rtol=0.0, unit="deg",
+        answer=np.degrees(E) % 360, atol=0.01, rtol=0.0, unit="deg", period=360,
         why=("tan(E/2) = sqrt((1 - e)/(1 + e)) tan(nu/2). E and nu are always in the same "
              "half-revolution (both below or both above 180 deg)."),
     )
@@ -309,7 +309,7 @@ def g_nu_from_E(rng) -> Problem:
     nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E * D2R / 2), np.sqrt(1 - e) * np.cos(E * D2R / 2))
     return Problem(
         prompt=f"e = {e:.2f}, eccentric anomaly E = {E:.0f} deg. Give the true anomaly nu (deg, 0..360).",
-        answer=np.degrees(nu) % 360, atol=0.01, rtol=0.0, unit="deg",
+        answer=np.degrees(nu) % 360, atol=0.01, rtol=0.0, unit="deg", period=360,
         why="tan(nu/2) = sqrt((1 + e)/(1 - e)) tan(E/2); keep nu in the same half-revolution as E.",
     )
 
@@ -398,7 +398,7 @@ def g_gmst_advance(rng) -> Problem:
         prompt=(f"GMST at 0h UT1 today is {th0:.4f} deg. Give GMST (deg, 0..360) at "
                 f"{hh:02d}:{mm:02d} UT1 the same day.\nUse the rate 360.98564736629 deg per "
                 "solar day."),
-        answer=ans, atol=5e-3, rtol=0.0, unit="deg",
+        answer=ans, atol=5e-3, rtol=0.0, unit="deg", period=360,
         why=("Earth turns 360.9856 deg per solar day relative to the stars (one extra turn per "
              "year), so GMST = GMST_0h + 360.98564736629 * (UT1 hours / 24), modulo 360."),
     )

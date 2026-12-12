@@ -1,0 +1,267 @@
+"""Command line input, drills, review, interview and ids (audit low findings).
+
+SPOILER WARNING: some tests build derivation answers from the targets.
+"""
+
+from __future__ import annotations
+
+import time
+
+import numpy as np
+import pytest
+import sympy as sp
+
+from gnclab import answers, content, drills, interview, progress, safeparse, state
+from gnclab.cli import main
+from gnclab.derive import derive
+
+
+def _all_problems(seeds=range(8)):
+    for mod in content.MODULES.values():
+        for concept in mod.concepts.values():
+            for gen in concept.generators:
+                for seed in seeds:
+                    yield gen.__name__, gen(np.random.default_rng(seed))
+
+
+# ---- AUD-21: ids ------------------------------------------------------------
+
+@pytest.mark.parametrize("given,want", [
+    ("m01.L1", "m01.L1"), ("M1.l1", "m01.L1"), (" m01.l2 ", "m01.L2"),
+    ("m3.d2", "m03.D2"), ("M01", "m01"), ("m01.Quat-Error", "m01.quat-error"),
+])
+def test_normalize_id(given, want):
+    assert content.normalize_id(given) == want
+
+
+def test_ids_with_case_slips_are_found():
+    assert content.lesson("M1.l3").id == "m01.L3"
+    assert content.concept("M01.QUAT-ERROR").id == "m01.quat-error"
+    assert content.derivation("m1.d1").id == "m01.D1"
+    assert content.module("m1").id == "m01"
+
+
+def test_unknown_ids_raise_a_normal_exception_with_close_matches():
+    with pytest.raises(content.UnknownId, match="m01.quat-error"):
+        content.concept("m01.quat-eror")
+    with pytest.raises(LookupError):
+        content.lesson("m77.L1")
+    with pytest.raises(content.UnknownId, match="m01.L1, m01.L2"):
+        content.lesson("m01")          # a module where a lesson is needed
+
+
+def test_cli_unknown_id_is_one_line_not_a_traceback(capsys):
+    assert main(["drill", "m01.nonsense"]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("gnclab: Unknown concept 'm01.nonsense'.")
+    assert "Traceback" not in err and len(err.strip().splitlines()) == 1
+
+
+def test_review_skips_ids_that_this_version_does_not_have(monkeypatch, capsys):
+    state.record_concept("m01.renamed-in-a-later-version", False)
+    state.record_concept("m01.quat-def", False)
+    later = state.today() + __import__("datetime").timedelta(days=2)
+    monkeypatch.setattr(state, "today", lambda: later)
+    replies = iter(["q"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(replies))
+    drills.review()
+    out = capsys.readouterr().out
+    assert "m01.renamed-in-a-later-version" in out and "Skipped 1 concept id" in out
+    assert "1 concept(s) due" in out
+    assert "(1 concept(s) due" in progress.next_steps()[0]
+
+
+# ---- AUD-39: skip does not score ---------------------------------------------
+
+def test_skip_is_not_scored_and_keeps_the_queue(capsys):
+    right, total = drills.run_concepts(["m01.quat-def"], input_fn=lambda _: "skip")
+    assert (right, total) == (0, 0)
+    assert "m01.quat-def" not in state.load()["concepts"]
+    assert "skipped, not scored" in capsys.readouterr().out
+
+
+# ---- AUD-42: stop with q, Ctrl-C or end of input ------------------------------
+
+@pytest.mark.parametrize("stop", ["q", EOFError, KeyboardInterrupt])
+def test_drill_stops_and_keeps_saved_answers(stop, capsys):
+    calls = iter(["0", stop])
+
+    def reply(_):
+        item = next(calls)
+        if isinstance(item, type):
+            raise item
+        return item
+
+    right, total = drills.run_concepts(["m01.euler321", "m01.composition", "m01.gimbal-lock"],
+                                       input_fn=reply)
+    assert total == 1
+    assert "Stopped. 1 answer(s) saved." in capsys.readouterr().out
+    assert set(state.load()["concepts"]) == {"m01.euler321"}
+
+
+def test_cli_ctrl_c_prints_a_line_not_a_traceback(monkeypatch, capsys):
+    def interrupt(*_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr("builtins.input", interrupt)
+    assert main(["derive", "m01.D1"]) == 1
+    assert "Stopped" in capsys.readouterr().out
+
+
+def test_interview_q_stops_and_wrong_score_says_what_to_type(monkeypatch, capsys):
+    replies = iter(["", "5", "1", "q"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(replies))
+    interview.run(["m02"], n=2, seconds=60, seed=0)
+    out = capsys.readouterr().out
+    assert "(type 0, 1 or 2; q stops)" in out
+    assert "Stopped. 1 score(s) saved." in out
+    assert "/mock-interview m02" in out           # AUD-44: names the drilled module
+
+
+def test_interview_says_when_time_is_up(monkeypatch, capsys):
+    def slow(*_):
+        time.sleep(1.3)
+        return "2"
+    monkeypatch.setattr("builtins.input", slow)
+    interview.run(["m01"], n=1, seconds=1, seed=0)
+    out = capsys.readouterr().out
+    assert "1 s are up" in out and "over time" in out
+
+
+# ---- AUD-49 and AUD-42: safe parsing, readable messages ------------------------
+
+@pytest.mark.parametrize("text", [
+    "__import__('os').system('echo CODE_RAN')",
+    "phi.subs(phi, 1)", "(1).real", "lambda: 1", "9^9^9^9", "9**9**9",
+    "x" * (safeparse.MAX_LENGTH + 1), "open(phi)",
+])
+def test_parser_refuses_code_and_huge_powers(text):
+    start = time.monotonic()
+    with pytest.raises(safeparse.ParseError):
+        safeparse.parse(text, {"phi": sp.Symbol("phi"), "sin": sp.sin})
+    assert time.monotonic() - start < 2
+
+
+def test_derive_does_not_run_code(capsys, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert derive("m01.D1", "__import__('pathlib').Path('RAN').touch() or phi") is False
+    assert not (tmp_path / "RAN").exists()
+    assert "Could not read" in capsys.readouterr().out
+
+
+def test_derive_missing_star_gets_one_line_hint(capsys):
+    assert derive("m01.D1", "2 phi") is False
+    out = capsys.readouterr().out.strip()
+    assert len(out.splitlines()) == 1 and "2*phi" in out and "Sympify" not in out
+    assert "m01.D1" not in state.load()["derivations"]
+
+
+@pytest.mark.parametrize("text,value", [
+    ("30 deg", np.pi / 6), ("30deg", np.pi / 6), ("1.5e-3", 1.5e-3), ("-2^2", -4.0),
+])
+def test_answer_parse_accepts_deg_suffix_and_numbers(text, value):
+    assert np.allclose(answers.parse(text), [value])
+
+
+@pytest.mark.parametrize("text", ["__import__('os')", "x", "sqrt(-1)", "1/0"])
+def test_answer_parse_errors_are_answer_errors(text):
+    with pytest.raises(answers.AnswerError):
+        answers.parse(text)
+
+
+# ---- AUD-37: decimals in exact mode --------------------------------------------
+
+def test_exact_mode_decimals_get_their_own_message(capsys):
+    exact = [d for m in content.MODULES.values() for d in m.derivations.values()
+             if d.mode == "exact"]
+    assert exact
+    for item in exact:
+        target = sp.sympify(item.target, locals={n: sp.Symbol(n) for n in item.symbols})
+        decimal = str(target.evalf(17))
+        if not target.evalf(17).atoms(sp.Float):
+            continue
+        assert derive(item.id, decimal, record=False) is False
+        out = capsys.readouterr().out
+        assert "exact fractions" in out and "closed form" not in out
+
+
+# ---- AUD-34: angles wrap around ---------------------------------------------
+
+def test_matches_with_period_compares_on_the_circle():
+    assert answers.matches(180.0, -179.995, atol=0.01, rtol=0.0, period=360)
+    assert answers.matches(0.002, 359.995, atol=0.01, rtol=0.0, period=360)
+    assert not answers.matches(180.0, -179.995, atol=0.01, rtol=0.0)
+    assert not answers.matches(10.0, 190.0, atol=0.01, rtol=0.0, period=360)
+    assert answers.matches([-1.0, 180.0], [1.0, 179.995], atol=0.01, rtol=0.0,
+                           sign_ambiguous=False, period=360) is False
+
+
+def test_every_wrapped_angle_drill_sets_a_period():
+    missing = sorted({name for name, p in _all_problems()
+                      if p.unit == "deg" and ("0..360" in p.prompt or "-180..180" in p.prompt)
+                      and p.period != 360})
+    assert missing == []
+
+
+# ---- AUD-47: one index wording ------------------------------------------------
+
+def test_drill_prompts_use_row_column_wording():
+    old = sorted({name for name, p in _all_problems(range(3)) if "element (" in p.prompt})
+    assert old == []
+
+
+# ---- AUD-43: options are checked -----------------------------------------------
+
+@pytest.mark.parametrize("argv", [
+    ["exam-log", "m99", "5"], ["exam-log", "m01", "42"], ["exam-log", "m01", "-3"],
+    ["drill", "-r", "0", "m01.L1"], ["drill", "-r", "-5", "m01.L1"],
+    ["review", "-n", "0"], ["interview", "-n", "0"], ["interview", "-t", "-5"],
+    ["interview", "m77"], ["lessons", "--module", "m99"],
+])
+def test_bad_options_are_refused(argv, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
+    assert state.load()["exams"] == []
+
+
+def test_exam_log_stores_the_canonical_module_id():
+    assert main(["exam-log", "M1", "7.5"]) == 0
+    assert state.load()["exams"][-1]["module"] == "m01"
+
+
+def test_review_says_how_many_are_due_beyond_the_limit(monkeypatch, capsys):
+    for cid in list(content.module("m01").concepts)[:4]:
+        state.record_concept(cid, False)
+    later = state.today() + __import__("datetime").timedelta(days=2)
+    monkeypatch.setattr(state, "today", lambda: later)
+    monkeypatch.setattr("builtins.input", lambda *_: "q")
+    drills.review(limit=2)
+    assert "2 of 4 due concepts now" in capsys.readouterr().out
+
+
+# ---- AUD-46: status columns ----------------------------------------------------
+
+def test_status_columns_line_up():
+    rows = [line for line in progress.status_text().splitlines() if " grader " in line]
+    assert len({line.index(" grader ") for line in rows}) == 1
+    assert max(len(line) for line in rows) <= 120
+
+
+# ---- AUD-51: reset deletes only gnclab files ------------------------------------
+
+def test_reset_keeps_other_files_and_folders(tmp_path, monkeypatch, capsys):
+    from gnclab.paths import progress_dir
+    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
+    state.record_concept("m01.quat-def", True)
+    folder = progress_dir()
+    (folder / "my-notes.txt").write_text("keep me", encoding="utf-8")
+    (folder / "sub").mkdir()
+    (tmp_path / "PROGRESS.md").write_text("x", encoding="utf-8")
+    assert main(["reset"]) == 1
+    out = capsys.readouterr().out
+    assert str(folder) in out and "my-notes.txt" in out
+    assert main(["reset", "--yes"]) == 0
+    assert (folder / "my-notes.txt").read_text(encoding="utf-8") == "keep me"
+    assert (folder / "sub").is_dir()
+    assert not (folder / "state.json").exists() and not (folder / "log.jsonl").exists()
+    assert not (tmp_path / "PROGRESS.md").exists()
