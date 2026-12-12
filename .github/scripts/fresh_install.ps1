@@ -50,7 +50,7 @@ $ok = $false
 for ($i = 0; $i -lt 60; $i++) {
   try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 'http://localhost:8899/api/status?token=fresh' | Out-Null; $ok = $true; break } catch { Start-Sleep 2 }
 }
-Stop-Process -Id $jl.Id -Force -ErrorAction SilentlyContinue
+taskkill /T /F /PID $jl.Id | Out-Null  # jupyter.exe and its Python child
 if (-not $ok) { Get-Content jlab.err; Fail "jupyter lab did not serve within 120 s" }
 
 Write-Host "== Module 10: the C toolchain (zig cc) is found"
@@ -64,3 +64,5 @@ if ($check10 -notmatch 'gnc_quat_mult\(\) is not implemented yet') { Fail "m10.L
 
 Remove-Item -ErrorAction SilentlyContinue jlab.err
 Write-Host "FRESH-INSTALL OK"
+# The last gnclab check exited 1 on purpose; the script itself succeeded.
+exit 0
