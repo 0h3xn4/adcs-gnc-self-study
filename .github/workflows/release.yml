@@ -10,7 +10,15 @@ name: release
 #   "dry run" to see the plan without changing anything.
 #
 # The script (.github/scripts/release_tags.py) is idempotent and never
-# moves or deletes a tag or release.
+# moves or deletes a tag or release. If one tag is refused, it still does
+# the others and fails at the end with the reason.
+#
+# Token: GitHub refuses the workflow token (GITHUB_TOKEN) some tags on
+# commits near a change to .github/workflows/ ("Resource not accessible by
+# integration", HTTP 403); bots may not create refs that bring in workflow
+# changes. For those, add a repository secret RELEASE_TOKEN: a fine-grained
+# personal access token for this repository only, with "Contents" and
+# "Workflows" read and write. The job uses it when it exists.
 #
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
@@ -46,6 +54,6 @@ jobs:
           fetch-depth: 0   # the script reads the whole first-parent history
       - name: Tag and release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: python3 .github/scripts/release_tags.py $DRY_RUN
