@@ -4,6 +4,48 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-12
+
+### Changed
+
+- `skip` in a drill passes the problem without a score; the concept keeps
+  its place in the review queue. Type `q` (or press Ctrl-C) to stop a
+  drill, review or interview; answers given so far are saved.
+- `gnclab reset` deletes only the files that gnclab writes in `progress/`
+  (and `PROGRESS.md`) and shows the folder; your other files stay.
+- Command line options are checked: exam scores 0 to 10, counts of 1 or
+  more, known module ids.
+- `gnclab` starts faster: scipy and sympy load only when a command needs them.
+- Removed the retired Markdown + Piper lecture pipeline (`gnclab/lectures.py`,
+  `lectures/build/render.mjs`) and the `markdown` and `piper-tts` extras.
+
+### Fixed
+
+- Lesson, concept and derivation ids accept case and padding slips
+  (`M1.l1`). An unknown id prints one line with the closest ids, and
+  `review` skips concept ids that a newer version renamed.
+- Angle drills compare answers on the circle: 180 and -179.995 deg are
+  0.005 deg apart.
+- Typed answers and derivation results are read without running Python
+  code. Parse errors are one line ("write products with *"); drill answers
+  accept `30 deg`. Exact-mode derivations say "use exact fractions" when
+  the answer has decimals.
+- `gnclab check`: a workspace file with a syntax error gives one message
+  with the line, and the run is not recorded. Skipped checks show their
+  reason instead of a raw tuple.
+- `gnclab interview` names the drilled modules in the mock-interview
+  pointer, says when the time limit passes, and says "type 0, 1 or 2".
+- `gnclab status` columns line up for long lesson titles.
+- Explorers: Bode title gives the gain margin in dB too; crossover lines
+  and polhode curves differ by line style; the conic explorer warns when
+  the orbit hits the Earth; the discretization demo names the unit of q;
+  slow explorers redraw on slider release; the Euler explorer explains
+  gimbal lock instead of showing a scipy warning.
+
+### Lesson corrections
+
+- Drill prompts say "row i, column j (counting from one)" everywhere.
+
 ## [0.11.0] - 2026-12-12
 
 ### Changed
