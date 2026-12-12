@@ -5,43 +5,12 @@ SPOILER WARNING - see graders/README.md.
 
 from __future__ import annotations
 
-import functools
-import importlib
 import os
 
 import numpy as np
 import pytest
 
-
-class _Workspace:
-    """Attribute access returns the learner's function, wrapped so that a
-    missing implementation fails with a clear message."""
-
-    def __init__(self, module_name: str):
-        self._name = module_name
-        self._mod = None
-
-    def _module(self):
-        if self._mod is None:
-            self._mod = importlib.import_module(self._name)
-        return self._mod
-
-    def __getattr__(self, attr):
-        if attr.startswith("_"):
-            raise AttributeError(attr)
-        fn = getattr(self._module(), attr, None)
-        if fn is None:
-            pytest.fail(f"{attr}() is missing in {self._name}", pytrace=False)
-
-        @functools.wraps(fn)
-        def call(*args, **kwargs):
-            try:
-                return fn(*args, **kwargs)
-            except NotImplementedError:
-                pytest.fail(f"{attr}() is not implemented yet", pytrace=False)
-
-        return call
-
+from graders._common import _Workspace, fmt  # noqa: F401
 
 ws = _Workspace(os.environ.get("GNCLAB_WS_M05", "workspace.m05_estimation"))
 
@@ -64,10 +33,6 @@ def pair(result, name):
     if not isinstance(result, (tuple, list)) or len(result) != 2:
         pytest.fail(f"{name} must return a tuple of 2 items", pytrace=False)
     return result
-
-
-def fmt(x):
-    return np.array2string(np.asarray(x, dtype=float), precision=4, suppress_small=True)
 
 
 def rand_spd(n, rng, scale=1.0, cond=50.0):

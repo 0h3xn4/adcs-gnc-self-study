@@ -11,11 +11,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.linalg import expm
 
+from gnclab.constants import MU_EARTH as MU, R_EARTH as R_E, OMEGA_EARTH as W_E
 from gnclab.viz import slider
-
-MU = 3.986004418e14
-R_E = 6378137.0
-W_E = 7.292115e-5
 
 
 def _vis_viva(r, a, mu=1.0):

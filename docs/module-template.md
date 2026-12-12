@@ -8,7 +8,7 @@ Every module has the same parts. Copy the structure of Module 1.
 | Lessons | `lessons/mXX/LN_<name>.md` | Sections: header (read/work time, grader), objectives, Read (≈ 10 min), See it, Do it, Derive it, Drill it, Check yourself, Go deeper. Build notebooks with `gnclab lessons`. |
 | Workspace stub | `workspace/mXX_<name>.py` | Function contracts with docstrings and conventions; bodies `raise NotImplementedError`. |
 | Pristine stub copy | `gnclab/stubs/mXX_<name>.py` | The same file as the workspace stub. The tool tests and the e2e run use this copy, so CI stays green when the learner solves `workspace/`. Change both copies together; `tests/test_stubs.py` checks the signatures. |
-| Graders | `graders/mXX/test_lN_*.py` | Property tests plus an **independent** reference (scipy, Basilisk, Orekit, …). One-line docstring = check title. Failure messages say what is wrong, never how to fix it. |
+| Graders | `graders/mXX/test_lN_*.py` | Property tests plus an **independent** reference (scipy, Basilisk, Orekit, …). One-line docstring = check title. Failure messages say what is wrong, never how to fix it. `graders/mXX/_support.py` imports `_Workspace`, `arr` and `fmt` from `graders/_common.py`; physical constants stay a local copy (`tests/test_constants.py` checks it). |
 | Project | `projects/mXX_<name>.md` | Scenario, tasks, acceptance criteria, review by `/examine mXX project`. |
 | Tool tests | `tests/test_*.py` | Drill answers and derivation targets checked against independent references. |
 

@@ -10,8 +10,10 @@ the test that did not finish.
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
+import traceback
 
 import pytest
 
@@ -65,6 +67,13 @@ def _message(report) -> str:
     return "\n".join(keep).strip()
 
 
+def _skip_reason(report) -> str:
+    """The reason text of a skip, without pytest's (path, line, ...) tuple."""
+    longrepr = report.longrepr
+    text = longrepr[2] if isinstance(longrepr, tuple) and len(longrepr) == 3 else str(longrepr)
+    return text.removeprefix("Skipped: ").strip()
+
+
 def _collect_message(report) -> str:
     """The error lines of a collection failure ("E   ImportError: ...")."""
     text = str(report.longrepr or "")
@@ -83,8 +92,44 @@ def pytest_collectreport(report):
         _save_results()
 
 
+def _workspace_error(name: str, exc: BaseException) -> str:
+    """One line that names the error and the line in the learner's file."""
+    if isinstance(exc, SyntaxError):
+        where = os.path.basename(exc.filename or name)
+        return f"{type(exc).__name__}: {exc.msg} ({where}, line {exc.lineno})"
+    frames = [f for f in traceback.extract_tb(exc.__traceback__)
+              if os.path.basename(f.filename) == name.rsplit(".", 1)[-1] + ".py"]
+    where = (f" ({os.path.basename(frames[-1].filename)}, line {frames[-1].lineno})"
+             if frames else "")
+    text = str(exc).strip().splitlines()
+    return f"{type(exc).__name__}{': ' + text[0] if text else ''}{where}"
+
+
+def _import_workspace(items) -> bool:
+    """Import the learner's module once, before any check (``$GNCLAB_WORKSPACE``).
+
+    If it cannot be imported (syntax error, an exception or ``sys.exit`` at
+    module level), record one result that says so and run no checks, instead
+    of the same error once per check.
+    """
+    name = os.environ.get("GNCLAB_WORKSPACE")
+    if not name:
+        return True
+    try:
+        importlib.import_module(name)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - any failure of learner code
+        _results.append({"id": name, "title": f"Your module {name} could not be loaded",
+                         "ok": False, "collect_error": True, "workspace_error": True,
+                         "message": _workspace_error(name, exc)})
+        _save_results()
+        items[:] = []
+        return False
+    return True
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_collection_modifyitems(session, config, items):  # noqa: ARG001
+    _import_workspace(items)
     for item in items:
         _titles[item.nodeid] = _title(item)
         _collected.append(item.nodeid)
@@ -99,7 +144,11 @@ def pytest_runtest_logstart(nodeid, location):  # noqa: ARG001
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    if report.when == "call" or (report.when == "setup" and report.failed):
+    if report.skipped and report.when in ("setup", "call"):
+        _results.append({"id": report.nodeid, "title": _title(item), "ok": False,
+                         "skipped": True, "message": _skip_reason(report)})
+        _save_results()
+    elif report.when == "call" or (report.when == "setup" and report.failed):
         _results.append({"id": report.nodeid, "title": _title(item),
                          "ok": report.passed,
                          "message": "" if report.passed else _message(report)})

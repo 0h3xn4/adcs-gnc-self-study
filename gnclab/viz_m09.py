@@ -11,9 +11,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from gnclab.constants import G0
 from gnclab.viz import slider
-
-G0 = 9.80665
 
 
 def _stage(F=15600.0, m0=4900.0, isp=311.0):

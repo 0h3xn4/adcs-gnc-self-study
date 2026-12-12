@@ -9,44 +9,13 @@ Gaussian moments. They never call learner code.
 
 from __future__ import annotations
 
-import functools
-import importlib
 import os
 
 import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as Rot
 
-
-class _Workspace:
-    """Attribute access returns the learner's function, wrapped so that a
-    missing implementation fails with a clear message."""
-
-    def __init__(self, module_name: str):
-        self._name = module_name
-        self._mod = None
-
-    def _module(self):
-        if self._mod is None:
-            self._mod = importlib.import_module(self._name)
-        return self._mod
-
-    def __getattr__(self, attr):
-        if attr.startswith("_"):
-            raise AttributeError(attr)
-        fn = getattr(self._module(), attr, None)
-        if fn is None:
-            pytest.fail(f"{attr}() is missing in {self._name}", pytrace=False)
-
-        @functools.wraps(fn)
-        def call(*args, **kwargs):
-            try:
-                return fn(*args, **kwargs)
-            except NotImplementedError:
-                pytest.fail(f"{attr}() is not implemented yet", pytrace=False)
-
-        return call
-
+from graders._common import _Workspace, fmt  # noqa: F401
 
 ws = _Workspace(os.environ.get("GNCLAB_WS_M06", "workspace.m06_nav"))
 
@@ -117,10 +86,6 @@ def pair(x, shapes, name):
     if not isinstance(x, (tuple, list)) or len(x) != len(shapes):
         pytest.fail(f"{name} must return a tuple of {len(shapes)} items", pytrace=False)
     return [arr(v, s, f"{name}[{i}]") for i, (v, s) in enumerate(zip(x, shapes))]
-
-
-def fmt(x):
-    return np.array2string(np.asarray(x, dtype=float), precision=4, suppress_small=True)
 
 
 def wrap(a):

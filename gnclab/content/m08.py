@@ -17,13 +17,10 @@ from __future__ import annotations
 
 import numpy as np
 
+from gnclab.constants import MU_EARTH as MU, MU_EARTH_KM as MU_KM, R_EARTH as R_E, G0
 from gnclab.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
 
-MU = 3.986004418e14
-MU_KM = 398600.4418
-R_E = 6378137.0
-G0 = 9.80665
 D2R = np.pi / 180.0
 
 

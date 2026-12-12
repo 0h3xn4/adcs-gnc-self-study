@@ -201,3 +201,75 @@ def test_grading_io_does_not_depend_on_the_locale(tmp_path):
                           encoding="utf-8", errors="replace", check=False)
     assert proc.returncode == 0, proc.stderr[-2000:]
     assert proc.stdout.strip() == "done ['\u03c9 is wrong']"
+
+
+# ---- AUD-40: skipped checks; AUD-41: a workspace that cannot be imported ----
+
+def test_skipped_check_shows_its_reason_not_a_tuple(grader, capsys):
+    grader('''
+        import pytest
+
+        def test_one():
+            """First check."""
+            assert True
+
+        def test_two():
+            """Second check."""
+            pytest.skip("reference solution did not converge")
+    ''')
+    assert grading.check(LESSON) is False
+    out = capsys.readouterr().out
+    assert f"{LESSON}: 1/2 checks passed (1 skipped)" in out
+    assert "– Second check.  (skipped: reference solution did not converge)" in out
+    assert "('/" not in out and "✗ Second" not in out
+    assert "does not count as passed" in out
+    assert _recorded()["passed"] == 1 and _recorded()["total"] == 2
+
+
+@pytest.fixture
+def broken_workspace(tmp_path, monkeypatch):
+    def make(source: str) -> str:
+        pkg = tmp_path / "repo" / "wsfake"
+        pkg.mkdir(parents=True, exist_ok=True)
+        (pkg / "__init__.py").write_text("")
+        (pkg / "mxx_mod.py").write_text(textwrap.dedent(source))
+        monkeypatch.setattr(grading, "workspace_module", lambda mid: "wsfake.mxx_mod")
+        return "wsfake.mxx_mod"
+    return make
+
+
+MANY = "".join(f'''
+def test_{k}():
+    """Check {k}."""
+    import wsfake.mxx_mod
+''' for k in range(5))
+
+
+@pytest.mark.parametrize("source,expect", [
+    ("x = 1\ndef f(:\n    pass\n", "SyntaxError"),
+    ("import sys\nsys.exit(3)\n", "SystemExit: 3 (mxx_mod.py, line 2)"),
+    ("a = 1\nb = undefined_name\n", "NameError"),
+])
+def test_workspace_that_cannot_load_gives_one_message_and_no_record(
+        grader, broken_workspace, capsys, source, expect):
+    grader(MANY)
+    broken_workspace(source)
+    assert grading.check(LESSON) is False
+    out = capsys.readouterr().out
+    assert "could not be loaded, so no check ran" in out
+    assert out.count(expect) == 1
+    assert "line 2" in out
+    assert "not recorded" in out
+    assert _recorded() is None
+
+
+def test_workspace_that_loads_runs_the_checks(grader, broken_workspace, capsys):
+    grader(MANY)
+    broken_workspace("x = 1\n")
+    assert grading.check(LESSON) is True
+    assert _recorded()["passed"] == 5
+
+
+def test_workspace_module_names():
+    assert grading.workspace_module("m01") == "workspace.m01_attitude"
+    assert grading.workspace_module("mxx") is None

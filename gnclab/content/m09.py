@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from gnclab.constants import G0
 from gnclab.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
 
 D2R = np.pi / 180.0
-G0 = 9.80665
 
 
 def _r(x, n=2):
