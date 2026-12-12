@@ -74,7 +74,10 @@ TONES = {
 # voice Preston), "qwen" (Qwen3-TTS) or "kokoro".
 BACKEND = os.environ.get("GNCLAB_TTS", "phonon")
 PHONON_VOICE = os.environ.get("GNCLAB_PHONON_VOICE", "Preston")   # runner-up: "Edwin" (British)
-PHONON_TAKES = 6                # seeds tried per say() block before the best one is kept
+# Seeds tried per say() block until one is clean (else the best one is kept). Was 6:
+# in the 2026-12-11 re-render, 35 blocks had a detached sound ("hiccup") in all six.
+# Seeds are tried in order, so a block that was clean keeps its audio.
+PHONON_TAKES = 20
 QWEN_MODEL = os.environ.get("GNCLAB_QWEN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice")
 QWEN_SPEAKER = "ryan"
 QWEN_TAKES = 4                  # seeds tried per sentence before the best one is kept

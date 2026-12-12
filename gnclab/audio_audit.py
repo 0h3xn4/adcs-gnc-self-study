@@ -35,6 +35,7 @@ TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
 def _int_words(n: int) -> str:
+    """Cardinal number words ("6378" -> "six thousand three hundred seventy eight")."""
     if n < 10:
         return ONES[n]
     if n < 20:
@@ -44,6 +45,10 @@ def _int_words(n: int) -> str:
     if n < 1000:
         rest = n % 100
         return ONES[n // 100] + " hundred" + ("" if rest == 0 else " " + _int_words(rest))
+    for scale, name in ((10 ** 6, "million"), (1000, "thousand")):
+        if scale <= n < 1000 * scale:
+            hi, rest = divmod(n, scale)
+            return _int_words(hi) + " " + name + ("" if rest == 0 else " " + _int_words(rest))
     return " ".join(ONES[int(d)] for d in str(n))
 
 
@@ -59,12 +64,149 @@ def _num_words(tok: str) -> str:
     return ("minus " + out) if neg else out
 
 
+_IRREGULAR_ORDINALS = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth",
+                       "nine": "ninth", "twelve": "twelfth"}
+
+
+def _ordinal_words(n: int) -> str:
+    """"21" -> "twenty first" (the recogniser writes "21st" for "twenty first")."""
+    *head, last = _int_words(n).split()
+    last = _IRREGULAR_ORDINALS.get(last) or (last[:-1] + "ieth" if last.endswith("y") else last + "th")
+    return " ".join(head + [last])
+
+
+_UNITS = {w: i for i, w in enumerate(ONES)}
+_TEEN = {w: 10 + i for i, w in enumerate(TEENS)}
+_TEN = {w: 10 * i for i, w in enumerate(TENS) if w != "_"}
+_SCALE = {"thousand": 1000, "million": 10 ** 6}
+_NUMBER_WORDS = set(_UNITS) | set(_TEEN) | set(_TEN) | {"hundred"} | set(_SCALE)
+
+
+def _two_digit(w: list[str], i: int) -> tuple[int, int] | None:
+    """10..99 written as a teen or a tens word with an optional unit: (value, end)."""
+    if i < len(w) and w[i] in _TEEN:
+        return _TEEN[w[i]], i + 1
+    if i < len(w) and w[i] in _TEN:
+        if i + 1 < len(w) and w[i + 1] in _UNITS and w[i + 1] != "zero":
+            return _TEN[w[i]] + _UNITS[w[i + 1]], i + 2
+        return _TEN[w[i]], i + 1
+    return None
+
+
+def _cardinal(w: list[str], i: int) -> tuple[int, int] | None:
+    """The longest cardinal number in words from w[i]: (value, end). Standard
+    grammar ("fourteen thousand four hundred and one", "a hundred"), plus years
+    and clock times said in pairs ("nineteen sixty two", "twenty twenty six",
+    "eighteen oh one", "forty seven thirteen")."""
+    n = len(w)
+    total, cur, last, scale_max, j = 0, 0, None, 10 ** 12, i
+    if j + 1 < n and w[j] == "a" and w[j + 1] in ("hundred", *_SCALE):
+        cur, last, j = 1, "unit", j + 1
+    while j < n:
+        x = w[j]
+        if x == "zero":
+            if last is None:
+                cur, last, j = 0, "zero", j + 1
+            break                                  # "zero" stands alone
+        if x in _UNITS and last in (None, "tens", "hundred", "scale"):
+            cur, last = cur + _UNITS[x], "unit"
+        elif x in _TEEN and last in (None, "hundred", "scale"):
+            cur, last = cur + _TEEN[x], "teen"
+        elif x in _TEN and last in (None, "hundred", "scale"):
+            cur, last = cur + _TEN[x], "tens"
+        elif x == "hundred" and last in ("unit", "teen", "tens") and 0 < cur < 100:
+            cur, last = cur * 100, "hundred"
+        elif x in _SCALE and last in ("unit", "teen", "tens", "hundred") and 0 < cur and _SCALE[x] < scale_max:
+            total, cur, last, scale_max = total + cur * _SCALE[x], 0, "scale", _SCALE[x]
+        elif x == "and" and last in ("hundred", "scale"):
+            # "four hundred and one", but not "nineteen hundred and twenty one hundred"
+            k = j + 1
+            tail = _two_digit(w, k) or ((_UNITS[w[k]], k + 1) if k < n and w[k] in _UNITS else None)
+            if tail is None or (tail[1] < n and w[tail[1]] in ("hundred", *_SCALE)):
+                break
+            last = "scale"
+        else:
+            break
+        j += 1
+    if last is None:
+        return None
+    value = total + cur
+    # Pairs: "nineteen sixty two" = 1962, "eighteen oh one" = 1801.
+    first = _two_digit(w, i)
+    if first and first[1] == j and j < n:
+        second = _two_digit(w, j)
+        if second is None and w[j] == "oh" and j + 1 < n and w[j + 1] in _UNITS:
+            second = (_UNITS[w[j + 1]], j + 2)
+        if second:
+            return first[0] * 100 + second[0], second[1]
+    return value, j
+
+
+def _numbers(words: list[str]) -> list[str]:
+    """Each number becomes one token "#<digits>", so that "seven thousand",
+    "7,000" and "7000" compare equal. Decimals join their number ("#0.6")."""
+    out, i, n = [], 0, len(words)
+    while i < n:
+        r = _cardinal(words, i)
+        tok, j = (f"#{r[0]}", r[1]) if r else ("", i)
+        if j < n - 1 and words[j] == "point" and words[j + 1] in _UNITS:
+            tok, j = (tok or "#") + ".", j + 1
+            while j < n and words[j] in _UNITS:
+                # "zero point six zero point eight": the zero before "point" starts the next number
+                if words[j] == "zero" and j + 1 < n and words[j + 1] == "point" and not tok.endswith("."):
+                    break
+                tok, j = tok + str(_UNITS[words[j]]), j + 1
+        if tok:
+            out.append(tok)
+            i = j
+        else:
+            out.append(words[i])
+            i += 1
+    return out
+
+
+# One spelling for words that sound the same or that the recogniser abbreviates.
+# Verified on the 2026-12-11 re-render (render-audio-flags.txt): each pair was
+# reported in a take that a listener hears as written.
+_CANON = {
+    "km": "kilometers", "kilometres": "kilometers", "kilometer": "kilometers", "kilometre": "kilometers",
+    "kg": "kilograms", "kilogram": "kilograms", "ms": "milliseconds", "millisecond": "milliseconds",
+    "kn": "kilonewtons", "kilonewton": "kilonewtons", "ghz": "gigahertz", "vs": "versus",
+    # Greek letters and Q heard as the word with the same sound
+    "new": "nu", "cue": "q", "queue": "q", "fee": "phi", "buy": "bi", "bye": "bi",
+    "root": "route", "breaks": "brakes", "plane": "plain", "polls": "poles", "ark": "arc", "it's": "its",
+    "role": "roll", "yah": "yaw",
+    # proper names, spelled as they sound
+    "allen": "allan", "waba": "wahba", "schuster": "shuster", "ackerman": "ackermann", "homan": "hohmann",
+    "hoeman": "hohmann", "mastin": "masten", "ladie": "ladee", "ladi": "ladee", "klopper": "clopper",
+    "biermann": "bierman", "valado": "vallado", "julien": "julian",
+}
+
+
+def _canon(w: str) -> str:
+    if w in _CANON:
+        return _CANON[w]
+    stem, poss = (w[:-2], "'s") if w.endswith("'s") else (w, "")
+    return _CANON.get(stem, stem) + poss
+
+
 def normalize(text: str) -> list[str]:
     t = text.lower().replace("°", " degrees").replace("%", " percent").replace("&", " and ")
     t = re.sub(r"(?<=\d) \.(?=\d)", ".", t)
     t = re.sub(r"(?<=\d)-(?=\d)", " ", t)          # "1-2" is "one two", not "one minus two"
-    t = re.sub(r"-?\d[\d,]*(?:\.\d+)?", lambda m: " " + _num_words(m.group(0)) + " ", t)
+    t = re.sub(r"(?<=\d)-(?=[a-z]\b)", " minus ", t)   # "1-p" is "one minus p"
+    t = re.sub(r"\b(\d{1,2}):(\d\d)\b", lambda m: f" {_int_words(int(m.group(1)))} "
+               + (f"oh {ONES[int(m.group(2))]}" if m.group(2)[0] == "0" else _int_words(int(m.group(2)))) + " ", t)
+    t = re.sub(r"\b1/(\d+)(?:th)?\b", lambda m: " one " + _ordinal_words(int(m.group(1))).removeprefix("one ") + " ", t)  # "1/1000"
+    t = re.sub(r"(?<=\d)x\b", " times", t)                                    # "10x faster"
+    t = re.sub(r"\b(\d+)s\b", r"\1 s", t)                                     # "1900s"
+    t = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", lambda m: " " + _ordinal_words(int(m.group(1))) + " ", t)
+    t = re.sub(r"(?<![\d.])\.(\d+)", lambda m: " point " + " ".join(ONES[int(d)] for d in m.group(1)) + " ", t)
+    # a minus sign only where no letter or digit stands before it ("SGP-4" is "S G P four")
+    t = re.sub(r"(?:(?<![\w])-)?\d[\d,]*(?:\.\d+)?", lambda m: " " + _num_words(m.group(0)) + " ", t)
     t = re.sub(r"[^a-z' ]+", " ", t)
+    t = re.sub(r"\b(" + "|".join(_NUMBER_WORDS) + r") and a half\b", r"\1 point five", t)
+    t = re.sub(r"\b(hundred|thousand)s\b", r"\1 s", t)                         # "nineteen hundreds"
     words = t.split()
     # Single letters spelled out ("a b n") and run together by the recogniser
     # ("abn") are the same thing: compare letter sequences without spaces.
@@ -72,7 +214,8 @@ def normalize(text: str) -> list[str]:
     for k, w in enumerate(words):
         nxt = words[k + 1] if k + 1 < len(words) else ""
         # "a" and "i" are words, unless a letter follows ("a k f" is the symbol A K F)
-        if len(w) == 1 and (w not in {"a", "i"} or buf or len(nxt) == 1):
+        # and "a hundred" is a number ("Q a hundred times")
+        if len(w) == 1 and (w not in {"a", "i"} or buf or len(nxt) == 1) and not (w == "a" and nxt in ("hundred", *_SCALE)):
             buf += w
             continue
         if buf:
@@ -81,7 +224,7 @@ def normalize(text: str) -> list[str]:
         out.append(w)
     if buf:
         out.append(buf)
-    return out
+    return [_canon(w) for w in _numbers(out)]
 
 
 def read_vtt(path: Path) -> list[tuple[float, float, str]]:
@@ -130,7 +273,8 @@ def envelope(x: np.ndarray, rate: int, win_s: float = 0.01) -> np.ndarray:
 def clip_signal_checks(x: np.ndarray, rate: int) -> list[str]:
     """Defects inside one narration clip (10 ms frames):
     - hiccup: a short burst of sound (< 90 ms) with silence (>= 120 ms) on both sides
-      (typically a detached sentence-final consonant)
+      (typically a detached sentence-final consonant); not a short word after a
+      pause of 250 ms or more that the next word follows within 250 ms
     - abrupt edge: speech that starts or stops at full level, next to digital silence
     - step: a sample-to-sample jump far above the local level (a click)"""
     out = []
@@ -151,6 +295,11 @@ def clip_signal_checks(x: np.ndarray, rate: int) -> list[str]:
         gap_before = a - (runs[k - 1][1] if k else 0)
         gap_after = (runs[k + 1][0] if k + 1 < len(runs) else n) - b
         if b - a < 9 and gap_before >= 12 and gap_after >= 12 and env[a:b].max() > 0.03:
+            if gap_before >= 25 and gap_after < 25:
+                # A short word that starts a phrase after a pause ("A", "The", "With"),
+                # followed by a soft onset. 33 of 38 "hiccups" of the 2026-12-11
+                # re-render were this; a detached final consonant has the long gap after it.
+                continue
             out.append(f"hiccup at {a / 100:.2f}s ({(b - a) * 10} ms)")
     w = int(0.005 * rate)
     for k in range(1, len(x) // w - 1):
@@ -212,7 +361,8 @@ def compare(text: str, heard: str) -> dict | None:
     ref, hyp = normalize(_spoken(text)), normalize(heard)
     sm = difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False)
     ratio = sm.ratio()
-    ops = [op for op in sm.get_opcodes() if op[0] != "equal" and not _equivalent(ref[op[1]:op[2]], hyp[op[3]:op[4]])]
+    ops = [op for op in sm.get_opcodes() if op[0] != "equal"
+           and not _equivalent(ref[op[1]:op[2]], hyp[op[3]:op[4]], ref[op[2]] if op[2] < len(ref) else "")]
     cut_start = bool(ref) and bool(ops) and ops[0][1] == 0 and ops[0][0] in ("delete", "replace")
     cut_end = bool(ref) and bool(ops) and ops[-1][2] == len(ref) and ops[-1][0] in ("delete", "replace")
     if ops:
@@ -229,12 +379,39 @@ _SAME = [{"grey", "gray"}, {"metres", "meters"}, {"kilometres", "kilometers"}, {
          # Recogniser ambiguities, verified 2026-12-01: the control sentence "Only r and B
          # change." is transcribed as "r in B" too, so these pairs are not audio defects.
          {"in", "and"}, {"n", "in"}, {"n", "and"}, {"n", "end"}, {"b", "be"},
-         {"axis", "access"}, {"two", "too"}, {"g's", "gs"}, {"arrow's", "arrows"}]
+         {"axis", "access"}, {"#2", "too"}, {"g's", "gs"}, {"arrow's", "arrows"},
+         # 2026-12-11 re-render: "an equilibrium" heard as "in", "Ares one" written "Ares I"
+         {"an", "in"}, {"#1", "i"}]
 
 
-def _equivalent(a: list[str], b: list[str]) -> bool:
+def _equivalent(a: list[str], b: list[str], following: str = "") -> bool:
+    """True if the ref words ``a`` and the heard words ``b`` sound the same.
+    ``following`` is the ref word after ``a``."""
     if " ".join(a).replace(" ", "") == " ".join(b).replace(" ", ""):
         return True
+    if a and b and all(w.startswith("#") or w == "point" for w in a + b):
+        # the same digits, grouped differently: "two four five one" = "2451",
+        # "zero point six zero point eight" = "0.6 0.8", "15.583" = "15 point 58 3"
+        ra, rb = ("".join("." if w == "point" else w[1:] for w in x) for x in (a, b))
+        if ra == rb:
+            return True
+        # a clock time: "two thirty" heard as "2.30"
+        if len(a) > 1 and len(b) == 1 and re.fullmatch(r"\d+\.\d\d", rb) and ra == rb.replace(".", ""):
+            return True
+    if len(a) == 1 and len(b) == 1:
+        # A final consonant that merges into the same sound at the start of the next
+        # word: "mean sidereal" heard as "means sidereal", "stays zero" as "stay zero",
+        # "flip the" as "flipped the".
+        short, long_ = sorted((a[0], b[0]), key=len)
+        extra = long_[len(short):] if long_.startswith(short) else ""
+        if extra == short[-1:] + "ed":            # "flip" / "flipped"
+            extra = "ed"
+        if following.startswith("#"):              # "#0.6" is said "zero point six"
+            following = "point" if following[1:2] == "." else _num_words(following[1:])
+        if extra in ("s", "es") and following[:1] in ("s", "z"):
+            return True
+        if extra in ("d", "ed", "t") and following[:1] in ("t", "d"):
+            return True
     return any(" ".join(a) in s and " ".join(b) in s for s in _SAME)
 
 
@@ -243,11 +420,19 @@ def _model(model_dir):
     return WhisperModel("small.en", device="cpu", compute_type="int8", download_root=model_dir)
 
 
+# Names and rare terms in the narration that the voice reads without a lexicon entry. Without
+# them the recogniser writes "Valado", "Allen", "Waba" for a correct reading.
+NAMES = ("Vallado", "Allan", "Wahba", "Shuster", "Ackermann", "Hohmann", "Masten", "LADEE", "Clopper",
+         "Bierman", "Van Loan", "Clohessy", "Malyuta", "Markley", "Julian", "osculating", "apogee", "perigee",
+         "bi-elliptic")
+
+
 def _names_prompt() -> str:
     """Proper names from the lecture lexicon. The recogniser cannot know them;
     giving the spelling avoids false alarms like "Crassidis" -> "Crocetus"."""
     from gnclab.lecture_anim import LEXICON
-    return ", ".join(k for k in LEXICON if k[:1].isupper() and not k.startswith("ltr")) + "."
+    names = [k for k in LEXICON if k[:1].isupper() and not k.startswith("ltr")]
+    return ", ".join(names + [n for n in NAMES if n not in names]) + "."
 
 
 def _transcribe(model, audio16: np.ndarray, prompt: str | None = None):
