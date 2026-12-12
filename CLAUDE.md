@@ -92,19 +92,21 @@ Rules:
 
 ## Releases
 
-Release tool: none (no release-please, semantic-release, changesets or
-goreleaser; no workflow runs on tag or release events). Releases are made
-by hand with the steps below.
+Release tool: `.github/workflows/release.yml` (script
+`.github/scripts/release_tags.py`). When a release PR merges to `main`, it
+creates the tag `vX.Y.Z` on the merge commit and a GitHub Release with the
+`CHANGELOG.md` section as text. Sessions do not create tags or releases
+themselves: the proxy rejects tag pushes and the release API answers
+HTTP 403.
 
 Version facts:
 
 - Version files (keep them equal): `pyproject.toml` (`version = "..."`)
   and `gnclab/__init__.py` (`__version__ = "..."`).
-- Tag format: `vX.Y.Z` (for example `v0.2.0`). The owner creates tags
-  and GitHub releases by hand: sessions cannot (the proxy rejects tag
-  pushes and the release API answers HTTP 403). Until tags exist, find
-  the latest release from the newest `chore(release): X.Y.Z` commit on
-  `main`.
+- Tag format: `vX.Y.Z` (for example `v0.2.0`). The workflow only tags a
+  commit on `main` whose subject is `chore(release): X.Y.Z` and that sets
+  both version files to `X.Y.Z`. Keep the release PR title exactly in that
+  form, because the squash merge uses it as the subject.
 - Changelog: `CHANGELOG.md` in "Keep a Changelog" format (newest version
   first, `## [X.Y.Z] - YYYY-MM-DD`, groups `Added`, `Changed`, `Fixed`).
   Create the file with the first release.
@@ -120,12 +122,15 @@ Steps:
   or `perf` = patch.
 - Open a release PR named "chore(release): <version>". In it, update both
   version files and add a `CHANGELOG.md` entry. Merge it when CI passes.
-- The proxy rejects tag pushes and the release API answers HTTP 403.
-  Never run `git push` with a tag and do not try the release API. In the
-  final report, list the tag for the owner to create by hand: tag name
-  and the merge commit of the release PR (for example
-  "`v0.10.0` on `0bac946`"). The owner creates it in GitHub under
-  Releases, "Draft a new release", with the changelog entry as text.
+- After the merge, check the `release` workflow run on the merge commit
+  (`gh api "repos/0h3xn4/adcs-gnc-self-study/actions/runs?head_sha=<sha>"`)
+  and that the tag exists
+  (`gh api repos/0h3xn4/adcs-gnc-self-study/git/ref/tags/vX.Y.Z`). Put the
+  release link in the final report. Never run `git push` with a tag and do
+  not call the release API yourself. If the run failed, read its log, fix
+  the cause in a PR, and ask the owner to run the workflow by hand
+  (Actions, "release", "Run workflow" on `main`): that run also creates
+  every missing tag and release.
 - Never delete, move, or overwrite a published tag or release. If a
   release is wrong, fix the problem and publish a new patch version.
 
