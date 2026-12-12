@@ -156,7 +156,7 @@ no installer. Module 10 builds C code with `gcc` and loads it from Python.
 
    ```bash
    sudo apt update
-   sudo apt install -y git python3-venv python3-pip gcc
+   sudo apt install -y git python3-venv python3-pip build-essential
    ```
 
 4. Clone the repository into your Linux home folder (for example
@@ -175,7 +175,9 @@ port). WSL does not see USB devices by default. Attach them with
 The [Start](#start-under-1-hour-to-your-first-green-check) steps install
 everything for the lessons, graders and notebooks. Two parts are extra:
 
-- **C compiler** (Module 10): `gcc` on Linux and WSL; on macOS, the Xcode
+- **C compiler** (Module 10): `gcc` with the C library headers on Linux and
+  WSL (`sudo apt install build-essential` on Debian or Ubuntu; the package
+  `gcc` alone misses `math.h` on Ubuntu 26.04 in WSL); on macOS, the Xcode
   command line tools (`xcode-select --install`).
 - **Basilisk** (Module 1 project; optional in Module 2): install it with
   `pip install bsk`, in the same virtual environment. bsk pins some

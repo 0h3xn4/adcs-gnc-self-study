@@ -16,7 +16,7 @@ hour. The [README](../README.md) has the full details.
   3.10: use Ubuntu 24.04 or newer (on WSL: `wsl --install -d Ubuntu-24.04`).
 - **git.** On macOS, `xcode-select --install` installs git and the C
   compiler. On Debian or Ubuntu, also install the Python `venv` module:
-  `sudo apt install git python3-venv python3-pip gcc`.
+  `sudo apt install git python3-venv python3-pip build-essential`.
 - **About 1 GB of disk** for the Python packages.
 - **Optional:** a C compiler (`gcc`) for Module 10, and
   [Claude Code](https://claude.com/claude-code) for the oral exams.
@@ -145,4 +145,5 @@ There is no iPhone version. The same videos are on the
 | `pip` says `ResolutionImpossible` or `conflicting dependencies` (for example `numpy==...`) | Your Python is older than 3.11, and the tested versions do not exist for it. Run `python3 --version`, see step 1, and make the `.venv` again with the newer Python. |
 | `git pull` says `Please tell me who you are` | Set your git name and e-mail (step 2). |
 | `git pull` says `Your local changes ... would be overwritten` | Commit your work first (step 6). |
+| `gnclab check m10...` says `math.h: No such file or directory` | The C library headers are missing: `sudo apt install build-essential`. |
 | `jupyter lab` opens no browser (WSL, remote computer) | Copy the `http://localhost:...` link that it prints into your browser. |

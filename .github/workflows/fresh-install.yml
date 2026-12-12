@@ -78,7 +78,7 @@ jobs:
           uname -r
           grep PRETTY_NAME /etc/os-release
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git python3-venv python3-pip gcc
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git python3-venv python3-pip build-essential
           python3 --version
       - name: README WSL step 4, clone into the Linux home folder
         shell: wsl-bash {0}
