@@ -189,42 +189,49 @@ def test_take_reference_keeps_acronyms_and_expands_symbols():
 
 
 # ---- AUD-53: the layout check and timing helpers live in one place ----------
-
-def _lecture_modules():
-    import importlib.util
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    for path in sorted(root.glob("lectures/m*/L*.py")):
-        spec = importlib.util.spec_from_file_location(f"lecture_test_{path.parent.name}_{path.stem}", path)
-        mod = importlib.util.module_from_spec(spec)
-        import sys
-        sys.modules[spec.name] = mod
-        spec.loader.exec_module(mod)
-        yield path, mod
-
+# Reads the lecture scripts as text (ast): importing them runs their numeric
+# asserts, which belong to the render, not to this test.
 
 def test_lecture_scripts_do_not_copy_the_shared_helpers():
     import ast
     import inspect
     import textwrap
+    from pathlib import Path
+
     shared = {name: ast.dump(ast.parse(textwrap.dedent(inspect.getsource(fn))).body[0])
               for name, fn in vars(la.LectureTools).items() if inspect.isfunction(fn)}
     assert {"play", "wait", "swap", "seq", "sent_times", "_layout_check"} <= set(shared)
+    root = Path(__file__).resolve().parents[1]
     users = 0
-    for path, mod in _lecture_modules():
-        cls = mod.Lecture
-        if la.LectureTools in cls.__mro__:
-            users += 1
-            assert "_headings" in vars(cls) and "_small" in vars(cls), path.name
-            assert la._layout_grid(object.__new__(cls)) == tuple(
-                vars(mod)[n] for n in ("HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"))
-        else:
+    for path in sorted(root.glob("lectures/m*/L*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Lecture")
+        bases = [b.id for b in cls.bases if isinstance(b, ast.Name)]
+        if "LectureTools" not in bases:
             # m03 L2 and L4 have their own play() (they freeze live groups while
             # they fade), so they keep their own copies of the helpers.
             assert path.stem in {"L2_orbital_elements", "L4_frames_and_time"}, path.name
             continue
-        for name, fn in vars(cls).items():
-            if name in shared and inspect.isfunction(fn):
-                own = ast.dump(ast.parse(textwrap.dedent(inspect.getsource(fn))).body[0])
-                assert own != shared[name], f"{path.name}: {name} is a copy of LectureTools.{name}"
+        users += 1
+        assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                    if isinstance(t, ast.Name)}
+        assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                     if isinstance(t, ast.Tuple) for e in t.elts if isinstance(e, ast.Name)}
+        assert {"HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"} <= assigned, path.name
+        attrs = {n.target.id for n in cls.body if isinstance(n, ast.AnnAssign)}
+        assert {"_headings", "_small"} <= attrs, path.name
+        for m in cls.body:
+            if isinstance(m, ast.FunctionDef) and m.name in shared:
+                assert ast.dump(m) != shared[m.name], (
+                    f"{path.name}: {m.name} is a copy of LectureTools.{m.name}")
     assert users >= 40
+
+
+def test_layout_grid_reads_the_lecture_module():
+    import sys
+    import types
+    mod = types.ModuleType("lecture_grid_test")
+    mod.HEAD_Y0, mod.HEAD_Y1, mod.CX0, mod.CX1, mod.CY0, mod.CY1 = 3.0, 3.75, -6.6, 6.6, -3.1, 2.8
+    sys.modules[mod.__name__] = mod
+    cls = type("Lecture", (la.LectureTools,), {"__module__": mod.__name__})
+    assert la._layout_grid(object.__new__(cls)) == (3.0, 3.75, -6.6, 6.6, -3.1, 2.8)
