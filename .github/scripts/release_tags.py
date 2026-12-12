@@ -46,11 +46,15 @@ def git(*args: str) -> str:
     ).stdout
 
 
+class GhError(Exception):
+    """A ``gh`` call failed; the message holds its output."""
+
+
 def gh(*args: str) -> str:
     r = subprocess.run(["gh", *args], capture_output=True, text=True)
     if r.returncode:
-        sys.stderr.write(r.stdout + r.stderr)
-        raise SystemExit(f"gh {' '.join(args[:2])} failed (exit {r.returncode})")
+        out = " ".join((r.stdout + r.stderr).split())
+        raise GhError(f"gh {' '.join(args[:2])} failed (exit {r.returncode}): {out}")
     return r.stdout
 
 
@@ -150,6 +154,45 @@ def release_tags(repo: str) -> set[str]:
         page += 1
 
 
+def publish(repo: str, version: str, sha: str, tag: str, tags: dict[str, str],
+            releases: set[str], changelog: str, latest: str | None,
+            dry_run: bool, problems: list[str]) -> None:
+    """Create the tag and the release of one version where missing."""
+    do = "would create" if dry_run else "created"
+    if tag in tags and tags[tag] != sha:
+        problems.append(
+            f"{tag} points to {tags[tag][:7]}, but the release commit is "
+            f"{sha[:7]}; tag and release left as they are"
+        )
+        return
+    if tag not in tags:
+        if not dry_run:
+            gh("api", f"repos/{repo}/git/refs", "-X", "POST",
+               "-f", f"ref=refs/tags/{tag}", "-f", f"sha={sha}")
+        print(f"{tag}: {do} tag on {sha[:7]}")
+    if tag in releases:
+        print(f"{tag}: release exists")
+        return
+    notes = (changelog_section(changelog, version)
+             or changelog_section(file_at(sha, "CHANGELOG.md") or "", version))
+    if notes is None:
+        notes = f"No CHANGELOG.md entry was found for {version}."
+        problems.append(f"{tag}: no CHANGELOG.md section; release has a stub text")
+    if not dry_run:
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False,
+                                         encoding="utf-8") as f:
+            f.write(notes + "\n")
+        try:
+            gh("api", f"repos/{repo}/releases", "-X", "POST",
+               "-f", f"tag_name={tag}", "-f", f"name={tag}",
+               "-F", f"body=@{f.name}",
+               "-f", f"make_latest={'true' if version == latest else 'false'}")
+        finally:
+            os.unlink(f.name)
+    print(f"{tag}: {do} release" + (" (latest)" if version == latest else ""))
+
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true",
@@ -167,41 +210,15 @@ def main(argv: list[str] | None = None) -> int:
     latest = max((v for v, _ in commits), key=version_key, default=None)
     tags = remote_tags()
     releases = release_tags(args.repo)
-    do = "would create" if args.dry_run else "created"
 
     for version, sha in commits:
         tag = f"v{version}"
-        if tag in tags and tags[tag] != sha:
-            problems.append(
-                f"{tag} points to {tags[tag][:7]}, but the release commit is "
-                f"{sha[:7]}; tag and release left as they are"
-            )
-            continue
-        if tag not in tags:
-            if not args.dry_run:
-                gh("api", f"repos/{args.repo}/git/refs", "-X", "POST",
-                   "-f", f"ref=refs/tags/{tag}", "-f", f"sha={sha}")
-            print(f"{tag}: {do} tag on {sha[:7]}")
-        if tag in releases:
-            print(f"{tag}: release exists")
-            continue
-        notes = (changelog_section(changelog, version)
-                 or changelog_section(file_at(sha, "CHANGELOG.md") or "", version))
-        if notes is None:
-            notes = f"No CHANGELOG.md entry was found for {version}."
-            problems.append(f"{tag}: no CHANGELOG.md section; release has a stub text")
-        if not args.dry_run:
-            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False,
-                                             encoding="utf-8") as f:
-                f.write(notes + "\n")
-            try:
-                gh("api", f"repos/{args.repo}/releases", "-X", "POST",
-                   "-f", f"tag_name={tag}", "-f", f"name={tag}",
-                   "-F", f"body=@{f.name}",
-                   "-f", f"make_latest={'true' if version == latest else 'false'}")
-            finally:
-                os.unlink(f.name)
-        print(f"{tag}: {do} release" + (" (latest)" if version == latest else ""))
+        try:
+            publish(args.repo, version, sha, tag, tags, releases, changelog,
+                    latest, args.dry_run, problems)
+        except GhError as e:
+            # Report it and go on: one refused tag must not stop the others.
+            problems.append(f"{tag}: {e}")
 
     for p in problems:
         print(f"::error::{p}" if os.environ.get("GITHUB_ACTIONS") else f"PROBLEM: {p}")

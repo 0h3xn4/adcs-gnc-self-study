@@ -50,7 +50,10 @@ for flag, value in zip(args, args[1:]):
             v = open(v[1:]).read()
         fields[k] = v
 releases = os.environ["FAKE_GH_RELEASES"]
-if path.endswith("/git/refs"):
+if path.endswith("/git/refs") and fields["ref"].endswith(os.environ.get("FAKE_GH_REFUSE", "-")):
+    print('{"message":"Resource not accessible by integration","status":"403"}')
+    sys.exit(1)
+elif path.endswith("/git/refs"):
     subprocess.run(["git", "--git-dir", os.environ["FAKE_GH_ORIGIN"], "update-ref",
                     fields["ref"], fields["sha"]], check=True)
 elif "/releases?" in path:
@@ -181,6 +184,17 @@ def test_existing_tag_on_other_commit_is_not_moved(world, capsys):
     assert world.tags()["refs/tags/v0.3.0"] == r2
     assert [m["tag_name"] for m in world.created()] == ["v0.2.0"]
     assert "v0.3.0 points to" in capsys.readouterr().out
+
+
+def test_refused_tag_does_not_stop_the_others(world, monkeypatch, capsys):
+    r2, r3 = history(world)
+    monkeypatch.setenv("FAKE_GH_REFUSE", "v0.2.0")
+    assert load().main(["--repo", "o/r"]) == 1
+    assert world.tags() == {"refs/tags/v0.3.0": r3}
+    assert [m["tag_name"] for m in world.created()] == ["v0.3.0"]
+    out = capsys.readouterr().out
+    assert "v0.2.0: gh api repos/o/r/git/refs failed" in out
+    assert "Resource not accessible by integration" in out
 
 
 def test_release_subject_without_version_bump_is_not_tagged(world, capsys):
