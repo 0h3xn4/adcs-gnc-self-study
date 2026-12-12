@@ -16,7 +16,8 @@ name: release
 # Token: GitHub refuses the workflow token (GITHUB_TOKEN) some tags on
 # commits near a change to .github/workflows/ ("Resource not accessible by
 # integration", HTTP 403); bots may not create refs that bring in workflow
-# changes. For those, add a repository secret RELEASE_TOKEN: a fine-grained
+# changes. The script then lets the release API create the tag. If that is
+# refused too, add a repository secret RELEASE_TOKEN: a fine-grained
 # personal access token for this repository only, with "Contents" and
 # "Workflows" read and write. The job uses it when it exists.
 #

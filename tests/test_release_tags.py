@@ -50,9 +50,16 @@ for flag, value in zip(args, args[1:]):
             v = open(v[1:]).read()
         fields[k] = v
 releases = os.environ["FAKE_GH_RELEASES"]
-if path.endswith("/git/refs") and fields["ref"].endswith(os.environ.get("FAKE_GH_REFUSE", "-")):
+
+
+def refuse():  # what gh prints when GitHub answers 403
     print('{"message":"Resource not accessible by integration","status":"403"}')
+    print("gh: Resource not accessible by integration (HTTP 403)", file=sys.stderr)
     sys.exit(1)
+
+
+if path.endswith("/git/refs") and fields["ref"].endswith(os.environ.get("FAKE_GH_REFUSE", "-")):
+    refuse()
 elif path.endswith("/git/refs"):
     subprocess.run(["git", "--git-dir", os.environ["FAKE_GH_ORIGIN"], "update-ref",
                     fields["ref"], fields["sha"]], check=True)
@@ -61,6 +68,14 @@ elif "/releases?" in path:
     names = open(releases).read().split() if os.path.exists(releases) else []
     print("\n".join(names[(page - 1) * 100: page * 100]))
 elif path.endswith("/releases"):
+    if fields["tag_name"].endswith(os.environ.get("FAKE_GH_REFUSE_RELEASE_TAG", "-")):
+        refuse()
+    tags = subprocess.run(["git", "--git-dir", os.environ["FAKE_GH_ORIGIN"], "tag"],
+                          capture_output=True, text=True, check=True).stdout.split()
+    if fields["tag_name"] not in tags:   # GitHub creates the tag at the target
+        subprocess.run(["git", "--git-dir", os.environ["FAKE_GH_ORIGIN"], "update-ref",
+                        "refs/tags/" + fields["tag_name"], fields["target_commitish"]],
+                       check=True)
     with open(releases, "a") as f:
         f.write(fields["tag_name"] + "\n")
     with open(releases + ".json", "a") as f:
@@ -186,14 +201,26 @@ def test_existing_tag_on_other_commit_is_not_moved(world, capsys):
     assert "v0.3.0 points to" in capsys.readouterr().out
 
 
+def test_refused_tag_is_created_through_the_release(world, monkeypatch, capsys):
+    r2, r3 = history(world)
+    monkeypatch.setenv("FAKE_GH_REFUSE", "v0.2.0")
+    assert load().main(["--repo", "o/r"]) == 0
+    assert world.tags() == {"refs/tags/v0.2.0": r2, "refs/tags/v0.3.0": r3}
+    made = world.created()
+    assert [m["tag_name"] for m in made] == ["v0.2.0", "v0.3.0"]
+    assert made[0]["target_commitish"] == r2
+    assert "v0.2.0: created tag on" in capsys.readouterr().out
+
+
 def test_refused_tag_does_not_stop_the_others(world, monkeypatch, capsys):
     r2, r3 = history(world)
     monkeypatch.setenv("FAKE_GH_REFUSE", "v0.2.0")
+    monkeypatch.setenv("FAKE_GH_REFUSE_RELEASE_TAG", "v0.2.0")
     assert load().main(["--repo", "o/r"]) == 1
     assert world.tags() == {"refs/tags/v0.3.0": r3}
     assert [m["tag_name"] for m in world.created()] == ["v0.3.0"]
     out = capsys.readouterr().out
-    assert "v0.2.0: gh api repos/o/r/git/refs failed" in out
+    assert "v0.2.0: gh api repos/o/r/releases failed" in out
     assert "Resource not accessible by integration" in out
 
 
