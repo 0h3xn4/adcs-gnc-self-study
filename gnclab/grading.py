@@ -260,16 +260,19 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
         print(f"\nTo see the full output, run: python -m pytest {lesson.grader}")
         return False
 
+    # A skipped check (the grader could not run it, e.g. its own reference
+    # did not converge) is left out of the total (Burki's decision, AUD-40).
+    total = len(results) - skipped
     # Record before printing: a console that cannot show a symbol must not
     # lose the result.
     if record and not result.load_error:
-        state.record_grader(lesson_id, passed, len(results))
-    extra = f" ({skipped} skipped)" if skipped else ""
-    print(f"\n{lesson_id}: {passed}/{len(results)} checks passed{extra}\n")
+        state.record_grader(lesson_id, passed, total)
+    extra = f" ({skipped} skipped, not counted)" if skipped else ""
+    print(f"\n{lesson_id}: {passed}/{total} checks passed{extra}\n")
     _print_results(results)
     if skipped:
-        print(f"\n{skipped} check(s) could not run (reason after 'skipped'). A skipped "
-              "check does not count as passed.")
+        print(f"\n{skipped} check(s) could not run (reason after 'skipped'). The grader "
+              "could not check them, so they are not counted.")
     if result.crashes:
         print(f"\nThe grader process crashed {len(result.crashes)} time(s) "
               f"({', '.join(sorted(set(result.crashes)))}). Each crash is one "
@@ -278,7 +281,8 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
         print("\nPart of the grader could not be loaded, so the check count is "
               "not complete. This run is not recorded.")
         return False
-    if passed == len(results):
+    done = total > 0 and passed == total
+    if done:
         print("\nAll checks pass. Next: the derivations and `gnclab drill "
               f"{lesson_id}`.")
-    return passed == len(results)
+    return done
