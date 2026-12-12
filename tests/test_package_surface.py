@@ -201,7 +201,7 @@ def test_progress_files_use_utf8_not_the_locale(tmp_path):
 # ---- AUD-25: dependency floors exclude versions with known advisories -----
 
 @pytest.mark.parametrize("name,floor", [
-    ("jupyterlab", (4, 6, 4)), ("pytest", (9, 0, 3)), ("markdown", (3, 8, 1)),
+    ("jupyterlab", (4, 6, 4)), ("pytest", (9, 0, 3)),
 ])
 def test_dependency_floor_excludes_known_vulnerable_versions(name, floor):
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
@@ -209,3 +209,11 @@ def test_dependency_floor_excludes_known_vulnerable_versions(name, floor):
     assert m, f"{name} has no lower bound in pyproject.toml"
     got = tuple(int(x) for x in m.group(1).split("."))
     assert got + (0,) * (3 - len(got)) >= floor, f"{name}>={m.group(1)} is below {floor}"
+
+
+def test_retired_lecture_pipeline_is_gone():
+    """AUD-52: the old Markdown + Piper + Playwright pipeline and its extras are removed."""
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"markdown' not in text and '"piper-tts' not in text
+    assert not (ROOT / "gnclab" / "lectures.py").exists()
+    assert not (ROOT / "lectures" / "build" / "render.mjs").exists()

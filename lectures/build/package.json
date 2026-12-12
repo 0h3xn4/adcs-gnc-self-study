@@ -1,8 +1,0 @@
-{
-  "name": "gnclab-lecture-build",
-  "private": true,
-  "description": "Renders lecture slides (HTML + KaTeX) to PNG with Chromium.",
-  "dependencies": {
-    "katex": "0.16.11"
-  }
-}
