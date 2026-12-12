@@ -1,0 +1,4 @@
+# Built by desktop/build_bundle.py (Python, course files) and by cargo/tauri.
+src-tauri/resources/
+src-tauri/target/
+src-tauri/gen/

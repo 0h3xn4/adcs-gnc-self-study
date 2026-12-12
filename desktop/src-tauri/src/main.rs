@@ -1,0 +1,381 @@
+//! gnclab desktop app.
+//!
+//! The app carries a standalone Python with gnclab and every dependency
+//! (`resources/python`) and the course files of its version
+//! (`resources/course`). At each start it:
+//!
+//! 1. installs or updates the learner's course folder (default
+//!    `Documents/gnclab`) with `python -m gnclab.course sync`, which never
+//!    touches the learner's own files;
+//! 2. starts `gnclab app` (JupyterLab with the gnclab home screen) on
+//!    127.0.0.1, on a free port, with a new random token;
+//! 3. shows the home screen in its window.
+//!
+//! When the window closes, it asks the server to shut down (so Jupyter stops
+//! its kernels and terminals), then stops it.
+//!
+//! Environment variables (for tests and for people who want another folder):
+//! - `GNCLAB_DESKTOP_COURSE_DIR`: the course folder;
+//! - `GNCLAB_DESKTOP_SMOKE`: a file path; the app writes a report there once
+//!   the home screen has loaded, then quits (used by CI).
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::fs;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use tauri::webview::PageLoadEvent;
+use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent};
+
+const START_TIMEOUT: Duration = Duration::from_secs(240);
+
+#[derive(Clone, Serialize, Default)]
+struct Status {
+    text: String,
+    error: bool,
+    log: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Settings {
+    course_dir: Option<PathBuf>,
+}
+
+struct Server {
+    child: Option<Child>,
+    port: u16,
+    token: String,
+    home_url: Option<String>,
+}
+
+struct AppState {
+    status: Mutex<Status>,
+    server: Mutex<Server>,
+    smoke: Option<PathBuf>,
+}
+
+fn set_status(app: &AppHandle, text: &str, error: bool, log: Option<String>) {
+    let status = Status { text: text.to_string(), error, log };
+    if let Some(state) = app.try_state::<AppState>() {
+        *state.status.lock().unwrap() = status.clone();
+    }
+    let _ = app.emit("status", status);
+}
+
+fn fail(app: &AppHandle, text: &str, log: String) {
+    set_status(app, text, true, Some(log.clone()));
+    if let Some(state) = app.try_state::<AppState>() {
+        if let Some(path) = &state.smoke {
+            let _ = fs::write(path, format!("FAILED: {text}\n{log}\n"));
+            app.exit(1);
+        }
+    }
+}
+
+/// The standalone Python inside the app.
+fn python_exe(resources: &Path) -> PathBuf {
+    if cfg!(windows) {
+        resources.join("python").join("python.exe")
+    } else {
+        resources.join("python").join("bin").join("python3")
+    }
+}
+
+fn random_token() -> String {
+    let mut bytes = [0u8; 24];
+    getrandom::fill(&mut bytes).expect("no random numbers from the operating system");
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn free_port() -> std::io::Result<u16> {
+    Ok(TcpListener::bind(("127.0.0.1", 0))?.local_addr()?.port())
+}
+
+/// The course folder: `GNCLAB_DESKTOP_COURSE_DIR`, else the saved setting,
+/// else `Documents/gnclab` (the home folder if there is no Documents folder).
+fn course_dir(app: &AppHandle) -> PathBuf {
+    if let Some(dir) = std::env::var_os("GNCLAB_DESKTOP_COURSE_DIR") {
+        return PathBuf::from(dir);
+    }
+    let settings_file = app.path().app_config_dir().ok().map(|d| d.join("settings.json"));
+    if let Some(file) = &settings_file {
+        if let Ok(text) = fs::read_to_string(file) {
+            if let Ok(Settings { course_dir: Some(dir) }) = serde_json::from_str::<Settings>(&text) {
+                return dir;
+            }
+        }
+    }
+    let base = dirs::document_dir().or_else(dirs::home_dir).unwrap_or_else(|| PathBuf::from("."));
+    let dir = base.join("gnclab");
+    if let Some(file) = settings_file {
+        if let Some(parent) = file.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = fs::write(&file, serde_json::to_string_pretty(&Settings { course_dir: Some(dir.clone()) }).unwrap());
+    }
+    dir
+}
+
+/// Small `gnclab` launchers, so terminals in the app (and Claude Code in the
+/// course folder) can run `gnclab ...` with the app's Python.
+fn write_launchers(bin: &Path, python: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(bin)?;
+    if cfg!(windows) {
+        fs::write(bin.join("gnclab.cmd"), format!("@\"{}\" -m gnclab.cli %*\r\n", python.display()))?;
+    } else {
+        let path = bin.join("gnclab");
+        fs::write(&path, format!("#!/bin/sh\nexec \"{}\" -m gnclab.cli \"$@\"\n", python.display()))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
+        }
+    }
+    Ok(())
+}
+
+fn command(python: &Path, course: &Path, bin: &Path, jupyter_dir: &Path) -> Command {
+    let mut cmd = Command::new(python);
+    let mut path = vec![bin.to_path_buf()];
+    if let Some(dir) = python.parent() {
+        path.push(dir.to_path_buf());
+    }
+    if let Some(old) = std::env::var_os("PATH") {
+        path.extend(std::env::split_paths(&old));
+    }
+    let mut pythonpath = vec![course.to_path_buf()];
+    if let Some(old) = std::env::var_os("PYTHONPATH") {
+        pythonpath.extend(std::env::split_paths(&old));
+    }
+    cmd.current_dir(course)
+        .env("PATH", std::env::join_paths(path).unwrap_or_default())
+        .env("PYTHONPATH", std::env::join_paths(pythonpath).unwrap_or_default())
+        .env("GNCLAB_ROOT", course)
+        .env("GNCLAB_PROGRESS_DIR", course.join("progress"))
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONNOUSERSITE", "1")
+        // The app's own Jupyter settings, apart from any other Jupyter install.
+        .env("JUPYTER_CONFIG_DIR", jupyter_dir.join("config"))
+        .env("JUPYTERLAB_SETTINGS_DIR", jupyter_dir.join("lab-settings"))
+        .env("JUPYTERLAB_WORKSPACES_DIR", jupyter_dir.join("lab-workspaces"))
+        .env_remove("PYTHONHOME")
+        .env_remove("VIRTUAL_ENV")
+        .stdin(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
+/// One HTTP request to the local server. Returns the status code and body.
+fn http(port: u16, method: &str, path: &str, token: &str) -> std::io::Result<(u16, String)> {
+    let mut s = TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(2))?;
+    s.set_read_timeout(Some(Duration::from_secs(30)))?;
+    write!(
+        s,
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: token {token}\r\n\
+         Content-Length: 0\r\nConnection: close\r\n\r\n"
+    )?;
+    let mut raw = Vec::new();
+    s.read_to_end(&mut raw)?;
+    let text = String::from_utf8_lossy(&raw).to_string();
+    let code = text.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+    let body = text.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
+    Ok((code, body))
+}
+
+fn tail(path: &Path, n: usize) -> String {
+    let text = fs::read_to_string(path).unwrap_or_default();
+    let lines: Vec<&str> = text.lines().collect();
+    lines[lines.len().saturating_sub(n)..].join("\n")
+}
+
+fn start(app: AppHandle) {
+    let resources = match app.path().resource_dir() {
+        Ok(r) => r,
+        Err(e) => return fail(&app, "The app cannot find its files.", e.to_string()),
+    };
+    let python = python_exe(&resources);
+    if !python.exists() {
+        return fail(&app, "The app's Python is missing.", python.display().to_string());
+    }
+    let course = course_dir(&app);
+    let data = app.path().app_data_dir().unwrap_or_else(|_| course.join(".gnclab"));
+    let logs = app.path().app_log_dir().unwrap_or_else(|_| data.join("logs"));
+    let _ = fs::create_dir_all(&logs);
+    let bin = data.join("bin");
+    if let Err(e) = write_launchers(&bin, &python) {
+        return fail(&app, "The app cannot write its gnclab launcher.", e.to_string());
+    }
+    let jupyter_dir = data.join("jupyter");
+
+    set_status(&app, &format!("Preparing your course folder: {}", course.display()), false, None);
+    if let Err(e) = fs::create_dir_all(&course) {
+        return fail(&app, "The app cannot create the course folder.", format!("{}: {e}", course.display()));
+    }
+    let sync = command(&python, &course, &bin, &jupyter_dir)
+        .args(["-m", "gnclab.course", "sync"])
+        .arg(resources.join("course"))
+        .arg(&course)
+        .output();
+    match sync {
+        Ok(out) if out.status.success() => {
+            let text = String::from_utf8_lossy(&out.stdout).to_string();
+            let _ = fs::write(logs.join("course-sync.log"), &text);
+        }
+        Ok(out) => {
+            let log = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+            return fail(&app, "The course folder could not be prepared.", log);
+        }
+        Err(e) => return fail(&app, "The app's Python did not start.", e.to_string()),
+    }
+
+    set_status(&app, "Starting the course server…", false, None);
+    let port = match free_port() {
+        Ok(p) => p,
+        Err(e) => return fail(&app, "No free network port on this computer.", e.to_string()),
+    };
+    let token = random_token();
+    let log_file = logs.join("server.log");
+    let log = match fs::File::create(&log_file) {
+        Ok(f) => f,
+        Err(e) => return fail(&app, "The app cannot write its log.", e.to_string()),
+    };
+    let child = command(&python, &course, &bin, &jupyter_dir)
+        .args(["-m", "gnclab.cli", "app", "--no-browser", "--port", &port.to_string(), "--token", &token])
+        .arg("--ServerApp.port_retries=0")
+        .stdout(log.try_clone().expect("log file"))
+        .stderr(log)
+        .spawn();
+    let child = match child {
+        Ok(c) => c,
+        Err(e) => return fail(&app, "The course server did not start.", e.to_string()),
+    };
+    {
+        let state = app.state::<AppState>();
+        let mut server = state.server.lock().unwrap();
+        server.child = Some(child);
+        server.port = port;
+        server.token = token.clone();
+    }
+
+    let started = Instant::now();
+    loop {
+        if let Ok((200, _)) = http(port, "GET", "/api/status", &token) {
+            break;
+        }
+        let exited = {
+            let state = app.state::<AppState>();
+            let mut server = state.server.lock().unwrap();
+            server.child.as_mut().and_then(|c| c.try_wait().ok().flatten())
+        };
+        if let Some(code) = exited {
+            return fail(&app, &format!("The course server stopped ({code})."), tail(&log_file, 40));
+        }
+        if started.elapsed() > START_TIMEOUT {
+            return fail(&app, "The course server did not answer in time.", tail(&log_file, 40));
+        }
+        std::thread::sleep(Duration::from_millis(400));
+    }
+
+    let url = format!("http://127.0.0.1:{port}/gnclab?token={token}");
+    app.state::<AppState>().server.lock().unwrap().home_url = Some(url.clone());
+    set_status(&app, "Opening the home screen…", false, None);
+    if let Some(window) = app.get_webview_window("main") {
+        match url.parse() {
+            Ok(u) => {
+                if let Err(e) = window.navigate(u) {
+                    fail(&app, "The window could not open the home screen.", e.to_string());
+                }
+            }
+            Err(e) => fail(&app, "Bad home screen address.", e.to_string()),
+        }
+    }
+}
+
+/// Ask Jupyter to shut down (it stops kernels and terminals), then make sure
+/// the process is gone.
+fn stop_server(app: &AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else { return };
+    let mut server = state.server.lock().unwrap();
+    let Some(mut child) = server.child.take() else { return };
+    let _ = http(server.port, "POST", "/api/shutdown", &server.token);
+    let until = Instant::now() + Duration::from_secs(8);
+    while Instant::now() < until {
+        if let Ok(Some(_)) = child.try_wait() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+fn smoke_report(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let Some(path) = state.smoke.clone() else { return };
+    let (port, token) = {
+        let s = state.server.lock().unwrap();
+        (s.port, s.token.clone())
+    };
+    let report = match http(port, "GET", "/gnclab/api/overview", &token) {
+        Ok((200, body)) => format!("OK home screen loaded\n{body}\n"),
+        Ok((code, body)) => format!("FAILED: overview answered {code}\n{body}\n"),
+        Err(e) => format!("FAILED: overview: {e}\n"),
+    };
+    let ok = report.starts_with("OK");
+    let _ = fs::write(path, report);
+    app.exit(if ok { 0 } else { 1 });
+}
+
+fn main() {
+    let smoke = std::env::var_os("GNCLAB_DESKTOP_SMOKE").map(PathBuf::from);
+    let app = tauri::Builder::default()
+        .manage(AppState {
+            status: Mutex::new(Status { text: "Starting…".into(), ..Default::default() }),
+            server: Mutex::new(Server { child: None, port: 0, token: String::new(), home_url: None }),
+            smoke,
+        })
+        .on_page_load(|webview, payload| {
+            if payload.event() != PageLoadEvent::Finished {
+                return;
+            }
+            let app = webview.app_handle().clone();
+            let is_home = {
+                let state = app.state::<AppState>();
+                let server = state.server.lock().unwrap();
+                server.home_url.is_some() && payload.url().path() == "/gnclab"
+            };
+            if is_home {
+                std::thread::spawn(move || smoke_report(&app));
+            }
+        })
+        .setup(|app| {
+            let handle = app.handle().clone();
+            // The start page asks for the current status once it listens.
+            let h = handle.clone();
+            app.listen("start-page-ready", move |_| {
+                let status = h.state::<AppState>().status.lock().unwrap().clone();
+                let _ = h.emit("status", status);
+            });
+            std::thread::spawn(move || start(handle));
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building the gnclab app");
+    app.run(|handle, event| {
+        if let RunEvent::Exit = event {
+            stop_server(handle);
+        }
+    });
+}
