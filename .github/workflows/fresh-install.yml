@@ -1,0 +1,91 @@
+name: fresh-install
+# Installs the course the way a new colleague does: a fresh clone, then the
+# steps of docs/getting-started.md (.github/scripts/fresh_install.sh), on
+# the three supported platforms: Linux, macOS, and Windows through WSL 2.
+# tool-tests.yml tests the tool itself; this workflow tests the install.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - README.md
+      - docs/getting-started.md
+      - pyproject.toml
+      - constraints.txt
+      - .github/workflows/fresh-install.yml
+      - .github/scripts/fresh_install.sh
+  # Monthly: new runner images and new Ubuntu releases change the platforms.
+  schedule:
+    - cron: "23 4 3 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The runner's own Python, no setup-python: as on a colleague's computer.
+  unix:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Python and compiler on this runner
+        run: |
+          which -a python3
+          python3 --version
+          if [ -x /usr/bin/python3 ]; then echo "system: $(/usr/bin/python3 --version 2>&1)"; fi
+          gcc --version | head -1
+      - name: Step 2, clone
+        run: |
+          git clone "https://github.com/${{ github.repository }}.git" "$HOME/adcs-gnc-self-study"
+          git -C "$HOME/adcs-gnc-self-study" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Steps 3 and 4, install and first lesson
+        env:
+          MPLBACKEND: Agg
+        run: cd "$HOME/adcs-gnc-self-study" && bash .github/scripts/fresh_install.sh
+
+  # Real WSL 2 on a Windows runner, set up as in the README section
+  # "Windows: set up WSL first", with a normal (not root) Linux user.
+  wsl:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [Ubuntu-24.04, Ubuntu-26.04]
+    runs-on: windows-latest
+    steps:
+      - uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: ${{ matrix.distribution }}
+          wsl-version: 2
+          wsl-shell-user: colleague
+      - name: WSL version (must say 2)
+        shell: pwsh
+        run: wsl --list --verbose
+      - name: README WSL step 2, a Linux user
+        shell: wsl-bash -u root {0}
+        run: |
+          id colleague || useradd -m -s /bin/bash colleague
+          echo "colleague ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/colleague
+      - name: README WSL step 3, install the tools
+        shell: wsl-bash {0}
+        run: |
+          uname -r
+          grep PRETTY_NAME /etc/os-release
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git python3-venv python3-pip gcc
+          python3 --version
+      - name: README WSL step 4, clone into the Linux home folder
+        shell: wsl-bash {0}
+        run: |
+          cd ~
+          git clone "https://github.com/${{ github.repository }}.git" adcs-gnc-self-study
+          git -C adcs-gnc-self-study checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: README WSL step 5, steps 3 and 4 of the getting-started page
+        shell: wsl-bash {0}
+        run: cd ~/adcs-gnc-self-study && MPLBACKEND=Agg bash .github/scripts/fresh_install.sh
