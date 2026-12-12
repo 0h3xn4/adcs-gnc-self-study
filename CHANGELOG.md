@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-12
+
+### Changed
+
+- **gnclab needs Python 3.11 or newer** (3.11.5 or newer recommended).
+  Python 3.10 reached end of life in October 2026, and some dependencies
+  (pillow, tornado, soupsieve) no longer publish security fixes for it.
+  On Python 3.10, make a new virtual environment with Python 3.11+ and
+  install again: `pip install -e . -c constraints.txt`.
+
+### Fixed
+
+- The module 6 and 10 tool tests use the pristine stubs in `gnclab/stubs/`,
+  so they stay green when you solve those modules in `workspace/`.
+
 ## [0.10.7] - 2026-12-11
 
 ### Changed
