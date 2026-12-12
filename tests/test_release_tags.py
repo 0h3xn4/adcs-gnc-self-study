@@ -19,7 +19,12 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "release_tags.py"
 
-pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+pytestmark = [
+    pytest.mark.skipif(shutil.which("git") is None, reason="needs git"),
+    # The release workflow runs on ubuntu-latest only. The fake gh is a
+    # "#!python" script, which Windows cannot start as "gh".
+    pytest.mark.skipif(sys.platform == "win32", reason="the release workflow runs on Linux"),
+]
 
 CHANGELOG = """\
 # Changelog

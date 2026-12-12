@@ -384,7 +384,7 @@ def test_content_integrity():
     lesson_ids = {lesson.id for lesson in M04.lessons}
     for d in M04.derivations.values():
         assert d.lesson in lesson_ids
-        text = (root / content.lesson(d.lesson).source).read_text()
+        text = (root / content.lesson(d.lesson).source).read_text(encoding="utf-8")
         assert d.id in text
     assert 10 <= len(M04.interview) <= 12
     assert all(3 <= len(q.key_points) <= 4 for q in M04.interview)

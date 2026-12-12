@@ -353,7 +353,7 @@ def test_workspace_stub_has_every_graded_function():
     stub = importlib.import_module("workspace.m03_orbits")
     names = set()
     for path in (root / "graders" / "m03").glob("test_*.py"):
-        names |= set(re.findall(r"\bws\.([a-z_0-9]+)\(", path.read_text()))
+        names |= set(re.findall(r"\bws\.([a-z_0-9]+)\(", path.read_text(encoding="utf-8")))
     assert names
     for name in sorted(names):
         assert callable(getattr(stub, name, None)), name

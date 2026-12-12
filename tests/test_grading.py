@@ -190,7 +190,7 @@ def test_grading_io_does_not_depend_on_the_locale(tmp_path):
     (graders / "test_e.py").write_text(
         'def test_a():\n    """Check a."""\n    assert 0, "\\u03c9 is wrong"\n',
         encoding="utf-8")
-    env = dict(os.environ, PYTHONWARNDEFAULTENCODING="1",
+    env = dict(os.environ, PYTHONWARNDEFAULTENCODING="1", PYTHONIOENCODING="utf-8",
                PYTHONWARNINGS="error::EncodingWarning:gnclab.pytest_plugin,"
                               "error::EncodingWarning:gnclab.grading")
     code = ("import sys; from pathlib import Path; from gnclab.grading import run_grader; "

@@ -284,9 +284,9 @@ def test_workspace_stub_names_match_graders():
     """Every ws.<name> used by a grader exists in the workspace stub."""
     from gnclab.paths import repo_root
     root = repo_root()
-    stub = (root / M08.extra["workspace"]).read_text()
+    stub = (root / M08.extra["workspace"]).read_text(encoding="utf-8")
     for lesson in M08.lessons:
-        used = set(re.findall(r"ws\.(\w+)\(", (root / lesson.grader).read_text()))
+        used = set(re.findall(r"ws\.(\w+)\(", (root / lesson.grader).read_text(encoding="utf-8")))
         for name in used:
             assert f"def {name}(" in stub, name
 

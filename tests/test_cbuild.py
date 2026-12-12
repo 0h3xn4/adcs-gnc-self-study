@@ -189,10 +189,11 @@ def test_macho_nm_output_is_parsed():
 0000000000000110 (__DATA,__bss) non-external _h.calls
 0000000000000118 (__DATA,__const) non-external _table
                  (common) external _shared
+0000000000000004 (common) (alignment 2^2) external _counter2
 """
     syms = cbuild.macho_nm_symbols(text)
     assert ("U", "sqrt") in syms and ("T", "gnc_quat_mult") in syms and ("t", "helper") in syms
-    assert _data(syms) == {"counter", "h.calls", "shared"}
+    assert _data(syms) == {"counter", "h.calls", "shared", "counter2"}
 
 
 def test_is_coff_rejects_other_formats():

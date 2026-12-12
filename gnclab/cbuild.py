@@ -9,7 +9,8 @@ reader).
 Compiler search order:
 
 1. ``GNCLAB_CC`` (for example ``GNCLAB_CC=clang`` or ``GNCLAB_CC="zig cc"``);
-2. ``gcc``, ``clang``, ``cc`` on ``PATH``;
+2. ``gcc``, ``clang``, ``cc`` on ``PATH`` (on Windows only ``gcc``, that
+   is MinGW: clang there usually targets MSVC);
 3. ``zig cc`` from the ``ziglang`` Python package (installed with gnclab on
    Windows, and inside the desktop app), so no separate compiler install is
    needed there.
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import re
 import shlex
 import shutil
 import struct
@@ -65,7 +67,9 @@ def find_compiler() -> Compiler:
             raise CompilerNotFound(f"GNCLAB_CC is set to {env!r}, but {cmd[0]!r} was not found")
         name = "zig cc" if Path(cmd[0]).stem == "zig" and cmd[1:2] == ("cc",) else Path(cmd[0]).stem
         return Compiler(cmd, name)
-    for exe in ("gcc", "clang", "cc"):
+    # On Windows, clang and cc usually target MSVC, whose DLLs export no
+    # function without __declspec(dllexport): use MinGW gcc or zig there.
+    for exe in (("gcc",) if WINDOWS else ("gcc", "clang", "cc")):
         if shutil.which(exe):
             return Compiler((exe,), exe)
     zig = _zig()
@@ -187,7 +191,7 @@ def macho_nm_symbols(text: str) -> list[tuple[str, str]]:
         if not line.startswith("("):
             continue
         where, _, rest = line[1:].partition(")")
-        words = rest.split()
+        words = re.sub(r"\([^)]*\)", " ", rest).split()  # drop "(alignment 2^3)" and the like
         if not words:
             continue
         external = "external" in words and "non-external" not in words

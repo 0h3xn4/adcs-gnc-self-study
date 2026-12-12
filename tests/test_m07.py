@@ -247,7 +247,7 @@ def test_files_exist_and_ids_consistent():
 
 
 def test_workspace_stub_lists_every_graded_function():
-    text = (repo_root() / M07.extra["workspace"]).read_text()
+    text = (repo_root() / M07.extra["workspace"]).read_text(encoding="utf-8")
     for name in ["linearize", "cartpole_linear", "is_stable", "ss_to_tf", "step_metrics", "PID",
                  "loop_margins", "sensitivity_peak", "discretize", "ctrb", "place_siso", "lqr",
                  "lqr_cost", "lqi", "observer_gain", "observer_closed_loop", "quat_pd_torque",
