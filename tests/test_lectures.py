@@ -69,10 +69,59 @@ def test_spoken_forms():
 
 
 def test_audit_normalizer():
-    assert aa.normalize("Where does B1. point") == ["where", "does", "b", "one", "point"]
+    assert aa.normalize("Where does B1. point") == ["where", "does", "b", "#1", "point"]
     assert aa.normalize("0 .87") == aa.normalize("zero point eight seven")
     assert aa.compare("the grey axes", "the gray axes") is None
     assert aa.compare("Only r in B changes.", "R changes.")["diffs"]
+
+
+def test_hiccup_detector_ignores_short_word_after_pause():
+    # "...the claim. A campaign": a short word after a sentence pause, then the next word
+    pad = np.zeros(int(0.3 * SR), np.float32)
+    x = np.concatenate([_tone(200, 0.6, 0.3), np.zeros(int(0.4 * SR), np.float32), _tone(200, 0.06, 0.3),
+                        np.zeros(int(0.14 * SR), np.float32), _tone(200, 0.5, 0.3)])
+    assert not any("hiccup" in p for p in aa.clip_signal_checks(np.concatenate([pad, x, pad]), SR))
+
+
+@pytest.mark.parametrize("ref, heard", [
+    # the recogniser writes numbers as digits and units as symbols (2026-12-11 re-render)
+    ("seven thousand kilometers", "7,000 km"),
+    ("Sixty seven thousand three hundred ten seconds", "67,310 seconds"),
+    ("fourteen thousand four hundred and one", "14,401"),
+    ("between nineteen hundred and twenty one hundred", "between 1900 and 2100"),
+    ("launched in nineteen sixty two", "launched in 1962"),
+    ("on the first of January eighteen oh one", "on the 1st of January 1801"),
+    ("The twentieth of March, twenty twenty six, at two thirty", "The 20th of March, 2026, at 2.30"),
+    ("forty seven thirteen", "4713"),
+    ("the epoch J two thousand", "the epoch J2000"),
+    ("Julian date two four five one five four five point zero", "Julian date 2451545.0"),
+    ("stays zero point six, zero point eight, zero point nine", "stays 0.6, 0.8, 0.9"),
+    ("it is over a hundred", "it is over 100"),
+    ("seven and a half hours", "7.5 hours"),
+    ("ends in point five", "ends in .5"),
+    ("with a Q a thousand times too small", "with a Q 1000 times too small"),
+    ("a ten times faster loop", "a 10x faster loop"),
+    ("below one thousandth", "below 1/1000"),
+    ("one minus p", "1-p"),
+    ("Nineteen hundreds", "1900s"),
+    # words that sound the same, and names
+    ("Only nu tells you", "Only new tells you"), ("the Allan variance", "the Allen variance"),
+    ("Wahba's problem", "Waba's problem"), ("about its axis", "about it's axis"),
+    # a final consonant merged into the next word
+    ("Greenwich mean sidereal time", "Greenwich means sidereal time"),
+    ("r in N stays zero point six", "R in N stay 0.6"), ("I flip the axis", "I flipped the axis"),
+])
+def test_compare_accepts_written_forms(ref, heard):
+    assert aa.compare(ref, heard) is None
+
+
+@pytest.mark.parametrize("ref, heard", [
+    ("seven thousand kilometers", "700 km"), ("nineteen sixty two", "1926"), ("zero point six", "6"),
+    ("the route", "the road"), ("smoothed next", "smooth next"), ("osculating", "oscillating"),
+    ("two point five", "25"),
+])
+def test_compare_still_finds_wrong_words(ref, heard):
+    assert aa.compare(ref, heard) is not None
 
 
 def test_audit_word_assignment_tolerates_early_timestamps():
