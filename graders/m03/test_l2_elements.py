@@ -173,6 +173,9 @@ def test_round_trip_near_singular():
         if not np.all(np.isfinite(coe)):
             pytest.fail(f"non-finite elements for state from {fmt(el)}", pytrace=False)
         r2, v2 = pair(ws.coe2rv(coe, MU), "coe2rv")
-        if rel(r2, r) > 1e-9 or rel(v2, v) > 1e-9:
-            pytest.fail(f"round trip off by {rel(r2, r):.1e} (position, relative) for elements "
+        er, ev = rel(r2, r), rel(v2, v)
+        if er > 1e-9 or ev > 1e-9:
+            over = " and ".join(n for n, x in (("position", er), ("velocity", ev)) if x > 1e-9)
+            pytest.fail(f"round trip off by {er:.1e} (position) and {ev:.1e} (velocity), "
+                        f"relative; limit 1e-9, {over} over it, for elements "
                         f"e = {el[1]:.1e}, i = {el[2]:.1e} rad", pytrace=False)

@@ -22,12 +22,11 @@ import datetime as dt
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
+from gnclab.constants import MU_EARTH_KM as MU, R_EARTH_KM as RE
 from gnclab.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
 
 D2R = np.pi / 180.0
-MU = 398600.4418          # km^3/s^2
-RE = 6378.137             # km
 E2_WGS = 6.69437999014e-3  # WGS-84 first eccentricity squared
 SIDEREAL_DEG_PER_DAY = 360.98564736629
 

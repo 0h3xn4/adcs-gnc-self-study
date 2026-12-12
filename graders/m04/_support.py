@@ -10,14 +10,14 @@ The references here do not use the learner's code:
 
 from __future__ import annotations
 
-import functools
-import importlib
 import os
 
 import numpy as np
 import pytest
 import sympy as sp
 from scipy.integrate import solve_ivp
+
+from graders._common import _Workspace, arr  # noqa: F401
 
 MU = 3.986004418e14
 R_E = 6378137.0
@@ -34,36 +34,6 @@ ATMO = np.array([
     [450e3, 1.585e-12, 60.828e3], [500e3, 6.967e-13, 63.822e3], [600e3, 1.454e-13, 71.835e3],
     [700e3, 3.614e-14, 88.667e3], [800e3, 1.170e-14, 124.64e3], [900e3, 5.245e-15, 181.05e3],
     [1000e3, 3.019e-15, 268.00e3]])
-
-
-class _Workspace:
-    """Attribute access returns the learner's function, wrapped so that a
-    missing implementation fails with a clear message."""
-
-    def __init__(self, module_name: str):
-        self._name = module_name
-        self._mod = None
-
-    def _module(self):
-        if self._mod is None:
-            self._mod = importlib.import_module(self._name)
-        return self._mod
-
-    def __getattr__(self, attr):
-        if attr.startswith("_"):
-            raise AttributeError(attr)
-        fn = getattr(self._module(), attr, None)
-        if fn is None:
-            pytest.fail(f"{attr}() is missing in {self._name}", pytrace=False)
-
-        @functools.wraps(fn)
-        def call(*args, **kwargs):
-            try:
-                return fn(*args, **kwargs)
-            except NotImplementedError:
-                pytest.fail(f"{attr}() is not implemented yet", pytrace=False)
-
-        return call
 
 
 ws = _Workspace(os.environ.get("GNCLAB_WS_M04", "workspace.m04_perturbations"))
@@ -179,16 +149,6 @@ def rv2coe(Y):
 
 
 # ---- helpers ------------------------------------------------------------------
-
-def arr(x, shape=None, name="result"):
-    """Convert a return value to a float array and check its shape."""
-    try:
-        a = np.asarray(x, dtype=float)
-    except (TypeError, ValueError):
-        pytest.fail(f"{name} is not numeric: {x!r}", pytrace=False)
-    if shape is not None and a.shape != shape:
-        pytest.fail(f"{name} has shape {a.shape}, expected {shape}", pytrace=False)
-    return a
 
 
 def num(x, name="result"):

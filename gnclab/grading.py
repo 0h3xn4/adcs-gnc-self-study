@@ -97,7 +97,24 @@ def _tail(text: str, n: int = 15) -> str:
     return "\n".join(lines[-n:])
 
 
-def run_grader(grader: Path, root: Path, timeout: float) -> GraderRun:
+def workspace_module(module_id: str) -> str | None:
+    """The learner's Python module that a module's graders test.
+
+    ``GNCLAB_WS_MXX`` points the graders at another module (see
+    graders/README.md); else ``workspace/mXX_<name>.py``.
+    """
+    override = os.environ.get(f"GNCLAB_WS_{module_id.upper()}")
+    if override:
+        return override
+    mod = content.MODULES.get(module_id)
+    path = mod.extra.get("workspace", "") if mod else ""
+    if not path.endswith(".py"):
+        return None
+    return path.removesuffix(".py").replace("/", ".")
+
+
+def run_grader(grader: Path, root: Path, timeout: float,
+               workspace: str | None = None) -> GraderRun:
     """Run one grader file with pytest in a child process.
 
     If the child process dies inside a check, that check is recorded as
@@ -116,6 +133,8 @@ def run_grader(grader: Path, root: Path, timeout: float) -> GraderRun:
             env = dict(os.environ)
             env["GNCLAB_RESULTS"] = str(out)
             env["PYTHONIOENCODING"] = "utf-8"
+            if workspace:
+                env["GNCLAB_WORKSPACE"] = workspace
             env["PYTHONPATH"] = os.pathsep.join(
                 filter(None, [str(root), env.get("PYTHONPATH")]))
             cmd = [sys.executable, "-m", "pytest", *selection,
@@ -168,7 +187,8 @@ def run(lesson_id: str, timeout: float | None = None) -> list[dict]:
     """Run the grader of a lesson and return one result dict per check."""
     lesson = content.lesson(lesson_id)
     root = repo_root()
-    result = run_grader(root / lesson.grader, root, _time_limit(timeout))
+    result = run_grader(root / lesson.grader, root, _time_limit(timeout),
+                        workspace_module(lesson.id.split(".")[0]))
     if result.status == "timeout":
         raise TimeoutError(f"grader for {lesson_id} stopped after {result.timeout:g} s")
     if result.status == "error":
@@ -178,6 +198,9 @@ def run(lesson_id: str, timeout: float | None = None) -> list[dict]:
 
 def _print_results(results: list[dict]) -> None:
     for r in results:
+        if r.get("skipped"):
+            print(f" – {r['title']}  (skipped: {r['message'] or 'no reason given'})")
+            continue
         mark = "✓" if r["ok"] else "✗"
         print(f" {mark} {r['title']}")
         if not r["ok"] and r["message"]:
@@ -196,9 +219,23 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
     limit = _time_limit(timeout)
     root = repo_root()
     print(f"Running the {lesson_id} grader (time limit {limit:g} s)...", flush=True)
-    result = run_grader(root / lesson.grader, root, limit)
+    workspace = workspace_module(lesson.id.split(".")[0])
+    result = run_grader(root / lesson.grader, root, limit, workspace)
     results = result.results
     passed = sum(r["ok"] for r in results)
+    skipped = sum(bool(r.get("skipped")) for r in results)
+
+    broken = [r for r in results if r.get("workspace_error")]
+    if broken:
+        mod = content.MODULES.get(lesson.id.split(".")[0])
+        where = workspace
+        if mod and workspace_module(mod.id) == mod.extra.get("workspace", "").removesuffix(
+                ".py").replace("/", "."):
+            where = mod.extra["workspace"]
+        print(f"\n{lesson_id}: {where} could not be loaded, so no check ran.\n"
+              f"  {broken[0]['message']}\n"
+              "Fix that line, then run the check again. This run is not recorded.")
+        return False
 
     if result.status == "timeout":
         what = (f'The check "{result.running["title"]}" did not finish.'
@@ -227,8 +264,12 @@ def check(lesson_id: str, record: bool = True, timeout: float | None = None) -> 
     # lose the result.
     if record and not result.load_error:
         state.record_grader(lesson_id, passed, len(results))
-    print(f"\n{lesson_id}: {passed}/{len(results)} checks passed\n")
+    extra = f" ({skipped} skipped)" if skipped else ""
+    print(f"\n{lesson_id}: {passed}/{len(results)} checks passed{extra}\n")
     _print_results(results)
+    if skipped:
+        print(f"\n{skipped} check(s) could not run (reason after 'skipped'). A skipped "
+              "check does not count as passed.")
     if result.crashes:
         print(f"\nThe grader process crashed {len(result.crashes)} time(s) "
               f"({', '.join(sorted(set(result.crashes)))}). Each crash is one "

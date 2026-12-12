@@ -16,15 +16,12 @@ from __future__ import annotations
 
 import numpy as np
 
+from gnclab.constants import MU_EARTH as MU, R_EARTH as R_E, J2, OMEGA_EARTH as OMEGA_E
 from gnclab.model import (Concept, Derivation, InterviewQuestion, Lesson,
                           Module, Problem)
 
 D2R = np.pi / 180.0
-MU = 3.986004418e14
-R_E = 6378137.0
-J2 = 1.08262668e-3
 J3 = -2.5327e-6
-OMEGA_E = 7.292115e-5
 YEAR_D = 365.2421897
 SUN_RATE_DEG_DAY = 360.0 / YEAR_D
 

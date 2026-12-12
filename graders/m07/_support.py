@@ -16,6 +16,8 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as Rot
 
+from graders._common import arr, fmt  # noqa: F401
+
 
 def _guard(name, fn):
     @functools.wraps(fn)
@@ -72,20 +74,6 @@ ws = _Workspace(_MODNAME[0])
 
 
 # ---- helpers ----------------------------------------------------------------
-
-def arr(x, shape=None, name="result"):
-    """Convert a return value to a float array and check its shape."""
-    try:
-        a = np.asarray(x, dtype=float)
-    except (TypeError, ValueError):
-        pytest.fail(f"{name} is not numeric: {x!r}", pytrace=False)
-    if shape is not None and a.shape != shape:
-        pytest.fail(f"{name} has shape {a.shape}, expected {shape}", pytrace=False)
-    return a
-
-
-def fmt(x):
-    return np.array2string(np.asarray(x, dtype=float), precision=4, suppress_small=True)
 
 
 def fail(msg):

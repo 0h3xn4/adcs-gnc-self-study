@@ -11,10 +11,8 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
+from gnclab.constants import MU_EARTH as MU, R_EARTH as RE
 from gnclab.viz import slider
-
-MU = 3.986004418e14
-RE = 6378137.0
 
 
 def _rhs(t, y):

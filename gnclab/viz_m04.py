@@ -10,12 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from gnclab.constants import MU_EARTH as MU, R_EARTH as R_E, J2, OMEGA_EARTH as OMEGA_E
 from gnclab.viz import slider
 
-MU = 3.986004418e14
-R_E = 6378137.0
-J2 = 1.08262668e-3
-OMEGA_E = 7.292115e-5
 D2R = np.pi / 180
 
 ISS_TLE = ("1 25544U 98067A   08264.51782528 -.00002182  00000-0 -11606-4 0  2927",
