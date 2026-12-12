@@ -30,7 +30,7 @@ from manim import *
 from manim.animation.animation import prepare_animation
 import numpy as np
 
-from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
+from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
                                  col_vector, course_map, matrix_tex)
 
 # ----------------------------------------------------------------------------
@@ -361,37 +361,17 @@ def band_title(text):
 # the lecture
 # ----------------------------------------------------------------------------
 
-class Lecture(LectureScene):
+class Lecture(LectureTools, LectureScene):
     lecture_id = "m01.L1"
     title = "Frames and direction cosine matrices"
 
-    # -- checks -------------------------------------------------------------
-    def play(self, *args, **kwargs):
-        super().play(*args, **kwargs)
-        self._layout_check()
-
-    def wait(self, *args, **kwargs):
-        super().wait(*args, **kwargs)
-        self._layout_check()
-
     _headings: list = []
     _small: set = set()
-
-    def heading(self, text):
-        hd = super().heading(text)
-        hd.is_heading = True
-        self._headings.append(hd)
-        return hd
 
     def mark_small(self, mob):
         """Framework objects with small text by design (course map, title kicker)."""
         for x in mob.get_family():
             self._small.add(x)
-
-    def _find(self, msg):
-        if msg not in self._vf_seen:
-            self._vf_seen.add(msg)
-            self.visual_findings.append({"time": round(self.renderer.time, 1), "problem": msg})
 
     def _layout_check(self):
         from gnclab.visual_audit import TEXT_TYPES, _label, _visible
@@ -431,9 +411,6 @@ class Lecture(LectureScene):
                     walk(s, small_ok)
             walk(top)
 
-    # -- timing helpers ------------------------------------------------------
-    def content(self):
-        return [m for m in self.mobjects if m is not self._cite_mob]
 
     def S(self, text, cite=None, tone="normal"):
         """say(); an uncited block also clears the previous citation."""
@@ -493,11 +470,6 @@ class Lecture(LectureScene):
             out.append((t0, t0 + d * k))
             t0 += (d + (pauses[i] if i < len(pauses) else 0)) * k
         return out
-
-    def at(self, t, rel):
-        dt = t.start + rel - self.renderer.time
-        if dt > 0.02:
-            self.wait(dt)
 
     def key_after(self, t, text, cite):
         """The key sentence starts 0.3 s into the tail silence of the answer clip."""

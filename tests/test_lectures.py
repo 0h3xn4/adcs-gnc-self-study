@@ -186,3 +186,45 @@ def test_take_reference_keeps_acronyms_and_expands_symbols():
     assert phonon_symbols_plain(take_reference(speakable("The TLE comes from ESA."))) == "The TLE comes from ESA."
     # symbols are compared in the spoken "matrix A, B N" form
     assert phonon_symbols_plain(take_reference(speakable("We rotate with A B N."))) == "We rotate with matrix A, B N."
+
+
+# ---- AUD-53: the layout check and timing helpers live in one place ----------
+
+def _lecture_modules():
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for path in sorted(root.glob("lectures/m*/L*.py")):
+        spec = importlib.util.spec_from_file_location(f"lecture_test_{path.parent.name}_{path.stem}", path)
+        mod = importlib.util.module_from_spec(spec)
+        import sys
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        yield path, mod
+
+
+def test_lecture_scripts_do_not_copy_the_shared_helpers():
+    import ast
+    import inspect
+    import textwrap
+    shared = {name: ast.dump(ast.parse(textwrap.dedent(inspect.getsource(fn))).body[0])
+              for name, fn in vars(la.LectureTools).items() if inspect.isfunction(fn)}
+    assert {"play", "wait", "swap", "seq", "sent_times", "_layout_check"} <= set(shared)
+    users = 0
+    for path, mod in _lecture_modules():
+        cls = mod.Lecture
+        if la.LectureTools in cls.__mro__:
+            users += 1
+            assert "_headings" in vars(cls) and "_small" in vars(cls), path.name
+            assert la._layout_grid(object.__new__(cls)) == tuple(
+                vars(mod)[n] for n in ("HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"))
+        else:
+            # m03 L2 and L4 have their own play() (they freeze live groups while
+            # they fade), so they keep their own copies of the helpers.
+            assert path.stem in {"L2_orbital_elements", "L4_frames_and_time"}, path.name
+            continue
+        for name, fn in vars(cls).items():
+            if name in shared and inspect.isfunction(fn):
+                own = ast.dump(ast.parse(textwrap.dedent(inspect.getsource(fn))).body[0])
+                assert own != shared[name], f"{path.name}: {name} is a copy of LectureTools.{name}"
+    assert users >= 40

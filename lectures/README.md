@@ -84,6 +84,14 @@ Output per lecture (1920×1080, 30 fps): `mNN/LN.mp4`, `LN.vtt`
 (subtitles), `LN.jpg` (poster), `LN.json` (chapters, citations, the
 narration list, silences, style warnings).
 
+A lecture script's class is `class Lecture(LectureTools, LectureScene)`.
+`LectureTools` in `gnclab/lecture_anim.py` holds the layout check
+(`_layout_check`, run after every animation; it reads the script's own
+`HEAD_Y0`, `HEAD_Y1`, `CX0`, `CX1`, `CY0`, `CY1`) and the timing helpers
+(`S`, `swap`, `seq`, `sent_times`, `at`, `key_after`). Fix them there, not
+in the scripts. A script defines a method itself only when it needs a
+different version (for example m03 L2 and L4 `play`).
+
 ## Audio audit (required before publishing)
 
 Needs `faster-whisper` (model `small.en`). Two passes:

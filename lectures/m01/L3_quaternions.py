@@ -36,7 +36,7 @@ from manim.animation.animation import prepare_animation
 import numpy as np
 from scipy.spatial.transform import Rotation as _Rot
 
-from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
+from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
                                  col_vector, course_map, matrix_tex)
 
 # ----------------------------------------------------------------------------
@@ -284,36 +284,14 @@ def band_title(text):
 # the lecture
 # ----------------------------------------------------------------------------
 
-class Lecture(LectureScene):
+class Lecture(LectureTools, LectureScene):
     lecture_id = "m01.L3"
     title = "Quaternions"
 
     # -- checks (as in L1 and L2) ---------------------------------------------------
-    def play(self, *args, **kwargs):
-        super().play(*args, **kwargs)
-        self._layout_check()
-
-    def wait(self, *args, **kwargs):
-        super().wait(*args, **kwargs)
-        self._layout_check()
 
     _headings: list = []
     _small: set = set()
-
-    def heading(self, text):
-        hd = super().heading(text)
-        hd.is_heading = True
-        self._headings.append(hd)
-        return hd
-
-    def mark_small(self, mob):
-        for x in mob.get_family():
-            self._small.add(x)
-
-    def _find(self, msg):
-        if msg not in self._vf_seen:
-            self._vf_seen.add(msg)
-            self.visual_findings.append({"time": round(self.renderer.time, 1), "problem": msg})
 
     def _layout_check(self):
         from gnclab.visual_audit import TEXT_TYPES, _label, _visible
@@ -354,71 +332,6 @@ class Lecture(LectureScene):
             walk(top)
 
     # -- timing helpers (as in L1 and L2) -------------------------------------------
-    def content(self):
-        return [m for m in self.mobjects if m is not self._cite_mob]
-
-    def S(self, text, cite=None, tone="normal"):
-        if cite is None:
-            self.clear_cite()
-        return self.say(text, cite=cite, tone=tone)
-
-    def swap(self, new, keep=(), rt=1.0):
-        kept = set()
-        for k in keep:
-            if isinstance(k, Mobject):
-                kept.update(k.get_family())
-
-        def is_kept(m):
-            leaves = [x for x in m.get_family() if not x.submobjects] or [m]
-            return m in kept or all(x in kept for x in leaves)
-        old = [m for m in self.content() if not is_kept(m)]
-        old = [m for m in old if not any(o is not m and m in o.get_family() for o in old)]
-        for m in old:
-            for x in m.get_family():
-                x.clear_updaters()
-        new = new if isinstance(new, (list, tuple)) else [new]
-        anims = [FadeOut(m) for m in old] + [FadeIn(a) if isinstance(a, Mobject) else prepare_animation(a)
-                                             for a in new]
-        if anims:
-            self.play(*anims, run_time=rt)
-
-    def seq(self, t, steps):
-        steps = [(a, d) for a, d in steps if not (isinstance(a, (list, tuple)) and len(a) == 0)]
-        total = sum(d for _, d in steps)
-        room = t.remaining - 0.05
-        k = min(1.0, room / total) if total > 0 else 1.0
-        if k < 0.999:
-            print(f"[seq] {self.renderer.time:.1f}s: squeezed by {k:.2f} (need {total:.1f} s, have {room:.1f} s)")
-        for anims, d in steps:
-            anims = anims if isinstance(anims, (list, tuple)) else [anims]
-            self.play(*anims, run_time=max(0.3, d * k))
-
-    def sent_times(self, t, text, tone="normal"):
-        text = " ".join(text.split())
-        cfg = TONES[tone]
-        sents = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", text.strip()) if s.strip()]
-        durs = []
-        for s in sents:
-            _, d = self._voice.wav(s, tone)
-            durs.append(d - cfg["pre"] - GAP - cfg["post"])
-        pauses = [QUESTION_PAUSE if s.rstrip().endswith("?") else SENTENCE_PAUSE for s in sents[:-1]]
-        raw = sum(durs) + sum(pauses)
-        speech = t.duration - cfg["pre"] - GAP - cfg["post"]
-        k = speech / raw if raw > 0 else 1.0
-        out, t0 = [], cfg["pre"]
-        for i, d in enumerate(durs):
-            out.append((t0, t0 + d * k))
-            t0 += (d + (pauses[i] if i < len(pauses) else 0)) * k
-        return out
-
-    def at(self, t, rel):
-        dt = t.start + rel - self.renderer.time
-        if dt > 0.02:
-            self.wait(dt)
-
-    def key_after(self, t, text, cite):
-        self.at(t, t.duration - OVL)
-        return self.say(text, cite=cite, tone="key")
 
 
     # -- small drawing helpers -------------------------------------------------
