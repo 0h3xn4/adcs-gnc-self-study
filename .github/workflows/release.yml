@@ -1,0 +1,51 @@
+name: release
+# Creates the tag vX.Y.Z and a GitHub Release for each release commit on main
+# ("chore(release): X.Y.Z", the squash merge of a release PR). The release
+# text is the CHANGELOG.md section of that version.
+#
+# - push: runs after a merge to main that changes pyproject.toml, so a
+#   merged release PR is tagged and released within a minute.
+# - workflow_dispatch: Actions > release > "Run workflow" (branch main).
+#   It also creates every tag or release that is missing (backfill). Tick
+#   "dry run" to see the plan without changing anything.
+#
+# The script (.github/scripts/release_tags.py) is idempotent and never
+# moves or deletes a tag or release.
+#
+# Actions are pinned to commit SHAs (the comment names the tag).
+on:
+  push:
+    branches: [main]
+    paths: [pyproject.toml]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print what would be created; change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Never run two at once (both could try to create the same tag); never
+# cancel a run that has started.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create tags and releases
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # the script reads the whole first-parent history
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 .github/scripts/release_tags.py $DRY_RUN
