@@ -1,0 +1,236 @@
+"""Self-tests of the home screen (`gnclab app`, gnclab/app/)."""
+
+import http.cookiejar
+import importlib
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from gnclab import content
+from gnclab.app import api, server
+from gnclab.paths import repo_root
+
+ROOT = repo_root()
+STUBS = Path(importlib.import_module("gnclab.stubs").__file__).parent
+
+
+@pytest.fixture(autouse=True)
+def _tmp_progress(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path / "progress"))
+
+
+# ---- api ---------------------------------------------------------------------
+
+def test_overview_lists_every_module_and_lesson():
+    data = api.overview()
+    assert [m["id"] for m in data["modules"]] == list(content.MODULES)
+    lessons = [l["id"] for m in data["modules"] for l in m["lessons"]]
+    assert lessons == [l.id for l in content.all_lessons()]
+    assert data["next"] and "m01.L1" in data["next"][0]
+    assert data["due"] == 0
+    json.dumps(data)  # the server sends it as JSON
+
+
+def test_overview_shows_no_answers():
+    """Progress only: no drill answers, derivation targets or grader internals."""
+    text = json.dumps(api.overview())
+    for d in (d for m in content.MODULES.values() for d in m.derivations.values()):
+        assert d.target not in text or len(d.target) < 4, d.id
+    for word in ('"answer"', '"target"', '"why"', '"expected"'):
+        assert word not in text
+
+
+@pytest.mark.parametrize("cmd,arg,expected", [
+    ("next", "", ["next"]),
+    ("status", None, ["status"]),
+    ("review", "", ["review"]),
+    ("check", "m01.L1", ["check", "m01.L1"]),
+    ("check", "M1.l1", ["check", "m01.L1"]),
+    ("drill", "m01", ["drill", "m01"]),
+    ("drill", "m01.L2", ["drill", "m01.L2"]),
+    ("derive", "m01.D1", ["derive", "m01.D1"]),
+    ("interview", "m02", ["interview", "m02"]),
+    ("interview", "", ["interview"]),
+])
+def test_allowed_commands(cmd, arg, expected):
+    assert api.command_args(cmd, arg) == expected
+
+
+@pytest.mark.parametrize("cmd,arg", [
+    ("rm", "-rf"),                     # not a gnclab command
+    ("reset", "--yes"),                # deletes progress: not from the home screen
+    ("exam-log", "m01"),               # only the examiner records exams
+    ("check", ""),                     # needs a lesson
+    ("check", "m01.L99"),              # unknown lesson
+    ("check", "m01.L1; rm -rf ~"),     # shell text
+    ("check", "m01.L1 && calc"),
+    ("drill", "$(whoami)"),
+    ("status", "m01"),                 # takes no argument
+    ("derive", "m01.L1"),              # a lesson, not a derivation
+])
+def test_refused_commands(cmd, arg):
+    with pytest.raises(api.BadCommand):
+        api.command_args(cmd, arg)
+
+
+def test_concept_ids_are_drill_targets():
+    cid = next(iter(content.module("m01").concepts))
+    assert api.command_args("drill", cid) == ["drill", cid]
+
+
+def test_cli_passes_options_to_the_app(monkeypatch):
+    seen = {}
+    monkeypatch.setattr("gnclab.app.launch", lambda argv: seen.setdefault("argv", argv) and 0)
+    from gnclab import cli
+    cli.main(["app", "--no-browser", "--port", "9999"])
+    assert seen["argv"] == ["--no-browser", "--port", "9999"]
+
+
+def test_jupyter_options():
+    args = server.parse_args(["--port", "1234", "--no-browser", "--allow-root"])
+    argv = server.jupyter_argv(args, "tok")
+    assert "--ServerApp.port=1234" in argv and "--no-browser" in argv and "--allow-root" in argv
+    assert "--IdentityProvider.token=tok" in argv
+    assert argv[argv.index("--ServerApp.jpserver_extensions") + 1] == "gnclab.app=True"
+    assert "--ServerApp.default_url=/gnclab" in argv
+    assert "--LabApp.news_url=" in argv  # no calls to the internet
+    assert "--ServerApp.ip=127.0.0.1" in argv  # never listens on the network by default
+
+
+def test_extra_options_replace_the_defaults():
+    args = server.parse_args(["--ServerApp.port_retries=0"])
+    argv = server.jupyter_argv(args, "tok")
+    assert [a for a in argv if a.startswith("--ServerApp.port_retries")] == ["--ServerApp.port_retries=0"]
+
+
+def test_static_files_are_packaged():
+    static = Path(server.STATIC)
+    for name in ("index.html", "app.js", "style.css", "vendor/xterm.js", "vendor/xterm.css",
+                 "vendor/addon-fit.js", "vendor/LICENSE-xterm", "../lab_settings/overrides.json"):
+        assert (static / name).is_file(), name
+    assert "{{BASE_URL}}" in (static / "index.html").read_text(encoding="utf-8")
+
+
+# ---- the running server ------------------------------------------------------
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def app_server(tmp_path_factory):
+    """`gnclab app` on a course copy (graders, lessons, pristine stubs)."""
+    course = tmp_path_factory.mktemp("course")
+    skip = shutil.ignore_patterns("__pycache__", "*.pyc", "*.ipynb")
+    for name in ("graders", "lessons", "projects"):
+        shutil.copytree(ROOT / name, course / name, ignore=skip)
+    shutil.copytree(STUBS, course / "workspace", ignore=skip)
+    (course / "workspace" / "__init__.py").write_text("", encoding="utf-8")
+    port, token = _free_port(), "test-token-123"
+    env = dict(os.environ, GNCLAB_ROOT=str(course), GNCLAB_PROGRESS_DIR=str(course / "progress"),
+               PYTHONPATH=os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")])),
+               JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8")
+    extra = ["--allow-root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
+    log = open(course / "server.log", "w", encoding="utf-8")
+    proc = subprocess.Popen([sys.executable, "-m", "gnclab.cli", "app", "--no-browser",
+                             "--port", str(port), "--token", token, *extra],
+                            cwd=course, env=env, stdout=log, stderr=subprocess.STDOUT)
+    base = f"http://127.0.0.1:{port}"
+    direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    for _ in range(120):
+        try:
+            direct.open(f"{base}/api/status?token={token}", timeout=2)
+            break
+        except OSError:
+            if proc.poll() is not None:
+                break
+            time.sleep(0.5)
+    else:
+        proc.kill()
+        pytest.fail("gnclab app did not start:\n" + (course / "server.log").read_text(encoding="utf-8"))
+    if proc.poll() is not None:
+        pytest.fail("gnclab app stopped:\n" + (course / "server.log").read_text(encoding="utf-8"))
+    yield {"base": base, "token": token, "course": course}
+    proc.terminate()
+    try:
+        proc.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    log.close()
+
+
+def _session(srv):
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar),
+                                         urllib.request.ProxyHandler({}))
+    page = opener.open(f"{srv['base']}/gnclab?token={srv['token']}", timeout=10).read().decode()
+    xsrf = next(c.value for c in jar if c.name == "_xsrf")
+    return opener, xsrf, page
+
+
+def _post(opener, xsrf, url, body, timeout=300):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "X-XSRFToken": xsrf})
+    return opener.open(req, timeout=timeout)
+
+
+def test_app_builds_the_notebooks_first(app_server):
+    assert (app_server["course"] / "notebooks" / "m01" / "L1_frames_and_dcms.ipynb").is_file()
+
+
+def test_home_page_needs_the_token(app_server):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=10)
+    assert exc.value.code == 403
+    page = opener.open(f"{app_server['base']}/gnclab", timeout=10)
+    assert "/login" in page.geturl()  # no token: the login page, not the home screen
+
+
+def test_home_page_and_overview(app_server):
+    opener, _, page = _session(app_server)
+    assert "<title>gnclab</title>" in page and "/gnclab/static/app.js" in page
+    data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
+    assert data["root"] == str(app_server["course"])
+    js = opener.open(f"{app_server['base']}/gnclab/static/app.js", timeout=10).read()
+    assert b"runInTerminal" in js
+
+
+def test_check_runs_the_grader(app_server):
+    opener, xsrf, _ = _session(app_server)
+    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/gnclab/api/check",
+                         {"lesson": "m01.L1"}).read())
+    assert r["code"] == 1 and "m01.L1: 0/" in r["output"] and "not implemented yet" in r["output"]
+    data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
+    l1 = data["modules"][0]["lessons"][0]
+    assert l1["grader"] and l1["grader"]["passed"] == 0  # the check was recorded
+
+
+def test_post_needs_the_xsrf_header(app_server):
+    opener, _, _ = _session(app_server)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _post(opener, "wrong", f"{app_server['base']}/gnclab/api/check", {"lesson": "m01.L1"})
+    assert exc.value.code == 403
+
+
+def test_run_opens_a_terminal_only_for_allowed_commands(app_server):
+    opener, xsrf, _ = _session(app_server)
+    r = json.loads(_post(opener, xsrf, f"{app_server['base']}/gnclab/api/run",
+                         {"cmd": "drill", "arg": "m01.L1"}).read())
+    assert r["command"] == "gnclab drill m01.L1" and r["name"]
+    terms = json.loads(opener.open(f"{app_server['base']}/api/terminals", timeout=10).read())
+    assert r["name"] in [t["name"] for t in terms]
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _post(opener, xsrf, f"{app_server['base']}/gnclab/api/run", {"cmd": "reset", "arg": "--yes"})
+    assert exc.value.code == 400

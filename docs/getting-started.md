@@ -78,6 +78,10 @@ gnclab next
 jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
 ```
 
+Or run `gnclab app`. It opens a home screen in your browser with the
+next steps, your progress, and buttons for checks, drills and reviews.
+Notebooks and your workspace files open in JupyterLab from there.
+
 1. `gnclab next` always tells you what to do now. Start each session with it.
 2. Read the lesson in the notebook (about 10 minutes).
 3. Write the functions in `workspace/m01_attitude.py`. The notebook uses

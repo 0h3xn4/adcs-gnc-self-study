@@ -37,6 +37,8 @@ include = ["gnclab*", "workspace*"]
 [tool.setuptools.package-data]
 # The C stub of Module 10 (pristine copy, see gnclab/stubs/__init__.py).
 "gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
+# The home screen of `gnclab app` (xterm.js is vendored, MIT licence).
+"gnclab.app" = ["static/*", "static/vendor/*", "lab_settings/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

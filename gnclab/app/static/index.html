@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gnclab</title>
+<link rel="stylesheet" href="{{STATIC}}/style.css">
+<link rel="stylesheet" href="{{STATIC}}/vendor/xterm.css">
+<script>window.GNCLAB_BASE_URL = {{BASE_URL}};</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">gnclab <span id="version" class="muted"></span></div>
+  <nav role="tablist">
+    <button type="button" role="tab" id="tab-home" class="tab active" aria-selected="true">Home</button>
+    <button type="button" role="tab" id="tab-lab" class="tab" aria-selected="false">JupyterLab</button>
+    <button type="button" id="refresh" title="Load progress again">Refresh</button>
+  </nav>
+</header>
+
+<iframe id="lab" title="JupyterLab" hidden></iframe>
+
+<main id="home">
+  <section id="next" class="card" aria-labelledby="next-h">
+    <h2 id="next-h">Next</h2>
+    <div id="due"></div>
+    <ol id="next-steps"><li class="muted">Loading…</li></ol>
+  </section>
+
+  <section aria-labelledby="modules-h">
+    <h2 id="modules-h">Modules</h2>
+    <div id="modules"></div>
+  </section>
+
+  <p class="muted small">Oral exams, mock interviews and derivation grading run in
+  Claude Code, in the course folder: <code>/examine m01</code>.
+  Course folder: <code id="root"></code></p>
+</main>
+
+<div id="panel" class="panel" hidden>
+  <div class="panel-head">
+    <strong id="panel-title"></strong>
+    <button type="button" id="panel-close" aria-label="Close">Close</button>
+  </div>
+  <pre id="panel-output" class="output" hidden></pre>
+  <div id="panel-term" class="term" hidden></div>
+</div>
+
+<script src="{{STATIC}}/vendor/xterm.js"></script>
+<script src="{{STATIC}}/vendor/addon-fit.js"></script>
+<script src="{{STATIC}}/app.js"></script>
+</body>
+</html>
