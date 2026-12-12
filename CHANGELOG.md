@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.11.2] - 2026-12-12
 
+### Changed
+
+- `gnclab check`: a check that the grader could not run (skipped) is left out of the total, so it no longer keeps a lesson from counting as done (AUD-40).
+
 ### Fixed
 
 - Lecture rendering: the speech check no longer reports correct narration as
