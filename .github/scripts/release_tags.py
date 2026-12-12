@@ -14,6 +14,9 @@ branch (main) that
 For each release commit, oldest first:
 
 - If the tag vX.Y.Z does not exist on origin, create it on that commit.
+  If GitHub refuses that (HTTP 403, which happens to the workflow token for
+  some commits near a change to .github/workflows/), let the release API
+  create the tag instead (tag_name + target_commitish), then check it.
 - If the tag exists on another commit, leave it as it is (published tags are
   never moved) and report a problem.
 - If no GitHub Release exists for the tag, create one. The text is the
@@ -165,11 +168,22 @@ def publish(repo: str, version: str, sha: str, tag: str, tags: dict[str, str],
             f"{sha[:7]}; tag and release left as they are"
         )
         return
+    tag_via_release = False
     if tag not in tags:
         if not dry_run:
-            gh("api", f"repos/{repo}/git/refs", "-X", "POST",
-               "-f", f"ref=refs/tags/{tag}", "-f", f"sha={sha}")
-        print(f"{tag}: {do} tag on {sha[:7]}")
+            try:
+                gh("api", f"repos/{repo}/git/refs", "-X", "POST",
+                   "-f", f"ref=refs/tags/{tag}", "-f", f"sha={sha}")
+            except GhError as e:
+                if "HTTP 403" not in str(e) or tag in releases:
+                    raise
+                # GitHub refuses the workflow token some refs near a change
+                # to .github/workflows/. The release API can still create the
+                # tag (tag_name + target_commitish), so try that below.
+                tag_via_release = True
+                print(f"{tag}: tag refused ({e}); creating it with the release")
+        if not tag_via_release:
+            print(f"{tag}: {do} tag on {sha[:7]}")
     if tag in releases:
         print(f"{tag}: release exists")
         return
@@ -184,12 +198,19 @@ def publish(repo: str, version: str, sha: str, tag: str, tags: dict[str, str],
             f.write(notes + "\n")
         try:
             gh("api", f"repos/{repo}/releases", "-X", "POST",
-               "-f", f"tag_name={tag}", "-f", f"name={tag}",
-               "-F", f"body=@{f.name}",
+               "-f", f"tag_name={tag}", "-f", f"target_commitish={sha}",
+               "-f", f"name={tag}", "-F", f"body=@{f.name}",
                "-f", f"make_latest={'true' if version == latest else 'false'}")
         finally:
             os.unlink(f.name)
     print(f"{tag}: {do} release" + (" (latest)" if version == latest else ""))
+    if tag_via_release:
+        now = remote_tags().get(tag)
+        if now != sha:
+            problems.append(f"{tag}: the release created the tag on {now}, "
+                            f"not on {sha[:7]}; check it by hand")
+        else:
+            print(f"{tag}: created tag on {sha[:7]} (through the release)")
 
 
 
