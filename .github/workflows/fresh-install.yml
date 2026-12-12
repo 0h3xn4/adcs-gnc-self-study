@@ -1,7 +1,8 @@
 name: fresh-install
 # Installs the course the way a new colleague does: a fresh clone, then the
 # steps of docs/getting-started.md (.github/scripts/fresh_install.sh), on
-# the three supported platforms: Linux, macOS, and Windows through WSL 2.
+# the supported platforms: Linux, macOS, native Windows, and Windows through
+# WSL 2.
 # tool-tests.yml tests the tool itself; this workflow tests the install.
 on:
   workflow_dispatch:
@@ -13,6 +14,7 @@ on:
       - constraints.txt
       - .github/workflows/fresh-install.yml
       - .github/scripts/fresh_install.sh
+      - .github/scripts/fresh_install.ps1
   # Monthly: new runner images and new Ubuntu releases change the platforms.
   schedule:
     - cron: "23 4 3 * *"
@@ -48,6 +50,36 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: cd "$HOME/adcs-gnc-self-study" && bash .github/scripts/fresh_install.sh
+
+  # Native Windows, PowerShell, and no gcc: a colleague's Windows computer
+  # has none. The runner image has MinGW gcc on PATH, so the job hides it;
+  # Module 10 then uses zig cc (ziglang). Windows has no system Python:
+  # setup-python stands in for the python.org installer of step 1.
+  windows:
+    timeout-minutes: 45
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Python on this runner
+        shell: pwsh
+        run: |
+          Get-Command python -All | ForEach-Object Source
+          python --version
+      - name: Step 2, clone
+        shell: pwsh
+        run: |
+          git clone "https://github.com/${{ github.repository }}.git" "$HOME\adcs-gnc-self-study"
+          git -C "$HOME\adcs-gnc-self-study" checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Steps 3 and 4, install and first lesson (gcc hidden)
+        shell: pwsh
+        env:
+          MPLBACKEND: Agg
+        run: |
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'gcc.exe')) }) -join ';'
+          Set-Location "$HOME\adcs-gnc-self-study"
+          ./.github/scripts/fresh_install.ps1
 
   # Real WSL 2 on a Windows runner, set up as in the README section
   # "Windows: set up WSL first", with a normal (not root) Linux user.

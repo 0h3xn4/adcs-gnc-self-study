@@ -19,6 +19,8 @@ dependencies = [
   "control>=0.10",
   "cvxpy>=1.4",
   "sgp4>=2.23",
+  # C compiler for Module 10 on Windows (zig cc), so no separate install is needed.
+  "ziglang>=0.15; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

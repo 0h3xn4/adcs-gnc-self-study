@@ -65,7 +65,8 @@ def run(*args: str, stdin: str = "", env_extra: dict | None = None, ok=(0,)):
     env.update(env_extra or {})
     cwd = env.get("GNCLAB_ROOT", str(ROOT))
     proc = subprocess.run([sys.executable, "-m", "gnclab.cli", *args], input=stdin,
-                          capture_output=True, text=True, cwd=cwd, env=env, timeout=600)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          cwd=cwd, env=env, timeout=600)
     assert proc.returncode in ok, f"gnclab {' '.join(args)} -> {proc.returncode}\n{proc.stdout}\n{proc.stderr}"
     return proc.stdout
 

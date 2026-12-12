@@ -9,8 +9,8 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Target:** flight-dynamics / GNC roles (including launcher and lander GNC) in 6–12 months.
 - **Pace:** 5–10 h per week, in sessions of 30–90 minutes.
 - **Tools:** Python and Jupyter; flight code in C (Module 10 and the drone labs).
-- **Platforms:** Linux, macOS, or Windows through WSL. No desktop app, no
-  native Windows. Details: [Platforms](#platforms).
+- **Platforms:** Linux, macOS, and Windows (native or through WSL).
+  A desktop app is in the works. Details: [Platforms](#platforms).
 - **New here?** [docs/getting-started.md](docs/getting-started.md) takes
   you from a clean computer to your first green check.
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
@@ -39,8 +39,9 @@ Read every lab's safety section before you power anything with props on.
 
 ## Start (under 1 hour to your first green check)
 
-Platforms: Linux, macOS, or Windows through WSL (see
-[Platforms](#platforms)). You need Python ≥ 3.11 (3.11.5 or newer). Clone
+Platforms: Linux, macOS, and Windows (see [Platforms](#platforms); on
+native Windows, use the PowerShell commands in
+[getting-started, step 3](docs/getting-started.md#3-install)). You need Python ≥ 3.11 (3.11.5 or newer). Clone
 the repository first and run these commands in its folder
 ([getting-started, steps 1 and 2](docs/getting-started.md#1-what-you-need)).
 
@@ -137,15 +138,17 @@ tests/           self-tests of the tool                                    ⚠ s
 | --- | --- |
 | Linux | Supported. CI tests every change on Ubuntu, and a fresh install from these instructions. |
 | macOS | Supported. CI runs the tool tests and a fresh install on macOS. |
-| Windows | Supported **only through WSL** (Windows Subsystem for Linux). Native Windows is not supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). |
+| Windows (native) | Supported. CI runs the tool tests, every grader and notebook, and a fresh install in PowerShell on a computer without gcc. Module 10 uses `zig cc`, which pip installs with gnclab. |
+| Windows (WSL) | Supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). The drone labs work better here (USB tools). |
 
 The fresh-install check (`.github/workflows/fresh-install.yml`) runs the
 steps of [docs/getting-started.md](docs/getting-started.md) from a clean
 clone on each platform.
 
 gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
-means JupyterLab, which runs on your computer. There is no desktop app and
-no installer. Module 10 builds C code with `gcc` and loads it from Python.
+means JupyterLab, which runs on your computer. A desktop app with an
+installer is in the works; until then, install with pip. Module 10 builds
+C code with a C compiler (gcc, clang, or zig) and loads it from Python.
 
 ### Windows: set up WSL first
 
@@ -178,7 +181,10 @@ everything for the lessons, graders and notebooks. Two parts are extra:
 - **C compiler** (Module 10): `gcc` with the C library headers on Linux and
   WSL (`sudo apt install build-essential` on Debian or Ubuntu; the package
   `gcc` alone misses `math.h` on Ubuntu 26.04 in WSL); on macOS, the Xcode
-  command line tools (`xcode-select --install`).
+  command line tools (`xcode-select --install`). On native Windows,
+  nothing: pip installs `zig cc` (package `ziglang`, about 100 MB) with
+  gnclab. gnclab looks for `gcc`, `clang`, `cc`, then `zig cc`; set
+  `GNCLAB_CC` to choose one, for example `GNCLAB_CC=clang`.
 - **Basilisk** (Module 1 project; optional in Module 2): install it with
   `pip install bsk`, in the same virtual environment. bsk pins some
   packages, so pip changes a few versions (for example numpy, matplotlib,

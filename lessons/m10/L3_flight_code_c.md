@@ -145,19 +145,21 @@ part of the code's verification record (Lesson 4).
 
 Call **your** C code from Python. The cell compiles `gnc.c` into a temporary
 folder and calls `gnc_quat_mult`. While the stub is in place, it prints
-status −99:
+status −99. `gnclab.cbuild` finds your C compiler (gcc, clang, or `zig cc`
+on Windows) and names the library for your system (`libgnc.so`,
+`libgnc.dylib`, `gnc.dll`):
 
 ```python
-import ctypes, subprocess, tempfile, pathlib
+import ctypes, tempfile, pathlib
+from gnclab import cbuild
 from gnclab.paths import repo_root
 
-src = repo_root() / "workspace" / "m10_c"
-tmp = pathlib.Path(tempfile.mkdtemp())
-out = subprocess.run(["gcc", "-std=c99", "-O2", "-Wall", "-Wextra", "-pedantic", "-fPIC",
-                      "-shared", f"-I{src}", str(src / "gnc.c"), "-o", str(tmp / "libgnc.so"), "-lm"],
-                     capture_output=True, text=True)
-print(out.stderr or "compiled")
-lib = ctypes.CDLL(str(tmp / "libgnc.so"))
+src = repo_root() / "workspace" / "m10_c" / "gnc.c"
+cc = cbuild.find_compiler()
+res = cbuild.build_shared(src, pathlib.Path(tempfile.mkdtemp()), compiler=cc,
+                          flags=["-std=c99", "-O2", "-Wall", "-Wextra", "-pedantic", "-fPIC"])
+print(res.log or f"compiled with {cc.name}")
+lib = ctypes.CDLL(str(res.path))
 D4 = ctypes.c_double * 4
 q, p, r = D4(0, 0, 0.7071067811865476, 0.7071067811865476), D4(0.7071067811865476, 0, 0, 0.7071067811865476), D4()
 status = lib.gnc_quat_mult(q, p, r)
@@ -173,7 +175,8 @@ rotations? Use your Module 1 notes.
 
 Implement every function in `workspace/m10_c/gnc.c` against the contract in
 `workspace/m10_c/gnc.h`. Build it yourself first (`gcc -std=c99 -Wall
--Wextra -pedantic -c gnc.c`) and write a few test vectors with your
+-Wextra -pedantic -c gnc.c`; on Windows `python -m ziglang cc` instead of
+`gcc`) and write a few test vectors with your
 Lesson 2 Python functions.
 
 ```python
