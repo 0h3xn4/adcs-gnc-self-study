@@ -6,6 +6,8 @@ They show behaviour, not implementations.
 
 from __future__ import annotations
 
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
@@ -22,11 +24,15 @@ def draw_frames(ax, A, label="B", show_ref=True, axis=None):
     ax.cla()
     if show_ref:
         for i in range(3):
-            ax.quiver(0, 0, 0, *np.eye(3)[i], color="0.6", lw=1, arrow_length_ratio=0.08)
-            ax.text(*(1.08 * np.eye(3)[i]), f"n{i + 1}", color="0.4")
+            ax.quiver(0, 0, 0, *np.eye(3)[i], color="0.6", lw=1, ls="--",
+                      arrow_length_ratio=0.08)
+            ax.text(*(1.04 * np.eye(3)[i]), f"n{i + 1}", color="0.4", fontsize=9,
+                    ha="right", va="top")
     for i in range(3):
         ax.quiver(0, 0, 0, *A[i], color=_COLORS[i], lw=2.5, arrow_length_ratio=0.1)
-        ax.text(*(1.12 * A[i]), f"{label.lower()}{i + 1}", color=_COLORS[i], weight="bold")
+        # B labels further out than N labels, so the two sets do not cover each other
+        ax.text(*(1.22 * A[i]), f"{label.lower()}{i + 1}", color=_COLORS[i], weight="bold",
+                ha="left", va="bottom")
     if axis is not None:
         ax.plot(*np.outer([-1.2, 1.2], axis).T, "k--", lw=1)
     ax.set(xlim=(-1, 1), ylim=(-1, 1), zlim=(-1, 1), xlabel="n1", ylabel="n2", zlabel="n3")
@@ -84,10 +90,16 @@ def euler_explorer():
         fig = plt.figure(figsize=(5, 5))
         ax = fig.add_subplot(projection="3d")
         draw_frames(ax, A)
-        back = Rot.from_matrix(A.T).as_euler("ZYX", degrees=True)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            back = Rot.from_matrix(A.T).as_euler("ZYX", degrees=True)
+        locked = any("Gimbal lock" in str(w.message) for w in caught)
+        note = ("\nGimbal lock: yaw and roll turn about the same axis here, so only their "
+                "sum (or difference) is defined.\nThe read-back sets roll to 0 and puts "
+                "all of it into yaw.\n" if locked else "")
         plt.show()
         print(f"A_BN =\n{_matrix_text(A)}\n\nangles read back from A (deg):\n"
-              f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n\n"
+              f"yaw {back[0]:+.2f}  pitch {back[1]:+.2f}  roll {back[2]:+.2f}\n{note}\n"
               "Set pitch to 90 deg, then move yaw and roll.\n"
               "Watch the frame and the angles read back.")
 

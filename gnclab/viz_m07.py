@@ -63,15 +63,19 @@ def loop_plots(num, den, title="L(s)"):
     a3 = fig.add_subplot(1, 2, 2)
     a1.semilogx(w, 20 * np.log10(np.abs(Lw)))
     a1.axhline(0, color="0.5", lw=0.8)
-    a1.set(ylabel="|L| (dB)", title=f"{title}: GM = {gm:.3g}, PM = {pm:.1f} deg")
+    gm_text = (f"GM = {gm:.3g} ({20 * np.log10(gm):.1f} dB)" if np.isfinite(gm) and gm > 0
+               else f"GM = {gm:.3g}")
+    a1.set(ylabel="|L| (dB)", title=f"{title}: {gm_text}, PM = {pm:.1f} deg")
     a2.semilogx(w, np.degrees(np.unwrap(np.angle(Lw))))
     a2.axhline(-180, color="0.5", lw=0.8)
     a2.set(ylabel="phase (deg)", xlabel="w (rad/s)")
     for a in (a1, a2):
         if np.isfinite(wgc):
-            a.axvline(wgc, color="tab:green", ls="--", lw=1)
+            a.axvline(wgc, color="tab:green", ls="--", lw=1.2, label="gain crossover")
         if np.isfinite(wpc):
-            a.axvline(wpc, color="tab:red", ls="--", lw=1)
+            a.axvline(wpc, color="tab:red", ls=":", lw=1.6, label="phase crossover")
+    if np.isfinite(wgc) or np.isfinite(wpc):
+        a1.legend(fontsize=8, loc="lower left")
     a3.plot(Lw.real, Lw.imag, "tab:blue")
     a3.plot(Lw.real, -Lw.imag, "tab:blue", alpha=0.3)
     a3.plot(-1, 0, "r+", ms=12, mew=2)

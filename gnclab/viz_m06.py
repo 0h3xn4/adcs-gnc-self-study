@@ -86,9 +86,9 @@ def wahba_geometry():
         plt.show()
 
     interact(show, angle_deg=slider("angle between the two directions (deg)",
-                                    min=2, max=90, step=1, value=90),
+                                    min=2, max=90, step=1, value=90, continuous_update=False),
              noise_deg=slider("noise per vector axis, 1 sigma (deg)",
-                              min=0.05, max=2, step=0.05, value=0.5))
+                              min=0.05, max=2, step=0.05, value=0.5, continuous_update=False))
 
 
 # ---- helpers that plot YOUR results --------------------------------------------

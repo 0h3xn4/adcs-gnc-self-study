@@ -6,6 +6,9 @@ you right or wrong. It never shows the target expression.
 
 from __future__ import annotations
 
+import sys
+import types
+
 import numpy as np
 import sympy as sp
 
@@ -87,3 +90,19 @@ def derive(item_id: str, expr: str | None = None, record: bool = True) -> bool |
         print(f"✗ {item_id} not equal to the expected result. Check signs, factors of 2 "
               f"and the convention.{hint}")
     return ok
+
+
+class _CallableModule(types.ModuleType):
+    """``gnclab.derive`` is both this module and the function ``derive``.
+
+    ``gnclab/__init__.py`` loads ``derive`` on first use (so the command
+    line starts without sympy). Python then sets the attribute
+    ``gnclab.derive`` to this module, so ``from gnclab import derive`` can
+    return the module. Calling the module calls the function.
+    """
+
+    def __call__(self, *args, **kwargs):
+        return derive(*args, **kwargs)
+
+
+sys.modules[__name__].__class__ = _CallableModule
