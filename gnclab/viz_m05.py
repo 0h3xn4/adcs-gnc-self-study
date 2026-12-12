@@ -112,10 +112,13 @@ def discretization_demo(q=1.0):
         exact.append(E[2:, 2:].T @ E[:2, 2:])
     exact = np.array(exact)
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-    ax[0].loglog(dts, exact[:, 0, 0], lw=2, label="exact: position variance")
-    ax[0].loglog(dts, q * dts ** 4 / 4, "--", label="piecewise-constant accel: dt^4/4")
+    ax[0].loglog(dts, exact[:, 0, 0], lw=2,
+                 label=f"exact: position variance (q = {q:g} m^2/s^3, spectral density)")
+    ax[0].loglog(dts, q * dts ** 4 / 4, "--",
+                 label=f"piecewise-constant accel: dt^4/4 (q = {q:g} m^2/s^4, accel variance)")
     ax[0].loglog(dts, exact[:, 1, 1], lw=2, label="exact: velocity variance")
-    ax[0].set(xlabel="dt (s)", title="Q_d elements (q = 1)")
+    ax[0].set(xlabel="dt (s)", ylabel="variance (m^2, m^2/s^2)",
+              title="Q_d elements: the two models read q in different units")
     ax[0].legend(fontsize=8)
     corr = exact[:, 0, 1] / np.sqrt(exact[:, 0, 0] * exact[:, 1, 1])
     ax[1].semilogx(dts, corr, lw=2)
@@ -178,7 +181,7 @@ def consistency_demo():
         plt.show()
 
     interact(show, q_ratio=slider("q_filter / q_true (-)",
-                                  log=True, base=10, min=-3, max=2, step=0.25, value=1.0))
+                                  log=True, base=10, min=-3, max=2, step=0.25, value=1.0, continuous_update=False))
 
 
 def smoother_demo(seed=4):

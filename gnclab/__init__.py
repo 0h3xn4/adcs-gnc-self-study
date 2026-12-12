@@ -8,10 +8,19 @@ Use it from the terminal (``gnclab next``) or from a lesson notebook::
     derive("m01.D1", "...")               # check your final expression
 """
 
-# Set before the imports below: modules such as ``gnclab.state`` read it.
+# Modules such as ``gnclab.state`` read it.
 __version__ = "0.11.0"
 
-from gnclab.grading import check  # noqa: E402
-from gnclab.derive import derive  # noqa: E402
-
 __all__ = ["check", "derive", "__version__"]
+
+
+def __getattr__(name):
+    """Load ``check`` and ``derive`` on first use: the command line starts
+    without importing scipy and sympy (AUD-57)."""
+    if name == "check":
+        from gnclab.grading import check
+        return check
+    if name == "derive":
+        from gnclab.derive import derive
+        return derive
+    raise AttributeError(f"module 'gnclab' has no attribute {name!r}")

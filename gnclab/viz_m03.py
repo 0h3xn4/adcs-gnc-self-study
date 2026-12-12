@@ -58,6 +58,13 @@ def conic_explorer():
             t_end = 6 * 3600.0
             kind = "parabola" if abs(e - 1) < 1e-3 else "hyperbola"
         y = _orbit(r, v, t_end) / 1e3
+        r_p = np.linalg.norm(h) ** 2 / MU / (1 + e)
+        impact = r_p < RE
+        if impact:   # stop the trace where it reaches the surface
+            below = np.flatnonzero(np.linalg.norm(y[:3], axis=0) < RE / 1e3)
+            if below.size:
+                y = y[:, :below[0] + 1]
+            kind += ": impacts Earth (periapsis below the surface)"
         fig, ax = plt.subplots(1, 2, figsize=(10, 4.5), gridspec_kw={"width_ratios": [1.3, 1]})
         _earth(ax[0])
         ax[0].plot(y[0], y[1], "k-")
@@ -69,7 +76,8 @@ def conic_explorer():
             ax[0].legend(loc="upper left")
         lim = min(1.1 * np.abs(y[:2]).max(), 1.2e5)
         ax[0].set(xlim=(-lim, lim), ylim=(-lim, lim), xlabel="x (km)", ylabel="y (km)",
-                  aspect="equal", title=kind)
+                  aspect="equal")
+        ax[0].set_title(kind, color="tab:red" if impact else "black")
         ax[1].axis("off")
         ax[1].text(0, 0.95, f"v / v_circ   = {speed_ratio:.3f}\n"
                    f"flight path  = {fpa_deg:+.1f} deg\n\n"
@@ -119,12 +127,12 @@ def elements_explorer():
         ax.legend(loc="upper left")
         plt.show()
 
-    interact(show, e=slider("eccentricity e (-)", min=0, max=0.9, step=0.01, value=0.3),
-             i_deg=slider("inclination i to the ECI equator (deg)", min=0, max=180, step=1, value=50),
-             raan_deg=slider("RAAN, from the vernal equinox x (deg)", min=0, max=360, step=5, value=40),
+    interact(show, e=slider("eccentricity e (-)", min=0, max=0.9, step=0.01, value=0.3, continuous_update=False),
+             i_deg=slider("inclination i to the ECI equator (deg)", min=0, max=180, step=1, value=50, continuous_update=False),
+             raan_deg=slider("RAAN, from the vernal equinox x (deg)", min=0, max=360, step=5, value=40, continuous_update=False),
              argp_deg=slider("argument of perigee, from the node (deg)",
-                             min=0, max=360, step=5, value=60),
-             nu_deg=slider("true anomaly, from perigee (deg)", min=0, max=360, step=5, value=30))
+                             min=0, max=360, step=5, value=60, continuous_update=False),
+             nu_deg=slider("true anomaly, from perigee (deg)", min=0, max=360, step=5, value=30, continuous_update=False))
 
 
 def kepler_equation_plot():

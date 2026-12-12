@@ -88,20 +88,20 @@ def polhode_explorer():
             sol = solve_ivp(_euler_free(I), (0, 60), w0, rtol=1e-9, atol=1e-12, max_step=0.05)
             Hb = (I[:, None] * sol.y)
             T2 = np.sum(I * w0 * w0)
-            col = "tab:blue" if H ** 2 / T2 > I[1] else "tab:red"
-            ax.plot(*Hb, color=col, lw=1)
+            major = H ** 2 / T2 > I[1]
+            ax.plot(*Hb, color="tab:blue" if major else "tab:red", ls="-" if major else "--", lw=1)
         for i in range(3):
             ax.quiver(0, 0, 0, *(1.3 * np.eye(3)[i]), color="k", arrow_length_ratio=0.05)
             ax.text(*(1.4 * np.eye(3)[i]), f"H{i + 1} (I={I[i]:.1f})")
         ax.view_init(elev, azim)
         ax.set_box_aspect((1, 1, 1))
-        ax.set_title("H seen in the body: blue circles the major axis, red the minor")
+        ax.set_title("H seen in the body: blue solid circles the major axis, red dashed the minor")
         plt.show()
 
     interact(show, I2=slider("I2, the middle moment; I1 = 4, I3 = 8 (kg m^2)",
-                             min=4.2, max=7.8, step=0.2, value=6.0),
-             elev=slider("view elevation (deg)", min=-90, max=90, step=5, value=20),
-             azim=slider("view azimuth (deg)", min=-180, max=180, step=5, value=40))
+                             min=4.2, max=7.8, step=0.2, value=6.0, continuous_update=False),
+             elev=slider("view elevation (deg)", min=-90, max=90, step=5, value=20, continuous_update=False),
+             azim=slider("view azimuth (deg)", min=-180, max=180, step=5, value=40, continuous_update=False))
 
 
 def intermediate_axis_demo(axis=1, perturbation=1e-3, t_final=120.0):
