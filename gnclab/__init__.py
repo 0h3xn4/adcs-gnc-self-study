@@ -9,7 +9,7 @@ Use it from the terminal (``gnclab next``) or from a lesson notebook::
 """
 
 # Set before the imports below: modules such as ``gnclab.state`` read it.
-__version__ = "0.10.7"
+__version__ = "0.11.0"
 
 from gnclab.grading import check  # noqa: E402
 from gnclab.derive import derive  # noqa: E402
