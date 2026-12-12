@@ -217,13 +217,27 @@ def test_skipped_check_shows_its_reason_not_a_tuple(grader, capsys):
             """Second check."""
             pytest.skip("reference solution did not converge")
     ''')
-    assert grading.check(LESSON) is False
+    assert grading.check(LESSON) is True
     out = capsys.readouterr().out
-    assert f"{LESSON}: 1/2 checks passed (1 skipped)" in out
+    assert f"{LESSON}: 1/1 checks passed (1 skipped, not counted)" in out
     assert "– Second check.  (skipped: reference solution did not converge)" in out
     assert "('/" not in out and "✗ Second" not in out
-    assert "does not count as passed" in out
-    assert _recorded()["passed"] == 1 and _recorded()["total"] == 2
+    assert "not counted" in out
+    assert _recorded()["passed"] == 1 and _recorded()["total"] == 1
+    assert "grader_done" in state.load()["lessons"][LESSON]
+
+
+def test_only_skipped_checks_do_not_mark_the_lesson_done(grader, capsys):
+    grader('''
+        import pytest
+
+        def test_one():
+            """Only check."""
+            pytest.skip("reference solution did not converge")
+    ''')
+    assert grading.check(LESSON) is False
+    assert "0/0 checks passed (1 skipped, not counted)" in capsys.readouterr().out
+    assert "grader_done" not in state.load()["lessons"].get(LESSON, {})
 
 
 @pytest.fixture
