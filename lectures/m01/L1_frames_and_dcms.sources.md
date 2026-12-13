@@ -193,3 +193,7 @@ tone and cite tag is identical to v6, with these exceptions for the new voice
 - 1 · One arrow, two sets of numbers: "Watch the arrow." became "Keep your
   eye on the arrow." The short imperative was heard as the question "What's
   the arrow?" in the whole-clip check.
+- 2026-12-13 (re-render check): "The two matrices are different too." became
+  "So the two matrices differ." In all 20 takes the voice left a detached
+  80 ms sound after the final "too" (signal check "hiccup"). Same meaning; the
+  new sentence is clean on the first take.

@@ -1272,8 +1272,8 @@ class Lecture(LectureTools, LectureScene):
         ).arrange(DOWN, buff=0.4)
         self.fitw(eqs, CX1 - CX0 - 0.6)
         eqs.move_to([0, 0.0, 0])
-        txt = ("Each step back corrects the filter estimate. The gain C k multiplies the difference between the smoothed next "
-               "state and the filter's prediction of it. The covariance follows the same pattern.")
+        txt = ("Each step back corrects the filter estimate. The gain C k multiplies the difference between the smoother's "
+               "estimate of the next state and the filter's prediction of it. The covariance follows the same pattern.")
         with self.S(txt, cite="M&C §12.3.7.3, p. 468, Eqs. (12.138)–(12.139)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(eqs[0]), FadeIn(eqs[3])], keep=[hd], rt=1.0)

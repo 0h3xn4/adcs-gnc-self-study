@@ -123,7 +123,7 @@ F_ARGP, F_M, F_N = cols(L2, 35, 42).strip(), cols(L2, 44, 51).strip(), cols(L2, 
 assert (F_INC, F_RAAN, F_ECC, F_ARGP, F_M, F_N) == ("51.6439", "211.2001", "0007417", "17.6667", "85.6398",
                                                     "15.50103472")
 ECC = float("0." + F_ECC)
-assert ECC == 0.0007417 and ECC < 1e-3                                     # "a value below one thousandth"
+assert ECC == 0.0007417 and ECC < 1e-3                                     # "a value below one in a thousand"
 # line 1: epoch and B*
 F_YR, F_DAY, F_BS = cols(L1, 19, 20), cols(L1, 21, 32), cols(L1, 54, 61)
 assert (F_YR, F_DAY, F_BS) == ("19", "343.69339541", " 38792-4")
@@ -807,7 +807,7 @@ class Lecture(LectureTools, LectureScene):
         e_dec = MathTex(rf"e = {ECC:.7f}", font_size=MS, color=HL).move_to(cards[2][1])
         circ = Text("almost a circle", font_size=TS, color=HL).move_to([0, -2.6, 0])
         txt = ("Watch the eccentricity. Its decimal point is implied, so these seven digits give a value below one "
-               "thousandth. The orbit is almost a circle.")
+               "in a thousand. The orbit is almost a circle.")
         with self.S(txt, cite="Vallado §2.4.2, p. 107, Fig. 2-19; sgp4 2.27, sgp4/io.py (twoline2rv)") as t:
             T = self.sent_times(t, txt)
             self.play(Indicate(boxes2[2], color=HL, scale_factor=1.15), Indicate(cards[2][1], color=HL), run_time=1.2)

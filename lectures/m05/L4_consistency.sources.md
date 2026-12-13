@@ -251,3 +251,11 @@ disagreement in substance. Remarks:
   and 2.41 on the y axis (the "2" tick fades out), away from the curve ends;
   recap thumbnail band taller, with edges; smoother chart bands drawn below
   both error lines; weights caption "(scalar example)".
+
+## Changes after the re-render check (2026-12-13)
+
+- RTS step: "the difference between the smoothed next state and the filter's
+  prediction of it" became "the difference between the smoother's estimate of
+  the next state and the filter's prediction of it". In all 20 takes the
+  recogniser heard "smooth next" (the "d" merges into "next"), so the block
+  never had a clean take. Same claim (M&C Eq. 12.138); clean on take 2.

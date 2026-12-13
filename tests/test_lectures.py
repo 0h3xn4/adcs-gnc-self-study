@@ -104,6 +104,7 @@ def test_hiccup_detector_ignores_short_word_after_pause():
     ("below one thousandth", "below 1/1000"),
     ("one minus p", "1-p"),
     ("Nineteen hundreds", "1900s"),
+    ("So drop b one's shadows", "So drop B1's shadows"),   # m01 L1: possessive of a digit
     # words that sound the same, and names
     ("Only nu tells you", "Only new tells you"), ("the Allan variance", "the Allen variance"),
     ("Wahba's problem", "Waba's problem"), ("about its axis", "about it's axis"),

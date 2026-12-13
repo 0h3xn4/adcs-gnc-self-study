@@ -199,6 +199,7 @@ def normalize(text: str) -> list[str]:
                + (f"oh {ONES[int(m.group(2))]}" if m.group(2)[0] == "0" else _int_words(int(m.group(2)))) + " ", t)
     t = re.sub(r"\b1/(\d+)(?:th)?\b", lambda m: " one " + _ordinal_words(int(m.group(1))).removeprefix("one ") + " ", t)  # "1/1000"
     t = re.sub(r"(?<=\d)x\b", " times", t)                                    # "10x faster"
+    t = re.sub(r"(?<!\d)(\d+)'s\b", lambda m: " " + _int_words(int(m.group(1))) + "'s", t)   # "b 1's" is "b one's"
     t = re.sub(r"\b(\d+)s\b", r"\1 s", t)                                     # "1900s"
     t = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", lambda m: " " + _ordinal_words(int(m.group(1))) + " ", t)
     t = re.sub(r"(?<![\d.])\.(\d+)", lambda m: " point " + " ".join(ONES[int(d)] for d in m.group(1)) + " ", t)

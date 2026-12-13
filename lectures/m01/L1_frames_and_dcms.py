@@ -1158,7 +1158,7 @@ class Lecture(LectureTools, LectureScene):
         mr = matrix_tex(np.round(A_RIGHT) + 0.0, decimals=0, font_size=MS).move_to([(0.3 + CX1) / 2, -2.22, 0])
         ne = MathTex(r"\neq", font_size=72, color=RED).move_to([0, -2.22, 0])
         txt = ("They end up different. Look at the red axis. On the left, it now points along n three. On the "
-               "right, it points along n two. The two matrices are different too.")
+               "right, it points along n two. So the two matrices differ.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.swap([], keep=[h, NL, NR, BL, BR, DL, DR_], rt=0.8)
