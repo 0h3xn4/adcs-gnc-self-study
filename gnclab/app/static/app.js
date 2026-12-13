@@ -10,18 +10,18 @@ const labUrl = (rel) => BASE + "lab/tree/" + rel.split("/").map(encodeURICompone
 // needs only one window. Links switch to the JupyterLab tab.
 function showTab(name) {
   const lab = document.getElementById("lab");
-  const home = document.getElementById("home");
-  const isLab = name === "lab";
-  if (isLab && !lab.getAttribute("src")) lab.src = BASE + "lab";
-  lab.hidden = !isLab;
-  home.hidden = isLab;
-  if (isLab) document.getElementById("panel").hidden = true;
-  for (const [id, on] of [["tab-home", !isLab], ["tab-lab", isLab]]) {
-    const t = document.getElementById(id);
-    t.classList.toggle("active", on);
-    t.setAttribute("aria-selected", String(on));
+  if (name === "lab" && !lab.getAttribute("src")) lab.src = BASE + "lab";
+  const views = { home: document.getElementById("home"), lab, lectures: document.getElementById("lectures") };
+  for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
+  if (name !== "home") document.getElementById("panel").hidden = true;
+  if (name !== "lectures") document.getElementById("video").pause();
+  for (const key of Object.keys(views)) {
+    const t = document.getElementById("tab-" + key);
+    t.classList.toggle("active", key === name);
+    t.setAttribute("aria-selected", String(key === name));
   }
-  if (!isLab) load();
+  if (name === "home") load();
+  if (name === "lectures") loadLectures();
 }
 
 function openInLab(rel) {
@@ -263,6 +263,104 @@ async function load() {
   }));
 }
 
+// ---- lectures ----------------------------------------------------------------
+
+let currentLecture = null, lecturePoll = null;
+const WATCH_KEY = "gnclab-lecture-position-";
+
+function fmtTime(t) {
+  const s = Math.round(t), m = Math.floor(s / 60);
+  return m + ":" + String(s % 60).padStart(2, "0");
+}
+
+async function loadLectures() {
+  const box = document.getElementById("lecture-list");
+  let mods;
+  try { mods = await call("lectures"); } catch (e) { box.textContent = e.message; return; }
+  box.replaceChildren(...mods.flatMap((m) => [
+    el("h3", {}, m.id + " " + m.title),
+    ...m.lectures.map((l) => el("button", {
+      type: "button", class: l.id === currentLecture ? "current" : "",
+      onclick: () => openLecture(l.id),
+    }, l.id + " " + l.title + (l.downloaded ? "  ✓ offline" : ""))),
+  ]));
+}
+
+async function openLecture(id) {
+  currentLecture = id;
+  const video = document.getElementById("video");
+  const err = document.getElementById("video-error");
+  document.getElementById("lecture-title").textContent = id + " …";
+  err.hidden = true;
+  let d;
+  try {
+    d = await call("lectures/" + id);
+  } catch (e) {
+    document.getElementById("lecture-title").textContent = id;
+    err.textContent = "The lecture files cannot be loaded (are you online?): " + e.message;
+    err.hidden = false;
+    return;
+  }
+  document.getElementById("lecture-title").textContent = d.id + " " + d.title;
+  video.replaceChildren();
+  video.poster = d.poster;
+  video.src = d.video;
+  if (d.subtitles) {
+    video.append(el("track", { kind: "subtitles", srclang: "en", label: "English", src: d.subtitles, default: "" }));
+  }
+  video.hidden = false;
+  video.playbackRate = Number(document.getElementById("speed").value);
+  const saved = Number(localStorage.getItem(WATCH_KEY + d.id) || 0);
+  video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
+  video.ontimeupdate = () => localStorage.setItem(WATCH_KEY + d.id, String(Math.floor(video.currentTime)));
+  video.onerror = () => {
+    err.replaceChildren("This window cannot play the video. ",
+      el("a", { href: d.remote_video, target: "_blank", rel: "noopener" }, "Open it in your browser"),
+      d.downloaded ? "" : " (on Linux, the gstreamer1.0-libav package adds the video codec).");
+    err.hidden = false;
+  };
+  document.getElementById("chapters").replaceChildren(...d.chapters.map((c) => el("li", {},
+    el("a", { onclick: () => { video.currentTime = c.start; video.play(); } }, fmtTime(c.start) + "  " + c.title))));
+  document.getElementById("lecture-tools").hidden = false;
+  showDownloadState(d);
+  loadLectures();
+}
+
+function showDownloadState(d) {
+  const btn = document.getElementById("lecture-download");
+  const state = document.getElementById("lecture-state");
+  clearTimeout(lecturePoll);
+  const dl = d.download;
+  if (dl && dl.running) {
+    btn.textContent = "Downloading…";
+    btn.disabled = true;
+    state.textContent = dl.total ? Math.round(100 * dl.done / dl.total) + " %" : (dl.done / 1e6).toFixed(0) + " MB";
+    lecturePoll = setTimeout(async () => {
+      try { showDownloadState(await call("lectures/" + d.id)); } catch (e) { /* try on next open */ }
+    }, 1500);
+    return;
+  }
+  btn.disabled = false;
+  state.textContent = dl && dl.error ? "Download failed: " + dl.error : d.downloaded ? "Saved for offline use." : "";
+  btn.textContent = d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");
+  btn.onclick = async () => {
+    if (d.downloaded) {  // release the file first (Windows cannot delete an open file)
+      const video = document.getElementById("video");
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+    await call("lectures/" + d.id, { action: d.downloaded ? "delete" : "download" });
+    const fresh = await call("lectures/" + d.id);
+    if (!d.downloaded || !fresh.downloaded) openLecture(d.id); else showDownloadState(fresh);
+  };
+  if (d.downloaded !== undefined && !dl && currentLecture === d.id) loadLectures();
+}
+
+document.getElementById("speed").addEventListener("change", (ev) => {
+  document.getElementById("video").playbackRate = Number(ev.target.value);
+});
+
 // A newer desktop app? (Only the desktop app checks: gnclab/app/updates.py.)
 async function checkUpdate() {
   let u;
@@ -278,6 +376,7 @@ async function checkUpdate() {
 
 document.getElementById("tab-home").addEventListener("click", () => showTab("home"));
 document.getElementById("tab-lab").addEventListener("click", () => showTab("lab"));
+document.getElementById("tab-lectures").addEventListener("click", () => showTab("lectures"));
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("panel-close").addEventListener("click", hidePanel);
 load();

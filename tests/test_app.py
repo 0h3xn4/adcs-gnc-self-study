@@ -295,3 +295,122 @@ def test_update_check_offline_and_odd_answers(tmp_path, monkeypatch):
     # A link that is not this repository's release page is never shown.
     out = updates.check(tmp_path / "b.json", fetch=lambda: {"tag": "v99.0.0", "url": "https://evil.example/x"})
     assert out["newer"] and out["url"] == updates.RELEASES_PAGE
+
+
+# ---- lectures tab ------------------------------------------------------------
+
+from gnclab.app import lectures  # noqa: E402
+
+META = {"id": "m01.L1", "title": "Frames", "duration": 675.5, "size_bytes": 12,
+        "chapters": [{"title": "Intro", "start": 0.0}, {"title": "Rows", "start": 170.2}],
+        "narration": "SECRET NARRATION", "take_warnings": ["x"], "citations": []}
+
+
+class FakeGitHub:
+    def __init__(self, files=None, fail=False):
+        self.calls, self.fail = [], fail
+        self.files = files or {"m01-L1.json": json.dumps(META).encode(), "m01-L1.vtt": b"WEBVTT\n"}
+
+    def __call__(self, url):
+        self.calls.append(url)
+        if self.fail:
+            raise OSError("offline")
+        return self.files[url.rsplit("/", 1)[1]]
+
+
+@pytest.fixture
+def lecture_root(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_ROOT", str(tmp_path))
+    return tmp_path
+
+
+@pytest.mark.parametrize("bad", ["m01.L99", "../etc/passwd", "m01-L1", "m1.L1", "", None, "m01.L1/../x"])
+def test_lecture_ids_are_checked(bad):
+    with pytest.raises(lectures.UnknownLecture):
+        lectures.check_id(bad)
+
+
+def test_lecture_listing(lecture_root):
+    mods = lectures.listing()
+    assert [l["id"] for m in mods for l in m["lectures"]] == [l.id for l in content.all_lessons()]
+    assert not any(l["downloaded"] for m in mods for l in m["lectures"])
+
+
+def test_lecture_details_show_no_narration(lecture_root):
+    gh = FakeGitHub()
+    d = lectures.details("m01.L1", "/gnclab/lectures/files/", fetch=gh)
+    assert d["chapters"] == [{"title": "Intro", "start": 0.0}, {"title": "Rows", "start": 170.2}]
+    assert d["subtitles"] == "/gnclab/lectures/files/m01-L1.vtt"
+    assert d["video"] == d["remote_video"] == f"{lectures.MEDIA}/m01-L1.mp4"
+    assert "NARRATION" not in json.dumps(d) and "take_warnings" not in d
+    # cached: no second fetch; offline later: the cached copy still works
+    lectures.details("m01.L1", "/x/", fetch=gh)
+    assert len(gh.calls) == 2
+    old = time.time() - lectures.META_MAX_AGE - 10
+    for f in (lecture_root / ".gnclab" / "lectures").iterdir():
+        os.utime(f, (old, old))
+    assert lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))["chapters"]
+
+
+def test_lecture_details_offline_without_cache(lecture_root):
+    with pytest.raises(OSError):
+        lectures.details("m01.L1", "/x/", fetch=FakeGitHub(fail=True))
+
+
+class FakeResponse:
+    def __init__(self, data, length=None):
+        self.data, self.headers = data, {"Content-Length": str(len(data) if length is None else length)}
+
+    def read(self, n=-1):
+        out, self.data = (self.data, b"") if n < 0 else (self.data[:n], self.data[n:])
+        return out
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_keep_a_lecture_offline(lecture_root):
+    state = lectures.start_download("m01.L1", opener=lambda req, timeout: FakeResponse(b"video" * 1000),
+                                    wait=True)
+    assert lectures.video_file("m01.L1").read_bytes() == b"video" * 1000
+    assert not state.get("running")
+    d = lectures.details("m01.L1", "/base/", fetch=FakeGitHub())
+    assert d["downloaded"] and d["video"] == "/base/m01-L1.mp4"
+    lectures.delete_download("m01.L1")
+    assert not lectures.video_file("m01.L1").exists()
+
+
+def test_a_broken_download_leaves_no_file(lecture_root):
+    state = lectures.start_download("m01.L2", opener=lambda req, timeout: FakeResponse(b"abc", length=99),
+                                    wait=True)
+    assert state["error"] and "stopped" in state["error"]
+    assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L2*"))
+
+
+def test_lecture_routes(app_server):
+    folder = app_server["course"] / ".gnclab" / "lectures"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "m01-L1.json").write_text(json.dumps(META), encoding="utf-8")
+    (folder / "m01-L1.vtt").write_text("WEBVTT\n", encoding="utf-8")
+    (folder / "m01-L1.mp4").write_bytes(bytes(range(256)) * 40)
+    opener, xsrf, _ = _session(app_server)
+    base = app_server["base"]
+    mods = json.loads(opener.open(f"{base}/gnclab/api/lectures", timeout=10).read())
+    assert mods[0]["lectures"][0] == {"id": "m01.L1", "title": mods[0]["lectures"][0]["title"],
+                                      "downloaded": True}
+    d = json.loads(opener.open(f"{base}/gnclab/api/lectures/m01.L1", timeout=30).read())
+    assert d["video"] == "/gnclab/lectures/files/m01-L1.mp4" and "NARRATION" not in json.dumps(d)
+    req = urllib.request.Request(f"{base}{d['video']}", headers={"Range": "bytes=100-199"})
+    r = opener.open(req, timeout=10)
+    assert r.status == 206 and len(r.read()) == 100  # seeking works
+    assert opener.open(f"{base}{d['subtitles']}", timeout=10).read() == b"WEBVTT\n"
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        opener.open(f"{base}/gnclab/api/lectures/m01.L99", timeout=10)
+    assert exc.value.code == 404
+    with pytest.raises(urllib.error.HTTPError):
+        opener.open(f"{base}/gnclab/lectures/files/..%2F..%2Fprogress%2Fstate.json", timeout=10)
+    r = json.loads(_post(opener, xsrf, f"{base}/gnclab/api/lectures/m01.L1", {"action": "delete"}).read())
+    assert r == {"deleted": True} and not (folder / "m01-L1.mp4").exists()

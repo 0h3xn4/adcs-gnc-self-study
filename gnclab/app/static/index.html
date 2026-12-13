@@ -14,11 +14,31 @@
   <nav role="tablist">
     <button type="button" role="tab" id="tab-home" class="tab active" aria-selected="true">Home</button>
     <button type="button" role="tab" id="tab-lab" class="tab" aria-selected="false">JupyterLab</button>
+    <button type="button" role="tab" id="tab-lectures" class="tab" aria-selected="false">Lectures</button>
     <button type="button" id="refresh" title="Load progress again">Refresh</button>
   </nav>
 </header>
 
 <iframe id="lab" title="JupyterLab" hidden></iframe>
+
+<section id="lectures" class="lectures" hidden aria-label="Lectures">
+  <div id="lecture-list" class="lecture-list"><p class="muted">Loading…</p></div>
+  <div class="player">
+    <h2 id="lecture-title">Choose a lecture</h2>
+    <video id="video" controls preload="metadata" hidden></video>
+    <p id="video-error" class="error" hidden></p>
+    <div id="lecture-tools" class="lecture-tools" hidden>
+      <label>Speed <select id="speed">
+        <option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
+      </select></label>
+      <button type="button" id="lecture-download"></button>
+      <span id="lecture-state" class="muted small"></span>
+    </div>
+    <ul id="chapters" class="chapters"></ul>
+    <p class="muted small">The videos stream from the course's lecture release on GitHub.
+    "Keep offline" saves a video in your course folder (<code>.gnclab/lectures</code>).</p>
+  </div>
+</section>
 
 <main id="home">
   <section id="next" class="card" aria-labelledby="next-h">

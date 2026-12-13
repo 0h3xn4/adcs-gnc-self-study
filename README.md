@@ -94,7 +94,7 @@ gnclab interview     # timed interview questions, self-scored
 
 | Command | What it does |
 | --- | --- |
-| `gnclab app` | Opens the home screen in your browser: next steps, progress per lesson, and buttons for check, drill, derive, review and interview. Notebooks and your code open in JupyterLab next to it. |
+| `gnclab app` | Opens the home screen in your browser: next steps, progress per lesson, and buttons for check, drill, derive, review and interview. Notebooks and your code open in the JupyterLab tab; the Lectures tab plays the video lectures. |
 | `gnclab next` | The next 1–3 concrete steps. |
 | `gnclab status [--write]` | Progress per lesson and retention; `--write` updates `PROGRESS.md`. |
 | `gnclab check m01.L1` | Auto-grader for a lesson. Says *what* is wrong, never how to fix it. |

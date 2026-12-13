@@ -14,6 +14,9 @@ XSRF header, as every Jupyter API call does):
 - ``POST /gnclab/api/check``         ``{"lesson": "m01.L1"}``: run ``gnclab check``, return its output
 - ``POST /gnclab/api/lessons``       build missing notebooks (``gnclab lessons``)
 - ``GET  /gnclab/api/update``        is a newer desktop app out? (``gnclab.app.updates``)
+- ``GET  /gnclab/api/lectures[/<id>]`` lecture list, or one lecture's player data;
+  ``POST`` ``{"action": "download"|"delete"}`` keeps a video for offline use
+  (``gnclab.app.lectures``); ``GET /gnclab/lectures/files/<file>`` serves them
 - ``POST /gnclab/api/run``           ``{"cmd": "drill", "arg": "m01.L1"}``: open a Jupyter
   terminal that runs the command; the page connects to it with xterm.js
 """
@@ -93,6 +96,53 @@ def _handlers(base_url: str):
             data = await tornado.ioloop.IOLoop.current().run_in_executor(None, updates.check, cache)
             self.finish(json.dumps(data))
 
+    from gnclab.app import lectures
+
+    class LecturesHandler(APIHandler):
+        @tornado.web.authenticated
+        def get(self):
+            self.finish(json.dumps(lectures.listing()))
+
+    class LectureHandler(APIHandler):
+        @tornado.web.authenticated
+        async def get(self, lecture_id):
+            base = url_path_join(self.base_url, "gnclab", "lectures", "files") + "/"
+            try:
+                data = await tornado.ioloop.IOLoop.current().run_in_executor(
+                    None, lectures.details, lecture_id, base)
+            except lectures.UnknownLecture as exc:
+                raise tornado.web.HTTPError(404, str(exc)) from None
+            except Exception as exc:  # offline and nothing cached
+                raise tornado.web.HTTPError(502, f"cannot reach the lecture files: {exc}") from None
+            self.finish(json.dumps(data))
+
+        @tornado.web.authenticated
+        def post(self, lecture_id):
+            action = (self.get_json_body() or {}).get("action")
+            try:
+                if action == "download":
+                    self.finish(json.dumps(lectures.start_download(lecture_id)))
+                elif action == "delete":
+                    try:
+                        lectures.delete_download(lecture_id)
+                    except OSError as exc:
+                        raise tornado.web.HTTPError(409, f"the video is still open: {exc}") from None
+                    self.finish(json.dumps({"deleted": True}))
+                else:
+                    raise tornado.web.HTTPError(400, "action must be download or delete")
+            except lectures.UnknownLecture as exc:
+                raise tornado.web.HTTPError(404, str(exc)) from None
+
+    class LectureFiles(tornado.web.StaticFileHandler):
+        """Downloaded videos and the cached subtitles (byte ranges for seeking)."""
+
+        @classmethod
+        def get_absolute_path(cls, root, path):
+            return super().get_absolute_path(str(lectures.folder()), path)
+
+        def validate_absolute_path(self, root, absolute_path):
+            return super().validate_absolute_path(str(lectures.folder()), absolute_path)
+
     class LessonsHandler(APIHandler):
         @tornado.web.authenticated
         async def post(self):
@@ -122,6 +172,10 @@ def _handlers(base_url: str):
         (url_path_join(root, "api", "check"), CheckHandler),
         (url_path_join(root, "api", "lessons"), LessonsHandler),
         (url_path_join(root, "api", "update"), UpdateHandler),
+        (url_path_join(root, "api", "lectures"), LecturesHandler),
+        (url_path_join(root, "api", "lectures", r"(m\d\d\.L\d+)"), LectureHandler),
+        (url_path_join(root, "lectures", "files", r"(m\d\d-L\d+\.(?:mp4|vtt))"), LectureFiles,
+         {"path": "."}),
         (url_path_join(root, "api", "run"), RunHandler),
         (url_path_join(root, "static", "(.*)"), tornado.web.StaticFileHandler, {"path": str(STATIC)}),
     ]

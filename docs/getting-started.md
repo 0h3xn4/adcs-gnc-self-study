@@ -22,7 +22,9 @@ for Module 10, and the course. You need no terminal and no git.
 2. Start gnclab. The first start takes up to a minute. The app makes your
    course folder `Documents/gnclab` and opens the home screen: the next
    steps, your progress, and buttons for checks, drills and reviews.
-   Notebooks and your code open in the JupyterLab tab.
+   Notebooks and your code open in the JupyterLab tab. The Lectures tab
+   plays the video lectures, with subtitles and chapters; "Keep offline"
+   saves a video on your computer.
 3. **Updates:** when a new version is out, the home screen shows a
    download link. Install the new version over the old one. Your code,
    notebooks and progress in `Documents/gnclab` stay as they are; the
