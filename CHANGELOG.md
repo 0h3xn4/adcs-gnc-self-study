@@ -25,6 +25,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   your work in `workspace/`, `notebooks/`, `progress/` and `projects/mXX/`
   is never touched.
 
+### Fixed
+
+- Windows: saving progress no longer fails with "Permission denied" when
+  two gnclab commands (for example a notebook and a terminal) save at the
+  same moment, or while another one reads `state.json`.
+
 ### Lesson corrections
 
 - M10 L3 "See it": the cell builds the library with `gnclab.cbuild`, so it
