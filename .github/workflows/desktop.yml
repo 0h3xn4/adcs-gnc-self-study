@@ -142,9 +142,7 @@ jobs:
       - name: Installer sizes
         if: always()
         run: find desktop/src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) -exec ls -la {} \;
-      # TODO: pin to a commit SHA like the other actions (the first run's log
-      # shows the SHA that v4 resolves to).
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gnclab-desktop-${{ matrix.os }}
           retention-days: 14
