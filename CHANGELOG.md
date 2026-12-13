@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-12-13
+
+### Fixed
+
+- Lectures: the Module 6 lecture 1 render no longer stops at its numeric
+  self-check on some machines (Ubuntu 26.04, other C libraries). The
+  finite-difference error curves now use correctly rounded values; the
+  published video does not change.
+- Lecture audio check: a digit with "'s" ("b 1's") counts as the spoken
+  number ("b one's").
+
+### Lesson corrections
+
+- Lecture narration, so that every block has a clean voice take: M01 L1
+  "So the two matrices differ.", M04 L4 "a value below one in a thousand",
+  M05 L4 "the smoother's estimate of the next state". Same claims; the
+  three lectures are re-rendered and the phone app rebuilt.
+
 ## [0.12.0] - 2026-12-13
 
 ### Added
