@@ -148,7 +148,8 @@ Scale the states first; then choose the solver.
 
 Correlated samples from a Cholesky factor. Move $\rho$ to $\pm0.99$ and
 watch the ellipse collapse onto a line. What fraction of samples should
-lie inside the 2-sigma ellipse in 2-D? (It is not 95 %.)
+lie inside the 2-sigma ellipse in 2-D? (It is not 95 %.) Predict it
+first, then tick the box under the sliders to count the samples.
 
 ```python
 %matplotlib inline

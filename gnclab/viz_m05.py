@@ -22,10 +22,14 @@ def _ellipse(P, k=1.0, n=200):
 
 def sampling_explorer():
     """Sliders: two standard deviations and a correlation. Shows samples from
-    N(0, P) made with a Cholesky factor, and the 1- and 2-sigma ellipses."""
-    from ipywidgets import interact
+    N(0, P) made with a Cholesky factor, and the 1- and 2-sigma ellipses.
 
-    def show(sigma1=2.0, sigma2=1.0, rho=0.6):
+    The count of samples inside the 2-sigma ellipse is the lesson's "See it"
+    question. It shows only after the learner ticks the box (predict first).
+    """
+    from ipywidgets import Checkbox, interact
+
+    def show(sigma1=2.0, sigma2=1.0, rho=0.6, count=False):
         P = np.array([[sigma1 ** 2, rho * sigma1 * sigma2], [rho * sigma1 * sigma2, sigma2 ** 2]])
         rng = np.random.default_rng(0)
         X = rng.standard_normal((2000, 2)) @ np.linalg.cholesky(P).T
@@ -33,16 +37,22 @@ def sampling_explorer():
         ax.plot(X[:, 0], X[:, 1], ".", ms=2, alpha=0.4)
         for k, style in [(1, "k-"), (2, "k--")]:
             ax.plot(*_ellipse(P, k), style, lw=1.2, label=f"{k}-sigma ellipse")
-        inside = np.mean(np.einsum("ij,ij->i", X, np.linalg.solve(P, X.T).T) <= 4)
-        ax.set(aspect="equal", xlim=(-7, 7), ylim=(-7, 7), xlabel="x1", ylabel="x2",
-               title=f"{inside:.1%} of samples inside the 2-sigma ellipse")
+        if count:
+            inside = np.mean(np.einsum("ij,ij->i", X, np.linalg.solve(P, X.T).T) <= 4)
+            title = f"{inside:.1%} of samples inside the 2-sigma ellipse"
+        else:
+            title = f"{len(X)} samples from N(0, P)"
+        ax.set(aspect="equal", xlim=(-7, 7), ylim=(-7, 7), xlabel="x1", ylabel="x2", title=title)
         ax.legend(loc="upper left")
         plt.show()
 
     interact(show, sigma1=slider("sigma1, standard deviation of x1 (-)",
                                  min=0.2, max=3, step=0.1, value=2.0),
              sigma2=slider("sigma2, standard deviation of x2 (-)", min=0.2, max=3, step=0.1, value=1.0),
-             rho=slider("rho, correlation of x1 and x2 (-)", min=-0.99, max=0.99, step=0.01, value=0.6))
+             rho=slider("rho, correlation of x1 and x2 (-)", min=-0.99, max=0.99, step=0.01, value=0.6),
+             count=Checkbox(value=False, indent=False, style={"description_width": "initial"},
+                            description="Count the samples inside the 2-sigma ellipse "
+                                        "(predict the fraction first)"))
 
 
 def conditioning_demo():
