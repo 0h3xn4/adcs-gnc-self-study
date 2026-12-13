@@ -235,3 +235,41 @@ def test_layout_grid_reads_the_lecture_module():
     sys.modules[mod.__name__] = mod
     cls = type("Lecture", (la.LectureTools,), {"__module__": mod.__name__})
     assert la._layout_grid(object.__new__(cls)) == (3.0, 3.75, -6.6, 6.6, -3.1, 2.8)
+
+
+# ---- m06 L1: the finite-difference chapter must not depend on the platform's libm ----
+# The best central-difference step ("about two millimeters") sits where the
+# rounding error of h(x) meets the truncation error. Rounding error is noise at
+# the last bit of hypot/arctan2, and those last bits differ between C libraries
+# (glibc versions, macOS). Before the fix, one-ulp changes moved the best step
+# to 3-6 mm and the script's numeric self-check stopped the render.
+
+def _last_bit_changed(fn):
+    """fn with its result moved one ulp up for about half of the inputs (pure function)."""
+    def wrapped(a, b):
+        r = fn(a, b)
+        bits = (np.asarray(a, np.float64).view(np.uint64) ^ (np.asarray(b, np.float64).view(np.uint64) >> 1))
+        return np.where((bits >> np.uint64(5)) & np.uint64(1), np.nextafter(r, np.inf), r)[()]
+    return wrapped
+
+
+def test_m06_ekf_step_curve_is_the_same_with_another_libm(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "lectures" / "m06" / "L1_ekf.py"
+
+    def load(name):
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)   # runs the script's numeric self-checks
+        return mod
+
+    ref = load("m06_l1_ekf_ref")
+    with monkeypatch.context() as m:
+        m.setattr(np, "hypot", _last_bit_changed(np.hypot))
+        m.setattr(np, "arctan2", _last_bit_changed(np.arctan2))
+        other = load("m06_l1_ekf_other_libm")
+    assert other.I_BEST == ref.I_BEST
+    np.testing.assert_array_equal(other.ERR_C, ref.ERR_C)
+    np.testing.assert_array_equal(other.ERR_F, ref.ERR_F)
