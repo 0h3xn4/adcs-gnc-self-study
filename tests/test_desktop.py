@@ -29,6 +29,23 @@ def test_bundle_pins_zig_from_the_constraints():
     assert _module("build_bundle").pinned("ziglang") == pin
 
 
+def test_drop_tk_removes_tcl_tk_only(tmp_path):
+    keep = ["bin/python3", "lib/libpython3.12.so", "lib/python3.12/json/__init__.py",
+            "lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so",
+            "lib/python3.12/site-packages/matplotlib/__init__.py"]
+    drop = ["lib/libtcl9.0.so", "lib/libtcl9tk9.0.so", "lib/tcl9.0/init.tcl", "lib/tk9.0/tk.tcl",
+            "lib/itcl4.3.5/libtcl9itcl4.3.5.so", "lib/thread3.0.4/libtcl9thread3.0.4.so",
+            "lib/python3.12/lib-dynload/_tkinter.cpython-312-x86_64-linux-gnu.so",
+            "lib/python3.12/tkinter/__init__.py", "lib/python3.12/idlelib/idle.py",
+            "lib/python3.12/turtle.py"]
+    for f in keep + drop:
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x")
+    _module("build_bundle").drop_tk(tmp_path)
+    assert all((tmp_path / f).exists() for f in keep)
+    assert not any((tmp_path / f).exists() for f in drop)
+
+
 def test_tauri_config():
     conf = json.loads((DESKTOP / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
     assert conf["bundle"]["resources"] == {"resources/python/": "python/", "resources/course/": "course/"}

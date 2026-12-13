@@ -72,6 +72,25 @@ def install_python(dest: Path, ver: str) -> Path:
     return python_exe(dest)
 
 
+# Tcl/Tk and tkinter: the course plots inside Jupyter and never opens a Tk
+# window. On Linux, linuxdeploy (AppImage) also cannot resolve the
+# $ORIGIN-relative libtcl9.0.so of _tkinter and stops.
+TK_GLOBS = ("lib/libtcl*", "lib/libtk*", "lib/tcl*", "lib/tk*", "lib/itcl*", "lib/thread*",
+            "lib/python3.*/lib-dynload/_tkinter*", "lib/python3.*/tkinter",
+            "lib/python3.*/idlelib", "lib/python3.*/turtledemo", "lib/python3.*/turtle.py")
+
+
+def drop_tk(root: Path) -> list[Path]:
+    """Remove Tcl/Tk and tkinter from the Unix Python at ``root``."""
+    gone = sorted({p for g in TK_GLOBS for p in root.glob(g)})
+    for p in gone:
+        if p.is_dir() and not p.is_symlink():
+            shutil.rmtree(p)
+        else:
+            p.unlink()
+    return gone
+
+
 def size_mb(path: Path) -> float:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 1e6
 
@@ -94,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True)
 
     py = install_python(out / "python", a.python)
+    if sys.platform.startswith("linux"):
+        print("removed:", *(p.name for p in drop_tk(out / "python")))
     run("uv", "pip", "install", "--python", py, "--no-cache", "--compile-bytecode",
         "-c", REPO / "constraints.txt", REPO, f"ziglang=={pinned('ziglang')}")
     run(py, "-m", "gnclab.course", "pack", REPO, out / "course")
