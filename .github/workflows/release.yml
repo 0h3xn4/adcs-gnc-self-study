@@ -17,9 +17,13 @@ name: release
 # commits near a change to .github/workflows/ ("Resource not accessible by
 # integration", HTTP 403); bots may not create refs that bring in workflow
 # changes. The script then lets the release API create the tag. If that is
-# refused too, add a repository secret RELEASE_TOKEN: a fine-grained
-# personal access token for this repository only, with "Contents" and
-# "Workflows" read and write. The job uses it when it exists.
+# refused too: GitHub allows the ref once the commit's workflow files (the
+# same blobs) are at the tip of some branch. Push a work branch whose tip
+# holds them (git show <sha>:.github/workflows/<file> > the file, commit),
+# run this workflow by hand, then revert that commit (done for v0.10.6 and
+# v0.10.7 on 2026-12-13). Or add a repository secret RELEASE_TOKEN: a
+# fine-grained personal access token for this repository only, with
+# "Contents" and "Workflows" read and write. The job uses it when it exists.
 #
 # Desktop app: after the release job, the desktop job builds the installers
 # of the version in pyproject.toml (.github/workflows/desktop.yml) and
