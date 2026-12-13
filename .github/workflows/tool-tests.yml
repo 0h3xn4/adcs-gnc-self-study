@@ -34,9 +34,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.10", "3.12", "3.14"]
+        python: ["3.11", "3.12", "3.14"]
         include:
           - os: macos-latest
+            python: "3.12"
+          - os: windows-latest
             python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
@@ -49,11 +51,26 @@ jobs:
             pyproject.toml
             constraints.txt
       - run: pip install -e ".[test]" -c constraints.txt
+      # A colleague's Windows computer has no gcc. The runner image has
+      # MinGW gcc and nm on PATH: hide them, so the tests use zig cc (from
+      # the ziglang package) and gnclab's own COFF symbol reader.
+      - name: Hide the runner's gcc (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $keep = $env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'gcc.exe')) -and -not (Test-Path (Join-Path $_ 'nm.exe')) }
+          "PATH=$($keep -join ';')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - run: python -m pytest tests -q
 
+  # Native Windows keeps the runner's MinGW gcc here, so both compiler paths
+  # are tested (zig in "unit" on Windows, gcc here).
   e2e:
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
