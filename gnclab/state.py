@@ -45,6 +45,11 @@ STATE_VERSION = 2
 _STALE_LOCK = 30.0
 _LOCK_TIMEOUT = 15.0
 
+# On Windows a file that is being deleted, or that another process has
+# open, refuses to be created or replaced for a moment with
+# PermissionError (WinError 5). There, that error means "busy, retry".
+_WINDOWS = os.name == "nt"
+
 
 class StateFileError(RuntimeError):
     """state.json cannot be used (damaged, newer format, or locked)."""
@@ -138,7 +143,16 @@ def save(state: dict[str, Any]) -> None:
     tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if path.exists():
         shutil.copyfile(path, path.with_name(path.name + ".bak"))
-    tmp.replace(path)
+    deadline = time.monotonic() + 2.0
+    while True:
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            # Windows: a reader (a notebook, gnclab status) has state.json open.
+            if not _WINDOWS or time.monotonic() > deadline:
+                raise
+            time.sleep(0.01)
 
 
 @contextlib.contextmanager
@@ -149,11 +163,18 @@ def _lock() -> Iterator[None]:
     while True:
         try:
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
+        except (FileExistsError, PermissionError) as exc:
+            # Windows: PermissionError while the last holder deletes the lock.
+            if isinstance(exc, PermissionError) and not _WINDOWS:
+                raise
             try:
                 age = time.time() - path.stat().st_mtime
             except FileNotFoundError:
                 continue
+            except PermissionError:
+                if not _WINDOWS:
+                    raise
+                age = 0.0
             if age > _STALE_LOCK:
                 path.unlink(missing_ok=True)
                 continue

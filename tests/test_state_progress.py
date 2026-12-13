@@ -6,6 +6,7 @@ regression) and AUD-20 (damaged or concurrent state.json).
 
 import datetime as dt
 import json
+import os
 import re
 import threading
 from pathlib import Path
@@ -281,3 +282,41 @@ def test_stale_lock_is_removed(tmp_path):
     state.record_concept("x", True, DAY)
     assert state.load()["concepts"]["x"]["box"] == 1
     assert not lock.exists()
+
+
+def test_windows_busy_lock_and_state_file_are_retried(monkeypatch):
+    """On Windows, creating the lock while its last holder deletes it, or
+    replacing state.json while a reader has it open, raises PermissionError
+    for a moment. The save must wait and succeed, not fail."""
+    monkeypatch.setattr(state, "_WINDOWS", True)
+    real_open, real_replace = os.open, Path.replace
+    busy = {"open": 2, "replace": 2}
+
+    def flaky_open(path, *args, **kw):
+        if str(path).endswith("state.lock") and busy["open"]:
+            busy["open"] -= 1
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *args, **kw)
+
+    def flaky_replace(self, target):
+        if busy["replace"]:
+            busy["replace"] -= 1
+            raise PermissionError(13, "Permission denied")
+        return real_replace(self, target)
+
+    monkeypatch.setattr(state.os, "open", flaky_open)
+    monkeypatch.setattr(Path, "replace", flaky_replace)
+    state.record_derivation("m01.D1", False)
+    assert busy == {"open": 0, "replace": 0}
+    assert state.load()["derivations"]["m01.D1"]["tries"] == 1
+
+
+def test_permission_error_is_not_retried_elsewhere(monkeypatch):
+    monkeypatch.setattr(state, "_WINDOWS", False)
+
+    def denied(path, *args, **kw):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(state.os, "open", denied)
+    with pytest.raises(PermissionError):
+        state.record_derivation("m01.D1", False)

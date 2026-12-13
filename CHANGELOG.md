@@ -4,6 +4,38 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-13
+
+### Added
+
+- Desktop app for Windows, macOS (Apple silicon and Intel) and Linux
+  (AppImage, .deb). Each release has the installers attached. The app
+  brings its own Python, C compiler and course files: no Python, git or
+  WSL install is needed. It opens a home screen with next steps, progress,
+  Check, Drill, Derive, Review and Interview, JupyterLab in a tab, and a
+  Lectures tab (stream, or keep a lecture offline). It shows a link when a
+  newer version is out. The installers are not signed: see
+  `docs/getting-started.md` step 0 for the first start.
+- `gnclab app`: the same home screen in the browser, from a normal install.
+- Native Windows support without WSL: Module 10 builds the C flight code as
+  a `.dll` with MinGW gcc or `zig cc` (the `ziglang` package, a
+  Windows-only dependency that pip installs).
+- `python -m gnclab.course pack|sync`: installs and updates a course folder
+  without git (used by the desktop app). Changed course files are backed up;
+  your work in `workspace/`, `notebooks/`, `progress/` and `projects/mXX/`
+  is never touched.
+
+### Fixed
+
+- Windows: saving progress no longer fails with "Permission denied" when
+  two gnclab commands (for example a notebook and a terminal) save at the
+  same moment, or while another one reads `state.json`.
+
+### Lesson corrections
+
+- M10 L3 "See it": the cell builds the library with `gnclab.cbuild`, so it
+  also works on Windows.
+
 ## [0.11.3] - 2026-12-13
 
 ### Fixed
