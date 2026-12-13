@@ -1,6 +1,6 @@
 """Grader m10.L3 - Flight code in C.  SPOILER WARNING: see graders/README.md.
 
-Builds workspace/m10_c/gnc.c (or $GNCLAB_WS_M10_C) with gcc into a shared
+Builds workspace/m10_c/gnc.c (or $GNCLAB_WS_M10_C) with a C compiler (gnclab.cbuild) into a shared
 library in a temporary folder and tests it back-to-back through ctypes.
 """
 
@@ -52,7 +52,7 @@ def test_flight_code_rules():
     if not b.ok:
         pytest.fail("gnc.c does not compile", pytrace=False)
     _not_stub()
-    src = C_SOURCE.read_text()
+    src = C_SOURCE.read_text(encoding="utf-8", errors="replace")
     bad_inc = [h for h in includes_of(src) if h not in ALLOWED_INCLUDES]
     if bad_inc:
         pytest.fail(f"forbidden #include: {', '.join(bad_inc)}", pytrace=False)

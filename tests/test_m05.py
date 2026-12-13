@@ -294,7 +294,7 @@ def test_lessons_mention_their_derivations():
     from gnclab.paths import repo_root
     for d in M05.derivations.values():
         lesson = next(item for item in M05.lessons if item.id == d.lesson)
-        text = (repo_root() / lesson.source).read_text()
+        text = (repo_root() / lesson.source).read_text(encoding="utf-8")
         assert f'derive("{d.id}"' in text, d.id
 
 

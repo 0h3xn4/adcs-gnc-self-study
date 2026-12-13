@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The start page may listen to status events. The course pages (served by the local Python server) get no Tauri API.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

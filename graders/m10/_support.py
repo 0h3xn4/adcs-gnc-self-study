@@ -12,7 +12,6 @@ import functools
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
@@ -20,6 +19,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation as Rot
 
+from gnclab import cbuild
 from graders._common import _Workspace, arr, fmt  # noqa: F401
 
 ws = _Workspace(os.environ.get("GNCLAB_WS_M10", "workspace.m10_sixdof"))
@@ -276,7 +276,7 @@ ALLOWED_UNDEFINED = {
     "sinh", "cosh", "tanh", "log10", "trunc", "cbrt", "sincos",
     "memcpy", "memset", "memmove", "__stack_chk_fail", "__isnan", "__isinf", "__finite",
     "_GLOBAL_OFFSET_TABLE_",
-}
+} | cbuild.WINDOWS_RUNTIME_SYMBOLS
 NOT_IMPL = -99
 OK, BAD = 0, -1
 
@@ -310,23 +310,24 @@ class Build:
 
 @functools.lru_cache(maxsize=1)
 def build() -> Build:
-    if shutil.which("gcc") is None:
-        return Build(False, "gcc was not found on PATH")
+    try:
+        cc = cbuild.find_compiler()
+    except cbuild.CompilerNotFound as exc:
+        return Build(False, str(exc))
     if not C_SOURCE.exists():
         return Build(False, f"{C_SOURCE} does not exist")
     tmp = Path(tempfile.mkdtemp(prefix="gnclab_m10_"))
     atexit.register(shutil.rmtree, tmp, True)
     shutil.copy(C_SOURCE, tmp / "gnc.c")
     shutil.copy(HEADER, tmp / "gnc.h")
-    obj, lib = tmp / "gnc.o", tmp / "libgnc.so"
-    r1 = subprocess.run(["gcc", *CFLAGS, f"-I{tmp}", "-c", str(tmp / "gnc.c"), "-o", str(obj)],
-                        capture_output=True, text=True)
-    if r1.returncode != 0:
-        return Build(False, r1.stderr.strip(), tmp=tmp)
-    r2 = subprocess.run(["gcc", "-shared", str(obj), "-o", str(lib), "-lm"],
-                        capture_output=True, text=True)
-    if r2.returncode != 0:
-        return Build(False, r2.stderr.strip(), tmp=tmp)
+    obj = tmp / "gnc.o"
+    r1 = cbuild.compile_object(tmp / "gnc.c", obj, CFLAGS, tmp, cc)
+    if not r1.ok:
+        return Build(False, r1.log, tmp=tmp)
+    r2 = cbuild.link_shared([obj], tmp / cbuild.shared_lib_name("gnc"), cc)
+    if not r2.ok:
+        return Build(False, r2.log, tmp=tmp)
+    lib = r2.path
     so = ctypes.CDLL(str(lib))
     sig = {
         "gnc_quat_mult": [D4, D4, D4],
@@ -342,7 +343,7 @@ def build() -> Build:
         except AttributeError:
             return Build(False, f"function {name} is missing in gnc.c", tmp=tmp)
         fn.argtypes, fn.restype = args, ctypes.c_int
-    return Build(True, r1.stderr.strip(), lib=so, obj=obj, tmp=tmp)
+    return Build(True, r1.log, lib=so, obj=obj, tmp=tmp)
 
 
 def lib():
@@ -400,10 +401,6 @@ def includes_of(source: str) -> list[str]:
 
 
 def nm_symbols(obj: Path) -> list[tuple[str, str]]:
-    out = subprocess.run(["nm", str(obj)], capture_output=True, text=True).stdout
-    syms = []
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) >= 2:
-            syms.append((parts[-2], parts[-1]))
-    return syms
+    """(kind, name) of the object file, with nm letters (see gnclab.cbuild.symbols)."""
+    tmp = Path(obj).parent
+    return cbuild.symbols(obj, src=tmp / "gnc.c", flags=CFLAGS, include=tmp)

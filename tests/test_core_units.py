@@ -29,7 +29,7 @@ def plugin_run(pytester, monkeypatch):
         pytester.makepyfile(test_grader=source)
         pytester.runpytest("-p", "gnclab.pytest_plugin", "-p", "no:cacheprovider", "-q")
         state_file = out.with_name(out.name + ".state")
-        return json.loads(out.read_text()), json.loads(state_file.read_text())
+        return json.loads(out.read_text(encoding="utf-8")), json.loads(state_file.read_text(encoding="utf-8"))
 
     return run
 

@@ -19,6 +19,8 @@ dependencies = [
   "control>=0.10",
   "cvxpy>=1.4",
   "sgp4>=2.23",
+  # C compiler for Module 10 on Windows (zig cc), so no separate install is needed.
+  "ziglang>=0.15; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
@@ -35,6 +37,8 @@ include = ["gnclab*", "workspace*"]
 [tool.setuptools.package-data]
 # The C stub of Module 10 (pristine copy, see gnclab/stubs/__init__.py).
 "gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
+# The home screen of `gnclab app` (xterm.js is vendored, MIT licence).
+"gnclab.app" = ["static/*", "static/vendor/*", "lab_settings/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

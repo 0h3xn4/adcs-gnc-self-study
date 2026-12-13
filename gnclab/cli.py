@@ -113,13 +113,22 @@ def _main(argv: list[str] | None) -> int:
     s = sub.add_parser("reset", help="delete all progress (for a fresh copy of the course)")
     s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
 
+    s = sub.add_parser("app", help="open the home screen (next steps, checks, drills) with JupyterLab",
+                       add_help=False)
+    s.add_argument("app_args", nargs=argparse.REMAINDER)
+
     s = sub.add_parser("lessons", help="build lesson notebooks from their Markdown sources")
     s.add_argument("--force", action="store_true",
                    help="rebuild existing notebooks (each old one is saved to "
                         "notebooks/backup/ first)")
     s.add_argument("--module", type=_module_id, help="only this module, e.g. m02")
 
-    a = p.parse_args(argv)
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args[:1] == ["app"]:
+        # `gnclab app` has its own options (see gnclab.app.server.parse_args).
+        from gnclab.app import launch
+        return launch(args[1:])
+    a = p.parse_args(args)
 
     if a.cmd == "next":
         from gnclab.progress import next_steps

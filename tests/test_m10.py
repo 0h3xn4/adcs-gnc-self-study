@@ -375,8 +375,8 @@ def test_files_exist():
 
 def test_contract_header_copies_are_identical():
     root = repo_root()
-    assert ((root / "workspace/m10_c/gnc.h").read_text()
-            == (root / "graders/m10/gnc.h").read_text())
+    assert ((root / "workspace/m10_c/gnc.h").read_text(encoding="utf-8")
+            == (root / "graders/m10/gnc.h").read_text(encoding="utf-8"))
 
 
 def test_workspace_stub_raises_not_implemented():
@@ -392,7 +392,7 @@ def test_workspace_stub_raises_not_implemented():
 
 
 def test_lesson_text_mentions_c_files():
-    text = (repo_root() / "lessons/m10/L3_flight_code_c.md").read_text()
+    text = (repo_root() / "lessons/m10/L3_flight_code_c.md").read_text(encoding="utf-8")
     assert "workspace/m10_c/gnc.c" in text and "workspace/m10_c/gnc.h" in text
 
 

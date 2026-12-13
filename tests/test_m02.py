@@ -352,17 +352,17 @@ def test_lessons_mention_their_derivations():
     from gnclab.paths import repo_root
     for d in M02.derivations.values():
         lesson = next(l for l in M02.lessons if l.id == d.lesson)
-        text = (repo_root() / lesson.source).read_text()
+        text = (repo_root() / lesson.source).read_text(encoding="utf-8")
         assert f'derive("{d.id}"' in text, d.id
 
 
 def test_workspace_stub_defines_graded_functions():
     import ast
     from gnclab.paths import repo_root
-    tree = ast.parse((repo_root() / M02.extra["workspace"]).read_text())
+    tree = ast.parse((repo_root() / M02.extra["workspace"]).read_text(encoding="utf-8"))
     defined = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
     for lesson in M02.lessons:
-        used = set(re.findall(r"ws\.(\w+)\(", (repo_root() / lesson.grader).read_text()))
+        used = set(re.findall(r"ws\.(\w+)\(", (repo_root() / lesson.grader).read_text(encoding="utf-8")))
         assert used <= defined, used - defined
 
 

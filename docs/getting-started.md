@@ -3,22 +3,61 @@
 This page takes you from nothing to your first green check in about one
 hour. The [README](../README.md) has the full details.
 
+## 0. The quick way: the desktop app
+
+The desktop app has everything inside: Python, JupyterLab, the C compiler
+for Module 10, and the course. You need no terminal and no git.
+
+1. Open the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
+   and download the file for your computer:
+   - Windows: `gnclab_<version>_x64-setup.exe`. Run it. Windows SmartScreen
+     says "Windows protected your PC" because the app is not signed: click
+     **More info**, then **Run anyway**.
+   - macOS (Apple silicon: `..._aarch64.dmg`, Intel: `..._x64.dmg`): open the
+     `.dmg` and drag gnclab to Applications. The first time, macOS says it
+     cannot check the app: open **System Settings > Privacy & Security** and
+     click **Open Anyway** next to "gnclab".
+   - Linux: `..._amd64.AppImage` (make it executable, then run it) or
+     `..._amd64.deb` (`sudo apt install ./gnclab_<version>_amd64.deb`).
+2. Start gnclab. The first start takes up to a minute. The app makes your
+   course folder `Documents/gnclab` and opens the home screen: the next
+   steps, your progress, and buttons for checks, drills and reviews.
+   Notebooks and your code open in the JupyterLab tab. The Lectures tab
+   plays the video lectures, with subtitles and chapters; "Keep offline"
+   saves a video on your computer.
+3. **Updates:** when a new version is out, the home screen shows a
+   download link. Install the new version over the old one. Your code,
+   notebooks and progress in `Documents/gnclab` stay as they are; the
+   course files there are updated.
+
+The oral exams run in Claude Code: open Claude Code in your course folder
+(`Documents/gnclab`) and run `/examine m01`.
+
+For the drone labs, or to follow the course with git, use the steps below
+instead.
+
 ## 1. What you need
 
-- **Linux, macOS, or Windows through WSL.** Native Windows does not work.
-  On Windows, do [Windows: set up WSL first](../README.md#windows-set-up-wsl-first)
-  before step 2.
+- **Linux, macOS, or Windows.** On Windows, use PowerShell (the commands
+  for it are below each step), or WSL: see
+  [Windows: set up WSL first](../README.md#windows-set-up-wsl-first).
+  For the drone labs, WSL is better (USB tools).
 - **Python 3.11.5 or newer.** Run `python3 --version`. If it shows an
   older version (macOS ships 3.9), install a newer Python: on macOS with
   [python.org](https://www.python.org/downloads/) or `brew install python@3.12`,
   on Linux with your package manager. Then use that command, for example
   `python3.12`, instead of `python3` in step 3. Ubuntu 22.04 has Python
   3.10: use Ubuntu 24.04 or newer (on WSL: `wsl --install -d Ubuntu-24.04`).
-- **git.** On macOS, `xcode-select --install` installs git and the C
+  On Windows, install Python from [python.org](https://www.python.org/downloads/windows/)
+  (or `winget install Python.Python.3.12`) and run `python --version` in a
+  new PowerShell window.
+- **git.** On Windows, install [Git for Windows](https://git-scm.com/download/win)
+  (or `winget install Git.Git`). On macOS, `xcode-select --install` installs git and the C
   compiler. On Debian or Ubuntu, also install the Python `venv` module:
   `sudo apt install git python3-venv python3-pip build-essential`.
 - **About 1 GB of disk** for the Python packages.
-- **Optional:** a C compiler (`gcc`) for Module 10, and
+- **Optional:** a C compiler (`gcc`) for Module 10 on Linux and macOS
+  (on Windows, pip installs one with gnclab), and
   [Claude Code](https://claude.com/claude-code) for the oral exams.
 
 ## 2. Get the course
@@ -45,12 +84,25 @@ pip install -e . -c constraints.txt
 gnclab lessons
 ```
 
+On Windows, in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e . -c constraints.txt
+gnclab lessons
+```
+
+If PowerShell says that running scripts is disabled, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate
+again.
+
 `constraints.txt` installs the versions that CI tests. `gnclab lessons`
 builds your lesson notebooks into `notebooks/`.
 
 Each time that you open a new terminal, go to the course folder and run
-`source .venv/bin/activate` again. Without it, the shell does not find
-`gnclab` or `jupyter`.
+`source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`)
+again. Without it, the shell does not find `gnclab` or `jupyter`.
 
 ## 4. Your first lesson
 
@@ -58,6 +110,10 @@ Each time that you open a new terminal, go to the course folder and run
 gnclab next
 jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
 ```
+
+Or run `gnclab app`. It opens a home screen in your browser with the
+next steps, your progress, and buttons for checks, drills and reviews.
+Notebooks and your workspace files open in JupyterLab from there.
 
 1. `gnclab next` always tells you what to do now. Start each session with it.
 2. Read the lesson in the notebook (about 10 minutes).
@@ -101,7 +157,8 @@ Copy the folder to keep a backup.
 Save your work first, then pull and rebuild:
 
 ```bash
-git add -A && git commit -m "my work"   # skip if nothing changed
+git add -A
+git commit -m "my work"   # skip if nothing changed
 git pull --no-rebase
 pip install -e . -c constraints.txt
 gnclab lessons
@@ -141,7 +198,9 @@ There is no iPhone version. The same videos are on the
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `gnclab: command not found` | The virtual environment is not active: `source .venv/bin/activate`. |
+| `gnclab: command not found` | The virtual environment is not active: `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`). |
+| Windows: `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. |
+| `gnclab check m10...` says `no C compiler found` | Linux: `sudo apt install build-essential`. macOS: `xcode-select --install`. Windows: `python -m pip install ziglang`. |
 | `pip` says `ResolutionImpossible` or `conflicting dependencies` (for example `numpy==...`) | Your Python is older than 3.11, and the tested versions do not exist for it. Run `python3 --version`, see step 1, and make the `.venv` again with the newer Python. |
 | `git pull` says `Please tell me who you are` | Set your git name and e-mail (step 2). |
 | `git pull` says `Your local changes ... would be overwritten` | Commit your work first (step 6). |

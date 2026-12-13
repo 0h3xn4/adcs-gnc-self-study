@@ -19,7 +19,12 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "release_tags.py"
 
-pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+pytestmark = [
+    pytest.mark.skipif(shutil.which("git") is None, reason="needs git"),
+    # The release workflow runs on ubuntu-latest only. The fake gh is a
+    # "#!python" script, which Windows cannot start as "gh".
+    pytest.mark.skipif(sys.platform == "win32", reason="the release workflow runs on Linux"),
+]
 
 CHANGELOG = """\
 # Changelog
@@ -273,6 +278,8 @@ def test_workflow_is_pinned_and_least_privilege():
     wf = (SCRIPT.parents[1] / "workflows" / "release.yml").read_text()
     for line in wf.splitlines():
         if "uses:" in line:
+            if line.split("uses:", 1)[1].strip().startswith("./"):
+                continue  # a workflow of this repository, pinned by the commit itself
             ref = line.split("@", 1)[1].split()[0]
             assert len(ref) == 40, f"action not pinned to a commit SHA: {line}"
     top = wf.split("jobs:", 1)[0]

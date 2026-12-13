@@ -470,7 +470,7 @@ def test_graders_only_call_stub_functions():
              if f.__module__ == stub.__name__}
     used = set()
     for path in (repo_root() / "graders" / "m06").glob("test_*.py"):
-        used |= set(re.findall(r"\bws\.(\w+)\(", path.read_text()))
+        used |= set(re.findall(r"\bws\.(\w+)\(", path.read_text(encoding="utf-8")))
     assert used and used <= names, used - names
 
 
