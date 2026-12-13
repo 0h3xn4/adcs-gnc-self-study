@@ -97,8 +97,20 @@ jobs:
           NO_STRIP: "true"
         run: |
           VERSION=$(python build_bundle.py --version)
-          # --verbose shows the output of linuxdeploy if the AppImage fails.
-          npx --yes "$TAURI_CLI" build --verbose --bundles "${{ matrix.bundles }}" --config "{\"version\": \"$VERSION\"}"
+          build() {
+            # --verbose shows the output of linuxdeploy if the AppImage fails.
+            npx --yes "$TAURI_CLI" build --verbose --bundles "${{ matrix.bundles }}" --config "{\"version\": \"$VERSION\"}"
+          }
+          if [ "$RUNNER_OS" = macOS ]; then
+            # bundle_dmg.sh can fail with "hdiutil: detach: timeout for
+            # DiskArbitration expired" while Spotlight indexes the new disk
+            # image. Stop indexing, and try the .dmg up to 3 times (cargo
+            # does not compile again).
+            sudo mdutil -a -i off || true
+            build || build || build
+          else
+            build
+          fi
 
       - name: 4. Smoke test of the built app
         env:
