@@ -49,10 +49,11 @@ jobs:
         include:
           - os: windows-latest
             bundles: nsis
+          # macOS: tauri makes the .app, the step below makes the .dmg.
           - os: macos-latest
-            bundles: dmg
+            bundles: app
           - os: macos-15-intel
-            bundles: dmg
+            bundles: app
           # The oldest supported Ubuntu, so the AppImage runs on older systems too.
           - os: ubuntu-22.04
             bundles: appimage,deb
@@ -101,15 +102,23 @@ jobs:
             # --verbose shows the output of linuxdeploy if the AppImage fails.
             npx --yes "$TAURI_CLI" build --verbose --bundles "${{ matrix.bundles }}" --config "{\"version\": \"$VERSION\"}"
           }
+          build
           if [ "$RUNNER_OS" = macOS ]; then
-            # bundle_dmg.sh can fail with "hdiutil: detach: timeout for
-            # DiskArbitration expired" while Spotlight indexes the new disk
-            # image. Stop indexing, and try the .dmg up to 3 times (cargo
-            # does not compile again).
-            sudo mdutil -a -i off || true
-            build || build || build
-          else
-            build
+            # tauri's bundle_dmg.sh mounts a writable image and failed again
+            # and again on macos-15-intel with "hdiutil: detach: timeout for
+            # DiskArbitration expired". hdiutil create -srcfolder makes the
+            # same .dmg (app + Applications link) without mounting anything.
+            case "$(uname -m)" in arm64) ARCH=aarch64 ;; *) ARCH=x64 ;; esac
+            STAGE="$RUNNER_TEMP/dmg-stage"
+            rm -rf "$STAGE" && mkdir -p "$STAGE" src-tauri/target/release/bundle/dmg
+            cp -R src-tauri/target/release/bundle/macos/gnclab.app "$STAGE/"
+            ln -s /Applications "$STAGE/Applications"
+            DMG="src-tauri/target/release/bundle/dmg/gnclab_${VERSION}_${ARCH}.dmg"
+            for try in 1 2 3; do
+              hdiutil create -volname gnclab -srcfolder "$STAGE" -ov -format UDZO "$DMG" && break
+              [ "$try" = 3 ] && exit 1
+              sleep 20
+            done
           fi
 
       - name: 4. Smoke test of the built app
@@ -125,7 +134,7 @@ jobs:
               DMG="$(ls desktop/src-tauri/target/release/bundle/dmg/*.dmg)"
               hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$DMG"
               cp -R "$RUNNER_TEMP"/dmg/*.app "$RUNNER_TEMP/"
-              hdiutil detach "$RUNNER_TEMP/dmg"
+              hdiutil detach "$RUNNER_TEMP/dmg" || hdiutil detach -force "$RUNNER_TEMP/dmg" || true
               APP="$(ls -d "$RUNNER_TEMP"/*.app)/Contents/MacOS/gnclab-desktop"; RUN="" ;;
             Windows) APP="desktop/src-tauri/target/release/gnclab-desktop.exe"; RUN="" ;;
           esac
