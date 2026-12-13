@@ -194,11 +194,24 @@ def _h_ref(x):
     return J
 
 
+def h_rb_cr(x, s=np.zeros(2)):
+    """h_rb with correctly rounded range and bearing (40 digits, then one rounding to float).
+
+    The error curves below show rounding error, which is noise in the last bit of hypot/atan2.
+    Those last bits differ between C libraries, and with them the best step (by a factor of 2-3).
+    Correctly rounded values give the same curves on every machine (the same as glibc 2.39's,
+    with which the published video was rendered). Step and differences stay in float64.
+    """
+    d = np.asarray(x[:2], float) - s
+    a, b = mp.mpf(float(d[0])), mp.mpf(float(d[1]))
+    return np.array([float(mp.sqrt(a * a + b * b)), float(mp.atan2(b, a))])
+
+
 H_REF = _h_ref(X_NB)
 assert np.abs(H_REF - _H).max() < 1e-9
 EPS3 = 10.0 ** np.linspace(2, -12, 57)
-ERR_C = np.array([np.abs(jac_cd(h_rb, X_NB, e) - H_REF).max() for e in EPS3])
-ERR_F = np.array([np.abs(jac_fwd(h_rb, X_NB, e) - H_REF).max() for e in EPS3])
+ERR_C = np.array([np.abs(jac_cd(h_rb_cr, X_NB, e) - H_REF).max() for e in EPS3])
+ERR_F = np.array([np.abs(jac_fwd(h_rb_cr, X_NB, e) - H_REF).max() for e in EPS3])
 I_BEST = int(np.argmin(ERR_C))
 EPS_BEST = EPS3[I_BEST]
 assert 1e-3 <= EPS_BEST <= 3e-3                                        # "about two millimeters"
