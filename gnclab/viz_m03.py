@@ -84,8 +84,7 @@ def conic_explorer():
                    f"energy eps   = {eps / 1e6:+.4f} km^2/s^2\n"
                    f"a            = {a / 1e3:,.1f} km\n"
                    f"e            = {e:.4f}\n"
-                   f"|h|          = {np.linalg.norm(h) / 1e6:,.1f} km^2/s\n\n"
-                   f"v_esc / v_circ = {np.sqrt(2):.4f}",
+                   f"|h|          = {np.linalg.norm(h) / 1e6:,.1f} km^2/s",
                    va="top", family="monospace")
         plt.show()
 

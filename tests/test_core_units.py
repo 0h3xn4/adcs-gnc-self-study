@@ -219,6 +219,9 @@ SEE_IT = [
     ("gnclab.viz_m03", "eci_vs_ecef", ["west", "shift", "per orbit", "per rev"]),          # m03 L4
     ("gnclab.viz_m04", "ground_track_iss", ["west", "shift", "per orbit", "revolutions"]), # m04 L4
     ("gnclab.viz_m10", "pass_count_spread", ["spread", "±", "+/-"]),                       # m10 L4
+    ("gnclab.viz_m03", "conic_explorer", ["v_esc", "1.414", "sqrt"]),                       # m03 L1
+    ("gnclab.viz_m05", "sampling_explorer", ["%", "inside", "fraction"]),                   # m05 L1
+    ("gnclab.viz_m08", "cw_explorer", ["n x0", "n*x0", "n * x0", "2n", "2 n"]),             # m08 L5, D8
 ]
 
 
@@ -226,7 +229,17 @@ SEE_IT = [
 @pytest.mark.parametrize("end", ["default", "min", "max"])
 def test_explorer_does_not_answer_see_it(monkeypatch, capsys, module, panel, give_aways, end):
     fn = getattr(importlib.import_module(module), panel)
-    pick = (lambda w: w.value) if end == "default" else (lambda w: getattr(w, end))
+    # A tick box has no min or max: it stays at its default (off).
+    pick = (lambda w: w.value) if end == "default" else (lambda w: getattr(w, end, w.value))
     text = _show(monkeypatch, capsys, fn, {}, pick=pick).lower()
     for word in give_aways:
         assert not re.search(re.escape(word.lower()), text), f"{panel} shows {word!r}"
+
+
+def test_sampling_explorer_shows_the_count_only_when_asked(monkeypatch, capsys):
+    """The 2-sigma count is a check after the learner predicts: off by default, on when ticked."""
+    from gnclab.viz_m05 import sampling_explorer
+
+    tick = lambda w: True if isinstance(w.value, bool) else w.value  # noqa: E731
+    text = _show(monkeypatch, capsys, sampling_explorer, {}, pick=tick)
+    assert re.search(r"\d+\.\d% of samples inside the 2-sigma ellipse", text)
