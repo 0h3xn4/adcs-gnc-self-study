@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.3] - 2026-12-13
+
+### Fixed
+
+- Three lesson explorers no longer give away the answer to their "See it"
+  question: the conic explorer (M03 L1) no longer prints the escape speed
+  ratio, and the CW explorer (M08 L5) no longer prints n x0 in its title.
+  The sampling explorer (M05 L1) counts the samples inside the 2-sigma
+  ellipse only after you tick a box, so you predict the fraction first.
+
+### Lesson corrections
+
+- M05 L1 "See it": predict the 2-sigma fraction first, then tick the box
+  to count the samples.
+
 ## [0.11.2] - 2026-12-12
 
 ### Changed
