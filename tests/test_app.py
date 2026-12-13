@@ -394,7 +394,7 @@ def test_lecture_routes(app_server):
     folder = app_server["course"] / ".gnclab" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "m01-L1.json").write_text(json.dumps(META), encoding="utf-8")
-    (folder / "m01-L1.vtt").write_text("WEBVTT\n", encoding="utf-8")
+    (folder / "m01-L1.vtt").write_bytes(b"WEBVTT\n")
     (folder / "m01-L1.mp4").write_bytes(bytes(range(256)) * 40)
     opener, xsrf, _ = _session(app_server)
     base = app_server["base"]

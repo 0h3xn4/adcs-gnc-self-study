@@ -90,9 +90,15 @@ jobs:
 
       - name: 3. Build the installer
         working-directory: desktop
+        env:
+          # linuxdeploy (AppImage) runs strip on every ELF file of the
+          # bundled Python and its wheels. The older strip of Ubuntu 22.04
+          # fails on some of them, and the wheels are already stripped.
+          NO_STRIP: "true"
         run: |
           VERSION=$(python build_bundle.py --version)
-          npx --yes "$TAURI_CLI" build --bundles "${{ matrix.bundles }}" --config "{\"version\": \"$VERSION\"}"
+          # --verbose shows the output of linuxdeploy if the AppImage fails.
+          npx --yes "$TAURI_CLI" build --verbose --bundles "${{ matrix.bundles }}" --config "{\"version\": \"$VERSION\"}"
 
       - name: 4. Smoke test of the built app
         env:
@@ -101,11 +107,20 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Linux)   APP="desktop/src-tauri/target/release/gnclab-desktop"; RUN="xvfb-run -a" ;;
-            macOS)   APP="$(ls -d desktop/src-tauri/target/release/bundle/macos/*.app)/Contents/MacOS/gnclab-desktop"; RUN="" ;;
+            macOS)
+              # tauri removes the .app after it makes the .dmg: install the
+              # app from the .dmg, as a user does.
+              DMG="$(ls desktop/src-tauri/target/release/bundle/dmg/*.dmg)"
+              hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$DMG"
+              cp -R "$RUNNER_TEMP"/dmg/*.app "$RUNNER_TEMP/"
+              hdiutil detach "$RUNNER_TEMP/dmg"
+              APP="$(ls -d "$RUNNER_TEMP"/*.app)/Contents/MacOS/gnclab-desktop"; RUN="" ;;
             Windows) APP="desktop/src-tauri/target/release/gnclab-desktop.exe"; RUN="" ;;
           esac
           rc=0
-          timeout 600 $RUN "$APP" || rc=$?
+          # Portable 10-minute limit (macOS has no timeout command).
+          python -c "import subprocess, sys; sys.exit(subprocess.run(sys.argv[1:], timeout=600).returncode)" \
+            $RUN "$APP" || rc=$?
           echo "app exit code: $rc"
           cat "$GNCLAB_DESKTOP_SMOKE" | head -c 3000 || true
           echo
