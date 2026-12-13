@@ -20,8 +20,9 @@ When the window closes, the app asks Jupyter to shut down (kernels and
 terminals stop), then stops the server.
 
 The app also writes small `gnclab` launchers (`gnclab.cmd` on Windows) to
-its data folder and puts that folder first on `PATH` for the server, so
-terminals in the app run `gnclab ...` with the app's Python.
+`<course folder>/.gnclab/bin` and puts that folder first on `PATH` for the
+server, so terminals in the app run `gnclab ...` with the app's Python.
+Claude Code (the examiner) uses the same launcher (see `CLAUDE.md`).
 
 Logs: the app's log folder (`server.log`, `course-sync.log`), for example
 `~/.local/share/io.github.gnclab.desktop/logs` on Linux.

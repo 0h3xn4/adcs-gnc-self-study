@@ -7,6 +7,7 @@ screen shows the same progress data as ``gnclab status`` and ``gnclab next``.
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 
@@ -64,6 +65,7 @@ def overview() -> dict:
         "version": __version__,
         "root": str(repo_root()),
         "platform": sys.platform,
+        "desktop": os.environ.get("GNCLAB_DESKTOP") == "1",
         "next": next_steps(),
         "due": len(due),
         "modules": modules,

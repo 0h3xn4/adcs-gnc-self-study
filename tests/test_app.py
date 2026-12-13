@@ -234,3 +234,64 @@ def test_run_opens_a_terminal_only_for_allowed_commands(app_server):
     with pytest.raises(urllib.error.HTTPError) as exc:
         _post(opener, xsrf, f"{app_server['base']}/gnclab/api/run", {"cmd": "reset", "arg": "--yes"})
     assert exc.value.code == 400
+
+
+# ---- update check (desktop app only) ----------------------------------------
+
+from gnclab.app import updates  # noqa: E402
+
+
+@pytest.mark.parametrize("latest,current,newer", [
+    ("v0.12.0", "0.11.2", True), ("0.11.3", "0.11.2", True), ("v1.0.0", "0.99.9", True),
+    ("v0.11.2", "0.11.2", False), ("v0.10.9", "0.11.2", False), ("nightly", "0.11.2", False),
+    ("", "0.11.2", False),
+])
+def test_is_newer(latest, current, newer):
+    assert updates.is_newer(latest, current) is newer
+
+
+def test_no_update_check_outside_the_desktop_app(tmp_path, monkeypatch):
+    monkeypatch.delenv("GNCLAB_DESKTOP", raising=False)
+    calls = []
+    out = updates.check(tmp_path / "c.json", fetch=lambda: calls.append(1) or {})
+    assert not out["enabled"] and not out["newer"] and not calls
+
+
+def test_update_check_can_be_turned_off(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
+    monkeypatch.setenv("GNCLAB_NO_UPDATE_CHECK", "1")
+    calls = []
+    assert not updates.check(tmp_path / "c.json", fetch=lambda: calls.append(1) or {})["enabled"]
+    assert not calls
+
+
+def test_update_check_once_a_day(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
+    monkeypatch.delenv("GNCLAB_NO_UPDATE_CHECK", raising=False)
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        return {"tag": "v99.0.0", "url": f"https://github.com/{updates.REPO}/releases/tag/v99.0.0"}
+
+    cache = tmp_path / "c.json"
+    out = updates.check(cache, now=1000.0, fetch=fetch)
+    assert out["newer"] and out["latest"] == "99.0.0" and out["url"].endswith("/v99.0.0")
+    assert updates.check(cache, now=1000.0 + 3600, fetch=fetch)["newer"]
+    assert len(calls) == 1
+    updates.check(cache, now=1000.0 + 25 * 3600, fetch=fetch)
+    assert len(calls) == 2
+
+
+def test_update_check_offline_and_odd_answers(tmp_path, monkeypatch):
+    monkeypatch.setenv("GNCLAB_DESKTOP", "1")
+    monkeypatch.delenv("GNCLAB_NO_UPDATE_CHECK", raising=False)
+
+    def offline():
+        raise OSError("no network")
+
+    out = updates.check(tmp_path / "a.json", fetch=offline)
+    assert out["enabled"] and not out["newer"]
+    # A link that is not this repository's release page is never shown.
+    out = updates.check(tmp_path / "b.json", fetch=lambda: {"tag": "v99.0.0", "url": "https://evil.example/x"})
+    assert out["newer"] and out["url"] == updates.RELEASES_PAGE

@@ -8,17 +8,6 @@
   },
   "app": {
     "withGlobalTauri": true,
-    "windows": [
-      {
-        "label": "main",
-        "title": "gnclab",
-        "width": 1280,
-        "height": 860,
-        "minWidth": 800,
-        "minHeight": 560,
-        "url": "index.html"
-      }
-    ],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'"
     }

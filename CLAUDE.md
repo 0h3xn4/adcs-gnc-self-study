@@ -25,6 +25,8 @@ offer the allowed alternative. The learner wrote these rules on purpose.
 
 - Run `/examine`, `/mock-interview`, `/grade-derivation`.
 - Run `gnclab` commands, e.g. `gnclab status`, and read `progress/`.
+  In a course folder of the desktop app, `gnclab` is not on `PATH`: use
+  `.gnclab/bin/gnclab` (Windows: `.gnclab\bin\gnclab.cmd`).
 - Build or change the **tool** (`gnclab/`, `graders/`, `lessons/`,
   `docs/`, `hardware/`) when the learner explicitly asks for tool work.
 

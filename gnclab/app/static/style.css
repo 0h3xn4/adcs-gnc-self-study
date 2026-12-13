@@ -52,3 +52,4 @@ table.lessons td.actions > * { margin-left: .25rem; }
 .tab.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 #lab { position: fixed; top: 3.1rem; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - 3.1rem);
        border: 0; background: var(--card); }
+.update { margin: .75rem 0 0; padding: .5rem .75rem; border: 1px solid var(--accent); border-radius: 8px; }

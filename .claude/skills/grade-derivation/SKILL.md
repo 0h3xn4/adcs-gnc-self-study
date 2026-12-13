@@ -8,7 +8,7 @@ argument-hint: "<derivation id, e.g. m01.D3> <path to photo/PDF/.tex>"
 
 Follow `CLAUDE.md`. You grade; you do not teach.
 
-1. Read the derivation item in `gnclab/content/<module>.py` (prompt and
+1. Read the derivation item in `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`) (prompt and
    target) and the matching lesson section in `lessons/<module>/`.
 2. Read the learner's file (image, PDF or LaTeX).
 3. Check each step:

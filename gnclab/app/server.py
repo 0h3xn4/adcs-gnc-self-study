@@ -13,6 +13,7 @@ XSRF header, as every Jupyter API call does):
 - ``GET  /gnclab/api/overview``      progress, next steps (``gnclab.app.api.overview``)
 - ``POST /gnclab/api/check``         ``{"lesson": "m01.L1"}``: run ``gnclab check``, return its output
 - ``POST /gnclab/api/lessons``       build missing notebooks (``gnclab lessons``)
+- ``GET  /gnclab/api/update``        is a newer desktop app out? (``gnclab.app.updates``)
 - ``POST /gnclab/api/run``           ``{"cmd": "drill", "arg": "m01.L1"}``: open a Jupyter
   terminal that runs the command; the page connects to it with xterm.js
 """
@@ -83,6 +84,15 @@ def _handlers(base_url: str):
             self.finish(json.dumps({"ok": proc.returncode == 0, "code": proc.returncode,
                                     "output": proc.stdout + proc.stderr}))
 
+    class UpdateHandler(APIHandler):
+        @tornado.web.authenticated
+        async def get(self):
+            from gnclab.app import updates
+            from gnclab.paths import repo_root
+            cache = repo_root() / ".gnclab" / "update-check.json"
+            data = await tornado.ioloop.IOLoop.current().run_in_executor(None, updates.check, cache)
+            self.finish(json.dumps(data))
+
     class LessonsHandler(APIHandler):
         @tornado.web.authenticated
         async def post(self):
@@ -111,6 +121,7 @@ def _handlers(base_url: str):
         (url_path_join(root, "api", "overview"), OverviewHandler),
         (url_path_join(root, "api", "check"), CheckHandler),
         (url_path_join(root, "api", "lessons"), LessonsHandler),
+        (url_path_join(root, "api", "update"), UpdateHandler),
         (url_path_join(root, "api", "run"), RunHandler),
         (url_path_join(root, "static", "(.*)"), tornado.web.StaticFileHandler, {"path": str(STATIC)}),
     ]

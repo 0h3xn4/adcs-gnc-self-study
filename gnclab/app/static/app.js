@@ -263,8 +263,22 @@ async function load() {
   }));
 }
 
+// A newer desktop app? (Only the desktop app checks: gnclab/app/updates.py.)
+async function checkUpdate() {
+  let u;
+  try { u = await call("update"); } catch (e) { return; }
+  if (!u.enabled || !u.newer) return;
+  const box = document.getElementById("update");
+  // In the desktop app, the app opens this link in the system browser.
+  box.replaceChildren("gnclab " + u.latest + " is out (you have " + u.current + "). ",
+    el("a", { href: u.url, target: "_blank", rel: "noopener" }, "Download the new version"),
+    ". Your work and progress stay in your course folder.");
+  box.hidden = false;
+}
+
 document.getElementById("tab-home").addEventListener("click", () => showTab("home"));
 document.getElementById("tab-lab").addEventListener("click", () => showTab("lab"));
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("panel-close").addEventListener("click", hidePanel);
 load();
+checkUpdate();

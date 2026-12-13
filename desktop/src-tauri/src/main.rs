@@ -30,8 +30,8 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent};
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 const START_TIMEOUT: Duration = Duration::from_secs(240);
 
@@ -122,8 +122,8 @@ fn course_dir(app: &AppHandle) -> PathBuf {
     dir
 }
 
-/// Small `gnclab` launchers, so terminals in the app (and Claude Code in the
-/// course folder) can run `gnclab ...` with the app's Python.
+/// Small `gnclab` launchers in `<course>/.gnclab/bin`, so terminals in the app
+/// and Claude Code in the course folder can run `gnclab ...` with the app's Python.
 fn write_launchers(bin: &Path, python: &Path) -> std::io::Result<()> {
     fs::create_dir_all(bin)?;
     if cfg!(windows) {
@@ -158,6 +158,7 @@ fn command(python: &Path, course: &Path, bin: &Path, jupyter_dir: &Path) -> Comm
         .env("PYTHONPATH", std::env::join_paths(pythonpath).unwrap_or_default())
         .env("GNCLAB_ROOT", course)
         .env("GNCLAB_PROGRESS_DIR", course.join("progress"))
+        .env("GNCLAB_DESKTOP", "1")
         .env("PYTHONIOENCODING", "utf-8")
         .env("PYTHONUTF8", "1")
         .env("PYTHONNOUSERSITE", "1")
@@ -213,7 +214,8 @@ fn start(app: AppHandle) {
     let data = app.path().app_data_dir().unwrap_or_else(|_| course.join(".gnclab"));
     let logs = app.path().app_log_dir().unwrap_or_else(|_| data.join("logs"));
     let _ = fs::create_dir_all(&logs);
-    let bin = data.join("bin");
+    // In the course folder, so Claude Code (the examiner) finds it too (CLAUDE.md).
+    let bin = course.join(".gnclab").join("bin");
     if let Err(e) = write_launchers(&bin, &python) {
         return fail(&app, "The app cannot write its gnclab launcher.", e.to_string());
     }
@@ -321,6 +323,20 @@ fn stop_server(app: &AppHandle) {
     let _ = child.wait();
 }
 
+/// Pages of the app itself: the start page and the local course server.
+fn is_local(url: &Url) -> bool {
+    matches!(url.scheme(), "tauri" | "asset" | "ipc" | "about" | "data" | "blob")
+        || matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "tauri.localhost" | "ipc.localhost"))
+}
+
+/// Web links (a new app version, references in the lessons) open in the
+/// system browser, not in the app window.
+fn open_outside(url: &Url) {
+    if matches!(url.scheme(), "http" | "https" | "mailto") {
+        let _ = open::that_detached(url.as_str());
+    }
+}
+
 fn smoke_report(app: &AppHandle) {
     let state = app.state::<AppState>();
     let Some(path) = state.smoke.clone() else { return };
@@ -361,6 +377,26 @@ fn main() {
             }
         })
         .setup(|app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("gnclab")
+                .inner_size(1280.0, 860.0)
+                .min_inner_size(800.0, 560.0)
+                .on_navigation(|url| {
+                    if is_local(url) {
+                        return true;
+                    }
+                    open_outside(url);
+                    false
+                })
+                .on_new_window(|url, _features| {
+                    if is_local(&url) {
+                        NewWindowResponse::Allow
+                    } else {
+                        open_outside(&url);
+                        NewWindowResponse::Deny
+                    }
+                })
+                .build()?;
             let handle = app.handle().clone();
             // The start page asks for the current status once it listens.
             let h = handle.clone();

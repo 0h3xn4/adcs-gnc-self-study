@@ -10,7 +10,17 @@ name: desktop
 #      the course server, loads the home screen in its window, writes a
 #      report and quits.
 # The installers are kept as workflow artifacts for 14 days.
+#
+# release.yml calls this workflow with release_tag (vX.Y.Z) after it created
+# that GitHub Release: then it builds that tag, and the publish job attaches
+# the installers to the release.
 on:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Build this tag and attach the installers to its release
+        type: string
+        required: true
   workflow_dispatch:
   pull_request:
     paths:
@@ -52,6 +62,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.release_tag || '' }}
       # Only runs the build scripts; the app gets its own Python.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
@@ -115,3 +127,23 @@ jobs:
             desktop/src-tauri/target/release/bundle/dmg/*.dmg
             desktop/src-tauri/target/release/bundle/appimage/*.AppImage
             desktop/src-tauri/target/release/bundle/deb/*.deb
+
+  # Only when release.yml calls this workflow: attach the installers to the
+  # release (an existing file of the same name is replaced, so a re-run works).
+  publish:
+    if: inputs.release_tag != ''
+    needs: build
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # upload release assets
+      actions: read     # download this run's artifacts
+    steps:
+      - name: Attach the installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir installers
+          find installers -type f -exec ls -la {} \;
+          find installers -type f -print0 | xargs -0 gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY"

@@ -9,8 +9,10 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Target:** flight-dynamics / GNC roles (including launcher and lander GNC) in 6–12 months.
 - **Pace:** 5–10 h per week, in sessions of 30–90 minutes.
 - **Tools:** Python and Jupyter; flight code in C (Module 10 and the drone labs).
-- **Platforms:** Linux, macOS, and Windows (native or through WSL).
-  A desktop app is in the works. Details: [Platforms](#platforms).
+- **Platforms:** Linux, macOS, and Windows (native or through WSL), and a
+  desktop app with everything inside for all three
+  ([getting-started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)).
+  Details: [Platforms](#platforms).
 - **New here?** [docs/getting-started.md](docs/getting-started.md) takes
   you from a clean computer to your first green check.
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
@@ -140,6 +142,7 @@ tests/           self-tests of the tool                                    ⚠ s
 | Linux | Supported. CI tests every change on Ubuntu, and a fresh install from these instructions. |
 | macOS | Supported. CI runs the tool tests and a fresh install on macOS. |
 | Windows (native) | Supported. CI runs the tool tests, every grader and notebook, and a fresh install in PowerShell on a computer without gcc. Module 10 uses `zig cc`, which pip installs with gnclab. |
+| Desktop app | Windows 10/11 (x64), macOS 11+ (Apple silicon and Intel), Linux (x64, AppImage or .deb). Not code-signed: the first start shows a warning ([getting-started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)). |
 | Windows (WSL) | Supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). The drone labs work better here (USB tools). |
 
 The fresh-install check (`.github/workflows/fresh-install.yml`) runs the
@@ -147,9 +150,12 @@ steps of [docs/getting-started.md](docs/getting-started.md) from a clean
 clone on each platform.
 
 gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
-means JupyterLab, which runs on your computer. A desktop app with an
-installer is in the works; until then, install with pip. Module 10 builds
-C code with a C compiler (gcc, clang, or zig) and loads it from Python.
+means JupyterLab, which runs on your computer. The **desktop app**
+(`desktop/`, installers on each [release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest))
+packs Python, JupyterLab, the zig C compiler and the course into one
+installer for Windows, macOS and Linux; CI (`.github/workflows/desktop.yml`)
+builds it and starts it on each system. Module 10 builds C code with a C
+compiler (gcc, clang, or zig) and loads it from Python.
 
 ### Windows: set up WSL first
 

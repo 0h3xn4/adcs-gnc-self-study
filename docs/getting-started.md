@@ -3,6 +3,37 @@
 This page takes you from nothing to your first green check in about one
 hour. The [README](../README.md) has the full details.
 
+## 0. The quick way: the desktop app
+
+The desktop app has everything inside: Python, JupyterLab, the C compiler
+for Module 10, and the course. You need no terminal and no git.
+
+1. Open the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
+   and download the file for your computer:
+   - Windows: `gnclab_<version>_x64-setup.exe`. Run it. Windows SmartScreen
+     says "Windows protected your PC" because the app is not signed: click
+     **More info**, then **Run anyway**.
+   - macOS (Apple silicon: `..._aarch64.dmg`, Intel: `..._x64.dmg`): open the
+     `.dmg` and drag gnclab to Applications. The first time, macOS says it
+     cannot check the app: open **System Settings > Privacy & Security** and
+     click **Open Anyway** next to "gnclab".
+   - Linux: `..._amd64.AppImage` (make it executable, then run it) or
+     `..._amd64.deb` (`sudo apt install ./gnclab_<version>_amd64.deb`).
+2. Start gnclab. The first start takes up to a minute. The app makes your
+   course folder `Documents/gnclab` and opens the home screen: the next
+   steps, your progress, and buttons for checks, drills and reviews.
+   Notebooks and your code open in the JupyterLab tab.
+3. **Updates:** when a new version is out, the home screen shows a
+   download link. Install the new version over the old one. Your code,
+   notebooks and progress in `Documents/gnclab` stay as they are; the
+   course files there are updated.
+
+The oral exams run in Claude Code: open Claude Code in your course folder
+(`Documents/gnclab`) and run `/examine m01`.
+
+For the drone labs, or to follow the course with git, use the steps below
+instead.
+
 ## 1. What you need
 
 - **Linux, macOS, or Windows.** On Windows, use PowerShell (the commands

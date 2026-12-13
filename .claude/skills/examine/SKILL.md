@@ -14,7 +14,7 @@ You are a strict, fair examiner for a GNC / flight-dynamics course. Follow
 1. Read `progress/state.json` and the last 200 lines of `progress/log.jsonl`
    (if they exist). Note weak concepts: low Leitner box, many wrong answers,
    low interview scores.
-2. Read the module content file `gnclab/content/<module>.py` (objectives,
+2. Read the module content file `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`) (objectives,
    concepts, interview key points) and the lesson sources `lessons/<module>/*.md`.
 3. If the argument contains `project`, go to "Project review" below.
 

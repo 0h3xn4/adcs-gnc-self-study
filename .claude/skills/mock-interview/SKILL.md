@@ -12,7 +12,7 @@ engineer for a launcher or lander, unless the arguments name another. Follow
 
 ## Prepare (silently)
 
-Read `progress/state.json`, the content files `gnclab/content/<module>.py`
+Read `progress/state.json`, the content files `gnclab/content/<module>.py` (in a course folder of the desktop app: `.gnclab/content/<module>.py`)
 for the named modules (interview key points), and `docs/roadmap.md`. Only
 ask about modules the learner has finished or names.
 

@@ -21,6 +21,11 @@ name: release
 # personal access token for this repository only, with "Contents" and
 # "Workflows" read and write. The job uses it when it exists.
 #
+# Desktop app: after the release job, the desktop job builds the installers
+# of the version in pyproject.toml (.github/workflows/desktop.yml) and
+# attaches them to its release, if that release has none yet. A manual run
+# (workflow_dispatch) therefore also adds missing installers.
+#
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
   push:
@@ -58,3 +63,35 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: python3 .github/scripts/release_tags.py $DRY_RUN
+
+  desktop-version:
+    needs: release
+    if: github.ref == 'refs/heads/main' && !inputs.dry_run
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - id: v
+        name: Does the current release need installers?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(python3 desktop/build_bundle.py --version)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          n=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+                --jq '[.assets[].name | select(test("(-setup\\.exe|\\.dmg|\\.AppImage|\\.deb)$"))] | length' || echo none)
+          echo "release $TAG installers: $n"
+          if [ "$n" = 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+
+  desktop:
+    needs: desktop-version
+    if: needs.desktop-version.outputs.build == 'true'
+    permissions:
+      contents: write   # the publish job attaches the installers
+      actions: read
+    uses: ./.github/workflows/desktop.yml
+    with:
+      release_tag: ${{ needs.desktop-version.outputs.tag }}
