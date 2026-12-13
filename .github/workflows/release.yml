@@ -84,6 +84,10 @@ jobs:
           n=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
                 --jq '[.assets[].name | select(test("(-setup\\.exe|\\.dmg|\\.AppImage|\\.deb)$"))] | length' || echo none)
           echo "release $TAG installers: $n"
+          # Releases before the desktop app (0.11.x and older) have no desktop/ folder.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/desktop/build_bundle.py?ref=$TAG" --silent 2>/dev/null; then
+            echo "$TAG has no desktop app"; n=none
+          fi
           if [ "$n" = 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
 
   desktop:
