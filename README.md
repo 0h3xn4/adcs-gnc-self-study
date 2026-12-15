@@ -55,7 +55,7 @@ compares them with other books and libraries.
 | --- | --- | --- |
 | **Desktop app** (Windows, macOS, Linux) | Everything in one installer: Python, JupyterLab, the C compiler, the course, a home screen and the lectures. No terminal, no git. | Installer from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app) |
 | **Computer with Python and git** | The full course from this repository, with `git pull` updates. Best for the drone labs. | [Getting started, steps 1 to 4](docs/getting-started.md#1-what-you-need), or the [short version](#start-under-1-hour-to-your-first-green-check) below |
-| **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and written exams. Not the hardware work or the oral exams. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md) |
+| **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and written exams. Not the hardware work or the oral exams. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
 | **Lectures only** | The 42 video lectures as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
 
 The desktop app and the computer setup are the same course. Your code,
