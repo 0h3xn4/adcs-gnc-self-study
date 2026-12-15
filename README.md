@@ -1,3 +1,5 @@
+<img src="docs/img/adcs-academy-logo.svg" alt="ADCS Academy logo: a satellite inside a tilted attitude ring" width="112" align="right">
+
 # gnclab: learn spacecraft GNC by doing
 
 [![tool tests](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml)
