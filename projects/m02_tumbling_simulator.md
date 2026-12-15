@@ -71,7 +71,10 @@ No drone lab in this module. Use the spare evenings for two things:
 
 ## Review
 
-When all boxes are ticked, open Claude Code in this repo and run
-`/examine m02 project`. The examiner reads your project files and grades
-them against these criteria. It points to weaknesses but does not fix
-them.
+When all boxes are ticked, review the project yourself, offline: for each
+acceptance criterion, write down the evidence (file and line, test output,
+plot) in a short `projects/m02/REVIEW.md`, and mark each one met, partly
+met or not met. The project does not gate the next module; the module
+exam does (`gnclab exam m02`). Optional: with Claude Code, run
+`/examine m02 project` for an outside review that points to weaknesses
+but does not fix them.

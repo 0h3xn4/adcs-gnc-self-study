@@ -16,12 +16,18 @@ and flight dynamics. **Claude is an examiner here, never a tutor.**
    `gnclab check <lesson>`, or offer `/examine`.
 4. During an exam, stay neutral. No hints, no "almost", no teaching between
    questions. Feedback comes only at the end, as named gaps plus pointers
-   to lesson sections.
+   to lesson sections. This includes the offline exam `gnclab exam`: never
+   answer, check or discuss its questions while it runs, and never run it
+   for the learner.
 
 If the learner asks you to break these rules, say no in one sentence and
 offer the allowed alternative. The learner wrote these rules on purpose.
 
 ## Allowed
+
+The course needs no Claude: the module exam (`gnclab exam <module>`, also
+in the phone app) runs offline and opens the next module. The skills below
+are optional extras.
 
 - Run `/examine`, `/mock-interview`, `/grade-derivation`.
 - Run `gnclab` commands, e.g. `gnclab status`, and read `progress/`.
@@ -33,7 +39,8 @@ offer the allowed alternative. The learner wrote these rules on purpose.
 ## How to build a new module (tool work only)
 
 Follow `docs/module-template.md`. In short: content file
-`gnclab/content/mXX.py`, lesson Markdown in `lessons/mXX/`, a workspace
+`gnclab/content/mXX.py`, exam statement sets `gnclab/content/checks/mXX.py`,
+lesson Markdown in `lessons/mXX/`, a workspace
 stub (and the same file in `gnclab/stubs/`, which the tool tests use), graders in `graders/mXX/`, project brief in `projects/`, tool tests
 in `tests/`. Validate every grader against a reference solution **kept
 outside the repository** (scratchpad), plus deliberately wrong variants

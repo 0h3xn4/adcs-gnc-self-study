@@ -78,4 +78,5 @@ def run(module_ids: list[str], n: int = 3, seconds: int = 120, seed: int | None 
             done += 1
     except _Stop:
         print(f"\nStopped. {done} score(s) saved.")
-    print(f"\nFor a full mock interview, ask Claude Code: /mock-interview {' '.join(module_ids)}")
+    print(f"\nOptional, if you have Claude Code: a full mock interview with "
+          f"/mock-interview {' '.join(module_ids)}")

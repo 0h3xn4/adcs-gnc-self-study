@@ -60,6 +60,7 @@ def test_overview_shows_no_answers():
     ("derive", "m01.D1", ["derive", "m01.D1"]),
     ("interview", "m02", ["interview", "m02"]),
     ("interview", "", ["interview"]),
+    ("exam", "m1", ["exam", "m01"]),
 ])
 def test_allowed_commands(cmd, arg, expected):
     assert api.command_args(cmd, arg) == expected
@@ -68,7 +69,9 @@ def test_allowed_commands(cmd, arg, expected):
 @pytest.mark.parametrize("cmd,arg", [
     ("rm", "-rf"),                     # not a gnclab command
     ("reset", "--yes"),                # deletes progress: not from the home screen
-    ("exam-log", "m01"),               # only the examiner records exams
+    ("exam-log", "m01"),               # only `gnclab exam` (or /examine) records exams
+    ("exam", ""),                      # needs a module
+    ("exam", "m01.L1"),                # a lesson, not a module
     ("check", ""),                     # needs a lesson
     ("check", "m01.L99"),              # unknown lesson
     ("check", "m01.L1; rm -rf ~"),     # shell text

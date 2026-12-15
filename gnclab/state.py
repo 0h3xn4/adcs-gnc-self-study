@@ -1,7 +1,7 @@
 """Learner progress: lesson results, derivations, and the review queue.
 
 The state lives in ``progress/state.json``. Every event is also appended to
-``progress/log.jsonl``, so the examiner (Claude) and you can see the history.
+``progress/log.jsonl``, so you (and an optional examiner) can see the history.
 Each save keeps the previous state in ``progress/state.json.bak``. A lock
 file (``progress/state.lock``) stops a notebook and a terminal from
 overwriting each other's updates.
@@ -34,9 +34,19 @@ from gnclab.paths import progress_dir
 # Days until the next review for each box. Box 0 means "new / due now".
 INTERVALS = [0, 1, 3, 7, 16, 35, 80]
 
-# Oral exam score (0..10) that opens the next module. The examiner skill
-# (.claude/skills/examine/SKILL.md) states the same mark; a test checks it.
+# Exam score (0..10) that opens the next module. The offline exam
+# (gnclab/exam.py, `gnclab exam`), the phone app and the optional Claude
+# examiner skill (.claude/skills/examine/SKILL.md) use the same mark; a test
+# checks the skill.
 PASS_MARK = 7.0
+
+# Exam kinds that can open the next module:
+# - "exam": the offline exam (`gnclab exam`, or the Exams tab of the phone app),
+# - "oral": the optional oral exam in Claude Code (`/examine`),
+# - "written": the phone app's written exam before the offline exam (format 1)
+#   replaced it; kept so that a pass already earned stays a pass.
+# "project", "mock-interview" and "derivation" results never open a module.
+GATE_KINDS = ("exam", "oral", "written")
 
 # Format of state.json. load() migrates older formats.
 STATE_VERSION = 2
@@ -295,23 +305,30 @@ def record_interview(qid: str, score: int, seconds: float) -> None:
         log_event("interview", question=qid, score=score, seconds=round(seconds))
 
 
-def record_exam(module: str, score: float, kind: str, notes: str) -> None:
+def record_exam(module: str, score: float, kind: str, notes: str, **extra: Any) -> None:
+    """Record an exam result. ``extra`` (e.g. the exam format) is stored with it."""
     with _lock():
         state = load()
-        state["exams"].append(
-            {"module": module, "kind": kind, "score": score, "notes": notes,
-             "date": today().isoformat()}
-        )
+        entry = {"module": module, "kind": kind, "score": score, "notes": notes,
+                 "date": today().isoformat()}
+        entry.update(extra)
+        state["exams"].append(entry)
         save(state)
-        log_event("exam", module=module, kind=kind, score=score, notes=notes)
+        log_event("exam", module=module, kind=kind, score=score, notes=notes, **extra)
+
+
+def gate_exams(state: dict[str, Any], module: str) -> list[dict[str, Any]]:
+    """The module's exams that can open the next module (``GATE_KINDS``), oldest first."""
+    return [e for e in state["exams"]
+            if e.get("module") == module and e.get("kind", "oral") in GATE_KINDS]
 
 
 def oral_exams(state: dict[str, Any], module: str) -> list[dict[str, Any]]:
-    """The module's oral exams, oldest first."""
+    """The module's oral exams (Claude Code ``/examine``), oldest first."""
     return [e for e in state["exams"]
             if e.get("module") == module and e.get("kind", "oral") == "oral"]
 
 
 def exam_passed(state: dict[str, Any], module: str) -> bool:
-    """True if an oral exam of the module scored at least ``PASS_MARK``."""
-    return any(e["score"] >= PASS_MARK for e in oral_exams(state, module))
+    """True if an exam of a ``GATE_KINDS`` kind scored at least ``PASS_MARK``."""
+    return any(e["score"] >= PASS_MARK for e in gate_exams(state, module))

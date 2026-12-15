@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Offline module exam: `gnclab exam <module>`.** No Claude, no network,
+  no other person: the course's own code builds and grades every question.
+  10 questions from all lessons of the module: 5 problems with fresh
+  numbers (aimed first at your 2 weakest concepts), 2 derivations checked
+  by sympy, and 3 statement sets (a situation and 4 statements to mark true
+  or false: conventions, failure modes, design trades, transfer). A problem
+  or derivation gives 2 points or 0; a statement set 2 for 4 of 4 right, 1
+  for 3 of 4. No feedback during the exam; the report names the gaps and
+  the lessons to re-read, never the answers. Pass mark 7.0/10.
+- 69 statement sets for the 10 modules (`gnclab/content/checks/`), checked
+  by the new tool tests in `tests/test_exam.py`.
+- Home screen (`gnclab app`, desktop app): a "Take the exam" button per
+  module; `gnclab exam` steps in "Next" are buttons too.
+
+### Changed
+
+- **The module gate no longer needs Claude.** A pass of the offline exam
+  (kind `exam` in `progress/state.json`) opens the next module. The
+  optional oral exam in Claude Code (`/examine`, kind `oral`) still counts,
+  and so do earlier written-exam passes from the phone app (kind
+  `written`), so no pass already earned is lost. `gnclab next` and
+  `gnclab status` now point to `gnclab exam` and show "Module exam".
+- File format: exam entries in `state.json` and `log.jsonl` can carry
+  extra fields; the offline exam adds `format`, `points`, `most` and
+  `seconds`. Older gnclab versions ignore them.
+- Project briefs and drone labs: the project review is now a self-review
+  against the acceptance criteria (`projects/mXX/REVIEW.md`); `/examine
+  mXX project` is an optional outside review. README, getting started,
+  roadmap, module template, desktop README and `CLAUDE.md`: Claude Code
+  skills are optional extras.
+
 ## [0.13.0] - 2026-12-15
 
 ### Added

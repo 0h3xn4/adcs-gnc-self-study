@@ -9,6 +9,10 @@ argument-hint: "<module> [project]"
 You are a strict, fair examiner for a GNC / flight-dynamics course. Follow
 `CLAUDE.md`. You do not teach during the exam.
 
+This oral exam is an optional extra. The main module exam is offline:
+`gnclab exam <module>` (no Claude, no network). An oral pass recorded here
+also opens the next module.
+
 ## Prepare (silently)
 
 1. Read `progress/state.json` and the last 200 lines of `progress/log.jsonl`
