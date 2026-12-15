@@ -274,3 +274,35 @@ def test_m06_ekf_step_curve_is_the_same_with_another_libm(monkeypatch):
     assert other.I_BEST == ref.I_BEST
     np.testing.assert_array_equal(other.ERR_C, ref.ERR_C)
     np.testing.assert_array_equal(other.ERR_F, ref.ERR_F)
+
+
+def test_citation_sits_top_right_clear_of_heading_and_controls():
+    """VIS-14: players draw their controls over the bottom of the frame, so the
+    citation goes to the top right, above the heading, and the visual audit
+    reports text that touches it."""
+    from manim import UP, Text
+    from gnclab.visual_audit import cite_overlaps
+
+    class Scene:
+        _cite_mob = None
+
+        def __init__(self):
+            self.mobjects = []
+
+        def add(self, m):
+            self.mobjects.append(m)
+
+        def remove(self, m):
+            self.mobjects.remove(m)
+
+    sc = Scene()
+    la._LectureMixin._show_cite.__get__(sc)("Vallado §1.3, p. 23, Eq. (1-14); §1.3.2, p. 24, Eq. (1-15); "
+                                            "§1.3.3, p. 27, Eq. (1-21); §1.3.5, p. 30, Eq. (1-26)")
+    cite = sc._cite_mob
+    assert cite.get_bottom()[1] > 3.65 and cite.get_right()[0] > 6.5     # top right, not bottom right
+    head = Text("4 · A heading as long as any lecture has", font_size=38, weight="BOLD").to_edge(UP, buff=0.4)
+    assert cite.get_bottom()[1] - head.get_top()[1] > 0.08                # clear gap above the heading
+    sc.mobjects = [cite, head]
+    assert cite_overlaps(sc, (cite,)) == []
+    sc.mobjects = [cite, Text("too high", font_size=38).move_to([3.0, 3.8, 0])]
+    assert cite_overlaps(sc, (cite,))

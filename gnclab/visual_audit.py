@@ -84,6 +84,27 @@ def _is_descendant(a, b) -> bool:
     return a in b.get_family() or b in a.get_family()
 
 
+def cite_overlaps(scene, ignore=()) -> list[str]:
+    """Text that touches the citation box (top right; visual audit VIS-14).
+    The citation sits outside the content area, so only text that leaves
+    its band (a long heading, a title) can reach it."""
+    cite = getattr(scene, "_cite_mob", None)
+    if cite is None or not _visible(cite):
+        return []
+    cl, cr, cb, ct = cite.get_left()[0], cite.get_right()[0], cite.get_bottom()[1], cite.get_top()[1]
+    out = []
+    for top in scene.mobjects:
+        if top in ignore or not _visible(top):
+            continue
+        for m in top.get_family():
+            if isinstance(m, TEXT_TYPES) and _visible(m):
+                l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
+                if l < cr and r > cl and b < ct and t > cb - 0.03:
+                    out.append(f"citation: '{_label(m)}' touches the citation box")
+                    break
+    return out
+
+
 def check_state(scene, frame_box, ignore=()) -> list[str]:
     is_3d = hasattr(scene, "add_fixed_in_frame_mobjects")
     fixed = set(getattr(scene.camera, "fixed_in_frame_mobjects", set())) if is_3d else set()
@@ -139,6 +160,7 @@ class VisualAuditMixin:
         ignore = (self._cite_mob,) if getattr(self, "_cite_mob", None) is not None else ()
         now = round(self.renderer.time, 1)
         found = check_state(self, box, ignore)
+        found += cite_overlaps(self, ignore)
         if self.renderer.time < self._narrating_until - 0.3:
             content = [m for m in self.mobjects if m not in ignore and _visible(m)]
             if not content:

@@ -41,7 +41,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from manim import (DOWN, LEFT, RIGHT, UP, UL, DR, BLUE_B, GREY_B, WHITE, YELLOW, FadeIn, FadeOut,
+from manim import (DOWN, LEFT, RIGHT, UP, UL, UR, BLUE_B, GREY_B, WHITE, YELLOW, FadeIn, FadeOut,
                    MarkupText, Mobject, MovingCameraScene, Text, ThreeDScene, VGroup, VMobject,
                    Write, config)
 from manim.animation.animation import prepare_animation
@@ -799,7 +799,9 @@ class _LectureMixin(VisualAuditMixin):
             self.wait(left)
 
     def _show_cite(self, cite: str):
-        mob = Text(cite, font_size=18, color=GREY_B).to_corner(DR, buff=0.25)
+        # Top right, above the heading (top at y = 3.6): video players draw their controls over the bottom
+        # of the frame, where the citation used to be (visual audit VIS-14).
+        mob = Text(cite, font_size=CITE_FONT, color=GREY_B).to_corner(UR, buff=CITE_BUFF)
         if hasattr(self, "add_fixed_in_frame_mobjects"):
             self.add_fixed_in_frame_mobjects(mob)
         if self._cite_mob is not None:
@@ -832,6 +834,9 @@ class _LectureMixin(VisualAuditMixin):
         """A section heading at the top; also marks a chapter."""
         self.chapter(text)
         return Text(text, font_size=38, weight="BOLD", color=WHITE).to_edge(UP, buff=0.4)
+
+
+CITE_FONT, CITE_BUFF = 16, 0.08   # citation: top-right corner, between the frame edge and the heading
 
 
 def _bracketed(rows, decimals: int) -> str:

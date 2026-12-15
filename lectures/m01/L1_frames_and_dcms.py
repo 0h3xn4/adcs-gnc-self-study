@@ -5,7 +5,7 @@ from scratch in v7 on a fixed layout grid:
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Most slides use a left panel (picture) and a right panel (numbers and
 formulas), split at x = 0. Rules kept by the code:
