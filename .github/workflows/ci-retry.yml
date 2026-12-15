@@ -1,0 +1,51 @@
+name: ci-retry
+# Re-runs the failed jobs of a workflow run when GitHub, not the code, made
+# it fail. The usual case: a macos-latest (arm64) job is cancelled after
+# about 20 minutes with "The job was not acquired by Runner of type hosted
+# even after multiple attempts" (too few macOS arm64 runners). Without a
+# re-run, that red run blocks safemerge.sh and can leave a release without
+# its installers.
+#
+# .github/scripts/ci_retry.py decides. It re-runs only when every failed job
+# failed because of the runner (by its annotations), no newer run of the
+# workflow exists for the branch, and the run has had fewer than 3 attempts.
+# A real failure (test, build, timeout) is never re-run.
+#
+# workflow_run always runs this file from main, also for pull request runs.
+# The job checks out only main's .github/scripts and runs no pull request
+# code, so the write permission below is safe.
+on:
+  workflow_run:
+    workflows: [tool-tests, desktop, fresh-install, dependency-audit, release, android-app, book]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'cancelled' ||
+      github.event.workflow_run.conclusion == 'timed_out' ||
+      github.event.workflow_run.conclusion == 'startup_failure'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write   # re-run the failed jobs
+      checks: read     # read the job annotations
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Re-run if only the runner failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 .github/scripts/ci_retry.py --repo "$GITHUB_REPOSITORY" --run-id "$RUN_ID"
