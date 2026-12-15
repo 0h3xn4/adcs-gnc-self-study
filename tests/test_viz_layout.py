@@ -44,11 +44,12 @@ def _drawn_texts(fig):
     hidden = set()          # tick labels of ticks outside the axis range are not drawn
     for ax in fig.axes:
         for axis in [ax.xaxis, ax.yaxis] + ([ax.zaxis] if hasattr(ax, "zaxis") else []):
-            lo, hi = sorted(axis.get_view_interval())
+            scale = axis.get_transform()    # compare in the axis scale (log axes: decades)
+            lo, hi = sorted(scale.transform(list(axis.get_view_interval())))
             eps = 1e-9 * max(1.0, abs(hi - lo))
             for t in axis.get_major_ticks() + axis.get_minor_ticks():
                 loc = t.get_loc()
-                if loc is None or not lo - eps <= loc <= hi + eps:
+                if loc is None or not lo - eps <= scale.transform([loc])[0] <= hi + eps:
                     hidden.update((id(t.label1), id(t.label2)))
     out = []
     for t in fig.findobj(Text):
@@ -89,6 +90,11 @@ def figures(monkeypatch):
 
     monkeypatch.setattr(plt, "show", show)
     monkeypatch.setattr(ipywidgets, "interact", interact)
+    # matplotlib's own defaults (DejaVu Sans), as a learner has them: a system matplotlibrc
+    # (another font) would change every text box
+    style = matplotlib.rc_context()
+    style.__enter__()
+    matplotlib.style.use("default")
 
     def run(code):
         code = "\n".join(line for line in code.splitlines() if not line.startswith("%"))
@@ -99,6 +105,7 @@ def figures(monkeypatch):
 
     yield run
     plt.close("all")
+    style.__exit__(None, None, None)
 
 
 @pytest.mark.parametrize("code", _cells())
@@ -109,7 +116,7 @@ def test_no_text_runs_into_other_text(figures, code):
         assert not text_overlaps(fig), f"figure {k}: " + "; ".join(text_overlaps(fig))
 
 
-def test_the_check_finds_crowded_3d_ticks():
+def test_the_check_finds_crowded_3d_ticks(figures):
     """The check itself: default 3-D ticks of a small figure run into each other."""
     fig = plt.figure(figsize=(5, 5))
     ax = fig.add_subplot(projection="3d")

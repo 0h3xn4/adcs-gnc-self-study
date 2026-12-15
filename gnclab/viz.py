@@ -50,7 +50,7 @@ def tidy_3d(ax, nbins=4, labelpad=8):
     from matplotlib.ticker import MaxNLocator
 
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
-        axis.set_major_locator(MaxNLocator(nbins=nbins))
+        axis.set_major_locator(MaxNLocator(nbins=nbins, prune="lower"))
         axis.labelpad = labelpad
     ax.tick_params(labelsize=8, pad=1)
 
