@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.14.0] - 2026-12-15
 
 ### Added
 
@@ -21,6 +21,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   by the new tool tests in `tests/test_exam.py`.
 - Home screen (`gnclab app`, desktop app): a "Take the exam" button per
   module; `gnclab exam` steps in "Next" are buttons too.
+
+- **Printable textbook.** Each release has `ADCS-GNC-Textbook.pdf`
+  (A4, about 250 pages: one chapter per module, the lesson text and maths,
+  the explorer figures, the programming exercises with their function
+  contracts, the derivations, about 220 numbered exercises and the module
+  project as homework) and a separate answer booklet
+  `ADCS-GNC-Textbook-Answers.pdf` (numeric answers with the drill's "why"
+  line only; no derivation results, no reference code). Build both with
+  `python -m gnclab.book` (needs pandoc and XeLaTeX). The new workflow
+  `book.yml` builds them on pull requests and attaches them to each
+  release.
 
 ### Changed
 
@@ -53,6 +64,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the desktop README now name the platforms: Linux, native Windows, WSL and
   the Android app. Releases that already have the macOS installers keep
   them.
+
+### Fixed
+
+- Drill (M10, quaternion renormalisation without a square root): the
+  prompt and the "why" line no longer state the result of derivation
+  m10.D5. A new tool test fails if any drill text contains a derivation
+  result.
+
+### Lesson corrections
+
+- M10 L4: the confidence formula `alpha = 1 - confidence` is now shown as
+  maths (it was printed as raw text).
 
 ## [0.13.0] - 2026-12-15
 
