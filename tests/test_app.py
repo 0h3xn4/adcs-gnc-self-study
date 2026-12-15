@@ -417,3 +417,92 @@ def test_lecture_routes(app_server):
         opener.open(f"{base}/gnclab/lectures/files/..%2F..%2Fprogress%2Fstate.json", timeout=10)
     r = json.loads(_post(opener, xsrf, f"{base}/gnclab/api/lectures/m01.L1", {"action": "delete"}).read())
     assert r == {"deleted": True} and not (folder / "m01-L1.mp4").exists()
+
+
+# ---- layout in a real browser (visual audit 2026-12-15) ---------------------------
+# Needs Playwright with Chromium: CI runs these in the e2e job on Linux (GNCLAB_UI=1).
+
+UI = os.environ.get("GNCLAB_UI") == "1"
+ui = pytest.mark.skipif(not UI, reason="browser layout tests: set GNCLAB_UI=1 (needs Playwright)")
+
+
+@pytest.fixture(scope="module")
+def browser():
+    from playwright.sync_api import sync_playwright   # GNCLAB_UI=1 without Playwright fails here
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
+
+
+def _home(browser, srv, width=800, height=560, scheme="light"):
+    page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
+    page.goto(f"{srv['base']}/gnclab?token={srv['token']}")
+    page.wait_for_selector("details.module")
+    for summary in page.query_selector_all("details.module:not([open]) > summary"):
+        summary.click()               # every module open: every lesson row is on the page
+    return page
+
+
+# Contrast of each element's text against the card behind it (WCAG relative luminance).
+_CONTRAST_JS = """(sel) => {
+  const lum = (c) => { const v = c.match(/[\\d.]+/g).slice(0, 3).map((x) => { x /= 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const bg = (el) => { for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor;
+    if (!/rgba\\(.*, 0\\)$/.test(c) && c !== "transparent") return c; } return "rgb(255, 255, 255)"; };
+  return [...document.querySelectorAll(sel)].map((el) => {
+    const a = lum(getComputedStyle(el).color), b = lum(bg(el));
+    return [el.textContent.trim().slice(0, 30), (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)];
+  });
+}"""
+
+
+@ui
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_layout_nothing_leaves_the_smallest_window(browser, app_server, scheme):
+    """VIS-01, VIS-05: at the desktop app's minimum size every button stays inside. 780 px:
+    the window is at least 800 px, less a classic Windows scroll bar (17 px)."""
+    page = _home(browser, app_server, width=780, scheme=scheme)
+    out = page.evaluate("""() => [...document.querySelectorAll('button, a, .chip, td')]
+        .filter((e) => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+        .map((e) => e.textContent.trim().slice(0, 30))""")
+    assert not out, f"outside the window: {out[:10]}"
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    page.close()
+
+
+@ui
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_layout_text_contrast(browser, app_server, scheme):
+    """VIS-02, VIS-03: links and primary buttons are readable in both themes (WCAG AA 4.5:1)."""
+    page = _home(browser, app_server, width=1280, height=860, scheme=scheme)
+    for sel in ("#next a", "button.primary", "button:not(.primary)", ".chip.ok", ".chip.bad"):
+        low = [(t, round(c, 2)) for t, c in page.evaluate(_CONTRAST_JS, sel) if c < 4.5]
+        assert not low, f"{sel}: {low[:5]}"
+    page.close()
+
+
+@ui
+def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
+    """VIS-04: the JupyterLab frame does not slide under the top bar."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    top, bar = page.evaluate("[document.getElementById('lab').getBoundingClientRect().top,"
+                             " document.querySelector('.top').getBoundingClientRect().bottom]")
+    assert top >= bar - 0.5
+    assert page.is_hidden("#refresh")           # VIS-12: Refresh is for the home screen only
+    page.close()
+
+
+@ui
+def test_layout_terminal_shows_only_the_command(browser, app_server):
+    """VIS-06: the terminal panel runs the command itself: no shell prompt, no echoed command."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").first.get_by_role("button", name="Drill", exact=True).click()
+    page.wait_for_function("document.querySelector('.xterm-rows') && /answer>/.test(document.querySelector('.xterm-rows').innerText)",
+                           timeout=60000)
+    text = page.inner_text(".xterm-rows")
+    assert "gnclab drill" not in text and "$ " not in text.split("answer>")[0]
+    page.click("#panel-close")
+    page.close()

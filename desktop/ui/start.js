@@ -5,11 +5,13 @@
 const statusEl = document.getElementById("status");
 const logEl = document.getElementById("log");
 const hintEl = document.getElementById("hint");
+const spinEl = document.getElementById("spin");
 
 function show(ev) {
   const { text, error, log } = ev.payload;
   statusEl.textContent = text;
   statusEl.classList.toggle("error", Boolean(error));
+  spinEl.hidden = Boolean(error);
   if (log) { logEl.hidden = false; logEl.textContent = log; }
   if (error) hintEl.textContent = "Close the app and start it again. If this happens again, send the log above to the course owner.";
 }

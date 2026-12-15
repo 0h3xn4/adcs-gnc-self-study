@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gnclab"
-version = "0.14.0"
+version = "0.14.2"
 description = "Interactive GNC/flight-dynamics learning program: short reads, auto-graded exercises, drills and a review queue."
 requires-python = ">=3.11"
 dependencies = [
@@ -26,6 +26,9 @@ dependencies = [
 [project.optional-dependencies]
 # Tool self-tests (tests/). nbclient runs the lesson notebooks in tests/test_e2e.py.
 test = ["nbclient>=0.10"]
+# Layout tests of the home screen in a real browser (tests/test_app.py, GNCLAB_UI=1).
+# After the install: python -m playwright install chromium
+ui = ["playwright>=1.50"]
 lectures = ["manim>=0.18", "kokoro-onnx>=0.4", "soundfile>=0.12", "faster-whisper>=1.0"]
 
 [project.scripts]
