@@ -16,3 +16,5 @@ lessons/**/*.ipynb
 /progress/*
 !/progress/.gitkeep
 /PROGRESS.md
+# Printable textbook (python -m gnclab.book)
+/build/

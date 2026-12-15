@@ -1,0 +1,30 @@
+% Preamble of the course textbook (pandoc + XeLaTeX), see gnclab/book.
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+% Text characters that Latin Modern Roman lacks (gnclab.book.with_fallback_fonts).
+\newfontfamily\gnclabmathfamily{Latin Modern Math}
+\newfontfamily\gnclabwidefamily{DejaVu Serif}[Scale=0.9]
+\newcommand{\gnclabmathfont}[1]{{\gnclabmathfamily #1}}
+\newcommand{\gnclabwidefont}[1]{{\gnclabwidefamily #1}}
+% Long code lines wrap instead of running into the margin.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+% Running heads: chapter on the left, section on the right.
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\usepackage[a4paper,inner=28mm,outer=22mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlength{\emergencystretch}{6em}
+\usepackage{xurl}
+\raggedbottom
+% unicode-math has no \boldsymbol (the lessons use it for bold Greek vectors).
+\AtBeginDocument{\providecommand{\boldsymbol}[1]{\symbf{#1}}}
+% Figures stay where the lesson puts them (the text refers to them).
+\usepackage{float}
+\floatplacement{figure}{H}

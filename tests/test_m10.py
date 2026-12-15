@@ -256,7 +256,7 @@ def test_norm_newton_drill_and_D5():
     rng = np.random.default_rng(11)
     for _ in range(30):
         p = g_norm_newton(rng)
-        s = _val(p.prompt, "|q|^2 =")
+        s = _val(p.prompt, "|q|^2 = s =")
         q = np.array([0, 0, 0, np.sqrt(s)])
         q = q * (1.5 - 0.5 * q @ q)
         assert np.isclose(p.answer, np.linalg.norm(q), atol=1e-12)
@@ -416,3 +416,14 @@ def test_hover_thrust_drill_vs_wrench_balance():
         else:
             ref = f[0]
         assert answers.matches(np.asarray(ref, dtype=float), p.answer, p.atol, p.rtol)
+
+
+def test_norm_newton_drill_does_not_give_away_D5():
+    """The drill uses the D5 result but never states it (prompt or why)."""
+    from gnclab.content.m10 import g_norm_newton
+    rng = np.random.default_rng(13)
+    for _ in range(10):
+        p = g_norm_newton(rng)
+        text = (p.prompt + " " + p.why).replace(" ", "")
+        for leak in ("(3-s)/2", "(3-|q|^2)/2", "1.5-0.5", "3/2eps^2"):
+            assert leak not in text

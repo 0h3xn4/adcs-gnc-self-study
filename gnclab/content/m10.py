@@ -263,12 +263,12 @@ def g_float_spacing(rng) -> Problem:
 def g_norm_newton(rng) -> Problem:
     s = float(_r(rng.uniform(0.95, 1.05), 4))
     return Problem(
-        prompt=(f"A quaternion has |q|^2 = {s:.4f}. Flight code scales it by (3 - |q|^2)/2 "
-                "instead of 1/|q|.\nGive the norm after this one correction."),
+        prompt=(f"A quaternion has |q|^2 = s = {s:.4f}. Flight code renormalises it without a "
+                "square root: it multiplies q by the first-order Taylor polynomial of 1/sqrt(s) "
+                "about s = 1 (your result of m10.D5).\nGive the norm after this one correction."),
         answer=np.sqrt(s) * (3 - s) / 2, atol=1e-6,
-        why=("(3 - s)/2 is the first-order Taylor polynomial of 1/sqrt(s) at s = 1. With |q| = 1 + eps: "
-             "(1 + eps)(3 - (1 + eps)^2)/2 = 1 - 3/2 eps^2 - 1/2 eps^3, so the norm error drops from "
-             "eps to about -3/2 eps^2, without a sqrt."),
+        why=("The new norm is |q| times your D5 polynomial evaluated at s = |q|^2. One correction "
+             "turns a norm error eps into an error of second order in eps, without a sqrt."),
     )
 
 
