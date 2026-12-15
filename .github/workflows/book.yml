@@ -1,0 +1,112 @@
+name: book
+# Builds the printable textbook from the course sources (python -m gnclab.book):
+#   ADCS-GNC-Textbook.pdf          chapters, figures, exercises, chapter projects
+#   ADCS-GNC-Textbook-Answers.pdf  answers to the numbered numeric exercises
+#
+# - pull_request: builds both PDFs when the book's sources change and keeps
+#   them as a workflow artifact ("textbook"), so a reviewer can look at them.
+# - workflow_call: release.yml runs it after it created a release (input
+#   tag). The book is built from that tag and attached to its release.
+# - workflow_dispatch: Actions > book > "Run workflow" (branch main);
+#   optional input tag, empty = latest release. Replaces the two PDFs there.
+#
+# Releases older than the book (no gnclab/book/ at the tag) are skipped.
+# Actions are pinned to commit SHAs (the comment names the tag).
+on:
+  pull_request:
+    paths:
+      - "lessons/**"
+      - "projects/**"
+      - "docs/conventions.md"
+      - "docs/glossary.md"
+      - "gnclab/**"
+      - ".github/workflows/book.yml"
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z); empty = latest release
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z); empty = latest release
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: book-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  book:
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # attach the PDFs to a release (not used on pull requests)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Which release?
+        id: tag
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          TAG=${INPUT_TAG:-$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)}
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/contents/gnclab/book/__init__.py?ref=$TAG" --silent 2>/dev/null; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$TAG has no textbook build (older release)"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
+        with:
+          ref: ${{ steps.tag.outputs.tag }}   # empty on pull requests: the PR
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install pandoc and TeX Live (XeLaTeX)
+        if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc texlive-xetex \
+            texlive-latex-extra texlive-fonts-recommended lmodern fonts-dejavu-core poppler-utils
+      - name: Build the textbook
+        if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
+        env:
+          MPLBACKEND: Agg
+        run: |
+          pip install -e . -c constraints.txt
+          # Same dates in the PDF for the same commit.
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python -m gnclab.book --out build/book
+          ls -l build/book/*.pdf
+          {
+            echo "### Textbook"
+            for f in build/book/*.pdf; do
+              echo "- $(basename "$f"): $(pdfinfo "$f" 2>/dev/null | awk '/^Pages:/{print $2}') pages, $(du -h "$f" | cut -f1)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: textbook
+          path: build/book/*.pdf
+          retention-days: 14
+      - name: Attach the PDFs to the release
+        if: github.event_name != 'pull_request' && steps.tag.outputs.build == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh release upload "$TAG" build/book/ADCS-GNC-Textbook.pdf \
+            build/book/ADCS-GNC-Textbook-Answers.pdf --repo "$GITHUB_REPOSITORY" --clobber

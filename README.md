@@ -18,6 +18,11 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 - **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
   sympy-checked derivations, 119 interview questions, 10 portfolio projects
   and 7 drone labs. Plan and rationale: [docs/roadmap.md](docs/roadmap.md).
+- **Printable textbook:** each [release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
+  has `ADCS-GNC-Textbook.pdf` (all lessons as chapters, figures, numbered
+  exercises, chapter projects as homework) and a separate answer booklet
+  `ADCS-GNC-Textbook-Answers.pdf` (numeric answers only). Build them
+  yourself with `python -m gnclab.book` (needs pandoc and XeLaTeX).
 - **Progress:** `gnclab status`, or `gnclab status --write` for a local
   `PROGRESS.md`. Your progress stays on your computer (git ignores it).
 
