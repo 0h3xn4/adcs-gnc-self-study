@@ -55,7 +55,7 @@ compares them with other books and libraries.
 
 | Way | What you get | Get it |
 | --- | --- | --- |
-| **Desktop app** (Windows, macOS, Linux) | Everything in one installer: Python, JupyterLab, the C compiler, the course, a home screen and the lectures. No terminal, no git. | Installer from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app) |
+| **Desktop app** (Windows, Linux) | Everything in one installer: Python, JupyterLab, the C compiler, the course, a home screen and the lectures. No terminal, no git. | Installer from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app) |
 | **Computer with Python and git** | The full course from this repository, with `git pull` updates. Best for the drone labs. | [Getting started, steps 1 to 4](docs/getting-started.md#1-what-you-need), or the [short version](#start-under-1-hour-to-your-first-green-check) below |
 | **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and the module exams. Not the hardware work. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
 | **Lectures only** | The 42 video lectures as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
@@ -211,10 +211,10 @@ About the notebooks:
 | Platform | Status |
 | --- | --- |
 | Linux | Supported. CI tests every change on Ubuntu, and a fresh install from the getting-started page. |
-| macOS | Supported. CI runs the tool tests and a fresh install on macOS. |
 | Windows (native) | Supported. CI runs the tool tests, every grader and notebook, and a fresh install in PowerShell on a computer without gcc. Module 10 uses `zig cc`, which pip installs with gnclab. |
 | Windows (WSL) | Supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). The drone labs work better here (USB tools). |
-| Desktop app | Windows 10/11 (x64), macOS 11+ (Apple silicon and Intel), Linux (x64, AppImage or .deb). Not code-signed: the first start shows a warning ([getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)). |
+| Desktop app | Windows 10/11 (x64), Linux (x64, AppImage or .deb). Not code-signed: the first start shows a warning ([getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)). |
+| macOS | Not supported: no installer, no tests in CI. Use Linux, Windows or the phone app. |
 | ADCS Academy | Android 7 or newer, about 620 MB, works offline. Each new version needs an uninstall first: save your progress to a file in the app before (Progress tab). No iPhone version. |
 
 The fresh-install check (`.github/workflows/fresh-install.yml`) runs the
@@ -287,8 +287,7 @@ everything for the lessons, graders and notebooks. Two parts are extra:
 
 - **C compiler** (Module 10): `gcc` with the C library headers on Linux and
   WSL (`sudo apt install build-essential` on Debian or Ubuntu; the package
-  `gcc` alone misses `math.h` on Ubuntu 26.04 in WSL); on macOS, the Xcode
-  command line tools (`xcode-select --install`). On native Windows,
+  `gcc` alone misses `math.h` on Ubuntu 26.04 in WSL). On native Windows,
   nothing: pip installs `zig cc` (package `ziglang`, about 100 MB) with
   gnclab. gnclab looks for `gcc`, `clang`, `cc`, then `zig cc`; set
   `GNCLAB_CC` to choose one, for example `GNCLAB_CC=clang`.

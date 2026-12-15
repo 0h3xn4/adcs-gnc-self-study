@@ -242,7 +242,7 @@ def test_layout_grid_reads_the_lecture_module():
 # The best central-difference step ("about two millimeters") sits where the
 # rounding error of h(x) meets the truncation error. Rounding error is noise at
 # the last bit of hypot/arctan2, and those last bits differ between C libraries
-# (glibc versions, macOS). Before the fix, one-ulp changes moved the best step
+# (glibc versions, Windows). Before the fix, one-ulp changes moved the best step
 # to 3-6 mm and the script's numeric self-check stopped the render.
 
 def _last_bit_changed(fn):

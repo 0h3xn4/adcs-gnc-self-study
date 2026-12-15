@@ -33,7 +33,7 @@ ws = _Workspace(os.environ.get("GNCLAB_WS_M03", "workspace.m03_orbits"))
 def time_limit(seconds: float, what: str):
     """Fail (instead of hanging) if the block runs longer than `seconds`.
 
-    Uses SIGALRM where available (Linux, macOS, main thread); elsewhere it
+    Uses SIGALRM where available (Linux and WSL, main thread); elsewhere it
     is a no-op.
     """
     usable = hasattr(signal, "SIGALRM") and threading.current_thread() is threading.main_thread()

@@ -1,6 +1,6 @@
 # Fresh install on native Windows, the way a new colleague does it:
 # docs/getting-started.md steps 3 and 4, in PowerShell (the same commands
-# as fresh_install.sh on Linux, macOS and WSL).
+# as fresh_install.sh on Linux and WSL).
 #
 # Run it from the root of a fresh clone. $env:PYTHON selects the
 # interpreter (default: python). The computer has no gcc: Module 10 uses

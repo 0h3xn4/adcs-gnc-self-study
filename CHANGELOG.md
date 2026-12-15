@@ -39,6 +39,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   roadmap, module template, desktop README and `CLAUDE.md`: Claude Code
   skills are optional extras.
 
+### Removed
+
+- **macOS support.** No intended user of the course has a Mac. Releases no
+  longer carry the macOS desktop installers (`..._aarch64.dmg`,
+  `..._x64.dmg`), and CI no longer tests on macOS (tool tests, fresh
+  install, desktop app build). `gnclab.cbuild` drops its macOS code
+  (`.dylib` names, the Mach-O `nm -m` reader). README, getting started and
+  the desktop README now name the platforms: Linux, native Windows, WSL and
+  the Android app. Releases that already have the macOS installers keep
+  them.
+
 ## [0.13.0] - 2026-12-15
 
 ### Added

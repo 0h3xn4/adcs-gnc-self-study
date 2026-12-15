@@ -1,6 +1,6 @@
 """Smoke test of the Python inside the desktop app (run it WITH that Python).
 
-    desktop/src-tauri/resources/python/bin/python3 desktop/smoke_bundle.py   (macOS, Linux)
+    desktop/src-tauri/resources/python/bin/python3 desktop/smoke_bundle.py   (Linux)
     desktop\\src-tauri\\resources\\python\\python.exe desktop\\smoke_bundle.py   (Windows)
 
 It installs the packed course into a temporary folder, as the app does on
