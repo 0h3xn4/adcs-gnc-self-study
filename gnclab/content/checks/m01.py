@@ -30,8 +30,9 @@ CHECKS = [
                "correctly."),
        (False, "Euler's rotation theorem holds only for rotations smaller than 180 deg.")]),
     C("m01.C3", "m01.L1", "Active versus passive rotations",
-      "A colleague's simulator 'rotates vectors by the attitude'. Your attitude code and "
-      "theirs disagree by a sign in every off-diagonal term.",
+      "A colleague's simulator 'rotates vectors by the attitude'. For test rotations about "
+      "one coordinate axis, your attitude code and theirs disagree by a sign in every "
+      "off-diagonal term.",
       [(True, "The active and the passive matrix for the same axis and angle are transposes "
               "of each other."),
        (True, "In the passive convention the physical vector stays the same; only its "
@@ -64,7 +65,8 @@ CHECKS = [
        (True, "With the M&C product, quaternions compose in the same order as the DCM "
               "chain."),
        (True, "Mixing the two product conventions reverses the order of compositions."),
-       (False, "Hamilton and M&C quaternions differ only in where the scalar is stored."),
+       (False, "The Hamilton and M&C quaternion conventions differ only in where the "
+               "scalar is stored."),
        (False, "Eigen stores the scalar last, so Eigen uses the JPL (Shuster) convention."),
        (False, "A unit test with one rotation about a single axis catches every product "
                "convention error.")]),

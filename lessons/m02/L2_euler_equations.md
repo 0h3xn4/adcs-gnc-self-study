@@ -57,14 +57,14 @@ steps to this $\mathbf H$:
 
 $$ I\dot{\boldsymbol\omega} = -\boldsymbol\omega\times(I\boldsymbol\omega + \mathbf h) - \dot{\mathbf h} + \boldsymbol\tau $$
 
-(M&C §3.3.5.1). $\dot{\mathbf h}$ is the derivative seen in B.
+(M&C Problem 3.8, p. 120). $\dot{\mathbf h}$ is the derivative seen in B.
 The wheels act on the body through $-\dot{\mathbf h}$: this is how a wheel
 controls attitude. **Convention note:** M&C's main text (Eqs. 3.139–3.147)
 splits $\mathbf H$ differently. There, the wheel momentum is the wheel's
 axial momentum relative to *inertial* space, and $I$ leaves out the wheels'
 axial inertia. In that form the rate of the wheel momentum is exactly the
 motor torque, and the body feels its negative (Newton's third law, M&C
-p. 102). Both forms describe the same motion (M&C §3.3.5.1). The term
+p. 102). Both forms describe the same motion (M&C Problem 3.8, p. 120). The term
 $\boldsymbol\omega\times\mathbf h$ couples the stored wheel momentum to
 the body rate (M&C calls the $\boldsymbol\omega\times\mathbf H$ terms
 gyroscopic torques, p. 112). So a wheel at constant speed still changes

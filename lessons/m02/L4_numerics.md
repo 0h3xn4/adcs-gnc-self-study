@@ -10,8 +10,9 @@
 
 Constants used in this course: $\mu_\oplus = 3.986004418\times10^{14}$ m³/s²,
 $R_\oplus = 6378137.0$ m (both Vallado §1.3.5, p. 31),
-$J_2 = 1.08262668\times10^{-3}$ ($J_2$ comes in Module 4; Vallado p. 547
-gives 0.0010826269).
+$J_2 = 1.08262668\times10^{-3}$ ($J_2$ comes in Module 4; it is
+$-\sqrt5\,\bar C_{2,0}$ with $\bar C_{2,0}$ from Vallado's constants table, inside
+back cover, and Eq. 8-23, p. 547; the table prints it rounded, 0.0010826267).
 
 ---
 
@@ -78,8 +79,12 @@ $$ \delta H = \max_k \frac{\|\mathbf H_N(t_k) - \mathbf H_N(t_0)\|}{\|\mathbf H_
 \delta T = \max_k \frac{|T(t_k) - T(t_0)|}{T(t_0)} $$
 
 measures the integration error without any reference solution. With
-fourth-order global error it should shrink by about $2^4 = 16$ when you
-halve $\Delta t$. A drift that does **not** shrink with $\Delta t$ does not
+fourth-order global error, the error of the state shrinks by about
+$2^4 = 16$ when you halve a small enough $\Delta t$ (Vallado §8.5, p. 529).
+A drift must shrink **at least** that fast. It can shrink faster:
+$\delta T$ often drops by about 20 to 32 per halving. For a pure oscillation
+the energy error of RK4 drops by about $2^5 = 32$ (use your D8 result to
+see why). A drift that does **not** shrink with $\Delta t$ does not
 come from the step size. Look for an error in the model: a wrong sign, a
 wrong frame for $I$, or a torque that is not really zero. Why does $\delta H$ see attitude errors,
 but $\delta T$ does not?

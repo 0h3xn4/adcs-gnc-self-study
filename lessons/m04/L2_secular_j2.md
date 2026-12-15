@@ -105,8 +105,9 @@ northern latitudes (Vallado §9.9.2, p. 714).
 ### Frozen orbits (the idea)
 
 The odd zonal harmonic $J_3$ (Earth: $J_3 \approx -2.5327\times10^{-6}$,
-Vallado p. 1108) is not symmetric about the equator (Vallado §8.6.1,
-Fig. 8-4). With J2 and J3, the mean eccentricity vector
+Vallado, Constants and Conversions table) is not symmetric about the
+equator (Vallado §8.6.1, Fig. 8-4). With J2 and J3, and for starting
+values close to the frozen values, the mean eccentricity vector
 $(e\cos\omega, e\sin\omega)$ moves on a closed circle. The centre of
 that circle is the **frozen orbit** (Vallado §11.4.4, pp. 886–887). To
 first order in $e$, and away from the critical inclination, it is at
@@ -118,8 +119,9 @@ Vallado's examples give $e_f \approx 0.001$ (Landsat, NROSS). A frozen
 orbit minimises the variations in altitude (Vallado §11.4.4). Note: the
 frozen condition is on the **mean** $e$ and $\omega$. To start a
 propagator there, add the short-period terms to get osculating values
-(Vallado p. 886). If you start away from the fixed point, $e$ and
-$\omega$ circle around it.
+(Vallado p. 886). If you start close to the frozen point but not on it,
+$e$ and $\omega$ circle around it. Farther away, the path is no longer a
+circle (Vallado p. 887).
 
 ### Measuring a secular rate
 

@@ -581,7 +581,12 @@ def book_md(fig_dir: Path, *, figures: bool = True, modules: list[str] | None = 
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"[\s\\]", "", text)
+    """Text -> form for spotting a derivation result in printed text.
+
+    Ignores spacing, backslashes, ``*``, brackets and underscores, and reads
+    ``**`` as ``^``, so that "3*mu/R**3*(I3 - I2)" and "3 mu/R^3 (I3-I2)" match.
+    """
+    return re.sub(r"[\s\\*()\[\]{}_]", "", text.replace("**", "^"))
 
 
 def safe_why(why: str, module: Module) -> str:

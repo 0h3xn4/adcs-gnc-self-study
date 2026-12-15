@@ -71,12 +71,15 @@ $Q$ with one matrix exponential (M&C Eqs. 6.56–6.58). The grader uses it.
 
 ### Jacobians: derive, then test
 
-An analytic Jacobian is fast and exact, but sign errors are easy. Always
-test it against **central finite differences**:
+An analytic Jacobian is fast and exact, but sign errors are easy. In this
+course you test it against **central finite differences** (Vallado §10.4.1,
+Eq. 10-17, p. 764):
 
 $$ \frac{\partial h}{\partial x_j} \approx \frac{h(\mathbf x + \varepsilon\mathbf e_j) - h(\mathbf x - \varepsilon\mathbf e_j)}{2\varepsilon} $$
 
-Try several step sizes $\varepsilon$ and watch how the agreement changes.
+Vallado notes that the central form is more accurate than the one-sided
+form, but needs more function evaluations. Try several step sizes
+$\varepsilon$ and watch how the agreement changes.
 Derive the bearing row yourself (D1). Check
 what the range row and bearing row look like geometrically: one is along the
 line of sight, one is across it.
@@ -102,10 +105,10 @@ conversion is biased (Wang & Bao 2020, §I–II). For large $\sigma_\theta$
 the linearised Gaussian misses this bias and the spread along the line of
 sight that the curvature causes. So the EKF is **overconfident** in that
 direction: its $P$ is smaller than the real error. The drills of this
-lesson let you compute both effects. Lesson 5 reduces them with the
-unscented transform.
+lesson let you compute the bias, and the spread across the line of sight.
+Lesson 5 reduces these errors with the unscented transform.
 
-### Consistency: NEES
+### Consistency: NEES and NIS
 
 In simulation you know the truth. The normalised estimation error squared
 
@@ -119,6 +122,15 @@ freedom. A filter is consistent if $\bar\epsilon_k$ stays inside the
 two-sided bounds (for example 99%). Above the band: overconfident. Below:
 too pessimistic (Chen et al. 2023, §III.B). More runs give a tighter band.
 The graders of this module use this test at most time steps.
+
+On real data you do not know the truth. Then use the innovations
+$\boldsymbol\nu$ and their covariance $S$ from the table above. For a
+consistent filter, the innovations are a zero-mean, white sequence with
+covariance $S$ (Chen et al. 2018, §II.A, Eqs. 13–15). The normalised
+innovation squared (NIS) $\boldsymbol\nu^T S^{-1}\boldsymbol\nu$ is then
+$\chi^2$ with $m$ degrees of freedom, where $m$ is the dimension of
+$\mathbf z$ (Chen et al. 2018, §II.B, Eq. 19). You can compute it from
+real sensor logs.
 
 ---
 

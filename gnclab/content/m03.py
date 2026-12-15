@@ -8,8 +8,9 @@ Conventions:
   the graders use SI units (m, m/s, rad).
 * mu_Earth = 398600.4418 km^3/s^2, R_E = 6378.137 km (WGS-84 a),
   WGS-84 e^2 = 6.69437999014e-3. Sources: Vallado 4th ed., constants
-  table inside the back cover (mu, R_E); M&C 2.6.3 p. 34 and Karney,
-  arXiv:1109.4448, Table 1 (WGS-84 a, f, e^2). Claims table: sources/m03.md.
+  table inside the back cover (mu, R_E); WGS-84 a also M&C 2.6.3 p. 34;
+  exact f and e^2: Karney, arXiv:1109.4448, Table 1 (M&C p. 34 gives only
+  f ~ 1/298.257 and e = 0.0818). Claims table: sources/m03.md.
 * Classical elements [a, e, i, raan, argp, nu]; a < 0 for a hyperbola.
 * DCMs are passive (Module 1): A_PN = R3(argp) R1(i) R3(raan) maps ECI
   components to perifocal components; ECEF = R3(GMST) ECI.
@@ -70,9 +71,10 @@ def g_sma_from_rv(rng) -> Problem:
     a = 1.0 / (2.0 / r - v * v / MU)
     return Problem(
         prompt=(f"A satellite is at r = {r:.1f} km with speed v = {v:.3f} km/s.\n"
-                f"mu = {MU} km^3/s^2. Give the semi-major axis a (km)."),
+                f"mu = {MU} km^3/s^2. Give the semi-major axis a (km). Use your m03.D1 result."),
         answer=a, atol=0.5, rtol=1e-4, unit="km",
-        why="Energy: v^2/2 - mu/r = -mu/(2a), so a = 1 / (2/r - v^2/mu).",
+        why=("Solve your m03.D1 result (vis-viva) for a. Or in two steps: eps = v^2/2 - mu/r, "
+             "then a = -mu/(2 eps) (Vallado 1.3.3)."),
     )
 
 
@@ -84,9 +86,10 @@ def g_visviva_speed(rng) -> Problem:
     v = np.sqrt(MU * (2.0 / r - 1.0 / a))
     return Problem(
         prompt=(f"Orbit with a = {a:.0f} km. The satellite is at r = {r:.0f} km.\n"
-                f"mu = {MU} km^3/s^2. Give its speed (km/s)."),
+                f"mu = {MU} km^3/s^2. Give its speed (km/s). Use your m03.D1 result."),
         answer=v, atol=1e-3, rtol=1e-4, unit="km/s",
-        why="Vis-viva: v^2 = mu (2/r - 1/a).",
+        why=("Your m03.D1 result (vis-viva, Vallado 1.3.3) gives the speed from r and a only. "
+             "You do not need e."),
     )
 
 
@@ -274,9 +277,10 @@ def g_newton_step(rng) -> Problem:
     E1 = M - (M - e * np.sin(M) - M) / (1 - e * np.cos(M))
     return Problem(
         prompt=(f"Solve M = E - e sin E with Newton's method. M = {M:.3f} rad, e = {e:.2f}.\n"
-                "Start at E0 = M. Give E1 after one Newton step (rad)."),
+                "Start at E0 = M. Give E1 after one Newton step (rad). Use your m03.D6 result."),
         answer=E1, atol=1e-4, rtol=0.0, unit="rad",
-        why="E_{k+1} = E_k - (E_k - e sin E_k - M) / (1 - e cos E_k).",
+        why=("Evaluate your m03.D6 iterate once with Ek = E0 = M (Newton-Raphson, Vallado "
+             "2.2.5). Work in radians."),
     )
 
 
@@ -295,9 +299,10 @@ def g_E_from_nu(rng) -> Problem:
     e = _r(rng.uniform(0.05, 0.9), 2)
     E = 2 * np.arctan2(np.sqrt(1 - e) * np.sin(nu * D2R / 2), np.sqrt(1 + e) * np.cos(nu * D2R / 2))
     return Problem(
-        prompt=f"e = {e:.2f}, true anomaly nu = {nu:.0f} deg. Give the eccentric anomaly E (deg, 0..360).",
+        prompt=(f"e = {e:.2f}, true anomaly nu = {nu:.0f} deg. Give the eccentric anomaly E "
+                "(deg, 0..360). Use your m03.D5 result."),
         answer=np.degrees(E) % 360, atol=0.01, rtol=0.0, unit="deg", period=360,
-        why=("tan(E/2) = sqrt((1 - e)/(1 + e)) tan(nu/2). E and nu are always in the same "
+        why=("Use your m03.D5 half-angle relation (Vallado 2.2). E and nu are always in the same "
              "half-revolution (both below or both above 180 deg)."),
     )
 
@@ -307,9 +312,11 @@ def g_nu_from_E(rng) -> Problem:
     e = _r(rng.uniform(0.05, 0.9), 2)
     nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E * D2R / 2), np.sqrt(1 - e) * np.cos(E * D2R / 2))
     return Problem(
-        prompt=f"e = {e:.2f}, eccentric anomaly E = {E:.0f} deg. Give the true anomaly nu (deg, 0..360).",
+        prompt=(f"e = {e:.2f}, eccentric anomaly E = {E:.0f} deg. Give the true anomaly nu "
+                "(deg, 0..360). Invert your m03.D5 result."),
         answer=np.degrees(nu) % 360, atol=0.01, rtol=0.0, unit="deg", period=360,
-        why="tan(nu/2) = sqrt((1 + e)/(1 - e)) tan(E/2); keep nu in the same half-revolution as E.",
+        why=("Solve your m03.D5 half-angle relation for nu (Vallado 2.2). Keep nu in the same "
+             "half-revolution as E."),
     )
 
 
@@ -425,10 +432,12 @@ def g_geodetic(rng) -> Problem:
                   (N * (1 - E2_WGS) + h) * np.sin(phi)])
     return Problem(
         prompt=(f"Geodetic lat = {lat:.2f} deg, lon = {lon:.2f} deg, h = {h:.1f} km on WGS-84\n"
-                f"(a = {RE} km, e^2 = {E2_WGS}). Give r_ECEF (km, 3 numbers)."),
+                f"(a = {RE} km, e^2 = {E2_WGS}). Give r_ECEF (km, 3 numbers).\n"
+                "For z, use your m03.D8 result."),
         answer=r, atol=0.01, rtol=0.0, unit="km",
         why=("N = a / sqrt(1 - e^2 sin^2(lat)); x = (N + h) cos(lat) cos(lon), "
-             "y = (N + h) cos(lat) sin(lon), z = (N (1 - e^2) + h) sin(lat)."),
+             "y = (N + h) cos(lat) sin(lon) (M&C 2.6.3, which writes lat as lambda and lon "
+             "as phi). z is your m03.D8 result."),
     )
 
 
@@ -619,7 +628,7 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m03.i04", "How do you solve Kepler's equation robustly?", [
         "Newton on F(E) = E - e sin E - M; F' = 1 - e cos E is small near E = 0 when e -> 1.",
-        "A good start value matters: the start must be close enough for the linear step (Vallado 2.2.5); E0 = M struggles at small M and e near 1 (Fig. 2-10); Vallado uses M +/- e or a series start (pp. 74-77).",
+        "A good start value matters: the start must be close enough for the linear step (Vallado 2.2.5); E0 = M struggles at small M and e near 1 (Fig. 2-10); Vallado's algorithm in 2.2.5 starts at M +/- e, and he compares other starts, e.g. series starts, under 'Hybrid Solutions' (pp. 74-77).",
         "Reduce M to [-pi, pi] or [0, 2 pi) first, add the revolutions back afterwards.",
         "Limit the iterations, test convergence on the step size, and know that the hyperbolic case uses e sinh H - H.",
     ]),

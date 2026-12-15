@@ -95,7 +95,8 @@ may import `R1` and `R3` from your Module 1 workspace.
 Everything above works for $e > 1$ with $a < 0$, so $p = a(1-e^2) > 0$
 (Vallado Algorithm 9 covers all conics). The true anomaly stays inside the
 asymptotes, $|\nu| < \arccos(-1/e)$ (Vallado Eq. 2-29). In this course $\nu$ is reported in
-$[0, 2\pi)$, so an incoming hyperbola has $\nu$ just below $2\pi$.
+$[0, 2\pi)$, so an incoming hyperbola has $\nu$ between
+$2\pi - \arccos(-1/e)$ and $2\pi$.
 
 ### When angles are undefined
 

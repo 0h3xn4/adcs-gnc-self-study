@@ -86,11 +86,16 @@ when a robust eigenvalue solver is available (p. 189), so
 
 ### How good is the answer?
 
-For unit vectors with isotropic noise $\sigma_i$ (the QUEST measurement
-model), the covariance of the optimal attitude error
-$\delta\boldsymbol\theta$ (body axes) is (M&C §5.5.2, Eqs. 5.113–5.114)
+Take unit vectors whose noise lies in the plane perpendicular to the true
+vector, with standard deviation $\sigma_i$ per axis (the QUEST measurement
+model, M&C §5.5.2, Eq. 5.107, p. 205). With weights $1/\sigma_i^2$, the
+covariance of the optimal attitude error $\delta\boldsymbol\theta$ (body
+axes) is (M&C Eqs. 5.113–5.114, p. 206)
 
 $$ P_{\theta\theta} = \Big[\sum_i \sigma_i^{-2}\,\big(I - \mathbf b_i\mathbf b_i^T\big)\Big]^{-1} . $$
+
+Isotropic noise with covariance $\sigma_i^2 I_3$ gives the same result
+(M&C p. 206).
 
 Each term is the information of one vector: a projection onto the plane
 perpendicular to $\mathbf b_i$ (M&C p. 207). A vector carries no

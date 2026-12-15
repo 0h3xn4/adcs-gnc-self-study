@@ -46,7 +46,8 @@ import numpy as np
 
 
 def default_params():
-    """Nominal vehicle: model of the 5-inch quad of hardware/drone.md. Returns a new dict each call.
+    """Nominal vehicle: a generic 5-inch quad (illustrative values, not taken from
+    hardware/drone.md, whose course drone is a smaller whoop). Returns a new dict each call.
 
     m (kg), J (3x3, kg m^2, about the CoM in B), g (m/s^2), arm (m, centre to
     rotor), c_tau (m, yaw torque per thrust), f_max (N, per rotor),

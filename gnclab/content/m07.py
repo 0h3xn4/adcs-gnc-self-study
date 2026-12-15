@@ -86,8 +86,9 @@ def g_cartpole_entry(rng) -> Problem:
                 "theta from the UPWARD vertical, mass at p + L sin(theta), force u on the cart).\n"
                 f"State [p, theta, p_dot, theta_dot]. Linearise about the upright equilibrium. Give {entry}."),
         answer=ans,
-        why=("Linearised: M p_ddot = u - m g theta, and M L theta_ddot = (M + m) g theta - u. "
-             "Solve the two Lagrange equations with cos = 1, sin = theta, theta_dot^2 = 0."),
+        why=("Linearise the two cart-pole equations of Lesson 1 (from FBS Eq. 3.9): cos = 1, "
+             "sin = theta, theta_dot^2 = 0. Solve them for p_ddot and theta_ddot; A[4,2] is your m07.D1 "
+             "result."),
     )
 
 
@@ -150,7 +151,7 @@ def g_overshoot(rng) -> Problem:
         prompt=(f"Standard 2nd-order system wn^2 / (s^2 + 2 zeta wn s + wn^2), zeta = {zeta}.\n"
                 "Give the step-response overshoot in percent."),
         answer=100 * np.exp(-zeta * np.pi / np.sqrt(1 - zeta ** 2)), atol=0.05, unit="%",
-        why="Mp = exp(-zeta pi / sqrt(1 - zeta^2)); it depends only on zeta.",
+        why="Evaluate your m07.D2 result (FBS §7.3) and multiply by 100. The overshoot depends only on zeta.",
     )
 
 
@@ -171,7 +172,7 @@ def g_zeta_from_overshoot(rng) -> Problem:
     return Problem(
         prompt=f"A 2nd-order step response overshoots by {os:.0f} %. Give zeta.",
         answer=-lnm / np.sqrt(np.pi ** 2 + lnm ** 2),
-        why="Invert Mp = exp(-zeta pi / sqrt(1 - zeta^2)): zeta = -ln Mp / sqrt(pi^2 + ln^2 Mp).",
+        why="Solve your m07.D2 result (FBS §7.3) for zeta, with Mp as a fraction (not in percent).",
     )
 
 
@@ -243,7 +244,7 @@ def g_tustin_pole(rng) -> Problem:
         return Problem(
             prompt=f"Continuous pole s = -{a}. Map it with Tustin, T = {T} s. Give z.",
             answer=(1 - a * T / 2) / (1 + a * T / 2),
-            why="Tustin: s = (2/T)(z - 1)/(z + 1), so z = (1 + sT/2)/(1 - sT/2).",
+            why="Tustin replaces s by (2/T)(z - 1)/(z + 1). Solve for z (your m07.D4 result).",
         )
     return Problem(
         prompt=f"Continuous pole s = -{a}. Map it with zero-order hold, T = {T} s. Give z.",
@@ -306,14 +307,18 @@ def g_scalar_lqr(rng) -> Problem:
     K = (a + np.sqrt(a ** 2 + b ** 2 * q / r)) / b
     if rng.random() < 0.5:
         return Problem(
-            prompt=f"Scalar LQR: x' = {a:.0f} x + {b} u, cost ∫ ({q:.0f} x^2 + {r} u^2) dt. Give K (u = -K x).",
+            prompt=(f"Scalar LQR: x' = {a:.0f} x + {b} u, cost ∫ ({q:.0f} x^2 + {r} u^2) dt. Give K (u = -K x).\n"
+                    "Use your m07.D5 result."),
             answer=K,
-            why="CARE 2aP - b^2 P^2/r + q = 0; take P > 0, then K = bP/r = (a + sqrt(a^2 + b^2 q/r))/b.",
+            why=("Evaluate your m07.D5 result. It comes from the CARE (FBS §7.5, Eq. 7.33) with scalars: "
+                 "take its stabilising root, then K = b P / r."),
         )
     return Problem(
-        prompt=f"Scalar LQR: x' = {a:.0f} x + {b} u, cost ∫ ({q:.0f} x^2 + {r} u^2) dt. Give the closed-loop pole.",
+        prompt=(f"Scalar LQR: x' = {a:.0f} x + {b} u, cost ∫ ({q:.0f} x^2 + {r} u^2) dt. Give the closed-loop "
+                "pole.\nUse your m07.D5 result."),
         answer=-np.sqrt(a ** 2 + b ** 2 * q / r),
-        why="a - bK = -sqrt(a^2 + b^2 q/r): always stable, and the same for a and -a.",
+        why=("The pole is a - b K with K from your m07.D5 result (FBS §7.5). It is negative also for an "
+             "unstable plant (a > 0)."),
     )
 
 
@@ -351,16 +356,17 @@ def g_pd_zeta(rng) -> Problem:
     if rng.random() < 0.5:
         return Problem(
             prompt=(f"Single axis, small errors: J = {J} kg m^2, tau = -Kp dq_v - Kd omega, Kp = {Kp}, "
-                    f"Kd = {Kd}.\nGive the damping ratio zeta."),
+                    f"Kd = {Kd}.\nGive the damping ratio zeta (your m07.D6 result)."),
             answer=Kd / np.sqrt(2 * J * Kp),
-            why=("dq_v ≈ dtheta/2, so J dtheta'' + Kd dtheta' + (Kp/2) dtheta = 0: wn = sqrt(Kp/(2J)), "
-                 "zeta = Kd / sqrt(2 J Kp)."),
+            why=("Evaluate your m07.D6 result. Remember that dq_v ≈ dtheta/2 for small errors "
+                 "(M&C Eq. 6.16)."),
         )
     return Problem(
         prompt=(f"Single axis, small errors: J = {J} kg m^2, tau = -Kp dq_v - Kd omega, Kp = {Kp}, "
-                f"Kd = {Kd}.\nGive the natural frequency wn (rad/s)."),
+                f"Kd = {Kd}.\nGive the natural frequency wn (rad/s). Use the closed loop of your m07.D6 work."),
         answer=np.sqrt(Kp / (2 * J)), unit="rad/s",
-        why="dq_v ≈ dtheta/2, so the stiffness is Kp/2: wn = sqrt(Kp/(2J)).",
+        why=("Take wn from the closed-loop polynomial of your m07.D6 work. dq_v ≈ dtheta/2 for small "
+             "errors (M&C Eq. 6.16)."),
     )
 
 
@@ -372,7 +378,8 @@ def g_pd_gains(rng) -> Problem:
         prompt=(f"Single axis, small errors, tau = -Kp dq_v - Kd omega, J = {J} kg m^2.\n"
                 f"Choose wn = {wn} rad/s, zeta = {zeta}. Give [Kp, Kd]."),
         answer=np.array([2 * J * wn ** 2, 2 * zeta * wn * J]),
-        why="Match J s^2 + Kd s + Kp/2 with J (s^2 + 2 zeta wn s + wn^2): Kp = 2 J wn^2, Kd = 2 zeta wn J.",
+        why=("Match the closed-loop polynomial of your m07.D6 work with J (s^2 + 2 zeta wn s + wn^2) "
+             "and solve for Kp and Kd. dq_v ≈ dtheta/2 (M&C Eq. 6.16)."),
     )
 
 
@@ -442,16 +449,19 @@ def g_cascade_zeta(rng) -> Problem:
         k = float(np.round(wi * rng.uniform(0.1, 0.5), 1))
         return Problem(
             prompt=(f"Inner rate loop modelled as T_in = wi/(s + wi), wi = {wi:.0f} rad/s; outer loop "
-                    f"omega_cmd = k (theta_ref - theta), k = {k}.\nGive the damping ratio of the attitude loop."),
+                    f"omega_cmd = k (theta_ref - theta), k = {k}.\nGive the damping ratio of the attitude loop "
+                    "(your m07.D8 result)."),
             answer=np.sqrt(wi / (4 * k)),
-            why="Closed loop: s^2 + wi s + k wi = 0, so wn = sqrt(k wi), zeta = wi/(2 wn) = sqrt(wi/(4k)).",
+            why=("Evaluate your m07.D8 result. The outer loop sees T_in followed by an integrator "
+                 "(FBS §1.5), so the attitude loop is second order."),
         )
     zeta = float(rng.choice([0.6, 0.7, 0.8, 1.0]))
     return Problem(
         prompt=(f"Inner rate loop modelled as T_in = wi/(s + wi), wi = {wi:.0f} rad/s. Choose the outer gain "
-                f"k (omega_cmd = k theta_err) for zeta = {zeta}. Give k (1/s)."),
+                f"k (omega_cmd = k theta_err) for zeta = {zeta}. Give k (1/s). Use your m07.D8 result."),
         answer=wi / (4 * zeta ** 2), unit="1/s",
-        why="zeta = sqrt(wi/(4k)), so k = wi/(4 zeta^2): the more damping you want, the smaller k must be compared with wi.",
+        why=("Solve your m07.D8 result for k. The more damping you want, the smaller k must be "
+             "compared with wi."),
     )
 
 
@@ -662,7 +672,7 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m07.i02", "Define gain margin and phase margin. Why is one of them not enough?", [
         "GM: factor by which the loop gain can grow at the phase crossover (phase -180 deg) before instability.",
-        "PM: extra phase lag tolerated at the gain crossover (|L| = 1); PM/w_gc is the delay margin.",
+        "PM: extra phase lag tolerated at the gain crossover (|L| = 1); with one gain crossover, PM (in rad)/w_gc is the delay margin (FBS p. 10-17).",
         "Both can be good while the Nyquist curve still passes close to -1: check the sensitivity peak Ms.",
         "1/Ms is the shortest distance from L(jw) to -1; FBS calls s_m = 0.5-0.8 (Ms about 1.25-2) reasonable.",
     ]),

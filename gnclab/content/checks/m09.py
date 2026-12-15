@@ -26,7 +26,7 @@ CHECKS = [
       [(True, "The derivation assumes a flat planet, uniform gravity and no drag."),
        (True, "In the derivation the position costates are constant, so the velocity "
               "costates are linear in time."),
-       (True, "The thrust points along minus the velocity costate (the primer vector)."),
+       (True, "The thrust points along minus the velocity costate."),
        (True, "Near orbital speed, a flat-planet model ignores the centrifugal term "
               "V^2 / r."),
        (False, "With a fixed downrange target the law stays linear tangent."),
@@ -64,8 +64,8 @@ CHECKS = [
       [(True, "The lower thrust bound makes the set of allowed thrust vectors non-convex."),
        (True, "Lossless convexification relaxes the bound with a slack variable; under stated "
               "conditions the relaxed optimum is still feasible for the original problem."),
-       (True, "A change of variables to thrust per mass and log mass leads to a second-order "
-              "cone program."),
+       (True, "A change of variables to thrust per mass and log mass, plus Taylor "
+              "approximations of the mass bounds, leads to a second-order cone program."),
        (True, "The minimum-fuel thrust magnitude profile is max-min-max."),
        (False, "Simply dropping the lower thrust bound is lossless."),
        (False, "The minimum-fuel thrust magnitude varies smoothly and never sits on its "

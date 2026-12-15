@@ -85,19 +85,49 @@ def test_kf_update_innovation():
             pytest.fail(f"wrong innovation covariance S.{hint}", pytrace=False)
 
 
+def _stiff_case(rng, m, n=3):
+    """P ~ 1e8 (condition 1e3), R ~ 1e-4 .. 1e-3, H (m, n) with singular values 1 .. 3.
+
+    Then every eigenvalue of the true posterior is above
+    1 / (1e-5 + 3^2 / 1e-4) ~ 1.1e-5, at least 500 times the round-off level
+    eps * |P| ~ 2e-8 of a double-precision update. Below that level no update
+    form can promise the sign of an eigenvalue (NFBP p. 6, "not impossible"),
+    so the test stays above it.
+    """
+    P = rand_spd(n, rng, scale=1e8, cond=1e3)
+    U, _ = np.linalg.qr(rng.normal(size=(m, m)))
+    V, _ = np.linalg.qr(rng.normal(size=(n, n)))
+    H = U @ np.diag(np.geomspace(3.0, 1.0, m)) @ V[:, :m].T
+    R = rand_spd(m, rng, scale=1e-3, cond=10.0)
+    return P, H, R
+
+
 def test_kf_update_symmetric_psd():
-    """kf_update keeps P symmetric and positive definite (stiff case: P ~ 1e8, R ~ 1e-8)"""
-    rng = np.random.default_rng(5)
-    for _ in range(20):
-        P = rand_spd(3, rng, scale=1e8, cond=1e3)
-        H = rng.normal(size=(2, 3))
-        R = rand_spd(2, rng, scale=1e-8)
-        _, Pp, _, _ = _unpack4(ws.kf_update(np.zeros(3), P, np.zeros(2), H, R), "kf_update")
-        Pp = arr(Pp, (3, 3), "P")
-        if np.abs(Pp - Pp.T).max() > 1e-12 * np.abs(Pp).max():
-            pytest.fail("posterior P is not symmetric", pytrace=False)
-        if np.linalg.eigvalsh(Pp).min() <= 0:
-            pytest.fail("posterior P is not positive definite", pytrace=False)
+    """kf_update keeps P symmetric, positive definite and accurate (stiff case: P ~ 1e8, R ~ 1e-4)"""
+    for seed in (5, 6, 7):
+        rng = np.random.default_rng(seed)
+        for m in (2, 3):
+            for _ in range(10):
+                P, H, R = _stiff_case(rng, m)
+                _, Pp, _, _ = _unpack4(ws.kf_update(np.zeros(3), P, np.zeros(m), H, R),
+                                       "kf_update")
+                Pp = arr(Pp, (3, 3), "P")
+                # A product such as A P A^T is symmetric to ~1e-13 here even without
+                # an explicit symmetrisation; with m = n the short form's asymmetry is
+                # 1e-7 or more.
+                if np.abs(Pp - Pp.T).max() > 1e-10 * np.abs(Pp).max():
+                    pytest.fail("posterior P is not symmetric", pytrace=False)
+                if np.linalg.eigvalsh(Pp).min() <= 0:
+                    pytest.fail("posterior P is not positive definite", pytrace=False)
+                # Every state measured (m = n): the information form is an accurate
+                # reference (its condition number is below 100). With m < n it is not,
+                # so only symmetry and definiteness are checked there.
+                if m == 3:
+                    err = relerr(Pp, _info_update(np.zeros(3), P, np.zeros(3), H, R)[1])
+                    if err > 1e-9:
+                        pytest.fail(f"posterior P differs from the reference by a relative "
+                                    f"{err:.1e} (every state measured, P ~ 1e8, R ~ 1e-4)",
+                                    pytrace=False)
 
 
 def test_joseph_any_gain():

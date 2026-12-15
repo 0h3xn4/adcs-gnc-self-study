@@ -1,7 +1,7 @@
 # Roadmap
 
 Target: flight-dynamics / GNC roles, including launcher and lander GNC.
-Pace: 5–10 h per week. Total: about 9 months of modules plus slack, inside
+Pace: 5–10 h per week. Total: about 8 months of modules plus slack, inside
 the 6–12 month window.
 
 Each module has the same parts: 3–5 lessons (10-minute read, graded code,

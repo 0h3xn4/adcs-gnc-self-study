@@ -31,7 +31,8 @@ def test_quat_dot():
         if not np.allclose(got, expected, atol=1e-7):
             hint = ""
             if np.allclose(got, -expected, atol=1e-7):
-                hint = "  Sign flipped: check which frame omega is in."
+                hint = ("  Sign flipped: check the direction of omega "
+                        "(B relative to N, not N relative to B).")
             elif np.allclose(got, 2 * expected, atol=1e-7):
                 hint = "  Factor 2 too large."
             pytest.fail(f"q = {fmt(q)}, omega = {fmt(w)}: expected {fmt(expected)}, "

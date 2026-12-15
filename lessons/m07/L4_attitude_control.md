@@ -90,7 +90,9 @@ $$ h^+ = \begin{cases} h & \text{if } h\,\delta q_4 \ge -\delta\\ \mathrm{sign}(
 Noise smaller than $\delta$ can no longer flip $h$. The price: inside the
 band the controller may take the longer way by a small amount. The width
 $\delta$ trades this inefficiency against robustness to noise (Su &
-Zhang, §III-A).
+Zhang, §III-A). The workspace function also accepts $\delta = 0$: that
+is the plain switch without hysteresis ($h$ flips as soon as
+$h\,\delta q_4 < 0$).
 
 ### The gyroscopic term
 

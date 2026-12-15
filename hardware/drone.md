@@ -42,7 +42,7 @@ Concrete German sources and prices: [sourcing-germany.md](sourcing-germany.md).
 | --- | --- | --- | --- |
 | AIO flight controller | Flywoo GOKU F405 HD 1-2S 12A ELRS AIO V2, **ICM42688 version**: STM32F405, ICM-42688-P IMU, barometer, 8 MB log flash, built-in ELRS receiver, 4-in-1 ESC (DShot), SDA/SCL pads, boot button for USB DFU | Flight-grade MCU and IMU on one 5 g board; flash your own code over USB | 79 |
 | Frame | 75 mm whoop frame with 25.5 mm FC mount (BetaFPV Meteor75 Pro) | Ducts protect props, people and furniture | 10 |
-| Motors (×4) | 1102, about 14000 KV, for 1S | | 42 |
+| Motors (×4) | 1102, about 14000 KV, for 1S | Check the KV before you buy: BetaFPV lists its 1102 14000 KV motor for a 2S quad, and its own 1S Meteor75 Pro uses 1102 22000 KV. Lower KV gives less thrust on 1S (maker product pages, not checked against a thrust table) | 42 |
 | Props | 45 mm 3-blade, 1.5 mm shaft, two sets | You will break them | 4 |
 | Batteries, charger, bag | 4 × 1S 580 mAh (BT2.0), 1S USB charger, LiPo safety bag | Small packs; the charger runs from USB | 58 |
 | RC link | ELRS radio sold as **EU-LBT**, with a 2-position switch for the kill switch, plus 2 × 18650 cells | **Manual kill switch** and mode switch; non-negotiable | 95 |

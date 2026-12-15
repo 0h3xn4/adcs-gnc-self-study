@@ -148,8 +148,9 @@ def g_cv_q(rng) -> Problem:
         prompt=(f"Nearly-constant-velocity model, white acceleration with PSD q = {q} m^2/s^3, "
                 f"dt = {dt} s.\nGive the exact discrete process noise element {name}."),
         answer=val, atol=1e-6, rtol=2e-3,
-        why=("Q = integral_0^dt Phi(s) G q G^T Phi(s)^T ds per axis "
-             "= q [[dt^3/3, dt^2/2], [dt^2/2, dt]]."),
+        why=("Q = integral_0^dt Phi(s) G q G^T Phi(s)^T ds per axis (M&C Eq. 6.84), with "
+             "Phi(s) = [[1, s], [0, 1]] and G = [0, 1]^T. Q[px, px] is your D2 result; the "
+             "other elements come from the same integral."),
     )
 
 
@@ -197,7 +198,8 @@ def g_allan_white_read(rng) -> Problem:
         prompt=(f"On the -1/2 slope of an Allan deviation plot you read sigma({tau:g} s) = "
                 f"{s:.0f} urad/s.\nGive the ARW coefficient N in urad/sqrt(s)."),
         answer=s * np.sqrt(tau), unit="urad/sqrt(s)",
-        why="White rate noise: sigma^2(tau) = N^2 / tau, so N = sigma(tau) sqrt(tau) (read at 1 s).",
+        why=("On the -1/2 slope, sigma^2(tau) follows your D3 result: solve it for N. "
+             "N is the value of sigma at tau = 1 s (Wheeler et al. 2022, §II)."),
     )
 
 
@@ -208,7 +210,8 @@ def g_allan_rrw_read(rng) -> Problem:
         prompt=(f"On the +1/2 slope of an Allan deviation plot you read sigma({tau:g} s) = "
                 f"{s:.0f} urad/s.\nGive the RRW coefficient K in urad/s^(3/2)."),
         answer=s * np.sqrt(3 / tau), unit="urad/s^1.5",
-        why="Rate random walk: sigma^2(tau) = K^2 tau / 3, so K = sigma(tau) sqrt(3 / tau) (read at 3 s).",
+        why=("On the +1/2 slope, sigma^2(tau) follows your D4 result: solve it for K "
+             "(Wheeler et al. 2022, §II)."),
     )
 
 
@@ -291,7 +294,7 @@ def g_two_vectors(rng) -> Problem:
         answer=ans, unit="arcsec",
         why=("P = [sum sigma_i^-2 (I - b_i b_i^T)]^-1. A vector says nothing about rotation "
              "about itself: the error about b1 is set by b2 alone, and vice versa. About the "
-             "third axis both help: 1/sigma^2 = 1/sigma1^2 + 1/sigma2^2."),
+             "third axis both help: use your m06.D5 result."),
     )
 
 
@@ -312,8 +315,8 @@ def g_1axis_prop(rng) -> Problem:
                 "Give P_theta after propagation (mrad^2), exact discretisation."),
         answer=ans, atol=1e-4,
         why=("d(dtheta)/dt = -dbeta - eta_v, so Phi = [[1, -dt], [0, 1]] and "
-             "Q_theta = sigma_v^2 dt + sigma_u^2 dt^3/3. "
-             "P_theta+ = P_theta - 2 dt P_theta_beta + dt^2 P_beta + Q_theta."),
+             "P_theta+ = P_theta - 2 dt P_theta_beta + dt^2 P_beta + Q_theta, where Q_theta "
+             "is your D6 result."),
     )
 
 
@@ -352,8 +355,9 @@ def g_meas_jacobian(rng) -> Problem:
                 "(3 numbers)."),
         atol=1e-3,
         answer=_skew(b)[row],
-        why=("b = A(dq) A(q_est) r ≈ (I - [dtheta x]) b_hat = b_hat + [b_hat x] dtheta, "
-             "so H_theta = [b_hat x]; H_beta = 0."),
+        why=("Linearise b = A(dq) A(q_est) r about dtheta = 0: the attitude block H_theta "
+             "is the matrix of your m06.D7 result (b_hat = A(q_est) r); the bias block "
+             "H_beta = 0."),
     )
 
 
@@ -419,9 +423,10 @@ def g_ut_scalar_var(rng) -> Problem:
         prompt=(f"x ~ N({mu:g}, {s:g}^2), y = x^2. Unscented transform with alpha = {a:g}, "
                 f"beta = {b:g}, kappa = {k:g}.\nGive the UT {['mean', 'variance'][ask]} of y."),
         answer=ans, atol=1e-4,
-        why=("Points mu and mu +/- sqrt(n + lambda) s. UT mean = mu^2 + s^2 (exact). UT variance "
-             "= 4 mu^2 s^2 + s^4 (alpha^2 kappa + beta); the exact value has 2 s^4, so the UT "
-             "is exact when alpha^2 kappa + beta = 2."),
+        why=("Points mu and mu +/- sqrt(n + lambda) s, weights of Vedvik & Karlgaard Eq. 7. "
+             "UT mean = mu^2 + s^2 (exact). Write x = mu + e: the UT variance is 4 mu^2 s^2 "
+             "(the linear part, exact) plus your D8 result for e ~ N(0, s^2). The exact "
+             "variance has 2 s^4 in place of that D8 term."),
     )
 
 
@@ -607,11 +612,12 @@ INTERVIEW = [
     InterviewQuestion("m06.i04", "What is an Allan variance plot and what do you read from it?", [
         "Half the mean-square difference of successive cluster averages, as a function of "
         "cluster time tau.",
-        "Log-log slopes identify noise types: -1/2 white rate (ARW), 0 bias instability, "
-        "+1/2 rate random walk (flat part: flicker noise, quoted as bias instability).",
-        "ARW N is read at tau = 1 s on the -1/2 line; RRW K at tau = 3 s on the +1/2 line.",
-        "Needs long static data (hours); at large tau there are few clusters, so the estimate "
-        "is unreliable.",
+        "Log-log slopes identify noise types: -1/2 white rate noise (ARW), 0 flicker noise "
+        "(flat part), +1/2 rate random walk (Wheeler et al. 2022; Malkin 2016).",
+        "ARW N is read at tau = 1 s on the -1/2 line; RRW K on the +1/2 line, at the tau that "
+        "your D4 result gives.",
+        "Needs a long static record (hours, Wheeler et al. 2022); the overlapping estimator "
+        "uses every start index.",
     ]),
     InterviewQuestion("m06.i05", "EKF versus UKF: when would you choose which?", [
         "EKF: linearises at the estimate, needs Jacobians, cheap; fine when nonlinearity is mild "
@@ -635,20 +641,20 @@ INTERVIEW = [
         "Continuous model dx/dt = F x + G w with E[w w^T] = Qc delta.",
         "Exact: Phi = expm(F dt), Qd = integral_0^dt Phi(s) G Qc G^T Phi(s)^T ds (Van Loan's "
         "method computes both).",
-        "Example: white acceleration q gives q [[dt^3/3, dt^2/2], [dt^2/2, dt]].",
+        "Example: white acceleration noise also gives position terms in Qd (your D2 result).",
         "First-order Qd ≈ G Qc G^T dt is only good when dt is small compared with the dynamics.",
     ]),
     InterviewQuestion("m06.i08", "Can a drone attitude filter with gyro and accelerometer only "
                       "estimate yaw?", [
         "Gravity gives roll and pitch only; one vector leaves the rotation about itself free.",
-        "So yaw is unobservable: its variance grows without bound in the filter.",
+        "So yaw is unobservable from gravity alone (M&C 5.1).",
         "Add a magnetometer (or GNSS heading, vision) to observe yaw.",
         "The accelerometer measures specific force: during manoeuvres it is not a gravity "
         "reference; gate or de-weight it when |f| differs from g.",
     ]),
     InterviewQuestion("m06.i09", "Your filter diverges after a few minutes. How do you debug it?", [
-        "Check conventions first: quaternion product, frame of omega, sign of the error and of H.",
-        "Check Jacobians against finite differences.",
+        "Check the conventions: quaternion product, frame of omega, sign of the error and of H.",
+        "Compare the analytic Jacobians with central finite differences.",
         "Look at innovations and NIS; check that P stays symmetric positive definite (Joseph form).",
         "Run in simulation with truth and NEES; take starting values of Q/R from sensor data "
         "(Allan variance), then tune with NIS on real data.",

@@ -102,8 +102,9 @@ Be careful in which frame each vector is written.
 ### Geodetic coordinates on WGS-84
 
 The Earth is close to an ellipsoid. WGS-84 has semi-major axis
-$a$ = 6378137.0 m and flattening $f$ = 1/298.257223563 (M&C §2.6.3,
-p. 34; Karney 2013, Table 1), so $b = a(1 - f)$ and $e^2 = f(2 - f)$
+$a$ = 6378137.0 m (M&C §2.6.3, p. 34; Karney 2013, Table 1) and
+flattening $f$ = 1/298.257223563 (Karney 2013, Table 1; M&C p. 34 rounds
+it to 1/298.257), so $b = a(1 - f)$ and $e^2 = f(2 - f)$
 (M&C Eqs. 2.71, 2.72).
 
 **Geodetic latitude** $\phi$ is the angle between the equator and the
@@ -120,7 +121,9 @@ ellipsoid is at (M&C §2.6.3; Vallado §3.2.2)
 
 $$ x = (N + h)\cos\phi\cos\lambda, \qquad y = (N + h)\cos\phi\sin\lambda, $$
 
-and $z$ follows from the geometry of the normal (derive it: D8).
+and $z$ follows from the geometry of the normal (derive it: D8). M&C write
+latitude as $\lambda$ and longitude as $\phi$, the other way round from
+this course.
 
 The inverse is not straightforward. An iteration on $\phi$ converges in
 a few steps (Vallado §3.4.4, Algorithm 12); closed-form solutions also

@@ -77,8 +77,10 @@ $$ \begin{aligned} k_1 &= f(t,\;\mathbf x) & k_2 &= f(t+\tfrac h2,\;\mathbf x+\t
 (Vallado §8.5, Eq. 8-6, p. 529.) It is a fourth-order method: its global
 error scales with $h^4$ (Vallado p. 529). Halve the step, and the error
 drops by 16. You will **measure** this. After each step, normalise $q$,
-$q \leftarrow q/\|q\|$ (Solà 2017, p. 52; M&C normalise quaternion
-estimates explicitly "for numerical precision", §5.8, p. 222).
+$q \leftarrow q/\|q\|$. This is a course rule. Solà says to check the norm
+over time and re-normalise "if needed" (Solà 2017, p. 52). M&C normalise
+quaternion estimates explicitly "for numerical precision" after each filter
+update (§5.8, p. 222).
 
 ### Coning (preview)
 
