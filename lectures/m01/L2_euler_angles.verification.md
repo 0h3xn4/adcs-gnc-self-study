@@ -86,3 +86,15 @@ Outside this lecture (for information only): the `euler_explorer()` panel text a
 ## Claims table
 
 Consistent with the lecture (31 rows = 31 cited blocks). Row 1 repeats the "avoided it" overreach (fix with #1). Row 26 should carry the strapdown qualifier (fix with #43). Optional: row 19 note that the course M = A(e1,φ)·M_MC.
+
+## Change 2026-12-15 (source audit SRC-V01-05)
+
+- Chapter 4 rate plot: the spoken yaw rates (1.2, 3.5, about 35 °/s) depend
+  on the roll angle, which was neither shown nor said. The data line now has a
+  second row "roll φ = 20°" (value taken from `PH`, asserted 20°), and the
+  narration says "hold the roll at twenty degrees". Numbers unchanged and still
+  asserted. Recomputed: with roll 20° the numerator of the yaw rate is
+  sin 20°·0.4 + cos 20°·0.5 = 0.607 °/s, so 1.21 / 3.50 / 34.8 °/s at pitch
+  60° / 80° / 89° (M&C §3.2.5, pp. 74–75, Eqs. 3.36–3.37); with roll 0° they
+  would be 1.00 / 2.88 / 28.6 °/s. Lead: check the frame at about 06:31–06:50
+  (two-line data label above the curve, no overlap with the 60° mark).

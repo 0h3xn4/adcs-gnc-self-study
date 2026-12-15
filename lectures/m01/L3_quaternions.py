@@ -149,6 +149,7 @@ for _q in (Q0, Q180):
 assert np.allclose(quat(E0, PHI0 + TAU), -Q0) and np.allclose(quat(E0, PHI0 + 2 * TAU), Q0)
 assert np.allclose(A_q(quat(E0, PHI0 + TAU)), A0)
 assert np.allclose(A_q([0, 0, 0, -1.0]), np.eye(3))
+assert np.allclose(quat(E0, TAU), [0, 0, 0, -1.0])            # the answer picture: phi = 360 deg
 
 # chapter 4: two turns, B = 60 deg about n3, then C = 50 deg about b1
 A_BN = A_ax([0, 0, 1], 60 * DEGREES)
@@ -917,13 +918,19 @@ class Lecture(LectureTools, LectureScene):
         qq = Text("which attitude?", font_size=TX, color=VEC).move_to([4.4, -2.0, 0])
         with self.S("Time for a quick check. A file says q is zero, zero, zero, minus one. Which attitude is that?",
                     tone="question") as t:
-            self.swap([FadeIn(qm), FadeIn(qq)], keep=[h, N, B, eax, cst, cdyn], rt=1.2)
+            # neutral picture during the question: the body frame, the axis and the circle point of the previous
+            # attitude fade out (only N and the empty circle stay); the answer brings them back at the new q
+            self.swap([FadeIn(qm), FadeIn(qq), FadeOut(B), FadeOut(eax), FadeOut(cdyn)],
+                      keep=[h, N, B, eax, cst, cdyn], rt=1.2)
         self.wait(QPAUSE)
 
         idt = MathTex(r"A(\mathbf q) = I", font_size=MT, color=GREEN).move_to([4.4, -2.0, 0])
         txt = "No turn at all. It is minus the identity quaternion, and A of q is the identity matrix."
         with self.S(txt, cite="M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 47") as t:
-            self.seq(t, [(ph.animate(rate_func=smooth).set_value(360), 2.0),
+            ph.set_value(360)                       # q = (0, 0, 0, -1): half angle 180 deg, A(q) = I
+            for m in (B, cdyn):
+                m.update(0)
+            self.seq(t, [([FadeIn(B), FadeIn(cdyn)], 1.5),
                          ([FadeOut(qq), FadeIn(idt)], 1.0)])
             with self.key_after(t, "q and minus q are the same attitude. Every attitude has exactly two quaternions.",
                                 cite="M&C §2.9.3, p. 47") as t2:

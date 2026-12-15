@@ -1321,7 +1321,7 @@ class Lecture(LectureTools, LectureScene):
         self.fitw(d2, CX1 - CX0 - 0.6)
         d2.move_to([0, 2.3, 0])
         txt = "The overshoot depends only on zeta. Derive the formula yourself, in derivation D two."
-        with self.S(txt, cite="lesson m07 L1; FBS §7.3, p. 7-19") as t:
+        with self.S(txt, cite="lesson m07 L1; FBS §7.3") as t:
             pg.clear_updaters()
             self.swap([FadeIn(d2)], keep=[hd, spa, pg, axs2, tk2, st2, one2, zv, st3, pkl], rt=0.9)
 

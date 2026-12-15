@@ -114,10 +114,12 @@ notebook.
 Checked `lessons/m08/L1_impulsive_manoeuvres.md` against the pages above. Notation agrees
 (rocket equation, vis-viva, Eq. 6-3, Eq. 6-19, critical ratios). Remarks for the course owner:
 
-- Lesson: "in Vallado's Example 6-2 the bi-elliptic transfer takes about 594 h, against 5.3 h for
-  the Hohmann of Example 6-1". The two examples have different targets: Example 6-1 goes to
-  6.61 ER (GEO), Example 6-2 to 60 ER (pp. 326–328). The comparison is not like for like. The
-  lecture uses its own computed example with the same target instead.
+- Lesson (fixed 2026-12-15, source audit): it now compares like for like. Vallado's Example 6-2
+  (1.03 → 60 ER through r_b = 80 ER, pp. 326–328) takes about 594 h; a Hohmann transfer between
+  the same two orbits takes about 119 h (Eq. 6-3; recomputed: 118.7 h, Δv 3.97 km/s). An earlier
+  lesson version compared Example 6-2 with the Hohmann of Example 6-1 (to 6.61 ER, GEO), which has
+  a different target. The lecture uses its own computed example with the same target (R = 20,
+  r_b = 60 r₁), so it needed no change.
 - Lesson: "Vallado's optimum (Table 6-3) puts only a few percent of the plane change into the
   first burn". The caption of Table 6-3 (p. 354) says "about 5% to 10%", and the table rows give
   9.2 %, 11.6 % and 6.1 %. The 28.5° row of the table goes to 26 558 km, not to GEO. Not used in

@@ -127,3 +127,16 @@ Further lesson points found in this check:
 - #37: add De Silva & Mann PDF p.10 to the citation.
 - #42: show β_max = 5°.
 - #45: "roughly an average", as in #12.
+
+## Source audit fixes (2026-12-15)
+
+- Magnetometer block (sources row 28): "Compensate that offset first." treated
+  all local fields as an offset. Now: "This course models their constant part
+  as an offset. Compensate it first." (M&C §4.5, p. 136, page text read: local
+  fields from ferromagnetic materials and current loops, compensated if
+  known; agrees with the fixed lesson m06 L2). Label under b_hi: "the
+  vehicle's own field" → "vehicle's field: constant part" (width 6.0, right
+  edge x ≈ 5.1 < 6.6; the existing assert still holds). The block has five
+  sentences now; the label and the b_hi highlight move to sentence 3, the
+  two notes to sentences 4 and 5. Check the frame of this block.
+

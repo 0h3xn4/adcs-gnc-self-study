@@ -818,20 +818,21 @@ class Lecture(LectureTools, LectureScene):
         self.fitw(rb, CX1 - CX0 - 0.6)
         rb.move_to([0, 1.9, 0])
         eta = MathTex(r"\eta = \sqrt{1 - e^2}", font_size=MS, color=GREY_B).move_to([0, 0.75, 0])
-        nom = Text("averaged over one orbit: no mean anomaly left", font_size=TS, color=JC).move_to([0, -0.2, 0])
+        nom = Text("averaged: no mean anomaly, node or perigee left", font_size=TS, color=JC).move_to([0, -0.2, 0])
         self.fitw(nom, CX1 - CX0 - 0.6)
         zero = MathTex(r"\left(\frac{da}{dt}\right)_{\!sec} = \left(\frac{de}{dt}\right)_{\!sec} = "
                        r"\left(\frac{di}{dt}\right)_{\!sec} = 0", font_size=MT, color=VC).move_to([0, -1.75, 0])
         self.fitw(zero, CX1 - CX0 - 0.6)
         txt = ("Now average the J two potential over one orbit. The result depends on a, e and i only. The mean "
-               "anomaly has dropped out. So J two cannot drift the mean semi-major axis. And with h z constant, e and "
-               "i cannot drift either.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 649, 655–656, 662, Eq. (9-36)") as t:
+               "anomaly, the node and the argument of perigee have dropped out. In the Lagrange equations, the rates "
+               "of a, e and i need derivatives with respect to these three angles only. So J two cannot drift the "
+               "mean a, e or i.")
+        with self.S(txt, cite="Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, pp. 649, 662, Eq. (9-36)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(rb), FadeIn(eta)], keep=[hd], rt=1.2)
             self.at(t, T[2][0])
             self.play(FadeIn(nom), run_time=0.9)
-            self.at(t, T[3][0])
+            self.at(t, T[4][0])
             self.play(Write(zero), run_time=1.8)
 
         lag = MathTex(r"\dot\Omega = \frac{1}{n a^2 \eta\,\sin i}\,\frac{\partial \bar R}{\partial i}", font_size=MT,
@@ -1067,7 +1068,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("The match does not hold by itself. The node rate is most sensitive to the inclination. And the Sun's "
                "own pull slowly drifts the inclination. So operators burn out of plane, to change the inclination. They overshoot on "
                "purpose, so the node drifts back through its window.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 865–867, Eq. (11-17), Fig. 11-13") as t:
+        with self.S(txt, cite="Vallado §11.4.1, pp. 865–868, Eq. (11-17), Fig. 11-13") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(pw.axes), FadeIn(win), FadeIn(wl), FadeIn(nl), FadeIn(tl), FadeIn(sk)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])

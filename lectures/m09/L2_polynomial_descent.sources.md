@@ -68,8 +68,8 @@ quick check, as in the lesson text.
 | 16 | "Before I show it" (question) | — | — | — |
 | 17 | "A straight line" | Eq. (60) gives an affine acceleration profile; Everett & Iyer: a linear acceleration profile on each Cartesian axis. Then shown numerically (2000 free samples line up; asserted). | Malyuta Survey §3.1, p. 32; Everett & Iyer 2020, p. 2, Eq. (1) | page images; numeric |
 | 18 | "Integrate a straight line twice" (plain) | Position cubic; four coefficients, four boundary conditions (calculus on the affine profile). | Malyuta Survey §3.1, p. 32 (affine acceleration); Eq. (59c) (four boundary values) | page images |
-| 19 | "Now solve for the acceleration right now" | Feedback form a = k₁ ZEM/t_go² + k₂ ZEV/t_go (Eq. 60 has this form; gains withheld, derivation D3). | Malyuta Survey §3.1, p. 31, Eq. (60) | page image |
-| 20 | "This law is called E guidance" | Named E-Guidance (Cherry 1964); not fuel-optimal because the cost penalises energy; minimum control, not minimum fuel. | Malyuta Survey pp. 31–32; Everett & Iyer 2020, p. 3 | page images |
+| 19 | "Now solve for the acceleration right now" | Feedback form a = k₁ ZEM/t_go² + k₂ ZEV/t_go (Eq. 60 has this form; gains withheld, derivation D3). | Malyuta Survey §3.1 (on screen at section level only, because Eq. (60) prints the D3 gains; checked on p. 31, Eq. (60)) | page image |
+| 20 | "This law is called E guidance" | Named E-Guidance (Cherry 1964); not fuel-optimal because the cost penalises energy; minimum control, not minimum fuel. | Malyuta Survey §3.1; Everett & Iyer 2020, Heritage Descent Steering Laws (on screen at section level only, because the D3 label is still on screen; checked on Malyuta pp. 31–32 and Everett & Iyer p. 3) | page images |
 | 21 | "Time for a quick check" (question) | — | — | — |
 | 22 | "Zero. ZEM and ZEV are both zero" | Lesson check case: at rest on the target, g = 0 → ZEM = ZEV = 0 → zero command. | no citation on screen; lesson m09 L2 (check case); Malyuta Eqs. (60)–(61) | follows from the form |
 | 23 | "The minimum energy command is a straight line" (key) | As 17 and 19. | Malyuta Survey §3.1, pp. 31–32, Eq. (60) | page images |
@@ -81,7 +81,7 @@ quick check, as in the lesson text.
 | 29 | "Apollo, under automatic guidance" | Under automatic guidance a vertical descent is initiated when the time to go reaches 10 s; normally a 3-ft/s rate of descent is used in the vertical descent (nulling of velocity error). | Kraft et al. 1970, pp. 2–3 | page images |
 | 30 | "On the plan, feedback gives the same command" (key) | As 24, 26, 27. | Malyuta Survey p. 31; lesson | page image; numeric |
 | 31 | "The straight line law has a weakness that mattered to Apollo" | A linear acceleration profile does not allow a constraint on the final acceleration, so the final pointing direction is unconstrained; Apollo guidance engineers saw this as a setback because final attitude constraints helped crewed missions with visibility requirements. End tilt 34° of the example (computed). | Everett & Iyer 2020, p. 3 | page image; numeric |
-| 32 | "Apollo added one more target" | Quadratic acceleration with terminal acceleration a(t_f) = a_f → APG, Eq. (62); position quartic; a_Tf = −κ g, κ ≥ 1 gives a vertical attitude at cutoff (κ = 1.2 used in the example). Command withheld (D4). Spoken and on screen: the example a_f = −1.2 g is a thrust acceleration (gravity separate); caption "Apollo-type law · example (thrust)", so it is not the real Apollo targets and not the D4 input (D4 uses the total acceleration). | Malyuta Survey §3.1, p. 32, Eq. (62); Everett & Iyer 2020, p. 3, Eqs. (8)–(9) | page images |
+| 32 | "Apollo added one more target" | Quadratic acceleration with terminal acceleration a(t_f) = a_f → APG, Eq. (62); position quartic; a_Tf = −κ g, κ ≥ 1 gives a vertical attitude at cutoff (κ = 1.2 used in the example). Command withheld (D4). Spoken and on screen: the example a_f = −1.2 g is a thrust acceleration (gravity separate); caption "Apollo-type law · example (thrust)", so it is not the real Apollo targets and not the D4 input (D4 uses the total acceleration). | Malyuta Survey §3.1; Everett & Iyer 2020, Heritage Descent Steering Laws (on screen at section level only, because the slide announces D4 and Malyuta Eq. (62) prints its command; checked on Malyuta p. 32, Eq. (62) and Everett & Iyer p. 3, Eq. (8) and the a_Tf = −κ g text; Everett & Iyer Eq. (9) is not used, see below) | page images |
 | 33 | "Time for a quick check" (question) | — | — | — |
 | 34 | "Five. Position and velocity now" | Five conditions (r, v now; r_f, v_f, a_f) ↔ five coefficients of a quartic. | no citation on screen (answer of the quick check); follows from Malyuta Survey p. 32 (one additional DoF fixed by a_f) and the boundary values of Eq. (59c) | page image |
 | 35 | "Apollo flew this law in its first two phases" | Same law in braking and approach, own targets; Apollo guidance slightly underperforms the linear law in payload mass to the surface, but gains the final-state constraint. | Kraft et al. 1970, pp. 2–3; Everett & Iyer 2020, p. 3 | page images |
@@ -140,9 +140,14 @@ and conventions agree (r̈ = a + g with a the thrust acceleration; ZEM/ZEV as Eq
 - Malyuta's Problem 59 minimises over t_f and a, and its cost has no ½; the
   lesson fixes t_f and adds ½ (as Everett & Iyer, Eq. 5). The optimal command for a
   given t_f is the same.
-- Everett & Iyer's Eq. (3) as printed has the opposite sign convention for the
-  position/velocity differences and leaves gravity out (their Eq. 4 subtracts g).
-  The lecture shows only the Malyuta form, without gains.
+- Everett & Iyer's Eqs. (3), (4) and (9) as printed (p. 3) have r0 and r_f
+  swapped, and Eq. (9) also has the sign of the velocity term reversed; these are
+  sign errors, not a different convention (test: with g = 0 on a coasting path
+  that meets the target, the command must be zero). Their Eq. (3) also leaves
+  gravity out (their Eq. 4 subtracts g). See the sign note in `sources/m09.md`.
+  The lecture uses Malyuta Survey Eqs. (60)–(62) for the signs, shows only the
+  Malyuta form without gains, and cites Everett & Iyer only at section level for
+  the Apollo law.
 
 ## Left out (no source read, or a spoiler)
 

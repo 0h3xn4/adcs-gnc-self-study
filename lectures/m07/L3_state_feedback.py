@@ -454,18 +454,23 @@ class Lecture(LectureTools, LectureScene):
     # ==================================================================
     # shared pictures
     # ==================================================================
-    def pendulum(self, base, th=-0.35, l=1.9, color=WHITE, u_arrow=True):
-        """Inverted pendulum on a pivot (sketch): rod at angle th from upright, ball, pivot arrow u."""
+    def pendulum(self, base, th=0.35, l=1.9, color=WHITE, u_arrow=True):
+        """Inverted pendulum on a pivot (sketch): rod at angle th from upright, ball, pivot arrow u.
+
+        Drawn as FBS Fig. 5.4(b): theta > 0 leans left (counter-clockwise, arc with a tip), and u > 0
+        accelerates the pivot to the right, which turns the rod counter-clockwise (B = [0; 1])."""
         tip = base + l * np.array([np.sin(-th), np.cos(th), 0])
         up = dashed(base, base + (l + 0.2) * UP, AX)
         rod = ok(Line(base, tip, color=color, stroke_width=7))
         ball = ok(Circle(radius=0.2, color=color, stroke_width=5, fill_color="#2a3f5f", fill_opacity=1).move_to(tip))
         piv = ok(Dot(base, radius=0.1, color=color))
         g = VGroup(up, rod, ball, piv)
-        arc = ok(Arc(radius=1.0, start_angle=PI / 2, angle=th, arc_center=base, color=KC, stroke_width=5))
+        arc = Arc(radius=1.0, start_angle=PI / 2, angle=th, arc_center=base, color=KC, stroke_width=5)
+        arc.add_tip(tip_length=0.16, tip_width=0.16)
+        ok(arc)
         mid = PI / 2 + th / 2
         thl = MathTex(r"\theta", font_size=MS, color=KC).move_to(base + 1.0 * np.array([np.cos(mid), np.sin(mid), 0])
-                                                                  + 0.38 * RIGHT + 0.1 * UP)
+                                                                  - 0.38 * np.sign(th) * RIGHT + 0.1 * UP)
         g.add(arc, thl)
         if u_arrow:
             ua = ok(arrow2(base + 1.3 * LEFT, base + 0.2 * LEFT, UC, 6, 0.22))
@@ -852,7 +857,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("With one input, the gain for your chosen poles is unique. Ackermann's formula computes it. Write the "
                "polynomial you want, evaluate it with the matrix A, and use the last row of the inverse controllability "
                "matrix.")
-        with self.S(txt, cite="FBS §7.2, p. 7-15, Theorem 7.3, Eq. (7.21); Müllhaupt, arXiv:2311.05750, §3, p. 15, Theorem 2") as t:
+        with self.S(txt, cite="FBS §7.2, p. 7-15, Thm 7.3, Eq. (7.21); Müllhaupt, arXiv:2311.05750, §1 (unique), §3, Thm 2") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd)], rt=1.0)
             self.at(t, T[1][0])

@@ -112,3 +112,8 @@ Consistent in count with the lecture (39 numbered rows + 18a and 25a; rows 12, 2
 - #17: p.675 gives 0.9 ≤ Q ≤ 1.1; the computed 0.88 at 300 km is just below that range.
 - #23: "At the top of the table" → "At one thousand kilometers" (the printed table's top row is 0 km).
 - #26: "almost a million times" for 6.9 × 10⁵ on screen; "about seven hundred thousand times" matches better.
+
+## Source audit fixes (2026-12-15)
+
+- SRC-V03-07 (#19, about 04:11-04:19): narration and screen said "almost a million times" next to the computed "ρ × 6.9 · 10⁵". Table 8-4, p. 567: ρ(150 km) = 2.070e-9, ρ(1000 km) = 3.019e-15 kg/m³, ratio 6.86 × 10⁵ (log10 5.84). Narration is now "About seven hundred thousand times. That is nearly six orders of magnitude."; the screen label is "about 700 000 times". New assert round(RATIO, -5) == 7e5; the existing assert (6.5e5 < RATIO < 7.0e5, log10 "5.8") is unchanged. Claims row 19 and the screen table updated.
+- Code comment only: the rho() docstring said "below the first row use the first row", but the code extrapolates with the first row's ρ0 and H (and with the last row above 1000 km), which is the contract in the lesson (lessons/m04/L3_drag.md, density table paragraph). The docstring now says so. No behaviour, number or frame changed.

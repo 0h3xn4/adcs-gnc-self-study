@@ -106,3 +106,8 @@ Consistent in count with the lecture (31 numbered rows + 4a, 11a, 21a; every cit
 - #36: "…comes from your integrator, or from a bug in your force model".
 - #37: cite the `first_step`/`max_step` options for "the solver chooses the step size".
 - #41: the rule on screen is per component (|y_k|) while the example uses |r|; "up to about seven kilometers" reads as an order of magnitude.
+
+## Source audit fixes (2026-12-15)
+
+- SRC-V03-03 (#18, about 03:14-03:31): the cite named p. 547 next to the J2/J3 ratio, but p. 547 says "almost 1000 times", which the constants table (J2 = 0.001 082 626 7, J3 = −0.000 002 532 7, ratio 427) does not support. Number, narration ("more than four hundred times") and screen ("≈ 430 |J3|") unchanged. New cite: "Vallado §8.6.1, p. 545; p. 547 (no longitude term); J2/J3: Constants & Conversions (inside back cover)". p. 547 now carries only the claim that the zonal term has no longitude dependence. Claims row 12 updated.
+- SRC-V03-04 (#39, about 06:41): narration "about seven and a half kilometers per second" did not match the screen value |v| ≈ 7.6 × 10³ m/s (sqrt(μ/(R⊕ + 500 km)) = 7.61 km/s, asserted). Narration is now "about seven point six kilometers per second"; the assert (f"{V500/1e3:.1f}" == "7.6") is unchanged. New audio for this block at the next render. Claims row 27 updated.

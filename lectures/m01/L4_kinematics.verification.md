@@ -105,3 +105,19 @@ Same count as the lecture (30 rows = 30 cited blocks). Rows 16, 17, 20, 30 and t
 - #12: show "0.05 rad ≈ 2.9°" at the start of sentence 3, not during sentence 2.
 - Lesson text: "M&C … MEKF propagates the quaternion with the estimated rate (§6.2.1, p. 251)" should read §6.2.2, p. 251 (tool work, not this lecture).
 - After the render, "cone-ing" was changed to "coning" in the narration (expected; framework respelling).
+
+## Change 2026-12-15 (source audit SRC-M01-11, same fix as the lesson)
+
+- Chapter 4, block after the norm-drift plot: the narration "So check the norm
+  over time, and normalize q after each step", cited to Solà p. 52, read as if
+  Solà prescribed normalising after every step. Solà p. 52 says to check the
+  norm over time and re-normalise "if needed"; M&C §5.8, p. 222 normalise
+  filter estimates "for numerical precision". New narration: "In this course,
+  the rule is simple: normalize q after each step. Divide q by its length. The
+  quaternion notes cited here only say to check the norm over time, and to
+  normalize again if needed. Markley and Crassidis normalize the estimates of
+  one of their filters, for numerical precision." Screen: new line "course
+  rule: after each step" above q ← q/‖q‖. This matches
+  lessons/m01/L4_kinematics.md (fixed in the same audit). No number changed.
+  Lead: check the frame (about 06:55 in the old cut) that the new line does not touch the
+  "‖q‖ = 1.0007" label or the red drift curve.

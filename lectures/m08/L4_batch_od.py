@@ -40,7 +40,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.stats import chi2
 
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
+from gnclab.lecture_anim import (LectureTools, BG, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
                                  course_map)
 
 # ----------------------------------------------------------------------------
@@ -860,7 +860,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("For two body motion, A has a simple block shape. The top right block is the identity, because the "
                "position changes with the velocity. The bottom left block is the gravity gradient, G. Its elements "
                "are your derivation, D five.")
-        with self.S(txt, cite="Vallado §10.7, p. 805, Eq. (10-41); lesson m08 L4") as t:
+        with self.S(txt, cite="Vallado §10.7; lesson m08 L4") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(blk), FadeIn(dims)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
@@ -1042,6 +1042,13 @@ class Lecture(LectureTools, LectureScene):
         bars, xs, clip = self.bars_log(SIGPOS_K, x0, x1, y0, y1, lo, hi,
                                        [BAD] + [OKC] * (NPASS - 1), w=0.6)
         assert clip == [True] + [False] * (NPASS - 1)
+        # the one-pass bar is clipped at the top of the axis: an axis-break mark (two gaps in the
+        # background colour) shows that it continues far above 1000 m (SRC-V07-06)
+        for i in [k for k, c_ in enumerate(clip) if c_]:
+            yb = y1 - 0.5
+            brk = VGroup(*[ok(Line([xs[i] - 0.34, yb + d_ - 0.07, 0], [xs[i] + 0.34, yb + d_ + 0.07, 0],
+                                   color=BG, stroke_width=9)) for d_ in (0.0, 0.2)])
+            bars[i] = VGroup(bars[i], brk)
 
         def Y(v):
             return y0 + (y1 - y0) * (np.log10(v) - lo) / (hi - lo)

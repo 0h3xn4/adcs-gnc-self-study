@@ -108,3 +108,17 @@ Row count 35 = 35 cited blocks. Update with the lecture: row 6 (#10, add the tun
 - #3: "Lesson three gave you Phi and Q d" matches Lesson 3 and the recap screen.
 - #29: the tracker has no units in the lesson; "meters" is the lecture's choice (harmless).
 - #43: M&C say the smoothed covariance is "always less"; the lecture shows equality at the last step (#40), so "smaller" is fine as stated.
+
+## Source audit fixes (2026-12-15)
+
+- Key block after the Fraser–Potter note (#43, sources row 33): "The smoother
+  uses all the data, and its covariance is smaller." → "The smoother uses all
+  the data. Its covariance is never larger than the filter's, and equal at
+  the last step." Screen line 2 "smoother: all the data, a smaller
+  covariance" → two lines "smoother: all the data, a covariance no larger," /
+  "equal at the last step" (the second line fades in with the third
+  sentence). Source: M&C p. 468, Eqs. (12.138b), (12.139c) (page text read);
+  agrees with the fixed lesson m05 L4. The three lines are scaled to the
+  content width (font about 39, above the 30 minimum). Check the frame of
+  this key block (last block before the recap).
+

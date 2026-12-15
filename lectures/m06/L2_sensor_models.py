@@ -1096,7 +1096,7 @@ class Lecture(LectureTools, LectureScene):
         meq.move_to([0, 1.8, 0])
         l1 = Text("Earth's field (from a model)", font_size=TS, color=WHITE)
         l1.move_to([meq[2].get_center()[0], 0.95, 0])
-        l2 = Text("the vehicle's own field", font_size=TS, color=DIFF)
+        l2 = Text("vehicle's field: constant part", font_size=TS, color=DIFF)   # source audit 2026-12-15 (M&C p. 136)
         l2.move_to([meq[4].get_center()[0] + 0.6, 0.4, 0])
         assert l1.get_left()[0] > CX0 and l2.get_right()[0] < CX1 and l2.get_top()[1] < l1.get_bottom()[1] - 0.08
         md = drone_top(np.array([-3.6, -1.5, 0]), r=0.95, motor=DIFF)
@@ -1106,18 +1106,19 @@ class Lecture(LectureTools, LectureScene):
                                                                                     aligned_edge=LEFT)
         notes.move_to([2.4, -1.5, 0])
         txt = ("For yaw, add a magnetometer. It measures the ambient field plus the vehicle's own fields, from magnetic "
-               "parts and current loops such as motors. Compensate that offset first. Indoors, filters trust the "
-               "magnetometer less.")
+               "parts and current loops such as motors. This course models their constant part as an offset. "
+               "Compensate it first. Indoors, filters trust the magnetometer less.")
         with self.S(txt, cite="M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3; PDF p. 10") as t:
             T = self.sent_times(t, txt)
             self.swap([Write(meq)], keep=[hd], rt=1.2)
             self.play(FadeIn(l1), run_time=0.8)
             self.at(t, T[1][0])
-            self.play(FadeIn(l2), FadeIn(md), FadeIn(notes[0]), Indicate(meq[4], color=DIFF, scale_factor=1.2),
-                      run_time=1.4)
+            self.play(FadeIn(md), FadeIn(notes[0]), run_time=1.4)
             self.at(t, T[2][0])
-            self.play(FadeIn(notes[1]), run_time=0.8)
+            self.play(FadeIn(l2), Indicate(meq[4], color=DIFF, scale_factor=1.2), run_time=1.4)
             self.at(t, T[3][0])
+            self.play(FadeIn(notes[1]), run_time=0.8)
+            self.at(t, T[4][0])
             self.play(FadeIn(notes[2]), run_time=0.8)
 
     # ==================================================================

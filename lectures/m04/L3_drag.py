@@ -110,7 +110,8 @@ assert len(ATMO) == 19
 
 def rho(h):
     """Piecewise exponential (Vallado Eq. 8-33 with the course's spherical altitude); below the
-    first row use the first row, above the last row the last row (lesson)."""
+    first row extrapolate with the first row's rho0 and H, above the last row extrapolate with
+    the last row (lesson)."""
     k = max(0, int(np.searchsorted(ATMO[:, 0], h, side="right")) - 1)
     h0, r0, H = ATMO[k]
     return r0 * np.exp(-(h - h0) / H)
@@ -171,7 +172,8 @@ ARROW_X = 4.0                                                                   
 
 # chapter 3: the table on a log scale
 RATIO = rho(150e3) / rho(1000e3)
-assert 6.5e5 < RATIO < 7.0e5 and f"{np.log10(RATIO):.1f}" == "5.8"                 # "almost a million", "nearly six orders"
+assert 6.5e5 < RATIO < 7.0e5 and f"{np.log10(RATIO):.1f}" == "5.8"                 # "nearly six orders"
+assert round(RATIO, -5) == 7e5                                                     # "about seven hundred thousand"
 assert f"{ATMO[0, 2] / 1e3:.0f}" == "6" and f"{ATMO[-1, 2] / 1e3:.0f}" == "268"
 H_GRID = np.linspace(100e3, 1000e3, 451)
 LOGRHO = np.log10([rho(h) for h in H_GRID])
@@ -850,10 +852,10 @@ class Lecture(LectureTools, LectureScene):
                     ok(arrow2(p_hi + 0.2 * u_hl, p_lo - 0.2 * u_hl, VC, 6, 0.22)))
         ans = MathTex(rf"\rho\ \times {RATIO / 1e5:.1f}\cdot 10^{{5}}", font_size=MT, color=VC)
         ans.move_to([RX, -0.05, 0])
-        ans2 = Text("almost a million times", font_size=TS, color=VC)
+        ans2 = Text("about 700 000 times", font_size=TS, color=VC)
         self.fitw(ans2, RW - 0.3)
         ans2.move_to([RX, -0.95, 0])
-        txt = ("Almost a million times. That is nearly six orders of magnitude. So drag is weak high up, and it grows "
+        txt = ("About seven hundred thousand times. That is nearly six orders of magnitude. So drag is weak high up, and it grows "
                "fast as the orbit sinks.")
         with self.S(txt, cite="Vallado §8.6.2, p. 567, Table 8-4") as t:
             T = self.sent_times(t, txt)

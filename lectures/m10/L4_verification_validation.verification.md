@@ -6,6 +6,17 @@
 > verification scripts are kept in the private `gnclab-sources`
 > repository (see `lectures/README.md`).
 
+> **Change (2026-12-15, source audit SRC-V09-02):** R-01 (#13, narration
+> and screen) named "the sensor noise of Table 2"; no such table exists in
+> the m10 lessons, brief or workspace. The lesson now says "with the
+> nominal sensor noise of Lesson 2" (lessons/m10/L4_verification_validation.md
+> line 36; lesson m10 L2 calls the same requirement R-HOVER "with the
+> nominal noise"). Narration now: "with the nominal sensor noise of lesson
+> two"; screen line: "R-01  In hover at 1 m, with the nominal noise of
+> Lesson 2," (shortened so that the line fits the content width at font
+> size 30 without SMALLFIT: 12.18 of 12.4 units). Claims table row 8 and
+> the on-screen table row updated.
+
 Verifier: independent agent. Lecture: lectures/m10/L4_verification_validation.py (51 `say` blocks; 31 cited, 20 uncited). Rendered video checked: scratchpad lectures_v4/m10/L4.mp4 (534.6 s, rendered after the last edit of the .py).
 Claims table lectures/m10/L4_verification_validation.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: NASA SE Handbook Rev 2 pp. 108, 116, 142, 152, 239; Hanson & Beard 2010 pp. 4, 5, 8, 14, 60; Thulin 2013 pp. 2, 3, 4, 6; O'Neill 2021 p. 4; Gundy-Burlet 2013 pp. 3, 4, 5. Text layer read in addition: SE Handbook pp. 65–66, 150, 236, 240; Hanson & Beard pp. 1–3 (§1.1), 15–16, 19, 29, 58; Thulin p. 1; Gundy-Burlet pp. 6–7. Printed page offsets checked (SE Handbook printed = PDF − 13, Hanson & Beard printed = PDF − 18, Thulin and Gundy-Burlet printed = PDF).

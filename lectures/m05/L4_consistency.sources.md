@@ -99,7 +99,7 @@ notebook and `gnclab check m05.L4`.
 | 30 | At the last step the smoother equals the filter; elsewhere the smoothed covariance is smaller. | M&C §12.3.7.3, p. 468, Eq. (12.138) and the text after Eq. (12.139); numeric (2σ band narrower at every interior step, equal at N) | page image; numeric |
 | 31 | Uses: trajectory reconstruction by ground analysts, aid to filter tuning with flight data; M&C's gyro calibration with a smoother; smoothing cannot be implemented for real-time application. | NFBP Ch. 10, p. 95; M&C §6.2.2, p. 246; §12.3.7.3, p. 468 | page images |
 | 32 | NFBP: numerical difficulties can arise in the RTS smoother; the Fraser–Potter form avoids them and is generally preferred. | NFBP Ch. 10, p. 95 | page image |
-| 33 | Key: the filter uses the past; the smoother uses all the data, with a smaller covariance. | M&C §12.3.7.3, p. 468 | page image |
+| 33 | Key: the filter uses the past; the smoother uses all the data; its covariance is never larger than the filter's, and equal at the last step. | M&C §12.3.7.3, p. 468, Eqs. (12.138b)–(12.139) (Pˢ_N = P⁺_N; Pˢ_k = P⁺_k − K_k(P⁻_{k+1} − Pˢ_{k+1})K_kᵀ) and the text after Eq. (12.139) | page image |
 | 34 | Recap (key, one block with row 35): NEES in units of the ellipse (of P); consistent inside the band; above overconfident, below pessimistic. | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7)–(14) | as above |
 | 35 | Recap (key, same block as row 34): NIS and whiteness on real data; a small Q causes divergence, and an unobservable state is never learned (rows 21, 24–25); the smoother uses all the data. | Chen 2018 §II.A, p. 2, Eq. (15); M&C pp. 454, 468; NFBP §2.3.2, p. 27 | as above |
 
@@ -259,3 +259,17 @@ disagreement in substance. Remarks:
   the next state and the filter's prediction of it". In all 20 takes the
   recogniser heard "smooth next" (the "d" merges into "next"), so the block
   never had a clean take. Same claim (M&C Eq. 12.138); clean on take 2.
+
+## Changes after the source audit (2026-12-15)
+
+- Row 33 (key block at the end of the smoother chapter): "a smaller
+  covariance" / "its covariance is smaller" claimed a strict decrease at every
+  step. M&C Eq. (12.138b) sets Pˢ_N = P⁺_N, and Eq. (12.139c) subtracts a
+  positive semi-definite term, so the smoothed covariance is no larger than
+  the filter's and equal at the last step (as fixed in `lessons/m05/L4`).
+  Narration now: "Its covariance is never larger than the filter's, and equal
+  at the last step." Screen: "smoother: all the data, a covariance no
+  larger," / "equal at the last step". Cite: "M&C §12.3.7.3, p. 468, Eqs.
+  (12.138b)–(12.139)". Row 30 is unchanged: it describes the one computed
+  track (narrower at every interior step, asserted).
+

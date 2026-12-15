@@ -111,3 +111,10 @@ Consistent in count with the lecture (39 rows = 30 cited blocks + computed rows)
 - #8: the drag curve at 20 m/s is an operating point of the force, not an equilibrium of a model; FBS's equilibrium is the cruising car (p.6-29). The key #15 "tangent at an equilibrium" over the drag plot is acceptable; "the operating point" (as in #8) would be more exact on that picture.
 - #32/#37/#48: FBS states poles = eigenvalues without exception; the lesson adds that some may cancel with zeros (Lesson 3). Fine for this lecture.
 - #45: "rule of thumb" for Table 7.1's "≈" is fair; the table is for 0 < ζ ≤ 1.
+
+## Changes 2026-12-15 (source audit, SRC-V07-05)
+
+- D2 slide ("the formula: your derivation D2"): the on-screen citation is now "lesson m07 L1;
+  FBS §7.3" (was "…, p. 7-19"). Reason: p. 7-19 prints the overshoot formula that D2 asks for;
+  a slide that announces a derivation cites at section level only. The page stays in the
+  sources table (row 36). No narration or number changed.

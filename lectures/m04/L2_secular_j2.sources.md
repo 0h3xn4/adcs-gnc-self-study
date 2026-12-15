@@ -58,7 +58,7 @@ check-yourself questions.
 | 10 | Key: osculating elements include all periodic effects (wiggle); mean elements show the smooth (secular) drift. | Vallado §9.2, pp. 615–616 | text |
 | 11 | The added attraction of the equatorial bulge gives a force component toward the equator; so the satellite comes down toward the equator earlier. | Vallado §9.6.1, pp. 658–659, Fig. 9-3 | text; page image (659) |
 | 12 | It reaches the equator short of the crossing point for a spherical Earth; this causes regression of the node for direct (prograde) orbits (narration: "the node of a prograde orbit like ours slides backward, to the west"); the node regresses to the west; the plane counter-rotates around the polar axis; the orbit behaves like a precessing (spinning) top. Picture: h computed from the integrated orbit (20 days). | Vallado §9.6.1, pp. 658–659, Fig. 9-3; §11.4, p. 872; §2.4.1, p. 99 | page image (659); text (658, 872: "regress secularly to the west"; 99: Ω measured positive eastward) |
-| 13 | Averaging over one revolution of M gives R_avg (Eq. 9-36), a function of a, e, i only; a has no secular change because ȧ needs ∂R/∂M (p. 662); h cos i constant (Eqs. 9-43, 9-44) rules out secular change of i and e: (da/dt)sec = (de/dt)sec = (di/dt)sec = 0. | Vallado §9.6.1, pp. 649, 655–656, 662, Eq. (9-36) | page images (649, 656); text (655, 662) |
+| 13 | Averaging over one revolution of M gives R_avg (Eq. 9-36), a function of a, e, i only: M, Ω and ω do not appear. In the Lagrange planetary equations (Eq. 9-12) ȧ needs ∂R/∂M only (also p. 662), ė needs ∂R/∂M and ∂R/∂ω, and di/dt needs ∂R/∂ω and ∂R/∂Ω; all vanish for R_avg, so (da/dt)sec = (de/dt)sec = (di/dt)sec = 0. (Until 2026-12-15 the narration gave h_z constant as the reason for e and i; with a fixed, that fixes only (1 − e²) cos² i, one relation for two elements. Reworded after audit SRC-V03-05; Vallado's own order, pp. 655–656, Eqs. 9-43, 9-44, is no longer cited here.) | Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, pp. 649, 662, Eq. (9-36) | page image (649); text (626, 662) |
 | 14 | Zonal harmonics cause secular motion in three elements: node, argument of perigee, mean anomaly; the Lagrange (VOP) equation for Ω with R = R_avg gives the node rate (equation on p. 649, shown); D3 asks for it. | Vallado §9.6.1, pp. 647, 649 | page images (647 text, 649 image) |
 | 15 | (Computed, Lagrange route, 400 km circular) the node rate against i: negative (west) for prograde, positive (east) for retrograde, zero at 90° (polar orbit lies in a fixed plane, p. 656; zero point at exactly 90°, p. 660). Shape as in Fig. 9-4. | Vallado §9.6.1, pp. 656, 660, Fig. 9-4 | page images |
 | 16 | Key: on average J2 leaves a, e, i alone and turns the node and the perigee (secular motion of node, argument of perigee, mean anomaly). | Vallado §9.6.1, pp. 647, 656 | text (647); page image (656) |
@@ -68,7 +68,7 @@ check-yourself questions.
 | 20 | (Computed) the Sun-synchronous inclination between 300 and 1200 km is about 97–100° (96.7–100.4°; lesson: 97–100°); at 800 km 98.6° (Example 11-2, RADARSAT, circular, 800 km); i follows from Eq. (11-14) given a and e: D4. | Vallado §11.4.1, pp. 863, 865 (Eq. 11-14, Example 11-2) | page image (863); text (865); numeric (asserted) |
 | 21 | Sun-synchronous orbits are named by the (local) time of the ascending node; an 0800 orbit reaches its ascending node at 8:00 a.m. local time. "Same local time day after day" follows from the constant node–Sun angle (row 18). Picture: own top-view sketch with the node 60° (four hours) before noon. | Vallado §11.4.1, p. 864, Fig. 11-11 | page image |
 | 22 | Reasons: a constant source of solar radiation for the solar cells; a certain (constant) viewing condition when observing the Earth. | Vallado §11.4.1, p. 862 | text |
-| 23 | The node rate is particularly sensitive to i (more than to a and e, Eq. 11-17); the primary drift of i is caused by the Sun; periodic burns keep the node–Sun angle in a tolerance; the efficient strategy corrects i only, with an extra −Δi (overshoot) so that the node drifts back to the nominal value, and uses the window Ω0 ± ΔΩ (drift from one end to the other). Sketch of the drift profile is my own, after the idea of Fig. 11-13. | Vallado §11.4.1, pp. 865–867, Eq. (11-17), Fig. 11-13 | text |
+| 23 | The node rate is particularly sensitive to i (more than to a and e, Eq. 11-17); the primary drift of i is caused by the Sun; periodic burns keep the node–Sun angle in a tolerance; the efficient strategy corrects i only, with an extra −Δi (overshoot) so that the node drifts back to the nominal value, and uses the window Ω0 ± ΔΩ (drift from one end to the other). Sketch of the drift profile is my own, after the idea of Fig. 11-13. | Vallado §11.4.1, pp. 865–868, Eq. (11-17), Fig. 11-13 (Eq. 11-17 on p. 866, Fig. 11-13 on p. 868; range corrected 2026-12-15, audit SRC-V03-06) | text |
 | 24 | Quick-check answer: a higher i gives a faster eastward node (ΔΩ̇ = −Ω̇ tan i Δi > 0 for i > 90°, Δi > 0), so the node runs ahead of (east of) the Sun. Picture: the computed curve, zoomed. | Vallado §11.4.1, pp. 865–866, Eq. (11-17) | text; numeric (asserted) |
 | 25 | Key: Sun-synchronous orbits are retrograde; J2 turns the node east, with the Sun (same rate). | Vallado §11.4.1, p. 863 | page image |
 | 26 | ω̇ = ¾ n J2 (R/p)² (5 cos² i − 1) (Eq. 9-39 rearranged); Ṁ = n + Eq. (9-41) (lesson form); p = a(1 − e²). | Vallado §9.6.1, pp. 651–652, Eqs. (9-39), (9-41) | page images |
@@ -105,7 +105,8 @@ check-yourself questions.
 | "mean elements: short-period wiggles averaged out" | Vallado p. 616 |
 | "round Earth" / "with bulge" node markers, pull arrows toward the equator, "like a spinning top" | Vallado pp. 658–659, Fig. 9-3 |
 | R̄ = μJ2R²/(4a³η³)(2 − 3 sin² i), η = √(1 − e²) | Vallado p. 649, Eq. (9-36) (rearranged, see Notation) |
-| (da/dt)sec = (de/dt)sec = (di/dt)sec = 0 | Vallado p. 656 |
+| "averaged: no mean anomaly, node or perigee left" | Vallado p. 649, Eq. (9-36) |
+| (da/dt)sec = (de/dt)sec = (di/dt)sec = 0 | Vallado p. 626, Eq. (9-12) with Eq. (9-36); p. 656 |
 | Ω̇ = 1/(n a² η sin i) ∂R̄/∂i | Vallado p. 649 |
 | "drift: Ω, ω, M" | Vallado p. 647 |
 | Ω̇ (°/day) against i, "west", "east", polar dot; "51.6°: −5.0°/day", "one turn ≈ 72 days" | computed; Vallado Fig. 9-4, pp. 656, 660 |
@@ -115,7 +116,7 @@ check-yourself questions.
 | Sun-synchronous inclination against altitude, "800 km: 98.6°" | computed; Vallado p. 865 (Example 11-2) |
 | "named by the local time of the ascending node", "e.g. an 0800 orbit", "node at 08:00" | Vallado p. 864, Fig. 11-11 |
 | "steady sunlight for the solar cells", "same viewing conditions" | Vallado p. 862 |
-| "node rate: most sensitive to i", "the Sun's pull drifts i", "burns change i, with overshoot", window sketch | Vallado pp. 865–867 |
+| "node rate: most sensitive to i", "the Sun's pull drifts i", "burns change i, with overshoot", window sketch | Vallado pp. 865–868 (Fig. 11-13 on p. 868) |
 | zoomed rate curve, "faster than the Sun: the node runs east" | Vallado Eq. (11-17), pp. 865–866; computed |
 | ω̇ = ¾ n J2 (R/p)² (5 cos² i − 1); Ṁ = n[1 + ¾ J2 (R/p)² η (3 cos² i − 1)]; p = a(1 − e²) | Vallado pp. 651–652, Eqs. (9-39), (9-41) |
 | 5 cos² i = 1, i = 63.4°, 116.6°, "critical inclination" | Vallado p. 660 |

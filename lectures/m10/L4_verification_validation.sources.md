@@ -72,7 +72,7 @@ functions.
 | 5 | Monte Carlo results depend heavily on correct input uncertainties and on correct modelling of the system. | Hanson & Beard 2010, §1.2, p. 5 | page image |
 | 6 | Quick-check answer and key: the runs verify the design inside the model; only comparison with reality validates the model; verification checks against requirements, validation against the real world. | from rows 3–5 | as rows 3–5 |
 | 7 | NASA's requirement checklist asks whether requirements are free of unverifiable terms, listing "quickly", "easily" and "other 'ly' words" ("precisely" is an -ly word). | NASA SE Handbook, App. C.4, p. 239 | page image |
-| 8 | A good requirement gives a measurable value and its tolerance (complete with tolerances; a means to measure accomplishment); the course's R-01 also states the conditions (lesson form). | NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01) | text (p. 236); page image (p. 239); lesson text |
+| 8 | A good requirement gives a measurable value and its tolerance (complete with tolerances; a means to measure accomplishment); the course's R-01 also states the conditions (lesson form; the noise condition is "the nominal sensor noise of Lesson 2", lesson m10 L4 line 36, = lesson m10 L2 R-HOVER "with the nominal noise"; 2026-12-15, SRC-V09-02: was "the sensor noise of Table 2", a table that does not exist). | NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01) | text (p. 236); page image (p. 239); lesson text |
 | 9 | NASA's four verification methods: analysis, demonstration, inspection, test; analysis includes modelling and simulation; a Monte Carlo simulation is named as analysis. | NASA SE Handbook, §5.3 box "Methods of Verification", p. 108; Verification Plan, p. 142 | page images |
 | 10 | The hover requirement is verified by analysis in SIL; real tests add the test method in HIL and flight (Handbook example: Monte Carlo simulation as analysis plus actual tests on a few key cases; test = use of the end product to obtain detailed data). | NASA SE Handbook, p. 142; p. 108 | page images |
 | 11 | Traceability links requirements and tests in both directions (bidirectional traceability between requirements and test plans and procedures); a verification matrix shows how each "shall" is verified. Gap / orphan are the lesson's terms. | NASA SE Handbook, §6.2.1.2.2, p. 152; App. D, p. 240; lesson m10 L4 | page image (p. 152); text (p. 240) |
@@ -157,7 +157,7 @@ levels points to its cause" (lesson reasoning); the notebook pointer.
 | `R^n ≤ 1 − C`, "p ≥ R with confidence C" | lesson m10 L4; Thulin p. 4, Eq. (5) with the symmetry remark |
 | `0.99^n`, `1 − C = 0.1`, 230, 388 | lesson m10 L4; computed |
 | `m = m_nom(1 + ε)`, `m_nom` | course model (lesson L4 dispersion table: uniform ± a tolerance) |
-| R-01 text, ±0.1 m band, t = 3 s | lesson m10 L4 |
+| R-01 text, ±0.1 m band, t = 3 s | lesson m10 L4 ("with the nominal sensor noise of Lesson 2"; screen line shortened to "with the nominal noise of Lesson 2" to fit the width, as lesson m10 L2 words R-HOVER) |
 | four methods, "Test as you fly, and fly as you test." | NASA SE Handbook p. 108 |
 
 ## Render and audit (final)

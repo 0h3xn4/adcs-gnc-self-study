@@ -58,7 +58,7 @@ named ("at other angles").
 | 21 | As pitch goes to 90°, the roll axis swings onto the line of the yaw axis; the physical axes of the first and third rotations become collinear. | M&C §2.9.6, pp. 57–58 (text after Eq. 2.173); picture computed | page image; numeric (b1 = −n3 at θ = 90°, asserted) |
 | 22 | At lock only the sum or the difference of yaw and roll is determined; one degree of freedom is lost from the description; this is gimbal lock. | M&C §2.9.6, pp. 57–58, Eq. (2.173) and p. 58 text | page image |
 | 23 | |det M| = |cos θ|; zero at 90°, so M has no inverse. | M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37) with θ0 = −π/2 for 3-2-1 (p. 75) | page images; numeric (asserted) |
-| 24 | With a fixed body rate, yaw (and roll) rates grow without bound as pitch nears 90°, like one over cos θ. Values 1.2, 3.5, ≈35 °/s computed. | M&C §3.2.5, p. 75 (text after Eq. 3.39; sec θ in Eq. 3.44) | page image; numbers computed |
+| 24 | With a fixed body rate (and the roll held at 20°, spoken and on screen since 2026-12-15, SRC-V01-05), yaw (and roll) rates grow without bound as pitch nears 90°, like one over cos θ. Values 1.2, 3.5, ≈35 °/s computed. | M&C §3.2.5, p. 75 (text after Eq. 3.39; sec θ in Eq. 3.44) | page image; numbers computed |
 | 25 | Quick check: for a strapdown spacecraft only the description breaks down; on a gimbaled platform (like Apollo's three-gimbal IMU) the angles are the gimbal angles and the lock is physical. | M&C §3.2.5, p. 75; TN D-8227, p. 5 | page images |
 | 26 | Key: for a strapdown spacecraft the lock lives only in the description; at 90° pitch yaw and roll share one axis. | M&C §2.9.6, pp. 56–58; §3.2.5, p. 75 | page images |
 | 27 | Symmetric sequences lock too (at other angles); the rotation group has no global three-component parameterization without singular points. | M&C §2.9.6, pp. 56–57; §2.9.2, p. 45 (citing Stuelpnagel 1964, ref. [22]) | page images |
@@ -101,7 +101,7 @@ named ("at other angles").
 | `ω = M [ψ̇, θ̇, φ̇]ᵀ` | M&C p. 74, Eq. (3.35) (M&C order ϕ̇ θ̇ ψ̇ = course ψ̇ θ̇ φ̇) |
 | `R1(20°)R2(30°)[0,0,1]ᵀ = [−0.50, 0.30, 0.81]ᵀ °/s = n3 in B` | computed (asserted) |
 | `|det M| = |cos θ|`, `θ = 90°: det M = 0` | M&C p. 74, Eq. (3.37) with θ0 = −π/2 (p. 75); numeric (asserted) |
-| `ω_B = (0.3, 0.4, 0.5) °/s`, rate curve and values 1.2, 3.5, 35 | computed (asserted) |
+| `ω_B = (0.3, 0.4, 0.5) °/s`, `roll φ = 20°`, rate curve and values 1.2, 3.5, 35 | computed (asserted; the yaw rate depends on roll, M&C §3.2.5, pp. 74–75, Eqs. 3.36–3.37) |
 
 ## Lesson text versus book
 

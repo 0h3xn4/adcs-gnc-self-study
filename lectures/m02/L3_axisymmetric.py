@@ -19,11 +19,14 @@ Examiner rule: this lecture does not show or say the body nutation rate in
 terms of the moments (derivation D5), the precession rate (derivation D6), the
 relation between the spin rate about b3 and lambda (lesson exercise), the
 order of the three rotations in the closed-form attitude (lesson exercise and
-grader), why b3, omega and H are coplanar (check-yourself 1), which of the two
-angles to b3 is larger for an oblate body (check-yourself 2; no angle between
-omega and b3 is labelled or computed), or where a thruster push moves the spin
-axis (check-yourself 3). It names them instead. No rate value is printed; the
-motions are shown sped up where noted.
+grader), how the grader checks it, why b3, omega and H are coplanar
+(check-yourself 1), which of the two angles to b3 is larger for an oblate body
+(check-yourself 2; no angle between omega and b3 is labelled or computed, and
+omega is drawn together with H and b3 only for the prolate body: the oblate body
+in space and the oblate cones would show the answer by their geometry), or
+where a thruster push moves the spin axis (check-yourself 3; the direction rule
+is not stated). It names them instead. No rate value is printed; the motions
+are shown sped up where noted.
 
 Course conventions (lesson L3; M&C write J_t, J_3 for I_t, I_a and L for the
 torque): I = diag(I_t, I_t, I_a), b3 the symmetry axis; dw1/dt = -lambda w2,
@@ -205,6 +208,12 @@ for _sol, _I, _al in ((SOL_OB, I_OB, ALPHA_OB), (SOL_PR, I_PR, ALPHA_PR)):
     for _t in _ts[::50]:
         _A, _w, _b3, _wN, _HN = state(_sol, _I, _t)
         assert abs(np.arccos(unit(_wN)[2]) - _al) < 1e-8                  # omega on the space cone
+# chapter-4 quick check: omega along b3 (omega_perp = 0) -> theta = 0 (Eqs. 3.106/3.107), beta = 0 (Eq. 3.114),
+# alpha = |theta - beta| = 0 (p. 94): both cones shrink to the line of b3 = H
+_w0 = np.array([0.0, 0.0, 0.5])
+assert np.isclose(np.arccos(np.clip(I_PR[2] * _w0[2] / np.linalg.norm(I_PR * _w0), -1, 1)), 0.0)
+assert np.isclose(np.arccos(_w0[2] / np.linalg.norm(_w0)), 0.0)
+assert np.allclose(np.cross(I_PR * _w0, [0, 0, 1.0]), 0) and np.allclose(np.cross(_w0, [0, 0, 1.0]), 0)
 # the angular velocity splits into a part along H and a part along b3 (both constant)
 for _t in _ts[::100]:
     _A, _w, _b3, _wN, _HN = state(SOL_OB, I_OB, _t)
@@ -519,7 +528,7 @@ class Lecture(LectureTools, LectureScene):
 
     # -- 3-D scene of the spinning body in N -------------------------------------
     def space_scene(self, view, sol, I, tt, kind="disk", L=dict(H=2.7, w=2.05, b3=1.55), body=True,
-                    trail=True, labels=True, plane=False, theta_arc=False):
+                    trail=True, labels=True, plane=False, theta_arc=False, omega=True, show_H=True):
         H0 = np.linalg.norm(I * sol.sol(0.0)[9:])
 
         def get():
@@ -550,9 +559,11 @@ class Lecture(LectureTools, LectureScene):
                     x.audit_ok = True
                 return m
             g.add(always_redraw(tr))
-        g.add(vec3(view, [0, 0, L["H"]], HC, 9, 0.3))
+        if show_H:
+            g.add(vec3(view, [0, 0, L["H"]], HC, 9, 0.3))
         g.add(always_redraw(lambda: vec3(view, L["b3"] * get()[2], B3C, 7)))
-        g.add(always_redraw(lambda: vec3(view, L["w"] * unit(get()[3]), OM, 7)))
+        if omega:
+            g.add(always_redraw(lambda: vec3(view, L["w"] * unit(get()[3]), OM, 7)))
         if theta_arc:
             def arc():
                 b3 = get()[2]
@@ -575,9 +586,9 @@ class Lecture(LectureTools, LectureScene):
                 lab.move_to(view.p(0.8 * (np.cos(th / 2) * np.array([0, 0, 1.0]) + np.sin(th / 2) * m_)))
                 return lab
             g.add(always_redraw(arc_lab))
-        if labels:
+        if labels and show_H:
             g.add(lab3(view, [0, 0, L["H"]], r"\mathbf H", HC, side=UP))
-
+        if labels:
             def wl():
                 wN = unit(get()[3])
                 tip = view.p(L["w"] * wN)
@@ -595,13 +606,16 @@ class Lecture(LectureTools, LectureScene):
                 obst = [view.p(L["b3"] * np.array([np.sin(th) * np.cos(x), np.sin(th) * np.sin(x), np.cos(th)]))
                         for x in np.linspace(0, TAU, 90)]                                # the precession ring
                 obst += [view.p([0, 0, z]) for z in np.linspace(0, L["H"] + 0.3, 30)]     # H and its label
-                obst += [view.p(k * L["w"] * unit(wN)) for k in np.linspace(0, 1.15, 25)]  # omega and its label
+                if omega:
+                    obst += [view.p(k * L["w"] * unit(wN)) for k in np.linspace(0, 1.15, 25)]  # omega and its label
                 obst += [view.p(k * L["b3"] * b3) for k in np.linspace(0, 0.8, 15)]       # the b3 shaft
                 if body:                                                                  # the rim of the disk
                     rr, hh_ = (1.05, 0.14) if kind == "disk" else (0.22, 1.05)
                     obst += [view.p(x) for x in np.vstack([ring(view, hh_ * b3, b3, rr), ring(view, -hh_ * b3, b3, rr)])]
                 return free_spot(lab, tip, obst)
-            g.add(always_redraw(wl), always_redraw(bl))
+            if omega:
+                g.add(always_redraw(wl))
+            g.add(always_redraw(bl))
         return g
 
     def construct(self):
@@ -1080,18 +1094,23 @@ class Lecture(LectureTools, LectureScene):
         for s in np.linspace(0, 6.0, 40):
             A, _, b3, wN, _ = state(SOL_OB, I_OB, s)
             pts += [L["b3"] * b3, L["w"] * unit(wN)] + list(ring(v, 0.14 * b3, b3, 1.05)) + list(ring(v, -0.14 * b3, b3, 1.05))
+        _, _, b3p, wNp, _ = state(SOL_PR, I_PR, 0.0)                    # the pencil of the first three blocks
+        pts += [L["b3"] * b3p, L["w"] * unit(wNp)] + list(ring(v, 1.05 * b3p, b3p, 0.22)) + list(ring(v, -1.05 * b3p, b3p, 0.22))
         v.fit(pts, (CX0, -0.6, CY0 + 0.1, CY1 - 0.6), pad=0.35, smax=1.45)
         tt = ValueTracker(0.0)
-        scene = self.space_scene(v, SOL_OB, I_OB, tt, plane=True, trail=False)
+        # Spoiler rule (check-yourself 2): the plane picture with omega uses the pencil; the coin is drawn without omega.
+        scene = self.space_scene(v, SOL_PR, I_PR, tt, kind="pencil", plane=True, trail=False)
+        keepH = [scene[2], scene[5]]                                    # H and its label stay for the coin
         fixed = Text("fixed in space", font_size=TS, color=HC).next_to(v.p([0, 0, L["H"]]), RIGHT, buff=0.35).shift(0.1 * UP)
+        pen = Text("prolate (pencil)", font_size=TX, color=GREY_B).move_to([RX + 0.4, 2.45, 0])
         one = VGroup(Text("b3, omega, H:", font_size=TX), Text("always in one plane", font_size=TX, color=YELLOW)
                      ).arrange(DOWN, buff=0.15).move_to([RX + 0.4, 1.4, 0])
         why = Text("why: lesson exercise", font_size=TX, color=GREY_B).move_to([RX + 0.4, 0.2, 0])
-        txt = ("Now step outside, into inertial space. Without torque, H is fixed. And at every moment, b three, "
-               "omega and H lie in one plane. The reason is a short exercise in the lesson.")
+        txt = ("Now step outside, into inertial space, and take a pencil shape. Without torque, H is fixed. And at "
+               "every moment, b three, omega and H lie in one plane. The reason is a short exercise in the lesson.")
         with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); §3.3.4.1, p. 91") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(scene[0]), FadeIn(scene[2:])], rt=1.2)
+            self.swap([FadeIn(h), FadeIn(scene[0]), FadeIn(scene[2:]), FadeIn(pen)], rt=1.2)
             self.at(t, T[1][0])
             self.play(FadeIn(fixed), Indicate(scene[2], color=HC, scale_factor=1.05), run_time=1.2)
             self.at(t, T[2][0])
@@ -1122,16 +1141,18 @@ class Lecture(LectureTools, LectureScene):
             self.play(Indicate(split[0][-2:], color=B3C, scale_factor=1.3), run_time=1.2)
 
         trail = self.space_scene(v, SOL_OB, I_OB, tt, body=False, labels=False, plane=False)[0]
+        coin = self.space_scene(v, SOL_OB, I_OB, tt, trail=False, omega=False, show_H=False)   # body, b3, b3 label
+        obl = Text("oblate (coin)", font_size=TX, color=GREY_B).move_to([RX + 0.4, 2.45, 0])
         names = VGroup(MathTex(r"\dot\phi:\ \text{inertial precession rate}", font_size=MS, color=YELLOW),
                        Text("M&C: inertial nutation rate", font_size=TS, color=RED),
                        Text("find it: derivation D6", font_size=TX, color=YELLOW)
                        ).arrange(DOWN, buff=0.35).move_to([RX, 0.9, 0])
-        txt = ("Watch what that means. The body turns about the fixed H, and b three sweeps a cone around it. The "
-               "course calls this rate the inertial precession rate. The book calls the same rate the inertial "
-               "nutation rate. Finding it is derivation D six.")
+        txt = ("Back to the coin, and watch what that means. The body turns about the fixed H, and b three sweeps a "
+               "cone around it. The course calls this rate the inertial precession rate. The book calls the same "
+               "rate the inertial nutation rate. Finding it is derivation D six.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(trail)], keep=[h, scene, fixed, split], rt=0.8)
+            self.swap([FadeIn(coin), FadeIn(trail), FadeIn(obl)], keep=[h, *keepH, fixed, split], rt=0.8)
             self.play(tt.animate(rate_func=linear).set_value(T[2][0] - 1.0), run_time=T[2][0] - 1.0)
             self.play(FadeIn(names[0]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.5), run_time=1.5)
             self.at(t, T[3][0])
@@ -1142,7 +1163,7 @@ class Lecture(LectureTools, LectureScene):
         qt = VGroup(Text("Does the tilt of b3", font_size=TX, color=YELLOW),
                     Text("change?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([RX + 0.4, 1.0, 0])
         with self.S("Before I show it. Does the tilt of b three change?", tone="question") as t:
-            self.swap([FadeIn(qt)], keep=[h, scene, fixed, trail], rt=1.0)
+            self.swap([FadeIn(qt)], keep=[h, *keepH, coin, obl, fixed, trail], rt=1.0)
         self.wait(PAUSE)
 
         _g = self.space_scene(v, SOL_OB, I_OB, tt, body=False, labels=False, trail=False, theta_arc=True)
@@ -1168,7 +1189,7 @@ class Lecture(LectureTools, LectureScene):
                "divided by that. That is zero point eight three, so theta is thirty three point seven degrees.")
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(work[0])], keep=[h, scene, fixed, trail, arc, thl], rt=1.0)
+            self.swap([FadeIn(work[0])], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(work[1]), run_time=1.2)
             self.at(t, T[2][0])
@@ -1185,7 +1206,7 @@ class Lecture(LectureTools, LectureScene):
                "it is different. And when omega three is negative, theta is larger than ninety degrees.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93, Eqs. (3.106), (3.114)") as t:
             T = self.sent_times(t, txt)
-            self.swap([], keep=[h, scene, fixed, trail, arc, thl], rt=0.5)
+            self.swap([], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=0.5)
             self.play(FadeIn(trap[0]), run_time=0.7)
             self.play(FadeIn(trap[1:3]), run_time=1.0)
             self.at(t, T[2][0])
@@ -1199,7 +1220,7 @@ class Lecture(LectureTools, LectureScene):
                "nutation. Other fields of mechanics use the word differently.")
         with self.S(txt, cite="M&C §3.3.3.1, p. 85 and footnote 7") as t:
             T = self.sent_times(t, txt)
-            self.swap([], keep=[h, scene, fixed, trail, arc, thl], rt=1.0)
+            self.swap([], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=1.0)
             self.roll_to(tt, t, T[1][0])
             self.play(FadeIn(con[0]), FadeIn(con[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.2),
                       run_time=1.2)
@@ -1242,25 +1263,26 @@ class Lecture(LectureTools, LectureScene):
         v = View(-62, 16)
         Lc = 2.6
         pts = []
-        for s in np.linspace(0, 6.0, 30):
-            b3 = state(SOL_OB, I_OB, s)[2]
-            c = Lc * np.cos(BETA_OB) * b3
-            pts += list(ring(v, c, b3, Lc * np.sin(BETA_OB), 24))
+        for s in np.linspace(0, 15.0, 30):
+            b3 = state(SOL_PR, I_PR, s)[2]
+            c = Lc * np.cos(BETA_PR) * b3
+            pts += list(ring(v, c, b3, Lc * np.sin(BETA_PR), 24))
         pts += [[0, 0, Lc * 1.15], [0, 0, 0]]
         v.fit(pts, (CX0, 0.6, CY0, CY1 - 0.6), pad=0.3, smax=1.6)
         tt = ValueTracker(0.0)
-        sc = self.cones_scene(v, SOL_OB, I_OB, tt, BETA_OB, ALPHA_OB, Lc)
+        # Spoiler rule (check-yourself 2): only the prolate cones are drawn; the oblate cones would show the answer.
+        sc = self.cones_scene(v, SOL_PR, I_PR, tt, BETA_PR, ALPHA_PR, Lc)
         space, body, Hax, b3ax, wl, Hl, wlab = sc
         lab_b = Text("body cone: fixed in B", font_size=TX, color=B3C).move_to([RX, 1.6, 0])
         lab_s = Text("space cone: fixed in N", font_size=TX, color=HC).move_to([RX, 0.7, 0])
         lab_w = Text("they touch along omega", font_size=TX, color=OM).move_to([RX, -0.2, 0])
-        obl = Text("oblate", font_size=TX, color=GREY_B).move_to([RX, 2.4, 0])
-        txt = ("Here is the whole motion in one picture. Around b three sits the body cone, fixed in the body. Around H "
-               "sits the space cone, fixed in space. They touch along omega.")
+        prl = Text("prolate (pencil)", font_size=TX, color=GREY_B).move_to([RX, 2.4, 0])
+        txt = ("Here is the whole motion in one picture, for the pencil. Around b three sits the body cone, fixed in "
+               "the body. Around H sits the space cone, fixed in space. They touch along omega.")
         with self.S(txt, cite="M&C §3.3.4.1, p. 93; Fig. 3.4, p. 94") as t:
             T = self.sent_times(t, txt)
             old_h = self._headings[-2]                     # chapter 3 heading: fade it out before the new one comes in
-            self.swap([FadeIn(obl), FadeIn(Hax), FadeIn(Hl)], keep=[old_h], rt=0.8)
+            self.swap([FadeIn(prl), FadeIn(Hax), FadeIn(Hl)], keep=[old_h], rt=0.8)
             self.play(FadeOut(old_h), run_time=0.4)
             self.play(FadeIn(h), run_time=0.5)
             self.at(t, T[1][0])
@@ -1271,48 +1293,47 @@ class Lecture(LectureTools, LectureScene):
             self.play(FadeIn(wl), FadeIn(wlab), FadeIn(lab_w), run_time=1.0)
 
         roll = Text("rolls without slipping", font_size=TX, color=YELLOW).move_to([RX, -1.1, 0])
+        out = Text("space cone outside", font_size=TX, color=HC).move_to([RX, -1.95, 0])
         txt = ("As the body turns, its cone rolls on the space cone, without slipping. The contact line is omega, the "
-               "axis the body turns about at that moment.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 93") as t:
-            self.play(FadeIn(roll), run_time=0.8)
-            self.run_for(tt, max(1.5, t.remaining - 0.4), t, reserve=0.4)
-        q = VGroup(Text("pencil shape:", font_size=TX, color=YELLOW), Text("where is the space cone?", font_size=TX,
-                                                                          color=YELLOW)).arrange(DOWN, buff=0.15)
+               "axis the body turns about at that moment. For a prolate body, the space cone is on the outside of "
+               "the body cone.")
+        with self.S(txt, cite="M&C §3.3.4.1, pp. 93–94, Fig. 3.4") as t:
+            T = self.sent_times(t, txt)
+            self.play(FadeIn(roll), tt.animate(rate_func=linear).set_value(tt.get_value() + 0.8), run_time=0.8)
+            self.roll_to(tt, t, T[2][0])                   # real time from here on (no speed note needed)
+            self.play(FadeIn(out), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
+            self.roll_to(tt, t, t.duration - 0.4)
+
+        q = VGroup(Text("omega along b3:", font_size=TX, color=YELLOW),
+                   Text("what happens to the cones?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15)
         q.move_to([RX, -1.6, 0])
-        with self.S("Time for a quick check. For a pencil shape, where is the space cone?", tone="question") as t:
-            for m in (body, b3ax, wl, wlab):
-                m.clear_updaters()
-            self.swap([FadeIn(q)], keep=[h, obl, space, body, Hax, b3ax, wl, Hl, wlab, lab_b, lab_s],
-                      rt=1.0)
+        with self.S("Time for a quick check. Now let omega point along b three. What happens to the two cones?",
+                    tone="question") as t:
+            self.swap([FadeIn(q)], keep=[h, prl, space, body, Hax, b3ax, wl, Hl, wlab, lab_b, lab_s], rt=1.0)
         self.wait(QPAUSE)
 
-        v2 = View(-62, 16)
-        pts = []
-        for s in np.linspace(0, 15.0, 30):
-            b3 = state(SOL_PR, I_PR, s)[2]
-            c = Lc * np.cos(BETA_PR) * b3
-            pts += list(ring(v2, c, b3, Lc * np.sin(BETA_PR), 24))
-        pts += [[0, 0, Lc * 1.15], [0, 0, 0]]
-        v2.fit(pts, (CX0, 0.6, CY0, CY1 - 0.6), pad=0.3, smax=1.6)
-        tt2 = ValueTracker(0.0)
-        sc2 = self.cones_scene(v2, SOL_PR, I_PR, tt2, BETA_PR, ALPHA_PR, Lc)
-        prl = Text("prolate", font_size=TX, color=GREY_B).move_to([RX, 2.4, 0])
-        out = Text("space cone outside", font_size=TX, color=HC).move_to([RX, 1.2, 0])
-        was = VGroup(Text("coin (oblate):", font_size=TX, color=GREY_B),
-                     Text("Check yourself, question 2", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15)
-        was.move_to([RX, 0.1, 0])
-        spd = Text("motion 2.5x faster", font_size=TS, color=GREY_B).move_to([RX, -2.6, 0])
-        txt = ("Outside. For a prolate body, the space cone rolls on the outside of the body cone. For a coin, see "
-               "check yourself, question two, in the lesson.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 94, Fig. 3.4") as t:
+        ans = VGroup(Text("both cones: one line", font_size=TX, color=YELLOW),
+                     MathTex(r"\boldsymbol\omega_\perp = 0:\ \ \theta = 0", font_size=MS, color=YELLOW),
+                     Text("no nutation", font_size=TX),
+                     VGroup(Text("coin (oblate):", font_size=TX, color=GREY_B),
+                            Text("Check yourself, question 2", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15)
+                     ).arrange(DOWN, buff=0.3)
+        ans[3].shift(0.15 * DOWN)
+        ans.move_to([RX, -1.45, 0])
+        txt = ("They shrink to one line. Omega, H and b three then point the same way, so theta is zero. There is no "
+               "nutation. For a coin shape, see check yourself, question two, in the lesson.")
+        with self.S(txt, cite="M&C §3.3.4.1, pp. 92–94, Eqs. (3.107), (3.114)") as t:
             T = self.sent_times(t, txt)
-            self.swap([FadeIn(sc2), FadeIn(prl), FadeIn(out), FadeIn(spd)], keep=[h], rt=1.2)
-            self.roll_to(tt2, t, T[2][0], speed=2.5)
-            self.play(FadeIn(was), tt2.animate(rate_func=linear).set_value(tt2.get_value() + 2.5), run_time=1.0)
-            self.roll_to(tt2, t, t.duration - OVL - 0.05, speed=2.5)
+            self.play(FadeOut(q), FadeIn(ans[0]), run_time=1.0)
+            self.at(t, T[1][0])
+            self.play(FadeIn(ans[1]), run_time=1.0)
+            self.at(t, T[2][0])
+            self.play(FadeIn(ans[2]), run_time=0.8)
+            self.at(t, T[3][0])
+            self.play(FadeIn(ans[3]), run_time=1.0)
             with self.key_after(t, "The body cone rolls on the space cone, and they touch along omega.",
                                 cite="M&C §3.3.4.1, pp. 93–94") as t2:
-                self.roll_to(tt2, t2, t2.duration - 0.4, speed=2.5)
+                self.roll_to(tt, t2, t2.duration - 0.4)
 
         # the closed form: three rotations, order left to the learner
         tiles = VGroup(*[VGroup(RoundedRectangle(width=3.6, height=1.25, corner_radius=0.2, color=col, stroke_width=5),
@@ -1333,7 +1354,7 @@ class Lecture(LectureTools, LectureScene):
                "attitude, the attitude is a product of three rotations.")
         with self.S(txt, cite="M&C §3.3.4.1, pp. 91–92") as t:
             T = self.sent_times(t, txt)
-            for m in sc2:
+            for m in sc:
                 m.clear_updaters()
             self.swap([FadeIn(top)], keep=[h], rt=1.0)
             self.at(t, T[2][0])
@@ -1344,9 +1365,8 @@ class Lecture(LectureTools, LectureScene):
             self.play(FadeIn(tiles[1]), FadeIn(init), run_time=1.0)
 
         order = Text("three factors, order = ?  (your task)", font_size=TX, color=YELLOW).move_to([0, -2.05, 0])
-        grader = Text("check: numerical run, 1000 s ≈ 17 min", font_size=TX, color=GREY_B).move_to([0, -2.7, 0])
-        txt = ("Their order is your task in the lesson. The automatic check compares your answer with a numerical "
-               "run over about seventeen minutes of motion. A wrong order shows at once.")
+        grader = Text("the automatic check catches a wrong order", font_size=TX, color=GREY_B).move_to([0, -2.7, 0])
+        txt = "Their order is your task in the lesson. The automatic check catches a wrong order."
         with self.S(txt) as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(order), Wiggle(tiles, scale_value=1.05), run_time=1.5)
@@ -1451,22 +1471,18 @@ class Lecture(LectureTools, LectureScene):
             x.audit_ok = True
         Hlb = MathTex(r"\mathbf H", font_size=56, color=HC).next_to(o2 + Hlen * UP, LEFT, buff=0.2)
         tlb = MathTex(r"\boldsymbol\tau", font_size=56, color=WP).next_to(tab.get_end(), RIGHT, buff=0.15)
-        par = Text("same direction", font_size=TX, color=WP)
-        par.align_to(o2 + 0.4 * RIGHT, LEFT).set_y(o2[1] + 1.8)
-        rule = VGroup(Text("H moves along the torque", font_size=TX, color=YELLOW),
-                      Text("not along the force", font_size=TX, color=RED),
-                      Text("thruster: lesson question", font_size=TX, color=GREY_B)
+        # Spoiler rule (check-yourself 3): the direction rule for a thruster push is not stated, only pointed to.
+        rule = VGroup(Text("direction of the turn:", font_size=TX, color=YELLOW),
+                      Text("thruster question", font_size=TX, color=GREY_B),
+                      Text("in the lesson", font_size=TX, color=GREY_B)
                       ).arrange(DOWN, buff=0.3).move_to([RX, 0.6, 0])
-        txt = ("Careful with the direction. H moves along the torque vector, not along the force that makes the "
-               "torque. The thruster question in the lesson tests exactly this.")
+        txt = "Careful with the direction of that turn. The thruster question in the lesson tests exactly this."
         with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(H0b), FadeIn(Hlb), FadeIn(tab), FadeIn(tlb), FadeIn(rule[0])], keep=[h], rt=1.0)
-            self.play(GrowArrow(dHb), FadeIn(par), run_time=1.2)
+            self.play(GrowArrow(dHb), run_time=1.2)
             self.at(t, T[1][0])
-            self.play(FadeIn(rule[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rule[2]), run_time=1.0)
+            self.play(FadeIn(rule[1:]), run_time=1.0)
 
         # uses and cost
         cw = (CX1 - CX0) / 3
@@ -1568,8 +1584,8 @@ class Lecture(LectureTools, LectureScene):
         c = mid(3) + 0.6 * DOWN
         vv = View(-62, 16)
         vv.s, vv.o = 0.55, c
-        st = state(SOL_OB, I_OB, 0.0)
-        g = VGroup(cone(vv, [0, 0, 1.0], ALPHA_OB, 2.4, HC), cone(vv, st[2], BETA_OB, 2.4, B3C, fop=0.14),
+        st = state(SOL_PR, I_PR, 0.0)                     # prolate only (spoiler rule, check-yourself 2)
+        g = VGroup(cone(vv, [0, 0, 1.0], ALPHA_PR, 2.4, HC), cone(vv, st[2], BETA_PR, 2.4, B3C, fop=0.14),
                    vec3(vv, 2.5 * unit(st[3]), OM, 6, 0.22))
         out.append(VGroup(g, cap(3, Text("rolling cones", font_size=TS))))
         # 5: stiffness

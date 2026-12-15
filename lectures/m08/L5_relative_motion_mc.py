@@ -817,7 +817,7 @@ class Lecture(LectureTools, LectureScene):
         self.req(lrow.get_right()[0] < CX1 and grid.get_bottom()[1] > CY0 + 0.2, 10)
         txt = ("The equations are linear, and they do not change with time. So one matrix, Phi of t, carries the "
                "state forward, written with sine and cosine of n t. Its radial row is your derivation, D seven.")
-        with self.S(txt, cite="lesson m08 L5; Vallado §6.8.1, pp. 396–397 (Algorithm 48)") as t:
+        with self.S(txt, cite="lesson m08 L5; Vallado §6.8.1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(top)], keep=[hd], rt=0.8)
             self.at(t, T[1][0])
@@ -893,7 +893,7 @@ class Lecture(LectureTools, LectureScene):
         self.req(min(p[1] for p in pts3) > -1.4 and fix.get_top()[1] < o3[1] - 0.2, 17)
         txt = ("In general, the in track position also has a term that grows with time. That is the secular drift. "
                "One condition on the initial in track rate removes it. That condition is your derivation, D eight.")
-        with self.S(txt, cite="Vallado §6.8.1, p. 396; §6.8.2, p. 407; lesson m08 L5") as t:
+        with self.S(txt, cite="Vallado §6.8.1; §6.8.2; lesson m08 L5") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(ax3), FadeIn(d3), FadeIn(nts3)], keep=[hd], rt=1.0)
             self.add(trail3)
@@ -901,8 +901,8 @@ class Lecture(LectureTools, LectureScene):
             self.play(FadeIn(drift), run_time=0.6)
             self.at(t, T[2][0])
             self.play(FadeIn(fix), run_time=0.8)
-        with self.S("Without that one condition, the deputy drifts away.", cite="lesson m08 L5; Vallado §6.8.2, "
-                    "p. 407", tone="key") as t:
+        with self.S("Without that one condition, the deputy drifts away.", cite="lesson m08 L5; Vallado §6.8.2",
+                    tone="key") as t:
             self.play(Circumscribe(fix, color=BURN, stroke_width=5, buff=0.12), run_time=1.5)
 
     # ==================================================================
@@ -1056,7 +1056,7 @@ class Lecture(LectureTools, LectureScene):
                       Text("as commanded", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.25)
         info.move_to([RX, 1.9, 0])
         txt = ("No thruster gives exactly the commanded delta v. The thrust profile is never ideal.")
-        with self.S(txt, cite="Vallado §8.6.4, p. 591") as t:
+        with self.S(txt, cite="Vallado §8.6.5, p. 591") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(hd), Create(cmd), FadeIn(lcmd), FadeIn(sk), FadeIn(info)], rt=1.0)
             self.at(t, T[1][0])

@@ -616,7 +616,7 @@ class Lecture(LectureTools, LectureScene):
 
         # the good requirement, built in parts
         parts = VGroup(
-            Text("R-01  In hover at 1 m, with the sensor noise of Table 2,", font_size=TS, color=NC),
+            Text("R-01  In hover at 1 m, with the nominal noise of Lesson 2,", font_size=TS, color=NC),
             Text("the position error shall stay within 0.1 m on each axis,", font_size=TS, color=WHITE),
             Text("for t ≥ 3 s after engagement.", font_size=TS, color=EST),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
@@ -638,7 +638,7 @@ class Lecture(LectureTools, LectureScene):
         cv = curve(T_R, E_R, x0, x1, y0, y1, (0, 8), yr, WHITE, 5)
         txt = ("A good requirement gives a measurable value and its tolerance. Our hover requirement also states the "
                "conditions. In hover at one meter, "
-               "with the sensor noise of table two, the position error shall stay within zero point one meters on "
+               "with the nominal sensor noise of lesson two, the position error shall stay within zero point one meters on "
                "each axis, from three seconds after engagement.")
         with self.S(txt, cite="NASA SE Handbook Rev 2, App. C.2, p. 236; App. C.4, p. 239; lesson m10 L4 (R-01)") as t:
             T = self.sent_times(t, txt)

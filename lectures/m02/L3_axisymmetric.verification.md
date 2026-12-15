@@ -112,3 +112,48 @@ Consistent in count with the lecture (36 cited blocks; rows 4, 8 and 27 cover tw
 - #21: "Its direction relative to the spin depends on the shape."
 - #18, #27: drop the equation numbers from the on-screen cites (above).
 - Title card "about 8 minutes" for a 509.6 s render (8.5 min): acceptable.
+
+## Change 2026-12-15 (source audit SRC-V01-01, -02, -03)
+
+- SRC-V01-01 (medium, spoiler by geometry, check-yourself 2): for an oblate
+  body ω lies on the far side of H from b₃ (M&C Eq. 3.111, p. 92; p. 94, Fig.
+  3.4b), so any correct picture of the coin with b₃, ω and H together, and any
+  correct picture of the oblate cones, shows which angle to b₃ is larger.
+  Changes: (a) chapter 3, blocks 1–3 ("one plane", "ω splits", "in plain
+  words") now show the pencil (prolate, I_a = 4, ω(0) = (0.4, 0, 0.5)), where ω
+  lies between b₃ and H; label "prolate (pencil)"; narration "... and take a
+  pencil shape". (b) From block 4 ("Back to the coin, and watch what that
+  means ...") the coin is drawn without ω (body, b₃, H, trail, θ arc); the
+  worked θ = 33.7° and all its asserts are unchanged; label "oblate (coin)".
+  (c) Chapter 4 draws only the prolate cones (intro, rolling at real time, no
+  speed note). The old quick check "for a pencil, where is the space cone?"
+  is replaced, because the prolate cones are now on screen from the start: the
+  rolling block says "For a prolate body, the space cone is on the outside of
+  the body cone" (p. 94), and the new quick check asks what happens to the two
+  cones when ω points along b₃. Answer: both shrink to one line, θ = 0, no
+  nutation (Eqs. 3.106, 3.107, 3.114; α = |θ − β|, p. 94; p. 85), asserted for
+  the pencil with ω = (0, 0, 0.5). The coin pointer to check-yourself 2 stays.
+  (d) The recap thumbnail "rolling cones" now shows the prolate cones. The
+  oblate β > θ assert stays in the code (not shown).
+- SRC-V01-02 (check-yourself 3): the narration "H moves along the torque
+  vector, not along the force that makes the torque" and the screen lines
+  "H moves along the torque / not along the force" are removed. New narration:
+  "Careful with the direction of that turn. The thruster question in the lesson
+  tests exactly this." Screen: "direction of the turn: / thruster question / in
+  the lesson"; the H, τ, τΔt picture (Eq. 3.58, already shown in the block
+  before) stays without the "same direction" label.
+- SRC-V01-03 (grader internals): "The automatic check compares your answer
+  with a numerical run over about seventeen minutes of motion. A wrong order
+  shows at once." became "The automatic check catches a wrong order."; screen
+  "check: numerical run, 1000 s ≈ 17 min" became "the automatic check catches
+  a wrong order".
+- Docstring examiner rule updated (oblate pictures, thruster rule, grader).
+- Sources: M&C pp. 92, 93, 94 re-read (text layer) for Eqs. 3.106, 3.107,
+  3.111, 3.114 and the p. 94 statements on the cones and α = |θ − β|.
+- Lead, check in the rendered frames: chapter 3 start (old cut 03:45–04:25:
+  pencil with the plane fan, b₃ label placement, "prolate (pencil)" label);
+  the switch to the coin without ω at block 4 (old cut about 04:25); chapter 4
+  (old cut 05:30–06:15: prolate cones, ω label clear of the rims, the new
+  quick-check question and answer texts in the right column, nothing below
+  y = −3.1); the direction block (old cut 07:26); the tiles block (old cut
+  06:30); the recap thumbnail 4 (old cut 08:00) fits its cell.
