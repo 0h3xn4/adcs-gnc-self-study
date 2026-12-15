@@ -92,16 +92,27 @@ def _bar(done: int, total: int, width: int = 10) -> str:
 
 
 TITLE_WIDTH = 44   # longer lesson titles are shortened with "…" in the terminal table
+ROW_FIXED = 51     # terminal columns of a status row without its title (an emoji is 2 columns)
+
+
+def terminal_width(default: int = 100) -> int:
+    """Columns of the terminal (or $COLUMNS); `default` when the output is not a terminal."""
+    import shutil
+    return max(40, shutil.get_terminal_size((default, 24)).columns)
 
 
 def _fit(text: str, width: int) -> str:
     return text if len(text) <= width else text[:width - 1].rstrip() + "…"
 
 
-def status_text(markdown: bool = False) -> str:
+def status_text(markdown: bool = False, columns: int | None = None) -> str:
+    """Progress per module. The terminal table fits `columns` (default: the terminal's width):
+    lesson titles are shortened, down to 20 characters, so that a row does not wrap."""
     st = state.load()
     lines = []
-    width = min(max(len(lesson.title) for lesson in content.all_lessons()), TITLE_WIDTH)
+    columns = terminal_width() if columns is None else columns
+    width = min(max(len(lesson.title) for lesson in content.all_lessons()), TITLE_WIDTH,
+                max(20, columns - 1 - ROW_FIXED))
     for mod in content.MODULES.values():
         lines.append(f"## Module {mod.id} — {mod.title}" if markdown else
                      f"Module {mod.id} — {mod.title}")
@@ -121,12 +132,14 @@ def status_text(markdown: bool = False) -> str:
             else:
                 lines.append(f"  {mark} {lesson.id:7} {_fit(lesson.title, width):{width}} grader {grader:6} "
                              f"deriv {d_done}/{len(s['derivations'])}  drilled "
-                             f"{c_done}/{len(s['drilled'])}{flag}")
+                             f"{c_done}/{len(s['drilled'])}")
+                if flag:  # on its own line, so that the row keeps its width
+                    lines.append(f"{'':13}REGRESSED: these checks passed before; a later change broke them.")
         lines.append("")
         boxes = [st["concepts"].get(c, {}).get("box", 0) for c in mod.concepts]
         strong = sum(b >= 3 for b in boxes)
         lines.append(f"{'**Retention**' if markdown else '  Retention'}: {_bar(strong, len(boxes))} "
-                     f"{strong}/{len(boxes)} concepts in box 3 or higher (next review in 7 days or more)")
+                     f"{strong}/{len(boxes)} concepts in box 3 or higher")
         exams = [e for e in st["exams"] if e["module"] == mod.id]
         if exams:
             last = exams[-1]
@@ -141,6 +154,7 @@ def status_text(markdown: bool = False) -> str:
                          f"(pass mark {state.PASS_MARK}/10)")
         lines.append("")
     due = [c for c in state.due_concepts() if content.has_concept(c)]
+    lines.append("Retention: a concept in box 3 or higher is next reviewed in 7 days or more.")
     lines.append(f"Due for review today: {len(due)} concept(s)")
     return "\n".join(lines)
 

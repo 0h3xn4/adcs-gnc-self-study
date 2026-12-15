@@ -23,6 +23,20 @@ def _utf8_console() -> None:
                 pass
 
 
+
+def _wrap(text: str, columns: int) -> str:
+    """Wrap each line of `text` to `columns`. A continued line keeps the line's indent plus
+    the width of a list marker ("1. ", "• "), so that it starts under the text."""
+    import re
+    import textwrap
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"(\s*)((?:\d+\.|•)\s+)?", line)
+        indent = " " * (len(m.group(1)) + len(m.group(2) or ""))
+        out.append(textwrap.fill(line, width=max(30, columns - 1), subsequent_indent=indent,
+                                 break_long_words=False, break_on_hyphens=False) if line.strip() else line)
+    return "\n".join(out)
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
     from gnclab.content import UnknownId
@@ -137,11 +151,11 @@ def _main(argv: list[str] | None) -> int:
     a = p.parse_args(args)
 
     if a.cmd == "next":
-        from gnclab.progress import next_steps
+        from gnclab.progress import next_steps, terminal_width
         steps = next_steps()
         print("Next:\n")
         for i, step in enumerate(steps, 1):
-            print(f"{i}. {step}\n")
+            print(_wrap(f"{i}. {step}", terminal_width()) + "\n")
     elif a.cmd == "status":
         from gnclab.progress import status_text, write_progress_md
         print(f"gnclab {__version__}\n")
