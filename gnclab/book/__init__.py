@@ -11,7 +11,7 @@ course:
   exercises, with the same "why" line that ``gnclab drill`` prints after an
   attempt. Nothing else: derivation targets, grader checks, interview key
   points and reference code are never printed (the course checks those with
-  ``gnclab derive``, ``gnclab check`` and ``/examine``).
+  ``gnclab derive``, ``gnclab check`` and ``gnclab exam``).
 
 The exercises are drill problems with fixed seeds (one per generator), so
 every build prints the same numbers and the answer booklet matches the book.
@@ -509,7 +509,8 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
         ptitle, pbody = _shift_headings(project.read_text(encoding="utf-8"), 2)
         ptitle = re.sub(r"^M\d\d project\s*[—-]\s*", "", ptitle)
         parts += ["", f"## Chapter project: {ptitle}", "",
-                  f"*Homework project. Review: `/examine {module.id} project` in Claude Code.*",
+                  f"*Homework project. Review it yourself against the acceptance criteria; "
+                  f"the module exam is `gnclab exam {module.id}`.*",
                   "", pbody]
     return "\n".join(parts).strip() + "\n"
 
@@ -529,9 +530,10 @@ def _front_md(answers_book: bool) -> str:
             "textbook, as `gnclab drill` prints them after an attempt: the value, "
             "then the governing relation. Try each exercise first. The tolerance is "
             "0.2 % of the answer unless the exercise says otherwise.\n\n"
-            "It has no answers to the derivation problems, the programming exercises or "
-            "the chapter projects. Check those with `gnclab derive`, `gnclab check` and "
-            "`/examine`.\n"
+            "It has no answers to the derivation problems, the programming exercises, "
+            "the chapter projects or the module exams. Check those with `gnclab derive`, "
+            "`gnclab check`, a self-review against the project's acceptance criteria, and "
+            "`gnclab exam`.\n"
         )
     return (
         "# How to use this book {.unnumbered}\n\n"
@@ -551,7 +553,9 @@ def _front_md(answers_book: bool) -> str:
         "| Numeric exercise | the separate answer booklet, or fresh numbers with `gnclab drill` |\n"
         "| Derivation | `gnclab derive <id> \"<your result>\"` |\n"
         "| Programming exercise | `gnclab check <lesson>` |\n"
-        "| Chapter project | `/examine <module> project` in Claude Code |\n\n"
+        "| Chapter project | self-review against its acceptance criteria |\n"
+        "| Whole chapter | `gnclab exam <module>`: the module exam, offline (10 questions, "
+        "7/10 passes) |\n\n"
         "The book prints no derivation results and no reference code on purpose: "
         "the key step of each exercise is yours. Source references such as "
         "\"M&C Eq. 2.81\" point to the books listed in the glossary.\n"
