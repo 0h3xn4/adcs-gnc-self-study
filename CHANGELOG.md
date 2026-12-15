@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.14.1] - 2026-12-15
+## [0.14.2] - 2026-12-15
 
 ### Added
 
@@ -41,6 +41,9 @@ and every lesson figure was screenshotted and checked for overlaps.
   (m02 L3, m03 L2, m05 L2-L4); log axes in m05 L4 have readable labels.
 - **Explorers:** sliders fit a narrow notebook (value stays in view).
 
+## [0.14.1] - 2026-12-15
+
+### Fixed
 
 Source verification audit (2026-12-15): all content and all 42 videos were
 checked against Markley & Crassidis and Vallado (page images) and the cited
