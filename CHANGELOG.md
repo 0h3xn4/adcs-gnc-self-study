@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-12-15
+
+### Added
+
+- Each course release now has the Android app attached: `ADCS-Academy.apk`
+  (with `app-info.json`, which names the app version and the course release
+  it was built from). The new workflow `android-app.yml` copies it from the
+  app's build repository after each release. Each hour it also keeps the
+  latest release on the newest app build. About an hour after a release,
+  the app built from that release replaces the first copy.
+
+### Changed
+
+- The Android app is now called **ADCS Academy**. It has a new logo and app
+  icon (adaptive icon, themed icon on Android 13 and newer). The download
+  is `ADCS-Academy.apk`; until now it was `gnclab-lectures.apk`. Progress
+  files from the old app still load. As before, uninstall the old app
+  before you install a new one, and save your progress to a file first.
+- Getting started, section 7: the app's new name, what it contains, and
+  the course release as the download place.
+
 ## [0.12.1] - 2026-12-13
 
 ### Fixed
