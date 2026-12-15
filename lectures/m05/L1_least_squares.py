@@ -954,9 +954,10 @@ class Lecture(LectureTools, LectureScene):
             self.at(t, T[1][0])
             self.play(FadeOut(eqs[0]), FadeIn(pf), Create(e2), run_time=1.5)
             self.at(t, T[2][0])
-            crb.move_to(eqs[0]).align_to(eqs[0], UP)
-            assert crb.get_bottom()[1] > eqs[1].get_top()[1] + 0.05, (crb.get_bottom()[1], eqs[1].get_top()[1])
-            assert crb.get_top()[1] < model[0].get_bottom()[1] - 0.05, (crb.get_top()[1], model[0].get_bottom()[1])
+            crb.move_to(eqs[0])                            # centred in the gap: both neighbours keep a clear margin
+            crb.set_y(0.5 * (model[0].get_bottom()[1] + eqs[1].get_top()[1]))
+            assert crb.get_bottom()[1] > eqs[1].get_top()[1] + 0.1, (crb.get_bottom()[1], eqs[1].get_top()[1])
+            assert crb.get_top()[1] < model[0].get_bottom()[1] - 0.1, (crb.get_top()[1], model[0].get_bottom()[1])
             self.play(FadeIn(crb), run_time=1.0)
 
         txt = ("Look at this formula once more. It holds no measured values. So you know how good the answer will be, "
