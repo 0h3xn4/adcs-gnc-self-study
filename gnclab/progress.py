@@ -61,28 +61,28 @@ def next_steps() -> list[str]:
                     steps.append(f"Drill: `gnclab drill {lesson.id}`  (about 10 min)")
             return steps
         if not state.exam_passed(st, mod.id):
-            orals = state.oral_exams(st, mod.id)
-            if orals:
-                last = orals[-1]
+            exams = state.gate_exams(st, mod.id)
+            if exams:
+                last = exams[-1]
                 notes = f"\n      Weak points: {last['notes']}" if last.get("notes") else ""
                 steps.append(
-                    f"Module {mod.id} oral exam: {last['score']}/10 on {last['date']}. "
+                    f"Module {mod.id} exam: {last['score']}/10 on {last['date']}. "
                     f"The pass mark is {state.PASS_MARK}/10, so the next module "
                     f"stays closed.{notes}\n"
                     f"    • Re-read the lesson sections for the weak points.\n"
                     f"    • Drill: `gnclab drill {mod.id}`\n"
-                    f"    • Exam again: open Claude Code here and run `/examine {mod.id}`")
+                    f"    • Exam again: `gnclab exam {mod.id}` (offline, about 40 min)")
                 return steps
             lab = f"    • Drone lab: {mod.hardware}\n" if mod.hardware else ""
             steps.append(
                 f"Module {mod.id} lessons are done. Now:\n"
                 f"    • Portfolio project: {mod.project}\n{lab}"
                 f"    • Interview drill: `gnclab interview {mod.id}`\n"
-                f"    • Exam: open Claude Code here and run `/examine {mod.id}` "
-                f"(pass mark {state.PASS_MARK}/10 opens the next module)")
+                f"    • Exam: `gnclab exam {mod.id}` (offline, about 40 min; "
+                f"pass mark {state.PASS_MARK}/10 opens the next module)")
             return steps
     steps.append("All available modules are done. The next module is on the roadmap "
-                 "(docs/roadmap.md): ask Claude Code to build it.")
+                 "(docs/roadmap.md).")
     return steps
 
 
@@ -132,10 +132,10 @@ def status_text(markdown: bool = False) -> str:
             last = exams[-1]
             lines.append(f"{'**Last exam**' if markdown else '  Last exam'}: {last['kind']} "
                          f"{last['score']}/10 on {last['date']}")
-        orals = state.oral_exams(st, mod.id)
-        if orals:
-            label = "**Oral exam**" if markdown else "  Oral exam"
-            best = max(orals, key=lambda e: e["score"])
+        gate = state.gate_exams(st, mod.id)
+        if gate:
+            label = "**Module exam**" if markdown else "  Module exam"
+            best = max(gate, key=lambda e: e["score"])
             verdict = "PASS" if state.exam_passed(st, mod.id) else "FAIL"
             lines.append(f"{label}: {verdict}, best {best['score']}/10 on {best['date']} "
                          f"(pass mark {state.PASS_MARK}/10)")

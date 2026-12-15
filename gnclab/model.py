@@ -80,6 +80,25 @@ class InterviewQuestion:
 
 
 @dataclass
+class ConceptCheck:
+    """An exam question on understanding: a situation and true/false statements.
+
+    The offline exam (``gnclab exam``) shows a few of the statements (at
+    least one true and one false) and the learner marks each one true or
+    false. The statements cover the "why" and "what if" part that an oral
+    exam asks: conventions, failure modes, design trades, transfer to a new
+    situation. ``topic`` names the gap in the exam report; ``lesson`` is the
+    lesson to re-read.
+    """
+
+    id: str                       # mXX.CN
+    lesson: str
+    topic: str
+    stem: str
+    statements: list[tuple[bool, str]]
+
+
+@dataclass
 class Module:
     id: str
     title: str
@@ -92,3 +111,5 @@ class Module:
     weeks: float
     hardware: str = ""
     extra: dict = field(default_factory=dict)
+    # exam questions on understanding (gnclab/content/checks/mXX.py)
+    checks: dict[str, ConceptCheck] = field(default_factory=dict)

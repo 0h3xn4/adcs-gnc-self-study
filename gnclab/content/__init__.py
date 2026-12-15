@@ -1,7 +1,8 @@
 """Curriculum registry.
 
 Every file ``gnclab/content/mNN.py`` that defines ``MODULE`` is registered
-automatically, in module-number order.
+automatically, in module-number order. The exam's statement questions of a
+module are in ``gnclab/content/checks/mNN.py`` (``CHECKS``).
 """
 
 from __future__ import annotations
@@ -11,7 +12,17 @@ import importlib
 import pkgutil
 import re
 
-from gnclab.model import Concept, Derivation, Lesson, Module
+from gnclab.model import Concept, ConceptCheck, Derivation, Lesson, Module
+
+
+def _add_checks(module: Module) -> None:
+    try:
+        checks = importlib.import_module(f"{__name__}.checks.{module.id}").CHECKS
+    except ModuleNotFoundError as exc:
+        if exc.name != f"{__name__}.checks.{module.id}":
+            raise
+        return
+    module.checks = {c.id: c for c in checks}
 
 
 def _discover() -> dict[str, Module]:
@@ -20,6 +31,7 @@ def _discover() -> dict[str, Module]:
         if re.fullmatch(r"m\d\d", info.name):
             mod = importlib.import_module(f"{__name__}.{info.name}")
             if hasattr(mod, "MODULE"):
+                _add_checks(mod.MODULE)
                 found.append(mod.MODULE)
     return {m.id: m for m in sorted(found, key=lambda m: m.id)}
 
@@ -48,7 +60,7 @@ def normalize_id(text: str) -> str:
     rest = m.group(2)
     if rest is None:
         return mid
-    kind = re.fullmatch(r"([lLdD])(\d+)", rest)
+    kind = re.fullmatch(r"([lLdDcC])(\d+)", rest)
     if kind:
         return f"{mid}.{kind.group(1).upper()}{int(kind.group(2))}"
     return f"{mid}.{rest.lower()}"
@@ -112,6 +124,14 @@ def derivation(did: str) -> Derivation:
         if key in m.derivations:
             return m.derivations[key]
     raise _unknown("derivation", did, [d for m in MODULES.values() for d in m.derivations])
+
+
+def check(cid: str) -> ConceptCheck:
+    key = normalize_id(cid)
+    for m in MODULES.values():
+        if key in m.checks:
+            return m.checks[key]
+    raise _unknown("exam question", cid, [c for m in MODULES.values() for c in m.checks])
 
 
 def module_of(item_id: str) -> Module:
