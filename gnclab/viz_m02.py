@@ -12,7 +12,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation as Rot
 
-from gnclab.viz import slider
+from gnclab.viz import slider, tidy_3d
 
 _COLORS = ["tab:red", "tab:green", "tab:blue"]
 
@@ -95,6 +95,7 @@ def polhode_explorer():
             ax.text(*(1.4 * np.eye(3)[i]), f"H{i + 1} (I={I[i]:.1f})")
         ax.view_init(elev, azim)
         ax.set_box_aspect((1, 1, 1))
+        tidy_3d(ax)
         ax.set_title("H seen in the body: blue solid circles the major axis, red dashed the minor")
         plt.show()
 
@@ -142,6 +143,8 @@ def nutation_cones(It=10.0, Ia=14.0, w_perp=0.15, w3=0.5, t_final=40.0):
     ax.quiver(0, 0, 0, *h, color="k", label="H (fixed)")
     ax.set(xlim=(-1, 1), ylim=(-1, 1), zlim=(-1, 1))
     ax.set_box_aspect((1, 1, 1))
+    tidy_3d(ax)
     ax.set_title(f"{'oblate' if Ia > It else 'prolate'}: It = {It}, Ia = {Ia}")
-    ax.legend()
+    # top left, small: at the default place it covers the z tick labels
+    ax.legend(loc="upper left", fontsize=8)
     plt.show()

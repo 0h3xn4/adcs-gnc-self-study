@@ -7,6 +7,7 @@ code. They show behaviour, not your implementation.
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
 import scipy.linalg as sla
 from scipy import stats
@@ -105,7 +106,7 @@ def kf_batch_demo(n=40, p0=4.0, r=1.0, seed=2):
                     alpha=0.2, label="filter ±2 sigma")
     ax.axhline(x_true, color="tab:red", lw=1, label="truth")
     ax.set(xlabel="k", ylabel="x", title="Q = 0: the two curves lie on top of each other")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2))  # under the plot
     plt.show()
 
 
@@ -128,12 +129,12 @@ def discretization_demo(q=1.0):
                  label=f"piecewise-constant accel: dt^4/4 (q = {q:g} m^2/s^4, accel variance)")
     ax[0].loglog(dts, exact[:, 1, 1], lw=2, label="exact: velocity variance")
     ax[0].set(xlabel="dt (s)", ylabel="variance (m^2, m^2/s^2)",
-              title="Q_d elements: the two models read q in different units")
-    ax[0].legend(fontsize=8)
+              title="Q_d elements: the two models\nread q in different units")
+    ax[0].legend(fontsize=8, loc="upper left", bbox_to_anchor=(0, -0.2))  # under the plot
     corr = exact[:, 0, 1] / np.sqrt(exact[:, 0, 0] * exact[:, 1, 1])
     ax[1].semilogx(dts, corr, lw=2)
     ax[1].set(xlabel="dt (s)", ylim=(0, 1.05),
-              title="correlation of position and velocity noise in Q_d")
+              title="correlation of position and\nvelocity noise in Q_d")
     ax[1].text(1.5e-3, 0.3, "G Qc G^T dt has zero correlation\nand zero position variance")
     plt.show()
 
@@ -187,6 +188,10 @@ def consistency_demo():
             a.plot(data.mean(axis=0), lw=1.5, label=f"average {name}")
             a.axhspan(lo, hi, color="tab:green", alpha=0.2, label="95 % bounds")
             a.set(xlabel="step", yscale="log", title=f"{name}, q_filter / q_true = {q_ratio:.3g}")
+            # plain numbers at 1, 2, 5 x 10^k; the default prints crowded "2.4x10^0" labels
+            a.yaxis.set_major_locator(mticker.LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            a.yaxis.set_major_formatter(mticker.FormatStrFormatter("%g"))
+            a.yaxis.set_minor_formatter(mticker.NullFormatter())
             a.legend(fontsize=8)
         plt.show()
 
@@ -237,5 +242,5 @@ def smoother_demo(seed=4):
     ax.fill_between(k, -ss, ss, alpha=0.3, label="smoother ±2 sigma")
     ax.set(xlabel="k", ylabel="position error (m)", ylim=(-6, 6),
            title="The smoother uses future data too: smaller errors, except at the end")
-    ax.legend(fontsize=8, ncol=2)
+    ax.legend(fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.2))  # under the plot
     plt.show()

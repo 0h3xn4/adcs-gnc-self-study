@@ -94,7 +94,7 @@ def cw_explorer():
     T = 2 * np.pi / n
     A = _cw_A(n)
 
-    def show(x0=0.0, y0=0.0, xdot0=0.0, ydot0=0.0):
+    def show(x0=100.0, y0=0.0, xdot0=0.0, ydot0=0.0):
         ts = np.linspace(0, 3 * T, 600)
         X = np.array([expm(A * t) @ np.array([x0, y0, 0, xdot0, ydot0, 0]) for t in ts])
         fig, ax = plt.subplots(figsize=(8, 4))
@@ -112,7 +112,8 @@ def cw_explorer():
         plt.show()
 
     interact(show,
-             x0=slider("x0, radial, + away from Earth (m)", min=-1000, max=1000, step=50, value=0),
+             # starts 100 m above the target: a drift, so the plot is not empty at first
+             x0=slider("x0, radial, + away from Earth (m)", min=-1000, max=1000, step=50, value=100),
              y0=slider("y0, in-track, + along the velocity (m)", min=-2000, max=2000, step=100, value=0),
              xdot0=slider("x-dot0, radial rate (m/s)", min=-1, max=1, step=0.05, value=0),
              ydot0=slider("y-dot0, in-track rate (m/s)", min=-2, max=2, step=0.05, value=0))

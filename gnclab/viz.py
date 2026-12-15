@@ -37,23 +37,36 @@ def draw_frames(ax, A, label="B", show_ref=True, axis=None):
         ax.plot(*np.outer([-1.2, 1.2], axis).T, "k--", lw=1)
     ax.set(xlim=(-1, 1), ylim=(-1, 1), zlim=(-1, 1), xlabel="n1", ylabel="n2", zlabel="n3")
     ax.set_box_aspect((1, 1, 1))
+    tidy_3d(ax)
 
 
 def _matrix_text(A):
     return "\n".join("[" + "  ".join(f"{x:+.3f}" for x in row) + "]" for row in A)
 
 
+def tidy_3d(ax, nbins=4, labelpad=8):
+    """Fewer, smaller tick labels on a 3-D axes, so that they do not run into each other
+    or into the axis labels (the default puts 8 or 9 labels on each axis)."""
+    from matplotlib.ticker import MaxNLocator
+
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.set_major_locator(MaxNLocator(nbins=nbins))
+        axis.labelpad = labelpad
+    ax.tick_params(labelsize=8, pad=1)
+
+
 def slider(description, *, log=False, **kw):
     """A FloatSlider whose label names the quantity, its frame and its unit.
 
     End every label with the unit in parentheses, "(-)" for none. The label
-    is shown in full (long labels are not cut off).
+    is shown in full (long labels are not cut off). The slider is 680 px wide,
+    or the width of the notebook if that is less, so its value stays in view.
     """
     from ipywidgets import FloatLogSlider, FloatSlider, Layout
 
     cls = FloatLogSlider if log else FloatSlider
     return cls(description=description, style={"description_width": "initial"},
-               layout=Layout(width="680px"), **kw)
+               layout=Layout(width="100%", max_width="680px"), **kw)
 
 
 def axis_angle_explorer():

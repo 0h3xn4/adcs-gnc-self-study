@@ -153,7 +153,7 @@ NEEDS_ARGS = {
     "gnclab.viz_m07.loop_plots": dict(num=[4.0], den=[1.0, 3.0, 2.0, 0.0], title="4/(s(s+1)(s+2))"),
 }
 # Helpers (not panels) and panels whose input is learner data.
-NOT_PANELS = {"gnclab.viz.draw_frames", "gnclab.viz.slider",
+NOT_PANELS = {"gnclab.viz.draw_frames", "gnclab.viz.slider", "gnclab.viz.tidy_3d",
               "gnclab.viz_m04.atmosphere_plot", "gnclab.viz_m04.osculating_elements",
               "gnclab.viz_m06.plot_errors_with_bounds", "gnclab.viz_m06.plot_nees"}
 
