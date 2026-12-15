@@ -81,8 +81,7 @@ Three facts do all the work:
   $\lambda_x$ and $\lambda_h$ are constant.
 * $x_f$ is free. So $\lambda_x = 0$.
 * The best $\theta$ points the thrust along $-[\lambda_{v_x}, \lambda_{v_h}]$
-  (Mahajan & Condon 2025, Eq. 6; the velocity costate is also called the
-  *primer vector* there).
+  (Mahajan & Condon 2025, Eq. 6).
 
 Put these together (derivation **D2**) and you get the **linear tangent
 law**:

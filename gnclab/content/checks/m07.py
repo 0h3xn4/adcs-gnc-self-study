@@ -13,8 +13,8 @@ CHECKS = [
       [(True, "The linear model holds only near the equilibrium."),
        (True, "A continuous-time linear system is asymptotically stable when all "
               "eigenvalues of A have negative real parts."),
-       (True, "The final check needs nonlinear simulation with actuator limits, delays, "
-              "noise and parameter errors."),
+       (True, "Before hardware tests, check the design in a nonlinear simulation with "
+              "actuator limits, delays, noise and parameter errors."),
        (False, "Good linear margins prove that large-angle manoeuvres work."),
        (False, "A system with one eigenvalue at +0.1 1/s is stable if all the others are "
                "negative."),
@@ -24,8 +24,8 @@ CHECKS = [
       "L(s).",
       [(True, "The gain margin is the factor by which the loop gain can grow at the phase "
               "crossover before the loop goes unstable."),
-       (True, "The phase margin divided by the gain crossover frequency gives the delay "
-              "margin."),
+       (True, "With one gain crossover, the phase margin in radians divided by the gain "
+              "crossover frequency gives the delay margin."),
        (True, "Both margins can look good while L(jw) still passes close to -1; the "
               "sensitivity peak Ms shows it."),
        (True, "1/Ms is the shortest distance from the Nyquist curve to -1."),
@@ -78,8 +78,8 @@ CHECKS = [
        (True, "The rate loop rejects torque disturbances early."),
        (True, "Yaw authority from rotor drag torque is small compared with roll and pitch "
               "authority."),
-       (True, "When a motor saturates, the usual priority keeps roll and pitch and gives up "
-              "yaw first."),
+       (True, "When a motor saturates, the allocator of this module gives up yaw torque "
+              "before roll and pitch torque."),
        (False, "The outer loop should have a higher bandwidth than the inner loop."),
        (False, "Clipping each torque axis on its own keeps the direction of the torque "
                "vector."),

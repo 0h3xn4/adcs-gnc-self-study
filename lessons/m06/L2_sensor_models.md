@@ -117,9 +117,10 @@ A magnetometer measures the sum of the ambient field and local fields of
 the vehicle (M&C §4.5, p. 136):
 $\mathbf m_B = A_{BN}\mathbf m_N + \mathbf b_{hi} + \text{noise}$.
 $\mathbf m_N$ comes from a field model (M&C use the IGRF, §11.1). The
-constant offset $\mathbf b_{hi}$ ("hard iron") comes from ferromagnetic
-parts and current loops such as motors (M&C §4.5). Calibrate it first
-(M&C §6.4 estimates such a bias vector).
+local fields come from ferromagnetic materials and from current loops,
+such as electric motors (M&C §4.5, p. 136). This course models only their
+constant part, an offset $\mathbf b_{hi}$ that we call "hard iron".
+Calibrate it first (M&C §6.4 estimates such a bias vector).
 
 ### Star tracker
 

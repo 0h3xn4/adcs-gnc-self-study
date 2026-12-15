@@ -131,9 +131,10 @@ def g_raan_rate(rng) -> Problem:
     rate = _rates(a, e, i * D2R)[0]
     return Problem(
         prompt=(f"Mean elements: a = R_E + {h:.0f} km, e = {e:.3f}, i = {i:.1f} deg.\n"
-                "Give the secular J2 node rate dRAAN/dt in deg/day."),
+                "Give the secular J2 node rate dRAAN/dt in deg/day (your result of m04.D3)."),
         answer=rate / D2R * 86400, atol=0.003, unit="deg/day",
-        why="dRAAN/dt = -(3/2) n J2 (R/p)^2 cos(i), p = a (1 - e^2).",
+        why=("Evaluate your D3 rate with n = sqrt(mu / a^3) and p = a (1 - e^2), then convert "
+             "rad/s to deg/day."),
     )
 
 
@@ -160,10 +161,11 @@ def g_ss_incl(rng) -> Problem:
     i = np.arccos(-SUN_RATE_DEG_DAY * D2R / 86400 / (1.5 * _n(a) * J2 * (R_E / a) ** 2))
     return Problem(
         prompt=(f"Circular orbit, mean altitude {h:.0f} km. Give the Sun-synchronous "
-                "inclination in deg (one turn of the node per tropical year, 365.2422 days)."),
+                "inclination in deg (one turn of the node per tropical year, 365.2422 days; "
+                "your result of m04.D4)."),
         answer=i / D2R, atol=0.01, unit="deg",
-        why=("Set -(3/2) n J2 (R/a)^2 cos(i) = 360 deg / 365.2422 d = 1.991e-7 rad/s and solve "
-             "for cos(i). It is negative: the orbit is retrograde."),
+        why=("Evaluate your D4 cos(i) with Wdot = 360 deg / 365.2422 d = 1.991e-7 rad/s. "
+             "It is negative: the orbit is retrograde."),
     )
 
 
@@ -194,7 +196,7 @@ def g_critical(rng) -> Problem:
 
 def g_frozen_e(rng) -> Problem:
     h = float(rng.integers(400, 1200))
-    i = round(float(rng.uniform(60, 110)), 1)
+    i = round(float(rng.uniform(70, 110)), 1)   # away from the critical inclination
     a = R_E + h * 1e3
     return Problem(
         prompt=(f"Frozen orbit, J2 + J3 (J3 = {J3:.4e}). a = R_E + {h:.0f} km, i = {i:.1f} deg, "
@@ -265,10 +267,11 @@ def g_da_per_rev(rng) -> Problem:
     a = R_E + h * 1e3
     return Problem(
         prompt=(f"Circular orbit, h = {h:.0f} km (R_E = 6378.137 km), rho = {rho:.3g} kg/m^3, "
-                f"B = {B:.0f} kg/m^2.\nNon-rotating air. Give the loss of semi-major axis per "
-                "revolution in m."),
+                f"B = {B:.0f} kg/m^2.\nNon-rotating air. Use your da/dt of m04.D6. Give the loss "
+                "of semi-major axis per revolution in m."),
         answer=2 * np.pi * rho * a ** 2 / B, atol=1e-3, rtol=5e-3, unit="m",
-        why="da/dt = -rho sqrt(mu a) / B times the period 2 pi sqrt(a^3 / mu) gives 2 pi rho a^2 / B.",
+        why=("Multiply your D6 rate by the period 2 pi sqrt(a^3 / mu) and give the size of the "
+             "loss (Vallado §9.6.2)."),
     )
 
 
@@ -281,10 +284,11 @@ def g_lifetime_H(rng) -> Problem:
     return Problem(
         prompt=(f"Single scale height model: rho0 = {rho:.3g} kg/m^3 at h0 = {h:.0f} km, "
                 f"H = {H:.0f} km, B = {B:.0f} kg/m^2.\nFreeze sqrt(mu a) at its start value and "
-                "decay through many scale heights. Give the lifetime in days."),
+                "decay through many scale heights (your result of m04.D7). Give the lifetime in "
+                "days."),
         answer=B * H * 1e3 / (rho * np.sqrt(MU * a)) / 86400, atol=0.05, rtol=3e-3, unit="days",
-        why=("Integrate dt = -da / (rho0 exp(-(a - a0)/H) sqrt(mu a0) / B): the lifetime is "
-             "about H / |da/dt at the start| = B H / (rho0 sqrt(mu a0))."),
+        why=("Evaluate your D7 lifetime with a0 = R_E + h0 and convert s to days. Check: it is "
+             "about H divided by |da/dt| at the start (Lesson 3)."),
     )
 
 
@@ -345,10 +349,11 @@ def g_elevation(rng) -> Problem:
     gr = g * D2R
     return Problem(
         prompt=(f"Spherical Earth, R = 6378.137 km. Satellite at altitude {h:.0f} km, "
-                f"{g:.1f} deg of central angle away from the station.\nGive the elevation in deg."),
+                f"{g:.1f} deg of central angle away from the station.\nGive the elevation in deg "
+                "(your result of m04.D8)."),
         answer=np.arctan2(r * np.cos(gr) - R_E, r * np.sin(gr)) / D2R, atol=0.01, unit="deg",
-        why=("In the plane of station, satellite and Earth centre: "
-             "tan(el) = (r cos(g) - R) / (r sin(g))."),
+        why=("Evaluate your D8 result: plane geometry in the plane of station, satellite and "
+             "Earth centre."),
     )
 
 
@@ -530,8 +535,8 @@ INTERVIEW = [
     InterviewQuestion("m04.i01", "What is J2 and what does it do to a LEO orbit?", [
         "Second zonal harmonic: Earth's oblateness, about 1.08e-3; about 400 times J3, the next zonal term (Vallado constants table).",
         "Secular motion of the node and of the line of apsides; a, e, i have no secular change at first order (Vallado §9.6.1).",
-        "Periodic variations in all elements (Vallado §9.6.1); the osculating a swings by kilometres in LEO.",
-        "Node rate about -6 to -8.5 deg/day x cos(i) between 1200 and 300 km (Vallado Fig. 9-4); used on purpose for Sun-synchronous orbits.",
+        "Periodic variations in all elements (Vallado §9.6.1); in an inclined LEO orbit (e.g. the ISS) the osculating a swings by kilometres.",
+        "Node rate about -5.5 to -8.5 deg/day x cos(i) between 1200 and 300 km (Vallado Fig. 9-4); used on purpose for Sun-synchronous orbits.",
     ]),
     InterviewQuestion("m04.i02", "Explain Cowell's method. How do you choose the integrator and its tolerances?", [
         "Integrate the full Cartesian equations of motion: r'' = -mu r / r^3 + sum of perturbations.",

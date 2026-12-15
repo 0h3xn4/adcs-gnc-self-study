@@ -43,9 +43,11 @@ short.
 
 ### Pole placement (one input)
 
-For one input, $K$ is unique (FBS Theorem 7.3). **Ackermann's formula**
-gives it (arXiv:2311.05750, §3, Theorem 2; FBS writes the same result in
-another form, §7.2):
+For one input, a controllable system has a gain $K$ for any desired
+characteristic polynomial (FBS Theorem 7.3), and this $K$ is uniquely
+defined (arXiv:2311.05750, §1). **Ackermann's formula** gives it
+(arXiv:2311.05750, §3, Theorem 2; FBS writes the same result in another
+form, §7.2):
 
 $$ K = \begin{bmatrix} 0 & \cdots & 0 & 1 \end{bmatrix} W_c^{-1}\, \alpha_c(A), $$
 
@@ -73,12 +75,12 @@ $$ K = R^{-1}B^TP, \qquad A^TP + PA - PBR^{-1}B^TP + Q = 0 . $$
 
 The second equation is the **continuous algebraic Riccati equation**
 (CARE). You need its stabilising solution: the one that makes $A - BK$
-stable. If the system is reachable, there is a unique positive definite
-solution of this kind (FBS §7.5, pp. 7-28–7-29, for $Q \succ 0$; Kashyap &
-Lessard, arXiv:2304.07576, Proposition 1, for $Q \succeq 0$ with
-stabilisability and detectability). `scipy.linalg.solve_continuous_are`
-returns it. Derive
-the scalar case on paper (D5). You will see that the closed-loop pole does
+stable. There is a unique stabilising solution $P \succeq 0$ under these
+conditions: FBS (§7.5, pp. 7-28–7-29) gives a positive definite $P$ for a
+reachable system with $Q \succ 0$; Kashyap & Lessard (arXiv:2304.07576,
+Proposition 1) give $P \succeq 0$ for $Q \succeq 0$ with stabilisability
+and detectability. `scipy.linalg.solve_continuous_are` returns it.
+Derive the scalar case on paper (D5). You will see that the closed-loop pole does
 not depend on the sign of $a$: LQR stabilises an unstable plant without
 any special effort.
 

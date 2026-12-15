@@ -67,7 +67,8 @@ CHECKS = [
     C("m03.C6", "m03.L4", "Earth rotation and time scales",
       "You convert an ECI position to ECEF with a single rotation by GMST about z.",
       [(True, "This ignores precession, nutation and polar motion."),
-       (True, "GMST is computed from UT1, not from TT."),
+       (True, "In the IAU-82 model used in this course, GMST is computed from UT1, not "
+               "from TT."),
        (True, "A geosynchronous orbit has a period of one sidereal day."),
        (True, "TT and TAI differ by a constant 32.184 s."),
        (False, "The sidereal day is longer than the solar day."),
@@ -79,7 +80,8 @@ CHECKS = [
       [(True, "Geodetic latitude is the angle of the ellipsoid normal above the equator."),
        (True, "Geodetic and geocentric latitude differ most near 45 deg latitude, by about "
               "0.19 deg."),
-       (True, "The local 'up' direction for elevation angles is the ellipsoid normal."),
+       (True, "A plumb line at the station can point slightly away from the ellipsoid "
+              "normal (by up to about 40 arcsec)."),
        (False, "Geodetic and geocentric latitude are equal at 45 deg latitude."),
        (False, "atan(z / sqrt(x^2 + y^2)) of the ECEF position gives the geodetic "
                "latitude."),

@@ -65,7 +65,9 @@ solution.
 ### Step 2: change variables
 
 Define $\mathbf u = \mathbf T/m$, $\sigma = \Gamma/m$ and $z = \ln m$
-(Malyuta Tutorial, Eqs. 98–100). Then
+(Malyuta Tutorial, Eqs. 98–100). The sources use other letters: their
+slack is $\sigma$ (our $\Gamma$; Tutorial Eq. 97, Survey Eq. 38), and the
+Tutorial's $\xi$ is our $\sigma$ (Eq. 98). Then
 
 $$ \ddot{\mathbf r} = \mathbf u + \mathbf g, \qquad \dot z = -\alpha\sigma, \qquad \|\mathbf u\| \le \sigma, \qquad \rho_1 e^{-z} \le \sigma \le \rho_2 e^{-z} . $$
 

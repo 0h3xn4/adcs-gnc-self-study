@@ -21,15 +21,16 @@ CHECKS = [
        (False, "Cowell's method needs mean elements as its state.")]),
     C("m04.C2", "m04.L2", "Secular J2 effects",
       "A satellite in low Earth orbit feels J2 only.",
-      [(True, "The node and the line of apsides drift secularly."),
+      [(True, "In general, the node and the line of apsides drift secularly."),
        (True, "At first order, a, e and i have no secular change."),
-       (True, "The osculating semi-major axis oscillates by kilometres in LEO."),
+       (True, "In an orbit like that of the ISS (400 km, 51.6 deg), the osculating "
+              "semi-major axis oscillates by kilometres."),
        (True, "Near 63.4 deg inclination the secular drift of the argument of periapsis "
               "vanishes."),
        (False, "J2 makes the semi-major axis decay over time."),
        (False, "At the critical inclination the node stops drifting."),
-       (False, "Secular-rate formulas give the right answer with osculating elements as "
-               "input.")]),
+       (True, "In a first-order rate formula, osculating instead of mean elements change "
+              "the rate only at order J2^2.")]),
     C("m04.C3", "m04.L2", "Sun-synchronous and frozen orbits",
       "You design a Sun-synchronous orbit at 700 km altitude.",
       [(True, "The node must turn eastward by about 0.9856 deg per day."),

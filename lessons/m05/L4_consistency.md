@@ -133,7 +133,8 @@ noise, maximum likelihood is weighted least squares (M&C §12.3.4), so
 the smoother gives the solution of one big least-squares problem over
 the whole trajectory: prior, process noise and measurements together.
 The grader builds exactly that problem and compares. Its covariance is
-smaller than the filter's (M&C p. 468). Uses: trajectory reconstruction
+no larger than the filter's, and equal at the last step (M&C p. 468,
+Eqs. 12.138b–12.139). Uses: trajectory reconstruction
 on the ground and help with filter tuning (NFBP Ch. 10), and sensor
 calibration (M&C §6.2.2, a gyro calibration smoother). The smoother is
 not causal, so it does not run in a real-time loop (M&C p. 468). NFBP

@@ -55,7 +55,8 @@ def g_lin_var(rng) -> Problem:
         prompt=(f"x1 and x2 have standard deviations s1 = {s1}, s2 = {s2} and correlation "
                 f"coefficient rho = {rho}.\ny = {a}*x1 + {b}*x2. Give var(y)."),
         answer=float(c @ P @ c),
-        why="var(y) = c P c^T with c = [a, b]: a^2 s1^2 + 2 a b rho s1 s2 + b^2 s2^2.",
+        why=(f"Use your m05.D1 result with a = {a}, b = {b}. It is the linear-map rule "
+             "var(y) = c P c^T with c = [a, b] and P12 = rho s1 s2 (NFBP sec. 2.1.1, Eq. 2.5)."),
     )
 
 
@@ -162,7 +163,8 @@ def g_scalar_gain(rng) -> Problem:
         prompt=(f"Scalar state, prior variance p = {p}. Measurement z = h x + v with h = {h}, "
                 f"var(v) = r = {r}.\nGive the Kalman gain K."),
         answer=p * h / (h * h * p + r),
-        why="K = P H^T S^-1 with S = H P H^T + R; scalar: K = p h / (h^2 p + r).",
+        why=("Use your m05.D3 result: the gain that minimises the posterior variance "
+             "(M&C sec. 12.3.7.1). A larger r gives a gain of smaller magnitude."),
     )
 
 
@@ -175,7 +177,7 @@ def g_scalar_update(rng) -> Problem:
                 "Give the posterior [x_hat, variance]."),
         atol=1e-3,
         answer=np.array([x + K * (z - x), (1 - K) * p]),
-        why="K = p / (p + r); x+ = x + K (z - x); p+ = (1 - K) p = p r / (p + r).",
+        why="K = your m05.D3 gain with h = 1; x+ = x + K (z - x); p+ = (1 - K) p.",
     )
 
 
@@ -200,8 +202,8 @@ def g_joseph_scalar(rng) -> Problem:
         prompt=(f"Scalar update with H = 1, prior variance p = {p}, r = {r}, but a FIXED gain "
                 f"k = {k} (not the optimal one).\nGive the true posterior error variance."),
         answer=(1 - k) ** 2 * p + k ** 2 * r,
-        why=("Joseph form: (I - K H) P (I - K H)^T + K R K^T holds for any gain. "
-             "The short form (I - K H) P holds only for the optimal gain."),
+        why=("Use your m05.D4 result with h = 1 (the Joseph form): it holds for any gain. "
+             "The short form (1 - k) p holds only for the optimal gain (M&C sec. 12.3.7.1)."),
     )
 
 
@@ -245,7 +247,9 @@ def g_cv_qd(rng) -> Problem:
                 f"with spectral density q = {q} m^2/s^3.\nGive the element in row {i + 1}, column {j + 1} (counting from one) of Q_d "
                 f"for dt = {dt} s."),
         answer=float(Q[i, j]),
-        why="Q_d = q [[dt^3/3, dt^2/2], [dt^2/2, dt]] (integral of Phi G G^T Phi^T q).",
+        why=("Q_d = integral_0^dt Phi(s) G q G^T Phi(s)^T ds with Phi(s) = [[1, s], [0, 1]] and "
+             "G = [0, 1]^T (NFBP Eq. 2.44). Element (1, 1) is your m05.D5 result; do the other "
+             "two elements of the same integral the same way."),
     )
 
 
@@ -526,7 +530,8 @@ INTERVIEW = [
         "Cost: more multiplications. Alternatives: square-root or UD filters.",
     ]),
     InterviewQuestion("m05.i03", "How do you choose Q and R for a new filter?", [
-        "R from sensor data first (lab measurements, datasheets, Allan deviation), then tune Q.",
+        "One simple approach: R from lab tests of the sensor, then tune Q; lab tests can miss "
+        "operational effects (Chen 2023 sec. IV.A). M&C p. 469: small R first, then adjust Q and P0.",
         "Q from the physics: spectral density of unmodelled accelerations or bias drift, discretised (Van Loan).",
         "Check with NEES in simulation and NIS on real data against chi-square bounds.",
         "Q also covers model errors (M&C p. 463); too small makes P overly optimistic (NFBP 2.3.2).",
@@ -538,13 +543,15 @@ INTERVIEW = [
         "Above the bound: overconfident (Q or R too small). Below: too pessimistic.",
     ]),
     InterviewQuestion("m05.i05", "Your Kalman filter diverges. What can cause it, and what do you check?", [
-        "Q too small or a model error: the gain goes to zero and the filter ignores data.",
+        "Q too small: P and the gain shrink, the filter ignores data; a model error then goes "
+        "uncorrected (M&C pp. 454, 463; Vallado pp. 799-800, filter smugness).",
         "Loss of symmetry or positive definiteness (numerics): Joseph form, symmetrise, square-root forms.",
         "Unobservable states, bad initial covariance, outliers or wrong time tags.",
         "Diagnose with innovations: NIS, whiteness (autocorrelation), and residual plots.",
     ]),
     InterviewQuestion("m05.i06", "Normal equations or QR for least squares? Why?", [
-        "cond(H^T H) = cond(H)^2: the normal equations lose twice the digits.",
+        "cond(H^T H) = cond(H)^2: the normal equations become numerically singular in double "
+        "precision once cond(H) >= 1e7 (Ipsen 2025, sec. 1).",
         "QR or SVD is the preferred direct method; it works on H and never forms H^T H.",
         "The information form (information adds, M&C Eq. 12.86) is useful for fusing data.",
         "Scale the states (units) first; poor scaling causes bad conditioning.",
@@ -552,20 +559,24 @@ INTERVIEW = [
     InterviewQuestion("m05.i07", "How do you get the discrete process noise from a continuous model?", [
         "Q_d = integral of Phi(s) G Qc G^T Phi(s)^T over the step.",
         "Van Loan: one matrix exponential of a 2n x 2n block matrix gives Phi and Q_d.",
-        "First-order approximation G Qc G^T dt misses the correlations, e.g. dt^3/3 for the double integrator.",
+        "First-order approximation G Qc G^T dt: for the double integrator it has only the velocity "
+        "term and misses the position variance and the position-velocity covariance.",
         "Mind the units: Qc is a spectral density (e.g. m^2/s^3), Q_d a covariance.",
     ]),
     InterviewQuestion("m05.i08", "How are batch least squares, recursive least squares and the Kalman filter related?", [
         "Recursive LS is batch LS processed one measurement at a time; same result.",
         "The Kalman filter with Q = 0 is recursive LS with the prior as a pseudo-measurement.",
         "With Q > 0 it gives the estimate at the current time; a smoother gives all past states.",
-        "Batch is natural for orbit determination; recursive for real-time navigation.",
+        "A filter suits real-time use: it is recursive and needs no iteration (Vallado p. 799). "
+        "For orbit determination both are used; choose from the mission needs (Vallado p. 800).",
     ]),
     InterviewQuestion("m05.i09", "What is observability? Give an unobservable example from GNC.", [
         "The state can be found from the outputs; linear test: rank of [H; HF; ...] = n.",
         "Example: absolute position with only velocity measurements.",
         "Example: attitude from one vector measurement: rotation about that vector (M&C 5.6.1).",
-        "Unobservable states keep their prior covariance (or grow with Q); the filter cannot correct them.",
+        "Measurements add no information in an unobservable direction, so they cannot drive "
+        "its variance to zero. An unobservable random constant, uncorrelated with the other states, keeps "
+        "its initial variance (NFBP sec. 5.1.1).",
     ]),
     InterviewQuestion("m05.i10", "Filter or smoother: when do you use which?", [
         "Filter: causal, real time, uses past data only.",

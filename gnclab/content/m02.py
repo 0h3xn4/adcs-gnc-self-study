@@ -153,7 +153,8 @@ def g_omega_dot(rng) -> Problem:
         prompt=(f"I = diag{_vec(Id, 0)} kg m^2, omega = {_vec(w, 2)} rad/s.\n{wheel}"
                 f"External torque {_vec(tau, 3)} N m. Give d(omega_{k + 1})/dt (rad/s^2)."),
         answer=wd[k], atol=1e-5, rtol=2e-3, unit="rad/s^2",
-        why=("I dw/dt = -w x (I w + h) - dh/dt + tau, all in body components (M&C §3.3.5.1)."),
+        why=("I dw/dt = -w x (I w + h) - dh/dt + tau, all in body components (M&C Problem 3.8, "
+             "p. 120)."),
     )
 
 
@@ -315,7 +316,7 @@ def g_gyro_stiffness(rng) -> Problem:
 # --------------------------------------------------------------------------
 
 def g_step_tol(rng) -> Problem:
-    p, name = [(4, "RK4"), (2, "Heun (RK2)"), (1, "forward Euler")][int(rng.integers(0, 3))]
+    p, name = [(4, "RK4"), (1, "forward Euler")][int(rng.integers(0, 2))]
     dt = float(rng.choice([0.1, 0.2, 0.5, 1.0]))
     err = float(rng.integers(1, 9)) * 10.0 ** -int(rng.integers(3, 6))
     tol = err * 10.0 ** -int(rng.integers(1, 5))
@@ -323,7 +324,8 @@ def g_step_tol(rng) -> Problem:
         prompt=(f"{name} with dt = {dt} s gives a final error of {err:.0e}.\n"
                 f"Which dt (s) gives an error of {tol:.0e}? (asymptotic error model, no safety factor)"),
         answer=dt * (tol / err) ** (1 / p), rtol=5e-3, atol=1e-9, unit="s",
-        why=("Global error ~ C dt^p (order p = 4 for RK4, Vallado p. 529), so "
+        why=("Global error ~ C dt^p, p the global order: 4 for RK4 (Vallado p. 529), 1 for "
+             "forward Euler (a first-order Taylor series, Vallado Eq. 8-5, p. 528). So "
              "dt_new = dt (tol / err)^(1/p)."),
     )
 
@@ -355,9 +357,9 @@ def g_gg_vector(rng) -> Problem:
                 f"vector in body axes n = {_vec(n, 3)}.\nGive component {k + 1} of the "
                 "gravity-gradient torque in micro-N m."),
         answer=tau[k] * 1e6, atol=2e-3, rtol=5e-3, unit="uN m",
-        why=("tau = 3 mu / R^3 * n x (I n) (M&C §3.3.6.1). For diagonal I, "
-             "tau1 = 3 mu/R^3 (I3 - I2) n2 n3, cyclic for the others. 3 mu / R^3 = 3 n_orbit^2 "
-             "for a circular orbit."),
+        why=("tau = 3 mu / R^3 * n x (I n) (M&C §3.3.6.1). For diagonal I, use your m02.D7 "
+             "result for component 1 and its cyclic permutation for the others. "
+             "3 mu / R^3 = 3 n_orbit^2 for a circular orbit (M&C Eqs. 3.180-3.181)."),
     )
 
 
@@ -534,7 +536,7 @@ INTERVIEW = [
     InterviewQuestion("m02.i01", "Write Euler's equations for a spacecraft with reaction wheels. Where does each term come from?", [
         "Start from dH/dt = tau in an inertial frame; H = I omega + h about the CM.",
         "Transport theorem: inertial derivative = body derivative + omega x H.",
-        "I dw/dt = -omega x (I omega + h) - dh/dt + tau (M&C §3.3.5.1); the wheels act on the body through -dh/dt (Newton's third law; in M&C's Eq. 3.147 form the wheel momentum rate is exactly the motor torque).",
+        "I dw/dt = -omega x (I omega + h) - dh/dt + tau, I with the wheels not spinning, h relative to the body (M&C Problem 3.8, p. 120); the wheels act on the body through -dh/dt. In M&C's Eq. 3.147 split (absolute wheel momentum) the wheel momentum rate is exactly the motor torque, and the body feels its negative (Newton's third law, M&C p. 102).",
         "The omega x h term couples the stored wheel momentum to the body rate (a gyroscopic term).",
     ]),
     InterviewQuestion("m02.i02", "Which spin axes are stable for a rigid body, and what changes with energy dissipation?", [
@@ -593,7 +595,7 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m02.i11", "Your simulator's kinetic energy grows slowly in a torque-free run. Diagnose.", [
         "Integrator error: forward Euler amplifies an oscillation (|1 + i nu dt| > 1) and adds energy; RK4 slowly loses it, and beyond its stability limit it grows.",
-        "Check convergence with smaller dt; drift should drop by about 16 per halving for RK4.",
+        "Check convergence with smaller dt: for RK4 the drift should drop at least about 16 per halving (the energy drift often faster, up to about 32); a drift that does not shrink points to a model error.",
         "Check the equations: wrong inertia frame, missing I^-1 coupling for non-diagonal I, wrong sign of omega x H.",
         "Inertial H drift (not |H|) also tests the attitude kinematics coupling.",
     ], level="deep"),

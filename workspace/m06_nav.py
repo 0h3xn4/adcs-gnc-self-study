@@ -202,8 +202,9 @@ def q_method(b, r, w):
 
 def attitude_covariance(b, sigma):
     """Covariance (3, 3) of the optimal attitude error dtheta (body frame,
-    rad^2) for unit-vector measurements b (n, 3) with isotropic noise of
-    standard deviation sigma (n,) rad (QUEST measurement model).
+    rad^2) for unit-vector measurements b (n, 3) with noise of standard
+    deviation sigma (n,) rad per axis perpendicular to b (QUEST measurement
+    model; isotropic noise gives the same result, M&C p. 206).
     Needs at least two non-parallel vectors."""
     raise NotImplementedError
 

@@ -23,8 +23,7 @@ def answers_text():
     return book.answers_md()
 
 
-def _norm(text: str) -> str:
-    return re.sub(r"[\s\\]", "", text)
+_norm = book._norm  # ignores spacing, "*", brackets, "_"; reads "**" as "^"
 
 
 def test_every_module_and_lesson_is_in_the_book(book_text):
@@ -137,18 +136,24 @@ def test_book_workflow_is_pinned_and_runs_after_each_release():
 
 
 def test_no_drill_text_states_a_derivation_result():
-    """`gnclab drill` (and so the answer booklet) never prints a derivation target."""
+    """`gnclab drill` (and so the answer booklet) never prints a derivation target.
+
+    Spacing, "*", brackets and "**" vs "^" are ignored, and every module's
+    targets are checked (a later module's drill must not print an earlier
+    module's derivation result either).
+    """
     import numpy as np
 
+    targets = {d.id: _norm(d.target) for m in content.MODULES.values()
+               for d in m.derivations.values()}
     for module in content.MODULES.values():
-        targets = [_norm(d.target) for d in module.derivations.values()]
         for concept in module.concepts.values():
             for gen in concept.generators:
                 rng = np.random.default_rng(5)
                 for _ in range(5):
                     p = gen(rng)
                     text = _norm(p.prompt + p.why)
-                    for d, t in zip(module.derivations, targets):
+                    for d, t in targets.items():
                         assert t not in text, f"{concept.id} states {d}"
 
 

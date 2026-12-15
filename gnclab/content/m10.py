@@ -163,10 +163,12 @@ def g_cf_bias(rng) -> Problem:
     return Problem(
         prompt=(f"Complementary filter (gnc.h) at {rate:.0f} Hz, k = {k:.3f}. The vehicle is level "
                 f"and still.\nThe roll gyro has a constant bias of {b:.2f} deg/s. Give the "
-                "steady-state roll estimate error (deg, magnitude)."),
+                "steady-state roll estimate error right after the correction step (deg, "
+                "magnitude). Use your result of m10.D4."),
         answer=(1 - k) * b * dt / k, rtol=2e-3, unit="deg",
-        why=("Per step: e+ = (1 - k)(e + b dt). Steady state: e = (1 - k) b dt / k. A slower filter "
-             "(smaller k) rejects more accelerometer noise but lets the gyro bias through."),
+        why=("Evaluate your D4 result with dt = 1/rate and b in deg/s. A slower filter (smaller k) "
+             "rejects more accelerometer noise but lets more gyro bias through (Lesson 2, "
+             "\"The complementary filter\")."),
     )
 
 
@@ -188,12 +190,14 @@ def g_mass_error(rng) -> Problem:
     d = float(_r(rng.uniform(-0.2, 0.2), 3))
     kp = float(_r(rng.uniform(1.0, 9.0), 2))
     return Problem(
-        prompt=(f"Altitude loop with PD only (no integrator). The controller assumes mass m, the "
-                f"true mass is m (1 {'+' if d >= 0 else '-'} {abs(d):.3f}).\nkp = {kp:.2f} 1/s^2, g = 9.81. Give the "
-                "steady-state error z - z_ref (m, NED, z down)."),
+        prompt=(f"Altitude loop with PD only (no integrator): a_z = kp (z_ref - z) - kd z', thrust "
+                f"T = m (g - a_z) with the nominal mass m. The true mass is "
+                f"m (1 {'+' if d >= 0 else '-'} {abs(d):.3f}).\nkp = {kp:.2f} 1/s^2, g = 9.81. Give the "
+                "steady-state error z - z_ref (m, NED, z down). Use your result of m10.D3."),
         answer=G * d / kp, atol=1e-4, unit="m",
-        why=("Steady state: T = m (g - a_z) must equal m (1 + delta) g, so a_z = -g delta = "
-             "kp (z_ref - z). Heavier (delta > 0) sinks: z - z_ref = g delta / kp."),
+        why=("Evaluate your D3 result with the prompt's kp and delta (true mass m (1 + delta)). "
+             "Mind the sign: in NED, positive z is down. An integrator removes this error "
+             "(Feedback Systems §11.1, p. 11-4)."),
     )
 
 
@@ -307,10 +311,12 @@ def g_wilson(rng) -> Problem:
     cen = (k + z * z / 2) / (n + z * z)
     h = z / (n + z * z) * np.sqrt(n * p * (1 - p) + z * z / 4)
     return Problem(
-        prompt=f"{k} passes in {n} runs. Give the {side} bound of the 95% Wilson interval (z = 1.96).",
+        prompt=(f"{k} passes in {n} runs. Give the {side} bound of the 95% Wilson interval "
+                "(z = 1.96). Use your centre from m10.D8."),
         answer=cen - h if side == "lower" else cen + h, atol=1e-3,
-        why=("Wilson: centre (k + z^2/2)/(n + z^2), half-width z/(n + z^2) sqrt(n p(1-p) + z^2/4). "
-             "Unlike the Wald interval it stays inside [0, 1] and works at p = 1."),
+        why=("The bounds are the two roots of (p_hat - p)^2 = z^2 p (1 - p)/n (Thulin 2013, "
+             "§2.3): your D8 centre -/+ the half-width z/(n + z^2) sqrt(n p_hat (1 - p_hat) + "
+             "z^2/4). Unlike the Wald interval it stays inside [0, 1] and works at p_hat = 1."),
     )
 
 
@@ -501,8 +507,8 @@ INTERVIEW = [
     ]),
     InterviewQuestion("m10.i05", "What does an accelerometer on a flying quadrotor measure? Can it give tilt?", [
         "It measures specific force: non-gravitational force per mass, f = a - g.",
-        "With rotor thrust only, f = -T/m along body z at any tilt: no tilt information in steady flight.",
-        "Tilt from the accelerometer is valid only when the acceleration is small (near hover) or with a model of rotor drag (Martin & Sarras 2016).",
+        "With rotor thrust only, f = -T/m along body z at any tilt, also while the vehicle accelerates sideways: the reading itself holds no tilt information.",
+        "It points 'up' only on average, because a vehicle that holds its position has zero mean acceleration: a weak 'probably level' hint. A model of rotor drag gives more (Martin & Sarras 2016).",
         "So this course's filter uses it with a small gain and a gate; a drag-model observer or a Kalman filter are the alternatives.",
     ], level="deep"),
     InterviewQuestion("m10.i06", "What is integrator windup and how do you prevent it?", [

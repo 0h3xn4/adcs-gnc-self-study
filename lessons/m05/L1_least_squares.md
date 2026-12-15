@@ -92,9 +92,11 @@ $W = R^{-1}$). You get the **normal equations**
 
 $$ H^TWH\,\hat{\mathbf x} = H^TW\mathbf y . $$
 
-The usual choice is $W = R^{-1}$: accurate measurements get large
-weights. With that choice, $\hat{\mathbf x}$ is unbiased (M&C Eq. 12.83)
-and its covariance is
+For any weight $W$, $\hat{\mathbf x}$ is unbiased, because
+$E[\mathbf v] = 0$ (M&C Eq. 12.83 shows this for $W = R^{-1}$; the same
+step works for any $W$). The usual choice is $W = R^{-1}$: accurate
+measurements get large weights. With that choice, the covariance of
+$\hat{\mathbf x}$ is
 
 $$ P = E[\mathbf e\mathbf e^T] = (H^TR^{-1}H)^{-1} $$
 

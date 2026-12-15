@@ -47,7 +47,7 @@ def test_builds_without_warnings():
 
 
 def test_flight_code_rules():
-    """gnc.c uses only allowed headers, no libc calls beyond libm, no mutable global data"""
+    """gnc.c uses only allowed headers, no libc calls beyond libm and a few compiler helpers, no mutable global data"""
     b = build()
     if not b.ok:
         pytest.fail("gnc.c does not compile", pytrace=False)

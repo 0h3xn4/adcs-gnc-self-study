@@ -27,8 +27,9 @@ Conventions (the graders enforce them)
   argument of periapsis argp and true anomaly nu, all three in [0, 2*pi).
   Parabolic orbits (e == 1) are out of scope.
 * Constants: mu and R_EARTH from Vallado 4th ed. (constants table inside
-  the back cover); WGS-84 a and f from M&C 2.6.3 and Karney,
-  arXiv:1109.4448, Table 1. Sources for the module: sources/m03.md.
+  the back cover); WGS-84 a from M&C 2.6.3 and Karney, arXiv:1109.4448,
+  Table 1; the exact WGS-84 f from Karney Table 1 (M&C rounds it).
+  Sources for the module: sources/m03.md.
 """
 
 from __future__ import annotations

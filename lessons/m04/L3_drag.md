@@ -52,8 +52,10 @@ for $h_{0,k}\le h < h_{0,k+1}$:
 $$ \rho(h) = \rho_{0,k}\,\exp\!\left(-\frac{h - h_{0,k}}{H_k}\right). $$
 
 $H_k$ is the **scale height**: the density falls by the factor $e$ over
-$H_k$. Below the first row, use the first row. Above the last row, use the
-last row. The altitude is $h = \|\mathbf r\| - R$: a spherical Earth.
+$H_k$. Below the first row, use the first row's $\rho_0$ and $H$ in the
+same formula (extrapolate). Above the last row, extrapolate with the last
+row in the same way. The altitude is $h = \|\mathbf r\| - R$: a
+spherical Earth.
 (The polar radius is about 21 km smaller than the equatorial one, so
 over the poles the true height above the ellipsoid is up to 21 km larger.
 Vallado uses the height above the ellipsoid. We accept this error.) The

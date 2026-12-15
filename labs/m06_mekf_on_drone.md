@@ -103,8 +103,9 @@ for option 2, compare yaw only over short windows.
 - [ ] Timing: worst-case filter time per gyro period ≤ 30% of the period;
       a table of mean and worst case per step.
 - [ ] NIS of the accelerometer and magnetometer updates on the live run,
-      replayed in Python, inside the $\chi^2$ band (2 DOF per unit-vector
-      sensor with $R = \sigma^2 I_3$) at a fraction you state
+      replayed in Python, inside the $\chi^2$ band (normalised measured
+      vectors with $R = \sigma^2 I_3$: 2 DOF per unit-vector sensor, see
+      the project, Task 4) at a fraction you state
       and explain.
 - [ ] $\|\hat q\| - 1$ and the smallest eigenvalue of $P$ are monitored on
       board; a plot over the live run shows them healthy.

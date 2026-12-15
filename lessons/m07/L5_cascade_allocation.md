@@ -25,11 +25,12 @@ Reasons: the gyro measures the rate directly; a rate from differenced
 attitude amplifies noise (M&C §12.2.1.1, p. 440). With a well-designed
 inner loop, the outer loop sees a simple, nearly ideal "rate actuator"
 followed by an integrator. The inner loop can also be designed to reduce
-disturbances that enter there, such as torque disturbances (FBS §1.5,
-p. 1-17, says both for the current and velocity loops of a motor
-drive). A limit on the rate command limits the slew rate. You can also
-tune and test the loops one at a time, starting with the inner loop (FBS
-§1.5) — rate mode on a test stand.
+disturbances that enter there, such as torque disturbances. FBS (§1.5,
+p. 1-17) says this for the velocity loop of a motor drive; there the
+current loop makes the velocity dynamics nearly an integrator. A limit
+on the rate command limits the slew rate. You can also tune and test
+the loops one at a time, starting with the inner loop (FBS §1.5) — rate
+mode on a test stand.
 
 PX4, an open-source flight stack, uses this structure for multicopters:
 a P attitude loop gives a rate setpoint, and a PID rate loop gives the

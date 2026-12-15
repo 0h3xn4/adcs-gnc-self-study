@@ -51,8 +51,9 @@ Choose $\mathbf a(t)$ to minimise
 
 $$ J = \tfrac12\int_t^{t_f}|\mathbf a|^2\,d\tau $$
 
-and reach $\mathbf r_f$, $\mathbf v_f$ exactly at $t_f$ (Malyuta Survey,
-§3.1; Everett & Iyer 2020, guidance-law section). The cost and the
+and reach $\mathbf r_f$, $\mathbf v_f$ exactly at $t_f$. Malyuta Survey,
+§3.1, states the solution for a given $t_{go}$; Everett & Iyer 2020 (p. 2)
+take the total burn time as known in advance. The cost and the
 dynamics separate by axis. The solution has:
 
 * an **affine (linear) acceleration** in time (Malyuta Survey, §3.1),
@@ -102,10 +103,10 @@ the command of this law.
 
 ### Choosing the time-to-go
 
-$t_f$ is free in the real problem. Flight practice varies: solve a
-free-final-time condition (a quartic in $t_{go}$), or load a value found
-before flight in simulations and count it down (Everett & Iyer 2020, p. 4).
-Here you search it. Look at the trade:
+$t_f$ is free in the real problem. Practice varies (Everett & Iyer 2020,
+p. 4): solve a free-final-time condition (a quartic in $t_{go}$) once and
+count the value down, or make $t_{go}$ a loadable parameter, found before
+flight in simulations. Here you search it. Look at the trade:
 
 * **Too short:** the command scales like $1/t_{go}^2$, perhaps more than
   the engine can give.
@@ -181,8 +182,9 @@ $v(T) = v_f$. Give the optimal current $a$.
 
 **D4.** Quartic position through $r$, $v$ now and $r_f$, $v_f$, $a_f$ at $T$.
 Give the total acceleration (thrust plus gravity) now. Here $a_f$ is the
-total final acceleration. (Malyuta Survey Eq. 62 and Everett & Iyer
-Eq. 9 write the law with the final *thrust* acceleration instead.)
+total final acceleration. (Malyuta Survey Eq. 62 writes the law with the
+final *thrust* acceleration instead. Everett & Iyer Eq. 9 has the same
+form, but its printed signs differ; see `sources/m09.md`.)
 
 ```python
 from gnclab import derive

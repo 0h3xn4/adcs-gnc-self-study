@@ -49,7 +49,7 @@ def g_gt_rates(rng) -> Problem:
 
 def g_gt_round(rng) -> Problem:
     body = rng.choice(["Earth", "Moon"])
-    R, g = (6378137.0, 9.81) if body == "Earth" else (1737400.0, 1.62)
+    R, g = (6378137.0, 9.81) if body == "Earth" else (1738000.0, 1.62)
     V = _r(rng.uniform(0.3, 0.95) * np.sqrt(g * R), -1)
     h = _r(rng.uniform(20, 150), 0)
     gam = _r(rng.uniform(0, 30), 0)
@@ -57,11 +57,12 @@ def g_gt_round(rng) -> Problem:
     return Problem(
         prompt=(f"Gravity turn over a ROUND {body} (R = {R:.0f} m, g = {g} m/s^2 at that "
                 f"altitude). V = {V:.0f} m/s, h = {h:.0f} km, gamma = {gam:.0f} deg.\n"
-                "Give d(gamma)/dt in deg/s."),
+                "Use your result of m09.D1. Give d(gamma)/dt in deg/s."),
         answer=gdot, atol=1e-5, rtol=2e-3, unit="deg/s",
-        why=("Round planet: d(gamma)/dt = -(g/V - V/(R + h)) cos(gamma) (Ridderhof et al., "
-             "arXiv:2103.05168, §II, with no lift and no rotation). The second term is "
-             "the turn of the local horizontal; at circular speed V^2 = g r the two cancel."),
+        why=("Your D1 result adds to the flat-planet turn rate a term for the turn of the "
+             "local horizontal (Ridderhof et al., arXiv:2103.05168, §II, with no lift and no "
+             "rotation). Check: at circular speed V^2 = g (R + h) and gamma = 0 the rate is "
+             "zero. R: Vallado, inside back cover (Earth) and Table D-3, p. 1041 (Moon)."),
     )
 
 
@@ -86,8 +87,9 @@ def g_lts_linear(rng) -> Problem:
     k1, k2 = np.tan(th1 * D2R), np.tan(th2 * D2R)
     k3 = k1 + (k2 - k1) * (t3 - t1) / (t2 - t1)
     return Problem(
-        prompt=(f"An optimal flat-planet ascent has pitch {th1:.1f} deg at t = 0 s and "
-                f"{th2:.1f} deg at t = {t2:.0f} s.\nGive the pitch (deg) at t = {t3:.0f} s."),
+        prompt=(f"An optimal flat-planet ascent with free downrange has pitch {th1:.1f} deg "
+                f"at t = 0 s and {th2:.1f} deg at t = {t2:.0f} s.\n"
+                f"Give the pitch (deg) at t = {t3:.0f} s."),
         answer=np.degrees(np.arctan(k3)), atol=0.02, unit="deg",
         why="Linear tangent law: tan(theta), not theta, is linear in time. Extrapolate tan.",
     )
@@ -106,21 +108,40 @@ def g_rocket_eq(rng) -> Problem:
 
 
 def g_gravity_loss(rng) -> Problem:
+    # SRC-M09-01: with vh = 0 at start and end, the thrust must give vx and also
+    # cancel g t_f, so dv_ideal >= sqrt(vx^2 + (g t_f)^2). Draw the final speed and an
+    # excess over this bound, then find the burn time that gives it (dv_ideal grows
+    # faster in t_f than the bound, because F/m > g).
+    g = 1.62
     isp = _r(rng.uniform(300, 320), 0)
     F = _r(rng.uniform(14, 18), 1) * 1e3
     m0 = _r(rng.uniform(4500, 5200), -1)
-    tf = _r(rng.uniform(400, 460), 0)
     vx = _r(rng.uniform(1600, 1750), 0)
+    excess = rng.uniform(30, 120)
     mdot = F / (isp * G0)
-    dv = isp * G0 * np.log(m0 / (m0 - mdot * tf))
+
+    def dv_ideal(t):
+        return isp * G0 * np.log(m0 / (m0 - mdot * t))
+
+    lo, hi = 0.0, 0.75 * m0 / mdot
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if dv_ideal(mid) - np.hypot(vx, g * mid) > excess:
+            hi = mid
+        else:
+            lo = mid
+    tf = float(np.ceil(hi))
+    dv = dv_ideal(tf)
     return Problem(
-        prompt=(f"Flat-Moon ascent: thrust {F:.0f} N, Isp = {isp:.0f} s, m0 = {m0:.0f} kg, burn "
-                f"{tf:.0f} s. It ends with vx = {vx:.0f} m/s, vh = 0.\n"
+        prompt=(f"Flat-Moon ascent, g = {g} m/s^2: thrust {F:.0f} N, Isp = {isp:.0f} s, "
+                f"m0 = {m0:.0f} kg, burn {tf:.0f} s. The vertical speed is 0 at the start and "
+                f"at the end; the final horizontal speed is vx = {vx:.0f} m/s.\n"
                 "Give the loss (m/s): ideal delta-v minus the final speed."),
         answer=dv - vx, atol=1.0, rtol=2e-3, unit="m/s",
         why=("mdot = F / (Isp g0); ideal dv = Isp g0 ln(m0 / (m0 - mdot t_f)) (Vallado §6.7, "
              "p. 373). The ideal dv is the velocity change with no gravity losses (LANDER "
-             "manual, NASA-CR-172088); the difference to the final speed is the loss."),
+             "manual, NASA-CR-172088); the difference to the final speed is the loss. It is "
+             "positive: the thrust must also cancel the vertical speed g t_f that gravity adds."),
     )
 
 
@@ -421,7 +442,7 @@ INTERVIEW = [
     InterviewQuestion("m09.i02", "Derive or justify the linear tangent steering law. What are its assumptions?", [
         "Flat planet, uniform gravity, no drag; thrust magnitude a known function of time (full thrust).",
         "Position costates are constant, so velocity costates are linear in time.",
-        "Thrust direction is along minus the velocity costate (primer vector): tan(theta) linear in t.",
+        "Thrust direction is along minus the velocity costate: tan(theta) linear in t.",
         "With free downrange the horizontal position costate is zero: linear tangent; with fixed downrange: bilinear tangent.",
     ]),
     InterviewQuestion("m09.i03", "Your flat-planet ascent targets orbital speed on the Moon. What goes wrong?", [
@@ -438,7 +459,7 @@ INTERVIEW = [
     InterviewQuestion("m09.i05", "How do you choose the time-to-go for polynomial guidance?", [
         "Too short: the command grows like 1/t_go^2 and may exceed the thrust limit. Too long: a hover alone costs g t.",
         "Search t_go for the minimum delta-v (integral of |a|) subject to the acceleration limit.",
-        "Other choices: load a value found in pre-flight simulation and count down, or solve a quartic free-final-time condition.",
+        "Other choices: solve a quartic free-final-time condition once and count it down, or load a value found in pre-flight simulations.",
         "The acceleration limit must hold along the whole profile, not only at the start.",
     ]),
     InterviewQuestion("m09.i06", "What did Apollo lunar descent guidance do, at the level of the law?", [

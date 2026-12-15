@@ -101,8 +101,10 @@ def kf_update(x, P, z, H, R):
     """Measurement update with the optimal gain.
 
     Return (x_plus, P_plus, nu, S): nu = innovation (m,), S = innovation
-    covariance (m, m). P_plus must be symmetric and positive definite, also
-    when P is large and R is small (P ~ 1e8, R ~ 1e-8).
+    covariance (m, m). P_plus must be symmetric, positive definite and
+    accurate, also when P is large and R is small (e.g. P ~ 1e8, R ~ 1e-4).
+    Round-off sets a limit: no double-precision update can promise the sign
+    of an eigenvalue of P_plus near eps * max|P| (about 2e-8 for P ~ 1e8).
     """
     raise NotImplementedError
 

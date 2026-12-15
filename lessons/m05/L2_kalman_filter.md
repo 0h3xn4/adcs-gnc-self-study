@@ -16,7 +16,9 @@
 
 Lesson 1 solved for $\mathbf x$ with all measurements at once. On a
 flight computer, measurements arrive one after another. You do not want
-to solve a growing problem at each step.
+to solve a growing problem at each step. A recursive filter needs no
+iteration over all the data, so it suits real-time use (Vallado §10.6.5,
+p. 799).
 
 Information adds. Suppose you have an estimate $\hat{\mathbf x}^-$ with
 covariance $P^-$, and one new measurement
@@ -39,8 +41,9 @@ The discrete model is
 
 $$ \mathbf x_{k+1} = F\mathbf x_k + \mathbf w_k, \quad \mathbf w_k\sim N(0,Q); \qquad \mathbf z_k = H\mathbf x_k + \mathbf v_k,\quad \mathbf v_k\sim N(0,R), $$
 
-with white $\mathbf w_k$, $\mathbf v_k$, uncorrelated with each other and
-with the initial state (M&C Table 12.2; NFBP §1.1, Eqs. 1.6, 1.9, 1.13–1.16).
+with white $\mathbf w_k$, $\mathbf v_k$ (model: M&C Eq. 12.128, Table 12.2),
+uncorrelated with each other and with the initial state (NFBP §1.1,
+Eqs. 1.6, 1.9, 1.13–1.16).
 Superscript $-$ means "before the measurement"
 (prior), $+$ means "after" (posterior).
 
@@ -67,7 +70,8 @@ the mean squared error (M&C §12.3.7.1). You derive it:
 2. Take the covariance (Lesson 1 rules; $\mathbf e^-$ and $\mathbf v$
    are uncorrelated). This gives $P^+$ **for any gain**.
 3. Minimise its trace over $K$. (Åström & Murray, *Feedback Systems*,
-   prove the same gain by completing the square, Theorem 8.4, p. 8-19.)
+   prove the same gain by completing the square, Theorem 8.4, p. 8-18;
+   proof p. 8-19.)
 
 Do the scalar case first (D3, D4), then the matrix case.
 
@@ -82,10 +86,15 @@ to prefer Joseph in flight code:
 * It is correct for **any** gain (M&C §12.3.7.1; NFBP §1.1.5), for
   example a gain from a stored schedule or a suboptimal gain.
 * It is a sum of symmetric positive semi-definite terms. M&C (p. 453)
-  says it keeps the covariance positive definite; NFBP (p. 6) adds that
-  in floating point a non-positive-definite result is much less likely
-  than with the short form, but not impossible. The short form can lose
-  symmetry and definiteness through round-off (M&C §12.3.7.4, p. 468).
+  says it keeps the covariance positive definite. NFBP (§1.1.5, p. 6)
+  adds that in floating point a non-positive-definite result is much
+  less likely than with the short form, but not impossible. Round-off
+  can make a covariance update non-positive definite, and the condition
+  number measures the risk (M&C §12.3.7.4, p. 468). Square-root
+  (factored) forms guarantee positive definiteness (M&C p. 469).
+  Round-off can also cost a covariance its symmetry (NFBP §5.2.1,
+  p. 42). Enforcing symmetry fixes that, but alone it does not always
+  keep the eigenvalues positive (NFBP §2.2.3.6, p. 22).
 * For a gain $K^\ast + \delta K$, the Joseph covariance is the optimal one
   plus a term quadratic in $\delta K$ (the completed square in Åström &
   Murray's proof of Theorem 8.4). The short form changes by
@@ -105,7 +114,8 @@ $\mathbf x_0$: $\mathbf z_k = HF^k\mathbf x_0 + \mathbf v_k$. Batch WLS on
 $\mathbf x_0$, with the prior $(\hat{\mathbf x}_0, P_0)$ as a
 pseudo-measurement, gives an estimate and a covariance. Map them to step
 $k$ with $F^k$. The Kalman filter gives **exactly** the same numbers at
-every step, up to round-off. The grader checks this to $10^{-8}$.
+every step, up to round-off. The grader checks the estimate to a
+relative $10^{-8}$ and the covariance to a relative $10^{-7}$.
 
 With $Q > 0$, the estimate of the whole state history from all data is
 a fixed-interval smoothing problem (M&C §12.3.7.3; NFBP Ch. 10). Lesson 4
@@ -167,7 +177,12 @@ from workspace import m05_estimation as est
 rng = np.random.default_rng(1)
 dt, q, r = 1.0, 0.05, 4.0
 F = np.array([[1.0, dt], [0.0, 1.0]])
-Q = q * np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
+# Q = q * integral of Phi(s) G G^T Phi(s)^T over [0, dt] (NFBP Eq. 2.44),
+# summed numerically here (midpoint rule); Lesson 3 gives the exact form.
+G = np.array([0.0, 1.0])
+ds = dt / 2000
+Q = sum(q * ds * np.outer(Phi @ G, Phi @ G)
+        for Phi in (np.array([[1.0, si], [0.0, 1.0]]) for si in (np.arange(2000) + 0.5) * ds))
 H = np.array([[1.0, 0.0]])
 R = np.array([[r]])
 

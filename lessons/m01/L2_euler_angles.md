@@ -43,7 +43,8 @@ simple. Those elements let you read the angles back: one angle from a
 single element with `arcsin`, the other two with `atan2` of two elements
 (M&C Eqs. 2.171–2.172). `atan2(y, x)` gives the argument of $x + iy$
 (M&C p. 56), so it keeps the quadrant; `arctan(y/x)` does not. Yaw and roll
-cover the full circle. Ranges: $\psi,\phi \in (-\pi, \pi]$, and
+cover the full circle; M&C give them modulo $2\pi$ (p. 56). Ranges: this
+course takes $\psi,\phi \in (-\pi, \pi]$, the range of `atan2`, and
 $\theta \in [-\pi/2, \pi/2]$ as the principal value of the inverse sine
 (M&C p. 57).
 

@@ -21,10 +21,10 @@ CHECKS = [
     C("m10.C2", "m10.L2", "Specific force and the complementary filter",
       "A quadrotor flies, and its complementary filter uses the accelerometer for tilt.",
       [(True, "The accelerometer measures specific force, not gravity."),
-       (True, "With rotor thrust only, the accelerometer gives no tilt information in steady "
-              "flight."),
-       (True, "Accelerometer tilt is valid near hover, so the filter uses it with a small "
-              "gain and a gate."),
+       (True, "With rotor thrust only, the accelerometer reading points along the body z axis "
+              "at any tilt, also while the vehicle accelerates sideways."),
+       (True, "The filter treats the accelerometer tilt only as a weak 'probably level' hint, "
+              "so it uses it with a small gain and a gate."),
        (True, "The gyro gives the short-term attitude; the accelerometer corrects the "
               "long-term drift."),
        (False, "The accelerometer measures gravity in body axes at all times."),

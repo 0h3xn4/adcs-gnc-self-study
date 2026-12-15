@@ -28,9 +28,9 @@ ground-track figure. Module 4 builds directly on this package.
    Propagate 10 periods (or ±1 day for the hyperbola). Report the maximum
    position error per class.
 3. **Textbook test cases.** Reproduce at least two worked examples from
-   Vallado or Curtis (one RV2COE/COE2RV case, one Kepler propagation
+   Vallado, 4th ed. (one RV2COE/COE2RV case, one Kepler propagation
    case) with the book's published numbers. Cite the example number and
-   the edition you used.
+   the page.
 4. **Invariants and identities.** Tests that the energy, $\mathbf h$ and
    $\mathbf e$ stay constant along your propagation, that
    $f\dot g - \dot f g = 1$, and that propagating by $+\Delta t$ then

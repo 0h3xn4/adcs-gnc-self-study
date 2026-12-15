@@ -83,7 +83,7 @@ def ref_peak(r0, v0, r_f, v_f, g, t_f):
 # ---- Lesson 3: convex descent --------------------------------------------
 
 MARS = dict(g=[0.0, 0.0, -3.7114], m_wet=1905.0, m_dry=1505.0, isp=225.0, g0=G0,
-            T_min=4972.0, T_max=13258.0, r0=[2000.0, 500.0, 1500.0],
+            T_min=4971.0, T_max=13258.0, r0=[2000.0, 500.0, 1500.0],
             v0=[-75.0, 40.0, -10.0], glide_slope_deg=30.0)
 # a steeper approach where the glide slope is active at interior nodes
 MARS_GS = dict(MARS, v0=[-60.0, 20.0, -60.0], glide_slope_deg=33.0)

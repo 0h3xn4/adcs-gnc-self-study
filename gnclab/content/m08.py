@@ -76,7 +76,7 @@ def g_hohmann_total(rng) -> Problem:
         prompt=(f"Hohmann transfer between circular coplanar orbits at {h1:.0f} km and "
                 f"{h2:.0f} km altitude\n(R_E = 6378.137 km). Give the total delta-v (m/s)."),
         answer=dv, unit="m/s",
-        why=("Vis-viva v^2 = mu (2/r - 1/a) with a_t = (r1 + r2)/2. "
+        why=("Vis-viva (your m03.D1 result) with a_t = (r1 + r2)/2. "
              "dv1 = v_p - v_c1, dv2 = v_c2 - v_a (Vallado §6.3.1)."),
     )
 
@@ -488,9 +488,11 @@ INTERVIEW = [
         "Bi-elliptic needs three burns. Hohmann is better for r2/r1 < 11.94; between 11.94 and 15.58 a "
         "further test decides; above 15.58 bi-elliptic can be better, possibly with a very large rb "
         "(Vallado §6.3.2).",
-        "The price is a much longer transfer time (Vallado Examples 6-1, 6-2: about 5 h against 594 h).",
-        "Practical: the gain can be small (3.935 against 3.904 km/s in those examples), so transfer "
-        "time and mission constraints usually decide.",
+        "The price is a much longer transfer time: from 1.03 to 60 Earth radii, Hohmann takes "
+        "about 119 h (Vallado Eq. 6-3), the bi-elliptic transfer of Vallado Example 6-2 "
+        "(rb = 80 Earth radii) about 594 h.",
+        "Practical: the gain can be small (about 3.97 against 3.90 km/s for that case; Hohmann "
+        "value computed with Vallado Eq. 6-5), so transfer time and mission constraints usually decide.",
     ]),
     InterviewQuestion("m08.i02", "Why do you do the GTO-to-GEO plane change at apogee?", [
         "The plane-change cost scales with speed: 2 v sin(di/2) for a pure turn (Vallado §6.4.2).",
@@ -550,8 +552,8 @@ INTERVIEW = [
     ], level="deep"),
     InterviewQuestion("m08.i09", "Your OD covariance says 5 m but the next pass is off by 500 m. Why?", [
         "Covariance realism: P is only right if the models match reality (Vallado p. 757).",
-        "Force-model errors (drag, SRP, gravity), unmodelled sensor biases, station position errors "
-        "(Vallado §10.8.4-10.8.6).",
+        "Force-model errors (drag, SRP, gravity; Vallado §10.8.4, p. 825), station position errors "
+        "and unmodelled sensor biases (Vallado pp. 827-828, §10.8.5 'Sensor Modeling', §10.8.6).",
         "Check normalised residuals (rms near 1?), and consistency tests (NEES) in simulation "
         "(arXiv:1807.08855).",
         "Fixes: consider parameters, process noise, sensor calibration / bias estimation "
@@ -571,8 +573,9 @@ INTERVIEW = [
         "(Hanson & Beard, NASA/TP-2010-216447, App. A.4.1).",
         "Percentiles from samples have their own uncertainty: order statistics give N for a stated "
         "confidence (Hanson & Beard, §1.3).",
-        "Model execution errors (magnitude, pointing), navigation errors, and fix the seed for "
-        "reproducibility (Hanson & Beard, p. 29).",
+        "Include every effect important to the outcome (Hanson & Beard, §2, p. 9): execution errors "
+        "(magnitude, pointing) and navigation errors, because burns are computed from the navigated "
+        "state (NASA TM-78668, p. 9). Fix the seed for reproducibility (Hanson & Beard, p. 29).",
     ]),
     InterviewQuestion("m08.i12", "Why do rendezvous approaches often use a V-bar or R-bar approach?", [
         "V-bar: approach along the in-track axis; a point on V-bar at rest is an equilibrium of the CW "

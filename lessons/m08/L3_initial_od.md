@@ -117,7 +117,7 @@ Gauss's idea, step by step (Vallado §7.3.2, Algorithm 52):
    (Lesson 2), and repeat steps 3 and 6 until the ranges stop changing
    (Vallado p. 442).
 
-   Vallado's loop (Algorithm 52, p. 442) has no iteration limit, and
+   Vallado's loop (Algorithm 52, pp. 442–443) has no iteration limit, and
    Vallado gives no convergence guarantee for it. So build your loop with
    care:
 
