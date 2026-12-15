@@ -24,6 +24,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   before you install a new one, and save your progress to a file first.
 - Getting started, section 7: the app's new name, what it contains, and
   the course release as the download place.
+- README: rewritten as a landing page with the ways to learn (desktop
+  app, computer, ADCS Academy, lectures only) and the ADCS Academy logo.
 
 ## [0.12.1] - 2026-12-13
 
