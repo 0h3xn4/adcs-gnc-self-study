@@ -1,0 +1,91 @@
+name: android-app
+# Attaches the Android app "ADCS Academy" (ADCS-Academy.apk, with its
+# app-info.json) to a course release, so the releases of this repository
+# carry the phone app next to the desktop installers.
+#
+# The app is built and tested in the public repository 0h3xn4/gnclab-lectures
+# (workflow apk.yml, release "app"). This workflow only copies the file. No
+# token or secret is needed: reading a public release needs no rights there,
+# and the upload here uses the workflow token.
+#
+# - workflow_call: release.yml runs it after it created a release (input tag).
+# - schedule (hourly): keeps the LATEST release on the current app. The apk
+#   workflow rebuilds the app from each new course release (its hourly check),
+#   so a new release first gets the app built from the previous release and,
+#   about an hour later, the app built from itself. Older releases keep the
+#   app they had; tags and release texts are never changed.
+# - workflow_dispatch: Actions > android-app > "Run workflow" (branch main);
+#   optional input tag, empty = latest release.
+#
+# A copy is made only when the app's SHA-256 (the asset "digest" that GitHub
+# reports) differs from the one on the release, so most runs change nothing.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z); empty = latest release
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z); empty = latest release
+        default: ""
+  schedule:
+    - cron: "47 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-app
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # upload the release asset
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP_REPO: 0h3xn4/gnclab-lectures
+      ASSET: ADCS-Academy.apk
+      INPUT_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Copy the app to the release if it changed
+        run: |
+          set -euo pipefail
+          TAG=${INPUT_TAG:-$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)}
+          echo "course release: $TAG"
+          digest() {  # digest of asset $ASSET on release $2 of repository $1 ("" if none)
+            gh api "repos/$1/releases/tags/$2" \
+              --jq ".assets[] | select(.name == \"$ASSET\") | .digest // \"unknown\""
+          }
+          app=$(digest "$APP_REPO" app)
+          if [ -z "$app" ]; then
+            echo "::warning::$APP_REPO release 'app' has no $ASSET yet; nothing to copy"
+            exit 0
+          fi
+          ours=$(digest "$GITHUB_REPOSITORY" "$TAG")
+          echo "app release: $app"
+          echo "$TAG: ${ours:-none}"
+          if [ "$app" = "$ours" ] && [ "$app" != unknown ]; then
+            echo "$TAG already has the current app"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          gh release download app --repo "$APP_REPO" --pattern "$ASSET" --pattern app-info.json
+          got="sha256:$(sha256sum "$ASSET" | cut -d' ' -f1)"
+          if [ "$app" != unknown ] && [ "$got" != "$app" ]; then
+            echo "::warning::the app changed during the download; the next run copies the new one"
+            exit 0
+          fi
+          cat app-info.json
+          gh release upload "$TAG" "$ASSET" app-info.json --repo "$GITHUB_REPOSITORY" --clobber
+          {
+            echo "### $ASSET on $TAG"
+            echo "Course release of the app: $(jq -r '.course_tag // "?"' app-info.json), app $(jq -r '.version_name // "?"' app-info.json), $(du -h "$ASSET" | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"

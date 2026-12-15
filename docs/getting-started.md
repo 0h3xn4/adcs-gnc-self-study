@@ -175,20 +175,27 @@ gnclab lessons
 If you cloned a fork, pull from the course repository instead: see
 [Update to a new course version](../README.md#update-to-a-new-course-version).
 
-## 7. Lecture videos on your phone (Android)
+## 7. The course on your phone: ADCS Academy (Android)
 
-The lectures are also an offline Android app (Android 7 or newer). Every
-video is inside the app, so the download is about 580 MB.
+ADCS Academy is the course as an offline Android app (Android 7 or newer):
+lessons, every lecture video, drills, derivations, code exercises and
+written exams. Everything is inside the app, so the download is about
+620 MB. Hardware work and the oral exams (`/examine`) stay on the computer.
 
-1. On the phone, open the [app release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/app)
-   and download `gnclab-lectures.apk`.
+1. On the phone, open the [latest course release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
+   and download `ADCS-Academy.apk` (also on the
+   [app release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/app),
+   where each new build appears first).
 2. Open the file. Android asks you to allow installs from that source
    (your browser or file manager). Allow it.
 
 **To update the app, uninstall the old one first.** Each new version has a
 different signature, so Android does not install it over the old one.
-Uninstalling also deletes the watch progress in the app ("watched" marks
-and "Continue"). Your course progress on the computer is not affected.
+Uninstalling also deletes the progress in the app. Before you uninstall,
+save it in the app (Progress tab, "Save progress to a file") and load the
+file in the new app. Your course progress on the computer is not affected.
+
+Until version 0.13.0 the app was called "gnclab" (`gnclab-lectures.apk`).
 
 There is no iPhone version. The same videos are on the
 [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media)
