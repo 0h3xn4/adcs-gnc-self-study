@@ -21,7 +21,7 @@ needed.
 **[Get started](docs/getting-started.md)** ·
 **[Download the apps](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)** ·
 [Modules](#modules) · [How it works](#how-the-course-works) ·
-[Platforms](#platforms) · [Changelog](CHANGELOG.md)
+[Screenshots](#screenshots) · [Platforms](#platforms) · [Changelog](CHANGELOG.md)
 
 ## Who it is for
 
@@ -64,6 +64,27 @@ compares them with other books and libraries.
 The desktop app and the computer setup are the same course. Your code,
 notebooks and progress stay on your computer. The phone app keeps its own
 progress on the phone; it does not sync with the computer.
+
+
+### Screenshots
+
+The desktop app (`gnclab app` shows the same home screen in your browser):
+
+| Home screen | Module exam |
+| --- | --- |
+| ![Home screen: next steps, progress per lesson, buttons for each step](docs/img/screenshots/desktop-home.png) | ![The offline module exam in the app's terminal panel](docs/img/screenshots/desktop-exam.png) |
+| **Lesson notebook in JupyterLab** | **Lectures** |
+| ![A lesson notebook in the JupyterLab tab](docs/img/screenshots/desktop-notebook.png) | ![The lecture player with chapters](docs/img/screenshots/desktop-lectures.png) |
+
+ADCS Academy, the Android app:
+
+<p>
+<img src="docs/img/screenshots/phone-learn.png" alt="Learn tab: next step and the module list" width="150">
+<img src="docs/img/screenshots/phone-lesson.png" alt="A lesson with its maths" width="150">
+<img src="docs/img/screenshots/phone-player.png" alt="Lecture player with chapters" width="150">
+<img src="docs/img/screenshots/phone-drill.png" alt="A numeric drill" width="150">
+<img src="docs/img/screenshots/phone-exam.png" alt="The module exam, first question" width="150">
+</p>
 
 ## Modules
 
@@ -388,6 +409,8 @@ make the file again from `progress/`.
 
 - **M&C**: Markley & Crassidis, *Fundamentals of Spacecraft Attitude
   Determination and Control*, Springer 2014. Main textbook for Modules 1–7.
+- **Vallado**: D. A. Vallado, *Fundamentals of Astrodynamics and
+  Applications*, 4th ed., Microcosm Press, 2013.
 - Further references are listed per lesson under "Go deeper", and in the
   [glossary](docs/glossary.md#reference-literature).
 

@@ -29,6 +29,8 @@ for Module 10, and the course. You need no terminal and no git.
 The module exams run offline in the app: "Take the exam" on the home
 screen (or `gnclab exam m01` in its terminal).
 
+![The home screen of the desktop app](img/screenshots/desktop-home.png)
+
 For the drone labs, or to follow the course with git, use the steps below
 instead.
 
@@ -191,6 +193,12 @@ hardware work stays on the computer.
    where each new build appears first).
 2. Open the file. Android asks you to allow installs from that source
    (your browser or file manager). Allow it.
+
+<p>
+<img src="img/screenshots/phone-learn.png" alt="ADCS Academy: the Learn tab" width="150">
+<img src="img/screenshots/phone-drill.png" alt="ADCS Academy: a numeric drill" width="150">
+<img src="img/screenshots/phone-exam.png" alt="ADCS Academy: the module exam" width="150">
+</p>
 
 **To update the app, uninstall the old one first.** Each new version has a
 different signature, so Android does not install it over the old one.
