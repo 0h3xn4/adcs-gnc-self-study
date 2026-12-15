@@ -159,3 +159,10 @@ def test_relative_output_folder(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     book.build(book.Path("build/book"), figures=False, modules=["m01"])
     assert calls and all(md.is_absolute() and md.exists() for md, _pdf in calls)
+
+
+def test_book_points_to_the_offline_exam(book_text, answers_text):
+    """The module exam needs no Claude: the book names `gnclab exam`, not /examine."""
+    assert "`gnclab exam m01`" in book_text and "`gnclab exam <module>`" in book_text
+    assert "Review: `/examine" not in book_text
+    assert "`/examine`" not in answers_text and "`gnclab exam`" in answers_text
