@@ -6,8 +6,10 @@ One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene built on
 - `LN_<slug>.sources.md`: every technical claim with its source.
 - `LN_<slug>.verification.md`: the independent check of those claims.
 
-The videos are published in the separate repository `gnclab-lectures`
-(GitHub Pages), so this course repository stays small.
+The videos are published in the separate repository
+[`gnclab-lectures`](https://github.com/0h3xn4/gnclab-lectures): as files on its
+`media` release and inside the Android app ADCS Academy. This keeps the
+course repository small.
 
 ## Verification records
 
