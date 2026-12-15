@@ -30,6 +30,11 @@ name: release
 # attaches them to its release, if that release has none yet. A manual run
 # (workflow_dispatch) therefore also adds missing installers.
 #
+# Android app: the android-app job copies ADCS-Academy.apk (built in
+# 0h3xn4/gnclab-lectures) to the same release (.github/workflows/
+# android-app.yml). That workflow also runs hourly and keeps the latest
+# release on the current app.
+#
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
   push:
@@ -106,3 +111,14 @@ jobs:
     uses: ./.github/workflows/desktop.yml
     with:
       release_tag: ${{ needs.desktop-version.outputs.tag }}
+
+  android-app:
+    needs: desktop-version
+    # Like desktop: runs after a (possibly red) release job. It fails if the
+    # release does not exist.
+    if: ${{ !cancelled() && needs.desktop-version.result == 'success' }}
+    permissions:
+      contents: write   # attach the .apk
+    uses: ./.github/workflows/android-app.yml
+    with:
+      tag: ${{ needs.desktop-version.outputs.tag }}

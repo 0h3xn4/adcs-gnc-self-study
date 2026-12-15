@@ -285,3 +285,20 @@ def test_workflow_is_pinned_and_least_privilege():
     top = wf.split("jobs:", 1)[0]
     assert "permissions:\n  contents: read" in top
     assert "github.ref == 'refs/heads/main'" in wf
+
+
+def test_android_app_workflow_attaches_the_apk_to_releases():
+    wfs = SCRIPT.parents[1] / "workflows"
+    wf = (wfs / "android-app.yml").read_text()
+    assert "uses:" not in wf  # gh only: nothing to pin
+    top = wf.split("jobs:", 1)[0]
+    assert "permissions:\n  contents: read" in top
+    assert "github.ref == 'refs/heads/main'" in wf
+    assert "APP_REPO: 0h3xn4/gnclab-lectures" in wf
+    assert "ASSET: ADCS-Academy.apk" in wf
+    assert "secrets." not in wf  # the app repository is public: no token
+    release = (wfs / "release.yml").read_text()
+    job = release.split("\n  android-app:\n", 1)[1]
+    assert "uses: ./.github/workflows/android-app.yml" in job
+    assert "tag: ${{ needs.desktop-version.outputs.tag }}" in job
+
