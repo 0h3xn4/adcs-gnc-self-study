@@ -1,4 +1,4 @@
-"""Self-tests of gnclab.cbuild: the C build of Module 10 on Linux, macOS and Windows.
+"""Self-tests of gnclab.cbuild: the C build of Module 10 on Linux and Windows.
 
 The C files here are small test programs, not Module 10 solutions: they
 check that the build works and that the symbol check sees what it must
@@ -94,7 +94,7 @@ def test_no_compiler_names_the_fix(monkeypatch):
 
 def test_shared_lib_name():
     name = cbuild.shared_lib_name("gnc")
-    assert name == {"win32": "gnc.dll", "darwin": "libgnc.dylib"}.get(sys.platform, "libgnc.so")
+    assert name == ("gnc.dll" if sys.platform == "win32" else "libgnc.so")
 
 
 def test_stub_builds_and_loads(tmp_path):
@@ -151,7 +151,7 @@ def _check_rules(clean, bad):
 
 
 def test_symbols_with_this_platforms_tools(tmp_path):
-    """nm (Linux, macOS) or the COFF reader (Windows with zig) sees the rule breaks."""
+    """nm (Linux) or the COFF reader (Windows with zig) sees the rule breaks."""
     objs = _objects(tmp_path)
     syms = {k: cbuild.symbols(obj, src=src, flags=FLAGS, include=tmp_path)
             for k, (src, obj) in objs.items()}
@@ -160,7 +160,7 @@ def test_symbols_with_this_platforms_tools(tmp_path):
 
 @pytest.mark.skipif(not HAS_ZIG, reason="needs zig (pip install ziglang)")
 def test_symbols_without_nm(tmp_path, monkeypatch):
-    """Without nm (macOS without Xcode tools), zig builds a COFF object for the check."""
+    """Without nm (for example a Linux without binutils), zig builds a COFF object for the check."""
     objs = _objects(tmp_path)
     real_which = shutil.which
     monkeypatch.setattr(cbuild.shutil, "which", lambda exe: None if exe == "nm" else real_which(exe))
@@ -183,24 +183,6 @@ def test_coff_reader_matches_the_rules(tmp_path):
         assert cbuild.is_coff(data)
         syms[name] = cbuild.coff_symbols(data)
     _check_rules(syms["clean"], syms["bad"])
-
-
-def test_macho_nm_output_is_parsed():
-    text = """\
-                 (undefined) external _sqrt
-0000000000000000 (__TEXT,__text) external _gnc_quat_mult
-0000000000000040 (__TEXT,__text) non-external _helper
-0000000000000080 (__TEXT,__const) non-external _K
-0000000000000100 (__TEXT,__literal8) non-external ltmp1
-0000000000000108 (__DATA,__data) external _counter
-0000000000000110 (__DATA,__bss) non-external _h.calls
-0000000000000118 (__DATA,__const) non-external _table
-                 (common) external _shared
-0000000000000004 (common) (alignment 2^2) external _counter2
-"""
-    syms = cbuild.macho_nm_symbols(text)
-    assert ("U", "sqrt") in syms and ("T", "gnc_quat_mult") in syms and ("t", "helper") in syms
-    assert _data(syms) == {"counter", "h.calls", "shared", "counter2"}
 
 
 def test_is_coff_rejects_other_formats():

@@ -1,6 +1,6 @@
 # gnclab desktop app
 
-A download-and-run app for the course on Windows, macOS and Linux. Inside
+A download-and-run app for the course on Windows and Linux. Inside
 it: a standalone Python with gnclab and every dependency, JupyterLab, the
 zig C compiler (Module 10), and the course files of its version. The
 learner needs no terminal, no Python install and no git.
@@ -61,5 +61,7 @@ that file once the home screen has loaded, then quits.
 
 ## Not signed
 
-The installers are not code-signed. Windows SmartScreen and macOS
-Gatekeeper warn about an unknown developer the first time.
+The installers are not code-signed. Windows SmartScreen warns about an
+unknown developer the first time.
+
+There is no macOS installer: no intended user of the course has a Mac.

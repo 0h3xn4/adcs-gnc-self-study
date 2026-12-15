@@ -5,7 +5,7 @@
 # Run it from the root of a fresh clone. PYTHON selects the interpreter
 # (default: python3). If you change the install steps in the docs, change
 # them here too: .github/workflows/fresh-install.yml runs this script on
-# Linux, macOS and WSL 2.
+# Linux and WSL 2.
 #
 # The workspace is the unsolved stub, so `gnclab check` must run and report
 # zero passed checks. The script never writes solution code.

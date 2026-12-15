@@ -1,4 +1,4 @@
-# Tested dependency set for gnclab (Python 3.11 and newer, Linux, macOS, Windows, WSL).
+# Tested dependency set for gnclab (Python 3.11 and newer, Linux, Windows, WSL).
 # CI installs exactly these versions, and the README install uses them:
 #     pip install -e . -c constraints.txt
 # The lines with "; python_full_version ..." apply only to that Python.

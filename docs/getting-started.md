@@ -13,10 +13,6 @@ for Module 10, and the course. You need no terminal and no git.
    - Windows: `gnclab_<version>_x64-setup.exe`. Run it. Windows SmartScreen
      says "Windows protected your PC" because the app is not signed: click
      **More info**, then **Run anyway**.
-   - macOS (Apple silicon: `..._aarch64.dmg`, Intel: `..._x64.dmg`): open the
-     `.dmg` and drag gnclab to Applications. The first time, macOS says it
-     cannot check the app: open **System Settings > Privacy & Security** and
-     click **Open Anyway** next to "gnclab".
    - Linux: `..._amd64.AppImage` (make it executable, then run it) or
      `..._amd64.deb` (`sudo apt install ./gnclab_<version>_amd64.deb`).
 2. Start gnclab. The first start takes up to a minute. The app makes your
@@ -38,25 +34,24 @@ instead.
 
 ## 1. What you need
 
-- **Linux, macOS, or Windows.** On Windows, use PowerShell (the commands
-  for it are below each step), or WSL: see
+- **Linux or Windows.** macOS is not supported. On Windows, use
+  PowerShell (the commands for it are below each step), or WSL: see
   [Windows: set up WSL first](../README.md#windows-set-up-wsl-first).
   For the drone labs, WSL is better (USB tools).
 - **Python 3.11.5 or newer.** Run `python3 --version`. If it shows an
-  older version (macOS ships 3.9), install a newer Python: on macOS with
-  [python.org](https://www.python.org/downloads/) or `brew install python@3.12`,
-  on Linux with your package manager. Then use that command, for example
-  `python3.12`, instead of `python3` in step 3. Ubuntu 22.04 has Python
+  older version, install a newer Python with your package manager. Then
+  use that command, for example `python3.12`, instead of `python3` in
+  step 3. Ubuntu 22.04 has Python
   3.10: use Ubuntu 24.04 or newer (on WSL: `wsl --install -d Ubuntu-24.04`).
   On Windows, install Python from [python.org](https://www.python.org/downloads/windows/)
   (or `winget install Python.Python.3.12`) and run `python --version` in a
   new PowerShell window.
 - **git.** On Windows, install [Git for Windows](https://git-scm.com/download/win)
-  (or `winget install Git.Git`). On macOS, `xcode-select --install` installs git and the C
-  compiler. On Debian or Ubuntu, also install the Python `venv` module:
+  (or `winget install Git.Git`). On Debian or Ubuntu, also install the
+  Python `venv` module:
   `sudo apt install git python3-venv python3-pip build-essential`.
 - **About 1 GB of disk** for the Python packages.
-- **Optional:** a C compiler (`gcc`) for Module 10 on Linux and macOS
+- **Optional:** a C compiler (`gcc`) for Module 10 on Linux
   (on Windows, pip installs one with gnclab), and
   [Claude Code](https://claude.com/claude-code) for the optional extras
   (oral exam, mock interview, derivation grading). The course and its exams
@@ -215,7 +210,7 @@ There is no iPhone version. The same videos are on the
 | --- | --- |
 | `gnclab: command not found` | The virtual environment is not active: `source .venv/bin/activate` (Windows: `.\.venv\Scripts\Activate.ps1`). |
 | Windows: `running scripts is disabled on this system` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. |
-| `gnclab check m10...` says `no C compiler found` | Linux: `sudo apt install build-essential`. macOS: `xcode-select --install`. Windows: `python -m pip install ziglang`. |
+| `gnclab check m10...` says `no C compiler found` | Linux: `sudo apt install build-essential`. Windows: `python -m pip install ziglang`. |
 | `pip` says `ResolutionImpossible` or `conflicting dependencies` (for example `numpy==...`) | Your Python is older than 3.11, and the tested versions do not exist for it. Run `python3 --version`, see step 1, and make the `.venv` again with the newer Python. |
 | `git pull` says `Please tell me who you are` | Set your git name and e-mail (step 2). |
 | `git pull` says `Your local changes ... would be overwritten` | Commit your work first (step 6). |

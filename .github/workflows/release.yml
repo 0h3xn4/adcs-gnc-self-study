@@ -98,7 +98,7 @@ jobs:
           TAG="v$(python3 desktop/build_bundle.py --version)"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           n=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-                --jq '[.assets[].name | select(test("(-setup\\.exe|\\.dmg|\\.AppImage|\\.deb)$"))] | length' || echo none)
+                --jq '[.assets[].name | select(test("(-setup\\.exe|\\.AppImage|\\.deb)$"))] | length' || echo none)
           echo "release $TAG installers: $n"
           # Releases before the desktop app (0.11.x and older) have no desktop/ folder.
           if ! gh api "repos/$GITHUB_REPOSITORY/contents/desktop/build_bundle.py?ref=$TAG" --silent 2>/dev/null; then

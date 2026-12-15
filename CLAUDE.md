@@ -69,12 +69,12 @@ Repository facts:
 - End-to-end test: `GNCLAB_E2E=1 MPLBACKEND=Agg python -m pytest tests/test_e2e.py -q`.
 - Lint: none is configured. Do not add a linter without a request.
 - CI on pull requests (`.github/workflows/tool-tests.yml`): jobs `unit`
-  (Python 3.11, 3.12, 3.14 on Ubuntu; 3.12 on macOS), `e2e` and
+  (Python 3.11, 3.12, 3.14 on Ubuntu; 3.12 on Windows), `e2e` and
   `lectures`. `dependency-audit.yml` (`audit`: pip-audit on
   `constraints.txt`) runs when dependencies change, on `main` and weekly.
   `lectures/pipeline/safemerge.sh` needs `unit`, `e2e` and `lectures` green
   and no failed check. `ci-retry.yml` re-runs a red run's failed jobs when
-  only GitHub's runners failed (e.g. no `macos-latest` runner); a real
+  only GitHub's runners failed (e.g. no runner was free); a real
   failure is never re-run.
 
 Rules:

@@ -1,8 +1,8 @@
 name: ci-retry
 # Re-runs the failed jobs of a workflow run when GitHub, not the code, made
-# it fail. The usual case: a macos-latest (arm64) job is cancelled after
-# about 20 minutes with "The job was not acquired by Runner of type hosted
-# even after multiple attempts" (too few macOS arm64 runners). Without a
+# it fail. The usual case: a job is cancelled after about 20 minutes with
+# "The job was not acquired by Runner of type hosted even after multiple
+# attempts" (too few runners of that type). Without a
 # re-run, that red run blocks safemerge.sh and can leave a release without
 # its installers.
 #

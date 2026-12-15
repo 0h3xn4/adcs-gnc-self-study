@@ -1,4 +1,4 @@
-"""Build C code into a shared library on Linux, macOS and Windows.
+"""Build C code into a shared library on Linux and Windows.
 
 Module 10 compiles the learner's ``gnc.c`` and loads it with ``ctypes``.
 This module finds a C compiler, builds the object file and the shared
@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import importlib.util
 import os
-import re
 import shlex
 import shutil
 import struct
@@ -80,17 +79,15 @@ def find_compiler() -> Compiler:
     if zig:
         return zig
     hint = ("pip install ziglang" if WINDOWS else
-            "install gcc (Linux: build-essential; macOS: xcode-select --install), "
+            "install gcc (Linux: build-essential), "
             "or pip install ziglang")
     raise CompilerNotFound(f"no C compiler found (gcc, clang, cc or zig). Fix: {hint}")
 
 
 def shared_lib_name(stem: str) -> str:
-    """``gnc`` -> ``gnc.dll`` (Windows), ``libgnc.dylib`` (macOS), ``libgnc.so``."""
+    """``gnc`` -> ``gnc.dll`` (Windows), ``libgnc.so`` (Linux)."""
     if WINDOWS:
         return f"{stem}.dll"
-    if sys.platform == "darwin":
-        return f"lib{stem}.dylib"
     return f"lib{stem}.so"
 
 
@@ -158,8 +155,6 @@ def symbols(obj: Path, src: Path | None = None, flags: list[str] | None = None,
     """
     obj = Path(obj)
     if shutil.which("nm"):
-        if sys.platform == "darwin":
-            return macho_nm_symbols(_run(["nm", "-m", str(obj)]).stdout)
         out = _run(["nm", str(obj)]).stdout
         return [(p[-2], p[-1]) for p in (line.split() for line in out.splitlines()) if len(p) >= 2]
     data = obj.read_bytes()
@@ -177,49 +172,6 @@ def symbols(obj: Path, src: Path | None = None, flags: list[str] | None = None,
     if r.returncode != 0:
         raise RuntimeError(f"zig cc could not build the COFF object: {r.stderr.strip()}")
     return coff_symbols(coff.read_bytes())
-
-
-def macho_nm_symbols(text: str) -> list[tuple[str, str]]:
-    """Parse ``nm -m`` output of a Mach-O object (macOS) into ``nm`` letters.
-
-    Mach-O names carry a leading underscore (``_sqrt``); it is removed, so
-    names match the C source as on Linux. Plain ``nm`` on macOS prints
-    ``s`` for read-only constant sections too, so the section names are
-    used instead.
-    """
-    out: list[tuple[str, str]] = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line.startswith("(") and ") " in line:
-            line = line.split(" ", 1)[1].strip()  # drop the address column
-        if not line.startswith("("):
-            continue
-        where, _, rest = line[1:].partition(")")
-        words = re.sub(r"\([^)]*\)", " ", rest).split()  # drop "(alignment 2^3)" and the like
-        if not words:
-            continue
-        external = "external" in words and "non-external" not in words
-        name = next((w for w in words if w not in ("external", "non-external", "[no", "dead",
-                                                   "strip]", "weak", "private")), words[-1])
-        if name.startswith("_"):
-            name = name[1:]
-        if where == "undefined":
-            kind = "U"
-        elif where == "common":
-            kind = "C"
-        else:
-            seg, _, sect = where.partition(",")
-            if sect == "__text":
-                kind = "t"
-            elif sect in ("__bss", "__common"):
-                kind = "b"
-            elif seg.startswith("__DATA") and sect != "__const" and seg != "__DATA_CONST":
-                kind = "d"
-            else:
-                kind = "r"
-            kind = kind.upper() if external else kind
-        out.append((kind, name))
-    return out
 
 
 _COFF_MACHINES = {0x14C, 0x8664, 0xAA64, 0x1C4}

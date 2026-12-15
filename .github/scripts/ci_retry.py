@@ -4,11 +4,12 @@
 Run by .github/workflows/ci-retry.yml when a watched workflow run ends red.
 Standard library and ``gh`` only.
 
-Some failures are not caused by the code. The most frequent one here: a job
-on a ``macos-latest`` (arm64) runner waits about 15 to 20 minutes and is then
-cancelled with the annotation "The job was not acquired by Runner of type
-hosted even after multiple attempts" (GitHub has too few macOS arm64
-runners). The run is red, ``lectures/pipeline/safemerge.sh`` refuses the PR,
+Some failures are not caused by the code. The most frequent one: a job
+waits about 15 to 20 minutes for a runner and is then cancelled with the
+annotation "The job was not acquired by Runner of type hosted even after
+multiple attempts" (GitHub has too few runners of that type; it happened
+most on ``macos-latest`` arm64, before the course dropped macOS). The run is
+red, ``lectures/pipeline/safemerge.sh`` refuses the PR,
 and a release can lose its installers. A re-run of the failed jobs is the
 fix.
 

@@ -1,8 +1,7 @@
 name: fresh-install
 # Installs the course the way a new colleague does: a fresh clone, then the
 # steps of docs/getting-started.md (.github/scripts/fresh_install.sh), on
-# the supported platforms: Linux, macOS, native Windows, and Windows through
-# WSL 2.
+# the supported platforms: Linux, native Windows, and Windows through WSL 2.
 # tool-tests.yml tests the tool itself; this workflow tests the install.
 on:
   workflow_dispatch:
@@ -33,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Python and compiler on this runner

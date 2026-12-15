@@ -146,8 +146,8 @@ part of the code's verification record (Lesson 4).
 Call **your** C code from Python. The cell compiles `gnc.c` into a temporary
 folder and calls `gnc_quat_mult`. While the stub is in place, it prints
 status −99. `gnclab.cbuild` finds your C compiler (gcc, clang, or `zig cc`
-on Windows) and names the library for your system (`libgnc.so`,
-`libgnc.dylib`, `gnc.dll`):
+on Windows) and names the library for your system (`libgnc.so` or
+`gnc.dll`):
 
 ```python
 import ctypes, tempfile, pathlib
