@@ -107,10 +107,11 @@ def test_period_and_vis_viva():
         s = scalar(ws.vis_viva_speed(np.linalg.norm(r), a, MU), "vis_viva_speed")
         if abs(s - np.linalg.norm(v)) > 1e-9 * np.linalg.norm(v):
             pytest.fail(f"speed {s:.4f} m/s, expected {np.linalg.norm(v):.4f} m/s", pytrace=False)
-    a_iss = 6378137.0 + 420e3
-    T = scalar(ws.orbital_period(a_iss, MU))
+    a_leo = 6378137.0 + 420e3
+    T = scalar(ws.orbital_period(a_leo, MU))
     if not 92.5 * 60 < T < 93.0 * 60:
-        pytest.fail(f"ISS-like orbit (a = {a_iss:.0f} m): period {T / 60:.2f} min", pytrace=False)
+        pytest.fail(f"LEO, 420 km altitude (a = {a_leo:.0f} m): period {T / 60:.2f} min",
+                    pytrace=False)
     with pytest.raises(ValueError):
         ws.orbital_period(-1e7, MU)
 

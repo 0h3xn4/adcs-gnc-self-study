@@ -125,10 +125,12 @@ orbit is not closed, so it has no period (Vallado p. 33).
 for you. The integrator makes errors. You cannot see them in a plot of the
 orbit, but you can see them in the invariants: $\varepsilon$, $\mathbf h$
 and $\mathbf e$ must stay constant. Their drift is your error budget. A
-change of $\varepsilon$ by a relative $\delta$ shifts $a$ by the same
+constant change of $\varepsilon$ by a relative $\delta$ shifts $a$ by the same
 relative $\delta$ and the period by $1.5\,\delta$ (differentiate the
-energy–$a$ relation and Kepler's third law). Over many orbits this becomes an along-track error
-that grows linearly in time.
+energy–$a$ relation and Kepler's third law). Over many orbits this constant
+offset becomes an along-track error that grows linearly in time. If the
+energy error itself drifts, the mean-motion error drifts with it, and the
+along-track error is its integral over time.
 
 In this course, always state the integrator, the tolerances and the
 invariant drift when you report a numerical propagation. Module 4 adds

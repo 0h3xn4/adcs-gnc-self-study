@@ -80,7 +80,9 @@ def test_gaussian_samples_statistics():
         Lref = sla.cholesky(P, lower=True)
         if np.abs(sla.solve_triangular(Lref, mean - m, lower=True)).max() > 0.02:
             pytest.fail(f"sample mean {fmt(mean)} is far from m = {fmt(m)}", pytrace=False)
-        # whitened sample covariance must be close to I (about 5 sigma bound)
+        # whitened sample covariance must be close to I. Bound 0.025: about 8 sigma for
+        # a diagonal element (sigma = sqrt(2/N) = 0.0032) and 11 sigma off the diagonal
+        # (sigma = sqrt(1/N) = 0.0022), N = 200 000
         Z = sla.solve_triangular(Lref, (X - m).T, lower=True)
         C = np.cov(Z)
         if np.abs(C - np.eye(n)).max() > 0.025:

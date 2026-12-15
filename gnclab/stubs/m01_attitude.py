@@ -67,7 +67,8 @@ def dcm_to_axis_angle(A):
     """Return (e, phi) with e a unit 3-vector and phi in [0, pi].
 
     Must be accurate (1e-6) for every rotation, including phi close to 0 and
-    phi close to pi. For phi == 0 any unit axis is accepted.
+    phi close to pi. For a tiny phi, phi itself must keep a relative accuracy
+    of 1e-6. For phi == 0 any unit axis is accepted.
     """
     raise NotImplementedError
 
@@ -84,6 +85,10 @@ def euler321_to_dcm(psi, theta, phi):
 
 def dcm_to_euler321(A):
     """Return (psi, theta, phi) with psi, phi in (-pi, pi] and theta in [-pi/2, pi/2].
+
+    The yaw/roll range (-pi, pi] is the atan2 range (course convention; M&C
+    give these angles modulo 2 pi, p. 56). The pitch range is the principal
+    value of the inverse sine (M&C p. 57).
 
     Away from gimbal lock the angles must be exact. Near gimbal lock any
     angles that rebuild A to 1e-6 are accepted.

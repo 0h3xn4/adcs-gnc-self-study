@@ -4,6 +4,43 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+Source verification audit (2026-12-15): all content and all 42 videos were
+checked against Markley & Crassidis and Vallado (page images) and the cited
+open sources. No wrong equation, sign or frame convention was found. These
+fixes change exam statements, drills and one grader, but no simulation result.
+
+- **m05 grader:** the stiff-case check of `kf_update` no longer rejects a
+  correct Joseph-form update because of round-off. The case now stays well
+  above double-precision resolution; the `kf_update` contract and Lesson 2
+  state what floating point can promise.
+- **m04 exam:** a statement on mean vs osculating elements in secular-rate
+  formulas now agrees with Vallado §9.6.1, p. 650 and the lesson.
+- **m08 interview:** the Hohmann vs bi-elliptic answer compares transfers
+  between the same two orbits (Vallado Eq. 6-3, 6-5, Example 6-2).
+- **m09 drill:** the gravity-loss drill only gives physically possible
+  ascents (zero vertical speed at start and end), so the loss is positive.
+- **Exam statements (all modules):** statements that a careful student
+  could answer either way, or that rested on unsourced course advice, are
+  reworded or replaced by sourced statements.
+- **Drills (all modules):** prompts and "why" lines no longer print a
+  derivation result of any module; they ask for your own result. The tool
+  test and the answer-booklet filter now ignore spacing, `*`, brackets and
+  `**` vs `^`.
+- **m02:** the conservation-drift rule matches RK4 (the energy drift can
+  fall faster than 16 per halving), and the project's convergence criterion
+  no longer fails a correct simulator.
+- **m01 grader:** the tiny-angle test checks the angle itself, as Lesson 1
+  says; the sign hint of the kinematics test names the real cause.
+- **m06 L1** teaches the NIS test with its source; **m08 L1** describes
+  what the transfer-comparison plot really shows.
+- Citations, wording and the `sources/mXX.md` tables corrected in all
+  modules; `gnclab/constants.py` names its sources; glossary J2 entry,
+  roadmap duration; the drone parts list asks you to check the motor KV.
+
 ## [0.14.0] - 2026-12-15
 
 ### Added

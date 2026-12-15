@@ -88,8 +88,10 @@ Datasheet units: $N$ in deg/√h, $B$ in deg/h, $K$ in (deg/h)/√h.
    in a separate step (Module 3 logger).
 5. **Data quality.** Before any Allan analysis: lost sequence numbers,
    sample-interval statistics, and the temperature over the log. A
-   single jump mimics white noise, and a linear drift (for example from a
-   temperature ramp) adds a slope of +1 (Greenhall 1987, §II.B). Do not
+   single spike in the rate (a step in the integrated angle, for example
+   from lost samples that you integrate wrongly) mimics white rate noise,
+   and a linear drift (for example from a temperature ramp) adds a slope
+   of +1 (Greenhall 1987, §II.B). Do not
    interpolate over gaps silently: report them.
 6. **Allan deviation of your gyro.** Per axis, for log-spaced $\tau$ from
    one sample period to one tenth of the log length. Plot all three axes

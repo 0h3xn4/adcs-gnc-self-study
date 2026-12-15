@@ -119,7 +119,7 @@ the manual warns that it can give incorrect output for programs that
 depend on exact IEEE or ISO rules. The grader fixes the options. It compiles with
 
 ```
-gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector
+gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector -fPIC
 ```
 
 and treats every warning as a failure.
@@ -131,7 +131,8 @@ folder, calls it from Python through `ctypes`, and feeds the same input
 sequences into the C code and a Python reference: 2000 filter steps
 through the gate, 2000 PID steps in and out of saturation, and a list of
 edge inputs. It also checks the object file: only allowed headers, no
-undefined symbols outside `libm`, no writable global data.
+undefined symbols outside `libm` (except a few helpers that the compiler
+may call, such as `memcpy`), no writable global data.
 
 Model-based projects compare their code with the model in the same
 spirit: LADEE tested its auto-generated C code in processor-in-the-loop

@@ -33,16 +33,16 @@ A good requirement says what the product shall do, with a measurable
 value, its tolerance and the conditions, and it can be verified (NASA SE
 Handbook Rev 2, App. C, pp. 236–239):
 
-> **R-01** In hover at 1 m with the sensor noise of Table 2, the position
-> error shall stay within 0.1 m on each axis for $t \ge 3$ s after
-> engagement.
+> **R-01** In hover at 1 m with the nominal sensor noise of Lesson 2, the
+> position error shall stay within 0.1 m on each axis for $t \ge 3$ s
+> after engagement.
 
 "The vehicle shall hover precisely" cannot be verified: "-ly" words are
 on NASA's list of unverifiable terms (App. C.4). Each requirement also
 gets a **verification method**. ECSS-E-ST-10-02C Rev.1 (§5.2.2, p. 15)
 uses four: **test** (including demonstration), **analysis** (including
 similarity), **review of design**, **inspection**, in this order of
-confidence (§4.2.2, p. 14). NASA uses analysis, demonstration, inspection
+confidence (§4.2.2, p. 12). NASA uses analysis, demonstration, inspection
 and test (Handbook, p. 108). ECSS counts checking source code against
 coding standards as inspection (§5.2.2.5), so "no dynamic allocation in
 the flight code" is verified by inspection (or a tool, like the L3

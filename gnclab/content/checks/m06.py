@@ -10,7 +10,8 @@ CHECKS = [
     C("m06.C1", "m06.L1", "The extended Kalman filter",
       "You build an EKF for a nonlinear tracking problem.",
       [(True, "The EKF linearises the models at the current estimate."),
-       (True, "Analytic Jacobians should be checked against finite differences."),
+       (True, "Central finite differences approximate a Jacobian more accurately than "
+              "one-sided differences, but need more function evaluations."),
        (True, "The EKF works well when the nonlinearity is mild over the size of the "
               "uncertainty."),
        (False, "The EKF is the optimal estimator for nonlinear models."),
@@ -19,9 +20,8 @@ CHECKS = [
     C("m06.C2", "m06.L2", "Gyro noise and the Allan variance",
       "You have a 6-hour static gyro log, an Allan deviation plot of it, and a discrete "
       "gyro simulation.",
-      [(True, "At large cluster times few clusters remain, so the Allan estimate there is "
-              "unreliable."),
-       (True, "The flat part of the plot is quoted as bias instability."),
+      [(True, "On the plot, white rate noise (ARW) gives a slope of -1/2."),
+       (True, "Flicker noise gives a flat part (slope 0) in an Allan deviation plot."),
        (True, "In the simulation, the per-sample white rate noise std is the noise density "
               "divided by sqrt(dt)."),
        (False, "The per-sample rate noise std should be the same for every sample rate."),
@@ -30,7 +30,8 @@ CHECKS = [
     C("m06.C3", "m06.L2", "The accelerometer as a gravity reference",
       "A drone attitude filter uses a gyro and an accelerometer only.",
       [(True, "Gravity gives roll and pitch, but not yaw."),
-       (True, "The yaw variance in the filter grows without bound."),
+       (True, "Each unit-vector measurement carries only two independent pieces of "
+              "attitude information."),
        (True, "A magnetometer, GNSS heading or vision can make yaw observable."),
        (True, "The accelerometer measures specific force, not gravity alone."),
        (False, "When the drone is level, the accelerometer gives yaw."),
@@ -63,9 +64,10 @@ CHECKS = [
     C("m06.C6", "m06.L4", "Filter consistency without truth",
       "Your attitude filter runs on real flight data, with no truth reference.",
       [(True, "The innovations should be zero mean and white."),
-       (True, "The NIS should follow a chi-square distribution with m degrees of freedom."),
-       (True, "When it diverges, check the conventions first: quaternion product, frame of "
-              "omega, sign of the error."),
+       (True, "In a consistent linear Kalman filter, the NIS of an m-dimensional "
+              "measurement follows a chi-square distribution with m degrees of freedom."),
+       (True, "Innovations that are correlated from step to step show that the filter is "
+              "not consistent."),
        (False, "An NIS that is too small means the filter is overconfident."),
        (False, "Without truth there is no way to check the filter's consistency."),
        (False, "Innovations with a non-zero mean are normal for a well-tuned filter.")]),

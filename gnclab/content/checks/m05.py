@@ -36,8 +36,8 @@ CHECKS = [
               "same result as batch."),
        (True, "A Kalman filter with Q = 0 is recursive least squares with the prior as a "
               "pseudo-measurement."),
-       (True, "Batch processing is natural for orbit determination; recursive processing for "
-              "real-time navigation."),
+       (True, "A recursive filter suits real-time use, because it needs no iteration over "
+              "all the data."),
        (False, "Recursive least squares is less accurate than batch because it forgets old "
                "data."),
        (False, "With Q > 0, a Kalman filter gives the same estimate as batch least squares "
@@ -47,8 +47,8 @@ CHECKS = [
       "You convert a continuous-time noise model to the discrete model of a filter with a "
       "fixed step dt.",
       [(True, "Van Loan's method gives Phi and Q_d from one matrix exponential."),
-       (True, "The first-order Q_d ≈ G Qc G^T dt misses the correlations between the "
-              "states."),
+       (True, "The first-order Q_d ≈ G Qc G^T dt misses the correlations that build up "
+              "during the step."),
        (True, "Qc is a spectral density and Q_d a covariance, so their units differ."),
        (True, "A first-order Gauss-Markov process has a bounded steady-state variance; a "
               "random walk does not."),
@@ -57,8 +57,7 @@ CHECKS = [
        (False, "A random walk has a bounded variance.")]),
     C("m05.C5", "m05.L4", "Tuning Q and R with NEES and NIS",
       "You tune Q and R of a new Kalman filter.",
-      [(True, "Take R from sensor data first (lab tests, datasheets, Allan deviation), then "
-              "tune Q."),
+      [(True, "An average NEES above the interval can come from a Q that is too small."),
        (True, "NEES needs the truth, so you use it in Monte Carlo simulation."),
        (True, "NIS needs only the innovations, so it also works on real data."),
        (True, "An average NIS above the chi-square bound means that the filter is "
@@ -70,7 +69,8 @@ CHECKS = [
       "A filter estimates position from velocity measurements only. You also plan a "
       "smoother for post-flight analysis.",
       [(True, "Absolute position is unobservable with velocity measurements only."),
-       (True, "An unobservable state keeps its prior covariance, or it grows with Q."),
+       (True, "The velocity measurements alone can never drive the position variance to "
+              "zero."),
        (True, "A smoother uses all the data and its covariance is no larger than the "
               "filter's."),
        (True, "At the last time step the smoothed estimate equals the filter estimate."),

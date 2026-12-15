@@ -119,7 +119,8 @@ def test_lambert_fixed_case():
     v2 = arr(out[1], (3,), "lambert v2")
     if not (np.allclose(v1, [-5.9925, 1.9254, 3.2456], atol=2e-4)
             and np.allclose(v2, [-3.3125, -4.1966, -0.38529], atol=2e-4)):
-        pytest.fail(f"v1 = {fmt(v1)}, v2 = {fmt(v2)} km/s; the published values differ",
+        pytest.fail(f"v1 = {fmt(v1)}, v2 = {fmt(v2)} km/s; the reference values "
+                    "(verified by propagation to r2) differ",
                     pytrace=False)
 
 

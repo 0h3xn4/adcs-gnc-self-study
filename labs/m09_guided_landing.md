@@ -37,10 +37,11 @@ controller holds the drone level. Horizontal drift is limited by the tether
 ### Stage 1 — Range sensor bring-up (bench, props off)
 
 1. Mount the sensor pointing down, away from props and legs. Read its
-   range over UART at a fixed rate (the module sends MSP v2 messages:
-   check the Matek documentation for the message format and the rate).
-   Its range is 0.08–2 m: below 8 cm there is no valid reading, so plan
-   the last centimetres of the landing without it.
+   range over UART at a fixed rate. Take the protocol, the message format,
+   the rate and the valid range from the data sheet of your sensor (the
+   retailer listing in `hardware/sourcing-germany.md` gives MSP v2 and
+   0.08–2 m; check them). Below the minimum range there is no valid
+   reading, so plan the last centimetres of the landing without it.
 2. Correct for tilt with your Module 6 attitude estimate:
    $h = d\cos\phi\cos\theta$ (roll $\phi$, pitch $\theta$; flat floor,
    sensor along the body 3-axis). The factor is the element $A_{33}$ of the

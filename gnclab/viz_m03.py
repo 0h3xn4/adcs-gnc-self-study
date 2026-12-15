@@ -155,7 +155,7 @@ def kepler_equation_plot():
 
 
 def eci_vs_ecef(hours=6.0):
-    """An ISS-like orbit seen in ECI (closed) and in ECEF (it drifts west)."""
+    """A low Earth orbit (420 km altitude) seen in ECI (closed) and in ECEF (it drifts west)."""
     a, i = RE + 420e3, np.radians(51.6)
     v = np.sqrt(MU / a)
     r0 = np.array([a, 0, 0])

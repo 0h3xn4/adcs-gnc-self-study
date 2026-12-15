@@ -38,7 +38,8 @@ CHECKS = [
       "You add reaction wheels with total stored momentum h to a rigid-body simulator.",
       [(True, "The total angular momentum about the centre of mass is H = I omega + h."),
        (True, "The omega x h term couples the stored wheel momentum to the body rate."),
-       (True, "The wheels act on the body through -dh/dt (Newton's third law)."),
+       (True, "In the course form of Euler's equations, a change of the stored wheel "
+              "momentum h enters the body equation as -dh/dt."),
        (False, "Internal wheel torques change the total angular momentum of the "
                "spacecraft."),
        (False, "Stored wheel momentum has no effect on the body motion while the wheel "
@@ -51,7 +52,7 @@ CHECKS = [
       [(True, "The path of the body rate on the inertia ellipsoid, seen in the body frame, "
               "is the polhode."),
        (True, "H_B stays on the sphere |H_B| = H, and the energy constraint cuts that sphere "
-              "along the path."),
+              "along the path of H_B."),
        (True, "Near the intermediate axis the body can make repeated half-turn flips while H "
               "stays fixed in inertial space."),
        (False, "In the tennis-racket effect the angular momentum vector flips in inertial "
@@ -84,8 +85,8 @@ CHECKS = [
     C("m02.C7", "m02.L4", "Numerical health checks of a simulator",
       "The kinetic energy in your torque-free rigid-body simulation slowly grows.",
       [(True, "Forward Euler adds energy to an oscillation, so it can cause this growth."),
-       (True, "With RK4 in its convergent range, halving the step should cut the drift by "
-              "about a factor of 16."),
+       (True, "With RK4 in its convergent range, halving the step should cut the attitude "
+              "error by about a factor of 16."),
        (True, "The drift of the inertial H vector, not only of |H|, also tests the coupling "
               "with the attitude kinematics."),
        (False, "A conserved energy proves that the simulator is correct."),

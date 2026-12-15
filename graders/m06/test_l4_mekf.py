@@ -267,7 +267,7 @@ def test_mekf_bias_estimate():
 
 
 def test_mekf_converges_from_large_error():
-    """MEKF converges from a 30 deg attitude error and a 1 deg/s bias error"""
+    """MEKF converges from large initial errors (1 sigma per axis: 30 deg attitude, 1 deg/s bias)"""
     for seed in (91, 92, 93):
         e, P = _run(seed, att0_deg=30.0, bias0_deg=1.0)[-1]
         att = np.degrees(np.linalg.norm(e[:3]))

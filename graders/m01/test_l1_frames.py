@@ -68,9 +68,13 @@ def test_axis_angle_to_dcm():
             pytest.fail(f"wrong DCM for e={fmt(e)}, phi={phi:.3f}.{hint}", pytrace=False)
 
 
-def _check_axis_angle(A, tol, label):
+def _check_axis_angle(A, tol, label, phi_true=None):
     e, phi = ws.dcm_to_axis_angle(A)
     e, phi = arr(e, (3,), "axis e"), float(phi)
+    if phi_true is not None and abs(phi - phi_true) > 1e-6 * phi_true:
+        pytest.fail(f"{label}: phi = {phi:.6e} rad, expected {phi_true:.6e} rad (relative "
+                    "error above 1e-6). Look again at the small-angle cell of Lesson 1.",
+                    pytrace=False)
     if not 0.0 <= phi <= np.pi + 1e-12:
         pytest.fail(f"{label}: phi = {phi:.6f} is outside [0, pi]", pytrace=False)
     if abs(np.linalg.norm(e) - 1) > 1e-9:
@@ -92,7 +96,7 @@ def test_dcm_to_axis_angle_small():
     """dcm_to_axis_angle is accurate for tiny angles and the identity"""
     for phi in [1e-3, 1e-6, 1e-9]:
         e = rand_axes(1, RNG)[0]
-        _check_axis_angle(ref_A_rotvec(e * phi), 1e-9, f"phi = {phi:.0e} rad")
+        _check_axis_angle(ref_A_rotvec(e * phi), 1e-9, f"phi = {phi:.0e} rad", phi_true=phi)
     _check_axis_angle(np.eye(3), 1e-12, "identity")
 
 

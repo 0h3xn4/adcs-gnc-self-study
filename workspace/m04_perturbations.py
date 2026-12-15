@@ -25,8 +25,9 @@ Conventions (the graders enforce them)
   the WGS-84 ellipsoid for ground stations.
 * The constants below are the course values. Use them; do not edit them.
   Sources: Vallado, Fundamentals of Astrodynamics and Applications, 4th ed.
-  (constants table p. 1108; Earth rotation p. 132; tropical year Table D-3;
-  atmosphere Table 8-4) and Karney 2012, arXiv:1109.4448 (WGS-84 f).
+  (constants table, inside back cover; Earth rotation p. 132; tropical year
+  Table D-3; atmosphere Table 8-4) and Karney 2012, arXiv:1109.4448
+  (WGS-84 f).
   Full list: sources/m04.md.
 """
 
@@ -45,7 +46,8 @@ WGS84_F = 1 / 298.257223563  # -, WGS-84 flattening
 # Vallado Table 8-4. One row per band:
 #   [base altitude h0 (m), base density rho0 (kg/m^3), scale height H (m)]
 # For h0_k <= h < h0_{k+1}:  rho(h) = rho0_k * exp(-(h - h0_k) / H_k).
-# Below the first row use the first row; above the last row use the last row.
+# Below the first row, use the first row's rho0 and H in the same formula
+# (extrapolate); above the last row, extrapolate with the last row.
 ATMO_TABLE = np.array([
     [100e3, 5.297e-7, 5.877e3],
     [110e3, 9.661e-8, 7.263e3],

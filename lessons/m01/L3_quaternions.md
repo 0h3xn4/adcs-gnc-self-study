@@ -38,15 +38,16 @@ Because $A$ is quadratic, $A(-q) = A(q)$. Every attitude has **two**
 quaternions (a 2:1 mapping). A rotation by $\varphi$ and by
 $\varphi + 360°$ give opposite quaternions (M&C p. 47). This matters for
 control: if the error quaternion starts with $q_4 < 0$, a control law that
-ignores the sign does not take the shortest path (M&C §7.2, p. 291;
-"unwinding", §7.6, p. 313).
+ignores the sign is not guaranteed to take the shortest path (M&C §7.2,
+p. 291; "unwinding", §7.6, p. 313).
 
 ### From a DCM back to a quaternion
 
 The trace gives $4q_4^2 - 1$. Each diagonal element gives one more
 $q_i^2$. The off-diagonal sums and differences give the products $q_iq_j$.
 So you can compute all four squares, then **divide by the largest one**.
-Dividing by $q_4$ only fails at 180 deg, where $q_4 = 0$. M&C present this
+Dividing by $q_4$ fails at 180 deg, where $q_4 = 0$, and loses accuracy
+near it. M&C present this
 method in §2.9.3 (Eq. 2.135, p. 48, after Markley 2008): use the candidate
 with the largest $|q_i|$ to minimise numerical errors. The grader tests the
 180 deg case.
@@ -79,18 +80,21 @@ conventions: Hamilton, used by robotics libraries such as Eigen, ROS and
 Google Ceres, and JPL, mostly used in aerospace (Solà 2017, §3.1,
 pp. 34–36; Table 2 lists the differences — read it after you have done the
 exercise above). He also shows how easy it is to get confused when mixing them
-(p. 37).
+(p. 38).
 
 The inverse of a unit quaternion is its conjugate: flip the sign of
 $\mathbf q_v$ (M&C Eqs. 2.91, 2.95 and p. 46).
 
 ### Attitude error
 
-The error between an estimate (or actual) $q$ and a reference $q_{ref}$ is
+The error between an attitude $q$ and a reference attitude $q_{ref}$ is
 
 $$ \delta q = q\otimes q_{ref}^{-1}, \qquad A(\delta q) = A(q)\,A(q_{ref})^T $$
 
-(M&C Eq. 7.2 for control; the body-frame error of Eq. 2.179.) For small
+In control, $q$ is the (estimated) actual attitude and $q_{ref}$ is the
+command (M&C Eq. 7.2). In estimation, M&C put the true attitude on the left
+and the estimate on the right (Eqs. 2.179, 6.11). Keep these roles: if you
+swap them, you get the inverse error (M&C p. 39). For small
 errors, $\delta q \approx [\,\delta\boldsymbol\theta/2;\;1\,]$: twice the
 vector part is the small rotation vector (M&C Eq. 2.184). M&C's attitude
 controllers feed back $\delta\mathbf q_{1:3}$ (§7.2, Eq. 7.7), and the MEKF

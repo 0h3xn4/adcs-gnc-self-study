@@ -1,8 +1,9 @@
 """Grader m08.L5 - Relative motion and Monte Carlo.
 SPOILER WARNING: see graders/README.md.
 
-Frame: RIC (= LVLH/Hill here). x radial (outward), y in-track
-(completes the triad, along the velocity for a circular chief), z cross-track
+Frame: RIC (= Hill frame = Vallado RSW; not the course LVLH). x radial
+(outward), y in-track (completes the triad, along the velocity for a
+circular chief), z cross-track
 (along the chief's angular momentum). The CW model is checked against the
 matrix exponential of its own linear system and against two numerically
 integrated spacecraft.

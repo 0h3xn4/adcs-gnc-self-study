@@ -37,9 +37,9 @@ $\dot{\mathbf R}(t) = \boldsymbol\omega_E\times\mathbf R$ (Vallado Eq. 6-14) cha
 The grader gives you both in ECI at each measurement time, and you treat
 them as known. A real system also models signal delays in the
 ionosphere and troposphere (Vallado §4.2.1), sensor biases and site
-errors (Vallado §10.8.5–10.8.6), and the full Earth-orientation
-transformation with precession and nutation (Vallado §3.7). We ignore
-those.
+errors (Vallado pp. 827–828: "Sensor Modeling" in §10.8.5, and §10.8.6),
+and the full Earth-orientation transformation with precession and
+nutation (Vallado §3.7). We ignore those.
 
 ### Linearisation
 

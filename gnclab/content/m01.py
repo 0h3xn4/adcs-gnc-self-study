@@ -121,9 +121,10 @@ def g_principal_angle(rng) -> Problem:
     phi = float(rng.uniform(20, 170))
     A = Rot.from_rotvec(e * phi * D2R).as_matrix().T
     return Problem(
-        prompt=f"Give the principal rotation angle (deg, 0..180) of this DCM:\n{_mat(A)}",
+        prompt=("Give the principal rotation angle (deg, 0..180) of this DCM. Use your "
+                f"result of m01.D1 (the trace of A as a function of phi):\n{_mat(A)}"),
         answer=phi, atol=0.05, unit="deg",
-        why=("trace(A) = 1 + 2 cos(phi), so phi = acos((trace(A) - 1) / 2) "
+        why=("Your D1 result ties trace(A) to phi alone. Solve it for phi on 0..180 deg "
              "(M&C §2.9.1; M&C write the angle as vartheta)."),
     )
 
@@ -272,9 +273,10 @@ def g_integrator_order(rng) -> Problem:
         prompt=(f"You integrate a smooth ODE over a fixed time span with {name}.\n"
                 f"You divide the step size by {k}. By what factor does the global error shrink?"),
         answer=float(k ** order), atol=1e-6,
-        why=("Global error of an order-p method scales with h^p. Vallado §8.5, p. 529: "
-             "a fourth-order method has fourth-order global error; forward Euler is the "
-             "first-order Taylor series (Eq. 8-5)."),
+        why=("Global error of an order-p method scales with h^p. Vallado §8.5, p. 529, "
+             "states this for RK4: fourth-order global error. Vallado calls forward Euler "
+             "the first-order Taylor series (Eq. 8-5); its first-order global error follows "
+             "by the same rule, but Vallado does not state it."),
     )
 
 
@@ -445,7 +447,9 @@ INTERVIEW = [
     InterviewQuestion("m01.i06", "Your quaternion propagator drifts off unit norm. What do you do?", [
         "Cause: the exact kinematics preserve the norm (M&C Eq. 3.19), so the drift comes "
         "from the numerical integration.",
-        "Normalise after each step: q / |q| (Solà 2017, p. 52; M&C §5.8, p. 222).",
+        "Normalise: q / |q|. The course does it after each step. Solà re-normalises "
+        "'if needed' (Solà 2017, p. 52); M&C normalise filter estimates after each update "
+        "(M&C §5.8, p. 222).",
         "Better: closed-form step for constant omega over dt, a product of unit quaternions, so "
         "norm-preserving (Solà 2017, p. 52; M&C Eqs. 6.60-6.61).",
         "Check the evolution of the norm over time (Solà 2017, p. 52).",

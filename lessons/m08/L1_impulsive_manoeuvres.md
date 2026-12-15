@@ -88,8 +88,9 @@ pp. 328–330, after Escobal):
   the initial circular speed, has its maximum, Eq. 6-6.)
 
 The cost is time: in Vallado's Example 6-2 (from 1.03 to 60 Earth radii,
-through $r_b$ = 80 Earth radii) the bi-elliptic transfer takes about 594 h. You will find
-these crossings in the plot below.
+through $r_b$ = 80 Earth radii) the bi-elliptic transfer takes about 594 h.
+A Hohmann transfer between the same two orbits takes about 119 h
+(Eq. 6-3).
 
 ### Plane changes
 
@@ -107,7 +108,7 @@ multiply $v$ by the cosine of the flight-path angle). At LEO speed
   changes where the speed is **low** (apoapsis, far out);
 * **combine** them with a speed change. Vallado (§6.5, p. 350) shows that
   one combined burn needs less $\Delta v$ than separate burns; the size
-  comes from the law of cosines (Eq. 6-2).
+  comes from the law of cosines (Eq. 6-31, p. 352, a form of Eq. 6-2).
 
 The transfer from a 28.5 deg LEO to GEO is the classic case (Vallado
 Fig. 6-13): the burn at apogee circularises and removes most of the
@@ -146,8 +147,13 @@ masses of separate burns computed from the same $m_0$.
 
 ## See it
 
-Total delta-v of Hohmann and bi-elliptic transfers versus $R = r_2/r_1$.
-Find the two crossings quoted above.
+Total delta-v of Hohmann and bi-elliptic transfers versus $R = r_2/r_1$,
+for four fixed values of $r_b$. Where $r_2 > r_b$, the plot uses
+$r_b = r_2$, so the bi-elliptic curve lies on the Hohmann curve.
+The plot does not show the limit $r_b \to \infty$, so no curve crosses at
+exactly 11.94. Find where each bi-elliptic curve crosses the Hohmann
+curve, and see how the crossing moves as $r_b$ grows. Then find the
+maximum of the Hohmann curve (Eq. 6-6).
 
 ```python
 %matplotlib inline

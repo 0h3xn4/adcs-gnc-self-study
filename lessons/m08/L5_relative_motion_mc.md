@@ -91,7 +91,7 @@ problem singular (one is a full orbit). Avoid them.
 ### Execution errors and Monte Carlo
 
 A thruster never gives exactly the commanded $\Delta\mathbf v$: the thrust
-profile is never ideal (Vallado §8.6.4, p. 591). This module uses a
+profile is never ideal (Vallado §8.6.5, p. 591). This module uses a
 simple error model with two independent parts:
 
 * **magnitude**: $|\Delta\mathbf v_{act}| = (1+\epsilon)|\Delta\mathbf v|$, $\epsilon\sim N(0,\sigma_m)$;
@@ -111,6 +111,12 @@ covariance analysis**. A **Monte Carlo** samples the errors, runs the (possibly
 nonlinear) simulation many times, and computes statistics. Use both: the
 linear result checks the Monte Carlo, and the Monte Carlo checks the
 linearisation.
+
+A Monte Carlo must include every effect that is important to the
+outcome (Hanson & Beard, §2, p. 9; reference below). Execution errors
+are one. Navigation errors are another: all burns are computed from the
+navigated state, so no trajectory is free of errors (NASA TM-78668,
+p. 9). This lesson models execution errors only.
 
 ### How many runs?
 

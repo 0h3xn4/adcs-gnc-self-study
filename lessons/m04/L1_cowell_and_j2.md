@@ -15,8 +15,10 @@
 ### Course constants
 
 All of Module 4 uses these values (SI units). They are the WGS-84/EGM-96
-values in Vallado's table of constants (Vallado, "Constants & Conversions",
-p. 1108; Earth rotation rate: Vallado §3.2.1, p. 132):
+values in Vallado's table of constants (Vallado, Constants and Conversions
+table, inside back cover; Earth rotation rate: Vallado §3.2, p. 132).
+The course $J_2$ comes from the table's normalized $\bar C_{2,0}$ with
+Vallado Eq. 8-23, p. 547; it rounds to the table's $J_2 = 0.0010826267$.
 
 | Symbol | Value | Meaning |
 | --- | --- | --- |

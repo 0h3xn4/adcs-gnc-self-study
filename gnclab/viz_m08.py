@@ -21,7 +21,9 @@ def _vis_viva(r, a, mu=1.0):
 
 def transfer_compare():
     """Total delta-v (in units of the initial circular speed) of Hohmann and
-    bi-elliptic transfers versus the radius ratio R = r2 / r1."""
+    bi-elliptic transfers versus the radius ratio R = r2 / r1, for four fixed
+    rb / r1. Where r2 > rb the bi-elliptic curve uses rb = r2 (= Hohmann).
+    The rb -> infinity limit (Vallado Eq. 6-7) is not drawn."""
     R = np.linspace(2, 80, 400)
     hoh = []
     for x in R:
@@ -38,7 +40,7 @@ def transfer_compare():
                        + _vis_viva(x, a2) - _vis_viva(x, x))
         ax.plot(R, tot, label=f"bi-elliptic, rb = {rb_over_r1} r1")
     ax.set(xlabel="R = r2 / r1", ylabel="total delta-v / v_c1",
-           title="Which transfer is cheaper? (read the crossings)")
+           title="Which transfer is cheaper? (crossings move down as rb grows)")
     ax.legend()
     ax.grid(alpha=0.3)
     plt.show()

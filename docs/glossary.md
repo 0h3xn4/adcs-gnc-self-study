@@ -41,7 +41,7 @@ Full source rules and other open sources: [sources-policy.md](sources-policy.md)
 | ODE | Ordinary Differential Equation |
 | ZOH | Zero-Order Hold: an input held constant over one sample period. |
 | Polhode | The curve that the angular-velocity vector traces in body axes during torque-free rotation. |
-| J2 | The largest perturbation term from the Earth's oblateness. |
+| J2 | The second zonal harmonic of the Earth's gravity field: the term that models the Earth's oblateness, and the largest term after the central force (Vallado §8.6.1, p. 547). |
 | Sun-synchronous orbit | An orbit whose inclination makes the J2 drift of its RAAN match the Earth's motion around the Sun. |
 | RAAN | Right Ascension of the Ascending Node: one of the six classical orbital elements. |
 | TLE | Two-Line Element set: the standard format for published orbital elements (for example from celestrak.org). |

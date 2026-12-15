@@ -21,7 +21,7 @@ that becomes ill-conditioned as the errors get small (not exactly
 singular; M&C §6.1.2, Eq. 6.8 and footnote 2). The **multiplicative EKF**
 (MEKF) avoids both problems. It was first used in SPARS in 1969 and is
 described in detail by Lefferts, Markley & Shuster (1982) (M&C §6.1.3,
-p. 239; Markley et al. 2005, §II.C). It splits the attitude in two parts
+p. 239; Markley et al. 2005, §III.C, p. 7). It splits the attitude in two parts
 (M&C Eqs. 6.11 and 6.16):
 
 $$ q_{true} = \delta q(\delta\boldsymbol\theta) \otimes \hat q, \qquad \delta q \approx \begin{bmatrix}\delta\boldsymbol\theta/2\\ 1\end{bmatrix}. $$
@@ -119,7 +119,9 @@ $[\delta\boldsymbol\theta;\ \Delta\boldsymbol\beta]$ from
 $q_{true}\otimes\hat q^{-1}$ and run the NEES test of Lesson 1 over Monte
 Carlo runs ($n = 6$). The grader does this with your functions: 15 runs of
 200 s with two vector sensors and a biased gyro. It also checks the bias
-estimate and convergence from a 30 deg initial error.
+estimate, and convergence from large initial errors. Each component of the
+initial attitude error is drawn with a standard deviation of 30 deg, and
+each component of the bias error with 1 deg/s.
 
 Initialise with Lesson 3: q-method for $\hat q$, `attitude_covariance` for
 the attitude block of $P_0$.

@@ -55,9 +55,8 @@ the body $x$ axis, projected on the horizontal plane, points at azimuth
 $\psi$. Build the three body axes in N, stack them as the rows of $A_{BN}$
 (Module 1: rows of $A_{BN}$ are the B axes in N), and convert to $q$. Be
 careful: the simple construction "$\mathbf y_B = \mathbf z_B\times\mathbf x_c$"
-found in many papers gives a heading that is slightly different from
-$\psi$ when the vehicle tilts. Find the construction that gives exactly
-$\psi$.
+gives a heading that is slightly different from $\psi$ when the vehicle
+tilts. Find the construction that gives exactly $\psi$.
 
 **Attitude.** Use the error quaternion of Module 1,
 $\delta q = q\otimes q_{cmd}^{-1}$ (M&C §7.2), and a proportional law on
