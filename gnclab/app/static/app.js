@@ -15,6 +15,7 @@ function showTab(name) {
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
   if (name !== "home") document.getElementById("panel").hidden = true;
   if (name !== "lectures") document.getElementById("video").pause();
+  document.getElementById("refresh").hidden = name !== "home";  // it reloads the home screen only
   for (const key of Object.keys(views)) {
     const t = document.getElementById("tab-" + key);
     t.classList.toggle("active", key === name);
@@ -137,7 +138,7 @@ async function runInTerminal(cmd, arg) {
   socket.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg[0] === "stdout") term.write(msg[1]);
-    if (msg[0] === "disconnect") term.write("\r\n[the terminal closed]\r\n");
+    if (msg[0] === "disconnect") term.write("\r\n[finished: press Close]\r\n");
   };
   term.onData((data) => { if (socket && socket.readyState === 1) socket.send(JSON.stringify(["stdin", data])); });
   term.onResize(({ rows, cols }) => {
@@ -183,7 +184,7 @@ function chip(label, cls) { return el("span", { class: "chip " + (cls || "") }, 
 function lessonRow(mod, l) {
   const g = l.grader;
   const gradeCls = l.grader_done ? "ok" : l.regressed ? "bad" : g ? "warn" : "";
-  const chips = el("td", {},
+  const chips = el("td", { class: "chips" },
     chip("checks " + (g ? g.passed + "/" + g.total : "–") + (l.regressed ? " broke" : ""), gradeCls),
     chip("derivations " + l.derivations.done + "/" + l.derivations.total,
          l.derivations.total && l.derivations.done === l.derivations.total ? "ok" : ""),
@@ -197,8 +198,8 @@ function lessonRow(mod, l) {
     el("button", { type: "button", onclick: () => runInTerminal("drill", l.id) }, "Drill"),
     l.derivations.next ? el("button", { type: "button", onclick: () => runInTerminal("derive", l.derivations.next) }, "Derive") : null);
   return el("tr", {},
-    el("td", {}, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("strong", {}, l.id), " ", l.title,
-       el("span", { class: "muted small" }, " · " + l.minutes + " min")),
+    el("td", { class: "title" }, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("strong", {}, l.id), " ", l.title,
+       el("span", { class: "muted small nowrap" }, " · " + l.minutes + " min")),
     chips, actions);
 }
 
@@ -214,7 +215,7 @@ function moduleBlock(mod, open) {
     el("div", { class: "module-foot" },
       mod.project ? labLink(mod.project, "Project brief") : null,
       mod.hardware ? labLink(mod.hardware, "Drone lab") : null,
-      mod.hardware_note ? el("span", { class: "small" }, "Drone: " + mod.hardware_note) : null,
+      mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null,
       el("button", { type: "button", onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
       el("button", { type: "button", onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
       el("button", { type: "button", class: "primary", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
@@ -240,11 +241,13 @@ async function load() {
   try {
     data = await call("overview");
   } catch (e) {
-    document.getElementById("next-steps").replaceChildren(el("li", { class: "error" }, "Could not load progress: " + e.message));
+    document.getElementById("due").replaceChildren(el("p", { class: "error" }, "Could not load progress: " + e.message));
+    document.getElementById("next-steps").replaceChildren();
     return;
   }
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;
+  document.getElementById("root-line").hidden = false;
   const due = document.getElementById("due");
   due.replaceChildren();
   if (data.due > 0) {
@@ -321,7 +324,8 @@ async function openLecture(id) {
     err.hidden = false;
   };
   document.getElementById("chapters").replaceChildren(...d.chapters.map((c) => el("li", {},
-    el("a", { onclick: () => { video.currentTime = c.start; video.play(); } }, fmtTime(c.start) + "  " + c.title))));
+    el("a", { href: "#", onclick: (ev) => { ev.preventDefault(); video.currentTime = c.start; video.play(); } },
+      el("span", { class: "ts" }, fmtTime(c.start)), el("span", { class: "ct" }, c.title)))));
   document.getElementById("lecture-tools").hidden = false;
   showDownloadState(d);
   loadLectures();

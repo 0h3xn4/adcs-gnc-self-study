@@ -85,6 +85,16 @@ jobs:
           GNCLAB_E2E: "1"
           MPLBACKEND: Agg
         run: python -m pytest tests/test_e2e.py -q
+      # The home screen of `gnclab app` in Chromium: nothing leaves the smallest window,
+      # text contrast in light and dark, the JupyterLab frame, the terminal panel.
+      - name: Home screen layout in a browser (Linux)
+        if: runner.os == 'Linux'
+        env:
+          GNCLAB_UI: "1"
+        run: |
+          pip install -e ".[test,ui]" -c constraints.txt
+          python -m playwright install --with-deps chromium
+          python -m pytest tests/test_app.py -q -k layout
 
   # The lecture pipeline (narration text to speech, audio and visual checks).
   # Only manim is needed: the tests render nothing and load no voice model.
