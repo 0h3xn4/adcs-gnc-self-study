@@ -134,3 +134,19 @@ def test_book_workflow_is_pinned_and_runs_after_each_release():
     job = release.split("\n  textbook:\n", 1)[1]
     assert "uses: ./.github/workflows/book.yml" in job
     assert "tag: ${{ needs.desktop-version.outputs.tag }}" in job
+
+
+def test_no_drill_text_states_a_derivation_result():
+    """`gnclab drill` (and so the answer booklet) never prints a derivation target."""
+    import numpy as np
+
+    for module in content.MODULES.values():
+        targets = [_norm(d.target) for d in module.derivations.values()]
+        for concept in module.concepts.values():
+            for gen in concept.generators:
+                rng = np.random.default_rng(5)
+                for _ in range(5):
+                    p = gen(rng)
+                    text = _norm(p.prompt + p.why)
+                    for d, t in zip(module.derivations, targets):
+                        assert t not in text, f"{concept.id} states {d}"
