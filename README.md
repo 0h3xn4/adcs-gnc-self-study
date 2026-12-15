@@ -1,30 +1,67 @@
-# gnclab — learn GNC by doing, with instant feedback
+<img src="docs/img/adcs-academy-logo.svg" alt="ADCS Academy logo: a satellite inside a tilted attitude ring" width="112" align="right">
 
-An interactive self-study program for spacecraft and launcher/lander GNC
-and flight dynamics. Short reads, then you **implement** the algorithms
-yourself, and auto-graders tell you at once if you are right. A review
-queue brings every concept back before you forget it. Claude acts only as
-an **examiner**: oral exams, mock interviews, derivation grading.
+# gnclab: learn spacecraft GNC by doing
 
-- **Target:** flight-dynamics / GNC roles (including launcher and lander GNC) in 6–12 months.
-- **Pace:** 5–10 h per week, in sessions of 30–90 minutes.
-- **Tools:** Python and Jupyter; flight code in C (Module 10 and the drone labs).
-- **Platforms:** Linux, macOS, and Windows (native or through WSL), and a
-  desktop app with everything inside for all three
-  ([getting-started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)).
-  Details: [Platforms](#platforms).
-- **New here?** [docs/getting-started.md](docs/getting-started.md) takes
-  you from a clean computer to your first green check.
-- **Content:** 10 modules, 42 lessons, about 400 auto-graded checks, 75
-  sympy-checked derivations, 119 interview questions, 10 portfolio projects
-  and 7 drone labs. Plan and rationale: [docs/roadmap.md](docs/roadmap.md).
-- **Printable textbook:** each [release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
-  has `ADCS-GNC-Textbook.pdf` (all lessons as chapters, figures, numbered
-  exercises, chapter projects as homework) and a separate answer booklet
-  `ADCS-GNC-Textbook-Answers.pdf` (numeric answers only). Build them
-  yourself with `python -m gnclab.book` (needs pandoc and XeLaTeX).
-- **Progress:** `gnclab status`, or `gnclab status --write` for a local
-  `PROGRESS.md`. Your progress stays on your computer (git ignores it).
+[![tool tests](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml/badge.svg?branch=main)](https://github.com/0h3xn4/adcs-gnc-self-study/actions/workflows/tool-tests.yml)
+[![latest release](https://img.shields.io/github/v/release/0h3xn4/adcs-gnc-self-study?label=release)](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+gnclab is a free, self-paced course in spacecraft attitude determination
+and control (ADCS), guidance, navigation and control (GNC), and flight
+dynamics, up to launcher ascent and powered-descent guidance.
+
+You read a short lesson. Then you **implement the algorithm yourself**,
+and an auto-grader tells you at once if it is right. A review queue brings
+every concept back before you forget it. Each module ends with a portfolio
+project and an oral exam. Claude is your **examiner only**: it asks, it
+scores, it never solves the exercises for you.
+
+**[Get started](docs/getting-started.md)** ·
+**[Download the apps](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)** ·
+[Modules](#modules) · [How it works](#how-the-course-works) ·
+[Platforms](#platforms) · [Changelog](CHANGELOG.md)
+
+## Who it is for
+
+- Engineers and students who want a **flight-dynamics or GNC role**
+  (satellite ADCS, launcher or lander GNC) in 6 to 12 months.
+- People who learn best by building things and getting fast feedback.
+- **Pace:** 5 to 10 hours per week, in sessions of 30 to 90 minutes.
+  The 10 modules take about 34 weeks.
+- **Tools:** Python and Jupyter. Module 10 and the drone labs add flight
+  code in C.
+
+## What is inside
+
+| Part | What it is |
+| --- | --- |
+| 10 modules, 42 lessons | 10-minute reads with "See it" figures, from attitude kinematics to 6-DOF V&V |
+| About 400 auto-graded checks | Your own code in `workspace/`, tested by pytest graders that say *what* is wrong, never how to fix it |
+| 75 derivations | Done on paper; sympy accepts any equivalent form of your final result |
+| Numeric drills and review | New random numbers each time; Leitner spaced repetition for 123 concepts |
+| 42 video lectures | One per lesson, with subtitles and chapters |
+| 119 interview questions | Timed, with key points for self-scoring |
+| 10 portfolio projects | One per module, with acceptance criteria; several cross-check your code against tools such as Basilisk, SGP4 or CVXPY |
+| 7 drone labs | Optional hardware track: your own estimator and controller fly a small drone |
+
+Every technical statement in the course cites a published source that was
+actually read ([sources policy](docs/sources-policy.md)). The course uses
+the conventions of Markley & Crassidis; [docs/conventions.md](docs/conventions.md)
+compares them with other books and libraries.
+
+## Choose how to learn
+
+| Way | What you get | Get it |
+| --- | --- | --- |
+| **Desktop app** (Windows, macOS, Linux) | Everything in one installer: Python, JupyterLab, the C compiler, the course, a home screen and the lectures. No terminal, no git. | Installer from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app) |
+| **Computer with Python and git** | The full course from this repository, with `git pull` updates. Best for the drone labs. | [Getting started, steps 1 to 4](docs/getting-started.md#1-what-you-need), or the [short version](#start-under-1-hour-to-your-first-green-check) below |
+| **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and written exams. Not the hardware work or the oral exams. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
+| **Printable textbook** (PDF) | All lessons as a university-style book: chapters, figures, numbered exercises and a homework project per chapter. The answers to the numeric exercises are in a separate booklet, so printed homework is not spoiled. | `ADCS-GNC-Textbook.pdf` and `ADCS-GNC-Textbook-Answers.pdf` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), or build them with `python -m gnclab.book` (needs pandoc and XeLaTeX) |
+| **Lectures only** | The 42 video lectures as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
+
+The desktop app and the computer setup are the same course. Your code,
+notebooks and progress stay on your computer. The phone app keeps its own
+progress on the phone; it does not sync with the computer.
 
 ## Modules
 
@@ -41,46 +78,15 @@ an **examiner**: oral exams, mock interviews, derivation grading.
 | 9 | Guidance: ascent and powered descent | 3 | 3 | [Guided landing](labs/m09_guided_landing.md) |
 | 10 | 6-DOF integration, flight code in C, and V&V | 4 | 4 | [Autonomous hover](labs/m10_autonomous_hover.md) |
 
-About 34 weeks at 5–10 h/week. Hardware plan: [hardware/drone.md](hardware/drone.md); every part with a German shop (no marketplaces) and the German flying rules: [hardware/sourcing-germany.md](hardware/sourcing-germany.md).
-Read every lab's safety section before you power anything with props on.
+Main skills per module, the order and the reasons for it:
+[docs/roadmap.md](docs/roadmap.md). Hardware plan:
+[hardware/drone.md](hardware/drone.md). Every part with a German shop (no
+marketplaces) and the German flying rules:
+[hardware/sourcing-germany.md](hardware/sourcing-germany.md).
+Read the safety section of each lab before you power anything with
+propellers on.
 
-## Start (under 1 hour to your first green check)
-
-Platforms: Linux, macOS, and Windows (see [Platforms](#platforms); on
-native Windows, use the PowerShell commands in
-[getting-started, step 3](docs/getting-started.md#3-install)). You need Python ≥ 3.11 (3.11.5 or newer). Clone
-the repository first and run these commands in its folder
-([getting-started, steps 1 and 2](docs/getting-started.md#1-what-you-need)).
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e . -c constraints.txt   # the tested versions
-gnclab lessons            # builds your lesson notebooks into notebooks/
-gnclab next               # tells you what to do now
-jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
-```
-
-The lesson sources are the `.md` files in `lessons/`. `gnclab lessons`
-builds one notebook per lesson into `notebooks/`. The notebooks are yours:
-git ignores them, so `git pull` never collides with a notebook that you
-ran or edited. Run `gnclab lessons` again after each `git pull`:
-
-- It builds notebooks for new lessons. It never changes a notebook that
-  you already have.
-- It lists the notebooks whose lesson text changed. `gnclab lessons --force
-  --module mXX` rebuilds them. Each old notebook goes to
-  `notebooks/backup/<date_time>/` first, so you can copy your own cells and
-  notes across.
-
-The first cell of each notebook turns on `%autoreload`. When you save a
-change to your workspace file, the next cell that you run uses the new
-code. You do not have to restart the kernel.
-
-Read the short text, implement `skew` and `R3` in
-`workspace/m01_attitude.py`, and run `gnclab check m01.L1`. Watch the first
-checks turn green.
-
-## Daily loop
+## How the course works
 
 ```text
 gnclab next          # what to do now (always start here)
@@ -95,6 +101,75 @@ gnclab interview     # timed interview questions, self-scored
 /examine mXX         # Claude oral exam (in Claude Code), recorded
 ```
 
+A lesson is done when all its checks pass and you finished its
+derivations and drills. When all lessons of a module are done,
+`gnclab next` sends you to the project, the interview questions and the
+oral exam. A score of 7 out of 10 or more passes the module.
+
+`gnclab app` (and the desktop app) shows all of this on a home screen:
+next steps, progress per lesson, buttons for each step, JupyterLab and the
+lectures.
+
+### Claude as examiner
+
+The oral exams run in [Claude Code](https://claude.com/claude-code), in
+your course folder.
+
+| Skill | Use |
+| --- | --- |
+| `/examine m01` | 6-question oral exam on a module, aimed at your weak concepts. Scored, recorded. |
+| `/examine m01 project` | Review of your module project against its acceptance criteria. |
+| `/mock-interview m01` | 30-minute technical interview for a GNC role, with a hire signal. |
+| `/grade-derivation m01.D3 <photo or .tex>` | Step-by-step grading; names the first wrong step only. |
+
+[CLAUDE.md](CLAUDE.md) makes Claude refuse to tutor or solve exercises in
+this repository. That rule is on purpose: the skill must be yours. If you
+are stuck, re-read the lesson section that the check names, and run the
+check again.
+
+### Progress and privacy
+
+`gnclab status` shows your progress per lesson and your retention;
+`gnclab status --write` writes it to a local `PROGRESS.md`. Your scores
+and the examiner's notes are in `progress/`. git ignores that folder, so
+it stays on your computer. Copy it to keep a backup.
+
+## Start (under 1 hour to your first green check)
+
+The short version for a computer with Python 3.11.5 or newer and git.
+[docs/getting-started.md](docs/getting-started.md) has every step, with
+the commands for native Windows (PowerShell) and help when something does
+not work.
+
+```bash
+git clone https://github.com/0h3xn4/adcs-gnc-self-study.git
+cd adcs-gnc-self-study
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e . -c constraints.txt   # the tested versions
+gnclab lessons            # builds your lesson notebooks into notebooks/
+gnclab next               # tells you what to do now
+jupyter lab notebooks/m01/L1_frames_and_dcms.ipynb
+```
+
+Read the short text, implement `skew` and `R3` in
+`workspace/m01_attitude.py`, and run `gnclab check m01.L1`. Watch the
+first checks turn green.
+
+About the notebooks:
+
+- The lesson sources are the `.md` files in `lessons/`. `gnclab lessons`
+  builds one notebook per lesson into `notebooks/`.
+- The notebooks are yours: git ignores them, so `git pull` never collides
+  with a notebook that you ran or edited.
+- Run `gnclab lessons` again after each `git pull`. It builds notebooks
+  for new lessons and never changes a notebook that you already have. It
+  lists the notebooks whose lesson text changed; `gnclab lessons --force
+  --module mXX` rebuilds them and first saves each old notebook to
+  `notebooks/backup/<date_time>/`.
+- The first cell of each notebook turns on `%autoreload`. When you save
+  your workspace file, the next cell that you run uses the new code. You
+  do not have to restart the kernel.
+
 ## Commands
 
 | Command | What it does |
@@ -108,18 +183,30 @@ gnclab interview     # timed interview questions, self-scored
 | `gnclab review` | Spaced repetition (Leitner boxes: 1, 3, 7, 16, 35, 80 days). |
 | `gnclab interview m01 -n 3 -t 120` | Timed interview questions with key points for self-scoring. |
 | `gnclab lessons [--force] [--module m01]` | Builds notebooks into `notebooks/` from the Markdown lesson sources and lists the ones whose lesson text changed. `--force` rebuilds them; each old notebook is saved to `notebooks/backup/` first. |
+| `gnclab reset --yes` | Deletes your progress (see [Start clean](#start-clean)). |
 
-## Claude as examiner (Claude Code, in this repo)
+## Platforms
 
-| Skill | Use |
+| Platform | Status |
 | --- | --- |
-| `/examine m01` | 6-question oral exam on a module, aimed at your weak concepts. Scored, recorded. |
-| `/examine m01 project` | Review of your module project against its acceptance criteria. |
-| `/mock-interview m01` | 30-minute technical interview for a GNC role, with a hire signal. |
-| `/grade-derivation m01.D3 <photo or .tex>` | Step-by-step grading; names the first wrong step only. |
+| Linux | Supported. CI tests every change on Ubuntu, and a fresh install from the getting-started page. |
+| macOS | Supported. CI runs the tool tests and a fresh install on macOS. |
+| Windows (native) | Supported. CI runs the tool tests, every grader and notebook, and a fresh install in PowerShell on a computer without gcc. Module 10 uses `zig cc`, which pip installs with gnclab. |
+| Windows (WSL) | Supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). The drone labs work better here (USB tools). |
+| Desktop app | Windows 10/11 (x64), macOS 11+ (Apple silicon and Intel), Linux (x64, AppImage or .deb). Not code-signed: the first start shows a warning ([getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)). |
+| ADCS Academy | Android 7 or newer, about 620 MB, works offline. Each new version needs an uninstall first: save your progress to a file in the app before (Progress tab). No iPhone version. |
 
-[CLAUDE.md](CLAUDE.md) makes Claude refuse to tutor or solve exercises in
-this repo. You wrote that rule on purpose: the skill must be yours.
+The fresh-install check (`.github/workflows/fresh-install.yml`) runs the
+steps of [docs/getting-started.md](docs/getting-started.md) from a clean
+clone on each platform. The desktop app (`desktop/`) is built and started
+on each system by `.github/workflows/desktop.yml`, and each
+[release](https://github.com/0h3xn4/adcs-gnc-self-study/releases) carries
+its installers. ADCS Academy is built in the
+[gnclab-lectures](https://github.com/0h3xn4/gnclab-lectures) repository.
+
+gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
+means JupyterLab, which runs on your computer. Module 10 builds C code
+with a C compiler (gcc, clang or zig) and loads it from Python.
 
 ## Repository map
 
@@ -130,39 +217,26 @@ notebooks/m01/   YOUR lesson notebooks (.ipynb), built by `gnclab lessons`, igno
 workspace/       YOUR code — the graders test it
 graders/         auto-graders (pytest)                                     ⚠ spoilers
 projects/        module project briefs (your project files go in projects/mXX/)
+lectures/        video lecture scripts with their sources and verification records
 labs/            drone hardware labs (safety rules first)
 progress/        your progress state and event log (ignored by git; back it up yourself)
 hardware/        drone track plan and bill of materials
-docs/            roadmap, conventions, glossary, module template
+desktop/         the desktop app (Tauri)
+docs/            getting started, roadmap, conventions, glossary, sources policy, module template
 archive/         the old 27-week course (retired, kept as raw material)
 tests/           self-tests of the tool                                    ⚠ spoilers
 ```
 
-## For colleagues: use this course yourself
+If you are learning, do not open the folders marked ⚠: they hold the
+answers and the checks.
 
-### Platforms
-
-| Platform | Status |
-| --- | --- |
-| Linux | Supported. CI tests every change on Ubuntu, and a fresh install from these instructions. |
-| macOS | Supported. CI runs the tool tests and a fresh install on macOS. |
-| Windows (native) | Supported. CI runs the tool tests, every grader and notebook, and a fresh install in PowerShell on a computer without gcc. Module 10 uses `zig cc`, which pip installs with gnclab. |
-| Desktop app | Windows 10/11 (x64), macOS 11+ (Apple silicon and Intel), Linux (x64, AppImage or .deb). Not code-signed: the first start shows a warning ([getting-started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)). |
-| Windows (WSL) | Supported. CI tests a fresh install in WSL 2 (Ubuntu 24.04 and 26.04). The drone labs work better here (USB tools). |
-
-The fresh-install check (`.github/workflows/fresh-install.yml`) runs the
-steps of [docs/getting-started.md](docs/getting-started.md) from a clean
-clone on each platform.
-
-gnclab is a command-line tool plus Jupyter notebooks. "In the browser"
-means JupyterLab, which runs on your computer. The **desktop app**
-(`desktop/`, installers on each [release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest))
-packs Python, JupyterLab, the zig C compiler and the course into one
-installer for Windows, macOS and Linux; CI (`.github/workflows/desktop.yml`)
-builds it and starts it on each system. Module 10 builds C code with a C
-compiler (gcc, clang, or zig) and loads it from Python.
+## Setup details
 
 ### Windows: set up WSL first
+
+Native Windows works too (see
+[getting started, step 3](docs/getting-started.md#3-install)). Use WSL
+for the drone labs.
 
 1. Open PowerShell as administrator and run `wsl --install`. This installs
    WSL 2 with Ubuntu. Restart Windows when it asks you to.
@@ -185,7 +259,7 @@ The drone labs talk to the flight controller over USB (`dfu-util`, serial
 port). WSL does not see USB devices by default. Attach them with
 `usbipd-win` (see Microsoft's guide "Connect USB devices" for WSL).
 
-### Install
+### Optional extras
 
 The [Start](#start-under-1-hour-to-your-first-green-check) steps install
 everything for the lessons, graders and notebooks. Two parts are extra:
@@ -218,25 +292,29 @@ gnclab reset --yes
 `reset` deletes only the files that gnclab writes (`state.json`, its
 backups, `log.jsonl`) and `PROGRESS.md`. Other files in `progress/` stay.
 
-`progress/` holds your scores and the examiner's notes. It stays on your
-computer and git does not upload it. Copy the folder to keep a backup, or
-set `GNCLAB_PROGRESS_DIR` to a folder that you back up. Do not commit it
-to a public fork: everyone could read it.
+You can set `GNCLAB_PROGRESS_DIR` to a folder that you back up. Do not
+commit `progress/` to a public fork: everyone could read your scores and
+the examiner's notes.
 
 ### Update to a new course version
+
+The desktop app updates its course files itself (see
+[getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app)).
+With git:
 
 Commit your work first (`git add -A && git commit -m "my work"`). git needs
 your name and e-mail for that and for the merge: set them once with
 `git config --global user.name ...` and `user.email ...`.
 
 ```bash
-git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git   # once
+git remote add upstream https://github.com/0h3xn4/adcs-gnc-self-study.git   # once, in a fork
 git pull --no-rebase upstream main
 pip install -e . -c constraints.txt
+gnclab lessons
 ```
 
-Then run `gnclab lessons`. It builds the notebooks of new lessons and
-lists the notebooks whose lesson text changed (see
+`gnclab lessons` builds the notebooks of new lessons and lists the
+notebooks whose lesson text changed (see
 [Start](#start-under-1-hour-to-your-first-green-check)).
 
 Your own code is in `workspace/` and `projects/mXX/`. If git reports a
@@ -245,7 +323,8 @@ conflict in one of these files, keep your version:
 version are in [CHANGELOG.md](CHANGELOG.md). Lesson text corrections have
 their own heading there.
 
-#### Once: update from gnclab 0.10 or older
+<details>
+<summary>Once: update from gnclab 0.10 or older (notebooks moved)</summary>
 
 Up to 0.10, git tracked the notebooks in `lessons/`. Now they are in
 `notebooks/` and git ignores them. Your old notebooks are not lost:
@@ -269,7 +348,10 @@ Then run `gnclab lessons`. It moves your old notebooks unchanged from
 `lessons/` to `notebooks/`. Because they have no lesson version, it lists
 them; `gnclab lessons --force` rebuilds them and saves the old ones first.
 
-#### Once: `PROGRESS.md` is no longer in git
+</details>
+
+<details>
+<summary>Once: <code>PROGRESS.md</code> is no longer in git</summary>
 
 git now ignores `PROGRESS.md` and `progress/`: your progress stays on your
 computer. `progress/` is not affected by a pull. If `git pull` stops with
@@ -279,18 +361,32 @@ committed it, the merge reports a conflict "deleted in upstream":
 `git rm --cached PROGRESS.md` ends it. Then run `gnclab status --write` to
 make the file again from `progress/`.
 
-### Conventions
-
-The course uses the conventions of Markley & Crassidis. Other books and
-libraries use other ones. [docs/conventions.md](docs/conventions.md) lists
-them and says where each one is taught.
+</details>
 
 ## Reference books
 
-- **M&C** — Markley & Crassidis, *Fundamentals of Spacecraft Attitude
+- **M&C**: Markley & Crassidis, *Fundamentals of Spacecraft Attitude
   Determination and Control*, Springer 2014. Main textbook for Modules 1–7.
-- Further references are listed per lesson under "Go deeper".
+- Further references are listed per lesson under "Go deeper", and in the
+  [glossary](docs/glossary.md#reference-literature).
+
+## Contributing
+
+Found a mistake in a lesson, a lecture or a grader? Please
+[open an issue](https://github.com/0h3xn4/adcs-gnc-self-study/issues/new)
+and name the lesson or check.
+
+To change the tool itself:
+
+- Install with `pip install -e ".[test]" -c constraints.txt` and run the
+  tool tests with `GNCLAB_PROGRESS_DIR=/tmp/prog python -m pytest tests -q`
+  (the variable keeps the tests away from your own `progress/`).
+- A new module follows [docs/module-template.md](docs/module-template.md).
+  Never commit a reference solution.
+- Use conventional commit messages (`feat:`, `fix:`, `docs:`, ...). A
+  merged `chore(release): X.Y.Z` pull request makes the tag, the GitHub
+  release and the desktop installers ([CHANGELOG.md](CHANGELOG.md)).
 
 ## License
 
-See [LICENSE](LICENSE).
+[MIT](LICENSE).
