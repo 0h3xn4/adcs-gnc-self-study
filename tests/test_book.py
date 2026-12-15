@@ -150,3 +150,12 @@ def test_no_drill_text_states_a_derivation_result():
                     text = _norm(p.prompt + p.why)
                     for d, t in zip(module.derivations, targets):
                         assert t not in text, f"{concept.id} states {d}"
+
+
+def test_relative_output_folder(tmp_path, monkeypatch):
+    """`--out build/book` works: pandoc runs inside the output folder."""
+    calls = []
+    monkeypatch.setattr(book, "_pandoc", lambda md, pdf, *a: calls.append((md, pdf)))
+    monkeypatch.chdir(tmp_path)
+    book.build(book.Path("build/book"), figures=False, modules=["m01"])
+    assert calls and all(md.is_absolute() and md.exists() for md, _pdf in calls)

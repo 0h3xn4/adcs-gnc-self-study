@@ -684,6 +684,7 @@ def _pandoc(md_path: Path, pdf_path: Path, title: str, subtitle: str) -> None:
 def build(out_dir: Path, *, pdf: bool = True, figures: bool = True,
           modules: list[str] | None = None) -> list[Path]:
     """Write the book and the answer booklet (Markdown, and PDF if ``pdf``)."""
+    out_dir = Path(out_dir).resolve()   # pandoc runs inside out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     fig_dir = out_dir / "fig"
     fig_dir.mkdir(exist_ok=True)
