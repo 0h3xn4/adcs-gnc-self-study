@@ -94,7 +94,7 @@ the true pass probability $p$. State it with a **confidence interval**.
 * **Clopper–Pearson** ("exact"): the lower bound is the $p$ at which
   seeing $k$ or more passes has probability $\alpha/2$; the upper bound is
   the $p$ at which seeing $k$ or fewer has probability $\alpha/2$
-  ($\alpha = 1 - $ confidence). It is conservative: the coverage is at
+  ($\alpha = 1 - \text{confidence}$). It is conservative: the coverage is at
   least the nominal one for every $p$. You can compute it with quantiles
   of the beta distribution (`scipy.stats.beta`). Find the parameters
   yourself. (Thulin 2013, §2.1; Hanson & Beard 2010, App. B.2.)

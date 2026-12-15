@@ -73,7 +73,9 @@ Repository facts:
   `lectures`. `dependency-audit.yml` (`audit`: pip-audit on
   `constraints.txt`) runs when dependencies change, on `main` and weekly.
   `lectures/pipeline/safemerge.sh` needs `unit`, `e2e` and `lectures` green
-  and no failed check.
+  and no failed check. `ci-retry.yml` re-runs a red run's failed jobs when
+  only GitHub's runners failed (e.g. no `macos-latest` runner); a real
+  failure is never re-run.
 
 Rules:
 

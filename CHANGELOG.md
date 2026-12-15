@@ -38,6 +38,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mXX project` is an optional outside review. README, getting started,
   roadmap, module template, desktop README and `CLAUDE.md`: Claude Code
   skills are optional extras.
+- CI: new workflow `ci-retry` re-runs the failed jobs of a run when only
+  GitHub's runners failed (for example "The job was not acquired by Runner"
+  on `macos-latest`, which cancelled the desktop build on PR 114 twice). A
+  real failure (test, build, timeout) is never re-run; at most 3 attempts.
 
 ### Removed
 

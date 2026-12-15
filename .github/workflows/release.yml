@@ -35,6 +35,10 @@ name: release
 # android-app.yml). That workflow also runs hourly and keeps the latest
 # release on the current app.
 #
+# Textbook: the textbook job builds the printable textbook and its answer
+# booklet from the release tag and attaches both PDFs (.github/workflows/
+# book.yml).
+#
 # Actions are pinned to commit SHAs (the comment names the tag).
 on:
   push:
@@ -120,5 +124,16 @@ jobs:
     permissions:
       contents: write   # attach the .apk
     uses: ./.github/workflows/android-app.yml
+    with:
+      tag: ${{ needs.desktop-version.outputs.tag }}
+
+  textbook:
+    needs: desktop-version
+    # Like desktop: runs after a (possibly red) release job. It fails if the
+    # release does not exist.
+    if: ${{ !cancelled() && needs.desktop-version.result == 'success' }}
+    permissions:
+      contents: write   # attach the PDFs
+    uses: ./.github/workflows/book.yml
     with:
       tag: ${{ needs.desktop-version.outputs.tag }}
