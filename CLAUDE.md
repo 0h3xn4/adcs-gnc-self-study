@@ -67,6 +67,9 @@ Repository facts:
 - Test: `GNCLAB_PROGRESS_DIR=<scratch>/prog python -m pytest tests -q`.
   Set `GNCLAB_PROGRESS_DIR` so that tests never touch `progress/`.
 - End-to-end test: `GNCLAB_E2E=1 MPLBACKEND=Agg python -m pytest tests/test_e2e.py -q`.
+- Home screen layout test (browser): `pip install -e ".[test,ui]" -c constraints.txt`,
+  `python -m playwright install chromium`, then
+  `GNCLAB_UI=1 python -m pytest tests/test_app.py -q -k layout`.
 - Lint: none is configured. Do not add a linter without a request.
 - CI on pull requests (`.github/workflows/tool-tests.yml`): jobs `unit`
   (Python 3.11, 3.12, 3.14 on Ubuntu; 3.12 on Windows), `e2e` and

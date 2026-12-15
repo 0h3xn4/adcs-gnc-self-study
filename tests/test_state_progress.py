@@ -320,3 +320,31 @@ def test_permission_error_is_not_retried_elsewhere(monkeypatch):
     monkeypatch.setattr(state.os, "open", denied)
     with pytest.raises(PermissionError):
         state.record_derivation("m01.D1", False)
+
+
+# ---- VIS-40: terminal output fits an 80-column terminal ----------------------------
+
+def _columns(line: str) -> int:
+    import unicodedata
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in line)
+
+
+@pytest.mark.parametrize("columns", [80, 100])
+def test_status_fits_the_terminal(columns):
+    state.record_grader("m01.L1", 10, 10)
+    state.record_grader("m01.L1", 3, 10)            # a REGRESSED row is the widest
+    lines = progress.status_text(columns=columns).splitlines()
+    assert max(_columns(line) for line in lines) <= columns
+    assert "REGRESSED" in "\n".join(lines)
+
+
+def test_next_wraps_under_the_text(capsys, monkeypatch):
+    from gnclab import cli
+    state.record_grader("m01.L1", 10, 10)
+    state.record_grader("m01.L1", 3, 10)            # its reason line is about 150 characters
+    monkeypatch.setenv("COLUMNS", "80")
+    cli.main(["next"])
+    lines = capsys.readouterr().out.splitlines()
+    assert max(_columns(line) for line in lines) <= 80
+    reason = next(i for i, line in enumerate(lines) if "a later change" in line or "m01.L1 Frames" in line)
+    assert lines[reason].startswith(("1. ", "2. ")) and lines[reason + 1].startswith("   ")

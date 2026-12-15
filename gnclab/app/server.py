@@ -160,9 +160,9 @@ def _handlers(base_url: str):
             manager = self.settings.get("terminal_manager")
             if manager is None:
                 raise tornado.web.HTTPError(503, "terminals are not available on this server")
-            model = manager.create()
-            term = manager.get_terminal(model["name"])
-            term.ptyproc.write(" ".join(["gnclab", *args]) + "\r")
+            # The terminal runs the command itself, not a shell: no prompt and no typed-in
+            # command line show up, and the terminal closes when the command ends.
+            model = manager.create(shell_command=[sys.executable, "-m", "gnclab.cli", *args])
             self.finish(json.dumps({"name": model["name"], "command": " ".join(["gnclab", *args])}))
 
     root = url_path_join(base_url, "gnclab")

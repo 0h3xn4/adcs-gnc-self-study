@@ -4,6 +4,43 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.2] - 2026-12-15
+
+### Added
+
+- Layout tests: every lesson figure is checked for text that runs into
+  other text (`tests/test_viz_layout.py`, matplotlib default font), and the
+  home screen is checked in a browser at the smallest window size, in light
+  and dark (`GNCLAB_UI=1 pytest tests/test_app.py -k layout`; new extra
+  `ui` = Playwright; runs in CI).
+
+### Changed
+
+- **Desktop terminal panel:** it now runs the `gnclab` command itself, not
+  through a shell. No shell prompt, no echoed command; when the command
+  ends, the panel says "[finished: press Close]".
+- **m08 L5 CW explorer:** starts with x0 = 100 m, so the first plot shows a
+  trajectory (before: all offsets 0, an empty plot).
+- **m03 L2 orbit-elements explorer:** axes in 1000 km.
+- **`gnclab status`:** fits the terminal width (80 columns and more); the
+  "REGRESSED" note is on its own line. `gnclab next` wraps under its text.
+
+### Fixed
+
+Visual audit (2026-12-15): every screen of the desktop app, the phone app
+and every lesson figure was screenshotted and checked for overlaps.
+
+- **Desktop home:** at the smallest window, lesson rows stack and all
+  buttons stay in view; dark-mode links and buttons are readable (contrast
+  4.5:1 or more); the JupyterLab tab no longer cuts the top of its menu
+  bar; Refresh shows on Home only; modules show an open/close marker;
+  chapter links look like links; the start page shows a spinner and a
+  readable error in dark mode.
+- **Figures:** 3-D axes have fewer, smaller tick labels that do not run
+  into each other; legends and titles no longer cover data or each other
+  (m02 L3, m03 L2, m05 L2-L4); log axes in m05 L4 have readable labels.
+- **Explorers:** sliders fit a narrow notebook (value stays in view).
+
 ## [0.14.1] - 2026-12-15
 
 ### Fixed
