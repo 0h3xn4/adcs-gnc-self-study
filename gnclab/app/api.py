@@ -47,7 +47,7 @@ def overview() -> dict:
                 "done": lesson_done(s),
                 "started": s["started"],
             })
-        orals = state.oral_exams(st, mod.id)
+        exams = state.gate_exams(st, mod.id)
         modules.append({
             "id": mod.id,
             "title": mod.title,
@@ -57,7 +57,7 @@ def overview() -> dict:
             "hardware_note": mod.hardware if mod.hardware and not mod.hardware.endswith(".md") else None,
             "lessons": lessons,
             "exam": {"passed": state.exam_passed(st, mod.id),
-                     "best": max((e["score"] for e in orals), default=None),
+                     "best": max((e["score"] for e in exams), default=None),
                      "pass_mark": state.PASS_MARK},
         })
     due = [c for c in state.due_concepts() if content.has_concept(c)]
@@ -107,6 +107,7 @@ COMMANDS = {
     "drill": (_drill_target, True),
     "derive": (_derivation, True),
     "interview": (_module, False),
+    "exam": (_module, True),
 }
 
 
