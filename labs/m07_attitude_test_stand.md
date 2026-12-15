@@ -102,5 +102,6 @@ improved match.
 
 ## Review
 
-Run `/examine m07 project` and bring the lab report as well. The
-examiner asks about your test results and your model updates.
+Add the lab report to your project review (`projects/m07/REVIEW.md`), with
+your test results and your model updates. Optional: with Claude Code, run
+`/examine m07 project` and bring the lab report; it asks about both.

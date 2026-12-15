@@ -127,11 +127,12 @@ Datasheet units: $N$ in deg/√h, $B$ in deg/h, $K$ in (deg/h)/√h.
 
 ## Review
 
-Run `/examine m04 project` and mention that the lab is done. The examiner
-asks how overlapping clusters differ from non-overlapping ones, why you
+Add the lab to your project review (`projects/m04/REVIEW.md`): be ready to
+explain how overlapping clusters differ from non-overlapping ones, why you
 read $N$ at $\tau$ = 1 s and $K$ at $\tau$ = 3 s, what a temperature ramp
-does to the curve, and how the numbers will enter your filter. It does
-not fit the curves for you.
+does to the curve, and how the numbers will enter your filter. Optional:
+with Claude Code, run `/examine m04 project` and mention that the lab is
+done; it asks about these points and does not fit the curves for you.
 
 ## Go deeper (optional)
 

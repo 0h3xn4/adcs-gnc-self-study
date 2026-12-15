@@ -109,5 +109,6 @@ Sources for the technical statements in this lab: `sources/m09.md`.
 
 ## Review
 
-Run `/examine m09 project` after the project, and bring this lab report
-along. The examiner asks about your test results and safety choices.
+Add this lab report to your project review (`projects/m09/REVIEW.md`),
+with your test results and safety choices. Optional: with Claude Code, run
+`/examine m09 project` and bring the lab report; it asks about both.

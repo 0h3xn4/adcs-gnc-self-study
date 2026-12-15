@@ -104,7 +104,13 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("-t", "--seconds", type=_positive_int, default=120,
                    help="time limit per question")
 
-    s = sub.add_parser("exam-log", help="record an exam result (used by the Claude examiner)")
+    s = sub.add_parser("exam", help="module exam, offline: 10 questions, pass mark 7/10 "
+                                    "opens the next module")
+    s.add_argument("module", type=_module_id, help="e.g. m01")
+    s.add_argument("--seed", type=int, help=argparse.SUPPRESS)
+
+    s = sub.add_parser("exam-log", help="record an exam result (used by the optional "
+                                        "Claude Code examiner skills)")
     s.add_argument("module", type=_module_id)
     s.add_argument("score", type=_score, help="0..10")
     s.add_argument("--kind", default="oral", choices=["oral", "mock-interview", "derivation", "project"])
@@ -171,6 +177,10 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "interview":
         from gnclab.interview import run
         run(a.modules, a.n, a.seconds)
+    elif a.cmd == "exam":
+        from gnclab.exam import run as run_exam
+        res = run_exam(a.module, a.seed)
+        return 0 if res and res["passed"] else 1
     elif a.cmd == "exam-log":
         from gnclab import state
         state.record_exam(a.module, a.score, a.kind, a.notes)

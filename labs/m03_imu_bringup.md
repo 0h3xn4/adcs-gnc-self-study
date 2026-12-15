@@ -109,7 +109,8 @@ uses these logs for the Allan variance.
 
 ## Review
 
-Run `/examine m03 project` after the software project, and mention that
-the lab is done. The examiner asks about interrupt latency, why the time
-stamp is latched first, the two-clock problem and your `A_BS`. It does not
-debug your firmware.
+Add the lab to your project review (`projects/m03/REVIEW.md`): be ready to
+explain interrupt latency, why the time stamp is latched first, the
+two-clock problem and your `A_BS`. Optional: with Claude Code, run
+`/examine m03 project` and mention that the lab is done; it asks about
+these points and does not debug your firmware.

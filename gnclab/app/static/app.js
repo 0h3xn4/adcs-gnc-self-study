@@ -217,7 +217,8 @@ function moduleBlock(mod, open) {
       mod.hardware_note ? el("span", { class: "small" }, "Drone: " + mod.hardware_note) : null,
       el("button", { type: "button", onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
       el("button", { type: "button", onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
-      el("span", { class: "muted small" }, "Oral exam: /examine " + mod.id + " in Claude Code (pass mark " + mod.exam.pass_mark + "/10)")));
+      el("button", { type: "button", class: "primary", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
+      el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module")));
   return d;
 }
 

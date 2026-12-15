@@ -30,8 +30,8 @@ for Module 10, and the course. You need no terminal and no git.
    notebooks and progress in `Documents/gnclab` stay as they are; the
    course files there are updated.
 
-The oral exams run in Claude Code: open Claude Code in your course folder
-(`Documents/gnclab`) and run `/examine m01`.
+The module exams run offline in the app: "Take the exam" on the home
+screen (or `gnclab exam m01` in its terminal).
 
 For the drone labs, or to follow the course with git, use the steps below
 instead.
@@ -58,7 +58,9 @@ instead.
 - **About 1 GB of disk** for the Python packages.
 - **Optional:** a C compiler (`gcc`) for Module 10 on Linux and macOS
   (on Windows, pip installs one with gnclab), and
-  [Claude Code](https://claude.com/claude-code) for the oral exams.
+  [Claude Code](https://claude.com/claude-code) for the optional extras
+  (oral exam, mock interview, derivation grading). The course and its exams
+  work without it.
 
 ## 2. Get the course
 
@@ -138,16 +140,21 @@ Windows browser.
 
 A lesson is done when all its checks pass and you finished its derivations
 and drills. When all lessons of a module are done, `gnclab next` sends you
-to the module project, the interview questions, and the oral exam.
+to the module project, the interview questions, and the module exam.
 
-**Oral exams** run in Claude Code, in this folder: `/examine m01`. Claude
-asks 6 questions and gives a score out of 10. A score of 7 or more passes
-the module, and `gnclab next` then moves to the next module.
-`/mock-interview m01` and `/grade-derivation` work the same way.
+**The module exam** runs offline: `gnclab exam m01`. It asks 10 questions
+(5 problems with fresh numbers, 2 derivations, 3 sets of true/false
+statements), gives no feedback until the end, and then scores out of 10.
+A score of 7 or more passes the module, and `gnclab next` then moves to
+the next module. The report names your gaps and the lessons to re-read.
+Type `?` for "I don't know"; `q` stops the exam without a record.
 
-In this repository Claude is an **examiner only**. It does not explain
-lessons or fix your code ([CLAUDE.md](../CLAUDE.md)). If you are stuck,
-re-read the lesson section that the check names, and run the check again.
+**Optional, with Claude Code:** `/examine m01` (an oral exam; a pass also
+opens the next module), `/examine m01 project`, `/mock-interview m01` and
+`/grade-derivation`. In this repository Claude is an **examiner only**. It
+does not explain lessons or fix your code ([CLAUDE.md](../CLAUDE.md)). If
+you are stuck, re-read the lesson section that the check names, and run
+the check again.
 
 Your progress is in `progress/`. It stays on your computer: git ignores it.
 Copy the folder to keep a backup.
@@ -178,9 +185,10 @@ If you cloned a fork, pull from the course repository instead: see
 ## 7. The course on your phone: ADCS Academy (Android)
 
 ADCS Academy is the course as an offline Android app (Android 7 or newer):
-lessons, every lecture video, drills, derivations, code exercises and
-written exams. Everything is inside the app, so the download is about
-620 MB. Hardware work and the oral exams (`/examine`) stay on the computer.
+lessons, every lecture video, drills, derivations, code exercises and the
+module exams (the same exam as `gnclab exam`). Everything is inside the
+app, so the download is about 620 MB and it works without a network. The
+hardware work stays on the computer.
 
 1. On the phone, open the [latest course release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)
    and download `ADCS-Academy.apk` (also on the

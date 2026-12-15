@@ -1,7 +1,7 @@
 # M06 drone lab — Your MEKF on the flight controller
 
-**Time:** 8–12 h over 1–2 weeks · **Prerequisite:** the M06 project passes
-`/examine m06 project`; the IMU bring-up of Modules 3–4 works (fixed-rate
+**Time:** 8–12 h over 1–2 weeks · **Prerequisite:** the M06 project meets its
+acceptance criteria (your `projects/m06/REVIEW.md`); the IMU bring-up of Modules 3–4 works (fixed-rate
 reading and USB logging) · **Hardware:** flight controller, debug probe,
 USB cable. **Props off** for the whole lab.
 
@@ -111,7 +111,8 @@ for option 2, compare yaw only over short windows.
 
 ## Review
 
-Bring the plots, the timing table and the C source to `/examine m06
-project` (as a second session) or to the Module 7 kick-off. Module 7 uses
+Add the plots, the timing table and the C source to your project review
+(`projects/m06/REVIEW.md`); optional: bring them to `/examine m06 project`
+in Claude Code as a second session. Module 7 uses
 this estimator in the attitude loop on the hinge stand, so it must be
 trustworthy before any propeller goes on.

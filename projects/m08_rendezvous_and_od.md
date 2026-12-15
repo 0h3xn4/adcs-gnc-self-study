@@ -90,7 +90,10 @@ every frame and convention you use.
 
 ## Review
 
-When all boxes are ticked, open Claude Code in this repo and run
-`/examine m08 project`. The examiner reads your project files and grades
-them against these criteria. It points to weaknesses but does not fix
-them.
+When all boxes are ticked, review the project yourself, offline: for each
+acceptance criterion, write down the evidence (file and line, test output,
+plot) in a short `projects/m08/REVIEW.md`, and mark each one met, partly
+met or not met. The project does not gate the next module; the module
+exam does (`gnclab exam m08`). Optional: with Claude Code, run
+`/examine m08 project` for an outside review that points to weaknesses
+but does not fix them.

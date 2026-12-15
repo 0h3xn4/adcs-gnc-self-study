@@ -70,6 +70,10 @@ You answer with evidence, not with one nice plot.
 
 ## Review
 
-When all boxes are ticked, run `/examine m10 project`. The examiner reads
-your requirements, tests, campaign data and report, and asks you to
-defend the claims. It points to weak evidence but does not fix it.
+When all boxes are ticked, review the project yourself, offline: for each
+acceptance criterion, write down the evidence (file and line, test output,
+plot) in a short `projects/m10/REVIEW.md`, and mark each one met, partly
+met or not met. The project does not gate the next module; the module
+exam does (`gnclab exam m10`). Optional: with Claude Code, run
+`/examine m10 project` for an outside review that points to weaknesses
+but does not fix them.

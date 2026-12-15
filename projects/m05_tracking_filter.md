@@ -80,7 +80,10 @@ gives noisy 2-D positions at 1 Hz. The team asks three questions:
 
 ## Review
 
-When all boxes are ticked, open Claude Code in this repo and run
-`/examine m05 project`. The examiner reads your files and grades them
-against these criteria. It asks you to defend your tuning and your
-reading of the NEES plots. It does not fix your code.
+When all boxes are ticked, review the project yourself, offline: for each
+acceptance criterion, write down the evidence (file and line, test output,
+plot) in a short `projects/m05/REVIEW.md`, and mark each one met, partly
+met or not met. The project does not gate the next module; the module
+exam does (`gnclab exam m05`). Optional: with Claude Code, run
+`/examine m05 project` for an outside review that points to weaknesses
+but does not fix them.

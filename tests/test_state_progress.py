@@ -98,7 +98,7 @@ def _next_text():
 def test_no_exam_keeps_the_module_open():
     _finish_lessons("m01")
     text = _next_text()
-    assert "/examine m01" in text and "m02.L1" not in text
+    assert "gnclab exam m01" in text and "m02.L1" not in text
 
 
 def test_failed_oral_exam_does_not_open_the_next_module():
@@ -106,7 +106,7 @@ def test_failed_oral_exam_does_not_open_the_next_module():
     state.record_exam("m01", 1.5, "oral", "double cover")
     text = _next_text()
     assert "m02.L1" not in text
-    assert "/examine m01" in text
+    assert "gnclab exam m01" in text
     assert "1.5/10" in text and "7.0" in text
 
 
