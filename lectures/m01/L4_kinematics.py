@@ -4,7 +4,7 @@ Built on the approved L1-L3 lectures (same layout grid, helpers and colours):
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in L1-L3):
 
@@ -1097,11 +1097,14 @@ class Lecture(LectureTools, LectureScene):
         flat = VMobject(stroke_color=GREEN, stroke_width=7).set_points_as_corners(
             [Pp(a, b) for a, b in zip(tg, NORM4N)])
         nz = MathTex(r"\mathbf q \leftarrow \mathbf q/\|\mathbf q\|", font_size=MT, color=GREEN).move_to([-1.5, -0.4, 0])
-        txt = ("So check the norm over time, and normalize q after each step. Divide q by its length. Markley and "
-               "Crassidis also normalize the estimates of one of their filters, for numerical precision.")
+        nzr = Text("course rule: after each step", font_size=TS, color=GREEN).next_to(nz, UP, buff=0.25).shift(0.5 * RIGHT)
+        # course rule (lesson L4); Solà p. 52 only says: check the norm, re-normalise "if needed" (SRC-M01-11)
+        txt = ("In this course, the rule is simple: normalize q after each step. Divide q by its length. The "
+               "quaternion notes cited here only say to check the norm over time, and to normalize again if needed. "
+               "Markley and Crassidis normalize the estimates of one of their filters, for numerical precision.")
         with self.S(txt, cite="Solà 2017, §4.6.2, p. 52; M&C §5.8, p. 222") as t:
             T = self.sent_times(t, txt)
-            self.play(Indicate(drift, color=RED, scale_factor=1.0), run_time=1.0)
+            self.play(Indicate(drift, color=RED, scale_factor=1.0), FadeIn(nzr), run_time=1.0)
             self.at(t, T[1][0])
             self.play(FadeIn(nz), Create(flat), run_time=1.8)
 
@@ -1109,7 +1112,7 @@ class Lecture(LectureTools, LectureScene):
         keyf.move_to([0, 2.3, 0])
         with self.S("When the rate varies, take a Runge Kutta step on q dot, and then normalize.",
                     cite="Vallado §8.5, p. 529, Eq. (8-6); Solà 2017, p. 52", tone="key") as t:
-            self.swap([FadeIn(keyf)], keep=[h, pax, plab, drift, flat, endv, nz], rt=1.0)
+            self.swap([FadeIn(keyf)], keep=[h, pax, plab, drift, flat, endv, nz, nzr], rt=1.0)
             self.seq(t, [(Circumscribe(keyf, color=VEC, stroke_width=5, buff=0.15), 2.0)])
 
     # ==================================================================

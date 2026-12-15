@@ -109,3 +109,12 @@ Consistent in count with the lecture (39 rows for 33 cited blocks plus computed 
 - #40: "porkchop-style grid" (Vallado's porkchop plots show c3 and v∞, the lesson's grid shows a Δv sum).
 - #41: "at a radius of seven thousand kilometers".
 - #42: "departure v infinity" (p.956 also gives an arrival v∞ near 3 km/s for 2018); add p.950 to the cite.
+
+## Changes 2026-12-15 (source audit, SRC-V07-05)
+
+- D3 slide ("its terms: derivation D3"): on-screen citation "Vallado §2.2.4; lesson m08 L2"
+  (was "…, p. 63 (Algorithm 1)"; the series is printed on p. 62, next to it).
+- D2 slide ("its size: derivation D2"): on-screen citation "Vallado §7.6.1" (was
+  "pp. 470, 472–473"; p. 473 prints the result).
+- Reason: a slide that announces a learner derivation cites at section level only. The pages
+  stay in the sources table (rows 10, 20). No narration or number changed.

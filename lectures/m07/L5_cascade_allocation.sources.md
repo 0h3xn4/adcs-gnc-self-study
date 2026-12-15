@@ -23,7 +23,10 @@ pp. 1–2; M&C p. 440.
 controller k_p + k_i/s, plant 1/(Js), T_in = L_in/(1 + L_in) (FBS Eq. 12.2 writes
 T = PC/(1 + PC)), inner loop modelled as ω_i/(s + ω_i), body FRD, motors 1–4 as in the
 lesson table, k_yaw for the yaw coefficient (Lee et al. write c_τf and use a "+" layout with
-d the rotor distance from the centre; the lesson's X layout has d = l/√2).
+d the rotor distance from the centre; the lesson's X layout has d = l/√2). On the yaw slides the
+lecture writes Lee's centre-to-rotor distance as the arm l ("arm l = 0.315 m", ratio l/k_yaw) and
+says "plus layout", so d keeps one meaning (the X-layout coordinate) in the whole lecture
+(SRC-V07-03).
 
 **Examiner rule.** The lecture does not show or say T_out, the closed outer-loop
 polynomial, its damping ratio or natural frequency (derivation D8; drill m07.cascade); the
@@ -66,8 +69,8 @@ yaw factor α (drill m07.allocation; the example says "about half").
 | 24 | Thrust and drag both proportional to the square of the propeller speed → fixed ratio. | Demirbilek §II, pp. 1–2 | page image |
 | 25 | Quick check: equal thrusts → the two pairs' drag torques cancel (τ_z = 0); that is why two rotors spin each way. | lesson L5; Lee et al. §II, p. 2 | numeric (asserted for either sign convention) |
 | 26 | Key: four thrusts ↔ total thrust and three torques, one linear map. | Lee et al. §II, p. 2, Eq. (1) | page image |
-| 27 | Lee et al.'s example quadrotor: d = 0.315 m (centre to rotor), c_τf = 8.004 × 10⁻³ m. | Lee et al. §VII, p. 7 | page image |
-| 28 | For the same thrust change roll/pitch scale with d, yaw with k_yaw (Eq. 1 rows); d/k_yaw = 39. | Lee et al. §II, p. 2, Eq. (1); ratio computed | page image; numeric (39.4) |
+| 27 | Lee et al.'s example quadrotor (a "+" layout, rotors on the body axes b₁, b₂): arm l = 0.315 m (Lee's d, centre to rotor), c_τf = 8.004 × 10⁻³ m. | Lee et al. §VII, p. 7; §II, p. 2, Eq. (1) (layout) | page image |
+| 28 | On this "+" layout, for the same thrust change roll/pitch scale with the whole arm l (Lee's d in the Eq. 1 rows), yaw with k_yaw; l/k_yaw = 39. (On an X layout the lever would be l/√2, ratio about 28; the lecture quotes the "+" vehicle only.) | Lee et al. §II, p. 2, Eq. (1); ratio computed | page image; numeric (39.4) |
 | 29 | Key: yaw has the least authority; the same change in ONE motor's thrust gives about 39 times less yaw torque than roll torque (per motor; with all motors used, Lee's "+" layout gives about 20). | lesson L5; Lee et al. §II Eq. (1), §VII | numeric |
 | 30 | In the workspace model each motor only pushes, up to a maximum: t_min ≤ T_i ≤ t_max (Lee et al. allow either sign; this is the course model). | lesson L5 | text |
 | 31 | Notebook example (l = 0.125 m, k_yaw = 0.016 m, 0.3–6 N, T = 18 N, τ_x = 0.15, τ_y = −0.10, |τ_z| = 0.10 N m; screen shows only |τ_z|, bars sorted by size, no motor identity: examiner rule for the D7 yaw sign): one motor needs 6.8 N. | computed | numeric (asserted) |
@@ -110,9 +113,9 @@ yaw factor α (drill m07.allocation; the example says "about half").
 | mixer box `T_1..T_4 → T, τ_x, τ_y, τ_z` | Lee et al. p. 2, Eq. (1) (structure only) |
 | `motors at (±d, ±d)`, `d = l/√2`, spins | lesson L5 table |
 | `τ_i = r_i × (0, 0, −T_i)` | lesson L5; Lee et al. p. 2 (thrust along −b3) |
-| `|τ_z,i| = k_yaw T_i`; generic rotor with one arrow "drag torque" | lesson L5; Lee et al. p. 2 (τ_i = ±c_τf f_i); Demirbilek p. 2 |
+| `|τ_z,i| = k_yaw T_i`; generic rotor (neutral grey/white, not a layout spin colour) with one two-headed arc "drag torque" (axis only, no direction: the sign is D7; SRC-V07-04) | lesson L5; Lee et al. p. 2 (τ_i = ±c_τf f_i); Demirbilek p. 2 |
 | "thrust ∝ speed², drag torque ∝ speed²" | Demirbilek p. 1 |
-| `d = 0.315 m`, `k_yaw = 8 mm`, `d/k_yaw = 0.315/0.008 ≈ 39` | Lee et al. p. 7; computed |
+| "Lee et al.: a plus-layout quadrotor, drawn to scale", `arm l = 0.315 m`, `k_yaw = 8 mm`, `l/k_yaw = 0.315/0.008 ≈ 39` | Lee et al. p. 7; p. 2, Eq. (1) ("+" layout); computed |
 | `t_max = 6 N`, `t_min = 0.3 N`, `T = 18 N, |τ_z| = 0.10 N m`, `τ_x = 0.15, τ_y = −0.10 N m`; bars sorted by size | lesson L5 notebook values |
 | `τ_z → α τ_z, α ∈ [0, 1]`; allocation steps 1–4 | lesson L5 |
 
@@ -127,7 +130,9 @@ Checked `lessons/m07/L5_cascade_allocation.md` against the pages above. Remarks:
 - PX4 claims (Controller Diagrams, Airframes Reference, MC_YAW_WEIGHT, Airmode) could not be
   checked: docs.px4.io is not an allowed host. The lecture leaves PX4 out.
 - Lee et al. use a "+" layout (d = rotor distance, c_τf); the lesson's X layout has
-  d = l/√2. The lecture's ratio d/k_yaw is quoted for Lee's vehicle only.
+  d = l/√2. The lecture's ratio l/k_yaw is quoted for Lee's "+" vehicle only (arm l = Lee's d).
+  The lesson text ("Lee et al. (§VII) give k_yaw … with d = 0.315 m") still uses d for Lee's arm
+  next to the X-layout d = l/√2: owner to decide (lesson not changed here).
 
 ## Changes after the independent claim check (verification v1)
 

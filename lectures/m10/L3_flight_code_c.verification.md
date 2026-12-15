@@ -6,6 +6,17 @@
 > verification scripts are kept in the private `gnclab-sources`
 > repository (see `lectures/README.md`).
 
+> **Change (2026-12-15, source audit SRC-V09-01):** the intro narration
+> said "the core flight software began as models". In Gundy-Burlet 2013
+> §II (Fig. 2 text, p. 3) "Core Flight Software" names the hand-coded
+> layer; the parts modelled in Simulink and autocoded are the spacecraft
+> control applications ("the core of the spacecraft control and simulation
+> software is modeled in Simulink"). The narration now says "the spacecraft
+> control software began as models". Claims table row 1 updated. Also
+> (#11): the listed compile flags now include `-fPIC`, as in the grader
+> CFLAGS (`graders/m10/_support.py`); the static-sum snippet re-compiled
+> with these flags (gcc 13.3): no warning.
+
 Verifier: independent agent. Lecture: lectures/m10/L3_flight_code_c.py (44 `say` blocks; 19 cited, 25 uncited). Rendered video checked: scratchpad lectures_v4/m10/L3.mp4 (504 s, rendered after the last edit of the .py).
 Claims table lectures/m10/L3_flight_code_c.sources.md not trusted; every claim re-checked against the source.
 Pages opened as page IMAGES: Gundy-Burlet 2013 (text layer pp. 1–6, abstract, §§II, V, VI); Bagnara et al. 2021 (arXiv:2112.12823) pp. 7, 8; Holzmann P10 pp. 2–5 (text layer, all ten rules, page split checked); N1256 p. 216; FBS pp. 11-15, 11-20, 12-28, 15-23; Caparroz et al. 2026 pp. 8, 11 (§3 starts before p. 8, §4 starts on p. 10); Benner & Liu 2026 p. 3 (Table 1.1); Bagnara et al. 2021b (arXiv:1903.06119v2) pp. 2, 5, 6 (and p. 10 for §2).
@@ -24,7 +35,7 @@ Conventions: the lecture uses no frame or sign convention. Names (gnc.h, gnc_pid
 | 8 | "Rule one. No dynamic memory allocation. Over a long run, free memory can split" | WRONG (picture contradicts the narration) | Text CONFIRMED: p.8 (image) fragmentation of long-running systems can cause an out-of-storage condition; variable latency of allocation; JSF recommendation: allocation at system start-up only, memory-sufficiency check during start-up with the other self-tests; p.7 Dir 4.12, p.8 Rule 21.3; P10 Rule 3 p.2 "after initialization". But the heap bar (x −5.6…5.6) is only filled to x = 3.7 (blocks sum 9.3 of 11.2), so a free tail 1.9 wide stays at the right end, and the "new request" (width 1.8) fits into it. On screen (112 s) the crossed request is visibly narrower than the free tail | Make the blocks fill the bar (e.g. scale `sizes` to sum 11.2) so that every free hole (0.9, 1.0, 1.2 before scaling) is narrower than the request. Optional: "The Misra guidelines forbid it" → "The Misra guidelines rule it out, except with a strong deviation case" (p.7: Dir 4.12 is required and "can be deviated with a proper motivation") |
 | 9 | "Rule two. No recursion. A function that calls itself, directly or indirectly" | CONFIRMED | p.8 (image) Rule 17.2; recursion "considerably complicates" bounding the maximum stack size; stack overflow "potentially catastrophic". P10 p.2 Rule 1 (no direct or indirect recursion, acyclic call graph exploitable by analyzers), Rule 2 (fixed upper bound on every loop), Rule 3 rationale (stack bound derived statically without recursion). Screen labels correct | none |
 | 10 | "The other rules come from this course's contract" | CONFIRMED | lesson rule table (no global/static data, caller-owned gnc_pid_state_t, status return, never NaN/Inf); gnc.h header comment says the same; P10 Rule 7 p.4 (return values checked by callers) | none |
-| 11 | "Time for a quick check. This function compiles without a warning" | OK-uncited | question; compiled here with `gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector`: no warning | none |
+| 11 | "Time for a quick check. This function compiles without a warning" | OK-uncited | question; compiled here with `gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector -fPIC` (the grader flags, `graders/m10/_support.py` CFLAGS): no warning | none |
 | 12 | "The culprit is the static sum" | OK-uncited | computed: step(1.0) → 1.0, then 2.0; contract rule (lesson) | none |
 | 13 | "Fixed memory, no recursion, and state that the caller owns" (key) | OK-uncited | restates #8–#10 | none |
 | 14 | "Suppose one sensor sample arrives as not a number" | OK-uncited | lesson "Defensive inputs" (NaN from a bus error, Δt = 0 from a timer glitch) | none |

@@ -99,3 +99,20 @@ Consistent in count with the lecture (26 rows = 26 cited blocks). Row 3 must cha
 - #29: add M&C p. 454, Eq. (12.92) to the citation for "For Gaussian noise".
 - #32: show "F_i = H_iᵀR_i⁻¹H_i" or "F = Fisher information" next to P⁻¹ = F1 + F2 + F3.
 - Lesson vs book: the lesson writes −1 ≤ ρ ≤ 1, NFBP p. 11 writes −1 < ρ < 1; the lecture's ρ = 1 case is the semi-definite limit, as in the lesson. No other disagreement.
+
+## Source audit fixes (2026-12-15)
+
+- SRC-V05-01 (#29): narration was "With W equal to R inverse, the estimate
+  is unbiased. ... For Gaussian noise, no unbiased estimator can do better.
+  That is the Cramer Rao bound." Now: "The estimate is unbiased for any
+  weights, because the noise has zero mean. With W equal to R inverse, its
+  covariance is H transpose, times R inverse, times H, inverted. For Gaussian
+  noise, this covariance is the Cramer Rao bound. No unbiased estimator can
+  do better." Caption "Cramér–Rao bound reached" → two lines "Gaussian
+  noise:" / "Cramér–Rao bound reached", top-aligned with the faded J line
+  (new asserts: clear of the normal equations below and of y = Hx + v above).
+  Sources: M&C p. 452, Eq. (12.83) (same step for any W); p. 454, Eq. (12.92);
+  pp. 455–456, Eqs. (12.98)–(12.102). Agrees with the fixed lesson m05 L1.
+  The question caption of the next block ("poor third: shrink or grow?") is
+  centred on the two-line caption. Check the frame at about 05:27–05:45.
+

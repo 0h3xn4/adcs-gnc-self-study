@@ -4,7 +4,7 @@ Built on the approved L1 lecture (same layout grid, helpers and colours):
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in L1):
 
@@ -1084,9 +1084,13 @@ class Lecture(LectureTools, LectureScene):
             else:
                 lab.next_to(d, UP, buff=0.25)
             marks.add(VGroup(d, lab))
-        wtxt = MathTex(r"\boldsymbol\omega_B = (0.3,\ 0.4,\ 0.5)\ ^\circ\!/\mathrm s", font_size=MS, color=GREY_B)
-        wtxt.move_to(axp.c2p(32, 34))
-        txt = ("Let's compute it. Keep a small, fixed body rate, and raise the pitch. At sixty degrees, the yaw rate "
+        assert np.isclose(np.degrees(PH), 20.0)        # the roll angle on screen and in the narration (SRC-V01-05)
+        wtxt = VGroup(MathTex(r"\boldsymbol\omega_B = (0.3,\ 0.4,\ 0.5)\ ^\circ\!/\mathrm s", font_size=MS, color=GREY_B),
+                      MathTex(r"\text{roll } \phi = " + f"{np.degrees(PH):.0f}" + r"^\circ", font_size=MS, color=GREY_B)
+                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+        wtxt.move_to(axp.c2p(32, 31))
+        txt = ("Let's compute it. Keep a small, fixed body rate, hold the roll at twenty degrees, and raise the pitch. "
+               "At sixty degrees, the yaw rate "
                "is one point two degrees per second. At eighty degrees, it is three point five. At eighty nine degrees, about thirty "
                "five. It grows like one over the cosine of pitch, without bound.")
         with self.S(txt, cite="M&C §3.2.5, p. 75") as t:

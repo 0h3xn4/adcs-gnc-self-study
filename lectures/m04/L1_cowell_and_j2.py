@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M03 L1-L4 (same layout grid, helpers and 
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M03):
 
@@ -202,7 +202,7 @@ assert np.all(np.diff(HAZ) < 0)                                             # it
 # chapter 5: default relative tolerance (SciPy docs: rtol 1e-3, atol 1e-6) on a 500 km position
 ALLOW = 1e-3 * R500
 assert f"{ALLOW / 1e3:.1f}" == "6.9" and 6.5e3 < ALLOW < 7.5e3              # "about seven kilometers"
-assert 6e6 < R500 < 8e6 and f"{V500 / 1e3:.1f}" == "7.6"                    # "seven million", "seven and a half km/s"
+assert 6e6 < R500 < 8e6 and f"{V500 / 1e3:.1f}" == "7.6"                    # "seven million", "seven point six km/s"
 # an eccentric example orbit (e = 0.7, perigee 1000 km): where the variable-step integrator steps
 E_EX = 0.7
 RP_EX = R_E + 1000e3
@@ -776,7 +776,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("In plain words, z over r is the sine of the geocentric latitude. So this term changes with latitude, but "
                "not with longitude. J two itself is small, about ten to the minus three. Yet it is more than four hundred "
                "times larger than the next zonal coefficient, J three.")
-        with self.S(txt, cite="Vallado §8.6.1, pp. 545, 547; J2/J3: Constants & Conversions (inside back cover)",
+        with self.S(txt, cite="Vallado §8.6.1, p. 545; p. 547 (no longitude term); J2/J3: Constants & Conversions (inside back cover)",
                     tone="plain") as t:
             T = self.sent_times(t, txt, "plain")
             self.swap([GrowArrow(rv), Create(arc), FadeIn(phl)], keep=[hd, circ, ell, uj, p2], rt=0.8)
@@ -1099,7 +1099,7 @@ class Lecture(LectureTools, LectureScene):
         assert bars[0][0].get_top()[1] < doc.get_bottom()[1] - 0.1
         perc = Text("docs: a separate atol per component can help", font_size=TS, color=GREY_B)
         txt = ("Your state mixes two scales. Positions are about seven million meters. Velocities are about seven "
-               "and a half kilometers per second. The documentation even suggests a separate absolute tolerance per component, when "
+               "point six kilometers per second. The documentation even suggests a separate absolute tolerance per component, when "
                "scales differ.")
         with self.S(txt, cite="SciPy 1.18.1, solve_ivp documentation (rtol, atol)") as t:
             T = self.sent_times(t, txt)

@@ -70,7 +70,7 @@ Read section.
 | 17 | Plain words: one scale height up, the density drops by the factor e (Eq. 8-33 at h = h_0 + H; footnote p. 566: scale height is the fractional change in density with height). | Vallado §8.6.2, p. 565, Eq. (8-33) | page image |
 | 18 | The numbers are the 100–1000 km rows of Table 8-4 (CIRA-72; T∞ = 1000 K above 500 km); the book calls the model "a very simple approach" that "yields moderate results for general studies" (lecture: "a very simple approach for general studies"). The log plot (computed from the table) shows almost straight lines whose slope changes band by band. | Vallado §8.6.2, p. 567, Table 8-4 | page image; numeric |
 | 18a | Scale heights in Table 8-4: 5.877 km at 100 km ("only about six kilometers", screen "H ≈ 6 km") and 268.00 km at 1000 km; so the density falls fast down low and slowly higher up (separate one-sentence block, spoken "So the density falls fast down low, and slowly higher up"; read off Eq. 8-33 with these H). | Vallado §8.6.2, p. 567, Table 8-4 | page image; numeric (asserted) |
-| 19 | (Answer) from 1000 km down to 150 km the density rises by 6.9 × 10⁵ ("almost a million times", "nearly six orders of magnitude"; computed from Table 8-4); so drag is weak high up and grows fast as the orbit sinks. | Vallado §8.6.2, p. 567, Table 8-4 | page image; numeric (asserted) |
+| 19 | (Answer) from 1000 km down to 150 km the density rises by 6.9 × 10⁵ ("about seven hundred thousand times", screen "about 700 000 times", "nearly six orders of magnitude"; computed from Table 8-4: 2.070e-9 / 3.019e-15 = 6.86 × 10⁵, log10 = 5.84; until 2026-12-15 "almost a million times", which overstated it, audit SRC-V03-07); so drag is weak high up and grows fast as the orbit sinks. | Vallado §8.6.2, p. 567, Table 8-4 | page image; numeric (asserted) |
 | 20 | The real density depends on solar flux (F10.7, p. 560), geomagnetic activity (Ap, p. 556), local time, latitude and time of year (diurnal bulge, p. 554; seasonal, p. 555; p. 553); models such as NRLMSIS-00, JB-08, DTM (Fig. 8-16) capture this "with many more inputs". | Vallado §8.6.2, pp. 553–556, 560, 566, Fig. 8-16 | text |
 | 21 | Key: the density falls exponentially with height (Eq. 8-33), so drag matters most for low orbits ("most strongly influences the motion of a satellite near Earth", p. 551). | Vallado §8.6.2, pp. 551, 565, Eq. (8-33) | page images |
 | 22 | Drag does negative work: the energy changes by F · v Δt (Eq. 9-51), so Ė = v · a_D (spoken: "the velocity, dotted with the drag acceleration"), negative because drag opposes the motion (drag is nonconservative, p. 551); drag changes mainly the semi-major axis and the eccentricity (p. 551). "In your code, a clean check of the force model" is the lesson's advice. | Vallado §9.6.2, p. 676, Eq. (9-51); §8.6.2, p. 551 | page images |
@@ -121,7 +121,7 @@ Read section.
 | ρ(h) = ρ_0,k exp(−(h − h_0,k)/H_k), h_0,k ≤ h < h_0,k+1, "H: the scale height" | Vallado p. 565, Eq. (8-33); p. 567, Table 8-4 |
 | h = h_0 + H: ρ = ρ_0/e | Eq. (8-33) |
 | density curve and band dots; "table: Vallado Table 8-4, 100 to 1000 km (CIRA-72)" | Vallado p. 567 (page image) |
-| × 6.9 · 10⁵, "almost a million times" | computed from Table 8-4 |
+| × 6.9 · 10⁵, "about 700 000 times" | computed from Table 8-4 |
 | "solar flux (F10.7)", "geomagnetic activity (Ap)", "local time, latitude, season", "models: NRLMSIS-00, JB-08, DTM" | Vallado pp. 553–556, 560; Fig. 8-16 (p. 566) |
 | Ė = v · a_D < 0, "in your code: a clean check" | Vallado p. 676, Eq. (9-51); lesson |
 | E = −μ/(2a), E↓ ⇒ a↓ | Vallado p. 676 |
@@ -169,8 +169,9 @@ image; ξ = −μ/2a and Eqs. 9-51, 9-52, Table 9-3; Q on p. 675). Remarks:
   screen.
 - The lesson says "in Table 8-4 the density rises by about six orders of
   magnitude from 1000 km down to 150 km"; the table gives a factor 6.9 × 10⁵
-  (5.8 orders). The lecture says "almost a million times, nearly six orders of
-  magnitude". No change needed.
+  (5.8 orders). The lecture says "about seven hundred thousand times, nearly six
+  orders of magnitude" (changed 2026-12-15 from "almost a million times", audit
+  SRC-V03-07). No change needed in the lesson.
 
 ## Left out (no source read, or a spoiler)
 

@@ -39,7 +39,7 @@ as a ratio only (×8.5), not as peak values that would expose K.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | A rocket is a balance system: a gimballed nozzle at the bottom stabilises the body above it; FBS models this class with an inverted pendulum ("a simplified version of the problem of stabilizing a rocket"). | FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6; §5.2, Example 5.4, p. 5-6, Fig. 5.4 | page images |
+| 1 | A rocket is a balance system: a gimballed nozzle at the bottom stabilises the body above it; FBS models this class with an inverted pendulum ("a simplified version of the problem of stabilizing a rocket"). The pendulum sketch is drawn as FBS Fig. 5.4(b): rod leaning left, θ from the dashed vertical counter-clockwise (arc with a tip), u at the pivot pointing right (2026-12-15, SRC-V07-01). | FBS §3.2, Example 3.2, p. 3-12, Fig. 3.6; §5.2, Example 5.4, p. 5-6, Fig. 5.4 | page images |
 | 2 | The state variables are the angle θ and the angular velocity dθ/dt. | FBS Example 5.4, p. 5-6 | page image |
 | 3 | Recap of L2: loop gain large at low frequency, small at high frequency (loop shaping); stability margin s_m = shortest distance from the Nyquist curve to −1 (s_m = 1/M_s); an ideal derivative amplifies high-frequency noise, so it is replaced by a low-pass filtered derivative; spoken: "so high frequency sensor noise is amplified much less". | FBS §12.3, p. 12-14; §10.3, pp. 10-15–10-16; §11.5, p. 11-19 | page images (12-14, 10-16, 11-19); text (10-15, Fig. 10.11 caption) |
 | 4 | Balance model: ẋ = Ax + Bu, input = pivot acceleration; Eq. (5.5) with mgl/J_t = 1, l/J_t = 1, c = 0, linearised at upright: A = [[0,1],[1,0]], B = [0;1]. | FBS Example 5.4, p. 5-6, Eq. (5.5) | page image; linearisation computed (sin x₁ ≈ x₁, cos x₁ ≈ 1) |
@@ -50,7 +50,7 @@ as a ratio only (×8.5), not as peak values that would expose K.
 | 9 | Reachability (controllability) matrix W = [B AB … A^{n−1}B]; the system is reachable iff it has full rank (n). FBS calls it reachability. | FBS §7.1, p. 7-4, Eq. (7.3), Theorem 7.1 | page image |
 | 10 | If the unreachable part is unstable, the system cannot be stabilised by state feedback (stabilisable iff the unreachable part is stable). With full rank (reachable), the closed-loop characteristic polynomial can be chosen arbitrarily (real coefficients, so complex roots in conjugate pairs). (One key block.) | FBS §14.1, pp. 14-2–14-3, Eq. (14.1); §7.2, p. 7-15, Theorem 7.3 | page images; example computed (one pole stays at +1 for three gains) |
 | 11 | (merged into row 10) | — | — |
-| 12 | One input: K is given by Ackermann's formula K = e_nᵀ W_c⁻¹ α_c(A), with α_c the desired characteristic polynomial (FBS: the same result as Eq. 7.21); for one input it is unique. | Müllhaupt §3, p. 15, Theorem 2, Eq. (2); FBS §7.2, p. 7-15, Theorem 7.3, Eq. (7.21) | page images. Uniqueness: Theorem 7.3 gives K in closed form for the SISO case (lesson cites it); not stated in other words by FBS |
+| 12 | One input: K is given by Ackermann's formula K = e_nᵀ W_c⁻¹ α_c(A), with α_c the desired characteristic polynomial (FBS: the same result as Eq. 7.21); for one input it is unique. | Müllhaupt §3, p. 15, Theorem 2, Eq. (2); FBS §7.2, p. 7-15, Theorem 7.3, Eq. (7.21) (existence and formula); uniqueness: Müllhaupt §1, p. 4 ("in the single-input case, where the exact solution is uniquely defined"), as in the lesson. On screen: "FBS §7.2, p. 7-15, Thm 7.3, Eq. (7.21); Müllhaupt, arXiv:2311.05750, §1 (unique), §3, Thm 2" | page images; text layer (Müllhaupt §1). Theorem 7.3 states existence only; uniqueness is cited to Müllhaupt §1 (2026-12-15) |
 | 13 | Ackermann's formula is fine for numeric use; MATLAB `place` is preferable for high order because it is better conditioned. | FBS §7.2, p. 7-15 | page image |
 | 14 | Large eigenvalues in general need large control signals. | FBS §7.3, p. 7-22 | page image; numeric (4× faster poles: settle 4.0× sooner, peak command ×8.5, asserted) |
 | 15 | FBS balance system: the fast design needed an input "almost three times the force of gravity at its peak"; a redesign with slower dynamics gave a reasonable input. | FBS §7.3, Example 7.7, pp. 7-23–7-24, Fig. 7.11 | page image (7-23); text (7-24) |
@@ -97,7 +97,7 @@ as a ratio only (×8.5), not as peak values that would expose K.
 | on screen | checked against |
 |---|---|
 | x = [θ; θ̇] | FBS p. 5-6 |
-| ẋ = Ax + Bu, A = [[0,1],[1,0]], B = [0;1] | FBS p. 5-6, Eq. (5.5) linearised (c = 0) |
+| ẋ = Ax + Bu, A = [[0,1],[1,0]], B = [0;1] | FBS p. 5-6, Eq. (5.5) linearised (c = 0); the sketch beside it draws θ > 0 (lean left, counter-clockwise) and u > 0 (pivot to the right) as Fig. 5.4(b), so a positive u increases θ, as B = [0; 1] says |
 | u = −Kx, ẋ = (A − BK)x; "FBS: u = −Kx · some papers: u = +Kx" | FBS p. 7-10, Eqs. (7.10)–(7.11); Kashyap p. 2 |
 | W_c = [B AB ⋯ A^{n−1}B], rank W_c = n ⇔ controllable, "(FBS: reachability)" | FBS p. 7-4, Eq. (7.3), Thm 7.1 |
 | ẋ₁ = x₁ + u, ẋ₂ = x₂ + u, W_c = [[1,1],[1,1]], rank = 1 < 2 | computed |
@@ -130,9 +130,9 @@ Q, R, P ↔ FBS Q_x, Q_u, S; W_c ↔ W_r). Remarks:
 - The lesson cites FBS §13.4, p. 13-23 for "gain margin from 1/2 to ∞". FBS p. 13-23 says
   "phase margin of at least 60° and an infinite gain margin"; the lower limit ½ is in
   Kashyap §2 (p. 2), which the lesson also cites. No change needed.
-- The lesson attributes uniqueness of K for one input to FBS Theorem 7.3. Theorem 7.3
-  gives K in closed form for one input; the word "unique" is not in FBS. The lecture says
-  "unique" as the lesson does (the formula determines K). Minor.
+- Uniqueness of K for one input: FBS Theorem 7.3 states existence (and the closed form);
+  the word "unique" is not in FBS. The lesson (fixed 2026-12-15) cites arXiv:2311.05750, §1
+  for uniqueness; the lecture now cites the same ("§1 (unique)") next to Theorem 7.3.
 - "Pole placement has no such guarantee" (lesson) has no cited source; the lecture shows
   it by computation (slow pole placement design, PM ≈ 42°, enters the circle).
 

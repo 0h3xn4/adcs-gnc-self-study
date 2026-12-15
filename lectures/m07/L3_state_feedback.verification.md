@@ -100,3 +100,20 @@ Rows match the lecture's cited blocks. Changes needed with the lecture fixes: ro
 3. "Pole placement has no such guarantee." has no source. A source exists: replace with "Pole placement has no such guarantee: FBS shows seemingly reasonable pole-placement designs that are not robust, so check the robustness of the design (FBS §14.5, pp. 14-20–14-21)."
 4. Minor location: the CARE uniqueness condition "for Q ≻ 0" is assumed on FBS p. 7-29, not p. 7-28: write "(FBS §7.5, pp. 7-28–7-29, for Q ≻ 0; ...)".
 5. Optional: "LQG has no guaranteed margins (Doyle 1978, as cited by Kashyap & Lessard ...)" can also cite FBS §13.4, p. 13-24 ("The nice robustness properties of state feedback are ... lost when the observer is added [Doy78]").
+
+## Changes 2026-12-15 (source audit)
+
+- SRC-V07-01: the inverted-pendulum sketch (intro and chapter 1) is mirrored to match FBS
+  Fig. 5.4(b), p. 5-6 (page image read): the rod leans left, θ is measured counter-clockwise
+  from the dashed vertical (the arc now has a tip), and u still pushes the pivot to the right.
+  Before, the rod leaned right with θ on the right, so the drawn positive θ and positive u
+  disagreed with B = [0; 1] on the same slide. Check: with the pivot accelerated to the right,
+  the rod turns counter-clockwise, so u > 0 increases θ, as Eq. (5.5) (+u cos x₁) says.
+  Code: `pendulum()` default th = +0.35; the label offset follows the sign of th. Test
+  render of the sketch alone (manim -s): no overlap with the u arrow or label.
+- Uniqueness of the single-input gain (chapter 3, "the gain for your chosen poles is
+  unique"): the citation adds Müllhaupt, arXiv:2311.05750, §1 (p. 4, "in the single-input case,
+  where the exact solution is uniquely defined", text layer read), as in the fixed lesson. FBS
+  Theorem 7.3 states existence only. On screen: "FBS §7.2, p. 7-15, Thm 7.3, Eq. (7.21);
+  Müllhaupt, arXiv:2311.05750, §1 (unique), §3, Thm 2" (11.6 scene units wide, fits the
+  citation band). Sources row 12 and the lesson remark updated. No narration changed.

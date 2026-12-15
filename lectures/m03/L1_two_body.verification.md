@@ -96,3 +96,8 @@ Frames at the end of all 44 blocks and 1 frame/s over 387.6–410.6 s were read 
 - #21: show 44.18, 56.94 and −12.76 (or round ε to −12.8 from operands that add up), so that the on-screen subtraction is exact.
 - #22/#27/#42: p.27 states ε = −μ/(2a) "for orbits other than parabolic"; the ellipse context makes this harmless, and #33 says ε = 0 for the parabola.
 - #13: p.526 calls the first-order system "a variation of Cowell's formulation"; the narration attaches the name to Eq. (8-3), which is correct.
+
+## Source audit fixes (2026-12-15)
+
+- SRC-V03-01 (#13, chapter 1, about 02:27): the narration said "Vallado calls this Cowell's formulation" right after the six first-order equations. Vallado p. 526 (text layer re-read) gives the name to the second-order Eq. (8-3) and calls the first-order system "a variation of Cowell's formulation". New narration: "Written as one second order equation, this is called Cowell's formulation. The six first order equations are a variation of it." The label "Cowell's formulation" stays under the acceleration line (−μ r/r³ + a_pert) and fades in with the second-order sentence. The new text also avoids the word "Vallado", which the voice mispronounces. Claims row 9 updated.
+- SRC-V03-02 (#3, recap, about 00:45): the cite "M&C §3.3.1, p. 79, Eq. (3.58)" does not support "the drift of a quantity that should stay constant is a free health check" (p. 79 gives dH/dt = L only). The sentence is a recap; it now cites its origin, "lesson m02 L4 (conservation drift)", next to Vallado p. 529 for the RK4 sentences. Claims row 3 updated. No number or drawing changed.

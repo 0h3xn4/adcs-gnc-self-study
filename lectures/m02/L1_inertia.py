@@ -4,7 +4,7 @@ Built on the approved M01 lectures (same layout grid, helpers and colours):
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01 L1-L3):
 
@@ -1022,19 +1022,25 @@ class Lecture(LectureTools, LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(f2), FadeIn(f3), run_time=1.2)
 
-        th.set_value(70)
+        # the question shows only omega along the minor axis (no H, no earlier example); H comes with the answer
+        th.set_value(TILT)
         base2, live2 = self.dial(c, R, th)
+        Ha2, Wa2, Hl2, Wl2 = live2
+        for m in (Ha2, Hl2):                    # th stays at TILT: H is static; hidden (opacity 0) under omega
+            m.clear_updaters()
+            m.set_opacity(0)
         qd = Text("spin about the minor axis:", font_size=TX, color=OM).move_to([LX, 1.4, 0])
         qd2 = Text("where does H point?", font_size=TX, color=OM).move_to([LX, 0.7, 0])
         with self.S("Time for a quick check. Spin the spacecraft about its minor axis. Where does H point?",
                     tone="question") as t:
-            self.swap([FadeIn(base2), FadeIn(live2), FadeIn(qd), FadeIn(qd2)], keep=[h], rt=1.2)
+            self.swap([FadeIn(base2), FadeIn(Ha2), FadeIn(Hl2), FadeIn(Wa2), FadeIn(Wl2), FadeIn(qd), FadeIn(qd2)],
+                      keep=[h], rt=1.2)
         self.wait(QPAUSE)
 
         ans = MathTex(rf"\mathbf H = {EIG[0]:.1f}\,\boldsymbol\omega", font_size=MT, color=HC).move_to([LX, -1.0, 0])
         txt = "Along omega. H is thirty point six times omega."
         with self.S(txt) as t:
-            self.seq(t, [(th.animate(rate_func=smooth).set_value(TILT), 2.0), (FadeIn(ans), 1.0)])
+            self.seq(t, [([Ha2.animate.set_opacity(1), Hl2.animate.set_opacity(1)], 1.5), (FadeIn(ans), 1.0)])
             with self.key_after(t, "Each principal axis is an eigenvector of I. Only about such an axis do H and "
                                    "omega line up.", cite="M&C §3.3.2, pp. 82–83, Eq. (3.70)") as t2:
                 self.seq(t2, [(Circumscribe(ans, color=OM, stroke_width=5, buff=0.2), 2.0)])

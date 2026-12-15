@@ -90,7 +90,7 @@ points), not with the lesson's cluster-mean recipe.
 | 25 | (Computed) a quarter turn in yaw leaves f_B unchanged; each unit vector carries only two independent pieces of attitude information (three needed); the attitude about the vector is then free (p. 184: parallel vectors leave a rotation about them). | M&C §5.1, p. 184; computed | page image; numeric (asserted) |
 | 26 | Key: gravity fixes roll and pitch, but not yaw. | M&C §5.1, p. 184 | page image |
 | 27 | For low-cost attitude estimation, the platform's inertial accelerations are absorbed in the accelerometer noise term ("treated as noise"); course rule: check ‖f‖ ≈ g and trust it less otherwise (lesson's design choice). Computed: 3 m/s² gives ‖f‖ = 10.26 m/s². | De Silva & Mann 2016, §2.1, p. 3; lesson | page image; numeric |
-| 28 | Magnetometers measure the ambient field plus local fields of the vehicle, from ferromagnetic materials or current loops (e.g. electric motors); known local fields can be compensated; attitude use needs a field model; indoors the magnetometer gets less confidence (local disturbances). Screen m_B = A_BN m_N + b_hi + noise (lesson). | M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3; PDF p. 10 (magnetometer mainly for yaw; hard-iron distortion calibrated first) | page images (136, De Silva 3); text (135; De Silva p. 10, verifier) |
+| 28 | Magnetometers measure the ambient field plus local fields of the vehicle, from ferromagnetic materials or current loops (e.g. electric motors); known local fields can be compensated; attitude use needs a field model; indoors the magnetometer gets less confidence (local disturbances). The course models only the constant part of the local fields, as an offset b_hi ("hard iron"; course model, as in `lessons/m06/L2`, not an M&C statement); screen label "vehicle's field: constant part". Screen m_B = A_BN m_N + b_hi + noise (lesson). | M&C §4.5, pp. 135–136; De Silva & Mann 2016, §2.1, p. 3; PDF p. 10 (magnetometer mainly for yaw; hard-iron distortion calibrated first) | page images (136, De Silva 3); text (135; De Silva p. 10, verifier) |
 | 29 | A star tracker is basically a digital camera; many ("many of which", p. 125) match tracked stars with an internal catalog and compute the attitude; many modern devices such as star trackers have quaternion-out capability (p. 242). Screen: "many: match stars with a catalog", "often: the full attitude, as a quaternion". | M&C §4.2.1, p. 125; §6.2.1, p. 242 | page images |
 | 30 | Error as a small rotation on the left: q^true = δq(δϑ) ⊗ q̂ (6.11), "δq on the left means the error vector is in the body frame"; quaternion-out model q_k ⊗ q̂_k⁻¹ = δq(δϑ_k) (6.21). Screen: q_meas = δq(δθ) ⊗ q_true (lesson). | M&C §6.1.3, p. 239, Eq. (6.11); §6.2.1, p. 242, Eq. (6.21) | page images |
 | 31 | Larger errors for rotation about the boresight; z axis = boresight; tilt moves all stars alike; roll needs a lever arm (separation between stars). | M&C §4.2.1, p. 125; §4.2.3, p. 128 | page images |
@@ -132,7 +132,7 @@ points), not with the lesson's cluster-mean recipe.
 | "N: north, east, down", "B: front, right, down"; g_N = [0, 0, 9.81]; f_B = [0, 0, −9.81]; "the floor pushes up" | lesson; computed |
 | "yaw 0°", "yaw 90°" with equal f_B (top view turns clockwise: +yaw about down, seen from above); "the same: rotation about g"; "roll and pitch: yes · yaw: no" | M&C p. 184; computed |
 | ‖f‖ = ‖a − g‖ = 10.26 m/s², g = 9.81 m/s²; "filters treat the extra part as noise"; "course: check ‖f‖ ≈ g, else trust it less" | De Silva & Mann p. 3; lesson; computed |
-| m_B = A_BN m_N + b_hi + noise; "Earth's field (from a model)", "the vehicle's own field", "magnetic parts, motor currents", "compensate it first", "indoors: trust it less" | lesson; M&C pp. 135–136; De Silva & Mann p. 3 |
+| m_B = A_BN m_N + b_hi + noise; "Earth's field (from a model)", "vehicle's field: constant part", "magnetic parts, motor currents", "compensate it first", "indoors: trust it less" | lesson; M&C pp. 135–136; De Silva & Mann p. 3 |
 | "boresight", "many: match stars with a catalog", "often: the full attitude, as a quaternion" | M&C p. 125 ("many of which"); p. 242 ("many modern-day devices") |
 | q_meas = δq(δθ) ⊗ q_true; "on the left: error in body axes" | M&C p. 239, Eq. (6.11); p. 242, Eq. (6.21); lesson |
 | "tilt: every star moves alike", "roll: stars near the centre barely move", "roll needs a lever arm" | M&C p. 128 |
@@ -167,7 +167,8 @@ al. Eqs. 4, 7; Solà Eq. 231). Remarks:
   lesson's model does not contain it.
 - "hard iron" and the symbol b_hi are the lesson's; M&C §4.5 speak of local
   fields from ferromagnetic materials and current loops. The lecture shows the
-  lesson's formula and says "the vehicle's own fields".
+  lesson's formula, says "the vehicle's own fields", and says that the course
+  models their constant part as an offset (since 2026-12-15).
 - Wheeler et al. model the drift as a first-order Markov process (their curve
   rolls off again for τ ≫ T_c); the lesson's model is a pure random walk. The
   lecture cites Wheeler et al. only for the slopes and the reading at 1 s, which
@@ -230,3 +231,17 @@ written as digits ("two thousand", "fourteen thousand four hundred and one"),
 and once "Markley" as "Markle" in the full-track pass (the clip check hears
 "Markley"). Listen check of every changed block (faster-whisper small.en, clips
 cut from the mp4): all words heard as written.
+
+## Changes after the source audit (2026-12-15)
+
+- Row 28 (magnetometer block): the narration called all local fields "that
+  offset", and the screen labelled b_hi "the vehicle's own field". M&C §4.5,
+  p. 136 says only that local fields come from ferromagnetic materials and
+  current loops and can be compensated if known; they need not be constant.
+  As in the fixed lesson `lessons/m06/L2`, the course models their constant
+  part as an offset. New sentence: "This course models their constant part
+  as an offset. Compensate it first." Label under b_hi: "vehicle's field:
+  constant part". The label now fades in with that sentence (with the
+  b_hi highlight); the drone and "magnetic parts, motor currents" stay on
+  the previous sentence.
+

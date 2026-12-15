@@ -106,3 +106,17 @@ Consistent in count with the lecture (35 rows = 35 cited blocks). Row 2 and "Les
 - #27: the residual also carries the noise v.
 - #29: "The usual noise model R..." (the book says "often").
 - #46: 90 % in band for this seed set versus 95 % nominal; wording "most of the time" is honest.
+
+## Source audit fixes (2026-12-15)
+
+- SRC-V05-02 (#44): "the correlation from chapter two" → "the correlation
+  from idea two"; slide "the link from chapter 2" → "the link from idea 2
+  (propagation)". The lecture names its parts ideas 1–5 (agenda and recap);
+  P_θβ is built in idea 2 "Propagate with the gyro". The new label is wider
+  than K_β, so the white box grows (about 8.2 units wide, centred at x = 0.6;
+  inside the content area). Check the frame at the K_β block.
+- #2 (cite): "Markley et al. 2005, §II.C, p. 7" → "§III.C, p. 7". The
+  paper's Section III is "Extended Kalman Filter", subsection C
+  "Multiplicative EKF" holds the SPARS/MMS sentence (NTRS 20050212421 text).
+  Sources row 2 and its notes updated.
+

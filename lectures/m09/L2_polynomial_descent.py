@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M04 L1 (same layout grid, helpers and col
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M06):
 
@@ -695,7 +695,7 @@ class Lecture(LectureTools, LectureScene):
         self.fitw(no, RW - 0.1)
         no.move_to([RX, 2.0, 0])
         txt = "No, it does not. ZEM and ZEV already contain the pull of gravity. So a law written in them commands the thrust alone."
-        with self.S(txt, cite="Malyuta Survey §3.1, p. 31, Eqs. (60)–(61)") as t:
+        with self.S(txt, cite="Malyuta Survey §3.1") as t:
             self.swap([FadeIn(no), Create(box1), Create(box2)], keep=keep1, rt=1.0)
             self.play(Indicate(VGroup(f1[2], f2[2]), color=GC, scale_factor=1.1), run_time=1.2)
         with self.S("ZEM and ZEV hold everything the guidance must correct, gravity included.",
@@ -798,7 +798,7 @@ class Lecture(LectureTools, LectureScene):
         d3 = Text("the two gains k₁, k₂: derivation D3", font_size=TX, color=YELLOW).move_to([0, -0.8, 0])
         txt = ("Now solve for the acceleration right now, and write it with ZEM and ZEV. You get a gain times ZEM over time to "
                "go squared, plus a gain times ZEV over time to go. Finding the two gains is derivation D three.")
-        with self.S(txt, cite="Malyuta Survey §3.1, p. 31, Eq. (60) (gains not shown)") as t:
+        with self.S(txt, cite="Malyuta Survey §3.1 (gains not shown)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(law[0:2])], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
@@ -813,7 +813,7 @@ class Lecture(LectureTools, LectureScene):
         eg = Text("E-guidance (Cherry, 1964)", font_size=TX, color=GREY_B).move_to([0, 2.3, 0])
         txt = ("This law is called E guidance. It minimizes energy, not fuel. Energy adds up the square of the command. "
                "Fuel adds up its length. Lesson three treats minimum fuel.")
-        with self.S(txt, cite="Malyuta Survey §3.1, pp. 31–32; Everett & Iyer 2020, p. 3") as t:
+        with self.S(txt, cite="Malyuta Survey §3.1; Everett & Iyer 2020, Heritage Descent Steering Laws") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(eg)], keep=[hd, law, k1b, k2b, d3], rt=0.8)
             self.at(t, T[1][0])
@@ -1019,7 +1019,7 @@ class Lecture(LectureTools, LectureScene):
                "acceleration becomes a quadratic in time. The position becomes a quartic. The command of this law is "
                "derivation D four. In our example, the final target is a thrust acceleration, pointing straight up. "
                "Gravity stays separate.")
-        with self.S(txt, cite="Malyuta Survey §3.1, p. 32, Eq. (62); Everett & Iyer 2020, p. 3, Eqs. (8)–(9)") as t:
+        with self.S(txt, cite="Malyuta Survey §3.1; Everett & Iyer 2020, Heritage Descent Steering Laws") as t:
             T = self.sent_times(t, txt)
             self.play(FadeIn(axes), FadeIn(tfl), FadeIn(lbl), Create(e_line), run_time=1.2)
             self.play(FadeIn(la), FadeIn(cla), GrowArrow(aa), run_time=1.0)
@@ -1250,7 +1250,7 @@ class Lecture(LectureTools, LectureScene):
                "in time. Flown as feedback, it repeats its plan, and corrects errors as they come. Apollo added a final "
                "acceleration target, for the final attitude. And the final time is a trade. Search it for the least "
                "delta v, within the engine limit.")
-        with self.S(txt, cite="Malyuta Survey §3.1, pp. 31–32, Eqs. (60)–(61); Everett & Iyer 2020, pp. 3–4",
+        with self.S(txt, cite="Malyuta Survey §3.1; Everett & Iyer 2020, pp. 3–4",
                     tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.play(Indicate(th[0][1], color=ZMC, scale_factor=1.1), run_time=0.9)

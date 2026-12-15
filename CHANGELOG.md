@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Lecture videos: narration, slides and citations of 23 lectures now match
+  Markley & Crassidis and Vallado (source audit, `AUDIT-sources.md`); slides
+  no longer show a derivation result or a check-yourself answer.
+- Lecture videos: the source citation moved from the bottom-right corner,
+  where the players' controls cover it, to the top-right corner above the
+  heading (visual audit VIS-14). The visual audit of the render now reports
+  text that touches the citation. All 42 lectures are rendered again.
+
 ## [0.14.2] - 2026-12-15
 
 ### Added

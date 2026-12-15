@@ -117,7 +117,7 @@ motor numbers and layout differ, so derive your own matrix.)
   counter-clockwise rotor in FRD yourself (D7 depends on it).
 
 For one example vehicle, Lee et al. (§VII) give $k_{yaw} = 8.0\cdot10^{-3}$ m
-with $d = 0.315$ m. When $k_{yaw}$ is much smaller than $l/\sqrt2$, the same
+and a centre-to-rotor arm of 0.315 m (a plus layout, so the lever is the whole arm $l$). When $k_{yaw}$ is much smaller than $l/\sqrt2$, the same
 thrust differences give much less yaw torque than roll or pitch torque:
 **yaw has the least authority**. PX4 gives yaw a lower priority than roll
 and pitch in its attitude controller for this reason (parameter

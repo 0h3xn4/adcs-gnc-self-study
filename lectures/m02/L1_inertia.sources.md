@@ -83,7 +83,9 @@ frame-change example uses a turn about axis 1; the drill uses axis 3.
   minor axis 13.2° from b₂ in the b₂–b₃ plane, intermediate at 103.2°; `eigh`
   columns have det = −1; A_PB I A_PBᵀ = diag (asserted). Dial: H = I ω for ω in the
   b₂–b₃ plane, drawn as a direction; parallel at 13.2° and 103.2° (asserted).
-  About the minor axis H = 30.6 ω (asserted).
+  About the minor axis H = 30.6 ω (asserted). Quick check (since 2026-12-15,
+  SRC-V01-06): the question shows only ω along the minor axis (13.2° from b₂,
+  no H); H appears with the answer, along ω.
 - Triangle check: 143.6 ≤ 30.6 + 138.4 = 169.0; 6 > 2 + 3 (asserted); 200 random
   point-mass bodies satisfy the inequality, and a planar body gives equality (asserted).
 

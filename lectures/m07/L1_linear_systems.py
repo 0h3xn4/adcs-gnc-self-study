@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M04 L1 (same layout grid, helpers and col
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M04):
 
@@ -1321,7 +1321,7 @@ class Lecture(LectureTools, LectureScene):
         self.fitw(d2, CX1 - CX0 - 0.6)
         d2.move_to([0, 2.3, 0])
         txt = "The overshoot depends only on zeta. Derive the formula yourself, in derivation D two."
-        with self.S(txt, cite="lesson m07 L1; FBS §7.3, p. 7-19") as t:
+        with self.S(txt, cite="lesson m07 L1; FBS §7.3") as t:
             pg.clear_updaters()
             self.swap([FadeIn(d2)], keep=[hd, spa, pg, axs2, tk2, st2, one2, zv, st3, pkl], rt=0.9)
 

@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M07 L1-L4 (same layout grid, helpers and 
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M07):
 
@@ -1003,15 +1003,14 @@ class Lecture(LectureTools, LectureScene):
             self.at(t, T[2][0])
             self.play(Indicate(f_tau, color=TGT, scale_factor=1.06), run_time=1.2)
 
-        # yaw from rotor drag (generic rotor, no frame: the sign in FRD is the learner's job)
+        # yaw from rotor drag (generic rotor, no frame: the sign in FRD is the learner's job). Neutral colours
+        # (not the layout's spin colours) and a two-headed arc: the sketch shows the axis, not the direction (D7).
         rc = P3(-3.2, 0.2)
-        rotor = VGroup(ok(Circle(radius=1.3, color=BODY, stroke_width=5, fill_color="#13253d", fill_opacity=1).move_to(rc)),
+        rotor = VGroup(ok(Circle(radius=1.3, color=GREY_B, stroke_width=5, fill_color="#13253d", fill_opacity=1).move_to(rc)),
                        ok(Line(rc + 1.1 * LEFT, rc + 1.1 * RIGHT, color=WHITE, stroke_width=8)))
-        sp = ok(Arc(radius=1.65, start_angle=200 * D2R, angle=120 * D2R, arc_center=rc, color=BODY, stroke_width=7
-                    ).add_tip(tip_length=0.24))
-        re_ = ok(Arc(radius=1.65, start_angle=160 * D2R, angle=-120 * D2R, arc_center=rc, color=DMP, stroke_width=7
-                     ).add_tip(tip_length=0.24))
-        lre = Text("drag torque", font_size=TS, color=DMP).move_to(rc + np.array([0, 2.15, 0]))
+        re_ = ok(Arc(radius=1.65, start_angle=160 * D2R, angle=-120 * D2R, arc_center=rc, color=WHITE, stroke_width=7
+                     ).add_tip(tip_length=0.24).add_tip(tip_length=0.24, at_start=True))
+        lre = Text("drag torque", font_size=TS, color=WHITE).move_to(rc + np.array([0, 2.15, 0]))
         f_yaw = MathTex(r"|\tau_{z,i}| = k_{yaw}\,T_i", font_size=MT, color=DMP).move_to(P3(3.0, 1.4))
         txt = ("Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times "
                "the thrust.")
@@ -1081,9 +1080,10 @@ class Lecture(LectureTools, LectureScene):
                 .move_to(P3(x0 + D_LEE * sc / 2, y0)))
         bc = ok(Rectangle(width=max(C_LEE * sc, 0.08), height=0.5, stroke_width=0, fill_color=DMP, fill_opacity=1)
                 .move_to(P3(x0 + C_LEE * sc / 2, y0 - 1.2)))
-        ld = MathTex(rf"d = {D_LEE:.3f}\ \mathrm m", font_size=MS, color=BODY).move_to(P3(x0 + 1.6, y0 + 0.65))
+        ld = MathTex(rf"\text{{arm }} l = {D_LEE:.3f}\ \mathrm m", font_size=MS, color=BODY).move_to(P3(x0 + 1.6, y0 + 0.65))
+        ld.align_to(P3(x0 + 0.3, 0), LEFT)
         lc = MathTex(rf"k_{{yaw}} = {C_LEE * 1e3:.0f}\ \mathrm{{mm}}", font_size=MS, color=DMP).move_to(P3(x0 + 2.1, y0 - 1.85))
-        src = Text("Lee et al.: one quadrotor, drawn to scale", font_size=TS, color=GREY_B).move_to(P3(0, 2.3))
+        src = Text("Lee et al.: a plus-layout quadrotor, drawn to scale", font_size=TS, color=GREY_B).move_to(P3(0, 2.3))
         txt = ("The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point "
                "three one five meters from the center. Its yaw coefficient is only eight millimeters.")
         with self.S(txt, cite="Lee et al. §VII, p. 7") as t:
@@ -1094,9 +1094,10 @@ class Lecture(LectureTools, LectureScene):
             self.at(t, T[3][0])
             self.play(FadeIn(bc), FadeIn(lc), run_time=1.0)
 
-        rt = MathTex(rf"\frac{{d}}{{k_{{yaw}}}} = \frac{{{D_LEE:.3f}}}{{{C_LEE:.3f}}} \approx {RATIO4:.0f}",
+        rt = MathTex(rf"\frac{{l}}{{k_{{yaw}}}} = \frac{{{D_LEE:.3f}}}{{{C_LEE:.3f}}} \approx {RATIO4:.0f}",
                      font_size=MT, color=WHITE).move_to(P3(2.6, -1.6))
-        txt = ("For the same change in thrust, roll and pitch scale with the distance d. Yaw scales with k yaw. Let's "
+        txt = ("For the same change in thrust on this plus layout, roll and pitch scale with the whole arm, l. Yaw "
+               "scales with k yaw. Let's "
                "compute the ratio. It is about thirty nine.")
         with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)") as t:
             T = self.sent_times(t, txt)

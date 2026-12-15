@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M06 L1-L2 (same layout grid, helpers and 
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M06):
 
@@ -493,7 +493,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("The idea was first applied more than half a century ago, in an attitude reference system called Spars. "
                "It was later developed for NASA's Multimission Modular Spacecraft, and applied to a great number of "
                "space missions. A later survey calls it the method of choice for the great majority of applications.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 7; §XII, p. 27") as t:
+        with self.S(txt, cite="M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; §XII, p. 27") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(line[0])], keep=[sat, cap], rt=1.0)
             self.at(t, T[1][0])
@@ -1252,11 +1252,11 @@ class Lecture(LectureTools, LectureScene):
             self.play(Create(mark), run_time=1.0)
 
         kb = MathTex(r"K_\beta = P^-_{\beta\theta}\,H_\theta^T\,(HP^-H^T + R)^{-1}", font_size=MT, color=EST)
-        kb_l = Text("the link from chapter 2", font_size=TX, color=BAD)
+        kb_l = Text("the link from idea 2 (propagation)", font_size=TX, color=BAD)
         grp = VGroup(kb, kb_l).arrange(DOWN, buff=0.35)
         box = ok(SurroundingRectangle(grp, color=EST, buff=0.3, stroke_width=5, fill_color=BG, fill_opacity=1))
         VGroup(box, grp).move_to([0.6, 0.6, 0])
-        txt = ("The path is the correlation from chapter two. The bias rows of K are P beta theta, times H theta "
+        txt = ("The path is the correlation from idea two. The bias rows of K are P beta theta, times H theta "
                "transpose, times the same inverse as before. Propagation built that link, and the update uses it.")
         with self.S(txt, cite="M&C §6.2.4, p. 257, Table 6.3 (gain with H = [Hθ 0])", tone="plain") as t:
             T = self.sent_times(t, txt, "plain")

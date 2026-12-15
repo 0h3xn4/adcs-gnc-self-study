@@ -64,7 +64,7 @@ part of `gnc.c`.
 
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
-| 1 | LADEE's core flight software was developed model-based (on top of hand code, GOTS and COTS elements, §II) (models built in a graphical modelling package, Simulink); C code was generated automatically from the models and tested in real-time processor-in-the-loop and hardware-in-the-loop test beds (HIL with engineering development units of the flight avionics, §V). | Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3 | text |
+| 1 | LADEE's spacecraft control software was developed model-based (Simulink applications autocoded and integrated with the hand-coded Core Flight Executive and Core Flight Software through a hand-coded Simulink Interface Layer, with GOTS and COTS elements, §II, Fig. 2 text) (models built in a graphical modelling package, Simulink); C code was generated automatically from the models and tested in real-time processor-in-the-loop and hardware-in-the-loop test beds (HIL with engineering development units of the flight avionics, §V). | Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3 | text |
 | 2 | Recap of L2: the flight software sees only sensor outputs (course rule); the rate PID is the innermost, fastest loop (lesson L2; inner loop faster than the outer one, FBS Ex. 12.9: 10 times the bandwidth); a complementary filter fuses a fast but drifting sensor with a slow but accurate one (gyro propagation, accelerometer correction: course algorithm). | lesson m10 L2; FBS Ex. 12.9, p. 12-28; FBS §15.4, p. 15-23 | text |
 | 3 | MISRA C Dir 4.12 ("Dynamic memory allocation shall not be used") and Rule 21.3 (no `<stdlib.h>` allocation functions): free memory of a long-running system can fill with small fragments until an out-of-storage condition; allocation latency is variable. Power of Ten Rule 3: no dynamic memory allocation after initialization. Allocation at system start-up only (the JSF C++ recommendation) lets the memory-sufficiency check run during start-up with the other self-tests. | Bagnara et al. 2021, §III-G, pp. 7–8; Holzmann P10, Rule 3, pp. 2–3 | text; page image (p. 8) |
 | 4 | MISRA C Rule 17.2: functions shall not call themselves, directly or indirectly; recursion complicates bounding the maximum stack size; stack overflow is serious and potentially catastrophic. Power of Ten Rule 1 (no direct or indirect recursion; without recursion the call graph is acyclic) and Rule 2 (a fixed upper bound on every loop); Rule 3 rationale: without recursion an upper bound on stack use can be derived statically. | Bagnara et al. 2021, §III-G, p. 8; Holzmann P10, Rules 1–3, pp. 2–3 | text; page image (p. 8) |
@@ -192,7 +192,10 @@ notebook pointer.
   1.8-wide request, so the picture matches "until a request no longer fits".
   The recap thumbnail heap was filled the same way.
 - #1 (UNSUPPORTED): narration now says "the core flight software began as
-  models" (Gundy-Burlet §II: the model-based part is layered on hand code,
+  models" (2026-12-15, source audit SRC-V09-01: now "the
+  spacecraft control software began as models", because in Gundy-Burlet §II
+  "Core Flight Software" names the hand-coded layer; the models are the
+  spacecraft control applications) (Gundy-Burlet §II: the model-based part is layered on hand code,
   GOTS and COTS) and "with hardware in the loop" (§V: engineering development
   units of the flight avionics), not "flight hardware".
 - #35 (UNSUPPORTED): the rows are relabelled "A, run 1", "A, run 2" and "B",

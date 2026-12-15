@@ -103,3 +103,14 @@ Heard as written: Geos three ("Geos 3"), Hawaii, Herrick Gibbs, Gauss's, rho, ep
 - #38: the book's condition also includes "the calibration values are correct".
 - #44 screen: "station off by 500 m → orbit off by ≥ 500 m, unless estimated"; "state errors grow with time (force models)".
 - #43: "Let's run a thousand fits" while each run is one linearized correction from the truth; the screen says "(linearised fits)", so no change is required.
+
+## Changes 2026-12-15 (source audit)
+
+- SRC-V07-05: D5 slide ("Its elements are your derivation, D five"): on-screen citation
+  "Vallado §10.7; lesson m08 L4" (was "…, p. 805, Eq. (10-41)", which prints the elements).
+  The page stays in the sources table (row 13).
+- SRC-V07-06: the "position sigma vs passes" chart (log axis 1–1000 m): the one-pass bar,
+  clipped at the top of the axis (true value above 10⁷ m, Λ singular; asserts kept), now
+  carries an axis-break mark (two background-coloured slanted gaps near its top), drawn with
+  the bar, so it no longer reads as 1000 m. The label "not determined (Λ singular)" and the
+  narration are unchanged.

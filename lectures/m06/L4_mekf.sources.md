@@ -52,7 +52,7 @@ Markley et al. 2005 p. 6: the choices differ only at third order).
 | # | claim (paraphrase) | source + location | how checked |
 |---|---|---|---|
 | 1 | The filter that combines gyro and vector sensors is called the multiplicative EKF (MEKF). | M&C §6.1.3, p. 239 | text + page image |
-| 2 | The idea was first applied in 1969 to SPARS (Space Precision Attitude Reference System), later developed for NASA's Multimission Modular Spacecraft, and widely applied to a great number of space missions. A survey calls the MEKF the method of choice for the great majority of applications. | M&C §6.1.3, p. 239; Markley et al. 2005, §II.C, p. 7; §XII, p. 27 | page image (M&C); text (Markley; the SPARS/MMS sentence is on p. 7 of 32, p. 6 ends with Eq. 20) |
+| 2 | The idea was first applied in 1969 to SPARS (Space Precision Attitude Reference System), later developed for NASA's Multimission Modular Spacecraft, and widely applied to a great number of space missions. A survey calls the MEKF the method of choice for the great majority of applications. | M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; §XII, p. 27 | page image (M&C); text (Markley; the SPARS/MMS sentence is on p. 7 of 32, p. 6 ends with Eq. 20) |
 | 3 | Recap of L3: two non-parallel vectors fix the attitude; Davenport's q-method takes the eigenvector for the largest eigenvalue; each vector gives information only across itself (no information about rotation about itself). | M&C §5.1, p. 184; §5.3.1, p. 188, Eq. (5.23); §5.5.2, pp. 206–207, Eq. (5.114) | page images |
 | 4 | The obvious state includes the quaternion as four of its components (with the bias: seven numbers). | M&C §6.1.2, p. 237 (Eq. 6.1 and text) | page image |
 | 5 | An additive update q̂⁺ = q̂⁻ + K[…] cannot keep the unit norm in general. | M&C §6.1.2, p. 237, Eq. (6.1) | page image; numeric example computed |
@@ -160,7 +160,7 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
   δθ̇ = −[ω̂×]δθ − Δβ − η_v.
 - The lesson cites Eq. (12.131) as P⁻ = ΦP⁺Φᵀ + Q_d; M&C write Υ Q Υᵀ for the
   last term (Υ = I here).
-- Markley et al. 2005 (p. 7) say the MEKF was first used in SPARS in 1969 and
+- Markley et al. 2005 (§III.C, p. 7) say the MEKF was first used in SPARS in 1969 and
   "discussed in detail in Refs. 6 and 7" (ref. 6 = Lefferts, Markley & Shuster
   1982), consistent with the lesson.
 
@@ -207,8 +207,9 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
 
 ## Changes after verification v1
 
-- #2: on-screen cite Markley et al. 2005 §II.C p. 6 → p. 7 (also row 2 and
-  "Lesson text versus book").
+- #2: on-screen cite Markley et al. 2005 §II.C p. 6 → §III.C p. 7 (also row 2
+  and "Lesson text versus book"; the section number was corrected on
+  2026-12-15, see below).
 - #40: the start error (5, −3, 4)° is a 7.07° rotation: narration "a start
   about seven degrees off", screen "start 7° off" (from START_DEG, asserted).
   No other number depends on it.
@@ -219,3 +220,15 @@ conventions agree (Eqs. 6.11, 6.12, 6.16, 6.23–6.28, 6.24, 6.35, 6.48–6.51,
   as white dashed lines on top of the estimates; the bias marker in the reset
   picture now moves in the direction of the sign of Δβ̂⁺ (all three negative,
   asserted).
+
+## Changes after the source audit (2026-12-15)
+
+- SRC-V05-02: the block at the gain K_β (cite M&C §6.2.4, p. 257) said "the
+  correlation from chapter two", and the slide said "the link from chapter 2".
+  The lecture calls its parts "ideas", and "Chapter 2" can be read as M&C
+  Chapter 2 or Module 2. Narration now: "the correlation from idea two";
+  slide: "the link from idea 2 (propagation)". No claim changed.
+- Row 2 (on-screen cite of the SPARS block): the SPARS/MMS sentence of
+  Markley et al. 2005 is in §III.C "Multiplicative EKF" (Section III is
+  "Extended Kalman Filter"), p. 7, not §II.C. Cite now "Markley et al. 2005,
+  §III.C, p. 7" (text of NTRS 20050212421 read at the heading).

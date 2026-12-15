@@ -116,3 +116,14 @@ Consistent in count with the lecture (26 rows; row 26 covers the two recap block
 - #24: define d_k or write r_k − r_cm.
 - #36: "any perpendicular pair" omits M&C's "right-handed triad with e3".
 - Ch. 3: b₃ is drawn in the same blue as H; consider another colour for the body axis.
+
+## Change 2026-12-15 (source audit SRC-V01-06)
+
+- Quick check "Spin the spacecraft about its minor axis. Where does H point?"
+  (about 06:56–07:04): the dial still showed ω and H of the previous
+  non-principal example (ω at 70°, H apart from it) during the question. Now
+  the dial is set to the minor axis (13.2° from b₂, `TILT`) before the
+  question and shows only ω and its label; H and its label fade in with the
+  answer, along ω, next to "H = 30.6 ω" (eigenvalue 30.57, asserted; M&C §3.3.2,
+  p. 82). Narration unchanged. Lead: check the question frame (ω only) and the
+  answer frame (H on ω, labels on opposite sides).

@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M02 L1-L4 (same layout grid, helpers and 
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01 and M02):
 
@@ -434,7 +434,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("A quick look back at the last lesson. Runge Kutta four gives every stage its own time and its own "
                "state. Halve a small step, and the error drops about sixteen fold. And the drift of a quantity that "
                "should stay constant is a free health check.")
-        with self.S(txt, cite="Vallado §8.5, p. 529, Eq. (8-6); M&C §3.3.1, p. 79, Eq. (3.58)") as t:
+        with self.S(txt, cite="Vallado §8.5, p. 529, Eq. (8-6); lesson m02 L4 (conservation drift)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(h_back)], rt=0.8)
             for k in range(3):
@@ -612,7 +612,8 @@ class Lecture(LectureTools, LectureScene):
         cl = Text("Cowell's formulation", font_size=TS, color=GREY_B).next_to(cow, DOWN, buff=0.25)
         txt = ("For a computer, write it as six first order equations. The state holds position and velocity. Its "
                "derivative holds the velocity, and the gravity term. In Module four, the perturbations simply add to "
-               "this acceleration. Vallado calls this Cowell's formulation.")
+               "this acceleration. Written as one second order equation, this is called Cowell's formulation. The six "
+               "first order equations are a variation of it.")
         with self.S(txt, cite="Vallado §8.4, pp. 525–526, Eq. (8-3)") as t:
             T = self.sent_times(t, txt)
             sat2 = Dot(sp, radius=0.13, color=WHITE)

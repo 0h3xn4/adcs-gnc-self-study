@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M04/M05 (same layout grid, helpers and co
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M05):
 
@@ -823,7 +823,7 @@ class Lecture(LectureTools, LectureScene):
         rule.move_to([RX, 0.0, 0])
         with self.S("Near zero, switch to a series. Its terms are your derivation, D three. The lesson check wants a "
                     "relative error below ten to the minus twelve, everywhere.",
-                    cite="Vallado §2.2.4, p. 63 (Algorithm 1); lesson m08 L2", tone="key") as t:
+                    cite="Vallado §2.2.4; lesson m08 L2", tone="key") as t:
             self.swap([FadeIn(rule)], keep=[hd, regions, fr, cC, cS, lC, lS, d1, d2, v1, v2], rt=0.8)
             self.play(Circumscribe(rule[0], color=PC, stroke_width=5, buff=0.12), run_time=1.5)
 
@@ -1061,7 +1061,7 @@ class Lecture(LectureTools, LectureScene):
         me.move_to([RX, 1.2, 0])
         txt = ("Among all ellipses through these two points, one has the smallest semi-major axis. That is the minimum energy transfer. "
                "Its size is your derivation, D two.")
-        with self.S(txt, cite="Vallado §7.6.1, pp. 470, 472–473") as t:
+        with self.S(txt, cite="Vallado §7.6.1") as t:
             self.swap([FadeIn(me)], keep=[hd, earth, a1, a2, l1, l2, leg, cm] + list(arcs.values()), rt=0.8)
 
         # short way / long way: two large panels on the left, the angle rule in the right column

@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M04 L1 (same layout grid, helpers and col
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M04):
 
@@ -941,17 +941,23 @@ class Lecture(LectureTools, LectureScene):
         self.fitw(low, RW - 0.2)
         low.move_to([RX, 0, 0]).align_to([0, CY0 + 0.1, 0], DOWN)
         assert low.get_top()[1] < eqs[2].get_bottom()[1] - 0.05, (low.get_top()[1], eqs[2].get_bottom()[1])
-        crb = Text("Cramér–Rao bound reached", font_size=TS, color=GREY_B)
+        # SRC-V05-01: the caption carries the Gaussian-noise condition (two lines: one line is wider than RW - 0.2)
+        crb = VGroup(Text("Gaussian noise:", font_size=TS, color=GREY_B),
+                     Text("Cramér–Rao bound reached", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
         self.fitw(crb, RW - 0.2)
-        txt = ("With W equal to R inverse, the estimate is unbiased. Its covariance is H transpose, times R inverse, times "
-               "H, inverted. For Gaussian noise, no unbiased estimator can do better. That is the Cramer Rao bound.")
+        txt = ("The estimate is unbiased for any weights, because the noise has zero mean. With W equal to R inverse, its "
+               "covariance is H transpose, times R inverse, times H, inverted. For Gaussian noise, this covariance is "
+               "the Cramer Rao bound. No unbiased estimator can do better.")
         with self.S(txt, cite="M&C §12.3.2, p. 452, Eq. (12.83); §12.3.4, pp. 455–456, Eqs. (12.98)–(12.102)") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(xh), FadeIn(xv)], keep=[hd, model[0], frame, *st[:2], slab[0], slab[1], eqs, ne], rt=0.8)
             self.at(t, T[1][0])
             self.play(FadeOut(eqs[0]), FadeIn(pf), Create(e2), run_time=1.5)
             self.at(t, T[2][0])
-            crb.move_to(eqs[0])
+            crb.move_to(eqs[0])                            # centred in the gap: both neighbours keep a clear margin
+            crb.set_y(0.5 * (model[0].get_bottom()[1] + eqs[1].get_top()[1]))
+            assert crb.get_bottom()[1] > eqs[1].get_top()[1] + 0.1, (crb.get_bottom()[1], eqs[1].get_top()[1])
+            assert crb.get_top()[1] < model[0].get_bottom()[1] - 0.1, (crb.get_top()[1], model[0].get_bottom()[1])
             self.play(FadeIn(crb), run_time=1.0)
 
         txt = ("Look at this formula once more. It holds no measured values. So you know how good the answer will be, "

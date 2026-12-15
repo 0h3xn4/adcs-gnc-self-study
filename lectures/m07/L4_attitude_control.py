@@ -4,7 +4,7 @@ Built on the approved M01 lectures and the later ones (same layout grid, helpers
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M07):
 
@@ -706,7 +706,7 @@ class Lecture(LectureTools, LectureScene):
         txt = ("On one axis, with small errors, this is the classic mass, spring and damper. But here is the trap. The "
                "spring pulls on the vector part, and that is only half the angle. Keep the one half when you choose "
                "the gains. Derivation D six asks you for the damping ratio.")
-        with self.S(txt, cite="M&C §12.2.1.1, pp. 438–439, Eqs. (12.55)–(12.58); §6.2.1.1, p. 241, Eq. (6.16)") as t:
+        with self.S(txt, cite="M&C §12.2.1.1; §6.2.1.1") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(wall), FadeIn(spring), FadeIn(mass), FadeIn(damp), FadeIn(xa), FadeIn(xl)], keep=[hd, eul], rt=1.2)
             self.at(t, T[2][0])
@@ -1121,7 +1121,7 @@ class Lecture(LectureTools, LectureScene):
         rr.move_to(P3(3.3, 0.6))
         txt = ("Now the limits. A big error with stiff gains asks for more torque than the actuator can give. Clip "
                "each axis, and the direction of the torque turns. Scale the whole vector, and the direction stays.")
-        with self.S(txt, cite="M&C §7.1, p. 287") as t:
+        with self.S(txt, cite="M&C §7.1, p. 287 (limits); lesson m07 L4, Torque saturation; angles computed") as t:
             T = self.sent_times(t, txt)
             self.swap([FadeIn(axs), FadeIn(t1), FadeIn(t2), FadeIn(box), FadeIn(circ)], keep=[hd], rt=1.0)
             self.at(t, T[1][0])

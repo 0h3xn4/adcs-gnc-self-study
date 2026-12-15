@@ -116,3 +116,19 @@ Consistent in count with the lecture (37 numbered rows + 6a, 14a, 34a for 36 cit
 - #4: "that proof" → "the energy proof of lesson four".
 - #32: cite Demirbilek §II, pp. 1–2.
 - #8–#16: the gust picture (#7) is never resolved; fine as motivation, but the lecture makes no disturbance claim (correctly, see lesson issue 1).
+
+## Changes 2026-12-15 (source audit)
+
+- SRC-V07-03: symbol clash fixed. The workspace slide keeps d = l/√2 (X layout). The yaw
+  slides now write Lee et al.'s centre-to-rotor distance as the arm l: label "arm l = 0.315 m",
+  ratio "l / k_yaw = 0.315/0.008 ≈ 39", caption "Lee et al.: a plus-layout quadrotor, drawn to
+  scale"; narration "For the same change in thrust on this plus layout, roll and pitch scale
+  with the whole arm, l." Source: Lee et al. §II, p. 2, Eq. (1) (rotors on b₁, b₂: the roll and
+  pitch rows use d = centre-to-rotor distance; text layer read), §VII, p. 7 (values). The
+  number 39 is unchanged (assert kept); on an X layout the lever would be l/√2 (ratio 27.8),
+  which the lecture does not claim. The lesson text still writes "d = 0.315 m" for Lee's arm
+  (noted in the sources file for the owner).
+- SRC-V07-04: the drag-torque sketch no longer uses the layout's spin colours: rotor outline
+  grey, the "drag torque" arc white with tips at both ends (axis only, no direction), so it
+  gives no hint for the sign that D7 needs. The unused spin arc was removed. Narration
+  unchanged.

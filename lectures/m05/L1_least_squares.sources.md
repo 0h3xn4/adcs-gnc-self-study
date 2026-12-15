@@ -65,7 +65,7 @@ fusion, no `inv(H.T @ H)` answer). It names D1, D2, the notebook and
 | 13 | Key: Cholesky needs a positive definite P; for a semi-definite P use the eigen decomposition. | NFBP App. A, pp. 105–106, Eqs. (A.4), (A.7) | page images |
 | 14 | Least squares was developed by Gauss and Legendre in the early nineteenth century; model y = Hx + v, R = E{vvᵀ}, zero-mean noise. | M&C §12.3.2, pp. 451–452, Eqs. (12.78)–(12.79) | page images |
 | 15 | Least squares minimises the weighted sum of squared residuals; setting the derivative to zero gives x̂ = (HᵀR⁻¹H)⁻¹HᵀR⁻¹y (shown as the normal equations); measurement statistics weight the relative importance of measurements. | M&C §12.3.2, p. 452, Eqs. (12.80)–(12.81); §12.3.1, p. 451 | page images |
-| 16 | With W = R⁻¹ the estimate is unbiased; its covariance is P = (HᵀR⁻¹H)⁻¹; this equals the Cramér–Rao lower bound (Gaussian likelihood of Eq. 12.92), so the estimator is efficient: no unbiased estimator does better. | M&C §12.3.2, p. 452, Eq. (12.83); §12.3.4, pp. 454–456, Eqs. (12.92), (12.98)–(12.102) | page images |
+| 16 | The estimate is unbiased for any weights, because the noise has zero mean (substitute Eq. 12.78: the step of Eq. 12.83 works for any W; M&C do it for W = R⁻¹). With W = R⁻¹ its covariance is P = (HᵀR⁻¹H)⁻¹; for Gaussian noise (likelihood of Eq. 12.92) this equals the Cramér–Rao lower bound, so the estimator is efficient: no unbiased estimator does better. | M&C §12.3.2, p. 452, Eq. (12.83); §12.3.4, pp. 454–456, Eqs. (12.92), (12.98)–(12.102) | page images |
 | 17 | P does not depend on the observations; the performance can be evaluated before any measurements are taken. | M&C §12.3.4, p. 456; §12.3.6, p. 462 | page images |
 | 18 | HᵀR⁻¹H is the Fisher information matrix; information from a new measurement subset adds: P⁻¹_{k+1} = P⁻¹_k + HᵀR⁻¹H. | M&C §12.3.3, p. 453, Eq. (12.86); §12.3.4, p. 456, Eq. (12.100) | page images; numeric (asserted) |
 | 19 | Key: weight by the inverse covariance; information adds and P is its inverse; this is the bridge to the Kalman filter (sequential least squares). | M&C Eqs. (12.80), (12.86), (12.100), (12.102); §12.3.3, p. 453 | page images |
@@ -119,7 +119,7 @@ fusion, no `inv(H.T @ H)` answer). It names D1, D2, the notebook and
 | `HᵀWH x̂ = HᵀW y` (normal equations) | M&C p. 452, Eq. (12.81) multiplied by HᵀR⁻¹H |
 | `W = R⁻¹ = diag(4, 1)` | M&C Eq. (12.80); values computed |
 | `P = (HᵀR⁻¹H)⁻¹` | M&C p. 456, Eq. (12.102) |
-| "Cramér–Rao: no unbiased estimator does better" | M&C pp. 455–456, Eqs. (12.98)–(12.102) |
+| "Gaussian noise: Cramér–Rao bound reached" | M&C p. 454, Eq. (12.92) (Gaussian likelihood); pp. 455–456, Eqs. (12.98)–(12.102) |
 | `P⁻¹ = F₁ + F₂ + F₃` | M&C p. 453, Eq. (12.86); p. 456, Eq. (12.100) (F = HᵀR⁻¹H) |
 | `cond(H) ≈ 11`, `1° apart: cond(H) > 100` | computed (2-norm condition number, Ipsen p. 1 footnote 2) |
 | `HᵀH x̂ = Hᵀy`, `cond(HᵀH) = cond(H)²`, "numerically singular once cond(H) ≥ 10⁷ (double precision)" | Ipsen p. 1, Eq. (1.2) and the next sentence |
@@ -240,3 +240,16 @@ The verifier's report (`L1_least_squares.verification.md`) found 2 WRONG,
   condition number, QR, orthonormal, upper triangular, Thornton, JPL, ten to
   the seventh: all heard correctly.
 - Respelling requests: none.
+
+## Changes after the source audit (2026-12-15)
+
+- SRC-V05-01 (row 16, chapter "4 · Weighted least squares"): the narration
+  tied unbiasedness to W = R⁻¹, and the caption "Cramér–Rao bound reached"
+  dropped the Gaussian-noise condition. Unbiasedness holds for any weight
+  matrix (zero-mean noise, substitution as in M&C Eq. 12.83, p. 452); W = R⁻¹
+  gives P = (HᵀR⁻¹H)⁻¹ (Eq. 12.102); equality with the Cramér–Rao bound needs
+  Gaussian noise (§12.3.4, pp. 454–456, Eqs. 12.92, 12.98–12.102). Narration
+  and caption now say this, as the fixed lesson `lessons/m05/L1` does. The
+  caption is two lines ("Gaussian noise:" / "Cramér–Rao bound reached")
+  because one line is wider than the right column at the 30 pt minimum.
+

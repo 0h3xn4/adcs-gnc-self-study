@@ -62,7 +62,7 @@ lesson's Read section and are used at that level.
 | 15 | A(q) is quadratic, so q and −q give the same attitude matrix (2:1 mapping). | M&C §2.9.3, p. 47 | page image; numeric |
 | 16 | Plain words: every attitude has two quaternions, on opposite sides (M&C: opposite hemispheres of S³). | M&C §2.9.3, p. 47 | page image |
 | 17 | Restricting to q4 ≥ 0 makes a smoothly varying quaternion jump; the 2:1 mapping cannot be removed without discontinuities; M&C call it a minor annoyance. | M&C §2.9.3, pp. 47–48 | page images |
-| 18 | Quick check: q = [0, 0, 0, −1] is no rotation (minus the identity quaternion), A(q) = I. | M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 47 | page images; numeric (asserted) |
+| 18 | Quick check: q = [0, 0, 0, −1] is no rotation (minus the identity quaternion), A(q) = I. During the question the body frame, the axis e and the circle point are hidden (only N and the empty circle stay); the answer shows them at φ = 360°, i.e. q = (0, 0, 0, −1) (since 2026-12-15, SRC-V01-04). | M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 47 | page images; numeric (asserted) |
 | 19 | Key: q and −q are the same attitude; every attitude has exactly two quaternions. | M&C §2.9.3, p. 47 | page image |
 | 20 | Lesson 1 chain: A_CN = A_CB A_BN. | M&C §2.4, p. 27, Eq. (2.47) | as in L1/L2 sources |
 | 21 | The course uses M&C's product ⊗; with it A(q ⊗ p) = A(q) A(p), the same order as matrix multiplication. | M&C §2.7, p. 37, Eq. (2.82a); §2.9.3, p. 47, Eq. (2.133) and text after it | page images |

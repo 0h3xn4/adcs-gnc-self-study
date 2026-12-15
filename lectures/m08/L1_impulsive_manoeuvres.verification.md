@@ -98,3 +98,11 @@ Consistent in count with the lecture (23 rows for 27 cited blocks; rows 4a, 6a, 
 - #6: add "§6.3, p. 321" to the cite for "same position, new velocity".
 - #3: FBS §12.6 is a roll-inside-position cascade; the rate-inside-attitude split comes from the m07 L5 lesson, which is cited.
 - #7: Vallado calls g "gravity" and I_sp g "exhaust velocity"; "g zero" and "effective" are the lesson's words.
+
+## Changes 2026-12-15 (source audit)
+
+- Sources file, "Lesson text versus book": the remark on the lesson's Example 6-1 vs 6-2
+  comparison was out of date. The lesson now compares Example 6-2 (1.03 → 60 ER, about
+  594 h) with a Hohmann transfer between the same two orbits (about 119 h, 3.97 km/s;
+  recomputed 118.7 h, 3.966 km/s with μ = 398600.4418 km³/s², R⊕ = 6378.137 km). The note
+  now says so. The lecture was not changed.

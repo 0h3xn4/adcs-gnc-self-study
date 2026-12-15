@@ -93,3 +93,15 @@ No spoiler found. Not shown or spoken: any element of Φ or x(t) (D7: empty grid
 - "in track" heard as "intract" in #36 (398–403 s); heard correctly elsewhere. Low priority.
 - "Clohessy" (#9, 118–122 s) transcribed "Chlohesi": a rare name, so the transcript cannot judge it; a human should listen once.
 - "Simulations" (#1) is heard correctly when cut alone ("simulation showed"); "brakes" → "breaks" is a homophone. LDEF, Coriolis, Hill's, Monte Carlo, linearize, secular, sigma: heard correctly.
+
+## Changes 2026-12-15 (source audit)
+
+- SRC-V07-05: D7 slide ("Its radial row is your derivation, D seven"): on-screen citation
+  "lesson m08 L5; Vallado §6.8.1" (was "pp. 396–397 (Algorithm 48)"; p. 397 prints x(t)).
+  D8 slide and its key block: "Vallado §6.8.1; §6.8.2; lesson m08 L5" and "lesson m08 L5;
+  Vallado §6.8.2" (was p. 396 / p. 407; p. 407, item 4, prints the condition). Pages stay in
+  the sources table (rows 13, 16, 17).
+- "Actual motor firings are not ideal" (chapter on errors): citation corrected to Vallado
+  §8.6.5, p. 591 (was §8.6.4). p. 591 lies in §8.6.5 "Other Perturbations" (starts p. 584;
+  §8.6.4 is "Solar-Radiation Pressure", pp. 578–583; §8.7 starts lower on p. 591); checked in
+  the text layer and the table of contents. Sources row 22 updated.

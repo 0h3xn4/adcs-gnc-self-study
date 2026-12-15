@@ -103,3 +103,16 @@ Rows match the lecture's cited blocks. Changes needed with the lecture fixes: ro
 - #14: the kinematics is spoken but not shown.
 - #20: "with these gains" (the number depends on the hidden simulation gains).
 - #25: add Su & Zhang §I, p. 2 to the cite.
+
+## Changes 2026-12-15 (source audit)
+
+- SRC-V07-02: the saturation slide ("Clip each axis, and the direction of the torque turns.
+  Scale the whole vector, and the direction stays.") cited only M&C §7.1, p. 287, which names
+  saturation limits but does not compare clipping with scaling. The citation is now
+  "M&C §7.1, p. 287 (limits); lesson m07 L4, Torque saturation; angles computed": the
+  direction claim is geometry, shown by the computed angles (18° → 39° clipped, 18° scaled,
+  asserted). Sources row 26 updated.
+- SRC-V07-05: D6 slide ("Derivation D six asks you for the damping ratio"): on-screen
+  citation is now "M&C §12.2.1.1; §6.2.1.1" (was pp. 438–439, Eqs. (12.55)–(12.58); p. 241,
+  Eq. (6.16)), because pp. 438–439 print the single-axis damping ratio. Pages stay in the
+  sources table (row 10). No narration or number changed.

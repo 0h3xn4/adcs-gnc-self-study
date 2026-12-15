@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M10 L2 (same layout grid, helpers and col
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M10 L2):
 
@@ -428,7 +428,7 @@ class Lecture(LectureTools, LectureScene):
         arrs = VGroup(*[ok(arrow2(stages[i].get_right() + 0.05 * RIGHT, stages[i + 1].get_left() + 0.05 * LEFT,
                                   NC, 5, 0.18)) for i in range(2)])
         cap = Text("processor and hardware in the loop", font_size=TS, color=NC).move_to([0, -2.5, 0])
-        txt = ("Welcome to Module ten, lesson three. On NASA's Ladee mission, the core flight software began as models. "
+        txt = ("Welcome to Module ten, lesson three. On NASA's Ladee mission, the spacecraft control software began as models. "
                "A tool then generated C code from those models. That code was tested on real-time processors, and "
                "with hardware in the loop.")
         with self.S(txt, cite="Gundy-Burlet 2013, abstract, p. 1; §II, pp. 2–3") as t:

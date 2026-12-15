@@ -4,7 +4,7 @@ Built on the approved M01 lectures and M05 L1-L3 (same layout grid, helpers and 
 
 - heading band   y in [3.0, 3.75]           (chapter heading only)
 - content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y < -3.25, bottom right    (never content)
+- citation band  y > 3.70, top right, above the heading (never content)
 
 Rules kept by the code (as in M01-M05):
 
@@ -1357,16 +1357,22 @@ class Lecture(LectureTools, LectureScene):
             self.at(t, T[2][0])
             self.play(FadeIn(fp[2]), run_time=1.0)
 
+        # source audit (2026-12-15): "no larger, equal at the last step" (M&C p. 468, Eqs. 12.138b-12.139), not "smaller"
         k5 = VGroup(Text("filter: the past", font_size=40, color=BC),
-                    Text("smoother: all the data, a smaller covariance", font_size=40, color=EC)).arrange(DOWN, buff=0.4)
+                    VGroup(Text("smoother: all the data, a covariance no larger,", font_size=40, color=EC),
+                           Text("equal at the last step", font_size=40, color=EC)).arrange(DOWN, buff=0.2)
+                    ).arrange(DOWN, buff=0.4)
         self.fitw(k5, CX1 - CX0 - 0.6)
         k5.move_to([0, 0.2, 0])
-        txt = "The filter uses the past. The smoother uses all the data, and its covariance is smaller."
-        with self.S(txt, cite="M&C §12.3.7.3, p. 468", tone="key") as t:
+        txt = ("The filter uses the past. The smoother uses all the data. Its covariance is never larger than the "
+               "filter's, and equal at the last step.")
+        with self.S(txt, cite="M&C §12.3.7.3, p. 468, Eqs. (12.138b)–(12.139)", tone="key") as t:
             T = self.sent_times(t, txt, "key")
             self.swap([FadeIn(k5[0])], keep=[hd], rt=1.0)
             self.at(t, T[1][0])
-            self.play(FadeIn(k5[1]), run_time=1.0)
+            self.play(FadeIn(k5[1][0]), run_time=1.0)
+            self.at(t, T[2][0])
+            self.play(FadeIn(k5[1][1]), run_time=1.0)
 
     # ==================================================================
     # Recap

@@ -97,3 +97,16 @@ Consistent in count with the lecture (32 rows = 32 cited blocks). Row 1 says "fi
 - #35: the label "Hamilton's product (M&C write ⊙)" reads as identity; M&C say "corresponds to".
 - #47: p.313 notes that the signum fix is not robust to noise near 180°.
 - #48/#50: arccos is the form the lesson warns about for tiny angles (it points to 2 atan2(|δq_v|, |δq4|)); the lecture's examples are not tiny, so no change is required.
+
+## Change 2026-12-15 (source audit SRC-V01-04)
+
+- Quick check "q = (0, 0, 0, −1): which attitude?" (about 05:16–05:32): the
+  picture kept the previous attitude (body frame turned, circle point about
+  160° from +q4) while the question was asked. Now the body frame B, the axis
+  e and the circle point fade out with the question (N and the empty circle
+  stay). The answer block sets φ = 360° and fades B and the point back in:
+  B on N (A = I) and the point on −q4. New assert: quat(e, 360°) =
+  (0, 0, 0, −1); A_q((0, 0, 0, −1)) = I was already asserted (M&C §2.7, p. 39,
+  Eq. 2.90; §2.9.3, p. 47). Narration unchanged. Lead: check the frames at the
+  question (no rotated frame) and at the answer (B fades in on N, not
+  rotated, and the point at −q4).
