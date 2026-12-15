@@ -112,10 +112,11 @@ Allan deviation of each term (Hu et al. 2026, Eqs. 13–16; Nirmal et al.
 
 ## Review
 
-Run `/examine m05 project` and mention that the lab is done. The examiner
-asks how you read $N$ and $K$ from the plot, what the curve does at short
-$\tau$ and why, and how $N$ turns into the discrete noise of your filter. It does
-not fit the curves for you.
+Add the lab to your project review (`projects/m05/REVIEW.md`): be ready to
+explain how you read $N$ and $K$ from the plot, what the curve does at short
+$\tau$ and why, and how $N$ turns into the discrete noise of your filter.
+Optional: with Claude Code, run `/examine m05 project` and mention that the
+lab is done; it asks about these points and does not fit the curves for you.
 
 ## Sources
 

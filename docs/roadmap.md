@@ -6,9 +6,9 @@ the 6–12 month window.
 
 Each module has the same parts: 3–5 lessons (10-minute read, graded code,
 sympy-checked derivations, drills), one portfolio project, timed interview
-questions, and a Claude oral exam. All 10 modules exist. After each module
-exam, ask Claude Code to adjust the next module to your weak points (tool
-work, see `CLAUDE.md`).
+questions, and an offline module exam (`gnclab exam`). All 10 modules
+exist. Optional: after each module exam, ask Claude Code to adjust the
+next module to your weak points (tool work, see `CLAUDE.md`).
 
 | # | Module | Weeks | Main skills | Drone track | Reference check |
 | --- | --- | --- | --- | --- | --- |

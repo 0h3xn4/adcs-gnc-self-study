@@ -48,7 +48,10 @@ convention, and you must document every convention difference you find.
 
 ## Review
 
-When all boxes are ticked, open Claude Code in this repo and run
-`/examine m01 project`. The examiner reads your project files and grades
-them against these criteria. It points to weaknesses but does not fix
-them.
+When all boxes are ticked, review the project yourself, offline: for each
+acceptance criterion, write down the evidence (file and line, test output,
+plot) in a short `projects/m01/REVIEW.md`, and mark each one met, partly
+met or not met. The project does not gate the next module; the module
+exam does (`gnclab exam m01`). Optional: with Claude Code, run
+`/examine m01 project` for an outside review that points to weaknesses
+but does not fix them.

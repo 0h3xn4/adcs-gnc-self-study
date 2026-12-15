@@ -13,8 +13,10 @@ dynamics, up to launcher ascent and powered-descent guidance.
 You read a short lesson. Then you **implement the algorithm yourself**,
 and an auto-grader tells you at once if it is right. A review queue brings
 every concept back before you forget it. Each module ends with a portfolio
-project and an oral exam. Claude is your **examiner only**: it asks, it
-scores, it never solves the exercises for you.
+project and a module exam. The exam runs **fully offline**, on your
+computer or your phone: fresh numbers, derivations checked by sympy and
+true/false statements on the "why", scored at once, no network and no AI
+needed.
 
 **[Get started](docs/getting-started.md)** ·
 **[Download the apps](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest)** ·
@@ -55,7 +57,7 @@ compares them with other books and libraries.
 | --- | --- | --- |
 | **Desktop app** (Windows, macOS, Linux) | Everything in one installer: Python, JupyterLab, the C compiler, the course, a home screen and the lectures. No terminal, no git. | Installer from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 0](docs/getting-started.md#0-the-quick-way-the-desktop-app) |
 | **Computer with Python and git** | The full course from this repository, with `git pull` updates. Best for the drone labs. | [Getting started, steps 1 to 4](docs/getting-started.md#1-what-you-need), or the [short version](#start-under-1-hour-to-your-first-green-check) below |
-| **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and written exams. Not the hardware work or the oral exams. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
+| **ADCS Academy** (Android phone) | Offline app: lessons, every lecture, drills, derivations, code exercises and the module exams. Not the hardware work. | `ADCS-Academy.apk` from the [latest release](https://github.com/0h3xn4/adcs-gnc-self-study/releases/latest), then [getting started, step 7](docs/getting-started.md#7-the-course-on-your-phone-adcs-academy-android) |
 | **Lectures only** | The 42 video lectures as files, for any device (also iPhone). | [media release](https://github.com/0h3xn4/gnclab-lectures/releases/tag/media) |
 
 The desktop app and the computer setup are the same course. Your code,
@@ -97,26 +99,46 @@ gnclab drill mXX.LN  # numeric drills, pen and calculator
   ↓ module done
 project brief        # portfolio piece, cross-validated against Basilisk etc.
 gnclab interview     # timed interview questions, self-scored
-/examine mXX         # Claude oral exam (in Claude Code), recorded
+gnclab exam mXX      # module exam, offline (~40 min), recorded
 ```
 
 A lesson is done when all its checks pass and you finished its
 derivations and drills. When all lessons of a module are done,
 `gnclab next` sends you to the project, the interview questions and the
-oral exam. A score of 7 out of 10 or more passes the module.
+module exam. A score of 7 out of 10 or more passes the module and opens
+the next one.
 
 `gnclab app` (and the desktop app) shows all of this on a home screen:
 next steps, progress per lesson, buttons for each step, JupyterLab and the
 lectures.
 
-### Claude as examiner
+### The module exam
 
-The oral exams run in [Claude Code](https://claude.com/claude-code), in
-your course folder.
+`gnclab exam m01` (or the Exams tab of the phone app, or "Take the exam"
+on the home screen) asks 10 questions from all lessons of the module:
+
+- 5 problems with fresh random numbers, aimed first at your 2 weakest
+  concepts,
+- 2 derivations: you type the final expression, sympy checks it,
+- 3 statement sets: a situation and 4 statements to mark true or false
+  (conventions, failure modes, design trades, transfer).
+
+A problem or a derivation gives 2 points or 0; a statement set gives 2
+points for 4 of 4 right, 1 for 3 of 4. There is no feedback during the
+exam. The report at the end names your gaps and the lessons to re-read,
+never the answers, so the next try stays useful. 7 out of 10 passes. The
+computer and the phone run the same Python code, so the rules and the
+scoring are the same.
+
+### Optional: Claude Code extras
+
+No step of the course needs Claude, and the exams need no network. If you have
+[Claude Code](https://claude.com/claude-code), these skills add an
+outside view in your course folder:
 
 | Skill | Use |
 | --- | --- |
-| `/examine m01` | 6-question oral exam on a module, aimed at your weak concepts. Scored, recorded. |
+| `/examine m01` | 6-question oral exam. A pass also opens the next module. |
 | `/examine m01 project` | Review of your module project against its acceptance criteria. |
 | `/mock-interview m01` | 30-minute technical interview for a GNC role, with a hire signal. |
 | `/grade-derivation m01.D3 <photo or .tex>` | Step-by-step grading; names the first wrong step only. |
@@ -130,7 +152,7 @@ check again.
 
 `gnclab status` shows your progress per lesson and your retention;
 `gnclab status --write` writes it to a local `PROGRESS.md`. Your scores
-and the examiner's notes are in `progress/`. git ignores that folder, so
+and exam reports are in `progress/`. git ignores that folder, so
 it stays on your computer. Copy it to keep a backup.
 
 ## Start (under 1 hour to your first green check)

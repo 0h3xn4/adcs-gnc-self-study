@@ -122,6 +122,7 @@ effect).
 
 ## Review
 
-Run `/examine m10 project` and bring this lab report. The examiner asks
-about the HIL set-up, your safety tests and the sim-versus-flight
-differences.
+Add this lab report to your project review (`projects/m10/REVIEW.md`):
+the HIL set-up, your safety tests and the sim-versus-flight differences.
+Optional: with Claude Code, run `/examine m10 project` and bring the lab
+report; it asks about these points.
