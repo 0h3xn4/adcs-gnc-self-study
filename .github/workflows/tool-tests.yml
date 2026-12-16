@@ -93,6 +93,8 @@ jobs:
           GNCLAB_UI: "1"
         run: |
           pip install -e ".[test,ui]" -c constraints.txt
+          # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
           python -m playwright install --with-deps chromium
           python -m pytest tests/test_app.py -q -k layout
 
@@ -111,7 +113,10 @@ jobs:
             pyproject.toml
             constraints.txt
       # manimpango and pycairo build against the system Pango and Cairo.
-      - run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev pkg-config
+      - run: |
+          # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
+          sudo apt-get update && sudo apt-get install -y libcairo2-dev libpango1.0-dev pkg-config
       - run: pip install -e ".[test]" "manim>=0.18" -c constraints.txt
       - name: Lecture tests (fail, not skip, without manim)
         env:

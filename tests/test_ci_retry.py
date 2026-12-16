@@ -109,3 +109,19 @@ def test_workflow_watches_every_workflow_and_is_least_privilege():
         if "uses:" in line:
             ref = line.split("@", 1)[1].split()[0]
             assert len(ref) == 40, f"action not pinned to a commit SHA: {line}"
+
+
+def test_runner_apt_steps_drop_the_microsoft_list():
+    """packages.microsoft.com answered 403 on 2026-12-15/16 and failed apt-get
+    update (renders, the e2e browser install). Every runner step that runs apt
+    first removes that list, which no job here needs. The WSL steps of
+    fresh-install.yml run in a fresh distribution without it."""
+    drop = "sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)"
+    for path in WORKFLOWS.glob("*.yml"):
+        if path.name == "fresh-install.yml":
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if "apt-get update" in line or "--with-deps" in line:
+                before = "\n".join(lines[max(0, i - 3):i])
+                assert drop in before, f"{path.name}:{i + 1} runs apt without dropping the list"
