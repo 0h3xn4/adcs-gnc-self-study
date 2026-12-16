@@ -6,8 +6,26 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.15.0] - 2026-12-16
 
+### Added
+
+- **Print-ready textbook.** `ADCS-GNC-Textbook.pdf` and the answer booklet
+  are now 7 x 10 in books for print on demand (Amazon KDP, Lulu). They have
+  a 0.875 in gutter, chapters on right-hand pages, running heads, title and
+  imprint pages, a contents list and an index of the glossary terms. All
+  fonts are embedded and there is no bleed. Black links.
+  `gnclab.book.check_pdf` fails the build on a wrong page size or a font
+  that is not embedded. `python -m gnclab.book --trim a4` builds the old A4
+  size for home printing.
+
 ### Changed
 
+- **Textbook layout.** New fonts (TeX Gyre Pagella, Heros headings). Each
+  chapter's first page lists its sections. Numbering stops at sections. Code
+  has a left rule instead of a grey tint. "Check your code" commands sit in
+  boxes. Figures print at 300 dpi; wide figures are redrawn narrower, so
+  figure text prints at 7.5 pt or larger; multi-line plots get dash patterns
+  that stay apart in black and white. Wide display equations are scaled to
+  fit. Content unchanged. The book is 296 pages (was 252 A4 pages).
 - **Explorers follow their sliders live.** Every "See it" explorer now
   redraws while a slider moves, not only when it is let go (also in the
   desktop app's JupyterLab and, from its next build, in ADCS Academy). This
@@ -23,6 +41,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   go through the filter together, same random numbers (60 times faster;
   values equal to 1e-10). Wahba explorer: cached per slider pair, same
   numbers. CW explorer: transition matrices computed once, same numbers.
+
+### Fixed
+
+- **Textbook:** 4 lesson figures (m02.L2, m02.L3 x2, m03.L2) were missing
+  from the book: a viz module imported during another lesson's figure run
+  saved them under the wrong name.
 
 ## [0.14.3] - 2026-12-15
 
