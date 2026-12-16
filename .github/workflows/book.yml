@@ -80,6 +80,8 @@ jobs:
       - name: Install pandoc and TeX Live (XeLaTeX)
         if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
         run: |
+          # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pandoc texlive-xetex \
             texlive-latex-extra texlive-fonts-recommended lmodern fonts-dejavu-core \

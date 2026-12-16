@@ -67,6 +67,8 @@ jobs:
       - name: Linux packages for Tauri (WebKitGTK) and the smoke test (Xvfb)
         if: runner.os == 'Linux'
         run: |
+          # packages.microsoft.com is not needed here and answers 403 at times (2026-12-15/16).
+          sudo rm -f $(grep -rl packages.microsoft.com /etc/apt/sources.list.d/ || true)
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf xvfb
       - name: Tools
