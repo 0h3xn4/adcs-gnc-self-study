@@ -6,6 +6,8 @@ code. They show behaviour, not your implementation.
 
 from __future__ import annotations
 
+import functools
+
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
@@ -146,30 +148,46 @@ def _cv(dt, q):
 
 
 def _mc_nees(q_true, q_filter, r=1.0, dt=1.0, steps=60, runs=100, seed=3):
+    """NEES and NIS of a constant-velocity Kalman filter, Monte Carlo over `runs` runs.
+
+    The covariance P and the gain K do not depend on the data, so they are computed once
+    per step and the runs go through the filter together, as columns of one array. The
+    random numbers are drawn in the same order as one run after the other would draw them.
+    """
+    return _mc_nees_cached(float(q_true), float(q_filter), float(r), float(dt), int(steps),
+                           int(runs), int(seed))
+
+
+@functools.lru_cache(maxsize=32)
+def _mc_nees_cached(q_true, q_filter, r, dt, steps, runs, seed):
     rng = np.random.default_rng(seed)
     F, Qt = _cv(dt, q_true)
     _, Qf = _cv(dt, q_filter)
     H = np.array([[1.0, 0.0]])
     P0 = np.diag([10.0, 1.0])
     Lt = np.linalg.cholesky(Qt)
+    # per run: 2 numbers for x0, then per step 2 for the process noise and 1 for the measurement
+    draws = rng.standard_normal((runs, 2 + 3 * steps))
+    x = draws[:, :2] @ np.linalg.cholesky(P0).T
+    noise = draws[:, 2:].reshape(runs, steps, 3)
+    xh, P = np.zeros((runs, 2)), P0.copy()
     nees = np.zeros((runs, steps))
     nis = np.zeros((runs, steps))
-    for i in range(runs):
-        x = np.linalg.cholesky(P0) @ rng.standard_normal(2)
-        xh, P = np.zeros(2), P0.copy()
-        for k in range(steps):
-            x = F @ x + Lt @ rng.standard_normal(2)
-            z = H @ x + np.sqrt(r) * rng.standard_normal(1)
-            xh, P = F @ xh, F @ P @ F.T + Qf
-            S = H @ P @ H.T + r
-            K = P @ H.T / S
-            nu = z - H @ xh
-            nis[i, k] = float(nu @ nu / S[0, 0])
-            xh = xh + K @ nu
-            IKH = np.eye(2) - K @ H
-            P = IKH @ P @ IKH.T + r * K @ K.T
-            e = x - xh
-            nees[i, k] = e @ np.linalg.solve(P, e)
+    for k in range(steps):
+        x = x @ F.T + noise[:, k, :2] @ Lt.T
+        z = x @ H.T + np.sqrt(r) * noise[:, k, 2:]
+        xh, P = xh @ F.T, F @ P @ F.T + Qf
+        S = H @ P @ H.T + r
+        K = P @ H.T / S
+        nu = z - xh @ H.T
+        nis[:, k] = nu[:, 0] ** 2 / S[0, 0]
+        xh = xh + nu @ K.T
+        IKH = np.eye(2) - K @ H
+        P = IKH @ P @ IKH.T + r * K @ K.T
+        e = x - xh
+        nees[:, k] = np.einsum("ij,ji->i", e, np.linalg.solve(P, e.T))
+    nees.setflags(write=False)
+    nis.setflags(write=False)
     return nees, nis
 
 
@@ -196,7 +214,7 @@ def consistency_demo():
         plt.show()
 
     interact(show, q_ratio=slider("q_filter / q_true (-)",
-                                  log=True, base=10, min=-3, max=2, step=0.25, value=1.0, continuous_update=False))
+                                  log=True, base=10, min=-3, max=2, step=0.25, value=1.0))
 
 
 def smoother_demo(seed=4):

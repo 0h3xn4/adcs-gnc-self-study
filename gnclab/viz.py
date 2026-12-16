@@ -61,12 +61,18 @@ def slider(description, *, log=False, **kw):
     End every label with the unit in parentheses, "(-)" for none. The label
     is shown in full (long labels are not cut off). The slider is 680 px wide,
     or the width of the notebook if that is less, so its value stays in view.
+
+    The picture follows the slider while you drag it (``continuous_update``), not
+    only when you let go. Keep each redraw fast (well under half a second): cache
+    what does not change (tests/test_viz_live.py measures every explorer).
     """
     from ipywidgets import FloatLogSlider, FloatSlider, Layout
 
+    if kw.pop("continuous_update", True) is not True:
+        raise ValueError("explorer sliders redraw while they move: make the redraw fast instead")
     cls = FloatLogSlider if log else FloatSlider
     return cls(description=description, style={"description_width": "initial"},
-               layout=Layout(width="100%", max_width="680px"), **kw)
+               layout=Layout(width="100%", max_width="680px"), continuous_update=True, **kw)
 
 
 def axis_angle_explorer():

@@ -131,12 +131,12 @@ def elements_explorer():
         ax.legend(loc="upper left", fontsize=8)
         plt.show()
 
-    interact(show, e=slider("eccentricity e (-)", min=0, max=0.9, step=0.01, value=0.3, continuous_update=False),
-             i_deg=slider("inclination i to the ECI equator (deg)", min=0, max=180, step=1, value=50, continuous_update=False),
-             raan_deg=slider("RAAN, from the vernal equinox x (deg)", min=0, max=360, step=5, value=40, continuous_update=False),
+    interact(show, e=slider("eccentricity e (-)", min=0, max=0.9, step=0.01, value=0.3),
+             i_deg=slider("inclination i to the ECI equator (deg)", min=0, max=180, step=1, value=50),
+             raan_deg=slider("RAAN, from the vernal equinox x (deg)", min=0, max=360, step=5, value=40),
              argp_deg=slider("argument of perigee, from the node (deg)",
-                             min=0, max=360, step=5, value=60, continuous_update=False),
-             nu_deg=slider("true anomaly, from perigee (deg)", min=0, max=360, step=5, value=30, continuous_update=False))
+                             min=0, max=360, step=5, value=60),
+             nu_deg=slider("true anomaly, from perigee (deg)", min=0, max=360, step=5, value=30))
 
 
 def kepler_equation_plot():
