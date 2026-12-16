@@ -1,0 +1,4 @@
+% makeindex style of the textbook index (gnclab/book): a bold letter above each group.
+headings_flag 1
+heading_prefix "{\\sffamily\\bfseries "
+heading_suffix "}\\nopagebreak\n"
