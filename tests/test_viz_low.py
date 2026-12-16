@@ -81,9 +81,11 @@ def test_discretization_demo_names_the_unit_of_q(monkeypatch):
 
 @pytest.mark.parametrize("explorer", [viz_m02.polhode_explorer, viz_m03.elements_explorer,
                                       viz_m05.consistency_demo, viz_m06.wahba_geometry])
-def test_slow_explorers_redraw_on_release(monkeypatch, explorer):
+def test_once_slow_explorers_now_redraw_while_dragging(monkeypatch, explorer):
+    """AUD-45 made these redraw on release only; they are fast now and follow the slider
+    (tests/test_viz_live.py has the timing check for every explorer)."""
     _, widgets = _panel(monkeypatch, explorer)
-    assert widgets and all(w.continuous_update is False for w in widgets.values())
+    assert widgets and all(w.continuous_update is True for w in widgets.values())
 
 
 def test_euler_explorer_explains_gimbal_lock_without_a_warning(monkeypatch, capsys):

@@ -96,9 +96,11 @@ def cw_explorer():
     T = 2 * np.pi / n
     A = _cw_A(n)
 
+    ts = np.linspace(0, 3 * T, 600)
+    Phi = [expm(A * t) for t in ts]     # the state transition matrices do not depend on the sliders
+
     def show(x0=100.0, y0=0.0, xdot0=0.0, ydot0=0.0):
-        ts = np.linspace(0, 3 * T, 600)
-        X = np.array([expm(A * t) @ np.array([x0, y0, 0, xdot0, ydot0, 0]) for t in ts])
+        X = np.array([P @ np.array([x0, y0, 0, xdot0, ydot0, 0]) for P in Phi])
         fig, ax = plt.subplots(figsize=(8, 4))
         ax.plot(X[:, 1], X[:, 0])
         ax.plot(X[0, 1], X[0, 0], "go", label="start")

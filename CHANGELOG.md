@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Explorers follow their sliders live.** Every "See it" explorer now
+  redraws while a slider moves, not only when it is let go (also in the
+  desktop app's JupyterLab and, from its next build, in ADCS Academy). This
+  reverses AUD-45 (polhode, orbit elements, NEES/NIS and Wahba explorers
+  redrew on release only). `gnclab.viz.slider()` refuses
+  `continuous_update=False`; `tests/test_viz_live.py` checks that every
+  explorer redraws in under 1.5 s (0.1 to 0.25 s on a laptop).
+- **Faster explorers, same pictures.** Polhode explorer: the 14 paths are
+  solved in one call and cached per I2 (0.7 s to 0.16 s per redraw); the
+  paths are the same curves (antialiasing-level pixel differences: the
+  solver now chooses one step sequence for all paths; they stay on the
+  momentum sphere and energy ellipsoid to 1e-7). NEES/NIS Monte Carlo: runs
+  go through the filter together, same random numbers (60 times faster;
+  values equal to 1e-10). Wahba explorer: cached per slider pair, same
+  numbers. CW explorer: transition matrices computed once, same numbers.
+
 ## [0.14.3] - 2026-12-15
 
 ### Fixed

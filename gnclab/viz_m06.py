@@ -7,6 +7,8 @@ take YOUR filter output and draw it.
 
 from __future__ import annotations
 
+import functools
+
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
@@ -61,23 +63,37 @@ def linearization_banana():
                                       min=0.5, max=45, step=0.5, value=15.0))
 
 
+def _wahba_spread(angle_deg, noise_deg):
+    """1-sigma attitude error (deg) about each body axis, 1500 noisy pairs (scipy solver).
+    Cached, so a slider that comes back to a value redraws at once."""
+    return _wahba_spread_cached(round(float(angle_deg), 9), round(float(noise_deg), 9))
+
+
+@functools.lru_cache(maxsize=256)
+def _wahba_spread_cached(angle_deg, noise_deg):
+    rng = np.random.default_rng(1)
+    a = np.radians(angle_deg)
+    r = np.array([[1.0, 0.0, 0.0], [np.cos(a), np.sin(a), 0.0]])
+    s = np.radians(noise_deg)
+    noise = rng.normal(size=(1500, *r.shape))     # the same numbers as 1500 draws of r.shape
+    err = []
+    for n in noise:
+        b = r + s * n
+        b /= np.linalg.norm(b, axis=1, keepdims=True)
+        R, _ = Rot.align_vectors(b, r)          # identity attitude, so R is the error
+        err.append(R.inv().as_rotvec())
+    std = np.degrees(np.std(err, axis=0))
+    std.setflags(write=False)
+    return std
+
+
 def wahba_geometry():
     """Sliders: angle between two measured directions and their noise. Shows the
     scatter of the optimal attitude error about each body axis (scipy solver)."""
     from ipywidgets import interact
 
     def show(angle_deg=90.0, noise_deg=0.5):
-        rng = np.random.default_rng(1)
-        a = np.radians(angle_deg)
-        r = np.array([[1.0, 0.0, 0.0], [np.cos(a), np.sin(a), 0.0]])
-        s = np.radians(noise_deg)
-        err = []
-        for _ in range(1500):
-            b = r + s * rng.normal(size=r.shape)
-            b /= np.linalg.norm(b, axis=1, keepdims=True)
-            R, _ = Rot.align_vectors(b, r)          # identity attitude, so R is the error
-            err.append(R.inv().as_rotvec())
-        std = np.degrees(np.std(err, axis=0))
+        std = _wahba_spread(angle_deg, noise_deg)
         fig, ax = plt.subplots(figsize=(6, 3.2))
         ax.bar(["about b1 (x)", "in-plane normal (y)", "plane normal (z)"], std,
                color=["tab:red", "tab:green", "tab:blue"])
@@ -86,9 +102,9 @@ def wahba_geometry():
         plt.show()
 
     interact(show, angle_deg=slider("angle between the two directions (deg)",
-                                    min=2, max=90, step=1, value=90, continuous_update=False),
+                                    min=2, max=90, step=1, value=90),
              noise_deg=slider("noise per vector axis, 1 sigma (deg)",
-                              min=0.05, max=2, step=0.05, value=0.5, continuous_update=False))
+                              min=0.05, max=2, step=0.05, value=0.5))
 
 
 # ---- helpers that plot YOUR results --------------------------------------------
