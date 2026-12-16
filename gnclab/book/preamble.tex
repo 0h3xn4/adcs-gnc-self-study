@@ -1,30 +1,125 @@
 % Preamble of the course textbook (pandoc + XeLaTeX), see gnclab/book.
-\setmonofont{DejaVu Sans Mono}[Scale=0.82]
-% Text characters that Latin Modern Roman lacks (gnclab.book.with_fallback_fonts).
-\newfontfamily\gnclabmathfamily{Latin Modern Math}
-\newfontfamily\gnclabwidefamily{DejaVu Serif}[Scale=0.9]
+% Page size and margins come from gnclab.book.TRIMS (geometry). Fonts (pandoc
+% variables): TeX Gyre Pagella (text and math), TeX Gyre Heros (headings),
+% DejaVu Sans Mono (code). Links are black (print).
+\makeatletter
+
+% Colours: one dark accent. It prints as dark grey in a black-ink book. No
+% tinted backgrounds: print-on-demand printers can lose light tints.
+\definecolor{gnclabaccent}{HTML}{1F4E79}
+\definecolor{gnclabrule}{gray}{0.55}
+\definecolor{gnclabmuted}{gray}{0.30}
+
+% Text characters that the main font lacks (gnclab.book.with_fallback_fonts).
+\newfontfamily\gnclabmathfamily{TeX Gyre Pagella Math}
+\newfontfamily\gnclabwidefamily{DejaVu Serif}[Scale=0.88]
 \newcommand{\gnclabmathfont}[1]{{\gnclabmathfamily #1}}
 \newcommand{\gnclabwidefont}[1]{{\gnclabwidefamily #1}}
-% Long code lines wrap instead of running into the margin.
+\linespread{1.06}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=5000
+\clubpenalty=5000
+\raggedbottom
+
+% Code: a thin rule on the left, no background. Long lines wrap.
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
-% Running heads: chapter on the left, section on the right.
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\@ifundefined{Shaded}{\newenvironment{Shaded}{}{}}{}% (no code in the answer booklet)
+\renewenvironment{Shaded}{\begin{tcolorbox}[enhanced,breakable,frame hidden,
+  interior hidden,sharp corners,boxrule=0pt,left=7pt,right=0pt,top=1pt,bottom=1pt,
+  boxsep=0pt,before skip=7pt plus 2pt,after skip=7pt plus 2pt,
+  borderline west={0.8pt}{0pt}{gnclabrule}]\small}{\end{tcolorbox}}
+
+% "Check your code / results" boxes and numbered exercises (print.lua).
+\newtcolorbox{gnclabcheck}{enhanced,breakable,frame hidden,interior hidden,
+  sharp corners,boxrule=0pt,left=8pt,right=0pt,top=2pt,bottom=2pt,boxsep=0pt,
+  before skip=8pt plus 2pt,after skip=8pt plus 2pt,
+  borderline west={2pt}{0pt}{gnclabaccent}}
+\usepackage{needspace}
+\newenvironment{gnclabexercise}{\par\needspace{4\baselineskip}\addvspace{6pt plus 2pt}}{\par}
+\newcommand{\gnclabexlabel}[1]{{\sffamily\bfseries\color{gnclabaccent}#1}}
+
+% Headings: sans serif, chapter number in the accent colour, a rule below
+% the chapter title, and the chapter's sections listed on its first page.
+\usepackage{titlesec}
+\usepackage{titletoc}
+\newcommand{\gnclabchapterlabel}{%
+  {\fontsize{10}{12}\selectfont\addfontfeature{LetterSpace=15}\MakeUppercase{\@chapapp}}%
+  \par\vspace{2pt}{\fontsize{44}{44}\selectfont\thechapter}}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\raggedright\color{gnclabaccent}}
+  {\gnclabchapterlabel}{14pt}
+  {\color{black}\bfseries\fontsize{22}{27}\selectfont}
+  [{\vspace{8pt}\color{gnclabaccent}\titlerule[1.2pt]}\gnclabchaptercontents]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\sffamily\raggedright}{}{0pt}
+  {\bfseries\fontsize{22}{27}\selectfont}
+  [{\vspace{8pt}\color{gnclabaccent}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{24pt}{28pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\Large\raggedright}
+  {\textcolor{gnclabaccent}{\thesection}}{0.7em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\large\raggedright}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\sffamily\bfseries\normalsize\raggedright}
+  {\thesubsubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalfont\sffamily\bfseries\small}{}{0pt}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{8pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 2pt}{3pt plus 1pt}
+
+% Contents: chapters in bold sans, sections with dot leaders.
+\setcounter{tocdepth}{1}
+\titlecontents{chapter}[2.2em]{\addvspace{9pt}\sffamily\bfseries}
+  {\contentslabel{2.2em}}{\hspace*{-2.2em}}{\hfill\contentspage}[\addvspace{2pt}]
+\titlecontents{section}[5em]{\small}{\contentslabel{2.8em}}{}
+  {\titlerule*[0.7pc]{.}\contentspage}[\addvspace{0.5pt}]
+% Chapter opening page: the sections of the chapter.
+\titlecontents{lsection}[2.8em]{\normalfont\sffamily\small}{\contentslabel{2.8em}}{}
+  {\titlerule*[0.7pc]{.}\contentspage}
+\newcommand{\gnclabchaptercontents}{%
+  \startcontents[chapters]%
+  \vspace{10pt}{\normalfont\color{black}\printcontents[chapters]{l}{1}{\setcounter{tocdepth}{1}}}}
+
+% Running heads: page number outside, chapter title on the left page,
+% section title on the right page. Chapter pages: number at the foot.
 \usepackage{fancyhdr}
 \pagestyle{fancy}
+\renewcommand{\chaptermark}[1]{\markboth{\if@mainmatter\ifnum\c@secnumdepth>\m@ne\thechapter\quad\fi\fi#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\ifnum\c@secnumdepth>\z@\thesection\quad\fi#1}}
 \fancyhf{}
-\fancyhead[LE,RO]{\thepage}
-\fancyhead[RE]{\small\nouppercase{\leftmark}}
-\fancyhead[LO]{\small\nouppercase{\rightmark}}
-\renewcommand{\headrulewidth}{0.3pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
-\usepackage[a4paper,inner=28mm,outer=22mm,top=25mm,bottom=25mm]{geometry}
-\usepackage[font=small,labelfont=bf]{caption}
-\setlength{\emergencystretch}{6em}
-\usepackage{xurl}
-\raggedbottom
-% unicode-math has no \boldsymbol (the lessons use it for bold Greek vectors).
-\AtBeginDocument{\providecommand{\boldsymbol}[1]{\symbf{#1}}}
-% Figures stay where the lesson puts them (the text refers to them).
+\fancyhead[LE]{\sffamily\footnotesize{\bfseries\thepage}\hspace{1.4em}\textcolor{gnclabmuted}{\nouppercase{\leftmark}}}
+\fancyhead[RO]{\sffamily\footnotesize\textcolor{gnclabmuted}{\nouppercase{\rightmark}}\hspace{1.4em}{\bfseries\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{gnclabrule}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+% Blank left pages before a chapter stay empty.
+\usepackage{emptypage}
+
+% Display math wider than the text (the 7 x 10 in page is narrower than A4)
+% is scaled down to the text width (print.lua).
+\newsavebox\gnclabmathbox
+\newcommand{\gnclabdisplay}[1]{%
+  \sbox\gnclabmathbox{$\displaystyle #1$}%
+  \ifdim\wd\gnclabmathbox>\linewidth
+    \[\resizebox{\linewidth}{!}{\usebox\gnclabmathbox}\]%
+  \else\[#1\]\fi}
+
+% Figures and tables.
+\usepackage[font=small,labelfont={sf,bf},labelsep=period,justification=justified,
+  singlelinecheck=true]{caption}
 \usepackage{float}
 \floatplacement{figure}{H}
+\AtBeginEnvironment{longtable}{\small}
+
+% Index (gnclab.book adds the glossary terms; makeindex runs in between).
+\usepackage[noautomatic]{imakeidx}
+\makeindex[columns=2]  % no intoc: the index heading already adds its contents line
+\indexsetup{level=\chapter,othercode=\small}
+
+\usepackage{xurl}
+% unicode-math has no \boldsymbol (the lessons use it for bold Greek vectors).
+\AtBeginDocument{\providecommand{\boldsymbol}[1]{\symbf{#1}}}
+\makeatother

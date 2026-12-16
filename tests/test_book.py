@@ -7,6 +7,7 @@ tests check the Markdown that goes into it, so they need no TeX.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -14,8 +15,14 @@ from gnclab import book, content
 
 
 @pytest.fixture(scope="module")
-def book_text(tmp_path_factory):
+def indexed_text(tmp_path_factory):
     return book.book_md(tmp_path_factory.mktemp("fig"), figures=False)
+
+
+@pytest.fixture(scope="module")
+def book_text(indexed_text):
+    """The book without the index marks (spoiler checks compare plain text)."""
+    return re.sub(r"\\index\{[^}]*\}", "", indexed_text)
 
 
 @pytest.fixture(scope="module")
@@ -160,10 +167,16 @@ def test_no_drill_text_states_a_derivation_result():
 def test_relative_output_folder(tmp_path, monkeypatch):
     """`--out build/book` works: pandoc runs inside the output folder."""
     calls = []
-    monkeypatch.setattr(book, "_pandoc", lambda md, pdf, *a: calls.append((md, pdf)))
+
+    def latex_pdf(md, *_a, **_k):
+        calls.append(md)
+        return md.with_suffix(".pdf")
+
+    monkeypatch.setattr(book, "_latex_pdf", latex_pdf)
+    monkeypatch.setattr(book, "check_pdf", lambda *_a: [])
     monkeypatch.chdir(tmp_path)
     book.build(book.Path("build/book"), figures=False, modules=["m01"])
-    assert calls and all(md.is_absolute() and md.exists() for md, _pdf in calls)
+    assert calls and all(md.is_absolute() and md.exists() for md in calls)
 
 
 def test_book_points_to_the_offline_exam(book_text, answers_text):
@@ -171,3 +184,109 @@ def test_book_points_to_the_offline_exam(book_text, answers_text):
     assert "`gnclab exam m01`" in book_text and "`gnclab exam <module>`" in book_text
     assert "Review: `/examine" not in book_text
     assert "`/examine`" not in answers_text and "`gnclab exam`" in answers_text
+
+
+# --------------------------------------------------------------------------
+# Print layout (PDF build in .github/workflows/book.yml)
+
+def test_trim_margins_meet_print_on_demand_rules():
+    """7 x 10 in: KDP inside margin for up to 828 pages (0.875 in), Lulu 0.5 in safety + 0.2 in gutter."""
+    t = book.TRIMS[book.DEFAULT_TRIM]
+    assert (t.width, t.height) == (7.0, 10.0)
+    assert t.inner >= 0.875 and t.outer >= 0.5
+    assert t.inner >= 0.5 + 0.2
+    # running head and page number stay 0.5 in from the edge (headsep 0.22 in, headheight 14 pt)
+    assert t.top - 0.22 - 14 / 72 >= 0.5
+    assert t.bottom - 0.36 >= 0.5
+    assert f"paperwidth={t.width}in" in t.geometry() and f"inner={t.inner}in" in t.geometry()
+    assert book.MAX_FIG_WIDTH * book.FONT_SCALE == pytest.approx(t.text_width)
+
+
+def test_index_marks_glossary_terms_in_prose_only():
+    terms = book.glossary_terms()
+    assert {"DCM", "MEKF", "Monte Carlo", "J2"} <= set(terms)
+    assert "M&C" not in terms           # reference literature is not indexed
+    md = ("# Ch\n\nThe DCM and the MEKF.\n\n`DCM` $DCM$ [MEKF](https://x.org/MEKF)\n\n"
+          "```text\nDCM\n```\n\n| DCM | x |\n\nDCM again.\n\n## Next\n\nDCM.\n")
+    out = book.with_index(md, ["DCM", "MEKF", "EKF"])
+    assert "The DCM\\index{DCM} and the MEKF\\index{MEKF}." in out
+    assert "\\index{EKF}" not in out            # "EKF" inside "MEKF" is not an EKF
+    assert "`DCM` $DCM$ [MEKF](https://x.org/MEKF)" in out
+    assert "```text\nDCM\n```" in out and "| DCM | x |" in out
+    assert "DCM again." in out                  # once per section
+    assert out.endswith("DCM\\index{DCM}.\n")   # again in the next section
+
+
+def test_book_has_title_pages_contents_and_index(indexed_text):
+    assert indexed_text.startswith("\\frontmatter")
+    assert "\\gnclabtitlepages" in indexed_text and "\\tableofcontents" in indexed_text
+    assert indexed_text.rstrip().endswith("\\printindex")
+    assert indexed_text.count("\\index{") > 100
+    meta = book.meta_tex(book.TITLE, book.SUBTITLE, book.TRIMS["7x10"], answers_book=False)
+    assert "\\newcommand{\\gnclabtitlepages}" in meta and "7 \\texttimes{} 10 in" in meta
+
+
+def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):
+    assert book_text.count("::: exercise\n**Exercise ") == len(
+        re.findall(r"^\*\*Exercise ", book_text, re.M))
+    assert "::: check\n**Check your code:**" in book_text
+    assert answers_text.count("::: exercise\n**") == len(re.findall(r"^\*\*\d+\.\d+\*\* ", answers_text, re.M))
+    lua = (Path(book.__file__).parent / "print.lua").read_text(encoding="utf-8")
+    for name in ("gnclabcheck", "gnclabexercise", "gnclabdisplay", "allowbreak"):
+        assert name in lua
+
+
+def test_print_ready_narrows_wide_figures_and_dashes_lines(monkeypatch):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    with matplotlib.rc_context():
+        matplotlib.style.use("default")
+        fig, ax = plt.subplots(1, 3, figsize=(13, 4))
+        x = np.linspace(0, 1, 20)
+        for k in range(3):
+            ax[0].plot(x, x * k, label=f"line {k}")
+        ax[0].legend()
+        book.print_ready(fig)
+        assert fig.get_size_inches()[0] == pytest.approx(book.MAX_FIG_WIDTH)
+        styles = [ln.get_linestyle() for ln in ax[0].get_lines()]
+        assert styles[0] == "-" and len(set(styles)) == 3
+        legend = [h.get_linestyle() for h in ax[0].get_legend().legend_handles]
+        assert legend == styles
+        plt.close(fig)
+
+
+def test_figures_are_rgb_png_at_print_resolution(tmp_path, monkeypatch):
+    from PIL import Image
+
+    monkeypatch.setenv("MPLBACKEND", "Agg")
+    module = content.MODULES["m01"]
+    index = next(i for i, les in enumerate(module.lessons) if les.id == "m01.L2")
+    text = book.lesson_md(module, index, tmp_path)
+    for name, width in re.findall(r"\]\(fig/([\w-]+\.png)\)\{width=([\d.]+)in\}", text):
+        with Image.open(tmp_path / name) as im:
+            assert im.mode == "RGB"
+            assert im.width / float(width) >= 300 * 0.99   # >= 300 dpi as printed
+        assert float(width) <= book.TRIMS[book.DEFAULT_TRIM].text_width
+
+
+def test_check_pdf_reports_page_size_and_fonts(monkeypatch, tmp_path):
+    outputs = {
+        "pdfinfo": "Page    1 size: 504 x 720 pts\nPage    2 size: 595.28 x 841.89 pts (A4)\n",
+        "pdffonts": ("name type encoding emb sub uni object ID\n---- ---\n"
+                     "ABC+Pagella CID Type 0C Identity-H yes yes yes 4 0\n"
+                     "Foo Type 3 Custom no no no 9 0\n"),
+    }
+
+    class Done:
+        def __init__(self, out):
+            self.stdout = out
+
+    monkeypatch.setattr(book.shutil, "which", lambda tool: "/usr/bin/" + tool)
+    monkeypatch.setattr(book.subprocess, "run", lambda cmd, **_k: Done(outputs[cmd[0]]))
+    problems = book.check_pdf(tmp_path / "x.pdf", book.TRIMS["7x10"])
+    assert any(p.startswith("page 2:") for p in problems)
+    assert "font not embedded: Foo" in problems and "Type 3 font: Foo" in problems

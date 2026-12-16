@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import contextlib
 import io
-import itertools
 import re
 from pathlib import Path
 
@@ -19,8 +18,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pytest  # noqa: E402
-from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
-from matplotlib.text import Text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_OVERLAP = 0.08   # share of the smaller text box that another text may cover
@@ -36,41 +33,11 @@ def _cells():
     return out
 
 
-def _drawn_texts(fig):
-    """(text, window box) of every text that the figure draws."""
-    FigureCanvasAgg(fig)
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-    hidden = set()          # tick labels of ticks outside the axis range are not drawn
-    for ax in fig.axes:
-        for axis in [ax.xaxis, ax.yaxis] + ([ax.zaxis] if hasattr(ax, "zaxis") else []):
-            scale = axis.get_transform()    # compare in the axis scale (log axes: decades)
-            lo, hi = sorted(scale.transform(list(axis.get_view_interval())))
-            eps = 1e-9 * max(1.0, abs(hi - lo))
-            for t in axis.get_major_ticks() + axis.get_minor_ticks():
-                loc = t.get_loc()
-                if loc is None or not lo - eps <= scale.transform([loc])[0] <= hi + eps:
-                    hidden.update((id(t.label1), id(t.label2)))
-    out = []
-    for t in fig.findobj(Text):
-        if id(t) in hidden or not t.get_visible() or not t.get_text().strip():
-            continue
-        box = t.get_window_extent(renderer)
-        if box.width >= 1 and box.height >= 1:
-            out.append((t.get_text(), box))
-    return out
-
-
 def text_overlaps(fig) -> list[str]:
-    found = []
-    for (a, ba), (b, bb) in itertools.combinations(_drawn_texts(fig), 2):
-        ix = min(ba.x1, bb.x1) - max(ba.x0, bb.x0)
-        iy = min(ba.y1, bb.y1) - max(ba.y0, bb.y0)
-        if ix > 1 and iy > 1:
-            small = min(ba.width * ba.height, bb.width * bb.height)
-            if ix * iy > MAX_OVERLAP * small:
-                found.append(f"{a[:30]!r} covers {b[:30]!r} ({ix * iy / small:.0%})")
-    return found
+    """Texts that cover more than MAX_OVERLAP of another (gnclab.book.text_overlaps)."""
+    from gnclab.book import text_overlaps as overlaps
+
+    return overlaps(fig, MAX_OVERLAP)
 
 
 @pytest.fixture
@@ -143,3 +110,13 @@ def test_sliders_fit_a_narrow_notebook():
 
     s = slider("x (-)", min=0, max=1, value=0.5)
     assert s.layout.width == "100%" and s.layout.max_width == "680px"
+
+
+@pytest.mark.parametrize("code", _cells())
+def test_printed_figures_keep_text_apart(figures, code):
+    """The textbook redraws wide figures narrower for print (gnclab.book.print_ready)."""
+    from gnclab import book
+
+    for k, fig in enumerate(figures(code)):
+        book.print_ready(fig)
+        assert not text_overlaps(fig), f"figure {k} (print): " + "; ".join(text_overlaps(fig))

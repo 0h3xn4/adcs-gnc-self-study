@@ -42,8 +42,9 @@ include = ["gnclab*", "workspace*"]
 "gnclab.stubs" = ["m10_c/*.c", "m10_c/*.h"]
 # The home screen of `gnclab app` (xterm.js is vendored, MIT licence).
 "gnclab.app" = ["static/*", "static/vendor/*", "lab_settings/*"]
-# LaTeX preamble of the printable textbook (python -m gnclab.book).
-"gnclab.book" = ["preamble.tex"]
+# LaTeX preamble, pandoc filter, code style and index style of the printable
+# textbook (python -m gnclab.book).
+"gnclab.book" = ["preamble.tex", "print.lua", "print.theme", "index.ist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
