@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.1] - 2026-12-16
+
+### Changed
+
+- **Textbook page format: DIN A4.** `ADCS-GNC-Textbook.pdf` and the answer
+  booklet are now DIN A4 instead of 7 x 10 in (a European format, printed
+  by Amazon KDP, BoD and Lulu). They keep all print-ready properties of
+  0.15.0. Margins: 28 mm inside, 22 mm outside; running heads and page
+  numbers at least 12.7 mm from the edge. 274 + 33 pages.
+  `python -m gnclab.book --trim 17x24` builds the smaller European
+  textbook format (17 x 24 cm); the US 7 x 10 in size is gone.
+
 ## [0.15.0] - 2026-12-16
 
 ### Added
