@@ -190,16 +190,18 @@ def test_book_points_to_the_offline_exam(book_text, answers_text):
 # Print layout (PDF build in .github/workflows/book.yml)
 
 def test_trim_margins_meet_print_on_demand_rules():
-    """7 x 10 in: KDP inside margin for up to 828 pages (0.875 in), Lulu 0.5 in safety + 0.2 in gutter."""
+    """European page sizes; KDP inside margin up to 700 pages (19.1 mm), Lulu 12.7 mm safety + 5.1 mm gutter."""
+    assert set(book.TRIMS) == {"17x24", "a4"} and book.DEFAULT_TRIM == "a4"
+    assert (book.TRIMS["17x24"].width, book.TRIMS["17x24"].height) == (170, 240)
+    assert (book.TRIMS["a4"].width, book.TRIMS["a4"].height) == (210, 297)
+    for t in book.TRIMS.values():
+        assert t.inner >= 19.1 and t.inner >= 12.7 + 5.1 and t.outer >= 12.7
+        # running head and page number stay 12.7 mm from the edge
+        assert t.top - book.HEADSEP_MM - book.HEADHEIGHT_MM >= 12.7
+        assert t.bottom - book.FOOTSKIP_MM >= 12.7
+        assert f"paperwidth={t.width}mm" in t.geometry() and f"inner={t.inner}mm" in t.geometry()
     t = book.TRIMS[book.DEFAULT_TRIM]
-    assert (t.width, t.height) == (7.0, 10.0)
-    assert t.inner >= 0.875 and t.outer >= 0.5
-    assert t.inner >= 0.5 + 0.2
-    # running head and page number stay 0.5 in from the edge (headsep 0.22 in, headheight 14 pt)
-    assert t.top - 0.22 - 14 / 72 >= 0.5
-    assert t.bottom - 0.36 >= 0.5
-    assert f"paperwidth={t.width}in" in t.geometry() and f"inner={t.inner}in" in t.geometry()
-    assert book.MAX_FIG_WIDTH * book.FONT_SCALE == pytest.approx(t.text_width)
+    assert book.MAX_FIG_WIDTH * book.FONT_SCALE == pytest.approx(t.text_width_in)
 
 
 def test_index_marks_glossary_terms_in_prose_only():
@@ -222,8 +224,8 @@ def test_book_has_title_pages_contents_and_index(indexed_text):
     assert "\\gnclabtitlepages" in indexed_text and "\\tableofcontents" in indexed_text
     assert indexed_text.rstrip().endswith("\\printindex")
     assert indexed_text.count("\\index{") > 100
-    meta = book.meta_tex(book.TITLE, book.SUBTITLE, book.TRIMS["7x10"], answers_book=False)
-    assert "\\newcommand{\\gnclabtitlepages}" in meta and "7 \\texttimes{} 10 in" in meta
+    meta = book.meta_tex(book.TITLE, book.SUBTITLE, book.TRIMS["17x24"], answers_book=False)
+    assert "\\newcommand{\\gnclabtitlepages}" in meta and "17 \\texttimes{} 24 cm" in meta
 
 
 def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):
@@ -270,12 +272,12 @@ def test_figures_are_rgb_png_at_print_resolution(tmp_path, monkeypatch):
         with Image.open(tmp_path / name) as im:
             assert im.mode == "RGB"
             assert im.width / float(width) >= 300 * 0.99   # >= 300 dpi as printed
-        assert float(width) <= book.TRIMS[book.DEFAULT_TRIM].text_width
+        assert float(width) <= book.TRIMS[book.DEFAULT_TRIM].text_width_in
 
 
 def test_check_pdf_reports_page_size_and_fonts(monkeypatch, tmp_path):
     outputs = {
-        "pdfinfo": "Page    1 size: 504 x 720 pts\nPage    2 size: 595.28 x 841.89 pts (A4)\n",
+        "pdfinfo": "Page    1 size: 481.89 x 680.31 pts\nPage    2 size: 595.28 x 841.89 pts (A4)\n",
         "pdffonts": ("name type encoding emb sub uni object ID\n---- ---\n"
                      "ABC+Pagella CID Type 0C Identity-H yes yes yes 4 0\n"
                      "Foo Type 3 Custom no no no 9 0\n"),
@@ -287,6 +289,6 @@ def test_check_pdf_reports_page_size_and_fonts(monkeypatch, tmp_path):
 
     monkeypatch.setattr(book.shutil, "which", lambda tool: "/usr/bin/" + tool)
     monkeypatch.setattr(book.subprocess, "run", lambda cmd, **_k: Done(outputs[cmd[0]]))
-    problems = book.check_pdf(tmp_path / "x.pdf", book.TRIMS["7x10"])
+    problems = book.check_pdf(tmp_path / "x.pdf", book.TRIMS["17x24"])
     assert any(p.startswith("page 2:") for p in problems)
     assert "font not embedded: Foo" in problems and "Type 3 font: Foo" in problems

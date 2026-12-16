@@ -18,7 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--module", action="append", dest="modules",
                    help="only this module, e.g. m01 (repeatable)")
     p.add_argument("--trim", choices=sorted(book.TRIMS), default=book.DEFAULT_TRIM,
-                   help="page size: 7x10 (print-on-demand book, default) or a4 (home printer)")
+                   help="page size: a4 (DIN A4, default) or 17x24 (17 x 24 cm)")
     args = p.parse_args(argv)
     for path in book.build(args.out, pdf=not args.markdown_only, figures=not args.no_figures,
                            modules=args.modules, trim=args.trim):

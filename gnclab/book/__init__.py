@@ -16,9 +16,9 @@ course:
 The exercises are drill problems with fixed seeds (one per generator), so
 every build prints the same numbers and the answer booklet matches the book.
 
-Both PDFs are print-ready for a bound book (print on demand): a 7 x 10 in
-trim (``--trim a4`` for a home printer), a wide inner (gutter) margin, all
-text inside a 0.5 in safety margin, no bleed, chapters on right-hand pages,
+Both PDFs are print-ready for a bound book (print on demand): DIN A4 pages
+(``--trim 17x24`` for the smaller European textbook format), a wide inner
+(gutter) margin, all text at least 12.7 mm from the edge, no bleed, chapters on right-hand pages,
 running heads, a contents list, an index of the glossary terms, black links,
 all fonts embedded, figures as 300 dpi RGB images without transparency and
 with line styles that stay apart in black and white. ``check_pdf`` verifies
@@ -53,11 +53,16 @@ SUBTITLE = "A course textbook with exercises"
 ANSWERS_SUBTITLE = "Answers to the numeric exercises"
 
 
+MM_PER_IN = 25.4
+HEADSEP_MM, HEADHEIGHT_MM, FOOTSKIP_MM = 5.5, 14 / 72 * MM_PER_IN, 9.0
+
+
 @dataclass(frozen=True)
 class Trim:
-    """Page size and margins (inches) of one print format."""
+    """Page size and margins (millimetres) of one print format."""
 
     name: str
+    label: str      # printed on the imprint page
     width: float
     height: float
     inner: float    # gutter side
@@ -67,28 +72,29 @@ class Trim:
     fontsize: str
 
     @property
-    def text_width(self) -> float:
-        return self.width - self.inner - self.outer
+    def text_width_in(self) -> float:
+        return (self.width - self.inner - self.outer) / MM_PER_IN
 
     def geometry(self) -> str:
-        return (f"paperwidth={self.width}in,paperheight={self.height}in,"
-                f"inner={self.inner}in,outer={self.outer}in,top={self.top}in,"
-                f"bottom={self.bottom}in,headheight=14pt,headsep=0.22in,footskip=0.36in")
+        return (f"paperwidth={self.width}mm,paperheight={self.height}mm,"
+                f"inner={self.inner}mm,outer={self.outer}mm,top={self.top}mm,"
+                f"bottom={self.bottom}mm,headheight=14pt,headsep={HEADSEP_MM}mm,"
+                f"footskip={FOOTSKIP_MM}mm")
 
 
-# 7 x 10 in is a standard textbook trim size at Amazon KDP (paperback and
-# hardcover) and Lulu. Margins: KDP asks for an inside margin of 0.375 to
-# 0.875 in (more pages, wider) and 0.25 in outside; Lulu asks for a 0.5 in
-# safety margin on every side plus at least 0.2 in gutter. 0.875 in inside
-# and 0.625 in outside meet both for any page count. The running head and
-# the page numbers stay more than 0.5 in from every edge.
+# DIN A4 (the default) is offered by Amazon KDP, BoD and Lulu. 17 x 24 cm is
+# the usual smaller European textbook format (for example the preferred
+# format of FAU University Press; KDP's nearest size is 16.99 x 24.41 cm).
+# Margins: KDP asks for 19.1 mm inside up to 700 pages and 6.4 mm
+# outside; Lulu for a 12.7 mm safety margin on every side plus 5.1 mm
+# gutter. The running head and the page numbers stay 12.7 mm from the edge.
 TRIMS = {
-    "7x10": Trim("7x10", 7.0, 10.0, inner=0.875, outer=0.625, top=0.95, bottom=0.9,
-                 fontsize="10pt"),
-    "a4": Trim("a4", 8.27, 11.69, inner=1.1, outer=0.85, top=1.1, bottom=1.0,
-               fontsize="11pt"),
+    "17x24": Trim("17x24", "17 \\texttimes{} 24 cm", 170, 240, inner=20, outer=14,
+                  top=24, bottom=23, fontsize="10pt"),
+    "a4": Trim("a4", "A4 (21 \\texttimes{} 29.7 cm)", 210, 297, inner=28, outer=22,
+               top=28, bottom=26, fontsize="11pt"),
 }
-DEFAULT_TRIM = "7x10"
+DEFAULT_TRIM = "a4"
 
 # Lesson section headings -> textbook headings. None drops the heading and
 # keeps its subsections one level up ("Read" is the body of the section).
@@ -207,7 +213,7 @@ class Figure:
 # Printed figure text is at least FONT_SCALE x its size in matplotlib
 # (10 pt -> 7.5 pt). Wider figures are redrawn narrower (same fonts).
 FONT_SCALE = 0.75
-MAX_FIG_WIDTH = TRIMS[DEFAULT_TRIM].text_width / FONT_SCALE   # inches
+MAX_FIG_WIDTH = TRIMS[DEFAULT_TRIM].text_width_in / FONT_SCALE   # inches
 # Line styles that tell lines apart in black-and-white print (first: as drawn).
 PRINT_DASHES = ["-", "--", "-.", ":", (0, (6, 1.5, 1, 1.5, 1, 1.5)), (0, (1, 3)),
                 (0, (8, 3))]
@@ -322,7 +328,7 @@ def _save_png(fig, path: Path, dpi: int) -> float:
     """300 dpi RGB PNG on white (no transparency); return its printed width (in).
 
     The printed width is FONT_SCALE x the saved width, at most the text
-    width of the 7 x 10 in book.
+    width of the default page size.
     """
     from PIL import Image
 
@@ -332,7 +338,7 @@ def _save_png(fig, path: Path, dpi: int) -> float:
         rgb = Image.new("RGB", im.size, "white")
         rgb.paste(im, mask=im.getchannel("A") if im.mode == "RGBA" else None)
     rgb.save(path, dpi=(dpi, dpi))
-    return round(min(rgb.width / dpi * FONT_SCALE, TRIMS[DEFAULT_TRIM].text_width), 2)
+    return round(min(rgb.width / dpi * FONT_SCALE, TRIMS[DEFAULT_TRIM].text_width_in), 2)
 
 
 class _FigureRunner:
@@ -958,7 +964,7 @@ def meta_tex(title: str, subtitle: str, trim: Trim, answers_book: bool) -> str:
     """\\gnclabtitlepages: half title, title page and the imprint page."""
     t, sub = _tex_escape(title), _tex_escape(subtitle)
     big = t.replace(" and ", "\\\\ and ", 1)    # two balanced lines on the title page
-    size = "7 \\texttimes{} 10 in (178 \\texttimes{} 254 mm)" if trim.name == "7x10" else "A4"
+    size = trim.label
     other = ("the textbook" if answers_book
              else "the separate answer booklet")
     return rf"""% Generated by gnclab.book: title pages of this PDF.
@@ -1062,7 +1068,7 @@ def check_pdf(pdf: Path, trim: Trim) -> list[str]:
             return [f"{tool} not found (poppler-utils): print check skipped"]
     info = subprocess.run(["pdfinfo", "-f", "1", "-l", "100000", str(pdf)],
                           capture_output=True, text=True).stdout
-    want = (trim.width * 72, trim.height * 72)
+    want = (trim.width / MM_PER_IN * 72, trim.height / MM_PER_IN * 72)
     sizes = re.findall(r"^Page\s+(\d+) size:\s+([\d.]+) x ([\d.]+) pts", info, re.M)
     if not sizes:
         problems.append("no page sizes found")
