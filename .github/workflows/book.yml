@@ -2,6 +2,8 @@ name: book
 # Builds the printable textbook from the course sources (python -m gnclab.book):
 #   ADCS-GNC-Textbook.pdf          chapters, figures, exercises, chapter projects
 #   ADCS-GNC-Textbook-Answers.pdf  answers to the numbered numeric exercises
+# Both are print-ready 7 x 10 in books (print on demand); the build fails if a
+# page has another size or a font is not embedded (gnclab.book.check_pdf).
 #
 # - pull_request: builds both PDFs when the book's sources change and keeps
 #   them as a workflow artifact ("textbook"), so a reviewer can look at them.
@@ -80,7 +82,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pandoc texlive-xetex \
-            texlive-latex-extra texlive-fonts-recommended lmodern fonts-dejavu-core poppler-utils
+            texlive-latex-extra texlive-fonts-recommended lmodern fonts-dejavu-core \
+            fonts-texgyre fonts-texgyre-math poppler-utils
       - name: Build the textbook
         if: github.event_name == 'pull_request' || steps.tag.outputs.build == 'true'
         env:
