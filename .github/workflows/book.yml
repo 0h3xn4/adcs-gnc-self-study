@@ -2,7 +2,7 @@ name: book
 # Builds the printable textbook from the course sources (python -m gnclab.book):
 #   ADCS-GNC-Textbook.pdf          chapters, figures, exercises, chapter projects
 #   ADCS-GNC-Textbook-Answers.pdf  answers to the numbered numeric exercises
-# Both are print-ready 7 x 10 in books (print on demand); the build fails if a
+# Both are print-ready DIN A4 books (print on demand); the build fails if a
 # page has another size or a font is not embedded (gnclab.book.check_pdf).
 #
 # - pull_request: builds both PDFs when the book's sources change and keeps
