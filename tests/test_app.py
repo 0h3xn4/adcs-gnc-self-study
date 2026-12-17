@@ -651,7 +651,7 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
 def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": []}
+    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False}
     assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
@@ -924,4 +924,44 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     assert "watched" in watched
     assert "watched" not in page.locator("#lecture-list button", has_text="m01.L3").inner_text()
     _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
+    page.close()
+
+
+# ---- help (UX-10) ----------------------------------------------------------------------
+
+@ui
+@pytest.mark.parametrize("tab", ["home", "lab", "lectures"])
+def test_help_is_in_the_same_place_on_every_tab(browser, app_server, tab):
+    """UX-10, WCAG 3.2.6: the Help button is at the same place on every tab; F1 and the
+    button open a panel on the right that starts with the current tab's part; Escape closes it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-" + tab)
+    box = page.locator("#help-toggle").bounding_box()
+    assert box["x"] + box["width"] > 1280 - 40 and box["y"] < 50          # right end of the top bar
+    page.click("#help-toggle")
+    assert page.is_visible("#help")
+    assert page.get_attribute("#help-toggle", "aria-expanded") == "true"
+    assert page.locator("#help section").first.get_attribute("data-tab") == tab
+    assert page.evaluate("document.activeElement.id") == "help-close"
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#help")
+    assert page.evaluate("document.activeElement.id") == "help-toggle"
+    page.keyboard.press("F1")
+    assert page.is_visible("#help")
+    page.keyboard.press("F1")
+    assert page.is_hidden("#help")
+    page.close()
+
+
+@ui
+def test_help_does_not_cover_the_work(browser, app_server):
+    """The open help panel takes room on the right: JupyterLab and the lesson bar end before it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    page.keyboard.press("F1")
+    right = page.evaluate("[document.getElementById('lab').getBoundingClientRect().right,"
+                          " document.getElementById('lessonbar').getBoundingClientRect().right,"
+                          " document.getElementById('help').getBoundingClientRect().left]")
+    assert right[0] <= right[2] + 0.5 and right[1] <= right[2] + 0.5
+    page.keyboard.press("F1")
     page.close()

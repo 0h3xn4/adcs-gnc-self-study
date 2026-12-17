@@ -75,12 +75,19 @@ def _watched(value: Any) -> list[str]:
     return sorted({_lesson_id(v) for v in value})
 
 
+def _flag(value: Any) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError("must be true or false")
+    return value
+
+
 # key -> (validator, default)
 KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "zoom": (_zoom, 1.0),
     "last": (_last, None),
     "lecture_positions": (_positions, {}),
     "lectures_watched": (_watched, []),
+    "help_open": (_flag, False),
 }
 
 

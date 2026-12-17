@@ -18,6 +18,8 @@
     <button type="button" role="tab" id="tab-lectures" class="tab" aria-selected="false">Lectures</button>
     <button type="button" id="refresh" title="Load progress again">Refresh</button>
   </nav>
+  <button type="button" id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help"
+          title="Help (F1)">Help</button>
 </header>
 
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
@@ -79,6 +81,49 @@
   <pre id="panel-output" class="output" hidden></pre>
   <div id="panel-term" class="term" hidden></div>
 </div>
+
+<aside id="help" class="help" aria-labelledby="help-h" hidden>
+  <div class="help-head">
+    <h2 id="help-h">Help</h2>
+    <button type="button" id="help-close">Close</button>
+  </div>
+  <section data-tab="home">
+    <h3>Home</h3>
+    <p><strong>Continue</strong> opens the lesson, code or lecture where you stopped.
+    <strong>Next</strong> is the step that the course suggests now.</p>
+    <p>Each lesson shows <strong>one button: its next step</strong>. <strong>More</strong> has the other actions.</p>
+    <ul>
+      <li><strong>checks</strong>: automatic tests of your code, passed/total. <strong>broke</strong>: code that passed fails now.</li>
+      <li><strong>derivations</strong>: hand derivations that you entered with Derive.</li>
+      <li><strong>drilled</strong>: concepts that you answered correctly in a drill.</li>
+      <li>✅ done (all three complete), 🟨 started, ⬜ not started.</li>
+    </ul>
+    <p><strong>Take the exam</strong>: 10 questions, offline, no notes and no code. You get the result
+    at the end. 7/10 opens the next module. You can take it again.</p>
+  </section>
+  <section data-tab="lab">
+    <h3>JupyterLab</h3>
+    <p>The <strong>lesson bar</strong> shows the lesson of the open file. <strong>Check</strong> saves your
+    open files, then runs the lesson's automatic tests. The report stays under JupyterLab.</p>
+    <p>Lessons are in <code>notebooks/</code>. Your code is in <code>workspace/</code>.</p>
+  </section>
+  <section data-tab="lectures">
+    <h3>Lectures</h3>
+    <p>Choose a lecture on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
+    goes to the lesson of the lecture.</p>
+    <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.</p>
+  </section>
+  <section>
+    <h3>Keys</h3>
+    <dl class="keys">
+      <dt><kbd>F1</kbd></dt><dd>Open or close this help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Leave the terminal; again: close the panel</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, back to 100 % (desktop app)</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Open a "More" list</dd>
+    </dl>
+  </section>
+  <p class="muted small">Your work and progress are in your course folder: <code id="help-root"></code></p>
+</aside>
 
 <div id="zoom-status" class="zoom-status" role="status" hidden></div>
 

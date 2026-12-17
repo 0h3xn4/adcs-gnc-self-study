@@ -5,6 +5,7 @@
   --top-h: 3.4rem;  /* height of the top bar; the JupyterLab frame starts below it */
   --bar-h: 2.8rem;  /* height of the lesson bar above the JupyterLab frame */
   --panel-h: 45vh;  /* height of the check/terminal panel */
+  --help-w: 22rem;  /* width of the help panel on the right */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -91,7 +92,7 @@ select { font: inherit; font-size: .9rem; padding: .3rem .4rem; border-radius: 6
 .chapters .ct { color: var(--fg); }
 /* A command still runs while its panel is out of sight (another tab): this brings it back. */
 .session-marker { margin-left: auto; border-color: var(--accent); color: var(--accent); font-weight: 600;
-                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
 /* Question before an action that loses work (stop a running exam). */
 dialog.confirm { max-width: 30rem; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem;
                  background: var(--card); color: var(--fg); }
@@ -124,3 +125,25 @@ details.more > summary::after { content: " \25BE"; }
 /* "Continue": the last lesson or lecture, first in the Next card. */
 .continue { margin: .5rem 0 .25rem; }
 .lecture-list .mark { color: var(--muted); }
+/* Help: always the right end of the top bar, and a panel on the right of every tab. */
+.help-toggle { margin-left: .5rem; }
+.help { position: fixed; top: var(--top-h); right: 0; bottom: 0; width: var(--help-w); max-width: 90vw; z-index: 4;
+        overflow: auto; background: var(--card); border-left: 1px solid var(--line); padding: 0 1rem 1rem; }
+.help-head { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0;
+             background: var(--card); padding: .5rem 0; }
+.help-head h2 { margin: 0; }
+.help h3 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.help section.current h3::after { content: " (this tab)"; color: var(--muted); font-weight: 400; font-size: .85rem; }
+.help ul { padding-left: 1.1rem; }
+.help li, .help p { margin: .3rem 0; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: .3rem .75rem; margin: 0; }
+.keys dd { margin: 0; }
+kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+      padding: 0 .3rem; }
+/* The help panel takes room on the right instead of covering the work. */
+body.help-open main, body.help-open .lectures { margin-right: var(--help-w); }
+body.help-open #lab, body.help-open .lessonbar, body.help-open .panel { right: var(--help-w); width: auto; }
+body.help-open #lab { width: calc(100% - var(--help-w)); }
+@media (max-width: 1000px) { body.help-open main, body.help-open .lectures { margin-right: 0; } }
+.top > nav { margin-left: auto; }
+.session-marker:not([hidden]) + nav { margin-left: .5rem; }

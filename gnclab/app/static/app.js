@@ -28,6 +28,7 @@ function showTab(name) {
     t.classList.toggle("active", key === name);
     t.setAttribute("aria-selected", String(key === name));
   }
+  if (!document.getElementById("help").hidden) showHelp(true);
   if (name === "home") load();
   if (name === "lectures") loadLectures();
 }
@@ -455,7 +456,7 @@ let overview = null;   // the last /gnclab/api/overview answer
 // ---- preferences and "Continue" (UX-09) -------------------------------------------------
 // Kept in the course folder (/gnclab/api/prefs): the page's localStorage is new at each start.
 
-let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [] };
+let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [], help_open: false };
 
 function savePref(key, value) {
   prefs[key] = value;
@@ -597,6 +598,7 @@ async function load() {
     + data.modules.length + " exams passed";
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;
+  document.getElementById("help-root").textContent = data.root;
   document.getElementById("root-line").hidden = false;
   const due = document.getElementById("due");
   due.replaceChildren();
@@ -787,6 +789,40 @@ window.gnclabBeforeClose = async () => {
   }
 };
 
+// ---- help panel (UX-10) ----------------------------------------------------------------
+// The same place on every tab (WCAG 3.2.6): the Help button at the right end of the top bar,
+// or F1, opens a panel on the right. It shows the part for the current tab first.
+
+function showHelp(open) {
+  const help = document.getElementById("help");
+  help.hidden = !open;
+  document.body.classList.toggle("help-open", open);
+  document.getElementById("help-toggle").setAttribute("aria-expanded", String(open));
+  for (const sec of help.querySelectorAll("section[data-tab]")) sec.classList.toggle("current", sec.dataset.tab === currentTab);
+  const first = help.querySelector("section.current");
+  if (first) help.querySelector(".help-head").after(first);
+  if (prefs.help_open !== open) savePref("help_open", open);
+  if (fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
+  if (open) document.getElementById("help-close").focus();
+  else if (help.contains(document.activeElement)) document.getElementById("help-toggle").focus();
+}
+
+function onHelpKey(ev) {
+  if (ev.key !== "F1" || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  ev.preventDefault();
+  showHelp(document.getElementById("help").hidden);
+}
+
+document.getElementById("help-toggle").addEventListener("click", () => showHelp(document.getElementById("help").hidden));
+document.getElementById("help-close").addEventListener("click", () => showHelp(false));
+document.getElementById("help").addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") { ev.preventDefault(); showHelp(false); }
+});
+window.addEventListener("keydown", onHelpKey);
+document.getElementById("lab").addEventListener("load", (ev) => {
+  try { ev.target.contentWindow.addEventListener("keydown", onHelpKey, { capture: true }); } catch (e) { /* not loaded */ }
+});
+
 // ---- zoom (desktop app) ------------------------------------------------------------
 // Tauri turns the web view's own zoom keys off. In the desktop app the page zooms the whole
 // web view (the JupyterLab frame too) with the usual keys, and keeps the level in the course
@@ -842,6 +878,7 @@ function listenForZoom(win) {
 call("prefs").then((p) => {
   prefs = { ...prefs, ...p };
   showContinue();
+  if (prefs.help_open) showHelp(true);
   if (tauri && p.zoom !== 1) setZoom(p.zoom, false);
 }).catch(() => {});
 
