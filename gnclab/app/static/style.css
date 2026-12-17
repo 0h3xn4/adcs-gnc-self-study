@@ -95,3 +95,5 @@ dialog.confirm { max-width: 30rem; border: 1px solid var(--line); border-radius:
 dialog.confirm::backdrop { background: rgba(0, 0, 0, .45); }
 dialog.confirm h2 { margin: 0 0 .5rem; }
 .confirm-buttons { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
+.panel-head { gap: 1rem; }
+.panel-hint { margin-right: auto; }
