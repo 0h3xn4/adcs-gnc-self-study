@@ -96,7 +96,8 @@ dialog.confirm::backdrop { background: rgba(0, 0, 0, .45); }
 dialog.confirm h2 { margin: 0 0 .5rem; }
 .confirm-buttons { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }
 .panel-head { gap: 1rem; }
-.panel-hint { margin-right: auto; }
+.panel-head { justify-content: flex-start; }
+#panel-title { margin-right: auto; }
 /* Short note after a zoom key: "Zoom 125 %". */
 .zoom-status { position: fixed; top: calc(var(--top-h) + .5rem); left: 50%; transform: translateX(-50%); z-index: 5;
                background: var(--fg); color: var(--bg); padding: .3rem .8rem; border-radius: 6px; font-size: .9rem; }
@@ -170,3 +171,12 @@ body.panel-open .tree { bottom: var(--panel-h); }
 /* JupyterLab tab: the tree opens over the frame, below the lesson bar. */
 body.tree-overlay .tree { top: calc(var(--top-h) + var(--bar-h)); z-index: 4; box-shadow: 4px 0 14px rgba(0, 0, 0, .18); }
 @media (max-width: 900px) { :root { --tree-w: 13rem; } }
+/* Busy sign (UX-12): after 1 s of waiting; the elapsed time and Cancel follow after 10 s. */
+.busy { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.spinner { width: 1em; height: 1em; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+           display: inline-block; animation: spin 1s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-color: var(--accent); } }
+.lab-loading { position: fixed; top: calc(var(--top-h) + var(--bar-h)); left: 0; right: 0; bottom: 0; z-index: 1;
+               display: flex; align-items: center; justify-content: center; gap: .6rem; background: var(--card); }
+body.help-open .lab-loading { right: var(--help-w); }

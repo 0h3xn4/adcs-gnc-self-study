@@ -395,6 +395,99 @@ def test_a_broken_download_leaves_no_file(lecture_root):
     assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L2*"))
 
 
+class SlowResponse(FakeResponse):
+    """A download that sends one block, then waits until the test lets it go on."""
+
+    def __init__(self, gate):
+        super().__init__(b"x" * (1 << 20) * 3)
+        self.gate = gate
+
+    def read(self, n=-1):
+        if len(self.data) < (3 << 20):
+            self.gate.wait(10)
+        return super().read(n)
+
+
+def test_a_download_can_be_cancelled(lecture_root):
+    """UX-12: Cancel stops a lecture download and leaves no part file."""
+    import threading
+    gate = threading.Event()
+    lectures.start_download("m01.L3", opener=lambda req, timeout: SlowResponse(gate))
+    for _ in range(100):
+        if lectures._download_state("m01.L3").get("download", {}).get("done"):
+            break
+        time.sleep(0.05)
+    assert lectures.cancel_download("m01.L3")
+    gate.set()
+    for _ in range(100):
+        if not lectures._download_state("m01.L3"):
+            break
+        time.sleep(0.05)
+    assert lectures._download_state("m01.L3") == {}            # no error shown: the learner chose it
+    assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L3*"))
+    assert not lectures.cancel_download("m01.L3")             # nothing runs now
+
+
+_SLOW_TREE = """import subprocess, sys, time
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+print(child.pid, flush=True)
+time.sleep(120)
+"""
+
+
+def _alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:                                   # a zombie (ended, not yet reaped) counts as ended
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().split(")")[-1].split()[0] != "Z"
+    except OSError:
+        return True
+
+
+def test_cancel_stops_a_job_and_its_children(tmp_path):
+    """UX-12: Cancel stops a running check with the grader that it started (the whole tree)."""
+    import threading
+    from gnclab.app import server
+    result = {}
+    t = threading.Thread(target=lambda: result.update(
+        r=server._run_job([sys.executable, "-c", _SLOW_TREE], "check", tmp_path)))
+    t.start()
+    for _ in range(100):
+        if "check" in server._jobs:
+            break
+        time.sleep(0.05)
+    time.sleep(1.0)                        # the child has started
+    started = time.monotonic()
+    assert server.cancel("check")
+    t.join(30)
+    assert not t.is_alive() and time.monotonic() - started < server.STOP_GRACE + 5
+    proc, cancelled = result["r"]
+    assert cancelled
+    child = int(proc.stdout.split()[0])
+    for _ in range(50):
+        if not _alive(child):
+            break
+        time.sleep(0.1)
+    assert not _alive(child)
+    assert not server.cancel("check")      # nothing runs now
+
+
+def test_cancel_route(app_server):
+    opener, xsrf, _ = _session(app_server)
+    base = app_server["base"]
+    assert json.loads(_post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "check"}).read()) == \
+        {"cancelled": False}
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "rm"})
+    assert exc.value.code == 400
+
+
 def test_lecture_routes(app_server):
     folder = app_server["course"] / ".gnclab" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
@@ -1038,4 +1131,50 @@ def test_course_tree_on_the_left_of_every_tab(browser, app_server):
     page.wait_for_function("""() => { const w = document.getElementById('lab').contentWindow.jupyterapp
         .shell.currentWidget; return w && w.context && w.context.path.endsWith('L2_euler_angles.ipynb'); }""",
                            timeout=60000)
+    page.close()
+
+
+# ---- waits: busy sign, elapsed time, Cancel (UX-12) ------------------------------------
+
+@ui
+def test_a_long_check_shows_busy_time_and_cancel(browser, app_server):
+    """UX-12, timing rule: a check shows a busy sign after 1 s, the elapsed time and Cancel
+    after 10 s; Cancel asks the server to stop the grader and says so in plain words."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.clock.install()
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")
+    held, cancels = [], []
+    page.route("**/gnclab/api/check", lambda route: held.append(route))
+    page.route("**/gnclab/api/cancel", lambda route: (cancels.append(route.request.post_data_json),
+                                                      route.fulfill(json={"cancelled": True})))
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.startsWith('Running')")
+    assert page.is_hidden("#panel-busy")                        # no sign for short waits
+    page.clock.run_for(1100)
+    assert page.is_visible("#panel-busy") and page.is_hidden("#panel-cancel")
+    page.clock.run_for(10000)
+    assert page.is_visible("#panel-cancel")
+    assert page.inner_text("#panel-busy-text").endswith("11 s")
+    page.click("#panel-cancel")
+    page.wait_for_function("document.getElementById('panel-cancel').disabled")
+    assert cancels == [{"job": "check"}]
+    held[0].fulfill(json={"ok": False, "code": -15, "cancelled": True, "output": ""})
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('cancelled')")
+    assert "Click Check to run it again" in page.inner_text("#panel-output")
+    assert page.is_hidden("#panel-busy") and page.is_hidden("#panel-cancel")
+    page.close()
+
+
+@ui
+def test_jupyterlab_shows_a_busy_sign_while_it_starts(browser, app_server):
+    """UX-12: the JupyterLab frame is empty for 1-6 s at its start: a busy sign covers it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    assert page.is_visible("#lab-loading")
+    page.wait_for_selector("#lab-loading", state="hidden", timeout=60000)
+    page.frame_locator("#lab").locator("#jp-main-dock-panel").wait_for(timeout=5000)
+    page.click("#tab-home")
+    assert page.is_hidden("#lab-loading")
     page.close()

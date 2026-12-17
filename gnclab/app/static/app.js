@@ -12,11 +12,12 @@ let currentTab = "home";
 
 function showTab(name) {
   const lab = document.getElementById("lab");
-  if (name === "lab" && !lab.getAttribute("src")) lab.src = BASE + "lab";
+  if (name === "lab" && !lab.getAttribute("src")) setLabSrc(BASE + "lab");
   const views = { home: document.getElementById("home"), lab, lectures: document.getElementById("lectures") };
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
   document.getElementById("lessonbar").hidden = name !== "lab";
   currentTab = name;
+  showLabLoading();
   // The panel shows on Home and JupyterLab (a check report next to the code, UX-02), an exam
   // only on Home. Elsewhere it is only hidden: a running command goes on, and the top bar
   // shows a marker that brings it back (UX-01).
@@ -66,7 +67,26 @@ async function openInLab(rel) {
   if (app) {
     try { await app.commands.execute("docmanager:open", { path: rel }); return; } catch (e) { /* load it below */ }
   }
-  document.getElementById("lab").src = labUrl(rel);
+  setLabSrc(labUrl(rel));
+}
+
+// JupyterLab needs 1-6 s to start: a busy sign covers the empty frame until it has restored
+// its layout (timing rule: a busy sign above 1 s).
+let labLoading = false;
+
+function setLabSrc(url) {
+  labLoading = true;
+  showLabLoading();
+  document.getElementById("lab").src = url;
+}
+
+function showLabLoading() {
+  document.getElementById("lab-loading").hidden = !(labLoading && currentTab === "lab");
+}
+
+function labStarted() {
+  labLoading = false;
+  showLabLoading();
 }
 
 function xsrf() {
@@ -217,6 +237,43 @@ async function hidePanel() {
   load();
 }
 
+// ---- waits: busy sign, elapsed time, Cancel (UX-12) ----------------------------------------
+// Timing rule: feedback at once; above 1 s a busy sign; above 10 s the elapsed time and Cancel.
+// A check cannot show a percent: the grader does not report how far it is.
+const BUSY_SIGN_MS = 1000;
+const BUSY_CANCEL_MS = 10000;
+
+function startBusy(text, job) {
+  const box = document.getElementById("panel-busy");
+  const label = document.getElementById("panel-busy-text");
+  const cancel = document.getElementById("panel-cancel");
+  const t0 = Date.now();
+  label.textContent = text;
+  cancel.disabled = false;
+  cancel.textContent = "Cancel";
+  cancel.onclick = async () => {
+    cancel.disabled = true;
+    cancel.textContent = "Cancelling…";
+    try { await call("cancel", { job }); } catch (e) { cancel.disabled = false; cancel.textContent = "Cancel"; }
+  };
+  const tick = () => {
+    const ms = Date.now() - t0;
+    box.hidden = ms < BUSY_SIGN_MS;
+    if (ms >= BUSY_CANCEL_MS) {
+      label.textContent = text + " " + Math.floor(ms / 1000) + " s";
+      cancel.hidden = !job;
+    }
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+  return () => {
+    clearInterval(timer);
+    box.hidden = true;
+    cancel.hidden = true;
+    cancel.onclick = null;
+  };
+}
+
 async function runCheck(lesson) {
   if (!(await showPanel("check", "gnclab check " + lesson))) return;
   const mine = session;
@@ -227,15 +284,20 @@ async function runCheck(lesson) {
   await saveAllInLab();
   if (session !== mine) return;
   out.textContent = "Running the " + lesson + " grader…";
+  const stopBusy = startBusy("Checking " + lesson + "…", "check");
   try {
     const r = await call("check", { lesson });
-    if (session === mine) out.textContent = r.output;
+    if (session === mine) {
+      out.textContent = r.cancelled
+        ? "You cancelled the check of " + lesson + ". Click Check to run it again." : r.output;
+    }
   } catch (e) {
     if (session === mine) {
       out.classList.add("error");
       out.textContent = "Could not run the check: " + e.message;
     }
   }
+  stopBusy();
   if (session === mine) endSession();
   load();
 }
@@ -453,8 +515,13 @@ async function buildNotebooks() {
   const out = document.getElementById("panel-output");
   out.hidden = false;
   out.textContent = "Building notebooks…";
+  const stopBusy = startBusy("Building notebooks…", "lessons");
   let text;
-  try { text = (await call("lessons", {})).output; } catch (e) { text = e.message; }
+  try {
+    const r = await call("lessons", {});
+    text = r.cancelled ? "You cancelled the build. Click Build lesson to run it again." : r.output;
+  } catch (e) { text = e.message; }
+  stopBusy();
   if (session === mine) { out.textContent = text; endSession(); }
   load();
 }
@@ -585,7 +652,11 @@ document.getElementById("lab").addEventListener("load", () => {
   let tries = 0;
   const wait = setInterval(() => {          // jupyterapp appears once JupyterLab has started
     const app = labApp();
-    if (app || ++tries > 120) { clearInterval(wait); if (app) followLab(app); }
+    if (app || ++tries > 120) {
+      clearInterval(wait);
+      if (app) followLab(app);
+      Promise.resolve(app && app.restored).then(labStarted, labStarted);
+    }
   }, 250);
 });
 document.getElementById("lessonbar-lesson").addEventListener("change", (ev) => setBarLesson(ev.target.value || null));
@@ -860,9 +931,15 @@ function showDownloadState(d) {
   clearTimeout(lecturePoll);
   const dl = d.download;
   if (dl && dl.running) {
-    btn.textContent = "Downloading…";
-    btn.disabled = true;
-    state.textContent = dl.total ? Math.round(100 * dl.done / dl.total) + " %" : (dl.done / 1e6).toFixed(0) + " MB";
+    btn.textContent = "Cancel download";
+    btn.disabled = false;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await call("lectures/" + d.id, { action: "cancel" }); } catch (e) { /* it ended */ }
+      try { showDownloadState(await call("lectures/" + d.id)); } catch (e) { btn.disabled = false; }
+    };
+    state.textContent = "Downloading… " + (dl.total ? Math.round(100 * dl.done / dl.total) + " %"
+      : (dl.done / 1e6).toFixed(0) + " MB");
     lecturePoll = setTimeout(async () => {
       try { showDownloadState(await call("lectures/" + d.id)); } catch (e) { /* try on next open */ }
     }, 1500);

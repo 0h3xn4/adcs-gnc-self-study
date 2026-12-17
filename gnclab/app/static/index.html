@@ -41,6 +41,8 @@
 </div>
 
 <iframe id="lab" title="JupyterLab" hidden></iframe>
+<div id="lab-loading" class="lab-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>
+  Starting JupyterLab…</div>
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
   <div class="player">
@@ -82,6 +84,9 @@
   <div class="panel-head">
     <strong id="panel-title"></strong>
     <span id="panel-hint" class="muted small panel-hint" hidden>Esc leaves the terminal. Esc again closes the panel.</span>
+    <span id="panel-busy" class="busy small" role="status" hidden><span class="spinner" aria-hidden="true"></span>
+      <span id="panel-busy-text"></span></span>
+    <button type="button" id="panel-cancel" hidden>Cancel</button>
     <button type="button" id="panel-close">Close</button>
   </div>
   <pre id="panel-output" class="output" hidden></pre>

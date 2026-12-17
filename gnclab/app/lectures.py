@@ -149,6 +149,9 @@ def _download(lid: str, opener=urllib.request.urlopen) -> None:
             with _lock:
                 state["total"] = total
             while True:
+                with _lock:
+                    if state.get("cancel"):
+                        raise _Cancelled
                 block = r.read(1 << 20)
                 if not block:
                     break
@@ -160,11 +163,30 @@ def _download(lid: str, opener=urllib.request.urlopen) -> None:
         part.replace(target)
         with _lock:
             _downloads.pop(lid, None)
+    except _Cancelled:
+        part.unlink(missing_ok=True)
+        with _lock:
+            _downloads.pop(lid, None)
     except Exception as exc:
         part.unlink(missing_ok=True)
         with _lock:
             state["error"] = str(exc) or type(exc).__name__
             state["running"] = False
+
+
+class _Cancelled(Exception):
+    """The learner cancelled a download."""
+
+
+def cancel_download(lecture_id: str) -> bool:
+    """Stop a running download; its part file goes. False if none runs."""
+    lid = check_id(lecture_id)
+    with _lock:
+        d = _downloads.get(lid)
+        if not d or not d.get("running"):
+            return False
+        d["cancel"] = True
+        return True
 
 
 def start_download(lecture_id: str, opener=urllib.request.urlopen, wait: bool = False) -> dict:
