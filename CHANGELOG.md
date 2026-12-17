@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.2] - 2026-12-17
+
+### Fixed
+
+- **Desktop app icon.** The desktop app (Windows installer, program,
+  window, taskbar, Start menu and desktop shortcuts, start screen; Linux
+  AppImage and .deb) now has the ADCS Academy icon of the Android app
+  instead of the first gnclab icon. `desktop/make_icons.py` draws every
+  icon file from `desktop/icon.svg`. After an update, the Windows
+  installer tells Explorer to redraw its cached icons; a taskbar pin made
+  before the update may still need unpin and pin again.
+
 ## [0.15.1] - 2026-12-16
 
 ### Changed
