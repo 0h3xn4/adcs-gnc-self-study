@@ -68,3 +68,49 @@ def test_server_listens_on_localhost_only():
     main = (DESKTOP / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
     assert "\"--token\"" in main and "random_token()" in main
     assert "0.0.0.0" not in main
+
+
+def test_icon_source_is_the_adcs_academy_logo():
+    """desktop/icon.svg (the source of every app icon) shows the logo of the
+    README and the Android app: each shape of the logo is in it."""
+    logo = (repo_root() / "docs" / "img" / "adcs-academy-logo.svg").read_text(encoding="utf-8")
+    shapes = re.findall(r' d="([^"]+)"', logo)
+    icon = (DESKTOP / "icon.svg").read_text(encoding="utf-8")
+    assert shapes and all(d in icon for d in shapes)
+
+
+def _icon_frames():
+    from PIL import Image
+
+    icons = DESKTOP / "src-tauri" / "icons"
+    frames = {name: Image.open(icons / name) for name in
+              ("32x32.png", "128x128.png", "128x128@2x.png", "icon.png")}
+    frames["ui/icon.png"] = Image.open(DESKTOP / "ui" / "icon.png")
+    ico = Image.open(icons / "icon.ico")
+    sizes = sorted(ico.info["sizes"])
+    assert sizes == [(px, px) for px in (16, 24, 32, 48, 64, 256)], sizes
+    for size in sizes:
+        ico.size = size
+        ico.load()
+        frames[f"icon.ico {size[0]} px"] = ico.copy()
+    return frames
+
+
+def test_every_app_icon_is_the_same_picture():
+    """make_icons.py draws all icon files from desktop/icon.svg: none may
+    still show an older icon (the installer, .exe and taskbar use icon.ico,
+    Linux the PNGs, the start page ui/icon.png)."""
+    from PIL import Image, ImageChops, ImageStat
+
+    frames = {k: v.convert("RGBA") for k, v in _icon_frames().items()}
+    big = frames["icon.png"]
+    assert big.size == (512, 512)
+    assert big.getpixel((0, 0))[3] == 0, "transparent corners (rounded square)"
+    # The satellite's solar panel blue (#3D8BFF) of the ADCS Academy icon.
+    assert any(abs(r - 0x3D) + abs(g - 0x8B) + abs(b - 0xFF) < 12 and a == 255
+               for _, (r, g, b, a) in big.getcolors(512 * 512))
+    ref = big.resize((16, 16), Image.Resampling.LANCZOS)
+    for name, im in frames.items():
+        small = im.resize((16, 16), Image.Resampling.LANCZOS)
+        diff = ImageStat.Stat(ImageChops.difference(small, ref)).mean
+        assert max(diff) < 8, (name, diff)
