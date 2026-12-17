@@ -4,6 +4,32 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-17
+
+### Changed
+
+- **No lost exam in the desktop app.** Closing the panel, or clicking
+  another command, asks before it stops a running exam (an exam records
+  nothing until its last answer); the safe choice has the focus and
+  Escape keeps the exam. A tab change only hides the panel: the command
+  goes on, and a marker in the top bar brings it back. A check report
+  stays in the panel after a tab change. Drills, derivations and reviews
+  save each answer at once, so they end without a question.
+- **Keyboard in the desktop app's terminal.** Tab and Shift+Tab move the
+  focus out of the drill and exam terminal. Escape in the terminal moves
+  the focus to Close; a second Escape closes the panel (a running exam
+  still asks first). The panel head says so while a terminal is shown.
+
+### Fixed
+
+- **Desktop app icon.** The desktop app (Windows installer, program,
+  window, taskbar, Start menu and desktop shortcuts, start screen; Linux
+  AppImage and .deb) now has the ADCS Academy icon of the Android app
+  instead of the first gnclab icon. `desktop/make_icons.py` draws every
+  icon file from `desktop/icon.svg`. After an update, the Windows
+  installer tells Explorer to redraw its cached icons; a taskbar pin made
+  before the update may still need unpin and pin again.
+
 ## [0.15.1] - 2026-12-16
 
 ### Changed
