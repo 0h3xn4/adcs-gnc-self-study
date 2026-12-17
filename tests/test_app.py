@@ -755,7 +755,8 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
 def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False}
+    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False,
+                "panel_h": None, "tree_w": None, "help_w": None}
     assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
@@ -773,10 +774,13 @@ def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
                         "lecture_positions": {"m02.L1": 61.7}, "lectures_watched": ["m01.L2", "m01.L1", "m01.L2"]})
     assert saved["last"] == {"kind": "lesson", "id": "m01.L3", "file": "code"}
     assert saved["lecture_positions"] == {"m02.L1": 61} and saved["lectures_watched"] == ["m01.L1", "m01.L2"]
+    saved = prefs.save({"panel_h": 0.6123, "tree_w": 300.4, "help_w": None})
+    assert (saved["panel_h"], saved["tree_w"], saved["help_w"]) == (0.612, 300.0, None)
     bads = ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None,
             {"last": {"kind": "lecture", "id": "../etc"}}, {"last": {"kind": "lesson", "id": "m01.L1", "file": "x"}},
             {"lecture_positions": {"m01.L1": -1}}, {"lecture_positions": {"<b>": 1}},
-            {"lectures_watched": ["m01.L1"] * 101}, {"lectures_watched": "m01.L1"})
+            {"lectures_watched": ["m01.L1"] * 101}, {"lectures_watched": "m01.L1"},
+            {"panel_h": 0.99}, {"panel_h": "50%"}, {"tree_w": 5000}, {"help_w": False})
     for bad in bads:
         with pytest.raises(prefs.BadPref):
             prefs.save(bad)
@@ -1040,6 +1044,8 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
 def test_help_is_in_the_same_place_on_every_tab(browser, app_server, tab):
     """UX-10, WCAG 3.2.6: the Help button is at the same place on every tab; F1 and the
     button open a panel on the right that starts with the current tab's part; Escape closes it."""
+    opener, xsrf, _ = _session(app_server)    # the last test's "closed" may not have reached the server
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"help_open": False})
     page = _home(browser, app_server, width=1280, height=860)
     page.click("#tab-" + tab)
     box = page.locator("#help-toggle").bounding_box()
@@ -1178,3 +1184,62 @@ def test_jupyterlab_shows_a_busy_sign_while_it_starts(browser, app_server):
     page.click("#tab-home")
     assert page.is_hidden("#lab-loading")
     page.close()
+
+
+# ---- resizable panels (UX-13) -----------------------------------------------------------
+
+def _prefs(page):
+    return page.evaluate("fetch('gnclab/api/prefs').then((r) => r.json())")
+
+
+@ui
+def test_panels_are_resizable_and_keep_their_size(browser, app_server):
+    """UX-13, rule "window and panels are resizable": the output panel, the course tree and
+    the help panel change size by drag, by click (no drag needed) and by arrow keys; the sizes
+    are there again at the next start."""
+    page = _home(browser, app_server, width=1280, height=800)
+    page.route("**/gnclab/api/check", lambda route: None)           # the check never ends here
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_selector("#panel:not([hidden])")
+    height = lambda: page.evaluate("document.getElementById('panel').offsetHeight")
+    assert abs(height() - 0.45 * 800) < 2
+    sep = page.locator("#panel-resize").bounding_box()
+    page.mouse.move(sep["x"] + 300, sep["y"] + 4)
+    page.mouse.down()
+    page.mouse.move(sep["x"] + 300, 200, steps=5)
+    page.mouse.up()
+    assert abs(height() - 600) < 2                                  # dragged to y = 200
+    page.focus("#panel-resize")
+    page.keyboard.press("ArrowDown")
+    assert abs(height() - 0.70 * 800) < 2
+    assert page.get_attribute("#panel-resize", "aria-valuenow") == "70"
+    page.click("#panel-resize")               # a click steps through 30, 45, 70 %: from 70 to 30
+    assert abs(height() - 0.30 * 800) < 2
+    page.click("#panel-resize")
+    assert abs(height() - 0.45 * 800) < 2
+
+    tree = lambda: page.evaluate("document.getElementById('tree').offsetWidth")
+    before = tree()
+    page.focus("#tree-resize")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    assert tree() == before + 32
+    page.keyboard.press("F1")
+    help_w = lambda: page.evaluate("document.getElementById('help').offsetWidth")
+    wide = help_w()
+    page.focus("#help-resize")
+    page.keyboard.press("ArrowLeft")
+    assert help_w() == wide + 16
+    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+        .then((p) => p.tree_w && p.help_w && p.panel_h)""")
+    saved = _prefs(page)
+    page.close()
+
+    again = _home(browser, app_server, width=1280, height=800)
+    again.wait_for_function(f"document.getElementById('tree').offsetWidth === {before + 32}")
+    assert again.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--panel-h').trim()") \
+        == f"{saved['panel_h'] * 100:g}vh"
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs",
+          {"panel_h": None, "tree_w": None, "help_w": None, "help_open": False})
+    again.close()

@@ -29,6 +29,9 @@
   </div>
   <p id="course-total" class="muted small course-total"></p>
   <ul id="tree-list" class="tree-list"><li class="muted">Loading…</li></ul>
+  <div id="tree-resize" class="resize resize-x" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Course list width" aria-controls="tree"
+       title="Drag, or click, to change the width. Arrow keys also work."></div>
 </nav>
 
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
@@ -81,6 +84,9 @@
 </main>
 
 <div id="panel" class="panel" hidden>
+  <div id="panel-resize" class="resize resize-y" role="separator" aria-orientation="horizontal" tabindex="0"
+       aria-label="Panel height" aria-controls="panel"
+       title="Drag, or click, to change the height. Arrow keys also work."></div>
   <div class="panel-head">
     <strong id="panel-title"></strong>
     <span id="panel-hint" class="muted small panel-hint" hidden>Esc leaves the terminal. Esc again closes the panel.</span>
@@ -94,6 +100,9 @@
 </div>
 
 <aside id="help" class="help" aria-labelledby="help-h" hidden>
+  <div id="help-resize" class="resize resize-x" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Help width" aria-controls="help"
+       title="Drag, or click, to change the width. Arrow keys also work."></div>
   <div class="help-head">
     <h2 id="help-h">Help</h2>
     <button type="button" id="help-close">Close</button>
@@ -134,6 +143,7 @@
       <dt><kbd>Esc</kbd></dt><dd>Leave the terminal; again: close the panel</dd>
       <dt><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, back to 100 % (desktop app)</dd>
       <dt><kbd>Enter</kbd></dt><dd>Open a "More" list</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>On a panel edge: make the panel wider, narrower, higher or lower</dd>
     </dl>
   </section>
   <p class="muted small">Your work and progress are in your course folder: <code id="help-root"></code></p>

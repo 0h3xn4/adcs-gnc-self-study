@@ -3,7 +3,7 @@
 The desktop app starts its server on a new port each time, so the page's
 origin changes and the browser's ``localStorage`` is empty at each start.
 Preferences that must last (the zoom level, the last place for "Continue",
-the lecture positions) live in the course folder.
+the lecture positions, the panel sizes) live in the course folder.
 
 Only known keys with valid values are stored: the file never holds text
 from a request. These are display settings only, not progress
@@ -81,6 +81,22 @@ def _flag(value: Any) -> bool:
     return value
 
 
+# Panel sizes (UX-13): the output panel as a part of the window height, the course tree and
+# the help panel in CSS pixels. None: the size of the style sheet.
+PANEL_MIN, PANEL_MAX = 0.15, 0.85
+WIDTH_MIN, WIDTH_MAX = 160, 800
+
+
+def _size(lo: float, hi: float, digits: int) -> Callable[[Any], Any]:
+    def check(value: Any) -> float | None:
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not lo <= value <= hi:
+            raise ValueError(f"a number between {lo} and {hi}")
+        return round(float(value), digits)
+    return check
+
+
 # key -> (validator, default)
 KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "zoom": (_zoom, 1.0),
@@ -88,6 +104,9 @@ KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "lecture_positions": (_positions, {}),
     "lectures_watched": (_watched, []),
     "help_open": (_flag, False),
+    "panel_h": (_size(PANEL_MIN, PANEL_MAX, 3), None),
+    "tree_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
+    "help_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
 }
 
 

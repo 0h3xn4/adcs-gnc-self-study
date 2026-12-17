@@ -533,7 +533,8 @@ let overview = null;   // the last /gnclab/api/overview answer
 // ---- preferences and "Continue" (UX-09) -------------------------------------------------
 // Kept in the course folder (/gnclab/api/prefs): the page's localStorage is new at each start.
 
-let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [], help_open: false };
+let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [], help_open: false,
+              panel_h: null, tree_w: null, help_w: null };
 
 function savePref(key, value) {
   prefs[key] = value;
@@ -1039,6 +1040,100 @@ document.getElementById("lab").addEventListener("load", (ev) => {
 // folder: the server's port, and so the page's localStorage, changes at each start
 // (UX-07, WCAG 1.4.4). In a normal browser the browser's own zoom does this.
 
+// ---- resizable panels (UX-13) -------------------------------------------------------------
+// Rule: window and panels are resizable. Each panel edge is a separator: drag it, click it
+// (it steps through a few sizes: no drag needed, WCAG 2.5.7), or use the arrow keys on it.
+// The sizes are kept in the course folder (prefs).
+
+const SIZERS = {
+  panel: { el: "panel-resize", css: "--panel-h", pref: "panel_h", axis: "y", min: 0.15, max: 0.85, step: 0.05,
+           clicks: [0.3, 0.45, 0.7], unit: (v) => v * 100 + "vh", now: () => panelH(),
+           fromPointer: (ev) => (window.innerHeight - ev.clientY) / window.innerHeight },
+  tree: { el: "tree-resize", css: "--tree-w", pref: "tree_w", axis: "x", min: 160, max: 480, step: 16,
+          clicks: [208, 256, 352], unit: (v) => v + "px", now: () => document.getElementById("tree").offsetWidth,
+          fromPointer: (ev) => ev.clientX },
+  help: { el: "help-resize", css: "--help-w", pref: "help_w", axis: "x-end", min: 240, max: 640, step: 16,
+          clicks: [288, 352, 480], unit: (v) => v + "px", now: () => document.getElementById("help").offsetWidth,
+          fromPointer: (ev) => window.innerWidth - ev.clientX },
+};
+
+function panelH() {
+  const panel = document.getElementById("panel");
+  return panel.hidden ? (prefs.panel_h || 0.45) : panel.offsetHeight / window.innerHeight;
+}
+
+function clampSize(s, v) {
+  // A side panel never takes more than half of the window: the work stays readable.
+  const max = s.axis === "y" ? s.max : Math.min(s.max, Math.max(s.min, window.innerWidth / 2));
+  return Math.min(max, Math.max(s.min, v));
+}
+
+function setSize(name, value, keep) {
+  const s = SIZERS[name];
+  const sep = document.getElementById(s.el);
+  if (value === null) {
+    document.documentElement.style.removeProperty(s.css);
+  } else {
+    value = clampSize(s, value);
+    if (s.axis !== "y") value = Math.round(value);
+    else value = Math.round(value * 1000) / 1000;
+    document.documentElement.style.setProperty(s.css, s.unit(value));
+  }
+  const now = value === null ? s.now() : value;
+  sep.setAttribute("aria-valuemin", s.axis === "y" ? Math.round(s.min * 100) : s.min);
+  sep.setAttribute("aria-valuemax", s.axis === "y" ? Math.round(s.max * 100) : s.max);
+  sep.setAttribute("aria-valuenow", s.axis === "y" ? Math.round(now * 100) : Math.round(now));
+  sep.setAttribute("aria-valuetext", s.axis === "y" ? Math.round(now * 100) + " % of the window"
+    : Math.round(now) + " pixels");
+  if (name === "panel" && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
+  if (keep) savePref(s.pref, value);
+}
+
+function initSizer(name) {
+  const s = SIZERS[name];
+  const sep = document.getElementById(s.el);
+  let start = null, moved = false;
+  sep.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    sep.setPointerCapture(ev.pointerId);
+    start = { x: ev.clientX, y: ev.clientY };
+    moved = false;
+    document.body.classList.add("resizing");   // the JupyterLab frame must not take the pointer
+  });
+  sep.addEventListener("pointermove", (ev) => {
+    if (!start) return;
+    if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 4) return;
+    moved = true;
+    setSize(name, s.fromPointer(ev), false);
+  });
+  const end = (ev) => {
+    if (!start) return;
+    start = null;
+    document.body.classList.remove("resizing");
+    if (moved) { setSize(name, s.fromPointer(ev), true); return; }
+    // A click without a drag: the next of a few sizes.
+    const now = s.now();
+    const next = s.clicks.find((v) => v > now + (s.axis === "y" ? 0.01 : 4)) ?? s.clicks[0];
+    setSize(name, next, true);
+  };
+  sep.addEventListener("pointerup", end);
+  sep.addEventListener("pointercancel", () => { start = null; document.body.classList.remove("resizing"); });
+  sep.addEventListener("keydown", (ev) => {
+    const grow = { y: ["ArrowUp", "ArrowDown"], x: ["ArrowRight", "ArrowLeft"], "x-end": ["ArrowLeft", "ArrowRight"] }[s.axis];
+    let v = null;
+    if (ev.key === grow[0]) v = s.now() + s.step;
+    else if (ev.key === grow[1]) v = s.now() - s.step;
+    else if (ev.key === "Home") v = s.min;
+    else if (ev.key === "End") v = s.max;
+    if (v === null) return;
+    ev.preventDefault();
+    setSize(name, v, true);
+  });
+}
+
+for (const name of Object.keys(SIZERS)) initSizer(name);
+
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const ZOOM_STATUS_MS = 1500;   // how long "Zoom 125 %" stays on screen
 const tauri = window.__TAURI_INTERNALS__;
@@ -1087,6 +1182,7 @@ function listenForZoom(win) {
 
 call("prefs").then((p) => {
   prefs = { ...prefs, ...p };
+  for (const [name, sizer] of Object.entries(SIZERS)) if (prefs[sizer.pref] !== null) setSize(name, prefs[sizer.pref], false);
   showContinue();
   showModule();
   if (prefs.help_open) showHelp(true);

@@ -180,3 +180,16 @@ body.tree-overlay .tree { top: calc(var(--top-h) + var(--bar-h)); z-index: 4; bo
 .lab-loading { position: fixed; top: calc(var(--top-h) + var(--bar-h)); left: 0; right: 0; bottom: 0; z-index: 1;
                display: flex; align-items: center; justify-content: center; gap: .6rem; background: var(--card); }
 body.help-open .lab-loading { right: var(--help-w); }
+/* Panel edges (UX-13): drag, click or arrow keys change the size. */
+.resize { position: absolute; z-index: 6; background: transparent; touch-action: none; }
+.resize:hover, .resize:focus-visible { background: var(--accent); opacity: .5; }
+.resize:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; opacity: 1; }
+.resize-y { left: 0; right: 0; top: -5px; height: 9px; cursor: row-resize; }
+.resize-x { top: var(--top-h); bottom: 0; width: 9px; cursor: col-resize; position: fixed; }
+#tree-resize { left: calc(var(--tree-w) - 5px); }
+body.panel-open #tree-resize { bottom: var(--panel-h); }
+body.tree-overlay #tree-resize { top: calc(var(--top-h) + var(--bar-h)); }
+#help-resize { right: calc(var(--help-w) - 5px); }
+.panel { position: fixed; }
+body.resizing, body.resizing * { user-select: none; }
+body.resizing #lab { pointer-events: none; }
