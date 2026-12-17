@@ -11,6 +11,7 @@
 <body>
 <header class="top">
   <div class="brand">gnclab <span id="version" class="muted"></span></div>
+  <button type="button" id="session-marker" class="session-marker" hidden></button>
   <nav role="tablist">
     <button type="button" role="tab" id="tab-home" class="tab active" aria-selected="true">Home</button>
     <button type="button" role="tab" id="tab-lab" class="tab" aria-selected="false">JupyterLab</button>
@@ -67,6 +68,15 @@
   <pre id="panel-output" class="output" hidden></pre>
   <div id="panel-term" class="term" hidden></div>
 </div>
+
+<dialog id="confirm" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <form method="dialog" class="confirm-buttons">
+    <button value="keep" id="confirm-keep" class="primary" autofocus></button>
+    <button value="stop" id="confirm-stop"></button>
+  </form>
+</dialog>
 
 <script src="{{STATIC}}/vendor/xterm.js"></script>
 <script src="{{STATIC}}/vendor/addon-fit.js"></script>
