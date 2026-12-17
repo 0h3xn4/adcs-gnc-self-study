@@ -250,6 +250,9 @@ def jupyter_argv(args: argparse.Namespace, token: str) -> list[str]:
         "--LabApp.news_url=",
         "--LabApp.check_for_updates_class=jupyterlab.NeverCheckForUpdate",
         f"--LabApp.app_settings_dir={LAB_SETTINGS}",
+        # window.jupyterapp in the JupyterLab frame: the home page saves open files before a
+        # check and before the desktop window closes, and opens files without a reload.
+        "--LabApp.expose_app_in_browser=True",
     ]
     if args.no_browser:
         argv.append("--no-browser")

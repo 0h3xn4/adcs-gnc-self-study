@@ -30,9 +30,35 @@ function showTab(name) {
   if (name === "lectures") loadLectures();
 }
 
-function openInLab(rel) {
-  document.getElementById("lab").src = labUrl(rel);
+// The running JupyterLab in the frame (window.jupyterapp: --LabApp.expose_app_in_browser),
+// or null while it loads or if it is not there.
+function labApp() {
+  try {
+    const app = document.getElementById("lab").contentWindow.jupyterapp;
+    return app && app.commands ? app : null;
+  } catch (e) { return null; }
+}
+
+const LAB_SAVE_LIMIT_MS = 5000;   // the longest wait for JupyterLab to save the open files
+
+// Saves every changed file that is open in JupyterLab (UX-03, UX-05): a check grades the
+// files on disk, and JupyterLab saves by itself only every 15 s (lab_settings/overrides.json).
+async function saveAllInLab() {
+  const app = labApp();
+  if (!app || !app.commands.hasCommand("docmanager:save-all")) return;
+  const limit = new Promise((resolve) => setTimeout(resolve, LAB_SAVE_LIMIT_MS));
+  await Promise.race([app.commands.execute("docmanager:save-all").catch(() => {}), limit]);
+}
+
+// Opens a course file in the running JupyterLab. A new frame address would load all of
+// JupyterLab again (seconds) and drop unsaved edits after a "Leave page?" question (UX-04).
+async function openInLab(rel) {
+  const app = labApp();
   showTab("lab");
+  if (app) {
+    try { await app.commands.execute("docmanager:open", { path: rel }); return; } catch (e) { /* load it below */ }
+  }
+  document.getElementById("lab").src = labUrl(rel);
 }
 
 function xsrf() {
@@ -173,6 +199,9 @@ async function runCheck(lesson) {
   const out = document.getElementById("panel-output");
   out.hidden = false;
   out.classList.remove("error");
+  out.textContent = "Saving open files…";
+  await saveAllInLab();
+  if (session !== mine) return;
   out.textContent = "Running the " + lesson + " grader…";
   try {
     const r = await call("check", { lesson });
@@ -489,6 +518,26 @@ async function checkUpdate() {
     ". Your work and progress stay in your course folder.");
   box.hidden = false;
 }
+
+// ---- closing the desktop window --------------------------------------------------
+// The desktop app calls this before its window closes (main.rs, CloseRequested) and reads the
+// answer from the page title, the only channel back that needs no Tauri permission:
+// "gnclab-close:<n>:asking" (a question is open), then "...:close" or "...:stay".
+let closeAsks = 0;
+
+window.gnclabBeforeClose = async () => {
+  const n = ++closeAsks;
+  const say = (word) => { document.title = "gnclab-close:" + n + ":" + word; };
+  say("asking");
+  let close = true;
+  try {
+    close = await mayEndSession();             // a running exam asks first (UX-01)
+    if (close) await saveAllInLab();           // then save the open files (UX-05)
+  } finally {
+    say(close ? "close" : "stay");
+    if (!close) setTimeout(() => { if (closeAsks === n) document.title = "gnclab"; }, 1000);
+  }
+};
 
 // ---- zoom (desktop app) ------------------------------------------------------------
 // Tauri turns the web view's own zoom keys off. In the desktop app the page zooms the whole

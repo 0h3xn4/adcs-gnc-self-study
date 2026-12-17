@@ -2,5 +2,8 @@
   "@jupyterlab/apputils-extension:notification": {
     "fetchNews": "false",
     "checkForUpdates": false
+  },
+  "@jupyterlab/docmanager-extension:plugin": {
+    "autosaveInterval": 15
   }
 }
