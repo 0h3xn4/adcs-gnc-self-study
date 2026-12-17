@@ -110,3 +110,14 @@ dialog.confirm h2 { margin: 0 0 .5rem; }
 .lessonbar select { max-width: 22rem; min-width: 8rem; flex: 0 1 auto; }
 .lessonbar #lessonbar-progress { white-space: nowrap; overflow: hidden; }
 body.panel-open #lab { height: calc(100% - var(--top-h) - var(--bar-h) - var(--panel-h)); }
+/* "More" list of a lesson or module: the actions that are not the next step. */
+details.more { display: inline-block; position: relative; }
+details.more > summary { list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: " \25BE"; }
+.more-items { position: absolute; right: 0; top: calc(100% + .25rem); z-index: 4; display: flex; flex-direction: column;
+              gap: .25rem; min-width: 11rem; padding: .4rem; background: var(--card); border: 1px solid var(--line);
+              border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); text-align: left; }
+.more-items > * { text-align: left; margin: 0 !important; }
+.module-foot details.more .more-items { left: 0; right: auto; }
+@media (max-width: 1050px) { .more-items { left: 0; right: auto; } }
