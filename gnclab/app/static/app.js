@@ -409,15 +409,32 @@ document.addEventListener("keydown", (ev) => {
 
 const PATH_RE = /((?:notebooks|workspace|projects|labs|docs)\/[\w./-]+\.(?:ipynb|py|md|c|h))/g;
 
-// Turns `gnclab ...` commands into buttons and course paths into links.
+// One set of terms (UX-11): the Next steps use the words of the buttons (Check, Drill, Derive,
+// Review, Take the exam) and name lessons and files, not paths; the command for a terminal and
+// the path are in the tooltip.
+const COMMAND_TERMS = { check: "Check", drill: "Drill", derive: "Derive", review: "Review now",
+                        exam: "Take the exam", interview: "Interview questions" };
+
+function pathName(path) {
+  const hit = allLessons().find(({ lesson }) => lesson.notebook === path);
+  if (hit) return { text: "lesson " + hit.lesson.id, lesson: hit.lesson.id };
+  const file = path.split("/").pop();
+  if (path.startsWith("workspace/")) return { text: "your code " + file };
+  if (path.startsWith("projects/")) return { text: "project brief " + file };
+  if (path.startsWith("labs/")) return { text: "drone lab " + file };
+  return { text: file };
+}
+
 function richStep(text) {
   const li = el("li");
-  const parts = text.split(/(`[^`]+`)/);
+  // "grader at 3/10" is the Check count of the lesson rows.
+  const parts = text.replace(/\bgrader at (\d+\/\d+)/g, "Check $1").split(/(`[^`]+`)/);
   for (const part of parts) {
     const m = part.match(/^`gnclab (\w+)(?: ([\w.\-]+))?`$/);
     if (m) {
       const [, cmd, arg] = m;
-      const btn = el("button", { type: "button", class: "cmd primary" }, "gnclab " + cmd + (arg ? " " + arg : ""));
+      const label = (COMMAND_TERMS[cmd] || cmd) + (arg ? " " + arg : "");
+      const btn = el("button", { type: "button", class: "cmd primary", title: "Terminal: gnclab " + cmd + (arg ? " " + arg : "") }, label);
       btn.addEventListener("click", () => (cmd === "check" ? runCheck(arg) : runInTerminal(cmd, arg)));
       li.append(btn);
       continue;
@@ -426,7 +443,10 @@ function richStep(text) {
     let last = 0;
     for (const pm of part.matchAll(PATH_RE)) {
       li.append(part.slice(last, pm.index));
-      li.append(labLink(pm[1], pm[1], ""));
+      const name = pathName(pm[1]);
+      const link = labLink(pm[1], name.text, "", name.lesson || null);
+      link.title = pm[1];
+      li.append(link);
       last = pm.index + pm[1].length;
     }
     li.append(part.slice(last));
@@ -442,10 +462,11 @@ function lessonChips(l) {
   const g = l.grader;
   const gradeCls = l.grader_done ? "ok" : l.regressed ? "bad" : g ? "warn" : "";
   return [
-    chip("checks " + (g ? g.passed + "/" + g.total : "–") + (l.regressed ? " broke" : ""), gradeCls),
-    chip("derivations " + l.derivations.done + "/" + l.derivations.total,
+    // The same words as the buttons (UX-11): Check, Derive, Drill.
+    chip("Check " + (g ? g.passed + "/" + g.total : "–") + (l.regressed ? " broke" : ""), gradeCls),
+    chip("Derive " + l.derivations.done + "/" + l.derivations.total,
          l.derivations.total && l.derivations.done === l.derivations.total ? "ok" : ""),
-    chip("drilled " + l.drilled.done + "/" + l.drilled.total,
+    chip("Drill " + l.drilled.done + "/" + l.drilled.total,
          l.drilled.done === l.drilled.total ? "ok" : ""),
   ];
 }

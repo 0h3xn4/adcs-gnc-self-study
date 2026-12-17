@@ -927,7 +927,7 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     _act(page.locator("section.module[data-id=m01] tr").nth(1), "Code")
     assert page.is_visible("#lessonbar")
     assert page.input_value("#lessonbar-lesson") == "m01.L2"
-    assert "checks" in page.inner_text("#lessonbar-progress")
+    assert "Check" in page.inner_text("#lessonbar-progress")
     page.click("#lessonbar-check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('m01.L2')"
                            " && document.getElementById('panel-output').textContent.includes('checks passed')",
@@ -1323,4 +1323,26 @@ def test_start_page_shows_the_end_of_the_log(browser):
         return p.scrollHeight > p.clientHeight && p.scrollTop + p.clientHeight >= p.scrollHeight - 2; }""")
     assert at_end
     assert "Close the app" in page.inner_text("#hint")
+    page.close()
+
+
+# ---- one set of terms (UX-11) -------------------------------------------------------------
+
+@ui
+def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
+    """UX-11: Next names actions with the button words (Check, Drill, ...) and lessons by their
+    id, not by command lines or paths; the command and the path are in the tooltip. The lesson
+    chips use the same words as the buttons."""
+    page = _home(browser, app_server, width=1280, height=860)
+    steps = page.locator("#next-steps")
+    text = steps.inner_text()
+    assert "gnclab " not in text and "notebooks/" not in text and "workspace/" not in text
+    assert "grader at" not in text
+    cmd = steps.locator("button.cmd").first
+    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview")
+    assert cmd.get_attribute("title").startswith("Terminal: gnclab ")
+    link = steps.locator("a").first
+    assert "/" in link.get_attribute("title") and "/" not in link.inner_text()
+    chips = page.locator("section.module tr").first.locator(".chip").all_inner_texts()
+    assert [c.split()[0] for c in chips] == ["Check", "Derive", "Drill"]
     page.close()
