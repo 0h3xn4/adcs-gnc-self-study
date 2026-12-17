@@ -506,3 +506,88 @@ def test_layout_terminal_shows_only_the_command(browser, app_server):
     assert "gnclab drill" not in text and "$ " not in text.split("answer>")[0]
     page.click("#panel-close")
     page.close()
+
+
+# ---- sessions in the panel (UX audit 2026-12-17: UX-01, UX-02) ---------------------
+
+_PROMPT = ("document.querySelector('.xterm-rows') && "
+           "/answer>/.test(document.querySelector('.xterm-rows').innerText)")
+
+
+def _terminals(page):
+    return page.evaluate("""async () => (await (await fetch('/api/terminals',
+        {credentials: 'same-origin'})).json()).map((t) => t.name).sort()""")
+
+
+@ui
+def test_session_running_exam_asks_before_it_ends(browser, app_server):
+    """UX-01: Close, or a click on another command, never ends a running exam without a
+    question; Escape and the default button keep the exam."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    running = _terminals(page)
+    assert running
+    page.click("#panel-close")
+    assert page.is_visible("#confirm")
+    assert page.evaluate("document.activeElement.id") == "confirm-keep"
+    page.click("#confirm-keep")
+    page.wait_for_selector("#confirm", state="hidden", timeout=5000)
+    assert page.is_visible("#panel")
+    assert _terminals(page) == running
+    page.locator("details.module[data-id=m01] tr").first.get_by_role(
+        "button", name="Check", exact=True).click()
+    assert page.is_visible("#confirm")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#confirm", state="hidden", timeout=5000)
+    assert page.inner_text("#panel-title") == "gnclab exam m01"
+    assert _terminals(page) == running
+    page.click("#panel-close")
+    page.click("#confirm-stop")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    page.wait_for_function("""async (names) => { const now = (await (await fetch('/api/terminals',
+        {credentials: 'same-origin'})).json()).map((t) => t.name);
+        return names.every((n) => !now.includes(n)); }""", arg=running, timeout=20000)
+    page.close()
+
+
+@ui
+def test_session_goes_on_while_another_tab_is_open(browser, app_server):
+    """UX-01: a tab change hides the panel but keeps the command; the top-bar marker brings
+    it back. A drill saves every answer, so Close asks nothing."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").first.get_by_role(
+        "button", name="Drill", exact=True).click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    running = _terminals(page)
+    page.click("#tab-lectures")
+    assert page.is_hidden("#panel")
+    assert page.is_visible("#session-marker")
+    assert "gnclab drill m01.L1" in page.inner_text("#session-marker")
+    page.click("#session-marker")
+    assert page.get_attribute("#tab-home", "aria-selected") == "true"
+    assert page.is_visible("#panel") and page.is_hidden("#session-marker")
+    assert "answer>" in page.inner_text(".xterm-rows")
+    assert _terminals(page) == running
+    page.click("#panel-close")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    assert page.is_hidden("#confirm")
+    page.close()
+
+
+@ui
+def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
+    """UX-02: the learner opens the code to fix the failed checks; back on the home screen
+    the report is still shown."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").first.get_by_role(
+        "button", name="Check", exact=True).click()
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
+                           timeout=120000)
+    page.click("#tab-lab")
+    assert page.is_hidden("#panel") and page.is_hidden("#session-marker")  # finished: no marker
+    page.click("#tab-home")
+    assert page.is_visible("#panel")
+    assert "checks passed" in page.inner_text("#panel-output")
+    page.click("#panel-close")
+    page.close()
