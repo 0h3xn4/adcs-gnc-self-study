@@ -15,9 +15,11 @@ function showTab(name) {
   if (name === "lab" && !lab.getAttribute("src")) lab.src = BASE + "lab";
   const views = { home: document.getElementById("home"), lab, lectures: document.getElementById("lectures") };
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
+  document.getElementById("lessonbar").hidden = name !== "lab";
   currentTab = name;
-  // The panel belongs to the home screen. On the other tabs it is only hidden: a running
-  // command goes on, and the top bar shows a marker that brings it back (UX-01, UX-02).
+  // The panel shows on Home and JupyterLab (a check report next to the code, UX-02), an exam
+  // only on Home. Elsewhere it is only hidden: a running command goes on, and the top bar
+  // shows a marker that brings it back (UX-01).
   showPanelArea();
   if (name !== "lectures") document.getElementById("video").pause();
   document.getElementById("refresh").hidden = name !== "home";  // it reloads the home screen only
@@ -92,8 +94,13 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-function labLink(rel, label, cls = "button") {
-  return el("a", { class: cls, href: labUrl(rel), onclick: (ev) => { ev.preventDefault(); openInLab(rel); } }, label);
+// lesson: the lesson the link belongs to (the JupyterLab tab's lesson bar then shows it).
+function labLink(rel, label, cls = "button", lesson = null) {
+  return el("a", { class: cls, href: labUrl(rel), onclick: (ev) => {
+    ev.preventDefault();
+    if (lesson) setBarLesson(lesson);
+    openInLab(rel);
+  } }, label);
 }
 
 // ---- panel: check output or a terminal -----------------------------------
@@ -146,21 +153,29 @@ async function mayEndSession() {
   if (!session || !session.running) return true;
   const words = STOP_LOSES_WORK[session.cmd];
   if (!words) return true;
-  if (currentTab !== "home") showTab("home");
+  if (!panelFits(currentTab)) showTab("home");
   return askToStop(words);
 }
 
+// Can the current session's panel show on this tab? An exam shows only on Home: its rules
+// allow no lessons and no code (gnclab/exam.py).
+function panelFits(tab) {
+  if (tab === "home") return true;
+  return tab === "lab" && !(session && STOP_LOSES_WORK[session.cmd]);
+}
+
 function showPanelArea() {
-  const onHome = currentTab === "home";
-  document.getElementById("panel").hidden = !session || !onHome;
-  if (onHome && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
+  const visible = Boolean(session) && panelFits(currentTab);
+  document.getElementById("panel").hidden = !visible;
+  document.body.classList.toggle("panel-open", visible);   // the JupyterLab frame ends above it
+  if (visible && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
   showSessionMarker();
 }
 
 // Top-bar marker: a command still runs while the panel is out of sight.
 function showSessionMarker() {
   const marker = document.getElementById("session-marker");
-  const visible = Boolean(session && session.running && currentTab !== "home");
+  const visible = Boolean(session && session.running && !panelFits(currentTab));
   marker.hidden = !visible;
   if (visible) {
     marker.textContent = "\u25CF " + session.label + " is running \u2013 show";
@@ -176,7 +191,7 @@ async function showPanel(cmd, label) {
   document.getElementById("panel-output").hidden = true;
   document.getElementById("panel-term").hidden = true;
   document.getElementById("panel-hint").hidden = true;
-  if (currentTab !== "home") showTab("home"); else showPanelArea();
+  if (!panelFits(currentTab)) showTab("home"); else showPanelArea();
   return true;
 }
 
@@ -280,7 +295,7 @@ window.addEventListener("resize", () => { if (fit && term) fit.fit(); });
 // only leaves it (see runInTerminal).
 document.addEventListener("keydown", (ev) => {
   if (ev.key !== "Escape" || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
-  if (document.getElementById("confirm").open || currentTab !== "home" || !session) return;
+  if (document.getElementById("confirm").open || document.getElementById("panel").hidden) return;
   ev.preventDefault();
   hidePanel();
 });
@@ -318,19 +333,24 @@ function richStep(text) {
 
 function chip(label, cls) { return el("span", { class: "chip " + (cls || "") }, label); }
 
-function lessonRow(mod, l) {
+function lessonChips(l) {
   const g = l.grader;
   const gradeCls = l.grader_done ? "ok" : l.regressed ? "bad" : g ? "warn" : "";
-  const chips = el("td", { class: "chips" },
+  return [
     chip("checks " + (g ? g.passed + "/" + g.total : "–") + (l.regressed ? " broke" : ""), gradeCls),
     chip("derivations " + l.derivations.done + "/" + l.derivations.total,
          l.derivations.total && l.derivations.done === l.derivations.total ? "ok" : ""),
     chip("drilled " + l.drilled.done + "/" + l.drilled.total,
-         l.drilled.done === l.drilled.total ? "ok" : ""));
+         l.drilled.done === l.drilled.total ? "ok" : ""),
+  ];
+}
+
+function lessonRow(mod, l) {
+  const chips = el("td", { class: "chips" }, ...lessonChips(l));
   const actions = el("td", { class: "actions" },
-    l.notebook_exists ? labLink(l.notebook, "Notebook")
+    l.notebook_exists ? labLink(l.notebook, "Notebook", "button", l.id)
       : el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing notebooks" }, "Build notebook"),
-    mod.workspace ? labLink(mod.workspace, "Code") : null,
+    mod.workspace ? labLink(mod.workspace, "Code", "button", l.id) : null,
     el("button", { type: "button", class: "primary", onclick: () => runCheck(l.id) }, "Check"),
     el("button", { type: "button", onclick: () => runInTerminal("drill", l.id) }, "Drill"),
     l.derivations.next ? el("button", { type: "button", onclick: () => runInTerminal("derive", l.derivations.next) }, "Derive") : null);
@@ -375,6 +395,71 @@ async function buildNotebooks() {
 // ---- load ------------------------------------------------------------------
 
 const openModules = new Set();
+let overview = null;   // the last /gnclab/api/overview answer
+
+// ---- lesson bar (JupyterLab tab) ---------------------------------------------------
+// Check and Drill next to the code, for the lesson of the file open in JupyterLab (UX-02,
+// UX-09): the learner need not go back to Home and find the lesson's row.
+
+let barLesson = null;
+
+function allLessons() {
+  return overview ? overview.modules.flatMap((m) => m.lessons.map((l) => ({ mod: m, lesson: l }))) : [];
+}
+
+function setBarLesson(id) {
+  barLesson = id;
+  fillLessonBar();
+}
+
+// The lesson of a file that JupyterLab shows: its notebook, or (workspace code) the lesson
+// already in the bar if it is of that module, else the module's first lesson not done.
+function lessonOfPath(path) {
+  const hit = allLessons().find(({ lesson }) => lesson.notebook === path);
+  if (hit) return hit.lesson.id;
+  const m = /^workspace\/(m\d\d)/.exec(path || "");
+  if (!m || !overview) return null;
+  const mod = overview.modules.find((x) => x.id === m[1]);
+  if (!mod) return null;
+  if (barLesson && barLesson.startsWith(mod.id + ".")) return barLesson;
+  return (mod.lessons.find((l) => !l.done) || mod.lessons[0]).id;
+}
+
+function fillLessonBar() {
+  const select = document.getElementById("lessonbar-lesson");
+  if (!overview) return;
+  if (!select.options.length) {
+    select.append(el("option", { value: "" }, "Choose a lesson"),
+      ...overview.modules.map((m) => el("optgroup", { label: m.id + " " + m.title },
+        ...m.lessons.map((l) => el("option", { value: l.id }, l.id + " " + l.title)))));
+  }
+  select.value = barLesson || "";
+  const hit = allLessons().find(({ lesson }) => lesson.id === barLesson);
+  document.getElementById("lessonbar-check").disabled = !hit;
+  document.getElementById("lessonbar-drill").disabled = !hit;
+  document.getElementById("lessonbar-progress").replaceChildren(...(hit ? lessonChips(hit.lesson) : []));
+}
+
+// Follow the file that the learner brings to the front in JupyterLab.
+function followLab(app) {
+  if (!app.shell || !app.shell.currentChanged) return;
+  app.shell.currentChanged.connect((_, args) => {
+    const w = args.newValue;
+    const id = lessonOfPath(w && w.context && w.context.path);
+    if (id && id !== barLesson) setBarLesson(id);
+  });
+}
+
+document.getElementById("lab").addEventListener("load", () => {
+  let tries = 0;
+  const wait = setInterval(() => {          // jupyterapp appears once JupyterLab has started
+    const app = labApp();
+    if (app || ++tries > 120) { clearInterval(wait); if (app) followLab(app); }
+  }, 250);
+});
+document.getElementById("lessonbar-lesson").addEventListener("change", (ev) => setBarLesson(ev.target.value || null));
+document.getElementById("lessonbar-check").addEventListener("click", () => barLesson && runCheck(barLesson));
+document.getElementById("lessonbar-drill").addEventListener("click", () => barLesson && runInTerminal("drill", barLesson));
 
 async function load() {
   let data;
@@ -385,6 +470,8 @@ async function load() {
     document.getElementById("next-steps").replaceChildren();
     return;
   }
+  overview = data;
+  fillLessonBar();
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;
   document.getElementById("root-line").hidden = false;
