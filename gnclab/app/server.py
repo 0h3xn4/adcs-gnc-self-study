@@ -19,6 +19,7 @@ XSRF header, as every Jupyter API call does):
   (``gnclab.app.lectures``); ``GET /gnclab/lectures/files/<file>`` serves them
 - ``POST /gnclab/api/run``           ``{"cmd": "drill", "arg": "m01.L1"}``: open a Jupyter
   terminal that runs the command; the page connects to it with xterm.js
+- ``GET|POST /gnclab/api/prefs``     display preferences such as the zoom (``gnclab.app.prefs``)
 """
 
 from __future__ import annotations
@@ -165,6 +166,20 @@ def _handlers(base_url: str):
             model = manager.create(shell_command=[sys.executable, "-m", "gnclab.cli", *args])
             self.finish(json.dumps({"name": model["name"], "command": " ".join(["gnclab", *args])}))
 
+    from gnclab.app import prefs
+
+    class PrefsHandler(APIHandler):
+        @tornado.web.authenticated
+        def get(self):
+            self.finish(json.dumps(prefs.load()))
+
+        @tornado.web.authenticated
+        def post(self):
+            try:
+                self.finish(json.dumps(prefs.save(self.get_json_body())))
+            except prefs.BadPref as exc:
+                raise tornado.web.HTTPError(400, str(exc)) from None
+
     root = url_path_join(base_url, "gnclab")
     return [
         (root, HomeHandler),
@@ -177,6 +192,7 @@ def _handlers(base_url: str):
         (url_path_join(root, "lectures", "files", r"(m\d\d-L\d+\.(?:mp4|vtt))"), LectureFiles,
          {"path": "."}),
         (url_path_join(root, "api", "run"), RunHandler),
+        (url_path_join(root, "api", "prefs"), PrefsHandler),
         (url_path_join(root, "static", "(.*)"), tornado.web.StaticFileHandler, {"path": str(STATIC)}),
     ]
 

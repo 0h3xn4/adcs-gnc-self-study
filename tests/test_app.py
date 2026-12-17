@@ -634,3 +634,84 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
     page.click("#confirm-stop")
     page.wait_for_selector("#panel", state="hidden", timeout=5000)
     page.close()
+
+
+# ---- display preferences and zoom (UX-07) -------------------------------------------
+
+def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
+    from gnclab.app import prefs
+    monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
+    assert prefs.load() == {"zoom": 1.0}
+    prefs.path().parent.mkdir(parents=True)
+    prefs.path().write_text("{not json", encoding="utf-8")
+    assert prefs.load() == {"zoom": 1.0}
+    prefs.path().write_text('{"zoom": 99, "other": 1}', encoding="utf-8")
+    assert prefs.load() == {"zoom": 1.0}
+
+
+def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
+    from gnclab.app import prefs
+    monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
+    assert prefs.save({"zoom": 1.25}) == {"zoom": 1.25}
+    assert prefs.load() == {"zoom": 1.25}
+    for bad in ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None):
+        with pytest.raises(prefs.BadPref):
+            prefs.save(bad)
+    assert json.loads(prefs.path().read_text(encoding="utf-8")) == {"zoom": 1.25}
+
+
+def test_prefs_route(app_server):
+    opener, xsrf, _ = _session(app_server)
+    url = f"{app_server['base']}/gnclab/api/prefs"
+    assert json.loads(_post(opener, xsrf, url, {"zoom": 1.5}).read())["zoom"] == 1.5
+    assert json.loads(opener.open(url, timeout=10).read())["zoom"] == 1.5
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _post(opener, xsrf, url, {"zoom": 7})
+    assert exc.value.code == 400
+    _post(opener, xsrf, url, {"zoom": 1})
+
+
+# The desktop app's IPC, as Tauri puts it into the page: records each call.
+_FAKE_TAURI = """window.__calls = [];
+window.__TAURI_INTERNALS__ = { invoke: (cmd, args) => { window.__calls.push([cmd, args]); return Promise.resolve(); } };"""
+
+
+@ui
+def test_zoom_keys_in_the_desktop_app(browser, app_server):
+    """UX-07: in the desktop app Ctrl+= / Ctrl+- / Ctrl+0 zoom the web view, also from the
+    JupyterLab frame, and the level is there again at the next start."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.add_init_script(_FAKE_TAURI)
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("details.module")
+    zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
+    page.keyboard.press("Control+Equal")
+    page.keyboard.press("Control+Equal")
+    assert page.evaluate(zooms) == [1.1, 1.25]
+    assert page.inner_text("#zoom-status") == "Zoom 125 %"
+    page.click("#tab-lab")
+    lab = page.frame_locator("#lab")
+    lab.locator("#jp-main-dock-panel").wait_for(timeout=60000)
+    lab.locator("#jp-main-dock-panel").click()
+    page.keyboard.press("Control+Minus")
+    assert page.evaluate(zooms)[-1] == 1.1
+    page.wait_for_function("fetch('gnclab/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1.1)")
+    page.close()
+    again = browser.new_page(viewport={"width": 1280, "height": 860})
+    again.add_init_script(_FAKE_TAURI)
+    again.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    again.wait_for_function(zooms + ".length > 0")
+    assert again.evaluate(zooms) == [1.1]
+    again.keyboard.press("Control+Digit0")
+    assert again.evaluate(zooms)[-1] == 1
+    again.wait_for_function("fetch('gnclab/api/prefs').then((r) => r.json()).then((p) => p.zoom === 1)")
+    again.close()
+
+
+@ui
+def test_no_zoom_calls_in_a_browser(browser, app_server):
+    """In a normal browser (`gnclab app`) the browser's own zoom stays: no keys are taken."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.keyboard.press("Control+Equal")
+    assert page.is_hidden("#zoom-status")
+    page.close()
