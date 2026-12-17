@@ -440,10 +440,20 @@ def browser():
 def _home(browser, srv, width=800, height=560, scheme="light"):
     page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
     page.goto(f"{srv['base']}/gnclab?token={srv['token']}")
-    page.wait_for_selector("details.module")
-    for summary in page.query_selector_all("details.module:not([open]) > summary"):
-        summary.click()               # every module open: every lesson row is on the page
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")   # Home shows the module of the last place: start at m01
+    page.wait_for_selector("section.module[data-id=m01]")
     return page
+
+
+def _each_module(page):
+    """Selects each module in the course tree in turn: Home shows one module at a time."""
+    ids = page.eval_on_selector_all("#tree .tree-mod", "bs => bs.map((b) => b.dataset.id)")
+    assert len(ids) == 10
+    for mid in ids:
+        page.click(f"#tree .tree-mod[data-id={mid}]")
+        page.wait_for_selector(f"section.module[data-id={mid}]")
+        yield mid
 
 
 # Contrast of each element's text against the card behind it (WCAG relative luminance).
@@ -466,11 +476,12 @@ def test_layout_nothing_leaves_the_smallest_window(browser, app_server, scheme):
     """VIS-01, VIS-05: at the desktop app's minimum size every button stays inside. 780 px:
     the window is at least 800 px, less a classic Windows scroll bar (17 px)."""
     page = _home(browser, app_server, width=780, scheme=scheme)
-    out = page.evaluate("""() => [...document.querySelectorAll('button, a, .chip, td')]
-        .filter((e) => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
-        .map((e) => e.textContent.trim().slice(0, 30))""")
-    assert not out, f"outside the window: {out[:10]}"
-    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    for mid in _each_module(page):
+        out = page.evaluate("""() => [...document.querySelectorAll('button, a, .chip, td')]
+            .filter((e) => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+            .map((e) => e.textContent.trim().slice(0, 30))""")
+        assert not out, f"{mid}: outside the window: {out[:10]}"
+        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     page.close()
 
 
@@ -511,7 +522,7 @@ def _act(scope, name):
 def test_layout_terminal_shows_only_the_command(browser, app_server):
     """VIS-06: the terminal panel runs the command itself: no shell prompt, no echoed command."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function("document.querySelector('.xterm-rows') && /answer>/.test(document.querySelector('.xterm-rows').innerText)",
                            timeout=60000)
     text = page.inner_text(".xterm-rows")
@@ -536,7 +547,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     """UX-01: Close, or a click on another command, never ends a running exam without a
     question; Escape and the default button keep the exam."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     assert running
@@ -547,7 +558,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
     assert page.is_visible("#panel")
     assert _terminals(page) == running
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     assert page.is_visible("#confirm")
     page.keyboard.press("Escape")
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
@@ -567,7 +578,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     """UX-01: a tab change hides the panel but keeps the command; the top-bar marker brings
     it back. A drill saves every answer, so Close asks nothing."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     page.click("#tab-lectures")
@@ -590,7 +601,7 @@ def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
     """UX-02: the learner opens the code to fix the failed checks; back on the home screen
     the report is still shown."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     page.click("#tab-lab")
@@ -609,7 +620,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
     """UX-06 (WCAG 2.1.2 no keyboard trap): Tab leaves the terminal; Escape moves the focus to
     Close; a second Escape closes the panel."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     in_term = "Boolean(document.activeElement.closest('.xterm'))"
     page.wait_for_function(in_term, timeout=10000)
@@ -631,7 +642,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
 def test_escape_on_a_running_exam_asks_first(browser, app_server):
     """UX-01 with UX-06: Escape cannot end an exam without the question."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click(".xterm")
     page.keyboard.press("Escape")
@@ -702,7 +713,7 @@ def test_zoom_keys_in_the_desktop_app(browser, app_server):
     page = browser.new_page(viewport={"width": 1280, "height": 860})
     page.add_init_script(_FAKE_TAURI)
     page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
-    page.wait_for_selector("details.module")
+    page.wait_for_selector("section.module")
     zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
     page.keyboard.press("Control+Equal")
     page.keyboard.press("Control+Equal")
@@ -740,7 +751,7 @@ def test_no_zoom_calls_in_a_browser(browser, app_server):
 
 def _open_code_and_type(page, text):
     """Opens workspace/m01_attitude.py from the m01.L1 row and types at its end, unsaved."""
-    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Code")
     editor = page.frame_locator("#lab").locator(".jp-FileEditor .cm-content").first
     editor.wait_for(timeout=60000)
     editor.click()
@@ -763,7 +774,7 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-BEFORE-CHECK\n")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     assert "SAVED-BEFORE-CHECK" in stub_m01.read_text(encoding="utf-8")
@@ -775,13 +786,13 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
 def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
     """UX-04: a second link opens its file in the same JupyterLab: no reload, no lost edits."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Open lesson")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Open lesson")
     lab = page.frame_locator("#lab")
     lab.locator(".jp-NotebookPanel:not(.lm-mod-hidden)").first.wait_for(timeout=60000)
     page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=30000)
     page.evaluate("document.getElementById('lab').contentWindow.__sameLab = true")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Code")
     lab.locator(".jp-FileEditor:not(.lm-mod-hidden)").first.wait_for(timeout=30000)
     assert page.evaluate("document.getElementById('lab').contentWindow.__sameLab === true")
     page.close()
@@ -794,7 +805,7 @@ def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, s
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-ON-CLOSE\n")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
     page.wait_for_selector("#confirm", state="visible", timeout=5000)
@@ -816,7 +827,7 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     """UX-02: the JupyterLab tab names the lesson of the open file and runs its check there;
     the report shows under JupyterLab, not on top of it."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").nth(1), "Code")
+    _act(page.locator("section.module[data-id=m01] tr").nth(1), "Code")
     assert page.is_visible("#lessonbar")
     assert page.input_value("#lessonbar-lesson") == "m01.L2"
     assert "checks" in page.inner_text("#lessonbar-progress")
@@ -847,7 +858,7 @@ def test_an_exam_never_shows_next_to_the_code(browser, app_server):
     """The exam allows no lessons and no code: on the JupyterLab tab its panel is hidden and
     only the top-bar marker shows."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click("#tab-lab")
     assert page.is_hidden("#panel") and page.is_visible("#session-marker")
@@ -865,10 +876,16 @@ def test_each_lesson_shows_one_next_step(browser, app_server):
     """UX-08: a lesson row shows one action (its next step) and a "More" list with the rest;
     the list opens from the keyboard and Escape closes it without closing anything else."""
     page = _home(browser, app_server, width=1280, height=860)
-    rows = page.locator("details.module tr")
-    for i in range(rows.count()):
-        visible = rows.nth(i).locator("td.actions > a, td.actions > button, td.actions > details > summary")
-        assert visible.count() == 2, rows.nth(i).inner_text()[:40]
+    for mid in _each_module(page):
+        rows = page.locator("section.module tr")
+        for i in range(rows.count()):
+            visible = rows.nth(i).locator("td.actions > a, td.actions > button, td.actions > details > summary")
+            assert visible.count() == 2, rows.nth(i).inner_text()[:40]
+        shown = page.evaluate("""() => [...document.querySelectorAll('#modules button, #modules a, #modules summary')]
+            .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
+        assert shown <= rows.count() * 2 + 3, mid      # rows x 2, the foot: exam, brief, More
+    page.click("#tree .tree-mod[data-id=m01]")
+    rows = page.locator("section.module tr")
     first = rows.first
     shown_action = first.locator("td.actions > a, td.actions > button").inner_text()
     first.locator("summary").focus()
@@ -880,10 +897,6 @@ def test_each_lesson_shows_one_next_step(browser, app_server):
     page.keyboard.press("Escape")
     assert not first.locator("details.more").evaluate("d => d.open")
     assert page.evaluate("document.activeElement.textContent.trim()").startswith("More")
-    shown = page.evaluate("""() => [...document.querySelectorAll('#modules button, #modules a, #modules summary')]
-        .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
-    # every module open: 42 rows x 2, 10 module heads, 10 feet x 3 (before this change: 263)
-    assert shown <= 42 * 2 + 10 + 10 * 3
     page.close()
 
 
@@ -895,7 +908,7 @@ def test_continue_opens_the_last_place(browser, app_server):
     that opens it again; the place is kept in the course folder (also after a new start)."""
     page = _home(browser, app_server, width=1280, height=860)
     assert "/42 lessons done" in page.inner_text("#course-total")
-    _act(page.locator("details.module[data-id=m01] tr").nth(2), "Code")
+    _act(page.locator("section.module[data-id=m01] tr").nth(2), "Code")
     page.frame_locator("#lab").locator(".jp-FileEditor").first.wait_for(timeout=60000)
     page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
         .then((p) => p.last && p.last.id === 'm01.L3' && p.last.file === 'code')""", timeout=10000)
@@ -916,13 +929,13 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["m01.L2"]})
     page = _home(browser, app_server, width=1280, height=860)
     page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
-    _act(page.locator("details.module[data-id=m01] tr").first, "Watch the lecture")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Watch the lecture")
     assert page.get_attribute("#tab-lectures", "aria-selected") == "true"
     page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
-    page.wait_for_selector("#lecture-list button")
-    watched = page.locator("#lecture-list button", has_text="m01.L2").inner_text()
-    assert "watched" in watched
-    assert "watched" not in page.locator("#lecture-list button", has_text="m01.L3").inner_text()
+    page.wait_for_selector("#tree .tree-lesson[data-id='m01.L2'] .mark")
+    assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
+    assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
+    assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
     _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
     page.close()
 
@@ -964,4 +977,65 @@ def test_help_does_not_cover_the_work(browser, app_server):
                           " document.getElementById('help').getBoundingClientRect().left]")
     assert right[0] <= right[2] + 0.5 and right[1] <= right[2] + 0.5
     page.keyboard.press("F1")
+    page.close()
+
+
+@ui
+@pytest.mark.parametrize("width", [1280, 1050])
+def test_tree_and_help_leave_room_for_the_lessons(browser, app_server, width):
+    """With the course tree on the left and the help on the right, every lesson button stays
+    between them (the lesson rows wrap by the room of the content, not of the window)."""
+    page = _home(browser, app_server, width=width, height=860)
+    page.click("#help-toggle")
+    out = page.evaluate("""() => { const help = document.getElementById('help').getBoundingClientRect().left;
+        const tree = document.getElementById('tree').getBoundingClientRect().right;
+        return [...document.querySelectorAll('#modules button, #modules a, #modules summary, #modules .chip')]
+          .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
+          .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
+          .filter(([, r]) => r.right > help + 0.5 || r.left < tree - 0.5).map(([t]) => t); }""")
+    assert not out, out[:5]
+    page.click("#help-close")
+    page.close()
+
+
+# ---- course tree on the left (layout rule) ----------------------------------------------
+
+@ui
+def test_course_tree_on_the_left_of_every_tab(browser, app_server):
+    """Layout rule "navigation left, content centre": the course tree (module > lesson, with
+    status) is left of the content on Home and Lectures; Home shows the module chosen there.
+    In JupyterLab it opens from the lesson bar, Escape closes it, a lesson opens its notebook."""
+    page = _home(browser, app_server, width=1280, height=860)
+    tree = page.locator("#tree")
+    assert tree.is_visible() and page.locator("#tree .tree-mod").count() == 10
+    assert "/42 lessons done" in page.inner_text("#tree .course-total")
+    left = lambda sel: page.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().left")
+    right_of_tree = page.evaluate("document.getElementById('tree').getBoundingClientRect().right")
+    assert left("main") >= right_of_tree - 0.5
+    page.click("#tree .tree-mod[data-id=m03]")
+    assert page.locator("section.module").count() == 1
+    assert page.get_attribute("section.module", "data-id") == "m03"
+    assert page.get_attribute("#tree .tree-mod[data-id=m03]", "aria-expanded") == "true"
+    page.click("#tree .tree-lesson[data-id='m03.L2']")
+    assert page.evaluate("document.activeElement.closest('tr').dataset.id") == "m03.L2"
+
+    page.click("#tab-lectures")
+    assert tree.is_visible() and left(".lectures") >= right_of_tree - 0.5
+
+    page.click("#tab-lab")
+    assert tree.is_hidden()
+    page.frame_locator("#lab").locator("#jp-main-dock-panel").wait_for(timeout=60000)
+    page.click("#tree-toggle")
+    assert tree.is_visible() and page.get_attribute("#tree-toggle", "aria-expanded") == "true"
+    page.keyboard.press("Escape")
+    assert tree.is_hidden() and page.evaluate("document.activeElement.id") == "tree-toggle"
+    page.click("#tree-toggle")
+    page.click("#tree .tree-mod[data-id=m02]")          # opens a second module, the list stays
+    assert page.get_attribute("#tree .tree-mod[data-id=m02]", "aria-expanded") == "true"
+    page.click("#tree .tree-lesson[data-id='m01.L2']")
+    assert tree.is_hidden()
+    assert page.input_value("#lessonbar-lesson") == "m01.L2"
+    page.wait_for_function("""() => { const w = document.getElementById('lab').contentWindow.jupyterapp
+        .shell.currentWidget; return w && w.context && w.context.path.endsWith('L2_euler_angles.ipynb'); }""",
+                           timeout=60000)
     page.close()

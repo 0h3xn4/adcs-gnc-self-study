@@ -6,6 +6,7 @@
   --bar-h: 2.8rem;  /* height of the lesson bar above the JupyterLab frame */
   --panel-h: 45vh;  /* height of the check/terminal panel */
   --help-w: 22rem;  /* width of the help panel on the right */
+  --tree-w: 16rem;  /* width of the course tree on the left */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -36,11 +37,9 @@ button:disabled { opacity: .5; cursor: default; }
 #next-steps { padding-left: 1.2rem; }
 #next-steps li { margin: .5rem 0; white-space: pre-wrap; }
 #next-steps .cmd { margin: 0 .15rem; }
-details.module { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: .5rem 0; }
-details.module > summary { cursor: pointer; padding: .6rem 1rem; display: flex; gap: .75rem; align-items: baseline; list-style: none; }
-details.module > summary::-webkit-details-marker { display: none; }
-details.module > summary::before { content: "▸"; color: var(--muted); width: .8rem; flex: none; }
-details.module[open] > summary::before { content: "▾"; }
+section.module { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 1rem 0 .5rem; }
+.module-head { padding: .6rem 1rem; margin: 0; display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; font-size: 1.1rem; }
+.module-head .module-meta { font-weight: 400; }
 .module-id { font-weight: 700; }
 .module-meta { margin-left: auto; font-size: .85rem; }
 table.lessons { width: 100%; border-collapse: collapse; }
@@ -48,9 +47,11 @@ table.lessons td { border-top: 1px solid var(--line); padding: .45rem .5rem; ver
 table.lessons td.actions { text-align: right; white-space: nowrap; }
 table.lessons td.actions > * { margin: .1rem 0 .1rem .25rem; }
 .nowrap { white-space: nowrap; }
-/* Narrow window (the desktop app goes down to 800 px): each lesson becomes a block, title on
-   its own line, then the chips, then the buttons, which wrap instead of leaving the window. */
-@media (max-width: 1050px) {
+/* Narrow room (the desktop app goes down to 800 px, less the course tree and the help panel):
+   each lesson becomes a block, title on its own line, then the chips, then the buttons, which
+   wrap instead of leaving the window. The rule follows the width of <main>, not of the window. */
+main { container: main / inline-size; }
+@container main (max-width: 929px) {
   table.lessons, table.lessons tbody, table.lessons tr, table.lessons td { display: block; }
   table.lessons tr { border-top: 1px solid var(--line); padding: .5rem .5rem .6rem; }
   table.lessons td { border-top: 0; padding: .15rem 0; }
@@ -74,12 +75,7 @@ table.lessons td.actions > * { margin: .1rem 0 .1rem .25rem; }
        height: calc(100% - var(--top-h) - var(--bar-h));  /* an iframe does not stretch between top and bottom */
        border: 0; background: var(--card); }
 .update { margin: .75rem 0 0; padding: .5rem .75rem; border: 1px solid var(--accent); border-radius: 8px; }
-.lectures { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 1rem;
-             max-width: 1300px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
-.lecture-list { max-height: calc(100vh - 5rem); overflow: auto; }
-.lecture-list h3 { font-size: .95rem; margin: 1rem 0 .3rem; }
-.lecture-list button { display: block; width: 100%; text-align: left; margin: .15rem 0; border: 1px solid transparent; }
-.lecture-list button.current { border-color: var(--accent); }
+.lectures { max-width: 1000px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
 .player video { width: 100%; max-height: 62vh; background: #000; border-radius: 8px; }
 .lecture-tools { display: flex; gap: .75rem; align-items: center; margin: .5rem 0; flex-wrap: wrap; }
 select { font: inherit; font-size: .9rem; padding: .3rem .4rem; border-radius: 6px; border: 1px solid var(--line);
@@ -121,10 +117,9 @@ details.more > summary::after { content: " \25BE"; }
               border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); text-align: left; }
 .more-items > * { text-align: left; margin: 0 !important; }
 .module-foot details.more .more-items { left: 0; right: auto; }
-@media (max-width: 1050px) { .more-items { left: 0; right: auto; } }
+@container main (max-width: 929px) { .more-items { left: 0; right: auto; } }
 /* "Continue": the last lesson or lecture, first in the Next card. */
 .continue { margin: .5rem 0 .25rem; }
-.lecture-list .mark { color: var(--muted); }
 /* Help: always the right end of the top bar, and a panel on the right of every tab. */
 .help-toggle { margin-left: .5rem; }
 .help { position: fixed; top: var(--top-h); right: 0; bottom: 0; width: var(--help-w); max-width: 90vw; z-index: 4;
@@ -147,3 +142,31 @@ body.help-open #lab { width: calc(100% - var(--help-w)); }
 @media (max-width: 1000px) { body.help-open main, body.help-open .lectures { margin-right: 0; } }
 .top > nav { margin-left: auto; }
 .session-marker:not([hidden]) + nav { margin-left: .5rem; }
+/* Course tree on the left: course > module > lesson with the status of each. */
+.tree { display: block; position: fixed; top: var(--top-h); left: 0; bottom: 0; width: var(--tree-w); z-index: 1; overflow: auto;
+        background: var(--card); border-right: 1px solid var(--line); padding: 0 .5rem 1rem; }
+.tree-head { display: flex; justify-content: space-between; align-items: center; padding: .5rem .25rem 0; }
+.tree-head h2 { margin: 0; font-size: 1rem; }
+.course-total { margin: .2rem .25rem .5rem; }
+.tree-list, .tree-lessons { list-style: none; margin: 0; padding: 0; }
+.tree-lessons { margin: .1rem 0 .4rem .6rem; }
+.tree button { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+               padding: .3rem .4rem; margin: .05rem 0; font-size: .85rem; min-height: 24px; }
+.tree button:hover { border-color: var(--accent); }
+.tree button.tree-close { display: inline-block; width: auto; border-color: var(--line); }
+.tree-mod .tree-id { font-weight: 700; }
+.tree-mod .tree-meta { display: block; }
+.tree-mod::before { content: "\25B8  "; color: var(--muted); }
+.tree-mod[aria-expanded="true"]::before { content: "\25BE  "; }
+.tree-mod.selected { border-color: var(--line); background: var(--bg); }
+.tree-lesson .tree-id { color: var(--muted); }
+.tree-lesson .mark { color: var(--muted); }
+/* The current place: a bar and bold text, not only a colour. */
+.tree-lesson[aria-current] { font-weight: 700; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; }
+/* The content stays centred in the room right of the tree. */
+body.tree-shown main { margin-left: calc(var(--tree-w) + max(0px, (100% - var(--tree-w) - 980px) / 2)); }
+body.tree-shown .lectures { margin-left: calc(var(--tree-w) + max(0px, (100% - var(--tree-w) - 1000px) / 2)); }
+body.panel-open .tree { bottom: var(--panel-h); }
+/* JupyterLab tab: the tree opens over the frame, below the lesson bar. */
+body.tree-overlay .tree { top: calc(var(--top-h) + var(--bar-h)); z-index: 4; box-shadow: 4px 0 14px rgba(0, 0, 0, .18); }
+@media (max-width: 900px) { :root { --tree-w: 13rem; } }

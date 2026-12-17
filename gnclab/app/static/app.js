@@ -29,6 +29,8 @@ function showTab(name) {
     t.setAttribute("aria-selected", String(key === name));
   }
   if (!document.getElementById("help").hidden) showHelp(true);
+  showTree(false);
+  renderTree();
   if (name === "home") load();
   if (name === "lectures") loadLectures();
 }
@@ -412,17 +414,27 @@ function lessonRow(mod, l) {
     chips, cell);
 }
 
-function moduleBlock(mod, open) {
+function moduleMeta(mod) {
   const done = mod.lessons.filter((l) => l.done).length;
   const exam = mod.exam.passed ? "exam passed" : mod.exam.best !== null ? "exam " + mod.exam.best + "/10" : "";
+  return done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : "");
+}
+
+// The selected module of the course tree, in the centre of Home (one module at a time).
+function moduleBlock(mod) {
+  const done = mod.lessons.filter((l) => l.done).length;
   // The exam is the next step once every lesson is done; it stays open to take at any time.
   const examNext = !mod.exam.passed && done === mod.lessons.length;
-  const d = el("details", { class: "module", open: open ? "" : null },
-    el("summary", {},
+  return el("section", { class: "module", "data-id": mod.id, "aria-labelledby": "module-h-" + mod.id },
+    el("h2", { class: "module-head", id: "module-h-" + mod.id },
       el("span", { class: "module-id" }, mod.id),
       el("span", {}, mod.title),
-      el("span", { class: "module-meta muted" }, done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : ""))),
-    el("table", { class: "lessons" }, el("tbody", {}, ...mod.lessons.map((l) => lessonRow(mod, l)))),
+      el("span", { class: "module-meta muted" }, moduleMeta(mod))),
+    el("table", { class: "lessons" }, el("tbody", {}, ...mod.lessons.map((l) => {
+      const row = lessonRow(mod, l);
+      row.dataset.id = l.id;
+      return row;
+    }))),
     el("div", { class: "module-foot" },
       el("button", { type: "button", class: examNext ? "primary" : "", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
       mod.project ? labLink(mod.project, "Project brief") : null,
@@ -433,7 +445,6 @@ function moduleBlock(mod, open) {
       ]),
       el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module"),
       mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null));
-  return d;
 }
 
 async function buildNotebooks() {
@@ -450,7 +461,6 @@ async function buildNotebooks() {
 
 // ---- load ------------------------------------------------------------------
 
-const openModules = new Set();
 let overview = null;   // the last /gnclab/api/overview answer
 
 // ---- preferences and "Continue" (UX-09) -------------------------------------------------
@@ -468,6 +478,7 @@ function setLast(place) {
   if (old && old.kind === place.kind && old.id === place.id && old.file === place.file) return;
   savePref("last", place);
   showContinue();
+  renderTree();
 }
 
 // The Continue button opens the last lesson (notebook or code) or lecture (at its position).
@@ -513,6 +524,7 @@ function allLessons() {
 function setBarLesson(id) {
   barLesson = id;
   fillLessonBar();
+  renderTree();
 }
 
 // The lesson of a file that JupyterLab shows: its notebook, or (workspace code) the lesson
@@ -593,7 +605,7 @@ async function load() {
   fillLessonBar();
   showContinue();
   const lessons = data.modules.flatMap((m) => m.lessons);
-  document.getElementById("course-total").textContent = "· " + lessons.filter((l) => l.done).length + "/"
+  document.getElementById("course-total").textContent = lessons.filter((l) => l.done).length + "/"
     + lessons.length + " lessons done · " + data.modules.filter((m) => m.exam.passed).length + "/"
     + data.modules.length + " exams passed";
   document.getElementById("version").textContent = data.version;
@@ -607,17 +619,146 @@ async function load() {
       el("button", { type: "button", class: "primary", onclick: () => runInTerminal("review") }, "Review now")));
   }
   document.getElementById("next-steps").replaceChildren(...data.next.map(richStep));
-  // Open the first module that is not finished (and any that the learner opened).
-  const current = data.modules.find((m) => !(m.exam.passed && m.lessons.every((l) => l.done)));
-  const box = document.getElementById("modules");
-  for (const d of box.querySelectorAll("details.module[open]")) openModules.add(d.dataset.id);
-  box.replaceChildren(...data.modules.map((m) => {
-    const d = moduleBlock(m, openModules.has(m.id) || (current && m.id === current.id));
-    d.dataset.id = m.id;
-    d.addEventListener("toggle", () => (d.open ? openModules.add(m.id) : openModules.delete(m.id)));
-    return d;
-  }));
+  showModule();
 }
+
+// ---- course tree (layout rule: navigation on the left) ------------------------------------
+// Course > module > lesson with the status of each, on the left of Home and Lectures. In the
+// JupyterLab tab it opens from the lesson bar ("Course"): JupyterLab has its own left bar, and
+// at 800 px both do not fit. The selected module is the one that Home shows.
+
+let selectedModule = null, moduleChosen = false;
+let lectureMarks = null;   // lecture id -> {downloaded}, from /gnclab/api/lectures (null: not known)
+
+function pickModule() {
+  if (!overview) return null;
+  const mods = overview.modules;
+  const has = (id) => id && mods.some((m) => m.id === id);
+  if (moduleChosen && has(selectedModule)) return selectedModule;
+  const last = prefs.last && prefs.last.id.split(".")[0];
+  if (has(last)) return last;
+  const open = mods.find((m) => !(m.exam.passed && m.lessons.every((l) => l.done)));
+  return (open || mods[0]).id;
+}
+
+function currentPlace() {
+  if (currentTab === "lab") return barLesson;
+  if (currentTab === "lectures") return currentLecture;
+  return prefs.last ? prefs.last.id : null;
+}
+
+function treeOverlay() { return document.body.classList.contains("tree-overlay"); }
+
+function showTree(open) {
+  const tree = document.getElementById("tree");
+  const inLab = currentTab === "lab";
+  document.body.classList.toggle("tree-shown", !inLab);
+  document.body.classList.toggle("tree-overlay", inLab && open);
+  tree.hidden = inLab && !open;
+  document.getElementById("tree-close").hidden = !inLab;
+  document.getElementById("tree-toggle").setAttribute("aria-expanded", String(inLab && open));
+  if (inLab && open) {
+    const here = tree.querySelector("[aria-current]") || tree.querySelector("button");
+    if (here) here.focus();
+  }
+}
+
+function closeTreeOverlay(focusToggle) {
+  if (!treeOverlay()) return;
+  showTree(false);
+  if (focusToggle) document.getElementById("tree-toggle").focus();
+}
+
+function selectModule(id) {
+  selectedModule = id;
+  moduleChosen = true;
+  showModule();
+}
+
+function openFromTree(mod, l) {
+  if (currentTab === "lectures") {
+    if (!lectureMarks || lectureMarks[l.id]) openLecture(l.id);   // unknown: openLecture says why
+    return;
+  }
+  if (currentTab === "lab") {
+    closeTreeOverlay(false);
+    if (!l.notebook_exists) return;
+    setBarLesson(l.id);
+    setLast({ kind: "lesson", id: l.id, file: "notebook" });
+    openInLab(l.notebook);
+    return;
+  }
+  selectModule(mod.id);
+  const row = document.querySelector('#modules tr[data-id="' + l.id + '"]');
+  if (!row) return;
+  row.scrollIntoView({ block: "center" });
+  const action = row.querySelector("td.actions > a, td.actions > button");
+  if (action) action.focus();
+}
+
+function renderTree() {
+  const list = document.getElementById("tree-list");
+  if (!overview) return;
+  const here = currentPlace();
+  const lectures = currentTab === "lectures";
+  const focused = document.activeElement && list.contains(document.activeElement)
+    ? document.activeElement.dataset.id : null;
+  list.replaceChildren(...overview.modules.map((m) => {
+    const open = m.id === selectedModule || (here && here.startsWith(m.id + "."));
+    const head = el("button", {
+      type: "button", class: "tree-mod" + (m.id === selectedModule && currentTab === "home" ? " selected" : ""),
+      "aria-expanded": String(Boolean(open)), "data-id": m.id,
+      onclick: () => {
+        if (currentTab === "home") selectModule(m.id);
+        else { selectedModule = open && selectedModule === m.id ? null : m.id; moduleChosen = true; renderTree(); }
+      },
+    }, el("span", { class: "tree-id" }, m.id), " ", el("span", { class: "tree-title" }, m.title),
+       el("span", { class: "tree-meta muted small" }, moduleMeta(m)));
+    const lessons = open ? el("ul", { class: "tree-lessons" }, ...m.lessons.map((l) => {
+      const known = lectures && lectureMarks;
+      const mark = known
+        ? (lectureMarks[l.id] ? [prefs.lectures_watched.includes(l.id) ? " · ✓ watched" : "",
+                                 lectureMarks[l.id].downloaded ? " · offline" : ""].join("")
+                              : " · no lecture")
+        : "";
+      return el("li", {}, el("button", {
+        type: "button", class: "tree-lesson", "data-id": l.id,
+        "aria-current": l.id === here ? "location" : null,
+        disabled: known && !lectureMarks[l.id] ? "" : null,
+        onclick: () => openFromTree(m, l),
+      }, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("span", { class: "tree-id" }, l.id.split(".")[1]), " ",
+         l.title, mark ? el("span", { class: "small mark" }, mark) : null));
+    })) : null;
+    return el("li", { class: "tree-module" }, head, lessons);
+  }));
+  if (focused) {
+    const again = list.querySelector('[data-id="' + focused + '"]');
+    if (again) again.focus();
+  }
+}
+
+function showModule() {
+  if (!overview) return;
+  selectedModule = pickModule();
+  const mod = overview.modules.find((m) => m.id === selectedModule);
+  document.getElementById("modules").replaceChildren(moduleBlock(mod));
+  renderTree();
+}
+
+document.getElementById("tree-toggle").addEventListener("click", () => {
+  if (treeOverlay()) closeTreeOverlay(true); else showTree(true);
+});
+document.getElementById("tree-close").addEventListener("click", () => closeTreeOverlay(true));
+document.getElementById("tree").addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && treeOverlay()) { ev.preventDefault(); closeTreeOverlay(true); }
+});
+// A click in JupyterLab (another document) takes the focus from this window: the list closes.
+window.addEventListener("blur", () => closeTreeOverlay(false));
+document.addEventListener("click", (ev) => {
+  // composedPath: a click in the tree can re-draw it, and then ev.target is no longer in the page.
+  const inside = ev.composedPath().some((n) => n.id === "tree" || n.id === "tree-toggle");
+  if (treeOverlay() && !inside) closeTreeOverlay(false);
+});
 
 // ---- lectures ----------------------------------------------------------------
 
@@ -647,18 +788,10 @@ function fmtTime(t) {
 }
 
 async function loadLectures() {
-  const box = document.getElementById("lecture-list");
   let mods;
-  try { mods = await call("lectures"); } catch (e) { box.textContent = e.message; return; }
-  box.replaceChildren(...mods.flatMap((m) => [
-    el("h3", {}, m.id + " " + m.title),
-    ...m.lectures.map((l) => el("button", {
-      type: "button", class: l.id === currentLecture ? "current" : "",
-      onclick: () => openLecture(l.id),
-    }, l.id + " " + l.title,
-      prefs.lectures_watched.includes(l.id) ? el("span", { class: "small mark" }, " · ✓ watched") : null,
-      l.downloaded ? el("span", { class: "small mark" }, " · offline") : null)),
-  ]));
+  try { mods = await call("lectures"); } catch (e) { lectureMarks = null; renderTree(); return; }
+  lectureMarks = Object.fromEntries(mods.flatMap((m) => m.lectures.map((l) => [l.id, { downloaded: l.downloaded }])));
+  renderTree();
 }
 
 async function openLecture(id) {
@@ -878,6 +1011,7 @@ function listenForZoom(win) {
 call("prefs").then((p) => {
   prefs = { ...prefs, ...p };
   showContinue();
+  showModule();
   if (prefs.help_open) showHelp(true);
   if (tauri && p.zoom !== 1) setZoom(p.zoom, false);
 }).catch(() => {});
@@ -896,5 +1030,6 @@ document.getElementById("tab-lectures").addEventListener("click", () => showTab(
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("panel-close").addEventListener("click", hidePanel);
 document.getElementById("session-marker").addEventListener("click", () => showTab("home"));
+showTree(false);
 load();
 checkUpdate();

@@ -22,7 +22,17 @@
           title="Help (F1)">Help</button>
 </header>
 
+<nav id="tree" class="tree" aria-labelledby="tree-h" hidden>
+  <div class="tree-head">
+    <h2 id="tree-h">Course</h2>
+    <button type="button" id="tree-close" class="tree-close" hidden>Close</button>
+  </div>
+  <p id="course-total" class="muted small course-total"></p>
+  <ul id="tree-list" class="tree-list"><li class="muted">Loading…</li></ul>
+</nav>
+
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
+  <button type="button" id="tree-toggle" aria-expanded="false" aria-controls="tree">Course</button>
   <label for="lessonbar-lesson">Lesson</label>
   <select id="lessonbar-lesson"></select>
   <span id="lessonbar-progress"></span>
@@ -33,7 +43,6 @@
 <iframe id="lab" title="JupyterLab" hidden></iframe>
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
-  <div id="lecture-list" class="lecture-list"><p class="muted">Loading…</p></div>
   <div class="player">
     <h2 id="lecture-title">Choose a lecture</h2>
     <video id="video" controls preload="metadata" hidden></video>
@@ -61,10 +70,7 @@
     <ol id="next-steps"><li class="muted">Loading…</li></ol>
   </section>
 
-  <section aria-labelledby="modules-h">
-    <h2 id="modules-h">Modules <span id="course-total" class="muted small"></span></h2>
-    <div id="modules"></div>
-  </section>
+  <div id="modules"></div>
 
   <p class="muted small">Everything here works offline, the module exams included
   (<code>gnclab exam m01</code>). Optional extras in Claude Code, if you have it: an oral
@@ -89,6 +95,8 @@
   </div>
   <section data-tab="home">
     <h3>Home</h3>
+    <p>The <strong>course list</strong> on the left shows each module and lesson with its status.
+    Choose a module there to see its lessons here.</p>
     <p><strong>Continue</strong> opens the lesson, code or lecture where you stopped.
     <strong>Next</strong> is the step that the course suggests now.</p>
     <p>Each lesson shows <strong>one button: its next step</strong>. <strong>More</strong> has the other actions.</p>
@@ -103,13 +111,14 @@
   </section>
   <section data-tab="lab">
     <h3>JupyterLab</h3>
-    <p>The <strong>lesson bar</strong> shows the lesson of the open file. <strong>Check</strong> saves your
+    <p>The <strong>lesson bar</strong> shows the lesson of the open file. <strong>Course</strong> opens
+    the course list, which opens a lesson here. <strong>Check</strong> saves your
     open files, then runs the lesson's automatic tests. The report stays under JupyterLab.</p>
     <p>Lessons are in <code>notebooks/</code>. Your code is in <code>workspace/</code>.</p>
   </section>
   <section data-tab="lectures">
     <h3>Lectures</h3>
-    <p>Choose a lecture on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
+    <p>Choose a lecture in the course list on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
     goes to the lesson of the lecture.</p>
     <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.</p>
   </section>
