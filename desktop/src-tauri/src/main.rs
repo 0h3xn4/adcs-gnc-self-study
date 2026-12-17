@@ -381,6 +381,9 @@ fn main() {
                 .title("gnclab")
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(800.0, 560.0)
+                // Zoom keys stay off here: the home page handles Ctrl +/-/0 and Ctrl+wheel, also
+                // in the JupyterLab frame, keeps the level, and asks for set_webview_zoom
+                // (capabilities/course-zoom.json, the only Tauri call a course page may make).
                 .on_navigation(|url| {
                     if is_local(url) {
                         return true;

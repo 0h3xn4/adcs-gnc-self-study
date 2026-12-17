@@ -490,6 +490,67 @@ async function checkUpdate() {
   box.hidden = false;
 }
 
+// ---- zoom (desktop app) ------------------------------------------------------------
+// Tauri turns the web view's own zoom keys off. In the desktop app the page zooms the whole
+// web view (the JupyterLab frame too) with the usual keys, and keeps the level in the course
+// folder: the server's port, and so the page's localStorage, changes at each start
+// (UX-07, WCAG 1.4.4). In a normal browser the browser's own zoom does this.
+
+const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const ZOOM_STATUS_MS = 1500;   // how long "Zoom 125 %" stays on screen
+const tauri = window.__TAURI_INTERNALS__;
+let zoom = 1, zoomTimer = null;
+
+function setZoom(value, byLearner) {
+  zoom = value;
+  tauri.invoke("plugin:webview|set_webview_zoom", { value }).catch(() => {});
+  if (!byLearner) return;
+  call("prefs", { zoom: value }).catch(() => {});
+  const status = document.getElementById("zoom-status");
+  status.textContent = "Zoom " + Math.round(value * 100) + " %";
+  status.hidden = false;
+  clearTimeout(zoomTimer);
+  zoomTimer = setTimeout(() => { status.hidden = true; }, ZOOM_STATUS_MS);
+}
+
+function zoomStep(dir) {
+  let i = 0;
+  ZOOM_STEPS.forEach((s, k) => { if (Math.abs(s - zoom) < Math.abs(ZOOM_STEPS[i] - zoom)) i = k; });
+  return dir === 0 ? 1 : ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, i + dir))];
+}
+
+function onZoomKey(ev) {
+  if (!ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  let dir;
+  if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") dir = 1;
+  else if ((ev.key === "-" && !ev.shiftKey) || ev.code === "NumpadSubtract") dir = -1;  // Ctrl+Shift+- splits a cell
+  else if ((ev.key === "0" && !ev.shiftKey) || ev.code === "Numpad0") dir = 0;
+  else return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  setZoom(zoomStep(dir), true);
+}
+
+function onZoomWheel(ev) {
+  if (!ev.ctrlKey || !ev.deltaY) return;
+  ev.preventDefault();
+  setZoom(zoomStep(ev.deltaY < 0 ? 1 : -1), true);
+}
+
+function listenForZoom(win) {
+  win.addEventListener("keydown", onZoomKey, { capture: true });
+  win.addEventListener("wheel", onZoomWheel, { capture: true, passive: false });
+}
+
+if (tauri) {
+  listenForZoom(window);
+  // JupyterLab is a frame of this page (same server): its keys do not reach this window.
+  document.getElementById("lab").addEventListener("load", (ev) => {
+    try { listenForZoom(ev.target.contentWindow); } catch (e) { /* not loaded */ }
+  });
+  call("prefs").then((p) => { if (p.zoom !== 1) setZoom(p.zoom, false); }).catch(() => {});
+}
+
 document.getElementById("tab-home").addEventListener("click", () => showTab("home"));
 document.getElementById("tab-lab").addEventListener("click", () => showTab("lab"));
 document.getElementById("tab-lectures").addEventListener("click", () => showTab("lectures"));

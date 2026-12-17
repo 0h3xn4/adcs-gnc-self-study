@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "course-zoom",
+  "description": "The course pages (local Python server, new port at each start) may zoom the window's web view, and nothing else: the window has no zoom keys of its own (UX-07).",
+  "windows": ["main"],
+  "remote": { "urls": ["http://127.0.0.1:*/*"] },
+  "permissions": ["core:webview:allow-set-webview-zoom"]
+}
