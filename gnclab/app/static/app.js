@@ -545,12 +545,21 @@ function fillLessonBar() {
 // Follow the file that the learner brings to the front in JupyterLab.
 function followLab(app) {
   if (!app.shell || !app.shell.currentChanged) return;
+  // At its start JupyterLab restores its last layout and can bring an older tab to the front
+  // after the file that was asked for: until then the pin (labWanted) stays.
+  let restored = false;
+  const done = () => {
+    restored = true;
+    const w = app.shell.currentWidget;
+    if (labWanted && w && w.context && w.context.path === labWanted) labWanted = null;
+  };
+  Promise.resolve(app.restored).then(done, done);
   app.shell.currentChanged.connect((_, args) => {
     const w = args.newValue;
     const path = w && w.context && w.context.path;
     if (labWanted) {
       if (path !== labWanted) return;
-      labWanted = null;
+      if (restored) labWanted = null;
     }
     const id = lessonOfPath(path);
     if (!id) return;

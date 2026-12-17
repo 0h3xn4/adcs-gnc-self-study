@@ -144,7 +144,8 @@ def app_server(tmp_path_factory):
     port, token = _free_port(), "test-token-123"
     env = dict(os.environ, GNCLAB_ROOT=str(course), GNCLAB_PROGRESS_DIR=str(course / "progress"),
                PYTHONPATH=os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")])),
-               JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8")
+               JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8",
+               JUPYTERLAB_WORKSPACES_DIR=str(course / ".workspaces"))   # no layout from other runs
     extra = ["--allow-root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
     log = open(course / "server.log", "w", encoding="utf-8")
     proc = subprocess.Popen([sys.executable, "-m", "gnclab.cli", "app", "--no-browser",
