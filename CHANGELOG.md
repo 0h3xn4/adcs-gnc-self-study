@@ -4,7 +4,17 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.15.2] - 2026-12-17
+## [0.16.0] - 2026-12-17
+
+### Changed
+
+- **No lost exam in the desktop app.** Closing the panel, or clicking
+  another command, asks before it stops a running exam (an exam records
+  nothing until its last answer); the safe choice has the focus and
+  Escape keeps the exam. A tab change only hides the panel: the command
+  goes on, and a marker in the top bar brings it back. A check report
+  stays in the panel after a tab change. Drills, derivations and reviews
+  save each answer at once, so they end without a question.
 
 ### Fixed
 
