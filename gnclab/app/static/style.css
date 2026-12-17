@@ -86,3 +86,12 @@ select { font: inherit; font-size: .9rem; padding: .3rem .4rem; border-radius: 6
 .chapters a:hover { background: var(--line); }
 .chapters .ts { font-variant-numeric: tabular-nums; min-width: 3rem; }
 .chapters .ct { color: var(--fg); }
+/* A command still runs while its panel is out of sight (another tab): this brings it back. */
+.session-marker { margin-left: auto; border-color: var(--accent); color: var(--accent); font-weight: 600;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+/* Question before an action that loses work (stop a running exam). */
+dialog.confirm { max-width: 30rem; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem;
+                 background: var(--card); color: var(--fg); }
+dialog.confirm::backdrop { background: rgba(0, 0, 0, .45); }
+dialog.confirm h2 { margin: 0 0 .5rem; }
+.confirm-buttons { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1rem; }

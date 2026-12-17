@@ -8,12 +8,17 @@ const labUrl = (rel) => BASE + "lab/tree/" + rel.split("/").map(encodeURICompone
 
 // JupyterLab runs in a frame of this page (same server), so the desktop app
 // needs only one window. Links switch to the JupyterLab tab.
+let currentTab = "home";
+
 function showTab(name) {
   const lab = document.getElementById("lab");
   if (name === "lab" && !lab.getAttribute("src")) lab.src = BASE + "lab";
   const views = { home: document.getElementById("home"), lab, lectures: document.getElementById("lectures") };
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
-  if (name !== "home") document.getElementById("panel").hidden = true;
+  currentTab = name;
+  // The panel belongs to the home screen. On the other tabs it is only hidden: a running
+  // command goes on, and the top bar shows a marker that brings it back (UX-01, UX-02).
+  showPanelArea();
   if (name !== "lectures") document.getElementById("video").pause();
   document.getElementById("refresh").hidden = name !== "home";  // it reloads the home screen only
   for (const key of Object.keys(views)) {
@@ -67,10 +72,23 @@ function labLink(rel, label, cls = "button") {
 
 // ---- panel: check output or a terminal -----------------------------------
 
-let term = null, socket = null, termName = null, fit = null;
+// The panel shows one session: a check report or a terminal that runs one gnclab command.
+// session = { cmd, label, running }; running is true until the command ends.
+let term = null, socket = null, termName = null, fit = null, session = null;
+
+// Commands whose stop loses work: an exam records nothing until its last answer
+// (gnclab/exam.py). Drills, derivations and reviews save each answer at once.
+const STOP_LOSES_WORK = {
+  exam: {
+    title: "Stop the exam?",
+    text: "The exam is still running. If you stop it now, nothing is recorded and your answers in this attempt are lost.",
+    keep: "Continue the exam",
+    stop: "Stop the exam",
+  },
+};
 
 function closeTerminal() {
-  if (socket) { socket.close(); socket = null; }
+  if (socket) { socket.onmessage = null; socket.close(); socket = null; }
   if (term) { term.dispose(); term = null; }
   if (termName) {
     fetch(BASE + "api/terminals/" + encodeURIComponent(termName), {
@@ -78,41 +96,100 @@ function closeTerminal() {
     }).catch(() => {});
     termName = null;
   }
+  fit = null;
 }
 
-function showPanel(title) {
+// Asks in the page's own dialog (a native confirm() does not show in every desktop web view).
+// Resolves true if the learner chose to stop. The safe choice has the focus.
+function askToStop(words) {
+  const dlg = document.getElementById("confirm");
+  document.getElementById("confirm-title").textContent = words.title;
+  document.getElementById("confirm-text").textContent = words.text;
+  document.getElementById("confirm-keep").textContent = words.keep;
+  document.getElementById("confirm-stop").textContent = words.stop;
+  dlg.returnValue = "keep";
+  return new Promise((resolve) => {
+    dlg.addEventListener("close", () => resolve(dlg.returnValue === "stop"), { once: true });
+    dlg.showModal();
+    document.getElementById("confirm-keep").focus();
+  });
+}
+
+// True if the current session may end (nothing runs, or the learner agreed to stop it).
+async function mayEndSession() {
+  if (!session || !session.running) return true;
+  const words = STOP_LOSES_WORK[session.cmd];
+  if (!words) return true;
+  if (currentTab !== "home") showTab("home");
+  return askToStop(words);
+}
+
+function showPanelArea() {
+  const onHome = currentTab === "home";
+  document.getElementById("panel").hidden = !session || !onHome;
+  if (onHome && fit && term) requestAnimationFrame(() => { if (fit) fit.fit(); });
+  showSessionMarker();
+}
+
+// Top-bar marker: a command still runs while the panel is out of sight.
+function showSessionMarker() {
+  const marker = document.getElementById("session-marker");
+  const visible = Boolean(session && session.running && currentTab !== "home");
+  marker.hidden = !visible;
+  if (visible) {
+    marker.textContent = "\u25CF " + session.label + " is running \u2013 show";
+    marker.setAttribute("aria-label", session.label + " is running. Show it on the home screen.");
+  }
+}
+
+async function showPanel(cmd, label) {
+  if (!(await mayEndSession())) return false;
   closeTerminal();
-  document.getElementById("panel-title").textContent = title;
-  document.getElementById("panel").hidden = false;
+  session = { cmd, label, running: true };
+  document.getElementById("panel-title").textContent = label;
   document.getElementById("panel-output").hidden = true;
   document.getElementById("panel-term").hidden = true;
+  if (currentTab !== "home") showTab("home"); else showPanelArea();
+  return true;
 }
 
-function hidePanel() {
+function endSession() {
+  if (session) session.running = false;
+  showSessionMarker();
+}
+
+async function hidePanel() {
+  if (!(await mayEndSession())) return;
   closeTerminal();
-  document.getElementById("panel").hidden = true;
+  session = null;
+  showPanelArea();
   load();
 }
 
 async function runCheck(lesson) {
-  showPanel("gnclab check " + lesson);
+  if (!(await showPanel("check", "gnclab check " + lesson))) return;
+  const mine = session;
   const out = document.getElementById("panel-output");
   out.hidden = false;
   out.classList.remove("error");
   out.textContent = "Running the " + lesson + " grader…";
   try {
     const r = await call("check", { lesson });
-    out.textContent = r.output;
+    if (session === mine) out.textContent = r.output;
   } catch (e) {
-    out.classList.add("error");
-    out.textContent = "Could not run the check: " + e.message;
+    if (session === mine) {
+      out.classList.add("error");
+      out.textContent = "Could not run the check: " + e.message;
+    }
   }
+  if (session === mine) endSession();
   load();
 }
 
 async function runInTerminal(cmd, arg) {
   const label = ["gnclab", cmd, arg].filter(Boolean).join(" ");
-  showPanel(label);
+  if (!(await showPanel(cmd, label))) return;
+  const mine = session;
   const box = document.getElementById("panel-term");
   box.hidden = false;
   box.textContent = "";
@@ -120,7 +197,12 @@ async function runInTerminal(cmd, arg) {
   try {
     r = await call("run", { cmd, arg: arg || "" });
   } catch (e) {
-    box.textContent = "Could not start " + label + ": " + e.message;
+    if (session === mine) { box.textContent = "Could not start " + label + ": " + e.message; endSession(); }
+    return;
+  }
+  if (session !== mine) {  // the learner closed the panel while the terminal started
+    termName = r.name;
+    closeTerminal();
     return;
   }
   termName = r.name;
@@ -138,7 +220,10 @@ async function runInTerminal(cmd, arg) {
   socket.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg[0] === "stdout") term.write(msg[1]);
-    if (msg[0] === "disconnect") term.write("\r\n[finished: press Close]\r\n");
+    if (msg[0] === "disconnect") {
+      term.write("\r\n[finished: press Close]\r\n");
+      if (session === mine) endSession();
+    }
   };
   term.onData((data) => { if (socket && socket.readyState === 1) socket.send(JSON.stringify(["stdin", data])); });
   term.onResize(({ rows, cols }) => {
@@ -224,11 +309,14 @@ function moduleBlock(mod, open) {
 }
 
 async function buildNotebooks() {
-  showPanel("gnclab lessons");
+  if (!(await showPanel("lessons", "gnclab lessons"))) return;
+  const mine = session;
   const out = document.getElementById("panel-output");
   out.hidden = false;
   out.textContent = "Building notebooks…";
-  try { out.textContent = (await call("lessons", {})).output; } catch (e) { out.textContent = e.message; }
+  let text;
+  try { text = (await call("lessons", {})).output; } catch (e) { text = e.message; }
+  if (session === mine) { out.textContent = text; endSession(); }
   load();
 }
 
@@ -384,5 +472,6 @@ document.getElementById("tab-lab").addEventListener("click", () => showTab("lab"
 document.getElementById("tab-lectures").addEventListener("click", () => showTab("lectures"));
 document.getElementById("refresh").addEventListener("click", load);
 document.getElementById("panel-close").addEventListener("click", hidePanel);
+document.getElementById("session-marker").addEventListener("click", () => showTab("home"));
 load();
 checkUpdate();
