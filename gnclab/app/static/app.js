@@ -42,6 +42,7 @@ function labApp() {
 }
 
 const LAB_SAVE_LIMIT_MS = 5000;   // the longest wait for JupyterLab to save the open files
+const LAB_WANTED_MS = 15000;      // the longest time the lesson bar waits for a file to open
 
 // Saves every changed file that is open in JupyterLab (UX-03, UX-05): a check grades the
 // files on disk, and JupyterLab saves by itself only every 15 s (lab_settings/overrides.json).
@@ -55,6 +56,8 @@ async function saveAllInLab() {
 // Opens a course file in the running JupyterLab. A new frame address would load all of
 // JupyterLab again (seconds) and drop unsaved edits after a "Leave page?" question (UX-04).
 async function openInLab(rel) {
+  labWanted = rel;
+  setTimeout(() => { if (labWanted === rel) labWanted = null; }, LAB_WANTED_MS);
   const app = labApp();
   showTab("lab");
   if (app) {
@@ -98,7 +101,10 @@ function el(tag, attrs = {}, ...children) {
 function labLink(rel, label, cls = "button", lesson = null) {
   return el("a", { class: cls, href: labUrl(rel), onclick: (ev) => {
     ev.preventDefault();
-    if (lesson) setBarLesson(lesson);
+    if (lesson) {
+      setBarLesson(lesson);
+      setLast({ kind: "lesson", id: lesson, file: rel.startsWith("workspace/") ? "code" : "notebook" });
+    }
     openInLab(rel);
   } }, label);
 }
@@ -393,6 +399,7 @@ function lessonRow(mod, l) {
     check: button("Check", () => runCheck(l.id)),
     derive: l.derivations.next ? button("Derive", () => runInTerminal("derive", l.derivations.next)) : null,
     drill: button("Drill", () => runInTerminal("drill", l.id)),
+    lecture: button("Watch the lecture", () => watchLecture(l.id)),
   };
   const next = nextAction(l);
   if (!l.done) actions[next].classList.add("primary");
@@ -445,11 +452,58 @@ async function buildNotebooks() {
 const openModules = new Set();
 let overview = null;   // the last /gnclab/api/overview answer
 
+// ---- preferences and "Continue" (UX-09) -------------------------------------------------
+// Kept in the course folder (/gnclab/api/prefs): the page's localStorage is new at each start.
+
+let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [] };
+
+function savePref(key, value) {
+  prefs[key] = value;
+  call("prefs", { [key]: value }).catch(() => {});
+}
+
+function setLast(place) {
+  const old = prefs.last;
+  if (old && old.kind === place.kind && old.id === place.id && old.file === place.file) return;
+  savePref("last", place);
+  showContinue();
+}
+
+// The Continue button opens the last lesson (notebook or code) or lecture (at its position).
+function showContinue() {
+  const box = document.getElementById("continue");
+  const last = prefs.last;
+  const hit = last && allLessons().find(({ lesson }) => lesson.id === last.id);
+  box.hidden = !hit;
+  if (!hit) return;
+  const { mod, lesson } = hit;
+  let label, where, go;
+  if (last.kind === "lecture") {
+    const at = prefs.lecture_positions[lesson.id];
+    label = "Continue the lecture";
+    where = lesson.id + " " + lesson.title + (at ? " at " + fmtTime(at) : "");
+    go = () => watchLecture(lesson.id);
+  } else {
+    const code = last.file === "code" && mod.workspace;
+    label = code ? "Continue the code" : "Continue the lesson";
+    where = lesson.id + " " + lesson.title;
+    go = () => {
+      setBarLesson(lesson.id);
+      openInLab(code ? mod.workspace : lesson.notebook);
+    };
+  }
+  box.replaceChildren(el("button", { type: "button", class: "primary", onclick: go }, label),
+    " ", el("span", {}, where));
+}
+
 // ---- lesson bar (JupyterLab tab) ---------------------------------------------------
 // Check and Drill next to the code, for the lesson of the file open in JupyterLab (UX-02,
 // UX-09): the learner need not go back to Home and find the lesson's row.
 
 let barLesson = null;
+// The file the learner just asked for. While JupyterLab restores its last layout it brings
+// other files to the front; the bar ignores them until this file is in front.
+let labWanted = null;
 
 function allLessons() {
   return overview ? overview.modules.flatMap((m) => m.lessons.map((l) => ({ mod: m, lesson: l }))) : [];
@@ -493,8 +547,15 @@ function followLab(app) {
   if (!app.shell || !app.shell.currentChanged) return;
   app.shell.currentChanged.connect((_, args) => {
     const w = args.newValue;
-    const id = lessonOfPath(w && w.context && w.context.path);
-    if (id && id !== barLesson) setBarLesson(id);
+    const path = w && w.context && w.context.path;
+    if (labWanted) {
+      if (path !== labWanted) return;
+      labWanted = null;
+    }
+    const id = lessonOfPath(path);
+    if (!id) return;
+    if (id !== barLesson) setBarLesson(id);
+    setLast({ kind: "lesson", id, file: path.startsWith("workspace/") ? "code" : "notebook" });
   });
 }
 
@@ -520,6 +581,11 @@ async function load() {
   }
   overview = data;
   fillLessonBar();
+  showContinue();
+  const lessons = data.modules.flatMap((m) => m.lessons);
+  document.getElementById("course-total").textContent = "· " + lessons.filter((l) => l.done).length + "/"
+    + lessons.length + " lessons done · " + data.modules.filter((m) => m.exam.passed).length + "/"
+    + data.modules.length + " exams passed";
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;
   document.getElementById("root-line").hidden = false;
@@ -545,7 +611,24 @@ async function load() {
 // ---- lectures ----------------------------------------------------------------
 
 let currentLecture = null, lecturePoll = null;
-const WATCH_KEY = "gnclab-lecture-position-";
+const POSITION_SAVE_MS = 5000;   // how often a playing video saves its position
+const WATCHED_PART = 0.9;        // a lecture counts as watched from this part of its length
+
+function watchLecture(id) {
+  showTab("lectures");
+  openLecture(id);
+}
+
+function saveLecturePosition(id, seconds) {
+  prefs.lecture_positions = { ...prefs.lecture_positions, [id]: Math.floor(seconds) };
+  savePref("lecture_positions", prefs.lecture_positions);
+}
+
+function markWatched(id) {
+  if (prefs.lectures_watched.includes(id)) return;
+  savePref("lectures_watched", [...prefs.lectures_watched, id]);
+  loadLectures();
+}
 
 function fmtTime(t) {
   const s = Math.round(t), m = Math.floor(s / 60);
@@ -561,12 +644,15 @@ async function loadLectures() {
     ...m.lectures.map((l) => el("button", {
       type: "button", class: l.id === currentLecture ? "current" : "",
       onclick: () => openLecture(l.id),
-    }, l.id + " " + l.title + (l.downloaded ? "  ✓ offline" : ""))),
+    }, l.id + " " + l.title,
+      prefs.lectures_watched.includes(l.id) ? el("span", { class: "small mark" }, " · ✓ watched") : null,
+      l.downloaded ? el("span", { class: "small mark" }, " · offline") : null)),
   ]));
 }
 
 async function openLecture(id) {
   currentLecture = id;
+  setLast({ kind: "lecture", id });
   const video = document.getElementById("video");
   const err = document.getElementById("video-error");
   document.getElementById("lecture-title").textContent = id + " …";
@@ -589,9 +675,27 @@ async function openLecture(id) {
   }
   video.hidden = false;
   video.playbackRate = Number(document.getElementById("speed").value);
-  const saved = Number(localStorage.getItem(WATCH_KEY + d.id) || 0);
+  // The position lives in the course folder (prefs): localStorage is new at each app start.
+  const saved = prefs.lecture_positions[d.id] || 0;
+  let lastSave = 0;
   video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
-  video.ontimeupdate = () => localStorage.setItem(WATCH_KEY + d.id, String(Math.floor(video.currentTime)));
+  video.ontimeupdate = () => {
+    if (video.duration && video.currentTime >= WATCHED_PART * video.duration) markWatched(d.id);
+    if (Date.now() - lastSave < POSITION_SAVE_MS) return;
+    lastSave = Date.now();
+    saveLecturePosition(d.id, video.currentTime);
+  };
+  video.onpause = () => saveLecturePosition(d.id, video.currentTime);
+  video.onended = () => markWatched(d.id);
+  const lessonLink = document.getElementById("lecture-lesson");
+  const notebook = allLessons().find(({ lesson }) => lesson.id === d.id);
+  lessonLink.hidden = !(notebook && notebook.lesson.notebook_exists);
+  lessonLink.onclick = (ev) => {
+    ev.preventDefault();
+    setBarLesson(d.id);
+    setLast({ kind: "lesson", id: d.id, file: "notebook" });
+    openInLab(notebook.lesson.notebook);
+  };
   video.onerror = () => {
     err.replaceChildren("This window cannot play the video. ",
       el("a", { href: d.remote_video, target: "_blank", rel: "noopener" }, "Open it in your browser"),
@@ -726,13 +830,18 @@ function listenForZoom(win) {
   win.addEventListener("wheel", onZoomWheel, { capture: true, passive: false });
 }
 
+call("prefs").then((p) => {
+  prefs = { ...prefs, ...p };
+  showContinue();
+  if (tauri && p.zoom !== 1) setZoom(p.zoom, false);
+}).catch(() => {});
+
 if (tauri) {
   listenForZoom(window);
   // JupyterLab is a frame of this page (same server): its keys do not reach this window.
   document.getElementById("lab").addEventListener("load", (ev) => {
     try { listenForZoom(ev.target.contentWindow); } catch (e) { /* not loaded */ }
   });
-  call("prefs").then((p) => { if (p.zoom !== 1) setZoom(p.zoom, false); }).catch(() => {});
 }
 
 document.getElementById("tab-home").addEventListener("click", () => showTab("home"));

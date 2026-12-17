@@ -121,3 +121,6 @@ details.more > summary::after { content: " \25BE"; }
 .more-items > * { text-align: left; margin: 0 !important; }
 .module-foot details.more .more-items { left: 0; right: auto; }
 @media (max-width: 1050px) { .more-items { left: 0; right: auto; } }
+/* "Continue": the last lesson or lecture, first in the Next card. */
+.continue { margin: .5rem 0 .25rem; }
+.lecture-list .mark { color: var(--muted); }

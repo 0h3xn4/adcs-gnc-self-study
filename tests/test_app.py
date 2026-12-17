@@ -650,23 +650,32 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
 def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    assert prefs.load() == {"zoom": 1.0}
+    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": []}
+    assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
-    assert prefs.load() == {"zoom": 1.0}
-    prefs.path().write_text('{"zoom": 99, "other": 1}', encoding="utf-8")
-    assert prefs.load() == {"zoom": 1.0}
+    assert prefs.load() == defaults
+    prefs.path().write_text('{"zoom": 99, "other": 1, "last": {"kind": "shell"}}', encoding="utf-8")
+    assert prefs.load() == defaults
 
 
 def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    assert prefs.save({"zoom": 1.25}) == {"zoom": 1.25}
-    assert prefs.load() == {"zoom": 1.25}
-    for bad in ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None):
+    assert prefs.save({"zoom": 1.25})["zoom"] == 1.25
+    assert prefs.load()["zoom"] == 1.25
+    saved = prefs.save({"last": {"kind": "lesson", "id": "m01.L3", "file": "code"},
+                        "lecture_positions": {"m02.L1": 61.7}, "lectures_watched": ["m01.L2", "m01.L1", "m01.L2"]})
+    assert saved["last"] == {"kind": "lesson", "id": "m01.L3", "file": "code"}
+    assert saved["lecture_positions"] == {"m02.L1": 61} and saved["lectures_watched"] == ["m01.L1", "m01.L2"]
+    bads = ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None,
+            {"last": {"kind": "lecture", "id": "../etc"}}, {"last": {"kind": "lesson", "id": "m01.L1", "file": "x"}},
+            {"lecture_positions": {"m01.L1": -1}}, {"lecture_positions": {"<b>": 1}},
+            {"lectures_watched": ["m01.L1"] * 101}, {"lectures_watched": "m01.L1"})
+    for bad in bads:
         with pytest.raises(prefs.BadPref):
             prefs.save(bad)
-    assert json.loads(prefs.path().read_text(encoding="utf-8")) == {"zoom": 1.25}
+    assert json.loads(prefs.path().read_text(encoding="utf-8")) == saved
 
 
 def test_prefs_route(app_server):
@@ -865,7 +874,8 @@ def test_each_lesson_shows_one_next_step(browser, app_server):
     page.keyboard.press("Enter")
     items = first.locator(".more-items > *")
     in_list = [items.nth(i).inner_text() for i in range(items.count())]
-    assert sorted([shown_action, *in_list]) == ["Check", "Code", "Derive", "Drill", "Open lesson"]
+    assert sorted([shown_action, *in_list]) == ["Check", "Code", "Derive", "Drill", "Open lesson",
+                                                "Watch the lecture"]
     page.keyboard.press("Escape")
     assert not first.locator("details.more").evaluate("d => d.open")
     assert page.evaluate("document.activeElement.textContent.trim()").startswith("More")
@@ -873,4 +883,44 @@ def test_each_lesson_shows_one_next_step(browser, app_server):
         .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
     # every module open: 42 rows x 2, 10 module heads, 10 feet x 3 (before this change: 263)
     assert shown <= 42 * 2 + 10 + 10 * 3
+    page.close()
+
+
+# ---- Continue and course position (UX-09) ------------------------------------------------
+
+@ui
+def test_continue_opens_the_last_place(browser, app_server):
+    """UX-09: Home shows the course total and, after a lesson was opened, a Continue button
+    that opens it again; the place is kept in the course folder (also after a new start)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    assert "/42 lessons done" in page.inner_text("#course-total")
+    _act(page.locator("details.module[data-id=m01] tr").nth(2), "Code")
+    page.frame_locator("#lab").locator(".jp-FileEditor").first.wait_for(timeout=60000)
+    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+        .then((p) => p.last && p.last.id === 'm01.L3' && p.last.file === 'code')""", timeout=10000)
+    page.close()
+    again = _home(browser, app_server, width=1280, height=860)
+    again.wait_for_selector("#continue:not([hidden])", timeout=10000)
+    assert "Continue the code" in again.inner_text("#continue") and "m01.L3" in again.inner_text("#continue")
+    again.click("#continue button")
+    assert again.get_attribute("#tab-lab", "aria-selected") == "true"
+    assert again.input_value("#lessonbar-lesson") == "m01.L3"
+    again.close()
+
+
+@ui
+def test_lessons_and_lectures_link_to_each_other(browser, app_server):
+    """UX-09: a lesson's More list opens its lecture; the lecture list marks watched lectures."""
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["m01.L2"]})
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
+    _act(page.locator("details.module[data-id=m01] tr").first, "Watch the lecture")
+    assert page.get_attribute("#tab-lectures", "aria-selected") == "true"
+    page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
+    page.wait_for_selector("#lecture-list button")
+    watched = page.locator("#lecture-list button", has_text="m01.L2").inner_text()
+    assert "watched" in watched
+    assert "watched" not in page.locator("#lecture-list button", has_text="m01.L3").inner_text()
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
     page.close()

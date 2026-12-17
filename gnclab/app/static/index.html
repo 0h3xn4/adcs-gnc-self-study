@@ -41,6 +41,7 @@
         <option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
       </select></label>
       <button type="button" id="lecture-download"></button>
+      <a id="lecture-lesson" class="button" href="#">Open the lesson</a>
       <span id="lecture-state" class="muted small"></span>
     </div>
     <ul id="chapters" class="chapters"></ul>
@@ -53,12 +54,13 @@
   <section id="next" class="card" aria-labelledby="next-h">
     <p id="update" class="update" hidden></p>
     <h2 id="next-h">Next</h2>
+    <p id="continue" class="continue" hidden></p>
     <div id="due"></div>
     <ol id="next-steps"><li class="muted">Loading…</li></ol>
   </section>
 
   <section aria-labelledby="modules-h">
-    <h2 id="modules-h">Modules</h2>
+    <h2 id="modules-h">Modules <span id="course-total" class="muted small"></span></h2>
     <div id="modules"></div>
   </section>
 
