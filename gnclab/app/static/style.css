@@ -193,3 +193,9 @@ body.tree-overlay #tree-resize { top: calc(var(--top-h) + var(--bar-h)); }
 .panel { position: fixed; }
 body.resizing, body.resizing * { user-select: none; }
 body.resizing #lab { pointer-events: none; }
+/* Error message (UX-14): what happened, the cause, the next step. */
+.problem { border: 1px solid var(--bad); border-left-width: 4px; border-radius: 8px; padding: .6rem .9rem; margin: .75rem 0;
+           color: var(--fg); background: var(--card); }
+.problem strong { color: var(--bad); }
+.problem p { margin: .35rem 0; }
+.problem .cause { white-space: pre-wrap; }

@@ -104,9 +104,37 @@ async function call(path, body) {
   if (!res.ok) {
     let msg = res.status + " " + res.statusText;
     try { msg = (await res.json()).message || msg; } catch (e) { /* not JSON */ }
-    throw new Error(msg);
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
+}
+
+// Error messages (UX-14): what happened, the cause, and the next step, in plain words.
+// e.status is the HTTP status; no status: the server did not answer at all.
+const RESTART = "Close the app and open it again. Your work is saved in your course folder.";
+
+function explain(what, e, causes = {}) {
+  const status = e && e.status;
+  if (causes[status]) return { what, ...causes[status] };
+  if (!status) return { what, cause: "The course server of this app does not answer: it stopped.", next: RESTART };
+  if (status === 403) return { what, cause: "The session of this page has ended.", next: RESTART };
+  if (status === 409) return { what, cause: e.message, next: "" };   // its text gives the next step
+  return { what, cause: "The course server reported: " + e.message + ".",
+           next: "Try again. If it happens again: " + RESTART };
+}
+
+function problemText(p) {
+  return [p.what, p.cause, p.next].filter(Boolean).join("\n");
+}
+
+function problemBox(p, retry) {
+  return el("div", { class: "problem", role: "alert" },
+    el("strong", {}, p.what),
+    el("p", { class: "cause" }, p.cause),
+    p.next ? el("p", {}, p.next) : null,
+    retry ? el("button", { type: "button", onclick: retry }, "Try again") : null);
 }
 
 function el(tag, attrs = {}, ...children) {
@@ -294,7 +322,7 @@ async function runCheck(lesson) {
   } catch (e) {
     if (session === mine) {
       out.classList.add("error");
-      out.textContent = "Could not run the check: " + e.message;
+      out.textContent = problemText(explain("The check of " + lesson + " did not run.", e));
     }
   }
   stopBusy();
@@ -313,7 +341,13 @@ async function runInTerminal(cmd, arg) {
   try {
     r = await call("run", { cmd, arg: arg || "" });
   } catch (e) {
-    if (session === mine) { box.textContent = "Could not start " + label + ": " + e.message; endSession(); }
+    if (session === mine) {
+      box.classList.add("error");
+      box.textContent = problemText(explain(label + " did not start.", e, {
+        503: { cause: "This server has no terminals.", next: "Run the command in a terminal of your computer: " + label },
+      }));
+      endSession();
+    }
     return;
   }
   if (session !== mine) {  // the learner closed the panel while the terminal started
@@ -520,7 +554,7 @@ async function buildNotebooks() {
   try {
     const r = await call("lessons", {});
     text = r.cancelled ? "You cancelled the build. Click Build lesson to run it again." : r.output;
-  } catch (e) { text = e.message; }
+  } catch (e) { text = problemText(explain("The notebooks were not built.", e)); }
   stopBusy();
   if (session === mine) { out.textContent = text; endSession(); }
   load();
@@ -669,7 +703,7 @@ async function load() {
   try {
     data = await call("overview");
   } catch (e) {
-    document.getElementById("due").replaceChildren(el("p", { class: "error" }, "Could not load progress: " + e.message));
+    document.getElementById("due").replaceChildren(problemBox(explain("Your progress cannot be shown.", e), load));
     document.getElementById("next-steps").replaceChildren();
     return;
   }
@@ -878,7 +912,11 @@ async function openLecture(id) {
     d = await call("lectures/" + id);
   } catch (e) {
     document.getElementById("lecture-title").textContent = id;
-    err.textContent = "The lecture files cannot be loaded (are you online?): " + e.message;
+    err.replaceChildren(problemBox(explain("The lecture " + id + " cannot be loaded.", e, {
+      502: { cause: "There is no connection to GitHub, where the videos are, and this lecture is not kept offline.",
+             next: "Connect to the internet and choose the lecture again, or choose a lecture marked \"offline\"." },
+      404: { cause: "This lecture is not in the course.", next: "Choose a lecture in the course list." },
+    }), () => openLecture(id)));
     err.hidden = false;
     return;
   }
@@ -947,7 +985,9 @@ function showDownloadState(d) {
     return;
   }
   btn.disabled = false;
-  state.textContent = dl && dl.error ? "Download failed: " + dl.error : d.downloaded ? "Saved for offline use." : "";
+  state.textContent = dl && dl.error
+    ? "The download stopped (" + dl.error + "). The video still plays online; \"Keep offline\" tries again."
+    : d.downloaded ? "Saved for offline use." : "";
   btn.textContent = d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");
   btn.onclick = async () => {
     if (d.downloaded) {  // release the file first (Windows cannot delete an open file)

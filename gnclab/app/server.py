@@ -137,7 +137,13 @@ def _handlers(base_url: str):
     class OverviewHandler(APIHandler):
         @tornado.web.authenticated
         async def get(self):
-            data = await tornado.ioloop.IOLoop.current().run_in_executor(None, api.overview)
+            from gnclab.paths import CourseFilesNotFound
+            from gnclab.state import StateFileError
+            try:
+                data = await tornado.ioloop.IOLoop.current().run_in_executor(None, api.overview)
+            except (StateFileError, CourseFilesNotFound) as exc:
+                # Its text says what happened and what to do (UX-14): the page shows it as it is.
+                raise tornado.web.HTTPError(409, str(exc)) from None
             self.finish(json.dumps(data))
 
     class CheckHandler(APIHandler):

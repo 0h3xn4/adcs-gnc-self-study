@@ -1243,3 +1243,84 @@ def test_panels_are_resizable_and_keep_their_size(browser, app_server):
     _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs",
           {"panel_h": None, "tree_w": None, "help_w": None, "help_open": False})
     again.close()
+
+
+# ---- error messages with cause and next step (UX-14) ------------------------------------
+
+@pytest.fixture
+def damaged_state(app_server):
+    """progress/state.json of the app server's course is damaged for one test."""
+    path = app_server["course"] / "progress" / "state.json"
+    old = path.read_bytes() if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{not json", encoding="utf-8")
+    yield path
+    if old is None:
+        path.unlink()
+    else:
+        path.write_bytes(old)
+
+
+def test_a_damaged_progress_file_gives_its_cause_and_next_step(app_server, damaged_state):
+    """UX-14: the overview route sends the progress file's own message (cause and repair),
+    not "Unhandled error"."""
+    opener, _, _ = _session(app_server)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30)
+    assert exc.value.code == 409
+    message = json.loads(exc.value.read())["message"]
+    assert "is damaged" in message and "state.json.bak" in message
+
+
+@ui
+def test_home_explains_a_damaged_progress_file(browser, app_server, damaged_state):
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    box = page.locator("#due .problem")
+    box.wait_for()
+    text = box.inner_text()
+    assert "Your progress cannot be shown." in text and "state.json.bak" in text
+    assert "Unhandled" not in text and box.get_attribute("role") == "alert"
+    assert box.locator("button", has_text="Try again").is_visible()
+    page.close()
+
+
+@ui
+def test_errors_say_what_to_do(browser, app_server):
+    """UX-14: a server that does not answer, or a lecture without a connection, gives the
+    cause and the next step in plain words, not an HTTP status."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/check", lambda route: route.abort())
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('did not run')")
+    out = page.inner_text("#panel-output")
+    assert "does not answer" in out and "Close the app and open it again" in out
+    page.route("**/gnclab/api/lectures/m01.L2", lambda r: r.fulfill(
+        status=502, json={"message": "cannot reach the lecture files: timed out"}))
+    page.click("#panel-close")
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L2']")
+    err = page.locator("#video-error .problem")
+    err.wait_for()
+    assert "no connection to GitHub" in err.inner_text() and "offline" in err.inner_text()
+    page.close()
+
+
+_FAKE_START_EVENTS = """window.__TAURI__ = { event: {
+  listen: (name, fn) => { window.__show = fn; }, emit: () => {} } };"""
+
+
+@ui
+def test_start_page_shows_the_end_of_the_log(browser):
+    """UX-14: when the course server stops, the start page shows the last lines of its log
+    (the cause), not the first ones."""
+    page = browser.new_page(viewport={"width": 800, "height": 600})
+    page.add_init_script(_FAKE_START_EVENTS)
+    page.goto((ROOT / "desktop" / "ui" / "index.html").as_uri())
+    log = "\n".join(f"line {i}" for i in range(200)) + "\nOSError: the cause"
+    page.evaluate("(log) => window.__show({ payload: { text: 'The course server stopped (1).', error: true, log } })", log)
+    at_end = page.evaluate("""() => { const p = document.getElementById('log');
+        return p.scrollHeight > p.clientHeight && p.scrollTop + p.clientHeight >= p.scrollHeight - 2; }""")
+    assert at_end
+    assert "Close the app" in page.inner_text("#hint")
+    page.close()
