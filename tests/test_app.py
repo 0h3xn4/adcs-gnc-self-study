@@ -591,3 +591,46 @@ def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
     assert "checks passed" in page.inner_text("#panel-output")
     page.click("#panel-close")
     page.close()
+
+
+@ui
+def test_keyboard_leaves_the_terminal(browser, app_server):
+    """UX-06 (WCAG 2.1.2 no keyboard trap): Tab leaves the terminal; Escape moves the focus to
+    Close; a second Escape closes the panel."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").first.get_by_role(
+        "button", name="Drill", exact=True).click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    in_term = "Boolean(document.activeElement.closest('.xterm'))"
+    page.wait_for_function(in_term, timeout=10000)
+    page.keyboard.press("Tab")
+    assert not page.evaluate(in_term)
+    page.click(".xterm")
+    page.keyboard.press("Shift+Tab")
+    assert not page.evaluate(in_term)
+    page.click(".xterm")
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.activeElement.id") == "panel-close"
+    assert page.is_visible("#panel")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    page.close()
+
+
+@ui
+def test_escape_on_a_running_exam_asks_first(browser, app_server):
+    """UX-01 with UX-06: Escape cannot end an exam without the question."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    page.click(".xterm")
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    assert page.is_visible("#confirm")
+    page.keyboard.press("Escape")                        # keep the exam
+    page.wait_for_selector("#confirm", state="hidden", timeout=5000)
+    assert page.is_visible("#panel")
+    page.click("#panel-close")
+    page.click("#confirm-stop")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    page.close()

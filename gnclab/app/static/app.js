@@ -149,6 +149,7 @@ async function showPanel(cmd, label) {
   document.getElementById("panel-title").textContent = label;
   document.getElementById("panel-output").hidden = true;
   document.getElementById("panel-term").hidden = true;
+  document.getElementById("panel-hint").hidden = true;
   if (currentTab !== "home") showTab("home"); else showPanelArea();
   return true;
 }
@@ -210,6 +211,19 @@ async function runInTerminal(cmd, arg) {
   fit = new window.FitAddon.FitAddon();
   term.loadAddon(fit);
   term.open(box);
+  // No keyboard trap (WCAG 2.1.2): Tab and Shift+Tab move the focus out of the terminal as
+  // everywhere else (no gnclab prompt needs a Tab), and Escape moves it to Close.
+  term.attachCustomKeyEventHandler((ev) => {
+    if (ev.type !== "keydown") return true;
+    if (ev.key === "Tab" && !ev.ctrlKey && !ev.altKey && !ev.metaKey) return false;
+    if (ev.key === "Escape") {
+      ev.preventDefault();                       // this Escape does not also close the panel
+      document.getElementById("panel-close").focus();
+      return false;
+    }
+    return true;
+  });
+  document.getElementById("panel-hint").hidden = false;
   fit.fit();
   const proto = location.protocol === "https:" ? "wss://" : "ws://";
   socket = new WebSocket(proto + location.host + BASE + "terminals/websocket/" + encodeURIComponent(r.name));
@@ -232,6 +246,15 @@ async function runInTerminal(cmd, arg) {
 }
 
 window.addEventListener("resize", () => { if (fit && term) fit.fit(); });
+
+// Escape closes the panel (a running exam asks first). In the terminal, the first Escape
+// only leaves it (see runInTerminal).
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape" || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (document.getElementById("confirm").open || currentTab !== "home" || !session) return;
+  ev.preventDefault();
+  hidePanel();
+});
 
 // ---- next steps ------------------------------------------------------------
 
