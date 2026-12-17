@@ -9,6 +9,20 @@ const labUrl = (rel) => BASE + "lab/tree/" + rel.split("/").map(encodeURICompone
 // JupyterLab runs in a frame of this page (same server), so the desktop app
 // needs only one window. Links switch to the JupyterLab tab.
 let currentTab = "home";
+let pageTitle = "Home – gnclab";   // the window title names the view (UX-15)
+
+// Screen readers: short news (a check has ended) without moving the focus.
+function announce(text) {
+  const box = document.getElementById("announce");
+  box.textContent = "";
+  setTimeout(() => { box.textContent = text; }, 50);   // a new text is read even if it is the same
+}
+
+// Status marks with words for screen readers: done, started, not started (UX-15).
+function statusMark(l) {
+  const [icon, word] = l.done ? ["✅", "done"] : l.started ? ["🟨", "started"] : ["⬜", "not started"];
+  return el("span", { role: "img", "aria-label": word, title: word }, icon);
+}
 
 function showTab(name) {
   const lab = document.getElementById("lab");
@@ -17,6 +31,8 @@ function showTab(name) {
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
   document.getElementById("lessonbar").hidden = name !== "lab";
   currentTab = name;
+  pageTitle = { home: "Home", lab: "JupyterLab", lectures: "Lectures" }[name] + " – gnclab";
+  if (!document.title.startsWith("gnclab-close:")) document.title = pageTitle;
   showLabLoading();
   // The panel shows on Home and JupyterLab (a check report next to the code, UX-02), an exam
   // only on Home. Elsewhere it is only hidden: a running command goes on, and the top bar
@@ -27,7 +43,7 @@ function showTab(name) {
   for (const key of Object.keys(views)) {
     const t = document.getElementById("tab-" + key);
     t.classList.toggle("active", key === name);
-    t.setAttribute("aria-selected", String(key === name));
+    if (key === name) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
   }
   if (!document.getElementById("help").hidden) showHelp(true);
   showTree(false);
@@ -318,6 +334,9 @@ async function runCheck(lesson) {
     if (session === mine) {
       out.textContent = r.cancelled
         ? "You cancelled the check of " + lesson + ". Click Check to run it again." : r.output;
+      const sum = /(\d+)\/(\d+) checks passed/.exec(r.output || "");
+      announce(r.cancelled ? "Check of " + lesson + " cancelled."
+        : "Check of " + lesson + " ended" + (sum ? ": " + sum[0] : "") + ". The report is in the panel.");
     }
   } catch (e) {
     if (session === mine) {
@@ -511,11 +530,13 @@ function nextAction(l) {
 
 function lessonRow(mod, l) {
   const chips = el("td", { class: "chips" }, ...lessonChips(l));
-  const button = (label, onclick) => el("button", { type: "button", onclick }, label);
+  // Each name says its lesson: 42 buttons "Check" are 42 different actions (UX-15).
+  const named = (node, label) => { if (node) node.setAttribute("aria-label", label + " " + l.id); return node; };
+  const button = (label, onclick) => named(el("button", { type: "button", onclick }, label), label);
   const actions = {
-    lesson: l.notebook_exists ? labLink(l.notebook, "Open lesson", "button", l.id)
-      : el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing lesson notebooks" }, "Build lesson"),
-    code: mod.workspace ? labLink(mod.workspace, "Code", "button", l.id) : null,
+    lesson: l.notebook_exists ? named(labLink(l.notebook, "Open lesson", "button", l.id), "Open lesson")
+      : named(el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing lesson notebooks" }, "Build lesson"), "Build lesson"),
+    code: mod.workspace ? named(labLink(mod.workspace, "Code", "button", l.id), "Code") : null,
     check: button("Check", () => runCheck(l.id)),
     derive: l.derivations.next ? button("Derive", () => runInTerminal("derive", l.derivations.next)) : null,
     drill: button("Drill", () => runInTerminal("drill", l.id)),
@@ -526,7 +547,7 @@ function lessonRow(mod, l) {
   const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
   const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},
-    el("td", { class: "title" }, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("strong", {}, l.id), " ", l.title,
+    el("td", { class: "title" }, statusMark(l), " ", el("strong", {}, l.id), " ", l.title,
        el("span", { class: "muted small nowrap" }, " · " + l.minutes + " min")),
     chips, cell);
 }
@@ -536,6 +557,8 @@ function moduleMeta(mod) {
   const exam = mod.exam.passed ? "exam passed" : mod.exam.best !== null ? "exam " + mod.exam.best + "/10" : "";
   return done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : "");
 }
+
+function modNamed(node, label) { node.setAttribute("aria-label", label); return node; }
 
 // The selected module of the course tree, in the centre of Home (one module at a time).
 function moduleBlock(mod) {
@@ -553,12 +576,13 @@ function moduleBlock(mod) {
       return row;
     }))),
     el("div", { class: "module-foot" },
-      el("button", { type: "button", class: examNext ? "primary" : "", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
-      mod.project ? labLink(mod.project, "Project brief") : null,
+      el("button", { type: "button", class: examNext ? "primary" : "", "aria-label": "Take the exam " + mod.id,
+                     onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
+      mod.project ? modNamed(labLink(mod.project, "Project brief"), "Project brief " + mod.id) : null,
       moreList("More actions for " + mod.id, [
-        el("button", { type: "button", onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
-        el("button", { type: "button", onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
-        mod.hardware ? labLink(mod.hardware, "Drone lab") : null,
+        el("button", { type: "button", "aria-label": "Drill the module " + mod.id, onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
+        el("button", { type: "button", "aria-label": "Interview questions " + mod.id, onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
+        mod.hardware ? modNamed(labLink(mod.hardware, "Drone lab"), "Drone lab " + mod.id) : null,
       ]),
       el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module"),
       mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null));
@@ -853,7 +877,7 @@ function renderTree() {
         "aria-current": l.id === here ? "location" : null,
         disabled: known && !lectureMarks[l.id] ? "" : null,
         onclick: () => openFromTree(m, l),
-      }, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("span", { class: "tree-id" }, l.id.split(".")[1]), " ",
+      }, statusMark(l), " ", el("span", { class: "tree-id" }, l.id.split(".")[1]), " ",
          l.title, mark ? el("span", { class: "small mark" }, mark) : null));
     })) : null;
     return el("li", { class: "tree-module" }, head, lessons);
@@ -1057,7 +1081,7 @@ window.gnclabBeforeClose = async () => {
     if (close) await saveAllInLab();           // then save the open files (UX-05)
   } finally {
     say(close ? "close" : "stay");
-    if (!close) setTimeout(() => { if (closeAsks === n) document.title = "gnclab"; }, 1000);
+    if (!close) setTimeout(() => { if (closeAsks === n) document.title = pageTitle; }, 1000);
   }
 };
 

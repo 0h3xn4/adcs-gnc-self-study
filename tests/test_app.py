@@ -4,6 +4,7 @@ import http.cookiejar
 import importlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -205,7 +206,7 @@ def test_home_page_needs_the_token(app_server):
 
 def test_home_page_and_overview(app_server):
     opener, _, page = _session(app_server)
-    assert "<title>gnclab</title>" in page and "/gnclab/static/app.js" in page
+    assert "<title>Home – gnclab</title>" in page and "/gnclab/static/app.js" in page
     data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
     assert data["root"] == str(app_server["course"])
     js = opener.open(f"{app_server['base']}/gnclab/static/app.js", timeout=10).read()
@@ -604,8 +605,8 @@ def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
 def _act(scope, name):
     """Clicks the action `name` of a lesson row or a module foot: the visible next-step
     button, or the same action in its "More" list (UX-08)."""
-    target = scope.get_by_role("button", name=name, exact=True).or_(
-        scope.get_by_role("link", name=name, exact=True)).first
+    named = re.compile("^" + re.escape(name) + "( |$)")     # "Check m01.L1": the name says its lesson
+    target = scope.get_by_role("button", name=named).or_(scope.get_by_role("link", name=named)).first
     if not target.is_visible():
         scope.locator("details.more > summary").first.click()
     target.click()
@@ -679,7 +680,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     assert page.is_visible("#session-marker")
     assert "gnclab drill m01.L1" in page.inner_text("#session-marker")
     page.click("#session-marker")
-    assert page.get_attribute("#tab-home", "aria-selected") == "true"
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
     assert page.is_visible("#panel") and page.is_hidden("#session-marker")
     assert "answer>" in page.inner_text(".xterm-rows")
     assert _terminals(page) == running
@@ -932,7 +933,7 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('m01.L2')"
                            " && document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
-    assert page.get_attribute("#tab-lab", "aria-selected") == "true"      # still next to the code
+    assert page.get_attribute("#tab-lab", "aria-current") == "page"      # still next to the code
     frame_bottom, panel_top = page.evaluate("[document.getElementById('lab').getBoundingClientRect().bottom,"
                                             " document.getElementById('panel').getBoundingClientRect().top]")
     assert frame_bottom <= panel_top + 0.5
@@ -1014,7 +1015,7 @@ def test_continue_opens_the_last_place(browser, app_server):
     again.wait_for_selector("#continue:not([hidden])", timeout=10000)
     assert "Continue the code" in again.inner_text("#continue") and "m01.L3" in again.inner_text("#continue")
     again.click("#continue button")
-    assert again.get_attribute("#tab-lab", "aria-selected") == "true"
+    assert again.get_attribute("#tab-lab", "aria-current") == "page"
     assert again.input_value("#lessonbar-lesson") == "m01.L3"
     again.close()
 
@@ -1027,7 +1028,7 @@ def test_lessons_and_lectures_link_to_each_other(browser, app_server):
     page = _home(browser, app_server, width=1280, height=860)
     page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
     _act(page.locator("section.module[data-id=m01] tr").first, "Watch the lecture")
-    assert page.get_attribute("#tab-lectures", "aria-selected") == "true"
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
     page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
     page.wait_for_selector("#tree .tree-lesson[data-id='m01.L2'] .mark")
     assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
@@ -1345,4 +1346,39 @@ def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
     assert "/" in link.get_attribute("title") and "/" not in link.inner_text()
     chips = page.locator("section.module tr").first.locator(".chip").all_inner_texts()
     assert [c.split()[0] for c in chips] == ["Check", "Derive", "Drill"]
+    page.close()
+
+
+# ---- screen reader and focus (UX-15, UX-19) ------------------------------------------------
+
+@ui
+def test_screen_reader_names_and_structure(browser, app_server):
+    """UX-15: the view buttons mark the current view (aria-current) and the window title names
+    it; each view has one h1; every lesson action names its lesson; status marks have words;
+    the end of a check is announced. UX-19: a 2 px focus ring."""
+    page = _home(browser, app_server, width=1280, height=860)
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
+    assert page.title() == "Home – gnclab"
+    visible_h1 = "[...document.querySelectorAll('h1')].filter((h) => !h.closest('[hidden]')).length"
+    assert page.evaluate(visible_h1) == 1
+    names = page.evaluate("""() => [...document.querySelectorAll('#modules tr button, #modules tr a')]
+        .map((b) => b.getAttribute('aria-label') || b.textContent.trim())""")
+    assert names and all(re.search(r"m\d\d\.L\d", n) for n in names), names[:5]
+    marks = page.locator("#modules [role=img]").evaluate_all("ms => ms.map((m) => m.getAttribute('aria-label'))")
+    assert marks and set(marks) <= {"done", "started", "not started"}
+    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+        "ok": False, "code": 1, "cancelled": False, "output": "m01.L1: 3/10 checks passed\n"}))
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('announce').textContent.includes('3/10 checks passed')")
+    assert page.get_attribute("#announce", "role") == "status"
+    page.click("#panel-close")
+    page.click("#tab-lectures")
+    assert page.title() == "Lectures – gnclab" and page.get_attribute("#tab-home", "aria-current") is None
+    assert page.evaluate(visible_h1) == 1
+    page.focus("#tab-home")
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Tab")
+    ring = page.evaluate("[getComputedStyle(document.activeElement).outlineStyle,"
+                         " getComputedStyle(document.activeElement).outlineWidth]")
+    assert ring == ["solid", "2px"]
     page.close()

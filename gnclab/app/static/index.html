@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gnclab</title>
+<title>Home – gnclab</title>
 <link rel="stylesheet" href="{{STATIC}}/style.css">
 <link rel="stylesheet" href="{{STATIC}}/vendor/xterm.css">
 <script>window.GNCLAB_BASE_URL = {{BASE_URL}};</script>
@@ -12,10 +12,10 @@
 <header class="top">
   <div class="brand">gnclab <span id="version" class="muted"></span></div>
   <button type="button" id="session-marker" class="session-marker" hidden></button>
-  <nav role="tablist">
-    <button type="button" role="tab" id="tab-home" class="tab active" aria-selected="true">Home</button>
-    <button type="button" role="tab" id="tab-lab" class="tab" aria-selected="false">JupyterLab</button>
-    <button type="button" role="tab" id="tab-lectures" class="tab" aria-selected="false">Lectures</button>
+  <nav aria-label="Views">
+    <button type="button" id="tab-home" class="tab active" aria-current="page" aria-controls="home">Home</button>
+    <button type="button" id="tab-lab" class="tab" aria-controls="lab">JupyterLab</button>
+    <button type="button" id="tab-lectures" class="tab" aria-controls="lectures">Lectures</button>
     <button type="button" id="refresh" title="Load progress again">Refresh</button>
   </nav>
   <button type="button" id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help"
@@ -35,6 +35,7 @@
 </nav>
 
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
+  <h1 class="sr-only">JupyterLab</h1>
   <button type="button" id="tree-toggle" aria-expanded="false" aria-controls="tree">Course</button>
   <label for="lessonbar-lesson">Lesson</label>
   <select id="lessonbar-lesson"></select>
@@ -48,6 +49,7 @@
   Starting JupyterLab…</div>
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
+  <h1 class="sr-only">Lectures</h1>
   <div class="player">
     <h2 id="lecture-title">Choose a lecture</h2>
     <video id="video" controls preload="metadata" hidden></video>
@@ -67,6 +69,7 @@
 </section>
 
 <main id="home">
+  <h1 class="sr-only">Home</h1>
   <section id="next" class="card" aria-labelledby="next-h">
     <p id="update" class="update" hidden></p>
     <h2 id="next-h">Next</h2>
@@ -150,6 +153,7 @@
 </aside>
 
 <div id="zoom-status" class="zoom-status" role="status" hidden></div>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 
 <dialog id="confirm" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
   <h2 id="confirm-title"></h2>
