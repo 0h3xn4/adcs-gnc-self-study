@@ -37,6 +37,9 @@ Logs: the app's log folder (`server.log`, `course-sync.log`), for example
 | `ui/` | The start page that shows progress while the server starts |
 | `build_bundle.py` | Builds `src-tauri/resources/` (Python + course files) for this system |
 | `smoke_bundle.py` | Tests the app's Python: course install, Module 1 and 10 graders |
+| `icon.svg` | The ADCS Academy icon (a copy of `site/icons/icon.svg` from gnclab-lectures) |
+| `make_icons.py` | Draws every app icon (`src-tauri/icons/`, `ui/icon.png`) from `icon.svg` |
+| `src-tauri/nsis/hooks.nsh` | Windows installer hook: Explorer drops its cached icons after an update |
 
 ## Build it yourself
 
