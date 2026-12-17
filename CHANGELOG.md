@@ -15,6 +15,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   goes on, and a marker in the top bar brings it back. A check report
   stays in the panel after a tab change. Drills, derivations and reviews
   save each answer at once, so they end without a question.
+- **Keyboard in the desktop app's terminal.** Tab and Shift+Tab move the
+  focus out of the drill and exam terminal. Escape in the terminal moves
+  the focus to Close; a second Escape closes the panel (a running exam
+  still asks first). The panel head says so while a terminal is shown.
 
 ### Fixed
 
