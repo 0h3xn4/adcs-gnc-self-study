@@ -6,16 +6,21 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.20.0] - 2026-12-18
 
-Didactic plan items 1 to 10 (audit `AUDIT-didactic.md`): a lesson counts as
+Didactic plan items 1 to 15, the whole plan (audit `AUDIT-didactic.md`): a lesson counts as
 learned only after you pass it again after a delay; every item is linked to
 a lesson goal; a quick check follows each part of a lesson and each
 lecture; Module 1 has worked examples with fading steps; each drill answer
 names the next step; reviews mix lessons; missed exam questions and solved
 derivations come back in review; a retention report; lessons start with
-"Recall first"; an entry test lets you skip what you know.
+"Recall first"; an entry test lets you skip what you know; Check yourself
+with typed answers and key points; a weekly minutes goal; one problem to
+try before you read; an optional reflection note; why spaced practice
+helps.
 
 **Saved data (additive, approved):** derivation entries in `state.json` may
-now have `box` and `due`; drill lines in `log.jsonl` have extra keys. Old
+now have `box` and `due`; new optional top-level fields `goal` and
+`reflections`; drill lines in `log.jsonl` have extra keys and there are new
+event types (`selfcheck`, `goal`, `reflection`, `derivation-again`). Old
 files load as before; the state format stays 2. Lesson pages changed: run `gnclab lessons --force`
 to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
@@ -44,6 +49,22 @@ to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
   log lines also record the answer, the seconds, the problem kind, the
   source (drill, review, quick check, exam), the box before and whether the
   concept was due.
+- **Check yourself with typed answers (DID-08, DID-09).** `gnclab selfcheck
+  <lesson>`: type a short answer, then compare with the key points (21
+  questions take them from the interview bank; match choice marked REVIEW)
+  or with the lesson, and mark the points you had. Practice only: never
+  counted as progress.
+- **Weekly goal (DID-19).** `gnclab goal 120` sets minutes per week;
+  `gnclab goal`, `gnclab status` and the desktop Home show "This week: N of
+  M min practised" (drill and exam time from the log).
+- **Try before you read (DID-12).** `gnclab pretest <lesson>`: one problem,
+  not scored and not recorded, with the answer and the reason at once.
+- **Reflection (DID-21).** `gnclab reflect <lesson>`: an optional note on
+  what was hardest and what you will do about it; it comes back at the next
+  review of that lesson. Never graded.
+- **Why spaced practice helps (DID-18).** `gnclab why`, one click away on
+  the desktop Home and in `docs/getting-started.md`: four sentences with
+  references (draft marked REVIEW).
 - **Recall first (DID-03).** 38 lessons start their Read part with one
   problem for each concept from earlier lessons that they build on
   (`gnclab recall <lesson>`; the choice is in `gnclab/content/prereq.py`,

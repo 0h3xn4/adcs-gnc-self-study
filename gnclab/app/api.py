@@ -74,7 +74,7 @@ def overview() -> dict:
         "due": len(due),
         "due_derivations": len([d for d in state.due_derivations() if content.has_derivation(d)]),
         "goal": {"minutes": goal.get(), "done": goal.minutes_this_week()},
-        "why": {"title": why.TITLE, "points": why.POINTS},
+        "spacing_note": {"title": why.TITLE, "points": why.POINTS},
         "modules": modules,
     }
 

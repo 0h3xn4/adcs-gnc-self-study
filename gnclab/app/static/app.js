@@ -855,9 +855,9 @@ async function load() {
   const dueD = data.due_derivations || 0;
   if (data.due > 0 || dueD > 0) {
     const parts = [data.due > 0 ? data.due + " concept(s)" : "", dueD > 0 ? dueD + " derivation(s)" : ""].filter(Boolean);
-    if (data.why) {   // DID-18: one tap away
-      const w = el("details", { class: "why" }, el("summary", {}, data.why.title),
-        el("ul", {}, data.why.points.map((p) => el("li", {}, p))));
+    if (data.spacing_note) {   // DID-18: one tap away
+      const w = el("details", { class: "why" }, el("summary", {}, data.spacing_note.title),
+        el("ul", {}, data.spacing_note.points.map((p) => el("li", {}, p))));
       due.append(w);
     }
     due.prepend(el("p", {}, parts.join(" and ") + " due for review. ",
