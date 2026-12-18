@@ -1,15 +1,15 @@
-:root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1f21; background: #f7f7f5; }
-@media (prefers-color-scheme: dark) { :root { color: #e6e6e3; background: #17181a; } }
+/* Start page of the desktop window. Colours, fonts and radii come from tokens.css (a copy of
+   gnclab/app/static/tokens.css, the one place for them). */
+:root { font-family: var(--font); color: var(--fg); background: var(--bg); }
 main { max-width: 720px; margin: 12vh auto 0; text-align: center; padding: 0 1.5rem; }
 h1 { margin: .5rem 0 1rem; }
-.muted { opacity: .7; font-size: .9rem; }
-#status.error { color: #b3261e; font-weight: 600; }
-@media (prefers-color-scheme: dark) { #status.error { color: #ff8a80; } }
+.muted { color: var(--muted); font-size: .9rem; }
+#status.error { color: var(--bad); font-weight: 600; }
 /* shows that the app is working during a start of up to a minute */
 .spin { width: 28px; height: 28px; margin: 0 auto 1rem; border-radius: 50%;
-        border: 3px solid rgba(127,127,127,.25); border-top-color: #4a8fe0; animation: spin 1s linear infinite; }
+        border: 3px solid var(--line); border-top-color: var(--accent); animation: spin var(--spin-period) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
-pre { text-align: left; white-space: pre-wrap; font-size: .8rem; max-height: 40vh; overflow: auto;
-      background: rgba(127,127,127,.12); padding: .75rem; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; border-color: var(--accent); } }
+pre { text-align: left; white-space: pre-wrap; font-size: .8rem; max-height: 40vh; overflow: auto; font-family: var(--font-mono);
+      background: var(--card); border: 1px solid var(--line); padding: .75rem; border-radius: var(--radius); }
 [hidden] { display: none !important; }

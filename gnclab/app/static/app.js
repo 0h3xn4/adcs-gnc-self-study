@@ -6,6 +6,24 @@ const BASE = window.GNCLAB_BASE_URL || "/";
 const api = (path) => BASE + "gnclab/api/" + path;
 const labUrl = (rel) => BASE + "lab/tree/" + rel.split("/").map(encodeURIComponent).join("/");
 
+// Timing limits, in one place (UX-18). The rule: feedback in 0.1 s, a busy sign above 1 s,
+// above 10 s the elapsed time and Cancel. The desktop window's own limits are in
+// desktop/src-tauri/src/main.rs (CLOSE_SAVE_TIMEOUT: 6 s for the save before the window closes).
+const TIMING = {
+  busySignMs: 1000,        // a wait shows a busy sign after this
+  busyCancelMs: 10000,     // ... and the elapsed time and Cancel after this
+  busyTickMs: 250,         // how often the elapsed time is drawn
+  labSaveLimitMs: 5000,    // the longest wait for JupyterLab to save the open files
+  labWantedMs: 15000,      // the longest time the lesson bar waits for an asked file to open
+  labStartPollMs: 250,     // how often the page looks whether JupyterLab has started
+  labStartLimitMs: 30000,  // ... and how long it looks
+  positionSaveMs: 5000,    // how often a playing video saves its position
+  downloadPollMs: 1500,    // how often a running download shows its progress
+  zoomStatusMs: 1500,      // how long "Zoom 125 %" stays on screen
+  closeTitleMs: 1000,      // when the window title comes back after "stay" at a close
+  announceMs: 50,          // pause before a screen reader message, so that a repeated one is read
+};
+
 // JupyterLab runs in a frame of this page (same server), so the desktop app
 // needs only one window. Links switch to the JupyterLab tab.
 let currentTab = "home";
@@ -15,7 +33,7 @@ let pageTitle = "Home – gnclab";   // the window title names the view (UX-15)
 function announce(text) {
   const box = document.getElementById("announce");
   box.textContent = "";
-  setTimeout(() => { box.textContent = text; }, 50);   // a new text is read even if it is the same
+  setTimeout(() => { box.textContent = text; }, TIMING.announceMs);   // a new text is read even if it is the same
 }
 
 // Status marks with words for screen readers: done, started, not started (UX-15).
@@ -61,15 +79,13 @@ function labApp() {
   } catch (e) { return null; }
 }
 
-const LAB_SAVE_LIMIT_MS = 5000;   // the longest wait for JupyterLab to save the open files
-const LAB_WANTED_MS = 15000;      // the longest time the lesson bar waits for a file to open
 
 // Saves every changed file that is open in JupyterLab (UX-03, UX-05): a check grades the
 // files on disk, and JupyterLab saves by itself only every 15 s (lab_settings/overrides.json).
 async function saveAllInLab() {
   const app = labApp();
   if (!app || !app.commands.hasCommand("docmanager:save-all")) return;
-  const limit = new Promise((resolve) => setTimeout(resolve, LAB_SAVE_LIMIT_MS));
+  const limit = new Promise((resolve) => setTimeout(resolve, TIMING.labSaveLimitMs));
   await Promise.race([app.commands.execute("docmanager:save-all").catch(() => {}), limit]);
 }
 
@@ -77,7 +93,7 @@ async function saveAllInLab() {
 // JupyterLab again (seconds) and drop unsaved edits after a "Leave page?" question (UX-04).
 async function openInLab(rel) {
   labWanted = rel;
-  setTimeout(() => { if (labWanted === rel) labWanted = null; }, LAB_WANTED_MS);
+  setTimeout(() => { if (labWanted === rel) labWanted = null; }, TIMING.labWantedMs);
   const app = labApp();
   showTab("lab");
   if (app) {
@@ -282,10 +298,8 @@ async function hidePanel() {
 }
 
 // ---- waits: busy sign, elapsed time, Cancel (UX-12) ----------------------------------------
-// Timing rule: feedback at once; above 1 s a busy sign; above 10 s the elapsed time and Cancel.
-// A check cannot show a percent: the grader does not report how far it is.
-const BUSY_SIGN_MS = 1000;
-const BUSY_CANCEL_MS = 10000;
+// Timing rule: feedback at once; above 1 s a busy sign; above 10 s the elapsed time and Cancel
+// (TIMING.busySignMs, TIMING.busyCancelMs). A check cannot show a percent: the grader does not report how far it is.
 
 function startBusy(text, job) {
   const box = document.getElementById("panel-busy");
@@ -302,13 +316,13 @@ function startBusy(text, job) {
   };
   const tick = () => {
     const ms = Date.now() - t0;
-    box.hidden = ms < BUSY_SIGN_MS;
-    if (ms >= BUSY_CANCEL_MS) {
+    box.hidden = ms < TIMING.busySignMs;
+    if (ms >= TIMING.busyCancelMs) {
       label.textContent = text + " " + Math.floor(ms / 1000) + " s";
       cancel.hidden = !job;
     }
   };
-  const timer = setInterval(tick, 250);
+  const timer = setInterval(tick, TIMING.busyTickMs);
   tick();
   return () => {
     clearInterval(timer);
@@ -732,12 +746,12 @@ document.getElementById("lab").addEventListener("load", () => {
   let tries = 0;
   const wait = setInterval(() => {          // jupyterapp appears once JupyterLab has started
     const app = labApp();
-    if (app || ++tries > 120) {
+    if (app || ++tries * TIMING.labStartPollMs > TIMING.labStartLimitMs) {
       clearInterval(wait);
       if (app) followLab(app);
       Promise.resolve(app && app.restored).then(labStarted, labStarted);
     }
-  }, 250);
+  }, TIMING.labStartPollMs);
 });
 document.getElementById("lessonbar-lesson").addEventListener("change", (ev) => setBarLesson(ev.target.value || null));
 document.getElementById("lessonbar-check").addEventListener("click", () => barLesson && runCheck(barLesson));
@@ -914,7 +928,6 @@ document.addEventListener("click", (ev) => {
 // ---- lectures ----------------------------------------------------------------
 
 let currentLecture = null, lecturePoll = null;
-const POSITION_SAVE_MS = 5000;   // how often a playing video saves its position
 const WATCHED_PART = 0.9;        // a lecture counts as watched from this part of its length
 
 function watchLecture(id) {
@@ -980,7 +993,7 @@ async function openLecture(id) {
   video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
   video.ontimeupdate = () => {
     if (video.duration && video.currentTime >= WATCHED_PART * video.duration) markWatched(d.id);
-    if (Date.now() - lastSave < POSITION_SAVE_MS) return;
+    if (Date.now() - lastSave < TIMING.positionSaveMs) return;
     lastSave = Date.now();
     saveLecturePosition(d.id, video.currentTime);
   };
@@ -1026,7 +1039,7 @@ function showDownloadState(d) {
       : (dl.done / 1e6).toFixed(0) + " MB");
     lecturePoll = setTimeout(async () => {
       try { showDownloadState(await call("lectures/" + d.id)); } catch (e) { /* try on next open */ }
-    }, 1500);
+    }, TIMING.downloadPollMs);
     return;
   }
   btn.disabled = false;
@@ -1081,7 +1094,7 @@ window.gnclabBeforeClose = async () => {
     if (close) await saveAllInLab();           // then save the open files (UX-05)
   } finally {
     say(close ? "close" : "stay");
-    if (!close) setTimeout(() => { if (closeAsks === n) document.title = pageTitle; }, 1000);
+    if (!close) setTimeout(() => { if (closeAsks === n) document.title = pageTitle; }, TIMING.closeTitleMs);
   }
 };
 
@@ -1220,7 +1233,6 @@ function initSizer(name) {
 for (const name of Object.keys(SIZERS)) initSizer(name);
 
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-const ZOOM_STATUS_MS = 1500;   // how long "Zoom 125 %" stays on screen
 const tauri = window.__TAURI_INTERNALS__;
 let zoom = 1, zoomTimer = null;
 
@@ -1233,7 +1245,7 @@ function setZoom(value, byLearner) {
   status.textContent = "Zoom " + Math.round(value * 100) + " %";
   status.hidden = false;
   clearTimeout(zoomTimer);
-  zoomTimer = setTimeout(() => { status.hidden = true; }, ZOOM_STATUS_MS);
+  zoomTimer = setTimeout(() => { status.hidden = true; }, TIMING.zoomStatusMs);
 }
 
 function zoomStep(dir) {

@@ -1382,3 +1382,32 @@ def test_screen_reader_names_and_structure(browser, app_server):
                          " getComputedStyle(document.activeElement).outlineWidth]")
     assert ring == ["solid", "2px"]
     page.close()
+
+
+# ---- design tokens and timing in one place (UX-18) ----------------------------------------
+
+STATIC_DIR = ROOT / "gnclab" / "app" / "static"
+
+
+def test_design_tokens_are_in_one_place():
+    """UX-18: colours and fonts are only in tokens.css; the desktop start page uses the same
+    file (a copy, because it loads before the course server runs)."""
+    tokens = (STATIC_DIR / "tokens.css").read_text(encoding="utf-8")
+    assert (ROOT / "desktop" / "ui" / "tokens.css").read_text(encoding="utf-8") == tokens, \
+        "copy gnclab/app/static/tokens.css to desktop/ui/tokens.css"
+    colour = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
+    for css in (STATIC_DIR / "style.css", ROOT / "desktop" / "ui" / "start.css"):
+        text = css.read_text(encoding="utf-8")
+        assert not colour.findall(text), f"{css.name}: colours belong in tokens.css"
+        assert "font-family: system-ui" not in text and "monospace" not in text
+    for page in (STATIC_DIR / "index.html", ROOT / "desktop" / "ui" / "index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert html.index("tokens.css") < html.index("style.css" if "static" in str(page) else "start.css")
+
+
+def test_timing_limits_are_in_one_table():
+    """UX-18: every wait of the page comes from the TIMING table of app.js."""
+    js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    assert "const TIMING = {" in js
+    literal = re.findall(r"set(?:Timeout|Interval)\([^;]*?,\s*\d+\s*\)", js)
+    assert not literal, literal
