@@ -348,3 +348,68 @@ def test_next_wraps_under_the_text(capsys, monkeypatch):
     assert max(_columns(line) for line in lines) <= 80
     reason = next(i for i, line in enumerate(lines) if "a later change" in line or "m01.L1 Frames" in line)
     assert lines[reason].startswith(("1. ", "2. ")) and lines[reason + 1].startswith("   ")
+
+
+# ---- DID-17: a lesson is learned only after a pass after a delay ------------------------
+
+def _practise_l1(day):
+    """Grader passed, derivations done, every m01.L1 concept right once, all on ``day``."""
+    lesson = content.lesson("m01.L1")
+    state.record_grader(lesson.id, 3, 3)
+    st = state.load()
+    for d in content.module("m01").derivations.values():
+        if d.lesson == lesson.id:
+            st["derivations"][d.id] = {"tries": 1, "done": day.isoformat()}
+    state.save(st)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, day)
+    return lesson
+
+
+def test_one_sitting_gives_practised_not_learned(monkeypatch):
+    monkeypatch.setattr(state, "today", lambda: DAY)
+    lesson = _practise_l1(DAY)
+    for _ in range(3):                                    # more answers on the same day
+        for cid in lesson.concepts:
+            state.record_concept(cid, True, DAY)
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_done(s) and not progress.lesson_learned(s)
+    assert progress.lesson_mark(s) == "practised"
+    assert s["due"] == [] and s["review_on"] == "2026-01-02"
+    block = progress.status_text().split("Module m02")[0]
+    assert "Learned: 0/4 lessons" in block and "🟦 m01.L1" in block
+
+
+def test_pass_on_the_review_day_gives_learned(monkeypatch):
+    lesson = _practise_l1(DAY)
+    later = DAY + dt.timedelta(days=1)
+    monkeypatch.setattr(state, "today", lambda: later)
+    s = progress.lesson_status(lesson, state.load())
+    assert s["due"] == lesson.concepts                    # shown as due, not as learned
+    assert "due for review: m01.L1" in progress.status_text()
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, later)
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_mark(s) == "learned" and s["due"] == [] and s["review_on"] is None
+    assert "Learned: 1/4 lessons" in progress.status_text().split("Module m02")[0]
+    md = progress.status_text(markdown=True)
+    assert "| Learned |" in md and "✅ m01.L1" in md
+
+
+def test_a_wrong_review_answer_takes_learned_away(monkeypatch):
+    lesson = _practise_l1(DAY)
+    later = DAY + dt.timedelta(days=1)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, later)
+    state.record_concept(lesson.concepts[0], False, DAY + dt.timedelta(days=4))
+    monkeypatch.setattr(state, "today", lambda: DAY + dt.timedelta(days=4))
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_mark(s) == "practised" and s["review_on"] == "2026-01-06"
+
+
+def test_marks_started_and_new():
+    s = progress.lesson_status(content.lesson("m01.L2"), state.load())
+    assert progress.lesson_mark(s) == "new"
+    state.record_concept("m01.euler321", False)
+    s = progress.lesson_status(content.lesson("m01.L2"), state.load())
+    assert progress.lesson_mark(s) == "started"

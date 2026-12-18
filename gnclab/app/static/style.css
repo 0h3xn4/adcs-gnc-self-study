@@ -106,7 +106,8 @@ section.module { background: var(--card); border: 1px solid var(--line); border-
 .meter { display: inline-flex; gap: 3px; flex: none; }
 .meter > span { width: 1.1rem; height: 4px; border-radius: 2px; background: var(--line-strong); }
 .meter > span.started { background: var(--warn); }
-.meter > span.done { background: var(--ok); }
+.meter > span.practised { background: var(--accent); }
+.meter > span.learned { background: var(--ok); }
 table.lessons { width: 100%; border-collapse: collapse; }
 table.lessons td { border-top: 1px solid var(--line); padding: .6rem .5rem; vertical-align: middle; }
 table.lessons td:first-child { padding-left: var(--sp-4); }
@@ -145,7 +146,8 @@ main { container: main / inline-size; }
 /* Status marks: drawn icons with words for screen readers (done, started, not started). */
 .status { width: 1.05rem; height: 1.05rem; display: inline-block; vertical-align: -.2em; flex: none; color: var(--muted); }
 .status.started { color: var(--warn); }
-.status.done { color: var(--ok); }
+.status.practised { color: var(--accent); }
+.status.learned { color: var(--ok); }
 .status > svg { width: 100%; height: 100%; display: block; }
 .status .tick { stroke: var(--card); }
 

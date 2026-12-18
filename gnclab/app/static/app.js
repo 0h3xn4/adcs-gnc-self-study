@@ -37,12 +37,13 @@ function announce(text) {
   setTimeout(() => { box.textContent = text; }, TIMING.announceMs);   // a new text is read even if it is the same
 }
 
-// Status marks with words for screen readers: done, started, not started (UX-15).
+// Status marks with words for screen readers (UX-15): learned (passed again after a delay),
+// practised (every step done once, a review is still to come), started, not started.
 function statusMark(l) {
-  return statusIcon(l.done ? "done" : l.started ? "started" : "new");
+  return statusIcon(l.mark);
 }
 
-const STATUS_WORDS = { done: "done", started: "started", new: "not started" };
+const STATUS_WORDS = { learned: "learned", practised: "practised", started: "started", new: "not started" };
 
 function statusIcon(kind) {
   const word = STATUS_WORDS[kind];
@@ -67,7 +68,9 @@ const STATUS_SHAPES = {
   new: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }]],
   started: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }],
             ["path", { d: "M10 3a7 7 0 0 1 0 14z", fill: "currentColor" }]],
-  done: [["circle", { cx: 10, cy: 10, r: 8, fill: "currentColor" }],
+  practised: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }],
+              ["circle", { cx: 10, cy: 10, r: 3.6, fill: "currentColor" }]],
+  learned: [["circle", { cx: 10, cy: 10, r: 8, fill: "currentColor" }],
          ["path", { d: "m6.4 10.2 2.4 2.4 4.8-5", class: "tick", fill: "none", "stroke-width": 1.9,
                     "stroke-linecap": "round", "stroke-linejoin": "round" }]],
 };
@@ -100,7 +103,7 @@ function addIcons(root = document) {
 // One segment per lesson, coloured as its status mark (the words are in the meta line).
 function lessonMeter(lessons) {
   return el("span", { class: "meter", "aria-hidden": "true" },
-    ...lessons.map((l) => el("span", { class: l.done ? "done" : l.started ? "started" : "" })));
+    ...lessons.map((l) => el("span", { class: l.mark === "new" ? "" : l.mark })));
 }
 
 function showTab(name) {
@@ -564,6 +567,10 @@ function lessonChips(l) {
          l.derivations.total && l.derivations.done === l.derivations.total ? "ok" : ""),
     chip("Drill " + l.drilled.done + "/" + l.drilled.total,
          l.drilled.done === l.drilled.total ? "ok" : ""),
+    // Learned: concepts passed again after a delay. Due: their review date has come.
+    l.due ? chip("Review due", "warn")
+      : chip("Learned " + l.learned.done + "/" + l.learned.total,
+             l.learned.total && l.learned.done === l.learned.total ? "ok" : ""),
   ];
 }
 
@@ -596,12 +603,13 @@ document.addEventListener("click", (ev) => {   // a click elsewhere closes an op
   for (const d of document.querySelectorAll("details.more[open]")) if (!d.contains(ev.target)) d.open = false;
 });
 
-// The lesson's next step: open the lesson, then check, derive, drill; review it when done.
+// The lesson's next step: open the lesson, then check, derive, drill; drill again when its
+// concepts are due for review.
 function nextAction(l) {
   if (!l.notebook_exists || (!l.started && !l.grader)) return "lesson";
   if (!l.grader_done) return "check";
   if (l.derivations.next) return "derive";
-  if (l.drilled.done < l.drilled.total) return "drill";
+  if (l.drilled.done < l.drilled.total || l.due) return "drill";
   return "lesson";
 }
 
@@ -620,7 +628,7 @@ function lessonRow(mod, l) {
     lecture: button("Watch the lecture", () => watchLecture(l.id)),
   };
   const next = nextAction(l);
-  if (!l.done) actions[next].classList.add("primary");
+  if (!l.done || l.due) actions[next].classList.add("primary");
   const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
   const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},
@@ -630,9 +638,9 @@ function lessonRow(mod, l) {
 }
 
 function moduleMeta(mod) {
-  const done = mod.lessons.filter((l) => l.done).length;
+  const learned = mod.lessons.filter((l) => l.mark === "learned").length;
   const exam = mod.exam.passed ? "exam passed" : mod.exam.best !== null ? "exam " + mod.exam.best + "/10" : "";
-  return done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : "");
+  return learned + "/" + mod.lessons.length + " learned" + (exam ? " · " + exam : "");
 }
 
 function modNamed(node, label) { node.setAttribute("aria-label", label); return node; }
@@ -834,8 +842,8 @@ async function load() {
   fillLessonBar();
   showContinue();
   const lessons = data.modules.flatMap((m) => m.lessons);
-  document.getElementById("course-total").textContent = lessons.filter((l) => l.done).length + "/"
-    + lessons.length + " lessons done · " + data.modules.filter((m) => m.exam.passed).length + "/"
+  document.getElementById("course-total").textContent = lessons.filter((l) => l.mark === "learned").length + "/"
+    + lessons.length + " lessons learned · " + data.modules.filter((m) => m.exam.passed).length + "/"
     + data.modules.length + " exams passed";
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;

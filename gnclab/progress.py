@@ -7,9 +7,23 @@ from gnclab.model import Lesson
 from gnclab.notebooks import lesson_note
 from gnclab.paths import repo_root
 
+# A concept is "learned" when it was answered correctly again on a review date, at least a day
+# after the first correct answer: Leitner box 2 or higher (see state.record_concept). One
+# correct answer on the first day only puts it in box 1.
+LEARNED_BOX = 2
+
+# Status of a lesson, best first: the words that the terminal, the home screen and the phone
+# app show.
+#   learned:   practised, and every concept passed again after a delay (LEARNED_BOX);
+#   practised: grader passed, derivations done, every concept answered correctly once;
+#   started:   some work recorded;  new: nothing recorded.
+MARKS = {"learned": "✅", "practised": "🟦", "started": "🟨", "new": "⬜"}
+
 
 def lesson_status(lesson: Lesson, st: dict) -> dict:
     mod = content.module_of(lesson.id)
+    concepts = st["concepts"]
+    today = state.today().isoformat()
     ders = [d for d in mod.derivations.values() if d.lesson == lesson.id]
     grader = st["lessons"].get(lesson.id, {})
     return {
@@ -19,13 +33,39 @@ def lesson_status(lesson: Lesson, st: dict) -> dict:
         "first_passed": grader.get("first_passed"),
         "regressed": "grader_done" not in grader and "first_passed" in grader,
         "derivations": [(d.id, "done" in st["derivations"].get(d.id, {})) for d in ders],
-        "drilled": [(c, st["concepts"].get(c, {}).get("right", 0) > 0) for c in lesson.concepts],
+        "drilled": [(c, concepts.get(c, {}).get("right", 0) > 0) for c in lesson.concepts],
+        "learned": [(c, concepts.get(c, {}).get("box", 0) >= LEARNED_BOX) for c in lesson.concepts],
+        # any drill answer or derivation try recorded, right or wrong
+        "tried": any(c in concepts for c in lesson.concepts)
+        or any(st["derivations"].get(d.id, {}).get("tries", 0) for d in ders),
+        # concepts of this lesson whose review date has come
+        "due": [c for c in lesson.concepts if c in concepts and concepts[c]["due"] <= today],
+        # first review date of a concept that is not learned yet (None: none waits)
+        "review_on": min((concepts[c]["due"] for c in lesson.concepts if c in concepts
+                          and concepts[c].get("box", 0) < LEARNED_BOX), default=None),
     }
 
 
 def lesson_done(s: dict) -> bool:
+    """Practised: grader passed, derivations done, every concept answered correctly once."""
     return s["grader_done"] and all(ok for _, ok in s["derivations"]) and all(
         ok for _, ok in s["drilled"])
+
+
+def lesson_learned(s: dict) -> bool:
+    """Learned: practised, and every concept passed again after a delay."""
+    return lesson_done(s) and all(ok for _, ok in s["learned"])
+
+
+def lesson_mark(s: dict) -> str:
+    """"learned", "practised", "started" or "new" (see MARKS)."""
+    if lesson_learned(s):
+        return "learned"
+    if lesson_done(s):
+        return "practised"
+    if s["started"] or s.get("tried"):
+        return "started"
+    return "new"
 
 
 def next_steps() -> list[str]:
@@ -75,7 +115,7 @@ def next_steps() -> list[str]:
                 return steps
             lab = f"    • Drone lab: {mod.hardware}\n" if mod.hardware else ""
             steps.append(
-                f"Module {mod.id} lessons are done. Now:\n"
+                f"Module {mod.id} lessons are practised. Now:\n"
                 f"    • Portfolio project: {mod.project}\n{lab}"
                 f"    • Interview drill: `gnclab interview {mod.id}`\n"
                 f"    • Exam: `gnclab exam {mod.id}` (offline, about 40 min; "
@@ -117,7 +157,8 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
         lines.append(f"## Module {mod.id} — {mod.title}" if markdown else
                      f"Module {mod.id} — {mod.title}")
         if markdown:
-            lines += ["", "| Lesson | Grader | Derivations | Drilled |", "| --- | --- | --- | --- |"]
+            lines += ["", "| Lesson | Grader | Derivations | Drilled | Learned |",
+                      "| --- | --- | --- | --- | --- |"]
         for lesson in mod.lessons:
             s = lesson_status(lesson, st)
             g = s["grader"]
@@ -125,10 +166,12 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
             flag = " REGRESSED" if s["regressed"] else ""
             d_done = sum(ok for _, ok in s["derivations"])
             c_done = sum(ok for _, ok in s["drilled"])
-            mark = "✅" if lesson_done(s) else ("🟨" if s["started"] or c_done or d_done else "⬜")
+            l_done = sum(ok for _, ok in s["learned"])
+            mark = MARKS[lesson_mark(s)]
             if markdown:
                 lines.append(f"| {mark} {lesson.id} {lesson.title} | {grader}{flag} | "
-                             f"{d_done}/{len(s['derivations'])} | {c_done}/{len(s['drilled'])} |")
+                             f"{d_done}/{len(s['derivations'])} | {c_done}/{len(s['drilled'])} | "
+                             f"{l_done}/{len(s['learned'])} |")
             else:
                 lines.append(f"  {mark} {lesson.id:7} {_fit(lesson.title, width):{width}} grader {grader:6} "
                              f"deriv {d_done}/{len(s['derivations'])}  drilled "
@@ -136,6 +179,11 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
                 if flag:  # on its own line, so that the row keeps its width
                     lines.append(f"{'':13}REGRESSED: these checks passed before; a later change broke them.")
         lines.append("")
+        stats = [lesson_status(lesson, st) for lesson in mod.lessons]
+        learned = sum(lesson_learned(x) for x in stats)
+        due_in = [lesson.id for lesson, x in zip(mod.lessons, stats) if x["due"]]
+        lines.append(f"{'**Learned**' if markdown else '  Learned'}: {learned}/{len(stats)} lessons"
+                     + (f" · due for review: {', '.join(due_in)}" if due_in else ""))
         boxes = [st["concepts"].get(c, {}).get("box", 0) for c in mod.concepts]
         strong = sum(b >= 3 for b in boxes)
         lines.append(f"{'**Retention**' if markdown else '  Retention'}: {_bar(strong, len(boxes))} "
@@ -154,6 +202,10 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
                          f"(pass mark {state.PASS_MARK}/10)")
         lines.append("")
     due = [c for c in state.due_concepts() if content.has_concept(c)]
+    lines.append(f"{MARKS['learned']} learned: passed again after a delay of a day or more. "
+                 f"{MARKS['practised']} practised:")
+    lines.append(f"every step done once, a review is still to come. {MARKS['started']} started. "
+                 f"{MARKS['new']} not started.")
     lines.append("Retention: a concept in box 3 or higher is next reviewed in 7 days or more.")
     lines.append(f"Due for review today: {len(due)} concept(s)")
     return "\n".join(lines)

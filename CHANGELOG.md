@@ -4,6 +4,33 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-18
+
+Didactic plan item 1 (audit DID-16, DID-17): a lesson counts as learned only
+after you pass it again after a delay. No change to saved data: the Leitner
+boxes already hold what is needed.
+
+### Added
+
+- **Learned, apart from due.** A lesson is *practised* when its grader
+  passes, its derivations are done and every concept was answered correctly
+  once. It is *learned* only when every concept was answered correctly again
+  on a review day, a day or more later (Leitner box 2 or higher). Lessons
+  with concepts due for review are listed separately.
+- `gnclab status`: four marks (✅ learned, 🟦 practised, 🟨 started,
+  ⬜ not started), a "Learned: n/4 lessons · due for review: …" line per
+  module, and a Learned column in `PROGRESS.md`.
+- Desktop app: a fourth status mark (practised), a "Learned n/m" or
+  "Review due" chip per lesson, Drill as the next step of a due lesson, and
+  "lessons learned" in the course totals.
+
+### Changed
+
+- `gnclab next`: "Module mXX lessons are practised" (was "done").
+- The phone app (ADCS Academy) counts lesson and module progress from test
+  results only (drills, derivations, code); "Read" and "Lecture" stay as
+  marks of your place (gnclab-lectures).
+
 ## [0.19.0] - 2026-12-18
 
 A new look for the desktop app. Learning content, grading and behaviour are
