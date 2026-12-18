@@ -302,3 +302,81 @@ def test_every_concept_has_one_quick_check_in_its_lesson():
         asked = [c for args in re.findall(r"try_it\(([^)]*)\)", read)
                  for c in re.findall(r'"([^"]+)"', args)]
         assert sorted(asked) == sorted(lesson.concepts), lesson.id
+
+
+# ---- DID-13/15: the next step after each drill answer ----------------------------------
+
+def _drill_once(monkeypatch, tmp_path, typed, concept="m01.elementary", seed=1):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import drills
+    answers = iter(typed)
+    return drills.run_concepts([concept], seed=seed, input_fn=lambda _: next(answers))
+
+
+def test_a_wrong_answer_names_the_part_to_reread_without_blame(capsys, monkeypatch, tmp_path):
+    _drill_once(monkeypatch, tmp_path, ["12345"])
+    out = capsys.readouterr().out
+    assert "Wrong answers are part of practice." in out
+    assert 'next: re-read m01.L1, "Elementary rotations"; this concept comes back tomorrow.' in out
+
+
+def test_a_correct_answer_names_the_review_date(capsys, monkeypatch, tmp_path):
+    import datetime as dt
+    import numpy as np
+    from gnclab import content, state
+    rng = np.random.default_rng(4)
+    concept = content.concept("m01.integration")
+    p = concept.generators[int(rng.integers(0, len(concept.generators)))](rng)
+    _drill_once(monkeypatch, tmp_path, [str(p.answer)], "m01.integration", 4)
+    out = capsys.readouterr().out
+    assert "✓ correct" in out, out
+    due = (state.today() + dt.timedelta(days=state.INTERVALS[1])).isoformat()
+    assert f"next: this concept comes back on {due} (tomorrow)." in out
+    # the same day again: a correct answer does not move it up
+    _drill_once(monkeypatch, tmp_path, [str(p.answer)], "m01.integration", 4)
+    assert f"next: its review date stays {due} (tomorrow)." in capsys.readouterr().out
+
+
+def test_a_skip_points_to_the_part_to_reread(capsys, monkeypatch, tmp_path):
+    _drill_once(monkeypatch, tmp_path, ["skip"], "m01.quat-def")
+    assert 'next: re-read m01.L3, "Attitude matrix", then try again.' in capsys.readouterr().out
+
+
+def test_every_concept_has_a_part_to_reread():
+    from gnclab import content, sections
+    where = sections.concept_sections()
+    for mod in content.MODULES.values():
+        for les in mod.lessons:
+            for cid in les.concepts:
+                assert where[cid][0] == les.id and where[cid][1], cid
+
+
+# ---- DID-11: mixed review order --------------------------------------------------------
+
+def test_review_order_mixes_lessons():
+    from gnclab import content
+    from gnclab.drills import interleave
+    ids = content.lesson("m01.L1").concepts + content.lesson("m01.L3").concepts \
+        + content.lesson("m02.L1").concepts
+    out = interleave(ids)
+    assert sorted(out) == sorted(ids)
+    lesson_of = {c: les.id for les in content.all_lessons() for c in les.concepts}
+    same = sum(lesson_of[a] == lesson_of[b] for a, b in zip(out, out[1:]))
+    assert same == 0, out
+    assert out[0] == ids[0]                       # the oldest due stays first
+    assert interleave(content.lesson("m01.L1").concepts) == content.lesson("m01.L1").concepts
+
+
+def test_review_session_uses_the_mixed_order(monkeypatch, tmp_path, capsys):
+    import datetime as dt
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import content, drills, state
+    day = state.today() - dt.timedelta(days=3)
+    for les in ("m01.L1", "m01.L3"):
+        for c in content.lesson(les).concepts:
+            state.record_concept(c, False, day)
+    asked = []
+    monkeypatch.setattr(drills, "run_concepts", lambda ids, *a, **k: (asked.extend(ids), (0, 0))[1])
+    drills.review(limit=15)
+    lesson_of = {c: les.id for les in content.all_lessons() for c in les.concepts}
+    assert all(lesson_of[a] != lesson_of[b] for a, b in zip(asked, asked[1:]))

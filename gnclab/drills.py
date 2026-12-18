@@ -11,11 +11,12 @@ answer is saved when you give it.
 
 from __future__ import annotations
 
+import datetime as dt
 import time
 
 import numpy as np
 
-from gnclab import answers, content, state
+from gnclab import answers, content, sections, state
 from gnclab.model import Concept, Problem
 
 
@@ -73,6 +74,23 @@ def _ask(problem: Problem, concept: Concept, input_fn=None) -> bool | None:
     return ok
 
 
+def _days(due: str) -> str:
+    n = (dt.date.fromisoformat(due) - state.today()).days
+    return "tomorrow" if n == 1 else ("today" if n <= 0 else f"in {n} days")
+
+
+def next_step(concept_id: str, ok: bool, entry: dict, due_before: str | None) -> str:
+    """The next step after one scored drill answer (DID-13, DID-15). About the task only."""
+    when = f"{entry['due']} ({_days(entry['due'])})"
+    if not ok:
+        return (f"Wrong answers are part of practice. next: re-read "
+                f"{sections.reread(concept_id)}; this concept comes back {_days(entry['due'])}.")
+    if due_before == entry["due"]:
+        return (f"next: its review date stays {when}. A correct answer moves it up only on "
+                "that day.")
+    return f"next: this concept comes back on {when}."
+
+
 def run_concepts(concept_ids: list[str], rounds: int = 1, seed: int | None = None,
                  input_fn=None) -> tuple[int, int]:
     """Drill the concepts. Returns (right, scored); skipped problems are not scored.
@@ -90,8 +108,11 @@ def run_concepts(concept_ids: list[str], rounds: int = 1, seed: int | None = Non
                 ok = _ask(gen(rng), concept, input_fn)
                 if ok is None:
                     skipped += 1
+                    print(f"  next: re-read {sections.reread(concept.id)}, then try again.")
                     continue
-                state.record_concept(concept.id, ok)
+                before = state.load()["concepts"].get(concept.id, {}).get("due")
+                entry = state.record_concept(concept.id, ok)
+                print("  " + next_step(concept.id, ok, entry, before))
                 right += ok
                 total += 1
     except Stop:
@@ -147,8 +168,31 @@ def known_due(day=None) -> tuple[list[str], list[str]]:
             [c for c in due if not content.has_concept(c)])
 
 
+def interleave(concept_ids: list[str]) -> list[str]:
+    """Mix the review (DID-11): the next problem comes from another lesson where possible.
+
+    Keeps the given order (oldest due first) as far as it can: each step takes the first
+    remaining concept whose lesson differs from the lesson of the one before. A lesson that
+    holds more than half of the rest goes first, so its concepts do not pile up at the end.
+    """
+    lesson_of = {c: les.id for mod in content.MODULES.values() for les in mod.lessons
+                 for c in les.concepts}
+    left, out = list(concept_ids), []
+    while left:
+        prev = lesson_of.get(out[-1]) if out else None
+        count: dict[str | None, int] = {}
+        for c in left:
+            count[lesson_of.get(c)] = count.get(lesson_of.get(c), 0) + 1
+        big = next((les for les, n in count.items() if les != prev and 2 * n > len(left)), None)
+        k = next((i for i, c in enumerate(left)
+                  if lesson_of.get(c) != prev and (big is None or lesson_of.get(c) == big)), 0)
+        out.append(left.pop(k))
+    return out
+
+
 def review(limit: int = 15, seed: int | None = None) -> None:
     due, gone = known_due()
+    due = interleave(due)
     if gone:
         print(f"Skipped {len(gone)} concept id(s) from your progress file that this "
               f"version of the course does not have: {', '.join(gone)}.")
