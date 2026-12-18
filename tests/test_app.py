@@ -1430,6 +1430,81 @@ def test_timing_limits_are_in_one_table():
     assert not literal, literal
 
 
+# ---- look (polish 2026-12-18) -----------------------------------------------------------------
+
+def _theme_colours(css):
+    """The colour tokens of the light theme and of the dark theme, as {name: '#rrggbb'}."""
+    light_part, dark_part = css.split("prefers-color-scheme: dark", 1)
+    def pick(text):
+        out = {}
+        for name, value in re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,6})\b", text):
+            if len(value) == 4:
+                value = "#" + "".join(c * 2 for c in value[1:])
+            out[name] = value.lower()
+        return out
+    light = pick(light_part)
+    return light, {**light, **pick(dark_part)}
+
+
+def _contrast(a, b):
+    def lum(h):
+        v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_token_colours_are_readable_in_both_themes():
+    """WCAG 2.2 AA: every text colour of tokens.css on every background that carries it
+    is at least 4.5:1, in the light and the dark theme."""
+    pairs = [("fg", "bg"), ("fg", "card"), ("muted", "bg"), ("muted", "card"), ("muted", "sunken"),
+             ("muted", "neutral-soft"), ("muted", "accent-soft"), ("accent", "card"), ("accent", "bg"),
+             ("accent", "accent-soft"), ("on-accent", "accent"), ("on-accent", "accent-hover"),
+             ("ok", "ok-soft"), ("warn", "warn-soft"), ("bad", "bad-soft"), ("bad", "card"),
+             ("fg", "bad-soft"), ("fg", "hover"), ("term-fg", "term-bg")]
+    for theme in _theme_colours((STATIC_DIR / "tokens.css").read_text(encoding="utf-8")):
+        low = [(f, b, round(_contrast(theme[f], theme[b]), 2)) for f, b in pairs
+               if _contrast(theme[f], theme[b]) < 4.5]
+        assert not low, low
+
+
+def test_status_marks_are_drawn_icons():
+    """Status marks are drawn icons with words (done, started, not started), not emoji, on
+    the page and in its help; buttons with data-icon get a line icon from app.js."""
+    js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    for emoji in ("✅", "🟨", "⬜"):
+        assert emoji not in js and emoji not in html
+    for kind in ("done", "started", "new"):
+        assert f'data-status="{kind}"' in html
+    icons = set(re.findall(r'data-icon="(\w+)"', html))
+    assert icons and all(re.search(rf"\b{name}: \[\[", js) for name in icons), icons
+    assert (STATIC_DIR / "icon.svg").read_bytes() == (ROOT / "desktop" / "icon.svg").read_bytes()
+
+
+def test_jupyterlab_follows_the_system_theme():
+    """The JupyterLab tab is dark when the system is dark, as the rest of the window."""
+    themes = json.loads((STATIC_DIR.parent / "lab_settings" / "overrides.json").read_text(encoding="utf-8"))
+    assert themes["@jupyterlab/apputils-extension:themes"]["adaptive-theme"] is True
+
+
+@ui
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_layout_status_icons_and_meters(browser, app_server, scheme):
+    """Each lesson row and tree lesson shows a drawn status mark with its word; each module
+    has one meter segment per lesson; the terminal takes its colours from tokens.css."""
+    page = _home(browser, app_server, width=1280, height=860, scheme=scheme)
+    marks = page.eval_on_selector_all("section.module td.title .status",
+                                      "ns => ns.map((n) => [n.getAttribute('aria-label'), !!n.querySelector('svg')])")
+    assert marks and all(word in ("done", "started", "not started") and svg for word, svg in marks)
+    rows = page.locator("section.module[data-id=m01] tr").count()
+    assert page.locator("section.module[data-id=m01] .module-head .meter > span").count() == rows
+    assert page.locator("#tab-home svg.icon").count() == 1
+    assert page.locator(".help [data-status]").count() == 0      # replaced by drawn marks
+    page.close()
+
+
 # ---- small items (UX-16, UX-17, UX-20, UX-21, UX-23) -------------------------------------
 
 @ui

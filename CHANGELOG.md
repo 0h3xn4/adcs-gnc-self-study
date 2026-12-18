@@ -4,6 +4,42 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-18
+
+A new look for the desktop app. Learning content, grading and behaviour are
+unchanged; everything from the 0.17.0 and 0.18.0 UX work stays.
+
+### Changed
+
+- **Palette.** Calmer, cooler neutrals with layered surfaces, a deeper
+  accent blue, and soft tinted status colours. The dark theme has real
+  depth, and native scroll bars, menus and video controls follow the theme
+  (`color-scheme`). Every text colour meets WCAG AA (4.5:1) in both themes;
+  a new test checks each pair in `tokens.css`.
+- **Design tokens.** `tokens.css` (still the one place for design values)
+  now also holds a type scale, a spacing scale, control sizes, shadows and
+  the terminal colours. Text is 15 px, controls 14 px, with semibold
+  headings and aligned numbers.
+- **Top bar.** The app icon and a small version badge next to the name;
+  Home, JupyterLab and Lectures are one segmented switch with icons; Help
+  is a quiet button with an icon.
+- **Status marks** are drawn icons (ring: not started, half: started,
+  check: done), not emoji. Screen readers still hear the word.
+- **Course list.** Chevrons, a module code badge, one progress segment per
+  lesson, a tinted selected module and a clearer current lesson.
+- **Lessons.** Soft pill chips, row hover, refined buttons with hover
+  states, a progress meter in the module header, a menu-style "More" list.
+- **Panels.** A soft edge and shadow, a monospace title, and a terminal in
+  dark colours from the tokens. Lesson bar chips that do not fit are
+  hidden whole instead of cut in half.
+- **Help, dialogs, errors, the update note and the lecture player** in the
+  same style. The lecture view shows a quiet empty area until a lecture is
+  chosen.
+- **Start page** of the desktop window: a centred card with the app icon.
+- **JupyterLab follows the system theme** (light or dark), like the rest of
+  the window.
+- README and getting-started screenshots retaken.
+
 ## [0.18.0] - 2026-12-18
 
 Desktop app GUI/UX plan, items 6 to 16. Learning content and grading are
