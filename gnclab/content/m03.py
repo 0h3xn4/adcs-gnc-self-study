@@ -578,14 +578,17 @@ LESSONS = [
         ["m03.energy", "m03.period", "m03.conics"],
         ["Write the two-body equation of motion and integrate it.",
          "Compute and use the integrals: angular momentum, energy, eccentricity vector.",
-         "Use the conic equation, vis-viva and Kepler's third law."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Calculate radius, speed and period with the conic equation, vis-viva and Kepler's third law."]),
     Lesson(
         "m03.L2", "Classical orbital elements",
         "notebooks/m03/L2_orbital_elements.ipynb", "graders/m03/test_l2_elements.py",
         ["m03.coe-h", "m03.coe-quadrants", "m03.special-angles"],
         ["Convert a state vector to classical elements and back.",
-         "Do every quadrant check right.",
-         "Handle circular and equatorial orbits with the special angles."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Determine the correct quadrant of every angle element.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute the special angles for circular and equatorial orbits."]),
     Lesson(
         "m03.L3", "Kepler's equation and propagation",
         "notebooks/m03/L3_kepler_propagation.ipynb", "graders/m03/test_l3_kepler.py",

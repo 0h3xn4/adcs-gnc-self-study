@@ -6,7 +6,7 @@
 
 1. Implement a discrete PID with derivative filter and anti-windup.
 2. Compute gain margin, phase margin, crossover frequencies and the sensitivity peak.
-3. Discretise a controller with ZOH and Tustin and know what each preserves.
+3. Discretise a controller with ZOH and Tustin and state what each preserves.
 
 ---
 
@@ -56,6 +56,11 @@ Three practical changes turn this textbook law into flight code (FBS
      (Exercise 11.11) stops it while the error is large. The workspace uses
      another condition ("clamping"): stop while the output is saturated
      and the error pushes it further into saturation.
+
+```python
+from gnclab import try_it
+try_it("m07.pid")   # quick check: the answer and the reason come after
+```
 
 ### From continuous to discrete
 
@@ -110,6 +115,11 @@ A pure delay $\tau$ adds a phase of $-\omega\tau$ and does not change the
 gain (FBS §9.6, p. 9-35). Model the computation delay and the hold, and
 check the margin of the discrete loop.
 
+```python
+from gnclab import try_it
+try_it("m07.discretization")   # quick check: the answer and the reason come after
+```
+
 ### Margins
 
 Draw $L(j\omega)$ for $\omega > 0$. The closed loop is in danger when
@@ -143,6 +153,11 @@ FBS (p. 10-17) calls these values reasonable: $PM$ 30–60°, $GM$ 2–5,
 $s_m$ 0.5–0.8 (that is, $M_s$ about 1.25–2). The gain crossover frequency
 sets the bandwidth and the response time of the closed loop (FBS §12.3,
 Fig. 12.8).
+
+```python
+from gnclab import try_it
+try_it("m07.margins")   # quick check: the answer and the reason come after
+```
 
 ---
 

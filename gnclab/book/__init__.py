@@ -113,6 +113,7 @@ SECTION_NAMES = {
 _FENCE = re.compile(r"^```(\w*)\s*$")
 _REL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:|#)[^)]+\)")
 _CHECK = re.compile(r"""check\(\s*["']([^"']+)["']\s*\)""")
+_TRY = re.compile(r"""try_it\(([^)]*)\)""")
 _DERIVE = re.compile(r"""derive\(\s*["']([^"']+)["'][^)]*\)\s*(?:#\s*symbols?:\s*(.*))?""")
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#$^~|])")
 
@@ -538,6 +539,11 @@ def _clean_text(line: str) -> str:
 def _code_md(lang: str, code: str, section: str | None, ctx: _Ctx) -> str:
     lesson = ctx.module.lessons[ctx.lesson_index]
     if lang == "python":
+        tries = _TRY.findall(code)
+        if tries and "from gnclab import try_it" in code:
+            ids = [i for args in tries for i in re.findall(r"""["']([^"']+)["']""", args)]
+            return _box("**Quick check:** " + ", ".join(f"`gnclab drill {i}`" for i in ids)
+                        + " (one problem each; the answer and the reason come after).")
         checks = _CHECK.findall(code)
         if checks and "from gnclab import check" in code:
             return _box("\n\n".join(f"**Check your code:** `gnclab check {c}`" for c in checks))

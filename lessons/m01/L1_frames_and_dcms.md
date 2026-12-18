@@ -6,7 +6,7 @@
 
 1. State what `A_BN` does to vector components (passive convention).
 2. Write `R1`, `R2`, `R3` from memory and compose rotations in the right order.
-3. Get the principal axis and angle from a DCM, also near 0 and 180 deg.
+3. Compute the principal axis and angle of a DCM, also near 0 and 180 deg.
 
 ---
 
@@ -75,6 +75,11 @@ for $R_1(a)$ and $R_2(a)$. Watch $R_2$: its $+\sin a$ sits **below** the
 diagonal. Rule: $+\sin$ is at the cyclic position (1,2), (2,3) or (3,1).
 You can check all three against the 3-2-1 example in M&C §2.9.6.
 
+```python
+from gnclab import try_it
+try_it("m01.elementary", "m01.composition")   # quick check: the answer and the reason come after
+```
+
 ### Euler's rotation theorem
 
 Any rotation equals **one** rotation by an angle $\varphi$ about a fixed unit
@@ -113,6 +118,11 @@ Eq. 2.108; M&C Eq. 2.114 writes it element by element). Two cases need care:
 
 The grader tests both cases. *Tip:* Lesson 3 gives another route through
 quaternions. You can come back and rewrite `dcm_to_axis_angle` then.
+
+```python
+from gnclab import try_it
+try_it("m01.axis-angle")   # quick check: the answer and the reason come after
+```
 
 ---
 

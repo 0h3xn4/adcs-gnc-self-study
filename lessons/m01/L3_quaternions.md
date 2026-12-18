@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Build $q$ from axis and angle, and $A(q)$ from $q$.
-2. Use the M&C product convention and know how it differs from Hamilton.
+2. Multiply quaternions in the M&C convention and explain how it differs from Hamilton's.
 3. Compute an attitude error that is correct for $q$ and $-q$.
 
 ---
@@ -40,6 +40,11 @@ $\varphi + 360°$ give opposite quaternions (M&C p. 47). This matters for
 control: if the error quaternion starts with $q_4 < 0$, a control law that
 ignores the sign is not guaranteed to take the shortest path (M&C §7.2,
 p. 291; "unwinding", §7.6, p. 313).
+
+```python
+from gnclab import try_it
+try_it("m01.quat-def")   # quick check: the answer and the reason come after
+```
 
 ### From a DCM back to a quaternion
 
@@ -85,6 +90,11 @@ exercise above). He also shows how easy it is to get confused when mixing them
 The inverse of a unit quaternion is its conjugate: flip the sign of
 $\mathbf q_v$ (M&C Eqs. 2.91, 2.95 and p. 46).
 
+```python
+from gnclab import try_it
+try_it("m01.quat-product")   # quick check: the answer and the reason come after
+```
+
 ### Attitude error
 
 The error between an attitude $q$ and a reference attitude $q_{ref}$ is
@@ -105,6 +115,11 @@ The error **angle** follows from the definition of $q$:
 $2\arccos|\delta q_4|$, or `2 * atan2(norm(dq_v), abs(dq4))`. The absolute
 value handles the double cover. For tiny angles, look again at the small-angle
 cell in Lesson 1 before you choose.
+
+```python
+from gnclab import try_it
+try_it("m01.quat-error")   # quick check: the answer and the reason come after
+```
 
 ---
 

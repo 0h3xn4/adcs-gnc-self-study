@@ -80,6 +80,11 @@ temperature of 1000 K above 500 km), and he calls the model a very simple
 approach for general studies. In this course it is a definition, not a
 substitute for a real model.
 
+```python
+from gnclab import try_it
+try_it("m04.atmosphere", "m04.drag")   # quick check: the answer and the reason come after
+```
+
 ### Energy and the drag paradox
 
 Drag does negative work (Vallado §9.6.2, p. 676). With the J2 energy $E$
@@ -126,6 +131,11 @@ the attitude-dependent area also enter. Give a range, not one number.
 Space debris rules limit the post-mission lifetime in LEO: 25 years in
 the IADC guidelines, and no more than 5 years under the newer US FCC rule
 (Shukla & Sawant 2024, arXiv:2408.13562, §1).
+
+```python
+from gnclab import try_it
+try_it("m04.decay")   # quick check: the answer and the reason come after
+```
 
 ---
 

@@ -327,3 +327,6 @@ body.tree-overlay #tree-resize { top: calc(var(--top-h) + var(--bar-h)); }
 #help-resize { right: calc(var(--help-w) - 5px); }
 body.resizing, body.resizing * { user-select: none; }
 body.resizing #lab { pointer-events: none; }
+
+/* quick check under a lecture (DID-04) */
+.lecture-quiz { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2, .5rem); margin: var(--sp-3, .75rem) 0; }

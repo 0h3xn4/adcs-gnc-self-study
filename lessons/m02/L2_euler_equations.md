@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Derive Euler's equations from $d\mathbf H/dt$ in a rotating frame, with wheels.
-2. Use $\|\mathbf H\|$ and $T$ to predict the polhode.
+2. Predict the polhode from $\|\mathbf H\|$ and $T$.
 3. Predict spin stability for a rigid body and for a body with energy loss.
 
 ---
@@ -70,6 +70,11 @@ the body rate (M&C calls the $\boldsymbol\omega\times\mathbf H$ terms
 gyroscopic torques, p. 112). So a wheel at constant speed still changes
 the body's motion when the body turns.
 
+```python
+from gnclab import try_it
+try_it("m02.euler-equations")   # quick check: the answer and the reason come after
+```
+
 ### Two invariants
 
 With $\boldsymbol\tau = 0$ (and no wheels), two quantities stay constant:
@@ -99,6 +104,11 @@ They pass through the intermediate axis (M&C p. 87, Eqs. 3.89–3.90). The
 number $H^2/(2T)$ has units of inertia and lies between $I_{min}$ and
 $I_{max}$ (M&C Eq. 3.86). Compare it with one moment to know which family
 you are in. Which one?
+
+```python
+from gnclab import try_it
+try_it("m02.energy-momentum")   # quick check: the answer and the reason come after
+```
 
 ### Spin stability
 
@@ -133,6 +143,11 @@ perpendicular to the intended one (M&C §3.3.3.2, p. 88). Explorer 1
 (launched 1 February 1958 GMT, Pilkington 1958, App. D) did exactly this.
 Its flat spin is attributed to energy dissipation in its flexible wire
 turnstile antennas (M&C p. 88; Pilkington 1958, App. C).
+
+```python
+from gnclab import try_it
+try_it("m02.spin-stability")   # quick check: the answer and the reason come after
+```
 
 ---
 

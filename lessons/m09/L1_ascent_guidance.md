@@ -56,6 +56,11 @@ moves downrange. That adds a term to $\dot\gamma$ (the entry equations in Ridder
 it). Derivation **D1** asks you for it. Check your answer: at
 circular orbital speed and $\gamma = 0$, $\dot\gamma$ must be zero.
 
+```python
+from gnclab import try_it
+try_it("m09.gravity-turn")   # quick check: the answer and the reason come after
+```
+
 ### Optimal steering in vacuum
 
 Above the bulk of the atmosphere, launchers typically switch to closed-loop vacuum
@@ -96,6 +101,11 @@ $\lambda_x \ne 0$ and you get the *bilinear* tangent law instead
 Hanson et al. 1995, p. 319: linear tangent steering is optimal in vacuum
 over a flat Earth). Check every sign in your own derivation (D2).
 
+```python
+from gnclab import try_it
+try_it("m09.lts")   # quick check: the answer and the reason come after
+```
+
 ### Targeting: three equations, three unknowns
 
 Unknowns: $p = (\tan\theta_0, c, t_f)$. Conditions:
@@ -129,6 +139,11 @@ the flat model overstates the net downward acceleration. We use it here
 because it shows the structure of the optimal law exactly. PEG keeps the
 linear-tangent steering form but predicts the burnout state with a better
 method, and re-runs every cycle (Mahajan & Condon 2025, p. 2).
+
+```python
+from gnclab import try_it
+try_it("m09.ascent-budget")   # quick check: the answer and the reason come after
+```
 
 ---
 

@@ -509,14 +509,16 @@ LESSONS = [
         "notebooks/m02/L2_euler_equations.ipynb", "graders/m02/test_l2_euler.py",
         ["m02.euler-equations", "m02.energy-momentum", "m02.spin-stability"],
         ["Derive Euler's equations from dH/dt in a rotating frame, with wheels.",
-         "Use |H| and T to predict the polhode.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Predict the polhode from |H| and T.",
          "Predict spin stability for a rigid body and for a body with energy loss."]),
     Lesson(
         "m02.L3", "Axisymmetric torque-free motion",
         "notebooks/m02/L3_axisymmetric.ipynb", "graders/m02/test_l3_axisymmetric.py",
         ["m02.nutation", "m02.precession", "m02.gyro-stiffness"],
         ["Solve the axisymmetric torque-free problem in closed form.",
-         "Give nutation rate (with sign), precession rate and nutation angle.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute the nutation rate (with sign), the precession rate and the nutation angle.",
          "Explain gyroscopic stiffness with dH/dt = tau."]),
     Lesson(
         "m02.L4", "Numerics and the gravity-gradient torque",
@@ -524,7 +526,8 @@ LESSONS = [
         ["m02.step-size", "m02.gravity-gradient"],
         ["Propagate (q, omega) together with RK4 and pick the step size from an error estimate.",
          "Measure conservation drift as a numerical health check.",
-         "Compute the gravity-gradient torque and know when it matters."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute the gravity-gradient torque and decide when it matters."]),
 ]
 
 

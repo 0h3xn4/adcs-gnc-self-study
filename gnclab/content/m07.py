@@ -627,14 +627,16 @@ LESSONS = [
         ["m07.linearization", "m07.stability", "m07.transfer-function", "m07.step-response"],
         ["Linearise a nonlinear model about an equilibrium, analytically and by finite differences.",
          "Decide stability from eigenvalues, in continuous and discrete time.",
-         "Get a transfer function from state space and read step-response metrics."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute a transfer function from state space and read step-response metrics."]),
     Lesson(
         "m07.L2", "PID and loop shaping",
         "notebooks/m07/L2_pid_loop_shaping.ipynb", "graders/m07/test_l2_pid_loops.py",
         ["m07.pid", "m07.margins", "m07.discretization"],
         ["Implement a discrete PID with derivative filter and anti-windup.",
          "Compute gain margin, phase margin, crossover frequencies and the sensitivity peak.",
-         "Discretise a controller with ZOH and Tustin and know what each preserves."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Discretise a controller with ZOH and Tustin and state what each preserves."]),
     Lesson(
         "m07.L3", "State feedback",
         "notebooks/m07/L3_state_feedback.ipynb", "graders/m07/test_l3_state_feedback.py",

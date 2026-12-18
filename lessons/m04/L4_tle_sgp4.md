@@ -74,6 +74,11 @@ model errors and can even be negative (Vallado §2.4.2, p. 106).
 the epoch year, and add (day − 1). Check value: 1 January 2000, 12h is
 JD 2451545.0 (Vallado §3.5.1, p. 183).
 
+```python
+from gnclab import try_it
+try_it("m04.tle")   # quick check: the answer and the reason come after
+```
+
 ### SGP4
 
 SGP4 is an analytic propagator (Vallado §9.7.4). It is fast and needs
@@ -153,6 +158,11 @@ one orbital period (Vallado §2.7): at 15° per hour, about 24° for a
 96-minute orbit. J2 changes this a
 little: a prograde orbit's node regresses westward, so the shift grows;
 a Sun-synchronous orbit's node moves eastward, so it shrinks.
+
+```python
+from gnclab import try_it
+try_it("m04.ground")   # quick check: the answer and the reason come after
+```
 
 ---
 

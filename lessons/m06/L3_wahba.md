@@ -84,6 +84,11 @@ the characteristic equation of $K$ by Newton–Raphson iteration (M&C
 when a robust eigenvalue solver is available (p. 189), so
 `numpy.linalg.eigh` of a 4×4 matrix is fine.
 
+```python
+from gnclab import try_it
+try_it("m06.wahba")   # quick check: the answer and the reason come after
+```
+
 ### How good is the answer?
 
 Take unit vectors whose noise lies in the plane perpendicular to the true
@@ -104,6 +109,11 @@ $\hat A\mathbf r_i$ in place of the true ones (p. 207). Two vectors far
 apart give a small, nearly round covariance. Two vectors close together
 give a large error about their common direction (see the two-vector case,
 M&C §5.5.3). Geometry matters as much as sensor quality.
+
+```python
+from gnclab import try_it
+try_it("m06.att-accuracy")   # quick check: the answer and the reason come after
+```
 
 ### A trap when you compare with scipy
 

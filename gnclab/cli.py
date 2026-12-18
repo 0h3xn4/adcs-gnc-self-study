@@ -130,6 +130,11 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--kind", default="oral", choices=["oral", "mock-interview", "derivation", "project"])
     s.add_argument("--notes", default="")
 
+    s = sub.add_parser("report", help="course reports: alignment (goals and their practice "
+                                      "and test items)")
+    s.add_argument("kind", choices=["alignment"])
+    s.add_argument("module", nargs="?", type=_module_id, help="only this module, e.g. m01")
+
     s = sub.add_parser("reset", help="delete all progress (for a fresh copy of the course)")
     s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
 
@@ -199,6 +204,9 @@ def _main(argv: list[str] | None) -> int:
         from gnclab import state
         state.record_exam(a.module, a.score, a.kind, a.notes)
         print("Recorded.")
+    elif a.cmd == "report":
+        from gnclab.alignment import report
+        print(report(a.module))
     elif a.cmd == "reset":
         from gnclab.paths import progress_dir, repo_root
         folder = progress_dir()

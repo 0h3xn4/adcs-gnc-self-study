@@ -86,6 +86,11 @@ The controller always uses the **nominal** parameters. The plant gets the
 dispersed ones. The sensor biases are something the flight software does
 not know.
 
+```python
+from gnclab import try_it
+try_it("m10.dispersion")   # quick check: the answer and the reason come after
+```
+
 ### How sure are you?
 
 $n$ runs give $k$ passes. The pass fraction $k/n$ is only an estimate of
@@ -113,6 +118,11 @@ claim "$p \ge R$" holds with confidence $C$ when $R^n \le 1 - C$
 For $R = 0.99$ and $C = 0.9$ that is 230 runs. If you allow one failure,
 the same claim needs 388 runs (check it with your `clopper_pearson`).
 Plan the campaign size **before** you run it.
+
+```python
+from gnclab import try_it
+try_it("m10.success-run", "m10.intervals")   # quick check: the answer and the reason come after
+```
 
 ### The test report
 

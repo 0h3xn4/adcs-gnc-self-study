@@ -4,7 +4,7 @@
 
 **After this lesson you can:**
 
-1. Use the CW equations in the RIC frame and convert ECI states to RIC.
+1. Propagate relative motion with the CW equations in the RIC frame and convert ECI states to RIC.
 2. Target a two-impulse rendezvous.
 3. Run a Monte Carlo of execution errors and size it with statistics.
 
@@ -88,6 +88,11 @@ velocity (Vallado solves the same problem in §6.8.2). Look at
 $\det\Phi_{rv}$ as a function of $t_f$: some times of flight make the
 problem singular (one is a full orbit). Avoid them.
 
+```python
+from gnclab import try_it
+try_it("m08.cw")   # quick check: the answer and the reason come after
+```
+
 ### Execution errors and Monte Carlo
 
 A thruster never gives exactly the commanded $\Delta\mathbf v$: the thrust
@@ -143,6 +148,11 @@ Requirements Analysis").
 Always fix and record the random seed: reusing the seed regenerates the
 whole sequence, which makes runs repeatable (Hanson & Beard, p. 29). A
 Monte Carlo that cannot be repeated cannot be reviewed.
+
+```python
+from gnclab import try_it
+try_it("m08.monte-carlo")   # quick check: the answer and the reason come after
+```
 
 ---
 

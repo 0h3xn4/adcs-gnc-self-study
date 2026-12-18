@@ -78,6 +78,11 @@ $J = \begin{bmatrix}0 & I\\-I & 0\end{bmatrix}$, so $\det\Phi = 1$
 (Cunningham, Margolis & Woffinden, AAS 26-795, NTRS 20260005716,
 Eqs. 9–11).
 
+```python
+from gnclab import try_it
+try_it("m08.od-models")   # quick check: the answer and the reason come after
+```
+
 ### Normal equations and differential correction
 
 Stack all residuals $\mathbf y_k = \mathbf z_k - \mathbf h(\mathbf x^*(t_k))$.
@@ -128,6 +133,11 @@ A covariance is only as good as the models behind it (Vallado p. 757).
 Even a perfect epoch state degrades over time through force-model errors
 (Vallado §10.8.4), and drag-model uncertainty is a known problem in LEO
 (Vallado §10.8.1, consider parameters).
+
+```python
+from gnclab import try_it
+try_it("m08.lsq")   # quick check: the answer and the reason come after
+```
 
 ### Observability, briefly
 

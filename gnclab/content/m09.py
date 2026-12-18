@@ -416,7 +416,8 @@ LESSONS = [
         "notebooks/m09/L2_polynomial_descent.ipynb", "graders/m09/test_l2_descent.py",
         ["m09.zem-zev", "m09.e-guidance", "m09.descent-dv"],
         ["Compute ZEM and ZEV and the minimum-energy command for fixed final time.",
-         "Show that the feedback law reproduces the open-loop optimal profile.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Verify that the feedback law reproduces the open-loop optimal profile.",
          "Choose the time-to-go by a delta-v search under an acceleration limit."]),
     Lesson(
         "m09.L3", "Convex powered-descent guidance",

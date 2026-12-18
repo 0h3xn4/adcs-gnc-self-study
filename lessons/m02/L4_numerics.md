@@ -6,7 +6,7 @@
 
 1. Propagate $(q, \boldsymbol\omega)$ together with RK4 and pick the step size from an error estimate.
 2. Measure conservation drift as a numerical health check.
-3. Compute the gravity-gradient torque and know when it matters.
+3. Compute the gravity-gradient torque and decide when it matters.
 
 Constants used in this course: $\mu_\oplus = 3.986004418\times10^{14}$ m³/s²,
 $R_\oplus = 6378137.0$ m (both Vallado §1.3.5, p. 31),
@@ -69,6 +69,11 @@ two results of different order and adjust the step from their difference
 must choose it with this kind of study (Vallado §8.5.1 discusses the
 choice of a fixed step).
 
+```python
+from gnclab import try_it
+try_it("m02.step-size")   # quick check: the answer and the reason come after
+```
+
 ### Conservation drift: a free health check
 
 Torque-free, the exact solution keeps $T$ and the **inertial** vector
@@ -122,6 +127,11 @@ Properties to check:
   (pitch axis normal to the orbit) the attitude is stable; almost all
   gravity-gradient-stabilised spacecraft use this case (M&C §3.3.8,
   Eq. 3.198, p. 118).
+
+```python
+from gnclab import try_it
+try_it("m02.gravity-gradient")   # quick check: the answer and the reason come after
+```
 
 ---
 
