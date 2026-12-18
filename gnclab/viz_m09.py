@@ -63,7 +63,7 @@ def _min_energy_numeric(r0, v0, g, tf, n=200):
 def descent_tgo_explorer():
     """Slider for the flight time: minimum-energy thrust profile and the
     delta-v it costs. Solved numerically, not with the lesson's formula."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     r0, v0, g = np.array([2000.0, -500, 1500]), np.array([-40.0, 10, -30]), np.array([0, 0, -1.62])
     tfs = np.linspace(25, 250, 90)

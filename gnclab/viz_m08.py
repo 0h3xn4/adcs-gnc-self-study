@@ -90,7 +90,7 @@ def _cw_A(n):
 def cw_explorer():
     """Sliders: initial RIC relative state. Shows the in-plane CW trajectory
     (in-track horizontal, radial vertical) over three orbits."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     n = np.sqrt(MU / (R_E + 400e3) ** 3)
     T = 2 * np.pi / n

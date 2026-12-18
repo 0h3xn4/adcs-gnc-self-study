@@ -99,7 +99,7 @@ def energy_two_ways(h_km=500.0, e=0.05, i_deg=60.0, hours=6.0):
 
 def sun_sync_curve():
     """Sun-synchronous inclination versus altitude (circular orbits)."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     hs = np.linspace(200e3, 1500e3, 200)
 

@@ -6,6 +6,10 @@ They show behaviour, not implementations.
 
 from __future__ import annotations
 
+import contextlib
+import io
+import math
+import traceback
 import warnings
 
 import matplotlib.pyplot as plt
@@ -75,9 +79,167 @@ def slider(description, *, log=False, **kw):
                layout=Layout(width="100%", max_width="680px"), continuous_update=True, **kw)
 
 
+def _render_png(fig, state, dpi=None):
+    """The figure as PNG bytes, cut to a box that only grows: ``(png, (width, height))``.
+
+    The notebook's inline backend cuts every picture to its own tight box, so the
+    picture changes size while a slider moves (tick labels and titles change width)
+    and the page jumps. Here the box is the union of the tight boxes so far for this
+    picture (kept in ``state``), in whole pixels. The first box gets a margin at the
+    sides, so that most explorers never need a larger one.
+
+    It is also faster than savefig with "tight", which lays the figure out once
+    without drawing to find the box and then draws it. Here only the first picture
+    needs that layout pass: later ones are drawn into the known box at once, and the
+    tight box is then read from the drawn figure (the same box, to the pixel). Only
+    if it no longer fits is the picture drawn again, into the larger box.
+    """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from PIL import Image
+
+    if dpi is not None:
+        fig.dpi = dpi
+    canvas = FigureCanvasAgg(fig)
+    if "box" not in state:
+        fig.draw_without_rendering()
+        state["box"] = _grow_box(fig, canvas, None)
+    while True:
+        png = _save_png(fig, state["box"])
+        box = _grow_box(fig, canvas, state["box"])
+        if box == state["box"]:
+            return png, Image.open(io.BytesIO(png)).size
+        state["box"] = box
+
+
+def _grow_box(fig, canvas, box):
+    """The figure's tight box in whole pixels, joined with ``box``; with the first-box
+    margin when there is no box yet."""
+    dpi = fig.dpi
+    tight = fig.get_tightbbox(canvas.get_renderer()).padded(plt.rcParams["savefig.pad_inches"])
+    side, end = (_SIDE_MARGIN_IN, _END_MARGIN_IN) if box is None else (0.0, 0.0)
+    new = (math.floor((tight.x0 - side) * dpi), math.floor((tight.y0 - end) * dpi),
+           math.ceil((tight.x1 + side) * dpi), math.ceil((tight.y1 + end) * dpi))
+    if box is None:
+        return new
+    return (min(new[0], box[0]), min(new[1], box[1]), max(new[2], box[2]), max(new[3], box[3]))
+
+
+def _save_png(fig, box):
+    from matplotlib.transforms import Bbox
+
+    dpi = fig.dpi
+    out = io.BytesIO()
+    fig.savefig(out, format="png", dpi=dpi, pad_inches=0,
+                bbox_inches=Bbox([[box[0] / dpi, box[1] / dpi], [box[2] / dpi, box[3] / dpi]]),
+                facecolor=fig.get_facecolor(), edgecolor=fig.get_edgecolor(),
+                pil_kwargs={"compress_level": 1})
+    return out.getvalue()
+
+
+# Margin of the first box of a live picture (inches). Tick labels and titles that
+# change while a slider moves grow the tight box by up to about 0.25 in at a side
+# and 0.02 in at the top or bottom (measured over all explorers, 2026-12-18).
+_SIDE_MARGIN_IN = 0.3
+_END_MARGIN_IN = 0.05
+
+
+def _pad_lines(text, state):
+    """Pad the text with empty lines to the most lines it had so far, so that what
+    comes below it on the page does not move up and down while a slider moves."""
+    n = text.count("\n")
+    state["lines"] = max(state.get("lines", 0), n)
+    return text + "\n" * (state["lines"] - n)
+
+
+class _LivePanel:
+    """The sliders, the picture and the printed text of one explorer.
+
+    ipywidgets' interact clears its output and puts in a new picture for every slider
+    step. A new picture has no height until the browser has decoded it, so for a frame
+    the picture is gone and the page below jumps up (Burki, 2026-12-18). Here the
+    picture is an Image widget whose data is replaced in place: the browser shows the
+    old picture until the new one is ready. The text is replaced in one step, padded to
+    a fixed number of lines, and the picture keeps its size (see _render_png).
+    """
+
+    def __init__(self, show, controls):
+        from ipywidgets import Layout, Output, VBox
+
+        self.show, self.controls = show, controls
+        self.images, self.state, self.text_state = [], {}, {}
+        self.pictures = VBox(layout=Layout(align_items="flex-start"))
+        self.text = Output()
+        self.box = VBox([*controls.values(), self.pictures, self.text])
+        self.box.add_class("widget-interact")
+        self.box.add_class("gnclab-live")
+        for w in controls.values():
+            w.observe(self.redraw, names="value")
+        self.redraw()
+
+    def redraw(self, _change=None):
+        from ipywidgets import Image
+
+        pngs = []
+
+        def grab(*_a, **_k):
+            for num in plt.get_fignums():
+                pngs.append(_render_png(plt.figure(num), self.state.setdefault(len(pngs), {}))[0])
+            plt.close("all")
+
+        printed, error = io.StringIO(), ""
+        old_show = plt.show
+        plt.show = grab
+        try:
+            with contextlib.redirect_stdout(printed):
+                self.show(**{name: w.value for name, w in self.controls.items()})
+            grab()
+        except Exception:  # noqa: BLE001 - shown under the picture, as interact does
+            plt.close("all")
+            error = traceback.format_exc()
+        finally:
+            plt.show = old_show
+        while len(self.images) < len(pngs):
+            self.images.append(Image(format="png"))
+            self.pictures.children = tuple(self.images)
+        for i, img in enumerate(self.images):
+            if i < len(pngs):
+                if img.value != pngs[i]:
+                    img.value = pngs[i]
+                img.layout.display = None
+            else:
+                img.layout.display = "none"
+        text = printed.getvalue()
+        outputs = []
+        if text or self.text_state.get("lines"):
+            outputs.append({"output_type": "stream", "name": "stdout",
+                            "text": _pad_lines(text, self.text_state)})
+        if error:
+            outputs.append({"output_type": "stream", "name": "stderr", "text": error})
+        if tuple(outputs) != tuple(self.text.outputs):
+            self.text.outputs = tuple(outputs)
+
+
+def _live(show, **controls):
+    """Like ipywidgets' interact with the same arguments, without flicker while a slider moves.
+
+    Where something else has put in its own ``ipywidgets.interact`` (the phone app, the
+    textbook build, the tests), that one is used, so they see the explorer as before.
+    The explorers import it as ``interact`` (the tests find them by that call).
+    """
+    import ipywidgets
+
+    other = ipywidgets.interact
+    if type(other).__name__ != "_InteractFactory":
+        return other(show, **controls)
+    from IPython.display import display
+
+    display(_LivePanel(show, controls).box)
+    return show
+
+
 def axis_angle_explorer():
     """Sliders: axis (azimuth, elevation) and angle. Shows frames, A, trace."""
-    from ipywidgets import interact
+    interact = _live
 
     def show(azimuth=30.0, elevation=40.0, angle=60.0):
         az, el = np.radians([azimuth, elevation])
@@ -102,7 +264,7 @@ def axis_angle_explorer():
 
 def euler_explorer():
     """Sliders for 3-2-1 Euler angles. Watch what happens near pitch = 90 deg."""
-    from ipywidgets import interact
+    interact = _live
 
     def show(yaw=30.0, pitch=20.0, roll=10.0):
         A = Rot.from_euler("ZYX", [yaw, pitch, roll], degrees=True).as_matrix().T

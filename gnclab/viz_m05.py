@@ -30,7 +30,9 @@ def sampling_explorer():
     The count of samples inside the 2-sigma ellipse is the lesson's "See it"
     question. It shows only after the learner ticks the box (predict first).
     """
-    from ipywidgets import Checkbox, interact
+    from ipywidgets import Checkbox
+
+    from gnclab.viz import _live as interact
 
     def show(sigma1=2.0, sigma2=1.0, rho=0.6, count=False):
         P = np.array([[sigma1 ** 2, rho * sigma1 * sigma2], [rho * sigma1 * sigma2, sigma2 ** 2]])
@@ -194,7 +196,7 @@ def _mc_nees_cached(q_true, q_filter, r, dt, steps, runs, seed):
 def consistency_demo():
     """Slider: ratio of the filter's q to the true q. 100 Monte Carlo runs of a
     constant-velocity tracker; average NEES and NIS with 95 % chi-square bounds."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(q_ratio=1.0):
         runs = 100
