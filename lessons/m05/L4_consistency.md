@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Test filter consistency with NEES and NIS and chi-square bounds.
-2. Recognise divergence from a wrong $Q$ and from unobservable states.
+2. Identify divergence from a wrong $Q$ and from unobservable states.
 3. Smooth a trajectory with the RTS smoother.
 
 ---

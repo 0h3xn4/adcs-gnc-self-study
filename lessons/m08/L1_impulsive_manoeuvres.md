@@ -4,8 +4,8 @@
 
 **After this lesson you can:**
 
-1. Use the rocket equation to go between delta-v and propellant mass.
-2. Compute Hohmann and bi-elliptic transfers and know when each wins.
+1. Convert between delta-v and propellant mass with the rocket equation.
+2. Compute Hohmann and bi-elliptic transfers and decide when each needs less delta-v.
 3. Combine a plane change with a speed change and apply burns as vectors.
 
 ---

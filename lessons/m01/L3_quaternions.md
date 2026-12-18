@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Build $q$ from axis and angle, and $A(q)$ from $q$.
-2. Use the M&C product convention and know how it differs from Hamilton.
+2. Multiply quaternions in the M&C convention and explain how it differs from Hamilton's.
 3. Compute an attitude error that is correct for $q$ and $-q$.
 
 ---

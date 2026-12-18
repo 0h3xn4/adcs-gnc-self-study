@@ -6,7 +6,7 @@
 
 1. Implement a discrete PID with derivative filter and anti-windup.
 2. Compute gain margin, phase margin, crossover frequencies and the sensitivity peak.
-3. Discretise a controller with ZOH and Tustin and know what each preserves.
+3. Discretise a controller with ZOH and Tustin and state what each preserves.
 
 ---
 

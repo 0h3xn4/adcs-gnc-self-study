@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Compute ZEM and ZEV and the minimum-energy command for a fixed final time.
-2. Show that the feedback law reproduces the open-loop optimal profile.
+2. Verify that the feedback law reproduces the open-loop optimal profile.
 3. Choose the time-to-go by a delta-v search under an acceleration limit.
 
 ---

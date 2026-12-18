@@ -484,17 +484,21 @@ LESSONS = [
         "m05.L1", "Random vectors and least squares",
         "notebooks/m05/L1_least_squares.ipynb", "graders/m05/test_l1_least_squares.py",
         ["m05.covariance", "m05.cholesky", "m05.wls", "m05.conditioning"],
-        ["Propagate a mean and a covariance through a linear map.",
-         "Draw correlated Gaussian samples with a Cholesky factor.",
-         "Solve weighted least squares with QR and give its covariance (H^T W H)^-1.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Propagate a mean and a covariance through a linear map and draw correlated "
+         "Gaussian samples with a Cholesky factor.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Solve weighted least squares with QR and compute its covariance (H^T W H)^-1.",
          "Explain why the normal equations lose accuracy."]),
     Lesson(
         "m05.L2", "Recursive least squares and the Kalman filter",
         "notebooks/m05/L2_kalman_filter.ipynb", "graders/m05/test_l2_kalman.py",
         ["m05.kf-update", "m05.kf-predict", "m05.joseph", "m05.kf-batch"],
         ["Write the predict and update equations from memory.",
-         "Use the Joseph form and explain when the short form is wrong.",
-         "Show that a filter without process noise equals batch least squares."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Update the covariance with the Joseph form and explain when the short form is wrong.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Verify that a filter without process noise equals batch least squares."]),
     Lesson(
         "m05.L3", "From continuous to discrete models",
         "notebooks/m05/L3_discretization.ipynb", "graders/m05/test_l3_discretization.py",
@@ -507,7 +511,8 @@ LESSONS = [
         "notebooks/m05/L4_consistency.ipynb", "graders/m05/test_l4_consistency.py",
         ["m05.nees", "m05.observability", "m05.steady-state", "m05.smoother"],
         ["Test filter consistency with NEES and NIS and chi-square bounds.",
-         "Recognise divergence from a wrong Q and from unobservable states.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Identify divergence from a wrong Q and from unobservable states.",
          "Smooth a trajectory with the RTS smoother."]),
 ]
 

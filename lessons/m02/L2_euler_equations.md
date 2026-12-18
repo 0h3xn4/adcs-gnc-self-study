@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Derive Euler's equations from $d\mathbf H/dt$ in a rotating frame, with wheels.
-2. Use $\|\mathbf H\|$ and $T$ to predict the polhode.
+2. Predict the polhode from $\|\mathbf H\|$ and $T$.
 3. Predict spin stability for a rigid body and for a body with energy loss.
 
 ---

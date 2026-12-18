@@ -6,7 +6,7 @@
 
 1. State what `A_BN` does to vector components (passive convention).
 2. Write `R1`, `R2`, `R3` from memory and compose rotations in the right order.
-3. Get the principal axis and angle from a DCM, also near 0 and 180 deg.
+3. Compute the principal axis and angle of a DCM, also near 0 and 180 deg.
 
 ---
 

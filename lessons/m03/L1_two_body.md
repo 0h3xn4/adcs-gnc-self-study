@@ -6,7 +6,7 @@
 
 1. Write the two-body equation of motion and integrate it.
 2. Compute and use the integrals: angular momentum, energy, eccentricity vector.
-3. Use the conic equation, vis-viva and Kepler's third law.
+3. Calculate radius, speed and period with the conic equation, vis-viva and Kepler's third law.
 
 ---
 

@@ -6,7 +6,7 @@
 
 1. Explain why attitude needs a multiplicative error and a reset.
 2. Propagate the 6-state MEKF with gyro data and update it with vector measurements.
-3. Show that the filter is consistent and estimates the gyro bias.
+3. Verify that the filter is consistent and estimates the gyro bias.
 
 ---
 

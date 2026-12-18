@@ -5,8 +5,8 @@
 **After this lesson you can:**
 
 1. Convert a state vector to classical elements and back.
-2. Do every quadrant check right.
-3. Handle circular and equatorial orbits with the special angles.
+2. Determine the correct quadrant of every angle element.
+3. Compute the special angles for circular and equatorial orbits.
 
 ---
 

@@ -5,8 +5,8 @@
 **After this lesson you can:**
 
 1. Write the predict and update equations from memory.
-2. Use the Joseph form and explain when the short form is wrong.
-3. Show that a filter without process noise equals batch least squares.
+2. Update the covariance with the Joseph form and explain when the short form is wrong.
+3. Verify that a filter without process noise equals batch least squares.
 
 ---
 

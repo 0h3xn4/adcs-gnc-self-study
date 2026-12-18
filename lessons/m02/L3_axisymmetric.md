@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Solve the axisymmetric torque-free problem in closed form.
-2. Give nutation rate (with sign), precession rate and nutation angle.
+2. Compute the nutation rate (with sign), the precession rate and the nutation angle.
 3. Explain gyroscopic stiffness with $d\mathbf H/dt = \boldsymbol\tau$.
 
 ---

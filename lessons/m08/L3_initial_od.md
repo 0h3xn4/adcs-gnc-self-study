@@ -4,8 +4,8 @@
 
 **After this lesson you can:**
 
-1. Get a velocity from three positions with Gibbs and with Herrick–Gibbs.
-2. Know when each method is accurate.
+1. Compute a velocity from three positions with Gibbs and with Herrick–Gibbs.
+2. Explain when each method is accurate.
 3. Determine an orbit from three angle observations with Gauss's method.
 
 ---

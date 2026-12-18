@@ -4,10 +4,10 @@
 
 **After this lesson you can:**
 
-1. Propagate a mean and a covariance through a linear map.
-2. Draw correlated Gaussian samples with a Cholesky factor.
-3. Solve weighted least squares with QR and give its covariance $(H^TWH)^{-1}$.
-4. Explain why the normal equations lose accuracy.
+1. Propagate a mean and a covariance through a linear map and draw correlated
+   Gaussian samples with a Cholesky factor.
+2. Solve weighted least squares with QR and compute its covariance $(H^TWH)^{-1}$.
+3. Explain why the normal equations lose accuracy.
 
 ---
 

@@ -6,7 +6,7 @@
 
 1. Linearise a nonlinear model about an equilibrium, analytically and by finite differences.
 2. Decide stability from eigenvalues, in continuous and discrete time.
-3. Get a transfer function from state space and read step-response metrics.
+3. Compute a transfer function from state space and read step-response metrics.
 
 ---
 

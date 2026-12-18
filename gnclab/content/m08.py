@@ -444,8 +444,10 @@ LESSONS = [
         "m08.L1", "Impulsive manoeuvres and delta-v budgets",
         "notebooks/m08/L1_impulsive_manoeuvres.ipynb", "graders/m08/test_l1_manoeuvres.py",
         ["m08.rocket", "m08.hohmann", "m08.plane-change"],
-        ["Use the rocket equation to go between delta-v and propellant mass.",
-         "Compute Hohmann and bi-elliptic transfers and know when each wins.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Convert between delta-v and propellant mass with the rocket equation.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute Hohmann and bi-elliptic transfers and decide when each needs less delta-v.",
          "Combine a plane change with a speed change and apply burns as vectors."]),
     Lesson(
         "m08.L2", "Universal variables and Lambert's problem",
@@ -458,8 +460,10 @@ LESSONS = [
         "m08.L3", "Initial orbit determination",
         "notebooks/m08/L3_initial_od.ipynb", "graders/m08/test_l3_iod.py",
         ["m08.iod-angles", "m08.gibbs"],
-        ["Get a velocity from three positions with Gibbs and with Herrick-Gibbs.",
-         "Know when each method is accurate.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Compute a velocity from three positions with Gibbs and with Herrick-Gibbs.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Explain when each method is accurate.",
          "Determine an orbit from three angle observations with Gauss's method."]),
     Lesson(
         "m08.L4", "Batch least-squares orbit determination",
@@ -472,7 +476,8 @@ LESSONS = [
         "m08.L5", "Relative motion and Monte Carlo",
         "notebooks/m08/L5_relative_motion_mc.ipynb", "graders/m08/test_l5_relative_mc.py",
         ["m08.cw", "m08.monte-carlo"],
-        ["Use the CW equations in the RIC frame and convert ECI states to RIC.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Propagate relative motion with the CW equations in the RIC frame and convert ECI states to RIC.",
          "Target a two-impulse rendezvous.",
          "Run a Monte Carlo of execution errors and size it with statistics."]),
 ]

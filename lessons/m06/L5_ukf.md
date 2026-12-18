@@ -5,7 +5,7 @@
 **After this lesson you can:**
 
 1. Build scaled sigma points and their weights.
-2. Know when the unscented transform is exact.
+2. State when the unscented transform is exact.
 3. Run a UKF on the L1 example and compare it with the EKF.
 
 ---

@@ -507,7 +507,8 @@ LESSONS = [
         "m04.L2", "Secular J2 effects and Sun-synchronous orbits",
         "notebooks/m04/L2_secular_j2.ipynb", "graders/m04/test_l2_secular_j2.py",
         ["m04.nodal-rates", "m04.sun-sync", "m04.critical-frozen"],
-        ["Use the mean-element rates of RAAN, argument of perigee and mean anomaly.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Compute the mean-element rates of RAAN, argument of perigee and mean anomaly.",
          "Design a Sun-synchronous orbit and explain the critical inclination.",
          "Measure secular rates from a numerical propagation and compare."]),
     Lesson(

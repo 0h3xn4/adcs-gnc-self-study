@@ -4,7 +4,7 @@
 
 **After this lesson you can:**
 
-1. Use the mean-element rates of RAAN, argument of perigee and mean anomaly.
+1. Compute the mean-element rates of RAAN, argument of perigee and mean anomaly.
 2. Design a Sun-synchronous orbit and explain the critical inclination.
 3. Measure secular rates from a numerical propagation and compare.
 

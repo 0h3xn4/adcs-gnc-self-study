@@ -4,7 +4,7 @@
 
 **After this lesson you can:**
 
-1. Use the CW equations in the RIC frame and convert ECI states to RIC.
+1. Propagate relative motion with the CW equations in the RIC frame and convert ECI states to RIC.
 2. Target a two-impulse rendezvous.
 3. Run a Monte Carlo of execution errors and size it with statistics.
 

@@ -370,7 +370,8 @@ LESSONS = [
         ["m01.elementary", "m01.composition", "m01.axis-angle"],
         ["State what A_BN does to vector components (passive convention).",
          "Write R1, R2, R3 from memory and compose rotations in the right order.",
-         "Get the principal axis and angle from a DCM, also near 0 and 180 deg."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Compute the principal axis and angle of a DCM, also near 0 and 180 deg."]),
     Lesson(
         "m01.L2", "Euler angles and gimbal lock",
         "notebooks/m01/L2_euler_angles.ipynb", "graders/m01/test_l2_euler.py",
@@ -383,13 +384,15 @@ LESSONS = [
         "notebooks/m01/L3_quaternions.ipynb", "graders/m01/test_l3_quaternions.py",
         ["m01.quat-def", "m01.quat-product", "m01.quat-error"],
         ["Build q from axis and angle and A(q) from q.",
-         "Use the M&C product convention and know how it differs from Hamilton.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Multiply quaternions in the M&C convention and explain how it differs from Hamilton's.",
          "Compute an attitude error that is correct for q and -q."]),
     Lesson(
         "m01.L4", "Attitude kinematics and integration",
         "notebooks/m01/L4_kinematics.ipynb", "graders/m01/test_l4_kinematics.py",
         ["m01.quat-kinematics", "m01.integration"],
-        ["Write dq/dt = 1/2 Xi(q) omega and use it.",
+        # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+        ["Derive the quaternion kinematic equation dq/dt = 1/2 Xi(q) omega and compute dq/dt with it.",
          "Propagate attitude exactly for constant rate and with RK4 for varying rate.",
          "Measure integrator order and norm drift."]),
 ]

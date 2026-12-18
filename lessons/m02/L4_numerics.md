@@ -6,7 +6,7 @@
 
 1. Propagate $(q, \boldsymbol\omega)$ together with RK4 and pick the step size from an error estimate.
 2. Measure conservation drift as a numerical health check.
-3. Compute the gravity-gradient torque and know when it matters.
+3. Compute the gravity-gradient torque and decide when it matters.
 
 Constants used in this course: $\mu_\oplus = 3.986004418\times10^{14}$ m³/s²,
 $R_\oplus = 6378137.0$ m (both Vallado §1.3.5, p. 31),

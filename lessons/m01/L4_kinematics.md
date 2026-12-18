@@ -4,7 +4,8 @@
 
 **After this lesson you can:**
 
-1. Derive and use the quaternion kinematic equation.
+1. Derive the quaternion kinematic equation $\dot q = \tfrac12\,\Xi(q)\,\boldsymbol\omega$
+   and compute $\dot q$ with it.
 2. Propagate attitude exactly for constant rate, and with RK4 for varying rate.
 3. Measure integrator order and norm drift.
 
