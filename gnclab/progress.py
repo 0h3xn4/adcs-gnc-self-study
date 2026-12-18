@@ -219,6 +219,8 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
                  f"{MARKS['new']} not started.")
     lines.append("Retention: a concept in box 3 or higher is next reviewed in 7 days or more.")
     derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
+    from gnclab import goal
+    lines.append(goal.text().replace("`", "") if not markdown else goal.text())
     lines.append(f"Due for review today: {len(due)} concept(s)"
                  + (f", {len(derivs)} derivation(s)" if derivs else ""))
     return "\n".join(lines)

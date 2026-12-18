@@ -858,6 +858,13 @@ async function load() {
     due.append(el("p", {}, parts.join(" and ") + " due for review. ",
       el("button", { type: "button", class: "primary", onclick: () => runInTerminal("review") }, "Review now")));
   }
+  // weekly goal (DID-19): progress toward it, from recorded practice time
+  if (data.goal) {
+    const g = data.goal;
+    due.append(el("p", { class: "goal-line" }, g.minutes
+      ? `This week: ${g.done} of ${g.minutes} min practised. ${g.done >= g.minutes ? "Goal reached." : `${g.minutes - g.done} min to go.`}`
+      : `This week: ${g.done} min practised. Set a weekly goal in a terminal: gnclab goal 120.`));
+  }
   document.getElementById("next-steps").replaceChildren(...data.next.map(richStep));
   showModule();
 }

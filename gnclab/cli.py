@@ -113,6 +113,9 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("lesson")
     s.add_argument("--seed", type=int)
 
+    s = sub.add_parser("goal", help="weekly study goal in minutes and the progress this week")
+    s.add_argument("minutes", nargs="?", type=int, help="minutes per week; 0 removes the goal")
+
     s = sub.add_parser("selfcheck", help="Check yourself with typed answers, then the key "
                                          "points (practice, not graded)")
     s.add_argument("lesson")
@@ -214,6 +217,15 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "entry":
         from gnclab.drills import entry
         entry(a.lesson, a.seed)
+    elif a.cmd == "goal":
+        from gnclab import goal
+        if a.minutes is not None:
+            if a.minutes < 0:
+                print("gnclab: give 0 or more minutes")
+                return 2
+            goal.set_goal(a.minutes)
+            print(f"Weekly goal: {a.minutes} min." if a.minutes else "Weekly goal removed.")
+        print(goal.text())
     elif a.cmd == "selfcheck":
         from gnclab.selfcheck import run as run_selfcheck
         run_selfcheck(a.lesson)

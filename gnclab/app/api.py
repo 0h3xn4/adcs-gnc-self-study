@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from gnclab import __version__, content, state
+from gnclab import __version__, content, goal, state
 from gnclab.content import UnknownId
 from gnclab.paths import repo_root
 from gnclab.progress import lesson_done, lesson_mark, lesson_status, next_steps
@@ -73,6 +73,7 @@ def overview() -> dict:
         "next": next_steps(),
         "due": len(due),
         "due_derivations": len([d for d in state.due_derivations() if content.has_derivation(d)]),
+        "goal": {"minutes": goal.get(), "done": goal.minutes_this_week()},
         "modules": modules,
     }
 
