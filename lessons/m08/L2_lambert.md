@@ -232,6 +232,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L2`.
 3. Your Lambert solver fails for one cell of a porkchop plot. Name two
    likely reasons.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, Chapter 7 (Lambert's problem, several solution methods).

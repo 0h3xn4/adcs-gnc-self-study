@@ -229,6 +229,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L3`.
 3. Your filter runs at 100 Hz and you move it to 400 Hz. What happens to
    $Q_d$, and what happens to the discrete gyro noise variance?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * C. F. Van Loan, "Computing Integrals Involving the Matrix Exponential",

@@ -226,6 +226,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m09.L1`.
 2. Which assumption makes $\lambda_h$ constant? Which one makes $\lambda_x = 0$?
 3. Your flat-planet solution flies a lunar ascent to orbital speed. What is wrong with it?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L1`. It comes back at your next review.
+
 ## Sources and further reading
 
 All statements in this lesson are checked in `sources/m09.md`.

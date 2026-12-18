@@ -252,6 +252,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L1`.
 3. How do you show that your propagator tolerances are good enough,
    without a reference solution?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

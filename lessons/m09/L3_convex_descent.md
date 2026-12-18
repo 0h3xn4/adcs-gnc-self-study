@@ -237,6 +237,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m09.L3`.
 2. Why minimise $\int\sigma\,dt$ and not $\int\Gamma\,dt$ after the change of variables?
 3. Your solver says "infeasible" for $t_f = 30$ s. Give two possible physical reasons.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L3`. It comes back at your next review.
+
 ## Sources and further reading
 
 All statements in this lesson are checked in `sources/m09.md`.

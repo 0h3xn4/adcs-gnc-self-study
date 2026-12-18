@@ -239,6 +239,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L3`.
    different at each time?
 3. The eighth-degree polynomial has two positive roots. What do you do?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, Chapter 7 (initial orbit determination: Gibbs, Herrick–Gibbs,

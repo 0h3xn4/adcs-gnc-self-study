@@ -255,6 +255,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L4`.
 3. A run fails once in 500. Your colleague reruns it with a new seed and it
    passes. What do you say?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * ECSS-E-ST-10-02C Rev.1 (Space engineering — Verification), 2018:

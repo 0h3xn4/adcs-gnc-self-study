@@ -267,6 +267,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L2`.
    flight?
 3. You double the filter gain $k$. Which error grows, and which shrinks?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * P. Martin, I. Sarras, "A semi-global model-based state observer for the

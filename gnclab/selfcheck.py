@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from gnclab import content, state
 
 _SECTION = re.compile(r"## Check yourself[^\n]*\n(.*?)(?=\n## |\Z)", re.S)
-_ITEM = re.compile(r"^\d+\.\s+(.*?)(?=^\d+\.|\Z)", re.S | re.M)
+_ITEM = re.compile(r"^\d+\.\s+(.*?)(?=^\d+\.|\n\n(?=\S)|\Z)", re.S | re.M)
 
 
 @dataclass

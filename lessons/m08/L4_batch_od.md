@@ -222,6 +222,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L4`.
 3. What does $P_0$ **not** contain, and why does that matter for a
    conjunction warning?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Tapley, Schutz & Born, "Statistical Orbit Determination" (the standard

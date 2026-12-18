@@ -263,6 +263,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L2`.
 3. GM and PM both look fine, but the step response rings. What do you
    check? (FBS Example 10.8 is such a case.)
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Åström & Murray, "Feedback Systems": the chapters on PID control and on

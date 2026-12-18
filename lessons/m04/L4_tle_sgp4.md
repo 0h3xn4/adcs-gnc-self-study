@@ -271,6 +271,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L4`.
 3. Your station sees the satellite 2 minutes earlier than predicted.
    Name three possible causes.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, Crawford, Hujsak & Kelso, "Revisiting Spacetrack Report #3",

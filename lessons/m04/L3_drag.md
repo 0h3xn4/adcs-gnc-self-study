@@ -242,6 +242,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L3`.
 3. Which is affected more by drag: a solar panel edge-on or face-on to
    the flow? How does that enter $B$?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

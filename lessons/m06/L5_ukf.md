@@ -210,6 +210,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L5`.
 2. What happens to the weights for very small $\alpha$? Is that a problem?
 3. Give one situation where you would still choose the EKF.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L5`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * S. Vedvik and C. D. Karlgaard, "Iterated Sigma-Point Kalman Filtering

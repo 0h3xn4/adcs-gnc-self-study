@@ -225,6 +225,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m02.L2`.
 2. A wheel spins at constant speed. Why does it still change the body's motion?
 3. Why does energy loss make the minor axis unstable, but not the major axis?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, §3.3.2–3.3.5 (Euler's equations, rigid-body motion, reaction wheels).

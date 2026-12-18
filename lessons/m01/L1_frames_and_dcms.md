@@ -206,6 +206,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m01.L1`.
 2. You have `A_BN` and `A_CN`. Give `A_CB`.
 3. Why is `arccos((trace - 1)/2)` a poor choice for tiny angles?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C, Chapter 2: §2.4 (change of basis, DCMs), §2.8 (Euler's theorem),

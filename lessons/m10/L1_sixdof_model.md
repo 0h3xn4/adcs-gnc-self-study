@@ -251,6 +251,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L1`.
    possible causes.
 3. Which invariants would you check after you change the integrator?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, §3.3 (rigid-body dynamics, torque-free motion).

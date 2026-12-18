@@ -198,6 +198,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m01.L3`.
 3. A colleague's code gives the inverse attitude of yours. What do you
    check first?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §2.7 (quaternion algebra), §2.9.3 (quaternion representation), §2.10

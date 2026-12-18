@@ -203,6 +203,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m02.L3`.
 2. For an oblate spinner, which is larger: the angle ($\boldsymbol\omega$, $\mathbf b_3$) or the angle ($\mathbf H$, $\mathbf b_3$)?
 3. A thruster pushes on a spinning stage for 2 s. In which direction does the spin axis move?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, §3.3.3–3.3.4 (rigid-body motion, torque-free motion).

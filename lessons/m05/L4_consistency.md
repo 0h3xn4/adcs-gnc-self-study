@@ -268,6 +268,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L4`.
 3. Give a GNC example of an unobservable state, and say what the filter's
    covariance does in that direction.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?:

@@ -253,6 +253,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L1`.
 3. Why is an EKF with large bearing uncertainty overconfident, not just
    biased?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §12.3.7 (linear and extended Kalman filter, stability and tuning).

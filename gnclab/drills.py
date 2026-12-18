@@ -212,6 +212,9 @@ def review(limit: int = 15, seed: int | None = None) -> None:
                   "again, or use -n).")
         else:
             print(f"{len(due)} concept(s) due for review.")
+        from gnclab.reflect import notes_for
+        for lid, note in notes_for(due[:limit]):
+            print(f"  Your note on {lid} ({note['date']}): {note['text']}")
         right, total = run_concepts(due[:limit], 1, seed, source="review")
         print(f"\nReview score: {right}/{total}.")
     if derivs:

@@ -262,6 +262,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L5`.
    the radial direction?
 3. Your Monte Carlo shows zero failures in 300 runs. What can you claim?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L5`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, Chapter 6 (relative motion, Hill's equations).

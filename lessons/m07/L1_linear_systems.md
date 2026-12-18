@@ -234,6 +234,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L1`.
    tiny step size make things worse?
 3. A discrete system has eigenvalues $-0.9$ and $0.3 \pm 0.5j$. Stable?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Franklin, Powell & Emami-Naeini, "Feedback Control of Dynamic Systems":

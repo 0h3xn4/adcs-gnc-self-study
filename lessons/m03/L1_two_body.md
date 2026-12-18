@@ -236,6 +236,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L1`.
 3. Your propagator shows the energy drifting linearly. What happens to
    the along-track position after 100 orbits?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

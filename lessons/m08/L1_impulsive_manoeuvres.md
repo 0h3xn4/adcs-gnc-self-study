@@ -232,6 +232,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m08.L1`.
 3. Why can a three-burn transfer be cheaper than a two-burn one? What does
    it cost instead?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", Chapter 6

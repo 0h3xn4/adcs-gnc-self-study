@@ -190,6 +190,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L3`.
 3. A sun sensor and a magnetometer are 10 deg apart. Which attitude axis is
    poorly known?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C Ch. 5 (TRIAD, q-method, QUEST, ESOQ, SVD and FOAM, covariance).

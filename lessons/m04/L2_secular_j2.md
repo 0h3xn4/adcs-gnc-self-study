@@ -243,6 +243,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m04.L2`.
 3. Your rate formula disagrees with a propagation by 0.5 %. Name two
    possible causes that are not bugs.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

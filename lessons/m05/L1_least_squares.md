@@ -235,6 +235,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L1`.
 3. A colleague solves an orbit-fit problem with `inv(H.T @ H)`. What can
    go wrong, and how do you show it?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §12.3.1–12.3.4 (batch and sequential least squares, maximum

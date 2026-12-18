@@ -192,6 +192,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m01.L2`.
 2. At $\theta = 90°$, what can you still measure about yaw and roll?
 3. Is there a set of three angles without any singularity? Why not?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §2.9.6 (Euler angles) and §3.2.5 (Euler angle kinematics).

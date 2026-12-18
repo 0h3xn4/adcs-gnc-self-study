@@ -245,6 +245,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L4`.
 2. What goes wrong if you apply the reset on the other side of $\hat q$?
 3. Your NEES is far above the band from the start. Name three possible causes.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C Ch. 6 (MEKF, reset, covariance propagation in closed form).

@@ -236,6 +236,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m02.L4`.
 2. Why must the torque function get the stage time, not the step start time?
 3. Where is the gravity-gradient torque zero, and which of those attitudes is stable?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, §3.3.6 (external torques) and §3.3.8 (Earth-pointing spacecraft).

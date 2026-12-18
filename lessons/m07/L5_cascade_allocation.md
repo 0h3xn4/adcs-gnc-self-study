@@ -253,6 +253,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L5`.
 3. At full throttle the drone cannot both roll and yaw. What does your
    allocator give up, and why that one?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L5`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Beard & McLain, "Small Unmanned Aircraft": the chapter on successive

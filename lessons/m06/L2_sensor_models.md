@@ -232,6 +232,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m06.L2`.
 2. Why can a gyro + accelerometer filter not estimate yaw?
 3. Why is the overlapping Allan estimator preferred to the non-overlapping one?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C Ch. 4 (gyro noise model §4.7.1, star trackers §4.2, magnetometers

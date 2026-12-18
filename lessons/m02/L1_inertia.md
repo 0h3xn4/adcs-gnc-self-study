@@ -214,6 +214,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m02.L1`.
 2. You add two inertia matrices from two CAD files. What must you check first?
 3. Your eigen-solver gives $\det = -1$. What do you do, and why is the result still correct?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L1`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, §3.3.1–3.3.2 (angular momentum, inertia, parallel-axis theorem).

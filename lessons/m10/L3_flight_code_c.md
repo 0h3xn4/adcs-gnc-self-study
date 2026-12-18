@@ -238,6 +238,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m10.L3`.
 3. The rate command jumps from 0 to 5 rad/s. Why does derivative-on-
    measurement help?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * R. Bagnara, A. Bagnara, P. M. Hill, "A rationale-based classification

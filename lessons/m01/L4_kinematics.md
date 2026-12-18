@@ -206,6 +206,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m01.L4`.
 2. You integrate gyro data at 100 Hz. Which integrator, and why?
 3. Why does forward Euler make $\|q\|$ grow, never shrink? (Hint: $q^T\dot q = 0$.)
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §3.1 (attitude matrix kinematics) and §3.2.1 (quaternion kinematics).

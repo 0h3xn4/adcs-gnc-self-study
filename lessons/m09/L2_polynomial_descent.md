@@ -231,6 +231,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m09.L2`.
 2. Why does the feedback law reproduce the open-loop profile? What breaks this in flight?
 3. Why does $\Delta v(t_f)$ have a minimum? What happens to it for large $t_f$?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L2`. It comes back at your next review.
+
 ## Sources and further reading
 
 All statements in this lesson are checked in `sources/m09.md`.

@@ -245,6 +245,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L4`.
 3. Does per-axis torque clipping change the path of a large slew? Show it
    with your simulation.
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L4`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Markley & Crassidis, "Fundamentals of Spacecraft Attitude Determination

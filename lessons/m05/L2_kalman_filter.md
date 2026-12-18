@@ -266,6 +266,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m05.L2`.
 3. The filter runs at 10 Hz but a sensor delivers at 1 Hz. What do you do
    in the steps without a measurement?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * M&C §12.3.3 and §12.3.7.1 (sequential least squares, linear Kalman

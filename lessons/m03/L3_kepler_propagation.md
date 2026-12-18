@@ -236,6 +236,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L3`.
 3. Your propagator agrees with `solve_ivp` to 1e-3 but not to 1e-9. Who
    is wrong? How do you find out?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

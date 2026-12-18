@@ -221,6 +221,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m03.L2`.
    elements would you trust, and which would you report instead?
 3. Why is $i$ the only angle that needs no quadrant check?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L2`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed.,

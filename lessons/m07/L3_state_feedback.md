@@ -267,6 +267,9 @@ Type your answers, then compare with the key points: `gnclab selfcheck m07.L3`.
    constant disturbance?
 3. The separation principle holds. Why can the loop still be fragile?
 
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L3`. It comes back at your next review.
+
 ## Go deeper (optional)
 
 * Åström & Murray, "Feedback Systems": the chapters on state feedback and
