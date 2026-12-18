@@ -26,14 +26,19 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
-use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 const START_TIMEOUT: Duration = Duration::from_secs(240);
+/// The longest wait for the home page to save open files before the window closes.
+const CLOSE_SAVE_TIMEOUT: Duration = Duration::from_secs(6);
+/// The home page answers the close question in its title: `gnclab-close:<n>:<word>`.
+const CLOSE_SIGNAL: &str = "gnclab-close:";
 
 #[derive(Clone, Serialize, Default)]
 struct Status {
@@ -58,6 +63,12 @@ struct AppState {
     status: Mutex<Status>,
     server: Mutex<Server>,
     smoke: Option<PathBuf>,
+    /// The home page's last word on a close request: "asking", "close" or "stay".
+    close_word: Mutex<Option<String>>,
+    /// A close request waits for the home page.
+    closing: AtomicBool,
+    /// The home page agreed: the next close request goes through.
+    close_ok: AtomicBool,
 }
 
 fn set_status(app: &AppHandle, text: &str, error: bool, log: Option<String>) {
@@ -337,6 +348,51 @@ fn open_outside(url: &Url) {
     }
 }
 
+/// The window's close button: let the home page stop a running exam only after a question,
+/// and save the files open in JupyterLab (UX-01, UX-05), then close. The start page (no
+/// server yet, or a start error) closes at once. If the page does not answer, the window
+/// closes after CLOSE_SAVE_TIMEOUT.
+fn on_close_requested(app: &AppHandle, api: &tauri::CloseRequestApi) {
+    let state = app.state::<AppState>();
+    if state.close_ok.load(Ordering::SeqCst) || state.server.lock().unwrap().home_url.is_none() {
+        return;
+    }
+    api.prevent_close();
+    if state.closing.swap(true, Ordering::SeqCst) {
+        return; // the page is still answering the last request
+    }
+    *state.close_word.lock().unwrap() = None;
+    let Some(window) = app.get_webview_window("main") else { return };
+    if window.eval("window.gnclabBeforeClose ? window.gnclabBeforeClose() : (document.title = 'gnclab-close:0:close')").is_err() {
+        state.close_ok.store(true, Ordering::SeqCst);
+        let _ = window.destroy();
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let state = app.state::<AppState>();
+        let started = Instant::now();
+        let close = loop {
+            let word = state.close_word.lock().unwrap().clone();
+            match word.as_deref() {
+                Some("close") => break true,
+                Some("stay") => break false,
+                Some("asking") => {} // the learner answers a question: no time limit
+                _ if started.elapsed() > CLOSE_SAVE_TIMEOUT => break true,
+                _ => {}
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        state.closing.store(false, Ordering::SeqCst);
+        if close {
+            state.close_ok.store(true, Ordering::SeqCst);
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.destroy();
+            }
+        }
+    });
+}
+
 fn smoke_report(app: &AppHandle) {
     let state = app.state::<AppState>();
     let Some(path) = state.smoke.clone() else { return };
@@ -361,6 +417,14 @@ fn main() {
             status: Mutex::new(Status { text: "Starting…".into(), ..Default::default() }),
             server: Mutex::new(Server { child: None, port: 0, token: String::new(), home_url: None }),
             smoke,
+            close_word: Mutex::new(None),
+            closing: AtomicBool::new(false),
+            close_ok: AtomicBool::new(false),
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                on_close_requested(window.app_handle(), api);
+            }
         })
         .on_page_load(|webview, payload| {
             if payload.event() != PageLoadEvent::Finished {
@@ -390,6 +454,12 @@ fn main() {
                     }
                     open_outside(url);
                     false
+                })
+                .on_document_title_changed(|window, title| {
+                    if let Some(rest) = title.strip_prefix(CLOSE_SIGNAL) {
+                        let word = rest.rsplit(':').next().unwrap_or("").to_string();
+                        *window.app_handle().state::<AppState>().close_word.lock().unwrap() = Some(word);
+                    }
                 })
                 .on_new_window(|url, _features| {
                     if is_local(&url) {

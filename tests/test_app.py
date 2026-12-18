@@ -107,6 +107,7 @@ def test_jupyter_options():
     assert "--ServerApp.default_url=/gnclab" in argv
     assert "--LabApp.news_url=" in argv  # no calls to the internet
     assert "--ServerApp.ip=127.0.0.1" in argv  # never listens on the network by default
+    assert "--LabApp.expose_app_in_browser=True" in argv  # UX-03/04: save and open from the home page
 
 
 def test_extra_options_replace_the_defaults():
@@ -714,4 +715,78 @@ def test_no_zoom_calls_in_a_browser(browser, app_server):
     page = _home(browser, app_server, width=1280, height=860)
     page.keyboard.press("Control+Equal")
     assert page.is_hidden("#zoom-status")
+    page.close()
+
+
+# ---- never lose edits (UX-03, UX-04, UX-05) ---------------------------------------------
+
+def _open_code_and_type(page, text):
+    """Opens workspace/m01_attitude.py from the m01.L1 row and types at its end, unsaved."""
+    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Code").click()
+    editor = page.frame_locator("#lab").locator(".jp-FileEditor .cm-content").first
+    editor.wait_for(timeout=60000)
+    editor.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.type(text)
+    page.frame_locator("#lab").locator(".jp-mod-dirty").first.wait_for(timeout=10000)
+
+
+@pytest.fixture
+def stub_m01(app_server):
+    path = app_server["course"] / "workspace" / "m01_attitude.py"
+    original = path.read_bytes()
+    yield path
+    path.write_bytes(original)
+
+
+@ui
+def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
+    """UX-03: Check grades what the learner sees in the editor, not the last autosave."""
+    page = _home(browser, app_server, width=1280, height=860)
+    _open_code_and_type(page, "\n# SAVED-BEFORE-CHECK\n")
+    page.click("#tab-home")
+    page.locator("details.module[data-id=m01] tr").first.get_by_role(
+        "button", name="Check", exact=True).click()
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
+                           timeout=120000)
+    assert "SAVED-BEFORE-CHECK" in stub_m01.read_text(encoding="utf-8")
+    page.click("#panel-close")
+    page.close()
+
+
+@ui
+def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
+    """UX-04: a second link opens its file in the same JupyterLab: no reload, no lost edits."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Notebook").click()
+    lab = page.frame_locator("#lab")
+    lab.locator(".jp-NotebookPanel:not(.lm-mod-hidden)").first.wait_for(timeout=60000)
+    page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=30000)
+    page.evaluate("document.getElementById('lab').contentWindow.__sameLab = true")
+    page.click("#tab-home")
+    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Code").click()
+    lab.locator(".jp-FileEditor:not(.lm-mod-hidden)").first.wait_for(timeout=30000)
+    assert page.evaluate("document.getElementById('lab').contentWindow.__sameLab === true")
+    page.close()
+
+
+@ui
+def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, stub_m01):
+    """UX-05 and UX-01: before the desktop window closes (main.rs calls gnclabBeforeClose and
+    reads the title), open files are saved, and a running exam asks first."""
+    page = _home(browser, app_server, width=1280, height=860)
+    _open_code_and_type(page, "\n# SAVED-ON-CLOSE\n")
+    page.click("#tab-home")
+    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
+    page.wait_for_selector("#confirm", state="visible", timeout=5000)
+    assert page.title() == "gnclab-close:1:asking"
+    page.click("#confirm-keep")
+    page.wait_for_function("document.title === 'gnclab-close:1:stay'", timeout=5000)
+    assert "SAVED-ON-CLOSE" not in stub_m01.read_text(encoding="utf-8")   # the learner stays
+    page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
+    page.click("#confirm-stop")
+    page.wait_for_function("document.title === 'gnclab-close:2:close'", timeout=10000)
+    assert "SAVED-ON-CLOSE" in stub_m01.read_text(encoding="utf-8")
     page.close()
