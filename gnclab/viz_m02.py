@@ -42,7 +42,7 @@ def _sat_inertia(panel_deg, boom):
 
 def inertia_explorer():
     """Sliders: panel angle and boom length. Shows CM, principal moments and axes."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(panel_deg=0.0, boom=1.0):
         m, rc, I = _sat_inertia(panel_deg, boom)
@@ -108,7 +108,7 @@ def _polhode_paths_cached(I2):
 
 def polhode_explorer():
     """Polhodes on the momentum sphere for one |H| and several energies."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(I2=6.0, elev=20.0, azim=40.0):
         I = np.array([4.0, I2, 8.0])

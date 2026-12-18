@@ -40,7 +40,7 @@ def second_order_step(zeta=0.4, wn=2.0):
 
 def second_order_explorer():
     """Sliders for zeta and wn."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
     interact(second_order_step,
              zeta=slider("damping ratio zeta (-)", min=0.05, max=1.5, step=0.05, value=0.4),
              wn=slider("natural frequency wn (rad/s)", min=0.5, max=10, step=0.5, value=2.0))

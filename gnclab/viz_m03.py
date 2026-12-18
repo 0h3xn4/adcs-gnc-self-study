@@ -36,7 +36,7 @@ def conic_explorer():
 
     Shows the resulting conic, its energy, a and e.
     """
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     r0 = 7.0e6
     vc = np.sqrt(MU / r0)
@@ -98,7 +98,7 @@ def conic_explorer():
 
 def elements_explorer():
     """Sliders for the classical elements. Shows the orbit in 3-D with the node line."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(e=0.3, i_deg=50.0, raan_deg=40.0, argp_deg=60.0, nu_deg=30.0):
         a = 2.0e7

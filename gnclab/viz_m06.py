@@ -31,7 +31,7 @@ def _polar(rb):
 def linearization_banana():
     """Sliders: range, range noise, bearing noise. Shows the true distribution of a
     range/bearing fix in x-y (Monte Carlo) against its linearised Gaussian."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(range_m=100.0, sigma_range_m=2.0, sigma_bearing_deg=15.0):
         rng = np.random.default_rng(0)
@@ -90,7 +90,7 @@ def _wahba_spread_cached(angle_deg, noise_deg):
 def wahba_geometry():
     """Sliders: angle between two measured directions and their noise. Shows the
     scatter of the optimal attitude error about each body axis (scipy solver)."""
-    from ipywidgets import interact
+    from gnclab.viz import _live as interact
 
     def show(angle_deg=90.0, noise_deg=0.5):
         std = _wahba_spread(angle_deg, noise_deg)

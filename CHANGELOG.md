@@ -4,6 +4,41 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.1] - 2026-12-18
+
+Explorer pictures no longer flicker or jump while a slider moves, in the
+desktop app and in JupyterLab (Burki, 2026-12-18). The content and the
+numbers are the same.
+
+### Fixed
+
+- **No blank frames.** ipywidgets' `interact` cleared its output and put
+  in a new picture for every slider step. A new picture has no height
+  until the browser has decoded it, so for a frame the figure was gone
+  and the page below jumped up. The explorers now use a live panel
+  (`gnclab.viz._live`): the picture is an image widget whose data is
+  replaced in place, so the old picture stays until the new one is
+  ready, and the printed text is replaced in one step. Recorded in
+  WebKitGTK (the engine of the Linux app), 7 s of slider moves: before
+  26 blank-figure frames and 14 frames with the page below moving
+  (axis-angle explorer), after 0 and 0.
+- **No size jumps.** Each picture was cut to its own tight box, so it
+  changed width while tick labels and titles changed (9 of 14 explorers,
+  up to 37 px). The box now only grows (`gnclab.viz._render_png`), and
+  the first box has a margin at the sides, so every explorer keeps one
+  size over its whole slider range. The text below keeps its number of
+  lines.
+- **A little faster.** Later pictures are drawn into the known box at
+  once, without the layout pass of savefig "tight", and packed with
+  faster PNG settings (median redraw about 10 % shorter).
+
+### Changed
+
+- Explorer pictures have about 0.3 in more white space at the left and
+  right and 0.05 in at the top and bottom (the fixed box).
+- `tests/test_viz_live.py` checks that every explorer swaps its picture
+  in place, keeps its size and never clears its output.
+
 ## [0.21.0] - 2026-12-18
 
 The printable textbook and its answer booklet now follow the course's
