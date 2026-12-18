@@ -137,8 +137,8 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("--notes", default="")
 
     s = sub.add_parser("report", help="course reports: alignment (goals and their practice "
-                                      "and test items)")
-    s.add_argument("kind", choices=["alignment"])
+                                      "and test items), retention (delayed tests per lesson)")
+    s.add_argument("kind", choices=["alignment", "retention"])
     s.add_argument("module", nargs="?", type=_module_id, help="only this module, e.g. m01")
 
     s = sub.add_parser("reset", help="delete all progress (for a fresh copy of the course)")
@@ -216,6 +216,9 @@ def _main(argv: list[str] | None) -> int:
         from gnclab import state
         state.record_exam(a.module, a.score, a.kind, a.notes)
         print("Recorded.")
+    elif a.cmd == "report" and a.kind == "retention":
+        from gnclab.retention import report
+        print(report(a.module))
     elif a.cmd == "report":
         from gnclab.alignment import report
         print(report(a.module))
