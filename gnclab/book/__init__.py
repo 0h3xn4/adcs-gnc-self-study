@@ -3,18 +3,24 @@
 Builds two PDFs from the course sources, so the book never drifts from the
 course:
 
-* ``ADCS-GNC-Textbook.pdf``: one chapter per module. Each lesson becomes a
-  section (its text, the explorer figures, the programming exercise with the
-  function contracts, the derivations and the review questions). Each chapter
-  ends with numbered exercises and a chapter project (homework). No answers.
-* ``ADCS-GNC-Textbook-Answers.pdf``: the answers to the numbered numeric
-  exercises, with the same "why" line that ``gnclab drill`` prints after an
-  attempt. Nothing else: derivation targets, grader checks, interview key
-  points and reference code are never printed (the course checks those with
-  ``gnclab derive``, ``gnclab check`` and ``gnclab exam``).
+* ``ADCS-GNC-Textbook.pdf``: one chapter per module. A chapter starts with
+  an optional entry test. Each lesson becomes a section: goals (with the
+  items that practise each), recall-first problems, the text with a quick
+  check after each part, worked examples with fading rounds, the explorer
+  figures, the programming exercise with the function contracts, the
+  derivations and the review questions. Each chapter ends with numbered
+  exercises, a mixed review of this and earlier chapters and a chapter
+  project (homework). A learning record closes the book. No answers.
+* ``ADCS-GNC-Textbook-Answers.pdf``: the answers to every numbered problem,
+  with the same "why" line that ``gnclab drill`` prints after an attempt and
+  a next step (where to re-read). Nothing else: derivation targets, grader
+  checks, interview key points and reference code are never printed (the
+  course checks those with ``gnclab derive``, ``gnclab check`` and
+  ``gnclab exam``).
 
-The exercises are drill problems with fixed seeds (one per generator), so
-every build prints the same numbers and the answer booklet matches the book.
+All problems are drill problems with fixed seeds (``gnclab/book/practice.py``
+for the learning steps), so every build prints the same numbers and the
+answer booklet matches the book.
 
 Both PDFs are print-ready for a bound book (print on demand): DIN A4 pages
 (``--trim 17x24`` for the smaller European textbook format), a wide inner
@@ -44,6 +50,7 @@ from pathlib import Path
 import numpy as np
 
 from gnclab import __version__, answers, content
+from gnclab.book import practice
 from gnclab.model import Module, Problem
 
 HERE = Path(__file__).resolve().parent
@@ -113,9 +120,6 @@ SECTION_NAMES = {
 _FENCE = re.compile(r"^```(\w*)\s*$")
 _REL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:|#)[^)]+\)")
 _CHECK = re.compile(r"""check\(\s*["']([^"']+)["']\s*\)""")
-_TRY = re.compile(r"""try_it\(([^)]*)\)""")
-_RECALL = re.compile(r"""recall\(\s*["']([^"']+)["']""")
-_WORKED = re.compile(r"""worked_example\(\s*["']([^"']+)["']""")
 _DERIVE = re.compile(r"""derive\(\s*["']([^"']+)["'][^)]*\)\s*(?:#\s*symbols?:\s*(.*))?""")
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#$^~|])")
 
@@ -532,6 +536,7 @@ class _Ctx:
     fig_count: list[int] = field(default_factory=lambda: [0])
     viz_names: set[str] = field(default_factory=set)
     namespace: dict = field(default_factory=lambda: {"__name__": "__book__"})
+    cells: list = field(default_factory=list)      # printed learning steps, page order
 
 
 def _clean_text(line: str) -> str:
@@ -541,29 +546,14 @@ def _clean_text(line: str) -> str:
 def _code_md(lang: str, code: str, section: str | None, ctx: _Ctx) -> str:
     lesson = ctx.module.lessons[ctx.lesson_index]
     if lang == "python":
-        tries = _TRY.findall(code)
-        if tries and "from gnclab import try_it" in code:
-            ids = [i for args in tries for i in re.findall(r"""["']([^"']+)["']""", args)]
-            return _box("**Quick check:** " + ", ".join(f"`gnclab drill {i}`" for i in ids)
-                        + " (one problem each; the answer and the reason come after).")
-        recall_ids = _RECALL.findall(code)
-        if recall_ids and "from gnclab import recall" in code:
-            from gnclab.drills import prerequisites
-            rows = []
-            for lid in recall_ids:
-                titles = "; ".join(md_escape(content.concept(c).title) for c in prerequisites(lid))
-                rows.append(f"**Recall first:** `gnclab recall {lid}` (one problem each, from "
-                            f"earlier lessons: {titles}).")
-            return _box("\n\n".join(rows))
-        worked_ids = _WORKED.findall(code)
-        if worked_ids and "from gnclab import worked_example" in code:
-            from gnclab import worked
-            parts = []
-            for lid in worked_ids:
-                text = worked.full_text(worked.example(lid, worked.FULL_SEED))
-                parts.append(f"```text\n{text}\n```\n\n**Your turn:** `gnclab worked {lid}` "
-                             "(new numbers; the last steps are yours).")
-            return _box("\n\n".join(parts))
+        kind = practice.cell_kind(code) if section != "Drill it" else None
+        if kind:
+            items = ctx.cells.pop(0) if ctx.cells else []
+            if kind == "check":
+                return _check_md(items, lesson.id)
+            if kind == "recall":
+                return _recall_md(items, lesson.id)
+            return _worked_md(items, lesson.id)
         checks = _CHECK.findall(code)
         if checks and "from gnclab import check" in code:
             return _box("\n\n".join(f"**Check your code:** `gnclab check {c}`" for c in checks))
@@ -595,18 +585,100 @@ def _box(md: str) -> str:
     return f"::: check\n{md}\n:::"
 
 
+def _outer_box(md: str) -> str:
+    """A box that holds exercise blocks (the fence needs more colons than theirs)."""
+    return f":::: check\n{md}\n::::"
+
+
+def item_md(item: practice.Item) -> str:
+    """One printed problem: label, concept (and unit), the drill prompt."""
+    concept = content.concept(item.concept).title
+    unit = f"; unit: {md_escape(item.problem.unit)}" if item.problem.unit else ""
+    return "\n".join(["::: exercise", f"**{item.label}** *({md_escape(concept)}{unit})*", "",
+                      _prompt_md(item.problem.prompt), ":::"])
+
+
+# REVIEW (DID-B01..B03): guidance sentences of the printed learning steps,
+# draft of 2026-12-18 (no facts: they say how to use the problems).
+def _check_md(items: list[practice.Item], lesson_id: str) -> str:
+    if not items:
+        return ""
+    body = ["**Quick check.** Cover the text above and answer from memory. Then "
+            "compare with the answer booklet.", ""]
+    body += [item_md(it) + "\n" for it in items]
+    return _outer_box("\n".join(body).rstrip())
+
+
+def _recall_md(items: list[practice.Item], lesson_id: str) -> str:
+    if not items:
+        return ""
+    where = practice.where_list([it.concept for it in items])
+    body = ["**Recall first.** This section builds on earlier ones. Answer these "
+            "problems from memory before you read on. If one is wrong, look back at "
+            f"{md_escape(where)} first.", ""]
+    body += [item_md(it) + "\n" for it in items]
+    return _outer_box("\n".join(body).rstrip())
+
+
+def _worked_md(rounds: list[practice.Fading], lesson_id: str) -> str:
+    """The full worked example, then the fading rounds with blanks to fill in."""
+    from gnclab import worked
+    if lesson_id not in worked.lessons():
+        return ""
+    full = worked.full_text(worked.example(lesson_id, worked.FULL_SEED))
+    parts = ["**Worked example.** Read every step of this solved problem first.", "",
+             f"```text\n{full}\n```"]
+    for fr in rounds:
+        n = len(fr.hidden)
+        steps = "the last step is" if n == 1 else f"the last {n} steps are"
+        lines = [fr.example.problem, ""]
+        for k, step in enumerate(fr.example.steps):
+            if k in fr.hidden:
+                unit = f" ({step.unit})" if step.unit else ""
+                lines.append(f"Step {k + 1}. Your turn: {step.ask}{unit}\n"
+                             f"        Answer: ______________________")
+            else:
+                lines.append(f"Step {k + 1}. {step.text}")
+        parts += ["", "::: exercise",
+                  f"**{fr.label}** *(your turn {fr.round_no} of {len(rounds)}: new numbers, "
+                  f"{steps} yours)*", "", "```text\n" + "\n".join(lines) + "\n```", ":::"]
+    concept = content.concept(rounds[0].example.concept).title if rounds else ""
+    if concept:
+        parts += ["", f"Then solve the full task without steps: the quick check and the "
+                  f"exercises on *{md_escape(concept)}*."]
+    return _outer_box("\n".join(parts))
+
+
 def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True,
               drill_range: str = "") -> str:
     """One lesson Markdown file -> one textbook section."""
     lesson = module.lessons[index]
     src = (content_root() / lesson.source).read_text(encoding="utf-8")
     ctx = _Ctx(module, index, fig_dir, figures, drill_range)
+    ctx.cells = list(practice.chapter(module.id).cells.get(lesson.id, []))
+    goal_notes = goal_practice(module, lesson.id)
     out: list[str] = []
     section: str | None = None
     lines = src.splitlines()
     i = 0
     while i < len(lines):
         line = lines[i]
+        swap = next((new for old, new in _PRINT_PARAGRAPHS if line.startswith(old)), False)
+        if swap is not False:
+            while i < len(lines) and lines[i].strip():   # the whole notebook paragraph
+                i += 1
+            if swap:
+                out.append(swap.format(lesson=lesson.id))
+            continue
+        goal = _GOAL_LINE.match(line) if section is None else None
+        if goal and int(goal.group(1)) in goal_notes:
+            out.append(f"{line.rstrip()} {goal_notes[int(goal.group(1))]}")
+            i += 1
+            continue
+        if section is None and line.strip() == "**After this lesson you can:**":
+            out.append("**Learning goals.** After this section you can:")
+            i += 1
+            continue
         m = _FENCE.match(line)
         if m:
             lang, body = m.group(1), []
@@ -652,6 +724,68 @@ def lesson_md(module: Module, index: int, fig_dir: Path, *, figures: bool = True
     return "\n".join(out).strip() + "\n"
 
 
+# Notebook paragraphs -> print wording (None: dropped, the printed box has its own).
+# REVIEW (DID-B11): print wording draft of 2026-12-18 (no facts).
+_PRINT_PARAGRAPHS = [
+    ("**Recall first.**", None),
+    ("**Worked example.**", None),
+    ("Type your answers, then compare with the key points",
+     "Write your answers down, without notes. Then check them against the text of this "
+     "section and mark what you missed: a gap is a part to re-read, not a failure. In the "
+     "software, `gnclab selfcheck {lesson}` shows key points for some questions."),
+    ("After the lesson (optional):",
+     "After the section (optional): what was hardest, and what will you do about it? "
+     "Write one line in the learning record at the end of the book."),
+]
+_GOAL_LINE = re.compile(r"^(\d+)\. \S")
+
+
+def _num_ranges(labels: list[str]) -> str:
+    """["1.3", "1.4", "1.5", "1.9"] -> "1.3–1.5, 1.9"."""
+    out: list[list[str]] = []
+    for lab in labels:
+        head, _, n = lab.rpartition(".")
+        if out and out[-1][-1].rpartition(".")[0] == head and \
+                int(out[-1][-1].rpartition(".")[2]) + 1 == int(n):
+            out[-1].append(lab)
+        else:
+            out.append([lab])
+    return ", ".join(r[0] if len(r) == 1 else f"{r[0]}–{r[-1]}" for r in out)
+
+
+def goal_practice(module: Module, lesson_id: str) -> dict[int, str]:
+    """Goal number -> "*(practice: Checks 1.1, 1.2; Exercises 1.1–1.3; ...)*" (DID-B06).
+
+    From the goal links of ``gnclab/content/goals.py``; a goal that only the
+    module exam tests says so.
+    """
+    from gnclab import alignment
+
+    goal_rows, _orphans = alignment.rows(module.id)
+    cp = practice.chapter(module.id)
+    checks = [it for group in cp.checks.get(lesson_id, []) for it in group]
+    exs = exercises(module)
+    notes: dict[int, str] = {}
+    for row in (r for r in goal_rows if r.lesson == lesson_id):
+        parts = []
+        nums = [it.label.split()[1] for it in checks if it.concept in row.drills]
+        if nums:
+            parts.append(("Check " if len(nums) == 1 else "Checks ") + _num_ranges(nums))
+        nums = [e.number for e in exs if e.concept in row.drills]
+        if nums:
+            parts.append(("Exercise " if len(nums) == 1 else "Exercises ") + _num_ranges(nums))
+        if row.derivations:
+            parts.append(("Derivation " if len(row.derivations) == 1 else "Derivations ")
+                         + ", ".join(d.split(".", 1)[1] for d in row.derivations))
+        if row.code:
+            parts.append("programming exercise")
+        if parts:
+            notes[row.n] = f"*(practice: {'; '.join(parts)})*"
+        elif row.statements:
+            notes[row.n] = f"*(tested in the module exam, `gnclab exam {module.id}`)*"
+    return notes
+
+
 def _last_heading(out: list[str]) -> int:
     for j in range(len(out) - 1, -1, -1):
         if out[j].startswith("### "):
@@ -695,6 +829,7 @@ def _ranges(exs: list[Exercise], lesson_id: str) -> str:
 def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
     exs = exercises(module)
     parts = [f"# {module.title} {{#{module.id}}}", "", md_escape(module.summary.strip()), ""]
+    parts.append(entry_test_md(module))
     for i, lesson in enumerate(module.lessons):
         parts.append(lesson_md(module, i, fig_dir, figures=figures,
                                drill_range=_ranges(exs, lesson.id)))
@@ -726,6 +861,7 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
         parts.append(f"- {md_escape(lesson.title)}: implement the functions of the "
                      f"programming exercise in Section {_section_ref(module, lesson.id)}; "
                      f"check with `gnclab check {lesson.id}`.")
+    parts += ["", review_md(module)]
     project = content_root() / module.project
     if project.exists():
         ptitle, pbody = _shift_headings(project.read_text(encoding="utf-8"), 2)
@@ -737,6 +873,52 @@ def chapter_md(module: Module, fig_dir: Path, *, figures: bool = True) -> str:
     return "\n".join(parts).strip() + "\n"
 
 
+# REVIEW (DID-B04, DID-B07): guidance text of the entry test and the mixed
+# review, draft of 2026-12-18 (no facts: how to use the problems).
+def entry_test_md(module: Module) -> str:
+    """Entry test at the chapter start: one problem per concept, by section (DID-B07)."""
+    items = practice.chapter(module.id).entry
+    if not items:
+        return ""
+    parts = ["## Entry test (optional) {.unnumbered}", "",
+             f"Do you know parts of this chapter already? Solve these {len(items)} problems "
+             "without notes, before you read (about one minute each). The answers are in the "
+             "answer booklet. All problems of a section right: skim its text and its worked "
+             "example, and go on to its programming exercise (later chapters use that code). "
+             "A wrong answer only shows what the section will teach you: read the section.",
+             ""]
+    titles = {les.id: les.title for les in module.lessons}
+    current = None
+    for it in items:
+        if it.lesson != current:
+            current = it.lesson
+            parts += [f"**Section {practice.section_number(current)}: "
+                      f"{md_escape(titles[current])}**", ""]
+        parts += [item_md(it), ""]
+    return "\n".join(parts).rstrip() + "\n"
+
+
+def review_md(module: Module) -> str:
+    """Mixed review at the chapter end: spaced and interleaved (DID-B04)."""
+    items = practice.chapter(module.id).review
+    if not items:
+        return ""
+    ch = chapter_number(module)
+    back = sorted({chapter_number(content.module(it.concept.split(".")[0])) for it in items
+                   if not it.concept.startswith(module.id + ".")})
+    earlier = (f" and from Chapter{'s' if len(back) > 1 else ''} "
+               f"{', '.join(map(str, back))}" if back else "")
+    parts = ["## Mixed review", "",
+             f"Problems from this chapter{earlier}, mixed on purpose: first decide which "
+             "method each problem needs. Do this review at least one day after you finish "
+             "the chapter, without notes, and again about a week later. A section whose "
+             "problems you solve here counts as learned: write the date in the learning "
+             "record at the end of the book. Mark each wrong answer, re-read the part that "
+             "the answer booklet names, and solve the problem again the next day.", ""]
+    parts += [item_md(it) + "\n" for it in items]
+    return "\n".join(parts).rstrip() + "\n"
+
+
 def _section_ref(module: Module, lesson_id: str) -> str:
     for i, lesson in enumerate(module.lessons):
         if lesson.id == lesson_id:
@@ -744,35 +926,60 @@ def _section_ref(module: Module, lesson_id: str) -> str:
     return lesson_id
 
 
+# REVIEW (DID-B05, DID-B09): "How to use" texts, draft of 2026-12-18. The
+# claims about learning are those of `gnclab why` (gnclab/why.py, same
+# references); everything else says how to use the book.
 def _front_md(answers_book: bool) -> str:
     if answers_book:
         return (
             "# How to use this booklet {.unnumbered}\n\n"
-            "This booklet gives the answers to the numbered numeric exercises of the "
-            "textbook, as `gnclab drill` prints them after an attempt: the value, "
-            "then the governing relation. Try each exercise first. The tolerance is "
-            "0.2 % of the answer unless the exercise says otherwise.\n\n"
-            "It has no answers to the derivation problems, the programming exercises, "
-            "the chapter projects or the module exams. Check those with `gnclab derive`, "
+            "This booklet gives the answers to the numbered problems of the textbook: the "
+            "entry tests, the recall problems, the worked-example rounds, the quick checks, "
+            "the chapter exercises and the mixed reviews. Each answer has the value as "
+            "`gnclab drill` prints it after an attempt, the reason (the governing relation) "
+            "and the next step: where to re-read if your answer was wrong. Try each problem "
+            "first, without looking. The tolerance is 0.2 % of the answer unless the problem "
+            "says otherwise.\n\n"
+            "A wrong answer is a normal step of learning, not a mark against you. Mark it, "
+            "re-read the part that the next step names, and solve the problem again the next "
+            "day. There are no points and no penalty: only the delayed repeat counts.\n\n"
+            "It has no answers to the derivation problems, the programming exercises, the "
+            "chapter projects or the module exams. Check those with `gnclab derive`, "
             "`gnclab check`, a self-review against the project's acceptance criteria, and "
             "`gnclab exam`.\n"
         )
+    from gnclab import why
+    points = "\n".join(f"- {md_escape(p)}" for p in why.POINTS)
+    refs = "\n".join(f"- {md_escape(r)}" for r in why.REFERENCES)
     return (
         "# How to use this book {.unnumbered}\n\n"
-        "Each chapter is one module of the course. Each section is one lesson. A "
-        "section has the same parts as the lesson notebook:\n\n"
-        "- the text, with the conventions and definitions you need;\n"
+        "Each chapter is one module of the course. Each section is one lesson. A chapter "
+        "starts with an optional **entry test**: one problem per idea. If you solve all "
+        "problems of a section, skim that section and go on to its programming exercise.\n\n"
+        "Each section follows the same pattern:\n\n"
+        "- **Learning goals**: what you can do after the section, and which problems "
+        "practise each goal;\n"
+        "- **Recall first**: problems on the earlier sections that this one builds on;\n"
+        "- the text, in short parts. After each part a **quick check** asks a problem on "
+        "it. Cover the text and answer from memory;\n"
+        "- **Worked example** (some sections): a problem solved step by step, then the "
+        "same kind of problem with new numbers, first with the last step left to you, then "
+        "the last two steps;\n"
         "- **Explore**: figures from the lesson's explorers (in the notebook you can "
         "move the sliders);\n"
         "- **Programming exercise**: the functions you implement in `workspace/`, with "
         "their contracts, and the command that grades them;\n"
         "- **Derivations**: paper first, then check the final result;\n"
-        "- **Check yourself**: answer aloud, without notes.\n\n"
+        "- **Check yourself**: write your answers without notes, then compare with the "
+        "text.\n\n"
         "Each chapter ends with **exercises** (numeric problems, derivation problems, "
-        "programming problems) and a **chapter project** to hand in as homework.\n\n"
+        "programming problems), a **mixed review** of this and earlier chapters, and a "
+        "**chapter project** to hand in as homework.\n\n"
         "How to check your work:\n\n"
         "| Work | Check |\n| --- | --- |\n"
-        "| Numeric exercise | the separate answer booklet, or fresh numbers with `gnclab drill` |\n"
+        "| Entry test, recall, quick check, worked example, exercise, mixed review | the "
+        "separate answer booklet (answer, reason, next step), or fresh numbers with "
+        "`gnclab drill` |\n"
         "| Derivation | `gnclab derive <id> \"<your result>\"` |\n"
         "| Programming exercise | `gnclab check <lesson>` |\n"
         "| Chapter project | self-review against its acceptance criteria |\n"
@@ -780,18 +987,71 @@ def _front_md(answers_book: bool) -> str:
         "7/10 passes) |\n\n"
         "The book prints no derivation results and no reference code on purpose: "
         "the key step of each exercise is yours. Source references such as "
-        "\"M&C Eq. 2.81\" point to the books listed in the glossary.\n"
+        "\"M&C Eq. 2.81\" point to the books listed in the glossary.\n\n"
+        "## Why this book makes you recall, wait and mix {.unnumbered}\n\n"
+        "The book asks you to answer from memory before you look, to come back to a "
+        "chapter after a gap, and to solve mixed problems. This feels slower than reading "
+        "again. It is on purpose:\n\n"
+        f"{points}\n\n"
+        "So: answer each quick check before you read on, do each mixed review a day after "
+        "the chapter and again a week later, and solve wrong problems again the next day. "
+        "A section is **learned** when you solve its problems again after at least one "
+        "day; until then it is **due for review**. Keep track in the learning record at "
+        "the end of the book. The course software does the scheduling for you: "
+        "`gnclab review`.\n\n"
+        f"References:\n\n{refs}\n"
     )
 
 
-def _appendix_md() -> str:
+def _appendix_md(modules: list[Module] | None = None) -> str:
     parts = ["\\appendix", ""]
     for name, title in (("conventions.md", "Conventions"), ("glossary.md", "Glossary")):
         path = content_root() / "docs" / name
         if path.exists():
             _t, body = _shift_headings(path.read_text(encoding="utf-8"), 0)
             parts += [f"# {title}", "", body, ""]
+    parts.append(learning_record_md(modules or list(content.MODULES.values())))
     return "\n".join(parts)
+
+
+WEEKS = 16      # rows of the weekly goal table
+
+
+# REVIEW (DID-B10): learning-record wording, draft of 2026-12-18 (no facts).
+def learning_record_md(modules: list[Module]) -> str:
+    """A hand-kept record (DID-B10): weekly goal, and per section the date it was
+    practised, learned (solved again after at least a day) and due again."""
+    row = r"\rule{0pt}{7mm}"
+    sec_rows = []
+    for m in modules:
+        for i, lesson in enumerate(m.lessons):
+            sec_rows.append(f"{row}{chapter_number(m)}.{i + 1} {_tex_escape(lesson.title)} "
+                            "& & & & \\\\ \\hline")
+    return "\n".join([
+        "# Learning record", "",
+        "Keep this record by hand. The course software keeps the same record for you "
+        "(`gnclab status`, `gnclab report retention`).", "",
+        "## Weekly goal", "",
+        f"My goal: {md_escape('_' * 12)} minutes of study per week. Each week, write "
+        "down the minutes you planned and the minutes you studied.", "",
+        "\\begin{longtable}{|p{0.1\\linewidth}|p{0.17\\linewidth}|p{0.17\\linewidth}|"
+        "p{0.42\\linewidth}|}",
+        "\\hline \\textbf{Week} & \\textbf{Planned (min)} & \\textbf{Studied (min)} & "
+        "\\textbf{Sections} \\\\ \\hline \\endhead",
+        "\n".join(f"{row}{w} & & & \\\\ \\hline" for w in range(1, WEEKS + 1)),
+        "\\end{longtable}", "",
+        "## Sections", "",
+        "*Practised*: the date when you first solved the section's quick checks. "
+        "*Learned*: the date when you solved its problems again after at least one day "
+        "(mixed review). *Due*: when to solve them again (about a week later, then about a month later). "
+        "*Note*: your answer to the reflection question of the section (optional).", "",
+        "\\begin{longtable}{|p{0.36\\linewidth}|p{0.12\\linewidth}|p{0.12\\linewidth}|"
+        "p{0.12\\linewidth}|p{0.14\\linewidth}|}",
+        "\\hline \\textbf{Section} & \\textbf{Practised} & \\textbf{Learned} & "
+        "\\textbf{Due} & \\textbf{Note} \\\\ \\hline \\endhead",
+        *sec_rows,
+        "\\end{longtable}", "",
+    ])
 
 
 # Title pages, contents and "How to use" (the PDF); \gnclabtitlepages is
@@ -803,7 +1063,7 @@ def book_md(fig_dir: Path, *, figures: bool = True, modules: list[str] | None = 
     mods = [m for mid, m in content.MODULES.items() if not modules or mid in modules]
     parts = [*_FRONT, _front_md(False), "\\mainmatter", ""]
     parts += [chapter_md(m, fig_dir, figures=figures) for m in mods]
-    parts.append(_appendix_md())
+    parts.append(_appendix_md(mods))
     parts += ["\\backmatter", "", "\\printindex", ""]
     return with_index("\n\n".join(parts))
 
@@ -906,19 +1166,80 @@ def with_index(md: str, terms: list[str] | None = None) -> str:
     return "\n".join(out)
 
 
+def _why_md(problem: Problem, concept_id: str) -> str:
+    module = content.module(concept_id.split(".")[0])
+    why = safe_why(problem.why, module)
+    if why:
+        return f"*Why:* {md_escape(why)}"
+    return ("*Why:* not printed: it is the result of a derivation problem "
+            "(check that with `gnclab derive`).")
+
+
+# REVIEW (DID-B05): next-step wording of the booklet, draft of 2026-12-18 (no facts).
+def _next_md(concept_id: str, kind: str = "") -> str:
+    where = md_escape(practice.where_taught(concept_id))
+    if kind == "entry":
+        return (f"*Next:* right: you may skim {where}. Wrong: read it; it teaches this."
+                if where else "*Next:* wrong: read the section.")
+    if not where:
+        return "*Next:* right: go on. Wrong: solve it again tomorrow."
+    return (f"*Next:* right: go on. Wrong: re-read {where}, then solve the problem again "
+            "without looking, and once more the next day.")
+
+
+def _answer_md(label: str, problem: Problem, concept_id: str, kind: str = "") -> list[str]:
+    return ["::: exercise", f"**{label}** {md_escape(answer_text(problem))}", "",
+            _why_md(problem, concept_id), "", _next_md(concept_id, kind), ":::", ""]
+
+
+def _fading_answer_md(fr: practice.Fading) -> list[str]:
+    """Answer of a fading round: each blank step, with the full step text as the reason."""
+    vals = []
+    for k in fr.hidden:
+        step = fr.example.steps[k]
+        unit = f" {step.unit}" if step.unit else ""
+        vals.append(f"Step {k + 1}: {answers.fmt(step.value, step.atol, step.rtol)}{unit}")
+    reasons = " ".join(f"Step {k + 1}. {fr.example.steps[k].text}" for k in fr.hidden)
+    where = practice.where_taught(fr.example.concept)
+    nxt = (f"*Next:* right: solve the quick check and the exercises without steps. Wrong: "
+           f"compare with the full worked example step by step"
+           + (f" and re-read {md_escape(where)}" if where else "") + ".")
+    return ["::: exercise", f"**{fr.label}** {md_escape('; '.join(vals))}", "",
+            f"*Why:* {md_escape(reasons)}", "", nxt, ":::", ""]
+
+
 def answers_md(modules: list[str] | None = None) -> str:
     mods = [m for mid, m in content.MODULES.items() if not modules or mid in modules]
     parts = [*_FRONT, _front_md(True), "\\mainmatter", ""]
     for m in mods:
+        cp = practice.chapter(m.id)
         parts += [f"# {m.title}", ""]
+        if cp.entry:
+            parts += ["## Entry test {.unnumbered}", "",
+                      "All problems of a section right: skim that section and go on to its "
+                      "programming exercise. Any wrong: read the section.", ""]
+            for it in cp.entry:
+                parts += _answer_md(it.label, it.problem, it.concept, "entry")
+        parts += ["## In the text {.unnumbered}", ""]
+        for i, lesson in enumerate(m.lessons):
+            parts += [f"### Section {chapter_number(m)}.{i + 1}: {md_escape(lesson.title)} "
+                      "{.unnumbered}", ""]
+            for it in cp.in_text(lesson.id):
+                if isinstance(it, practice.Fading):
+                    parts += _fading_answer_md(it)
+                else:
+                    parts += _answer_md(it.label, it.problem, it.concept)
+            parts += [f"*Check yourself:* no printed answers. Compare what you wrote with "
+                      f"the text of Section {chapter_number(m)}.{i + 1}; in the software, "
+                      f"`gnclab selfcheck {lesson.id}` shows key points for some questions.",
+                      ""]
+        parts += ["## Exercises {.unnumbered}", ""]
         for ex in exercises(m):
-            parts += ["::: exercise", f"**{ex.number}** {md_escape(answer_text(ex.problem))}", ""]
-            why = safe_why(ex.problem.why, m)
-            if why:
-                parts += [f"*Why:* {md_escape(why)}", ":::", ""]
-            else:
-                parts += ["*Why:* not printed: it is the result of a derivation problem "
-                          "(check that with `gnclab derive`).", ":::", ""]
+            parts += _answer_md(ex.number, ex.problem, ex.concept)
+        if cp.review:
+            parts += ["## Mixed review {.unnumbered}", ""]
+            for it in cp.review:
+                parts += _answer_md(it.label, it.problem, it.concept)
     return "\n".join(parts)
 
 
