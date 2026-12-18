@@ -4,6 +4,65 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-18
+
+Desktop app GUI/UX plan, items 6 to 16. Learning content and grading are
+unchanged.
+
+### Added
+
+- **Continue on Home.** A Continue button opens the last lesson, code file
+  or lecture (at its position). Home shows the course total ("12/42
+  lessons done · 2/10 exams passed"). Lessons and lectures link to each
+  other; watched lectures are marked.
+- **Course tree on the left** of Home and Lectures (course > module >
+  lesson, with status). Home shows one module at a time. In JupyterLab
+  the tree opens from "Course" in the lesson bar.
+- **Help panel on the right**, the same on every tab: a Help button and F1.
+  It explains the tool only, never lesson content.
+- **Busy sign and Cancel.** A check or notebook build shows a busy sign
+  after 1 s, the elapsed time and Cancel after 10 s (new route
+  `POST /gnclab/api/cancel`; stops the command and its child processes).
+  A lecture download can be cancelled. A check shows no percent: the
+  grader does not report how far it is.
+- **Resizable panels.** The output panel, the course tree and the help
+  panel have separators: drag, click (three sizes), or arrow keys.
+- **Desktop menu bar** (File, View with zoom, Help) and a window title that
+  names the view. Shortcuts Alt+1/2/3 (views) and Ctrl+Shift+Enter (check).
+- **Undo** for "Delete offline copy" (8 s).
+
+### Changed
+
+- **One next-step button per lesson**; the other actions are in a "More"
+  list. Home has at most 124 controls (was 263). "Notebook" is now "Open
+  lesson".
+- **One set of terms.** Next steps use the button words (Check, Drill,
+  Derive, Review now, Take the exam) and lesson and file names instead of
+  command lines and paths.
+- **Error messages** say what happened, the cause and the next step. A
+  damaged or locked progress file shows its own message with "Try again"
+  instead of "Unhandled error" (overview route answers HTTP 409).
+- **Screen readers and keyboard.** View buttons are a navigation with
+  `aria-current`; each action names its lesson or module; status marks
+  have names; the end of a check is announced; every control has a 2 px
+  focus ring.
+- **Subtitles are off at first**; a Subtitles button turns them on and the
+  choice is kept.
+- No Refresh button: Home loads again when shown or when the window gets
+  the focus back.
+- JupyterLab hides the extension manager, debugger and property inspector.
+- Colours, fonts, sizes and timing limits are in one place
+  (`gnclab/app/static/tokens.css` and a `TIMING` table in `app.js`).
+- Display settings in `.gnclab/ui.json` gain keys for lecture positions,
+  watched lectures, the last place, panel sizes, help and subtitles.
+  Lecture positions saved before (browser storage, lost at each start) are
+  not carried over.
+
+### Fixed
+
+- Continue no longer opens the previous file while JupyterLab restores its
+  layout.
+
 ## [0.17.0] - 2026-12-18
 
 ### Added
