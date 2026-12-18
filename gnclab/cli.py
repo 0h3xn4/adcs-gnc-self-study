@@ -113,6 +113,8 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("lesson")
     s.add_argument("--seed", type=int)
 
+    sub.add_parser("why", help="why spaced, mixed and difficult practice helps")
+
     s = sub.add_parser("reflect", help="optional note after a lesson: what was hardest, and "
                                        "what will you do about it")
     s.add_argument("lesson")
@@ -226,6 +228,9 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "entry":
         from gnclab.drills import entry
         entry(a.lesson, a.seed)
+    elif a.cmd == "why":
+        from gnclab.why import text
+        print(text())
     elif a.cmd == "reflect":
         from gnclab.reflect import run as run_reflect
         run_reflect(a.lesson, " ".join(a.text) if a.text else None)

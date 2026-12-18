@@ -212,6 +212,7 @@ def review(limit: int = 15, seed: int | None = None) -> None:
                   "again, or use -n).")
         else:
             print(f"{len(due)} concept(s) due for review.")
+        print("(Why reviews come back later and feel hard: `gnclab why`.)")
         from gnclab.reflect import notes_for
         for lid, note in notes_for(due[:limit]):
             print(f"  Your note on {lid} ({note['date']}): {note['text']}")
