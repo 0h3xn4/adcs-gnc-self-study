@@ -25,6 +25,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (which lost unsaved edits). JupyterLab saves every 15 s (was 120 s).
   Closing the window saves the open files first; during an exam it asks.
 
+### Fixed
+
+- **Windows installer icon.** The setup `.exe` and the uninstaller now show
+  the ADCS Academy icon instead of the NSIS default.
+
 ## [0.16.0] - 2026-12-17
 
 ### Changed
