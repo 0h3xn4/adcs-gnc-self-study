@@ -313,7 +313,7 @@ def test_every_printed_problem_has_one_answer_in_the_booklet(book_text, answers_
 def test_each_quick_check_cell_is_printed_as_problems(book_text):
     """A quick check after a text segment is a printed problem, not a pointer (DID-B01)."""
     assert "**Quick check:** `gnclab drill" not in book_text
-    assert "`gnclab recall " not in book_text and "**Your turn:** `gnclab worked" not in book_text
+    assert "**Your turn:** `gnclab worked" not in book_text
     cells = sum(len(ids) for m in content.MODULES.values() for les in m.lessons
                 for kind, ids in book.practice.page_cells(les.source) if kind == "check")
     assert len(re.findall(r"^\*\*Check \d+\.\d+\*\* ", book_text, re.M)) == cells >= 100

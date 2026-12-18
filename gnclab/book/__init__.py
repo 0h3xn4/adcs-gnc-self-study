@@ -615,7 +615,7 @@ def _recall_md(items: list[practice.Item], lesson_id: str) -> str:
     where = practice.where_list([it.concept for it in items])
     body = ["**Recall first.** This section builds on earlier ones. Answer these "
             "problems from memory before you read on. If one is wrong, look back at "
-            f"{md_escape(where)} first.", ""]
+            f"{md_escape(where)} first. In the software: `gnclab recall {lesson_id}`.", ""]
     body += [item_md(it) + "\n" for it in items]
     return _outer_box("\n".join(body).rstrip())
 
@@ -645,7 +645,8 @@ def _worked_md(rounds: list[practice.Fading], lesson_id: str) -> str:
     concept = content.concept(rounds[0].example.concept).title if rounds else ""
     if concept:
         parts += ["", f"Then solve the full task without steps: the quick check and the "
-                  f"exercises on *{md_escape(concept)}*."]
+                  f"exercises on *{md_escape(concept)}*. In the software, "
+                  f"`gnclab worked {lesson_id}` gives new numbers each time."]
     return _outer_box("\n".join(parts))
 
 

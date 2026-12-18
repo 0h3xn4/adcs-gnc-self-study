@@ -442,7 +442,8 @@ def test_book_shows_a_recall_box():
     from gnclab import book, content
     module = content.module("m01")
     md = book.lesson_md(module, 1, Path("unused"), figures=False)
-    assert "**Recall first:** `gnclab recall m01.L2`" in md and "recall(" not in md
+    assert "**Recall first.**" in md and "`gnclab recall m01.L2`" in md and "recall(" not in md
+    assert "**Recall 1.1** " in md and "**Recall 1.2** " in md     # printed problems
 
 
 # ---- DID-07: entry test, passed exams, less guidance when strong ------------------------
