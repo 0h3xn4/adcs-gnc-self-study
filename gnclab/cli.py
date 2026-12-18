@@ -113,6 +113,10 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("lesson")
     s.add_argument("--seed", type=int)
 
+    s = sub.add_parser("selfcheck", help="Check yourself with typed answers, then the key "
+                                         "points (practice, not graded)")
+    s.add_argument("lesson")
+
     s = sub.add_parser("recall", help="recall first: problems on what a lesson builds on")
     s.add_argument("lesson")
     s.add_argument("--seed", type=int)
@@ -210,6 +214,9 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "entry":
         from gnclab.drills import entry
         entry(a.lesson, a.seed)
+    elif a.cmd == "selfcheck":
+        from gnclab.selfcheck import run as run_selfcheck
+        run_selfcheck(a.lesson)
     elif a.cmd == "recall":
         from gnclab.drills import recall
         recall(a.lesson, a.seed)

@@ -236,6 +236,8 @@ derive("m04.D5", "...")   # symbol: i
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L2`.
+
 1. Why must a Sun-synchronous orbit be retrograde?
 2. Which elements have secular J2 rates, and which have none? Why?
 3. Your rate formula disagrees with a propagation by 0.5 %. Name two

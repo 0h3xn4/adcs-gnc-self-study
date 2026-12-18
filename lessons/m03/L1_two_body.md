@@ -228,6 +228,8 @@ derive("m03.D2", "...")   # symbols: mu, eps, h
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L1`.
+
 1. Why is the orbit planar? Why does it not precess?
 2. Two orbits have the same $a$ but different $e$. Compare their periods
    and their energies.

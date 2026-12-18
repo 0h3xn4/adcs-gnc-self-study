@@ -227,6 +227,8 @@ derive("m05.D2", "...")   # symbols: y1, y2, r1, r2
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L1`.
+
 1. Why does the sample covariance divide by $N-1$?
 2. You fuse a GNSS position ($\sigma$ = 5 m) with a radar position
    ($\sigma$ = 1 m). Which one dominates, and what is the fused $\sigma$?

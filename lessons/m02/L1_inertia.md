@@ -208,6 +208,8 @@ In a terminal: `gnclab drill m02.L1` (about 10 min, pen and calculator).
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L1`.
+
 1. Why does the parallel-axis shift always increase the moments?
 2. You add two inertia matrices from two CAD files. What must you check first?
 3. Your eigen-solver gives $\det = -1$. What do you do, and why is the result still correct?

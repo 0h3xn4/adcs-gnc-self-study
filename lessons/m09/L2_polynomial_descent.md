@@ -225,6 +225,8 @@ derive("m09.D4", "...")   # symbols: r, v, rf, vf, af, T
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L2`.
+
 1. Why does gravity not appear explicitly in the ZEM/ZEV form of the law?
 2. Why does the feedback law reproduce the open-loop profile? What breaks this in flight?
 3. Why does $\Delta v(t_f)$ have a minimum? What happens to it for large $t_f$?

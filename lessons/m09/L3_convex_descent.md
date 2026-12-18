@@ -231,6 +231,8 @@ derive("m09.D6", "...")   # symbols: m_wet, alpha, rho2, t
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L3`.
+
 1. Why is $\rho_1 \le \|\mathbf T\|$ non-convex? What does "lossless" mean?
 2. Why minimise $\int\sigma\,dt$ and not $\int\Gamma\,dt$ after the change of variables?
 3. Your solver says "infeasible" for $t_f = 30$ s. Give two possible physical reasons.

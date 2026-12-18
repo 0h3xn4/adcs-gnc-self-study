@@ -230,6 +230,8 @@ derive("m02.D8", "...")   # in z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L4`.
+
 1. Your RK4 drift halves when you halve $\Delta t$. What does that tell you?
 2. Why must the torque function get the stage time, not the step start time?
 3. Where is the gravity-gradient torque zero, and which of those attitudes is stable?

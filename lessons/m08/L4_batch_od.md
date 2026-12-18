@@ -215,6 +215,8 @@ derive("m08.D6", "...")   # symbols: dx, dy, dz, dvx, dvy, dvz
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L4`.
+
 1. Why must the state and the STM be integrated together?
 2. Your final normalised rms is 4. Name three possible causes.
 3. What does $P_0$ **not** contain, and why does that matter for a

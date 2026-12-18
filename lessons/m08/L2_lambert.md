@@ -223,6 +223,8 @@ derive("m08.D3", "...")   # symbol: z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L2`.
+
 1. For given $\mathbf r_1$, $\mathbf r_2$ and $\Delta t$, how many
    zero-revolution solutions are there? What selects one?
 2. Why does the universal-variable formula lose precision near $z = 0$,

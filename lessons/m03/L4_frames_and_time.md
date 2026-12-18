@@ -230,6 +230,8 @@ derive("m03.D8", "...")   # symbols: a, e, lat, h
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L4`.
+
 1. Why does GMST advance by about 361° per solar day?
 2. A colleague's ground track is shifted east by 0.25° compared with
    yours. Name two candidate causes.

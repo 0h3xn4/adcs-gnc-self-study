@@ -219,6 +219,8 @@ derive("m02.D4", "...")   # in I1, I2, I3, w1, w2, w3, h1, h2, h3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L2`.
+
 1. Why does a sign error in $\boldsymbol\omega\times I\boldsymbol\omega$ keep $T$ and $\|\mathbf H\|$ constant?
 2. A wheel spins at constant speed. Why does it still change the body's motion?
 3. Why does energy loss make the minor axis unstable, but not the major axis?

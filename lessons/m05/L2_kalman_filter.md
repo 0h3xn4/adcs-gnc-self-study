@@ -258,6 +258,8 @@ derive("m05.D4", "...")   # symbols: p, r, h, k
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L2`.
+
 1. Name three reasons to use the Joseph form.
 2. What does a Kalman filter with $Q = 0$ compute, and why does it stop
    tracking a manoeuvring target?

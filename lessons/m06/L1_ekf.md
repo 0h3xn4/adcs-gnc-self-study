@@ -244,6 +244,8 @@ derive("m06.D2", "...")   # symbols: q, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L1`.
+
 1. In the EKF, which quantities go through $f$ and $h$, and which through
    $F$ and $H$?
 2. Your EKF works in simulation but diverges when the target passes behind

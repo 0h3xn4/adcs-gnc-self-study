@@ -197,6 +197,8 @@ derive("m02.D6", "...")   # in It, Ia, wt, w3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L3`.
+
 1. Why are $\mathbf b_3$, $\boldsymbol\omega$ and $\mathbf H$ always coplanar?
 2. For an oblate spinner, which is larger: the angle ($\boldsymbol\omega$, $\mathbf b_3$) or the angle ($\mathbf H$, $\mathbf b_3$)?
 3. A thruster pushes on a spinning stage for 2 s. In which direction does the spin axis move?

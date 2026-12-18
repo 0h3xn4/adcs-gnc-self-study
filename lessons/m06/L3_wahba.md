@@ -182,6 +182,8 @@ derive("m06.D5", "...")   # symbols: s1, s2
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L3`.
+
 1. Which vector do you put first in TRIAD, and why?
 2. Why is the q-method answer the eigenvector of the **largest**
    eigenvalue, and what does the smallest one give?

@@ -221,6 +221,8 @@ derive("m05.D6", "...")   # symbols: qc, tau, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L3`.
+
 1. What are the units of $Q_c$ for white acceleration noise, and why is it
    not a covariance?
 2. Why is $GQ_cG^T\Delta t$ a poor $Q_d$ for the double integrator?

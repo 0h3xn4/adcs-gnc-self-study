@@ -260,6 +260,8 @@ derive("m05.D7", "...")   # symbols: q, r
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L4`.
+
 1. NEES or NIS: which one can you use on flight data, and why?
 2. Your average NEES is 10 for a 2-state filter. What is wrong, and what do
    you change first?

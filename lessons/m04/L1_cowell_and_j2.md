@@ -245,6 +245,8 @@ derive("m04.D2", "...")   # symbols: r, z, mu, J2, R
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L1`.
+
 1. Why is $v^2/2 - \mu/r$ not constant under J2, while $h_z$ is?
 2. Which assumption breaks energy conservation if you add $C_{2,2}$ and $S_{2,2}$?
 3. How do you show that your propagator tolerances are good enough,

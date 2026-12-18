@@ -227,6 +227,8 @@ derive("m03.D7", "...")   # symbols: a, r0, dE
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L3`.
+
 1. Why does Newton's method struggle for $e \to 1$ near periapsis? What
    did you do about it?
 2. Why are $f$ and $g$ enough to describe the motion? Which conservation

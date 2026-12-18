@@ -186,6 +186,8 @@ derive("m01.D3", "...")   # symbols: theta, phi, w1, w2, w3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L2`.
+
 1. Why does `arctan(y/x)` fail for yaw, and what does `atan2` fix?
 2. At $\theta = 90°$, what can you still measure about yaw and roll?
 3. Is there a set of three angles without any singularity? Why not?

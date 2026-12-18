@@ -200,6 +200,8 @@ your code). The concepts then go into your review queue.
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L1`.
+
 1. Why is row *i* of `A_BN` equal to $\mathbf b_i$ in N components?
 2. You have `A_BN` and `A_CN`. Give `A_CB`.
 3. Why is `arccos((trace - 1)/2)` a poor choice for tiny angles?

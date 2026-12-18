@@ -254,6 +254,8 @@ other.
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L2`.
+
 1. Why does the D term act on $y$ and not on $e$?
 2. Your loop has $PM = 50°$ at 20 rad/s. How much extra delay does it
    tolerate? How would you find what a 100 Hz sample-and-hold costs in

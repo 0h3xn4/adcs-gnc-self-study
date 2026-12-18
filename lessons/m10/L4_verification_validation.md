@@ -248,6 +248,8 @@ derive("m10.D8", "...")   # symbols: k, n, z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L4`.
+
 1. 100 runs, 100 passes. What can you claim at 95 % confidence?
 2. Which requirement in this module can SIL never verify, and why?
 3. A run fails once in 500. Your colleague reruns it with a new seed and it

@@ -220,6 +220,8 @@ derive("m09.D2", "...")   # symbols: p, q, r, t
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L1`.
+
 1. Why does a launcher fly a gravity turn in the atmosphere, but not in vacuum?
 2. Which assumption makes $\lambda_h$ constant? Which one makes $\lambda_x = 0$?
 3. Your flat-planet solution flies a lunar ascent to orbital speed. What is wrong with it?

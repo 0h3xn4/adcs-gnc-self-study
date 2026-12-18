@@ -244,6 +244,8 @@ derive("m10.D2", "...")   # symbols: g, theta
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L1`.
+
 1. Why do we write Newton's law in N but Euler's equation in B?
 2. A colleague's simulator falls up when the rotors stop. Name two
    possible causes.

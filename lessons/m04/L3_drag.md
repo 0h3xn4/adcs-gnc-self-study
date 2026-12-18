@@ -235,6 +235,8 @@ derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L3`.
+
 1. Drag removes energy, but the satellite speeds up. Explain.
 2. Your lifetime estimate is 6 years. What range would you report, and why?
 3. Which is affected more by drag: a solar panel edge-on or face-on to

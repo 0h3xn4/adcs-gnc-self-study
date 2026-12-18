@@ -232,6 +232,8 @@ derive("m08.D4", "...")   # symbols: mu, r, tau
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L3`.
+
 1. Why does Gibbs fail for closely spaced vectors although it is "exact"?
 2. Why must the observer positions in Gauss's method be inertial, and
    different at each time?

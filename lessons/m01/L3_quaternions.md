@@ -191,6 +191,8 @@ derive("m01.D5", "...")   # symbol: dth
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L3`.
+
 1. Why do flight codes prefer quaternions to Euler angles? Name one cost.
 2. Your controller sometimes turns 350 deg instead of 10 deg. Why?
 3. A colleague's code gives the inverse attitude of yours. What do you

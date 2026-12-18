@@ -239,6 +239,8 @@ derive("m06.D7", "...")   # symbols: b1, b2, b3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L4`.
+
 1. Why three attitude error states and not four?
 2. What goes wrong if you apply the reset on the other side of $\hat q$?
 3. Your NEES is far above the band from the start. Name three possible causes.

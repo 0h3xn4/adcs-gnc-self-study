@@ -254,6 +254,8 @@ derive("m08.D8", "...")   # symbols: n, x0
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L5`.
+
 1. A colleague's relative velocities differ from yours by about 1 m/s at
    1 km range. What do you check first?
 2. Why does a lower orbit move ahead, although "lower" means "behind" in

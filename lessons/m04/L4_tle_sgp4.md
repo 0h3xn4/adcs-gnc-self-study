@@ -264,6 +264,8 @@ project and the exam.
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L4`.
+
 1. Why must you not use TLE elements as osculating initial conditions?
 2. What goes wrong if you treat TEME as J2000?
 3. Your station sees the satellite 2 minutes earlier than predicted.

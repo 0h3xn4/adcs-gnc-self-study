@@ -236,6 +236,8 @@ derive("m07.D6", "...")   # symbols: J, Kp, Kd
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L4`.
+
 1. Your satellite sometimes turns 350° instead of 10°. Name the cause and
    two fixes.
 2. Why is the gyroscopic term not needed for convergence in regulation,

@@ -259,6 +259,8 @@ derive("m10.D4", "...")   # symbols: k, b, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L2`.
+
 1. Your SIL passes, but the controller reads `scenario["plant"]["m"]`.
    What is wrong?
 2. Why can a quadrotor accelerometer not tell a 10 deg bank from level

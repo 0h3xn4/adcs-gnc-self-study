@@ -225,6 +225,8 @@ derive("m06.D4", "...")   # symbols: K, tau
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L2`.
+
 1. You double the gyro sample rate. What happens to the per-sample noise,
    and to the angle error after one minute?
 2. Why can a gyro + accelerometer filter not estimate yaw?

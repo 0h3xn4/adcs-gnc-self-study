@@ -203,6 +203,8 @@ derive("m06.D8", "...")   # symbols: s, alpha, beta, kappa
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L5`.
+
 1. Why is the UT mean of $\mathbf x^TM\mathbf x$ exact, and the EKF
    prediction not?
 2. What happens to the weights for very small $\alpha$? Is that a problem?

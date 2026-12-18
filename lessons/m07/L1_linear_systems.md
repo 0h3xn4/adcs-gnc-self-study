@@ -226,6 +226,8 @@ derive("m07.D2", "...")   # symbol: zeta
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L1`.
+
 1. You linearised a model and the controller works in simulation. When does
    the linear model stop being valid? How would you check?
 2. Why does a central difference beat a forward difference? Why can a

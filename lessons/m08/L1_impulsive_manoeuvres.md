@@ -224,6 +224,8 @@ derive("m08.D1", "...")   # symbols: mu, r1, r2
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L1`.
+
 1. Why is it wrong to add propellant masses of separate burns computed
    from the same initial mass?
 2. Where in an orbit do you change the plane, and why?

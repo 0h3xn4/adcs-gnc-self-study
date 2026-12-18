@@ -245,6 +245,8 @@ derive("m07.D8", "...")   # symbols: wi, k
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L5`.
+
 1. Why must the outer loop be slower than the inner loop? What happens if
    it is not?
 2. Which motors speed up for a positive yaw torque in this geometry? Why?

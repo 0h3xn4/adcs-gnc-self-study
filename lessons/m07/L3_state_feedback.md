@@ -260,6 +260,8 @@ derive("m07.D5", "...")   # symbols: a, b, q, r
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L3`.
+
 1. Pole placement and LQR both give a $K$. Name two reasons to prefer LQR.
 2. Why does integral action remove the steady-state error for any
    constant disturbance?

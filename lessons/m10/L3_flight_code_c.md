@@ -229,6 +229,8 @@ derive("m10.D6", "...")   # symbols: ki, dt, z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L3`.
+
 1. Why is a `static` variable inside a filter function a problem for a
    redundant flight computer?
 2. Your C and Python outputs differ by 3e-8. Bug or round-off? How do you

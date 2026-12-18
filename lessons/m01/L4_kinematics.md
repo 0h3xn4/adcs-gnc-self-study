@@ -200,6 +200,8 @@ derive("m01.D6", "...")
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L4`.
+
 1. Why does $\delta q$ compose on the left and not on the right?
 2. You integrate gyro data at 100 Hz. Which integrator, and why?
 3. Why does forward Euler make $\|q\|$ grow, never shrink? (Hint: $q^T\dot q = 0$.)

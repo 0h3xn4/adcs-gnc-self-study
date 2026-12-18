@@ -214,6 +214,8 @@ derive("m03.D4", "...")   # symbols: e, nu
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L2`.
+
 1. Which sign test fixes the quadrant of $\nu$, and why does it work?
 2. A GEO satellite has $e = 2\times10^{-4}$ and $i = 0.02°$. Which
    elements would you trust, and which would you report instead?
