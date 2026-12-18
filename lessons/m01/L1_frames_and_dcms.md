@@ -75,6 +75,15 @@ for $R_1(a)$ and $R_2(a)$. Watch $R_2$: its $+\sin a$ sits **below** the
 diagonal. Rule: $+\sin$ is at the cyclic position (1,2), (2,3) or (3,1).
 You can check all three against the 3-2-1 example in M&C §2.9.6.
 
+**Worked example.** The cell below shows one problem solved step by step.
+Then it gives new numbers and leaves the last steps to you, one more step
+each round. Terminal: `gnclab worked m01.L1`.
+
+```python
+from gnclab import worked_example
+worked_example("m01.L1")   # worked example: all steps first, then the last steps are yours
+```
+
 ```python
 from gnclab import try_it
 try_it("m01.elementary", "m01.composition")   # quick check: the answer and the reason come after

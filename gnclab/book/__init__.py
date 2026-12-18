@@ -114,6 +114,7 @@ _FENCE = re.compile(r"^```(\w*)\s*$")
 _REL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:|#)[^)]+\)")
 _CHECK = re.compile(r"""check\(\s*["']([^"']+)["']\s*\)""")
 _TRY = re.compile(r"""try_it\(([^)]*)\)""")
+_WORKED = re.compile(r"""worked_example\(\s*["']([^"']+)["']""")
 _DERIVE = re.compile(r"""derive\(\s*["']([^"']+)["'][^)]*\)\s*(?:#\s*symbols?:\s*(.*))?""")
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#$^~|])")
 
@@ -544,6 +545,15 @@ def _code_md(lang: str, code: str, section: str | None, ctx: _Ctx) -> str:
             ids = [i for args in tries for i in re.findall(r"""["']([^"']+)["']""", args)]
             return _box("**Quick check:** " + ", ".join(f"`gnclab drill {i}`" for i in ids)
                         + " (one problem each; the answer and the reason come after).")
+        worked_ids = _WORKED.findall(code)
+        if worked_ids and "from gnclab import worked_example" in code:
+            from gnclab import worked
+            parts = []
+            for lid in worked_ids:
+                text = worked.full_text(worked.example(lid, worked.FULL_SEED))
+                parts.append(f"```text\n{text}\n```\n\n**Your turn:** `gnclab worked {lid}` "
+                             "(new numbers; the last steps are yours).")
+            return _box("\n\n".join(parts))
         checks = _CHECK.findall(code)
         if checks and "from gnclab import check" in code:
             return _box("\n\n".join(f"**Check your code:** `gnclab check {c}`" for c in checks))

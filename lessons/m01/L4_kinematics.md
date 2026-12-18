@@ -88,6 +88,15 @@ over time and re-normalise "if needed" (Solà 2017, p. 52). M&C normalise
 quaternion estimates explicitly "for numerical precision" after each filter
 update (§5.8, p. 222).
 
+**Worked example.** The cell below shows one problem solved step by step.
+Then it gives new numbers and leaves the last steps to you, one more step
+each round. Terminal: `gnclab worked m01.L4`.
+
+```python
+from gnclab import worked_example
+worked_example("m01.L4")   # worked example: all steps first, then the last steps are yours
+```
+
 ```python
 from gnclab import try_it
 try_it("m01.integration")   # quick check: the answer and the reason come after
