@@ -586,6 +586,8 @@ def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     page.click("#tab-lab")
+    assert page.is_visible("#panel")                    # next to the code (lesson bar, UX-02)
+    page.click("#tab-lectures")
     assert page.is_hidden("#panel") and page.is_hidden("#session-marker")  # finished: no marker
     page.click("#tab-home")
     assert page.is_visible("#panel")
@@ -789,4 +791,53 @@ def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, s
     page.click("#confirm-stop")
     page.wait_for_function("document.title === 'gnclab-close:2:close'", timeout=10000)
     assert "SAVED-ON-CLOSE" in stub_m01.read_text(encoding="utf-8")
+    page.close()
+
+
+# ---- lesson bar in the JupyterLab tab (UX-02, UX-09) ------------------------------------
+
+@ui
+def test_lesson_bar_checks_next_to_the_code(browser, app_server):
+    """UX-02: the JupyterLab tab names the lesson of the open file and runs its check there;
+    the report shows under JupyterLab, not on top of it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01] tr").nth(1).get_by_role("link", name="Code").click()
+    assert page.is_visible("#lessonbar")
+    assert page.input_value("#lessonbar-lesson") == "m01.L2"
+    assert "checks" in page.inner_text("#lessonbar-progress")
+    page.click("#lessonbar-check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('m01.L2')"
+                           " && document.getElementById('panel-output').textContent.includes('checks passed')",
+                           timeout=120000)
+    assert page.get_attribute("#tab-lab", "aria-selected") == "true"      # still next to the code
+    frame_bottom, panel_top = page.evaluate("[document.getElementById('lab').getBoundingClientRect().bottom,"
+                                            " document.getElementById('panel').getBoundingClientRect().top]")
+    assert frame_bottom <= panel_top + 0.5
+    # JupyterLab brings another lesson's notebook to the front: the bar follows.
+    page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=60000)
+    page.evaluate("""() => { document.getElementById('lab').contentWindow.jupyterapp.commands
+        .execute('docmanager:open', {path: 'notebooks/m02/L1_inertia.ipynb'}); }""")
+    page.wait_for_function("document.getElementById('lessonbar-lesson').value === 'm02.L1'", timeout=30000)
+    page.click("#panel-close")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    assert page.evaluate("document.getElementById('lab').getBoundingClientRect().bottom") >= 860 - 0.5
+    assert page.is_hidden("#lessonbar") is False
+    page.click("#tab-home")
+    assert page.is_hidden("#lessonbar")
+    page.close()
+
+
+@ui
+def test_an_exam_never_shows_next_to_the_code(browser, app_server):
+    """The exam allows no lessons and no code: on the JupyterLab tab its panel is hidden and
+    only the top-bar marker shows."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    page.wait_for_function(_PROMPT, timeout=60000)
+    page.click("#tab-lab")
+    assert page.is_hidden("#panel") and page.is_visible("#session-marker")
+    page.click("#session-marker")
+    page.click("#panel-close")
+    page.click("#confirm-stop")
+    page.wait_for_selector("#panel", state="hidden", timeout=5000)
     page.close()

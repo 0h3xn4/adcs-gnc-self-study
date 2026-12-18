@@ -20,6 +20,14 @@
   </nav>
 </header>
 
+<div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
+  <label for="lessonbar-lesson">Lesson</label>
+  <select id="lessonbar-lesson"></select>
+  <span id="lessonbar-progress"></span>
+  <button type="button" id="lessonbar-check" class="primary">Check</button>
+  <button type="button" id="lessonbar-drill">Drill</button>
+</div>
+
 <iframe id="lab" title="JupyterLab" hidden></iframe>
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
