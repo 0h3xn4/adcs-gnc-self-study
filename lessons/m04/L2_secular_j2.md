@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L2")   # recall first: the answer and the reason come after
+```
+
 ### Osculating and mean elements
 
 Convert any state $(\mathbf r, \mathbf v)$ to classical elements with the

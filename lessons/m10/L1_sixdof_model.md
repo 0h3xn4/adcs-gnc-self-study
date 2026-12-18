@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L1")   # recall first: the answer and the reason come after
+```
+
 ### Why one more simulator
 
 Modules 2, 7 and 9 each used a piece of the vehicle: rotation only, a

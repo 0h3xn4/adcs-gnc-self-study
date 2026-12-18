@@ -18,6 +18,14 @@ back cover, and Eq. 8-23, p. 547; the table prints it rounded, 0.0010826267).
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m02.L4")   # recall first: the answer and the reason come after
+```
+
 ### One state, two equations
 
 Module 1 propagated $q$ for a **given** $\boldsymbol\omega(t)$. Now

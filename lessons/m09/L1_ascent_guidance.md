@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L1")   # recall first: the answer and the reason come after
+```
+
 ### The model in this lesson
 
 All of Lesson 1 uses one simple model. Write it down; the grader uses it too.

@@ -1414,7 +1414,7 @@ def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
     assert "gnclab " not in text and "notebooks/" not in text and "workspace/" not in text
     assert "grader at" not in text
     cmd = steps.locator("button.cmd").first
-    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview")
+    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview", "Entry")
     assert cmd.get_attribute("title").startswith("Terminal: gnclab ")
     link = steps.locator("a").first
     assert "/" in link.get_attribute("title") and "/" not in link.inner_text()

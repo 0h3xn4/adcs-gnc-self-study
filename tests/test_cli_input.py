@@ -380,3 +380,137 @@ def test_review_session_uses_the_mixed_order(monkeypatch, tmp_path, capsys):
     drills.review(limit=15)
     lesson_of = {c: les.id for les in content.all_lessons() for c in les.concepts}
     assert all(lesson_of[a] != lesson_of[b] for a, b in zip(asked, asked[1:]))
+
+
+# ---- DID-03: recall first ---------------------------------------------------------------
+
+def test_prerequisites_come_from_earlier_lessons():
+    from gnclab import content
+    from gnclab.content.prereq import PREREQS
+    order = [les.id for les in content.all_lessons()]
+    lesson_of = {c: les.id for les in content.all_lessons() for c in les.concepts}
+    for lid, cids in PREREQS.items():
+        assert lid in order and 1 <= len(cids) <= 2, lid
+        for c in cids:
+            assert order.index(lesson_of[c]) < order.index(lid), (lid, c)
+
+
+def test_each_lesson_with_prerequisites_starts_with_recall():
+    from gnclab import content
+    from gnclab.content.prereq import PREREQS
+    from gnclab.paths import repo_root
+    for les in content.all_lessons():
+        text = (repo_root() / les.source).read_text(encoding="utf-8")
+        read = text.index("\n## Read\n")
+        first_sub = text.find("\n### ", read)
+        has = f'recall("{les.id}")' in text
+        assert has == (les.id in PREREQS), les.id
+        if has:
+            assert read < text.index(f'recall("{les.id}")') < first_sub, les.id
+
+
+def test_recall_asks_the_prerequisites_and_records(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    import json
+    from gnclab import recall, state
+    answers = iter(["0", "skip"])
+    assert recall("m01.L2", seed=1, input_fn=lambda _: next(answers)) == (0, 1)
+    out = capsys.readouterr().out
+    assert "Recall first: 2 problems from earlier lessons" in out and "look back" in out
+    assert "m01.elementary" in state.load()["concepts"]
+    assert json.loads(state._log_path().read_text().splitlines()[-1])["source"] == "recall"
+
+
+def test_recall_for_a_first_lesson_says_so(capsys):
+    from gnclab import recall
+    assert recall("m01.L1") == (0, 0)
+    assert "nothing to recall" in capsys.readouterr().out
+
+
+def test_recall_without_keyboard_input_stops_cleanly(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import recall
+
+    def no_stdin(_):
+        raise NotImplementedError("stdin")
+    assert recall("m01.L3", input_fn=no_stdin) == (0, 0)
+    assert "gnclab recall m01.L3" in capsys.readouterr().out
+
+
+def test_book_shows_a_recall_box():
+    from pathlib import Path
+    from gnclab import book, content
+    module = content.module("m01")
+    md = book.lesson_md(module, 1, Path("unused"), figures=False)
+    assert "**Recall first:** `gnclab recall m01.L2`" in md and "recall(" not in md
+
+
+# ---- DID-07: entry test, passed exams, less guidance when strong ------------------------
+
+def _answers_for(lesson_id, seed):
+    """The right answers that entry() will ask for, in order (same generator draws)."""
+    import numpy as np
+    from gnclab import content
+    rng = np.random.default_rng(seed)
+    out = []
+    for cid in content.lesson(lesson_id).concepts:
+        c = content.concept(cid)
+        p = c.generators[int(rng.integers(0, len(c.generators)))](rng)
+        out.append(" ".join(repr(float(x)) for x in np.atleast_1d(p.answer)))
+    return out
+
+
+def test_entry_test_pass_does_the_drill_step(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import content, progress, state
+    from gnclab.drills import entry
+    typed = iter(_answers_for("m01.L4", 3))
+    assert entry("m01.L4", seed=3, input_fn=lambda _: next(typed)) == (2, 2)
+    assert "Entry test passed" in capsys.readouterr().out
+    s = progress.lesson_status(content.lesson("m01.L4"), state.load())
+    assert all(ok for _, ok in s["drilled"])
+
+
+def test_entry_test_fail_says_read(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab.drills import entry
+    entry("m01.L4", seed=3, input_fn=lambda _: "skip")
+    assert "0/2 right. Read the lesson" in capsys.readouterr().out
+
+
+def test_next_step_offers_the_entry_test_then_skim(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import content, progress, state
+    assert "gnclab entry m01.L1" in progress.next_steps()[0]
+    for c in content.lesson("m01.L1").concepts:
+        state.record_concept(c, True)
+    assert "skim the parts that you need" in progress.next_steps()[0]
+
+
+def test_a_passed_exam_skips_open_derivations_and_drills(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import content, progress, state
+    st = state.load()
+    for les in content.module("m01").lessons:
+        st["lessons"][les.id] = {"grader": {"passed": 1, "total": 1, "date": "2026-01-01"}}
+    state.save(st)
+    first = progress.next_steps()[0]
+    assert "m01" in first and "m02" not in first            # derivations/drills still asked
+    state.record_exam("m01", 9.0, "exam", "")
+    steps = "\n".join(progress.next_steps())
+    assert "gnclab derive m01" not in steps and "gnclab drill m01" not in steps
+
+
+def test_worked_example_is_skipped_when_results_are_strong(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import content, state, worked
+    st = state.load()
+    for c in content.lesson("m01.L3").concepts:
+        st["concepts"][c] = {"box": 3, "due": "2099-01-01", "right": 3, "wrong": 0}
+    state.save(st)
+    assert worked.strong("m01.L3")
+    assert worked.run("m01.L3", input_fn=lambda _: "q") == 0
+    out = capsys.readouterr().out
+    assert "worked example is skipped" in out and "Worked example:" not in out
+    worked.run("m01.L3", input_fn=lambda _: "q", show=True)
+    assert "Worked example:" in capsys.readouterr().out

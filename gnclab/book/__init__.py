@@ -114,6 +114,7 @@ _FENCE = re.compile(r"^```(\w*)\s*$")
 _REL_LINK = re.compile(r"\[([^\]]+)\]\((?!https?://|mailto:|#)[^)]+\)")
 _CHECK = re.compile(r"""check\(\s*["']([^"']+)["']\s*\)""")
 _TRY = re.compile(r"""try_it\(([^)]*)\)""")
+_RECALL = re.compile(r"""recall\(\s*["']([^"']+)["']""")
 _WORKED = re.compile(r"""worked_example\(\s*["']([^"']+)["']""")
 _DERIVE = re.compile(r"""derive\(\s*["']([^"']+)["'][^)]*\)\s*(?:#\s*symbols?:\s*(.*))?""")
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]<>#$^~|])")
@@ -545,6 +546,15 @@ def _code_md(lang: str, code: str, section: str | None, ctx: _Ctx) -> str:
             ids = [i for args in tries for i in re.findall(r"""["']([^"']+)["']""", args)]
             return _box("**Quick check:** " + ", ".join(f"`gnclab drill {i}`" for i in ids)
                         + " (one problem each; the answer and the reason come after).")
+        recall_ids = _RECALL.findall(code)
+        if recall_ids and "from gnclab import recall" in code:
+            from gnclab.drills import prerequisites
+            rows = []
+            for lid in recall_ids:
+                titles = "; ".join(md_escape(content.concept(c).title) for c in prerequisites(lid))
+                rows.append(f"**Recall first:** `gnclab recall {lid}` (one problem each, from "
+                            f"earlier lessons: {titles}).")
+            return _box("\n\n".join(rows))
         worked_ids = _WORKED.findall(code)
         if worked_ids and "from gnclab import worked_example" in code:
             from gnclab import worked

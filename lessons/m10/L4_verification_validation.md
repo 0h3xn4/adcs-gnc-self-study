@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L4")   # recall first: the answer and the reason come after
+```
+
 ### Two questions
 
 * **Verification:** was the product done right? It gives objective

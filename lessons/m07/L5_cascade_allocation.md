@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m07.L5")   # recall first: the answer and the reason come after
+```
+
 ### Why a cascade
 
 Lesson 4 used one PD law from attitude error to torque. A nested

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m05.L2")   # recall first: the answer and the reason come after
+```
+
 ### From batch to recursive
 
 Lesson 1 solved for $\mathbf x$ with all measurements at once. On a

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m01.L3")   # recall first: the answer and the reason come after
+```
+
 ### Definition
 
 Take the principal axis $\mathbf e$ and angle $\varphi$ from Lesson 1. The

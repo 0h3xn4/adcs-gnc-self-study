@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L3")   # recall first: the answer and the reason come after
+```
+
 ### The drag acceleration
 
 A satellite in LEO flies through a very thin gas. The drag acceleration

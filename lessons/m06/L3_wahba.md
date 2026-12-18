@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L3")   # recall first: the answer and the reason come after
+```
+
 ### The problem
 
 You measure directions in the body: the Sun, the magnetic field, gravity,

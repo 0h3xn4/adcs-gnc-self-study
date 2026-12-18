@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L5")   # recall first: the answer and the reason come after
+```
+
 ### The RIC frame (state the convention!)
 
 Rendezvous happens close to a **chief** (the target). Describe the

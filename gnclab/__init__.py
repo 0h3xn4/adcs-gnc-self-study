@@ -8,16 +8,17 @@ Use it from the terminal (``gnclab next``) or from a lesson notebook::
     derive("m01.D1", "...")               # check your final expression
     try_it("m01.elementary")              # quick check: one problem, then the answer
     worked_example("m01.L1")              # worked example, then steps for you
+    recall("m01.L2")                      # recall first: what the lesson builds on
 """
 
 # Modules such as ``gnclab.state`` read it.
 __version__ = "0.20.0"
 
-__all__ = ["check", "derive", "try_it", "worked_example", "__version__"]
+__all__ = ["check", "derive", "try_it", "worked_example", "recall", "__version__"]
 
 
 def __getattr__(name):
-    """Load ``check``, ``derive``, ``try_it`` and ``worked_example`` on first use: the
+    """Load ``check``, ``derive``, ``try_it``, ``worked_example`` and ``recall`` on first use: the
     command line starts without importing scipy and sympy (AUD-57)."""
     if name == "check":
         from gnclab.grading import check
@@ -28,6 +29,9 @@ def __getattr__(name):
     if name == "try_it":
         from gnclab.drills import try_it
         return try_it
+    if name == "recall":
+        from gnclab.drills import recall
+        return recall
     if name == "worked_example":
         from gnclab.worked import run
         return run

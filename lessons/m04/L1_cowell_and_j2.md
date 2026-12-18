@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L1")   # recall first: the answer and the reason come after
+```
+
 ### Course constants
 
 All of Module 4 uses these values (SI units). They are the WGS-84/EGM-96

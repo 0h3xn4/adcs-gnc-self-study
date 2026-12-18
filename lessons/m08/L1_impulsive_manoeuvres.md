@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L1")   # recall first: the answer and the reason come after
+```
+
 ### Constants and units for this module
 
 All of Module 8 uses SI units and a pure two-body Earth:

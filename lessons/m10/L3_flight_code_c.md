@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L3")   # recall first: the answer and the reason come after
+```
+
 ### From design model to flight code
 
 Your Python functions from Lesson 2 are the **design model**: easy to plot,

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m07.L3")   # recall first: the answer and the reason come after
+```
+
 ### State feedback
 
 PID uses one measured output. If you know the whole state $\mathbf x$, you

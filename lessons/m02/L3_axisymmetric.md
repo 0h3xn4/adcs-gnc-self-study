@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m02.L3")   # recall first: the answer and the reason come after
+```
+
 ### Why this case
 
 Torque-free motion has closed-form solutions. For a general (triaxial)

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m05.L3")   # recall first: the answer and the reason come after
+```
+
 ### Why this lesson
 
 Physics is continuous: $\dot{\mathbf x} = A\mathbf x + B\mathbf u + G\mathbf w$.

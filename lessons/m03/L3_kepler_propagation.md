@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m03.L3")   # recall first: the answer and the reason come after
+```
+
 ### Where is the satellite at time t?
 
 Lesson 1 gave the shape of the orbit, $r(\nu)$. It did not give

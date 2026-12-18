@@ -83,15 +83,23 @@ def next_steps() -> list[str]:
             s = lesson_status(lesson, st)
             if lesson_done(s):
                 continue
+            if s["grader_done"] and state.exam_passed(st, mod.id):
+                continue   # the module exam is passed: derivations and drills are not required
             if not s["grader_done"]:
                 g = s["grader"]
                 where = f" — grader at {g['passed']}/{g['total']}" if g else ""
                 if s["regressed"]:
                     where += (f". It passed on {s['first_passed']}: a later change broke "
                               "it, and later modules use this code.")
+                known = all(ok for _, ok in s["drilled"]) and bool(s["drilled"])
+                read = (f"    1. Open {lesson.notebook}: you passed its drill questions "
+                        f"(entry test), so skim the parts that you need."
+                        if known else
+                        f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read). "
+                        f"Know it already? `gnclab entry {lesson.id}` (about 5 min).")
                 steps.append(
                     f"{lesson.id} {lesson.title}{where}\n"
-                    f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read)."
+                    f"{read}"
                     f"{lesson_note(lesson.notebook)}\n"
                     f"    2. Implement the {lesson.id} functions in {mod.extra.get('workspace', 'workspace/')}.\n"
                     f"    3. Run `gnclab check {lesson.id}` until all checks pass.")

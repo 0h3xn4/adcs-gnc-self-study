@@ -112,9 +112,31 @@ def _ask_step(step: Step, k: int, input_fn) -> bool | None:
     return ok
 
 
-def run(lesson_id: str, rounds: int = ROUNDS, seed: int | None = None, input_fn=None) -> int:
-    """Show the full example, then ``rounds`` fading rounds. Returns the steps done right."""
+STRONG_BOX = 3                    # every concept of the lesson at this level: examples hidden
+
+
+def strong(lesson_id: str) -> bool:
+    """True if every concept of the lesson is at Leitner box 3 or higher (DID-07)."""
+    from gnclab import state
+    concepts = state.load()["concepts"]
+    ids = content.lesson(lesson_id).concepts
+    return bool(ids) and all(concepts.get(c, {}).get("box", 0) >= STRONG_BOX for c in ids)
+
+
+def run(lesson_id: str, rounds: int = ROUNDS, seed: int | None = None, input_fn=None,
+        show: bool = False) -> int:
+    """Show the full example, then ``rounds`` fading rounds. Returns the steps done right.
+
+    Less guidance when results are good (DID-07): if every concept of the lesson is at
+    level 3 or higher, the example is skipped unless ``show`` is True."""
     input_fn = input_fn or input
+    if not show and strong(lesson_id):
+        concept = example(lesson_id, FULL_SEED).concept
+        print(f"Your results in {content.lesson(lesson_id).id} are strong (every concept at level "
+              f"{STRONG_BOX} or higher), so the worked example is skipped. Do the full task: "
+              f"gnclab drill {concept}. To see the example anyway: "
+              f"gnclab worked {content.lesson(lesson_id).id} --show")
+        return 0
     print(full_text(example(lesson_id, FULL_SEED)))
     rng = np.random.default_rng(seed)
     right = 0

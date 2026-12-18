@@ -108,11 +108,22 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("-r", "--rounds", type=_positive_int, default=1)
     s.add_argument("--seed", type=int)
 
+    s = sub.add_parser("entry", help="entry test of a lesson: one problem per concept; a "
+                                     "full pass does its drill step")
+    s.add_argument("lesson")
+    s.add_argument("--seed", type=int)
+
+    s = sub.add_parser("recall", help="recall first: problems on what a lesson builds on")
+    s.add_argument("lesson")
+    s.add_argument("--seed", type=int)
+
     s = sub.add_parser("worked", help="worked example with fading steps, e.g. m01.L1")
     s.add_argument("lesson", nargs="?", help="omit to list the lessons with an example")
     s.add_argument("-r", "--rounds", type=_positive_int, default=2,
                    help="fading rounds after the full example (default 2)")
     s.add_argument("--seed", type=int)
+    s.add_argument("--show", action="store_true",
+                   help="show the example also when your results in the lesson are strong")
 
     s = sub.add_parser("review", help="spaced-repetition review of due concepts")
     s.add_argument("-n", "--limit", type=_positive_int, default=15,
@@ -196,12 +207,18 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "drill":
         from gnclab.drills import drill
         drill(a.target, a.rounds, a.seed)
+    elif a.cmd == "entry":
+        from gnclab.drills import entry
+        entry(a.lesson, a.seed)
+    elif a.cmd == "recall":
+        from gnclab.drills import recall
+        recall(a.lesson, a.seed)
     elif a.cmd == "worked":
         from gnclab import worked
         if not a.lesson:
             print("Lessons with a worked example: " + ", ".join(worked.lessons()))
             return 0
-        worked.run(a.lesson, a.rounds, a.seed)
+        worked.run(a.lesson, a.rounds, a.seed, show=a.show)
     elif a.cmd == "review":
         from gnclab.drills import review
         review(a.limit)

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L2")   # recall first: the answer and the reason come after
+```
+
 ### The model
 
 A lander in the last few kilometres above an airless body:

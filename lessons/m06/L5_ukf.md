@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L5")   # recall first: the answer and the reason come after
+```
+
 ### Approximate the distribution, not the function
 
 The EKF replaces $h$ by a straight line. Julier and Uhlmann turned the idea

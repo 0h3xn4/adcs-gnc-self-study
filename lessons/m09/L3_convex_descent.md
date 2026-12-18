@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L3")   # recall first: the answer and the reason come after
+```
+
 ### The real problem
 
 Lesson 2 treated the engine as one acceleration limit, checked after

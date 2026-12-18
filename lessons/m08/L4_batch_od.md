@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L4")   # recall first: the answer and the reason come after
+```
+
 ### The problem
 
 You have an initial guess $\mathbf x_0^*$ of the state at epoch $t_0 = 0$

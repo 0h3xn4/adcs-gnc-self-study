@@ -13,6 +13,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m01.L4")   # recall first: the answer and the reason come after
+```
+
 ### Kinematics versus dynamics
 
 *Kinematics* covers the motion without forces or torques: given

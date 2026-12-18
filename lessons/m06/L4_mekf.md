@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L4")   # recall first: the answer and the reason come after
+```
+
 ### Why not a plain EKF on q?
 
 The obvious state is $[q;\ \beta]$: seven numbers. But $q$ must keep

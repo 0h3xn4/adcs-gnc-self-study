@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m03.L2")   # recall first: the answer and the reason come after
+```
+
 ### Two descriptions of one orbit
 
 A state vector $(\mathbf r, \mathbf v)$ has six numbers. The six
