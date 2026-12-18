@@ -54,6 +54,10 @@ def test_tauri_config():
     assert conf["bundle"]["windows"]["nsis"]["installMode"] == "currentUser"  # no admin rights
     for icon in conf["bundle"]["icon"]:
         assert (DESKTOP / "src-tauri" / icon).is_file(), icon
+    # Without these the Windows setup .exe and uninstaller show the NSIS default icon.
+    nsis = conf["bundle"]["windows"]["nsis"]
+    assert nsis["installerIcon"] == nsis["uninstallerIcon"] == "icons/icon.ico"
+    assert "icons/icon.ico" in conf["bundle"]["icon"]
 
 
 def test_course_pages_get_no_tauri_api():
