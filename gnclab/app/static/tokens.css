@@ -1,31 +1,80 @@
-/* Design tokens of the desktop app: colours, fonts, sizes, radii and motion, in one place
-   (UX-18). The home screen (gnclab/app/static/style.css) and the start page of the desktop
-   window (desktop/ui/start.css) use only these. desktop/ui/tokens.css is a copy of this
+/* Design tokens of the desktop app: colours, fonts, sizes, spacing, radii, shadows and motion,
+   in one place (UX-18). The home screen (gnclab/app/static/style.css) and the start page of the
+   desktop window (desktop/ui/start.css) use only these. desktop/ui/tokens.css is a copy of this
    file (the start page loads before the course server runs); tests/test_app.py keeps the
    two equal. Timing limits are in the TIMING table at the top of app.js. */
 :root {
-  /* colours, light theme; contrast of text on --card and --bg is at least 4.5:1 */
-  --bg: #f7f7f5; --fg: #1d1f21; --muted: #6b6f75; --card: #fff; --line: #e2e2de;
-  --accent: #1f5fae; --on-accent: #fff; --ok: #1d7a46; --warn: #a15c00; --bad: #b3261e;
-  --term-bg: #000; --video-bg: #000;
-  --backdrop: rgba(0, 0, 0, .45); --shadow: 0 4px 14px rgba(0, 0, 0, .18);
-  /* fonts */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  color-scheme: light dark;   /* native scroll bars, menus and video controls follow the theme */
+
+  /* colours, light theme. Contrast of text on --card, --bg and --sunken is at least 4.5:1;
+     each --x-soft background carries its --x text at 5:1 or more. */
+  --bg: #f4f5f7;          /* window background */
+  --sunken: #eaecf0;      /* track of the view switch, module foot */
+  --card: #fff;           /* cards, bars and panels */
+  --hover: #f6f7f9;       /* row and button under the pointer */
+  --fg: #171a20; --muted: #5b6270;
+  --line: #e3e6eb; --line-strong: #cfd4dc;
+  --accent: #1d5bd8; --accent-hover: #174bb5; --accent-soft: #e9f0fd; --on-accent: #fff;
+  --ok: #15703f; --ok-soft: #e5f4eb;
+  --warn: #8f5500; --warn-soft: #fcf0d9;
+  --bad: #b42318; --bad-soft: #fdecea;
+  --neutral-soft: #eceef2;   /* chip without a state */
+  --term-bg: #10131a; --term-fg: #e8eaee; --term-cursor: #7ea8ff; --term-select: #2b3a5c;
+  --video-bg: #000;
+  --backdrop: rgba(15, 18, 24, .5);
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, .06);
+  --shadow-s: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+  --shadow: 0 10px 28px rgba(16, 24, 40, .14), 0 2px 6px rgba(16, 24, 40, .06);
+  --shadow-up: 0 -6px 18px rgba(16, 24, 40, .08);
+
+  /* fonts and type scale (1rem = 16 px at zoom 100 %) */
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Ubuntu, Cantarell, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --fs-xs: .75rem;      /* chips, badges, captions */
+  --fs-s: .8125rem;     /* notes, meta lines, the course list */
+  --fs: .875rem;        /* buttons and controls */
+  --fs-body: .9375rem;  /* running text */
+  --fs-m: 1rem;         /* card and panel titles */
+  --fs-l: 1.125rem;     /* module title */
+  --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh: 1.5; --lh-tight: 1.3;
+
+  /* spacing scale */
+  --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem;
+
   /* sizes of the layout */
-  --top-h: 3.4rem;   /* top bar; the JupyterLab frame starts below it */
-  --bar-h: 2.8rem;   /* lesson bar above the JupyterLab frame */
+  --top-h: 3.25rem;  /* top bar; the JupyterLab frame starts below it */
+  --bar-h: 2.75rem;  /* lesson bar above the JupyterLab frame */
   --panel-h: 45vh;   /* check/terminal panel (the learner can change it) */
   --help-w: 22rem;   /* help panel on the right (the learner can change it) */
   --tree-w: 16rem;   /* course tree on the left (the learner can change it) */
+  --content-w: 980px; /* widest Home content */
+  --control-h: 2rem; /* height of buttons and selects */
+  --icon: 1rem;      /* line icons in buttons */
+
   /* corners and lines */
-  --radius-s: 6px; --radius: 8px; --radius-l: 10px; --focus-w: 2px;
-  /* motion: only the busy sign moves */
-  --spin-period: 1s;
+  --radius-s: 6px; --radius: 8px; --radius-l: 12px; --radius-pill: 999px; --focus-w: 2px;
+
+  /* motion: short colour fades; the busy sign turns */
+  --spin-period: 1s; --fade: .12s;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #17181a; --fg: #e6e6e3; --muted: #9a9ea4; --card: #212326; --line: #34363a;
-          --accent: #7fb0ff; --on-accent: #0d1b2e; --ok: #5fcf8f; --warn: #e2a64a; --bad: #ff8a80; }
+  :root {
+    --bg: #0f1115; --sunken: #0a0c0f; --card: #171a20; --hover: #1d2128;
+    --fg: #e8eaee; --muted: #9ba3af;
+    --line: #262b33; --line-strong: #353b46;
+    --accent: #7ea8ff; --accent-hover: #a3c0ff; --accent-soft: #1b2a47; --on-accent: #0b1530;
+    --ok: #56c98f; --ok-soft: #13291e;
+    --warn: #e5ab4a; --warn-soft: #2e2412;
+    --bad: #ff8f85; --bad-soft: #3a1b19;
+    --neutral-soft: #262b34;
+    --term-bg: #0b0d11;
+    --backdrop: rgba(0, 0, 0, .6);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-s: 0 1px 2px rgba(0, 0, 0, .35), 0 1px 3px rgba(0, 0, 0, .3);
+    --shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+    --shadow-up: 0 -6px 18px rgba(0, 0, 0, .4);
+  }
 }
 @media (max-width: 900px) { :root { --tree-w: 13rem; } }
-@media (prefers-reduced-motion: reduce) { :root { --spin-period: 0s; } }
+@media (prefers-reduced-motion: reduce) { :root { --spin-period: 0s; --fade: 0s; } }

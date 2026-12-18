@@ -1,15 +1,21 @@
-/* Start page of the desktop window. Colours, fonts and radii come from tokens.css (a copy of
-   gnclab/app/static/tokens.css, the one place for them). */
-:root { font-family: var(--font); color: var(--fg); background: var(--bg); }
-main { max-width: 720px; margin: 12vh auto 0; text-align: center; padding: 0 1.5rem; }
-h1 { margin: .5rem 0 1rem; }
-.muted { color: var(--muted); font-size: .9rem; }
-#status.error { color: var(--bad); font-weight: 600; }
+/* Start page of the desktop window. Colours, fonts, sizes and radii come from tokens.css (a copy
+   of gnclab/app/static/tokens.css, the one place for them). */
+:root { font-family: var(--font); font-size: 16px; color: var(--fg); background: var(--bg);
+        -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+main { width: min(36rem, 100% - 3rem); text-align: center; padding: var(--sp-6) var(--sp-5); margin: var(--sp-5) 0;
+       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-s); }
+img { width: 72px; height: 72px; border-radius: 16px; box-shadow: var(--shadow-s); }
+h1 { margin: var(--sp-4) 0 var(--sp-1); font-size: 1.5rem; font-weight: var(--fw-semibold); letter-spacing: -.015em; }
+#status { margin: 0 0 var(--sp-4); font-size: var(--fs-body); }
+.muted { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-4) 0 0; }
+#status.error { color: var(--bad); font-weight: var(--fw-semibold); }
 /* shows that the app is working during a start of up to a minute */
-.spin { width: 28px; height: 28px; margin: 0 auto 1rem; border-radius: 50%;
-        border: 3px solid var(--line); border-top-color: var(--accent); animation: spin var(--spin-period) linear infinite; }
+.spin { width: 24px; height: 24px; margin: 0 auto; border-radius: 50%;
+        border: 2.5px solid var(--line-strong); border-top-color: var(--accent); animation: spin var(--spin-period) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; border-color: var(--accent); } }
-pre { text-align: left; white-space: pre-wrap; font-size: .8rem; max-height: 40vh; overflow: auto; font-family: var(--font-mono);
-      background: var(--card); border: 1px solid var(--line); padding: .75rem; border-radius: var(--radius); }
+pre { text-align: left; white-space: pre-wrap; font-size: var(--fs-xs); line-height: 1.55; max-height: 40vh; overflow: auto;
+      font-family: var(--font-mono); background: var(--bg); border: 1px solid var(--line); padding: var(--sp-3);
+      border-radius: var(--radius); margin: 0; }
 [hidden] { display: none !important; }

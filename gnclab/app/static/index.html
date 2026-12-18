@@ -11,21 +11,21 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">gnclab <span id="version" class="muted"></span></div>
+  <div class="brand"><img class="brand-icon" src="{{STATIC}}/icon.svg" alt="" width="24" height="24">gnclab <span id="version" class="muted"></span></div>
   <button type="button" id="session-marker" class="session-marker" hidden></button>
   <nav aria-label="Views">
-    <button type="button" id="tab-home" class="tab active" aria-current="page" aria-controls="home">Home</button>
-    <button type="button" id="tab-lab" class="tab" aria-controls="lab">JupyterLab</button>
-    <button type="button" id="tab-lectures" class="tab" aria-controls="lectures">Lectures</button>
+    <button type="button" id="tab-home" class="tab active" aria-current="page" aria-controls="home" data-icon="home">Home</button>
+    <button type="button" id="tab-lab" class="tab" aria-controls="lab" data-icon="code">JupyterLab</button>
+    <button type="button" id="tab-lectures" class="tab" aria-controls="lectures" data-icon="play">Lectures</button>
   </nav>
-  <button type="button" id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help"
+  <button type="button" id="help-toggle" class="help-toggle ghost" data-icon="help" aria-expanded="false" aria-controls="help"
           title="Help (F1)">Help</button>
 </header>
 
 <nav id="tree" class="tree" aria-labelledby="tree-h" hidden>
   <div class="tree-head">
     <h2 id="tree-h">Course</h2>
-    <button type="button" id="tree-close" class="tree-close" hidden>Close</button>
+    <button type="button" id="tree-close" class="tree-close ghost" data-icon="close" hidden>Close</button>
   </div>
   <p id="course-total" class="muted small course-total"></p>
   <ul id="tree-list" class="tree-list"><li class="muted">Loading…</li></ul>
@@ -36,12 +36,12 @@
 
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
   <h1 class="sr-only">JupyterLab</h1>
-  <button type="button" id="tree-toggle" aria-expanded="false" aria-controls="tree">Course</button>
+  <button type="button" id="tree-toggle" data-icon="list" aria-expanded="false" aria-controls="tree">Course</button>
   <label for="lessonbar-lesson">Lesson</label>
   <select id="lessonbar-lesson"></select>
   <span id="lessonbar-progress"></span>
-  <button type="button" id="lessonbar-check" class="primary">Check</button>
-  <button type="button" id="lessonbar-drill">Drill</button>
+  <button type="button" id="lessonbar-check" class="primary" data-icon="check">Check</button>
+  <button type="button" id="lessonbar-drill" data-icon="target">Drill</button>
 </div>
 
 <iframe id="lab" title="JupyterLab" hidden></iframe>
@@ -96,8 +96,8 @@
     <span id="panel-hint" class="muted small panel-hint" hidden>Esc leaves the terminal. Esc again closes the panel.</span>
     <span id="panel-busy" class="busy small" role="status" hidden><span class="spinner" aria-hidden="true"></span>
       <span id="panel-busy-text"></span></span>
-    <button type="button" id="panel-cancel" hidden>Cancel</button>
-    <button type="button" id="panel-close">Close</button>
+    <button type="button" id="panel-cancel" class="ghost" hidden>Cancel</button>
+    <button type="button" id="panel-close" class="ghost" data-icon="close">Close</button>
   </div>
   <pre id="panel-output" class="output" hidden></pre>
   <div id="panel-term" class="term" hidden></div>
@@ -109,7 +109,7 @@
        title="Drag, or click, to change the width. Arrow keys also work."></div>
   <div class="help-head">
     <h2 id="help-h">Help</h2>
-    <button type="button" id="help-close">Close</button>
+    <button type="button" id="help-close" class="ghost" data-icon="close">Close</button>
   </div>
   <section data-tab="home">
     <h3>Home</h3>
@@ -122,7 +122,8 @@
       <li><strong>Check 6/10</strong>: automatic tests of your code that pass, of all. <strong>broke</strong>: code that passed fails now.</li>
       <li><strong>Derive 1/2</strong>: hand derivations that you entered with Derive.</li>
       <li><strong>Drill 2/3</strong>: concepts that you answered correctly in a drill.</li>
-      <li>✅ done (all three complete), 🟨 started, ⬜ not started.</li>
+      <li><span data-status="done"></span> done (all three complete), <span data-status="started"></span> started,
+        <span data-status="new"></span> not started.</li>
     </ul>
     <p><strong>Take the exam</strong>: 10 questions, offline, no notes and no code. You get the result
     at the end. 7/10 opens the next module. You can take it again.</p>

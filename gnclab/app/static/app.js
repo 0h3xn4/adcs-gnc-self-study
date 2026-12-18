@@ -39,8 +39,68 @@ function announce(text) {
 
 // Status marks with words for screen readers: done, started, not started (UX-15).
 function statusMark(l) {
-  const [icon, word] = l.done ? ["✅", "done"] : l.started ? ["🟨", "started"] : ["⬜", "not started"];
-  return el("span", { role: "img", "aria-label": word, title: word }, icon);
+  return statusIcon(l.done ? "done" : l.started ? "started" : "new");
+}
+
+const STATUS_WORDS = { done: "done", started: "started", new: "not started" };
+
+function statusIcon(kind) {
+  const word = STATUS_WORDS[kind];
+  return el("span", { class: "status " + kind, role: "img", "aria-label": word, title: word }, svgIcon(STATUS_SHAPES[kind], "0 0 20 20", ""));
+}
+
+// ---- icons: line drawings in the text colour, hidden from screen readers (the label names the action)
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ICONS = {
+  home: [["path", { d: "M3.5 10.5 12 3.5l8.5 7" }], ["path", { d: "M5.5 9v11h4.5v-6h4v6h4.5V9" }]],
+  code: [["path", { d: "m8.5 7-5 5 5 5" }], ["path", { d: "m15.5 7 5 5-5 5" }], ["path", { d: "m13.5 4.5-3 15" }]],
+  play: [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M10 8.6v6.8l5.6-3.4z", fill: "currentColor" }]],
+  help: [["circle", { cx: 12, cy: 12, r: 9 }], ["path", { d: "M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4" }],
+         ["path", { d: "M12 16.8h.01" }]],
+  close: [["path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11" }]],
+  list: [["path", { d: "M9 6.5h11M9 12h11M9 17.5h11" }], ["path", { d: "M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" }]],
+  check: [["path", { d: "M4.5 12.5 9.5 17.5 19.5 6.5" }]],
+  target: [["circle", { cx: 12, cy: 12, r: 8.5 }], ["circle", { cx: 12, cy: 12, r: 4.5 }], ["path", { d: "M12 12h.01" }]],
+};
+const STATUS_SHAPES = {
+  new: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }]],
+  started: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }],
+            ["path", { d: "M10 3a7 7 0 0 1 0 14z", fill: "currentColor" }]],
+  done: [["circle", { cx: 10, cy: 10, r: 8, fill: "currentColor" }],
+         ["path", { d: "m6.4 10.2 2.4 2.4 4.8-5", class: "tick", fill: "none", "stroke-width": 1.9,
+                    "stroke-linecap": "round", "stroke-linejoin": "round" }]],
+};
+
+function svgIcon(parts, viewBox = "0 0 24 24", cls = "icon") {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const line = { fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  for (const [k, v] of Object.entries({ viewBox, "aria-hidden": "true", focusable: "false", ...(cls ? { class: cls, ...line } : {}) })) {
+    svg.setAttribute(k, v);
+  }
+  for (const [tag, attrs] of parts) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
+  }
+  return svg;
+}
+
+// Buttons of the page with data-icon="name" get the icon before their label; data-status
+// spans (the help) get a status mark.
+function addIcons(root = document) {
+  for (const node of root.querySelectorAll("[data-icon]")) {
+    if (!node.querySelector("svg")) node.prepend(svgIcon(ICONS[node.dataset.icon]));
+  }
+  for (const node of root.querySelectorAll("[data-status]")) {
+    if (!node.firstChild) node.replaceWith(statusIcon(node.dataset.status));
+  }
+}
+
+// One segment per lesson, coloured as its status mark (the words are in the meta line).
+function lessonMeter(lessons) {
+  return el("span", { class: "meter", "aria-hidden": "true" },
+    ...lessons.map((l) => el("span", { class: l.done ? "done" : l.started ? "started" : "" })));
 }
 
 function showTab(name) {
@@ -389,7 +449,10 @@ async function runInTerminal(cmd, arg) {
     return;
   }
   termName = r.name;
-  term = new window.Terminal({ convertEol: true, fontSize: 14, cursorBlink: true });
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  term = new window.Terminal({ convertEol: true, fontSize: 14, cursorBlink: true, fontFamily: token("--font-mono"),
+    theme: { background: token("--term-bg"), foreground: token("--term-fg"), cursor: token("--term-cursor"),
+             selectionBackground: token("--term-select") } });
   fit = new window.FitAddon.FitAddon();
   term.loadAddon(fit);
   term.open(box);
@@ -583,6 +646,7 @@ function moduleBlock(mod) {
     el("h2", { class: "module-head", id: "module-h-" + mod.id },
       el("span", { class: "module-id" }, mod.id),
       el("span", {}, mod.title),
+      lessonMeter(mod.lessons),
       el("span", { class: "module-meta muted" }, moduleMeta(mod))),
     el("table", { class: "lessons" }, el("tbody", {}, ...mod.lessons.map((l) => {
       const row = lessonRow(mod, l);
@@ -878,7 +942,7 @@ function renderTree() {
         else { selectedModule = open && selectedModule === m.id ? null : m.id; moduleChosen = true; renderTree(); }
       },
     }, el("span", { class: "tree-id" }, m.id), " ", el("span", { class: "tree-title" }, m.title),
-       el("span", { class: "tree-meta muted small" }, moduleMeta(m)));
+       el("span", { class: "tree-meta muted small" }, moduleMeta(m)), lessonMeter(m.lessons));
     const lessons = open ? el("ul", { class: "tree-lessons" }, ...m.lessons.map((l) => {
       const known = lectures && lectureMarks;
       const mark = known
@@ -1393,6 +1457,7 @@ document.getElementById("tab-lectures").addEventListener("click", () => showTab(
 window.addEventListener("focus", () => { if (currentTab === "home") load(); });
 document.getElementById("panel-close").addEventListener("click", hidePanel);
 document.getElementById("session-marker").addEventListener("click", () => showTab("home"));
+addIcons();
 showTree(false);
 load();
 checkUpdate();
