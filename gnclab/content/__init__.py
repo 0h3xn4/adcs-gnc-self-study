@@ -110,6 +110,10 @@ def has_concept(cid: str) -> bool:
     return any(cid in m.concepts for m in MODULES.values())
 
 
+def has_derivation(did: str) -> bool:
+    return any(did in m.derivations for m in MODULES.values())
+
+
 def concept(cid: str) -> Concept:
     key = normalize_id(cid)
     for m in MODULES.values():

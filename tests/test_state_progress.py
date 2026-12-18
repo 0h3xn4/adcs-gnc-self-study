@@ -413,3 +413,58 @@ def test_marks_started_and_new():
     state.record_concept("m01.euler321", False)
     s = progress.lesson_status(content.lesson("m01.L2"), state.load())
     assert progress.lesson_mark(s) == "started"
+
+
+# ---- DID-10: derivations and exam misses come back -------------------------------------
+
+def test_a_solved_derivation_gets_a_review_date(monkeypatch, tmp_path):
+    import datetime as dt
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state
+    d0 = dt.date(2026, 3, 1)
+    state.record_derivation("m01.D1", False, d0)              # not solved yet: nothing scheduled
+    assert "due" not in state.load()["derivations"]["m01.D1"]
+    state.record_derivation("m01.D1", True, d0)
+    e = state.load()["derivations"]["m01.D1"]
+    assert (e["box"], e["due"], e["done"]) == (1, "2026-03-02", "2026-03-01")
+    assert state.due_derivations(d0) == [] and state.due_derivations(dt.date(2026, 3, 2)) == ["m01.D1"]
+    state.record_derivation("m01.D1", True, dt.date(2026, 3, 2))
+    assert state.load()["derivations"]["m01.D1"]["box"] == 2
+    state.record_derivation("m01.D1", False, dt.date(2026, 3, 6))   # wrong review: box 1
+    e = state.load()["derivations"]["m01.D1"]
+    assert (e["box"], e["due"], e["done"]) == (1, "2026-03-07", "2026-03-01")
+
+
+def test_old_derivation_entries_still_load_and_are_not_due(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state
+    st = state.load()
+    st["derivations"]["m01.D1"] = {"tries": 2, "done": "2026-01-01"}
+    state.save(st)
+    assert state.due_derivations() == []
+
+
+def test_exam_misses_come_back_sooner(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import exam, state
+    rows = [{"kind": "drill", "id": "m01.elementary", "points": 0, "most": 1},
+            {"kind": "drill", "id": "m01.composition", "points": 1, "most": 1},
+            {"kind": "derive", "id": "m01.D1", "points": 0, "most": 1},
+            {"kind": "check", "id": "m01.C1", "points": 0, "most": 1}]
+    exam.record({"module": "m01", "score": 2.0, "notes": "", "points": 1, "most": 4, "rows": rows})
+    st = state.load()
+    assert st["concepts"]["m01.elementary"]["box"] == 1 and "m01.composition" not in st["concepts"]
+    assert st["derivations"]["m01.D1"]["box"] == 1
+    assert "m01.D1" not in state.due_derivations()             # tomorrow, not today
+    assert len(st["exams"]) == 1
+
+
+def test_review_lists_due_derivations(monkeypatch, tmp_path, capsys):
+    import datetime as dt
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import drills, progress, state
+    state.derive_again("m01.D4", state.today() - dt.timedelta(days=2))
+    drills.review()
+    out = capsys.readouterr().out
+    assert "Derive again on paper (1 due)" in out and "gnclab derive m01.D4   (m01.L3)" in out
+    assert "1 derivation(s) due" in progress.next_steps()[0]

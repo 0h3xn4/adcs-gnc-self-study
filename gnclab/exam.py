@@ -285,6 +285,14 @@ def record(res: dict, seconds: float | None = None) -> None:
     if seconds is not None:
         extra["seconds"] = round(seconds)
     state.record_exam(res["module"], res["score"], KIND, res["notes"], **extra)
+    # after the exam, never during it (DID-10): what was missed comes back sooner
+    for row in res["rows"]:
+        if row["points"] >= row["most"]:
+            continue
+        if row["kind"] == "drill":
+            state.record_concept(row["id"], False, source="exam")
+        elif row["kind"] == "derive":
+            state.derive_again(row["id"])
 
 
 # --------------------------------------------------------------------------

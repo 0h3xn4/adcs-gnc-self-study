@@ -219,12 +219,17 @@ def log_event(event_type: str, **fields: Any) -> None:
 # Review queue
 # --------------------------------------------------------------------------
 
-def record_concept(concept: str, correct: bool, day: dt.date | None = None) -> dict[str, Any]:
+def record_concept(concept: str, correct: bool, day: dt.date | None = None,
+                   **detail: Any) -> dict[str, Any]:
     """Update the Leitner box of a concept after one drill answer.
 
     A correct answer moves the concept up one box only if its review date
     has come. Because every box from 1 up waits at least one day, this
     promotes a concept by at most one box per day.
+
+    ``detail`` goes into the log only (DID-23): ``source`` (drill, review,
+    quick, exam), ``kind`` (problem generator), ``given`` (the answer text),
+    ``seconds``. The log also gets ``was_due`` and ``box_before``.
     """
     day = day or today()
     with _lock():
@@ -232,6 +237,8 @@ def record_concept(concept: str, correct: bool, day: dt.date | None = None) -> d
         entry = state["concepts"].setdefault(
             concept, {"box": 0, "due": day.isoformat(), "right": 0, "wrong": 0}
         )
+        box_before = entry["box"]
+        was_due = dt.date.fromisoformat(entry["due"]) <= day
         if correct:
             entry["right"] += 1
             if dt.date.fromisoformat(entry["due"]) <= day:
@@ -243,7 +250,8 @@ def record_concept(concept: str, correct: bool, day: dt.date | None = None) -> d
             entry["due"] = (day + dt.timedelta(days=INTERVALS[1])).isoformat()
         entry["last"] = day.isoformat()
         save(state)
-        log_event("drill", concept=concept, correct=correct, box=entry["box"])
+        log_event("drill", concept=concept, correct=correct, box=entry["box"],
+                  box_before=box_before, was_due=was_due, **detail)
     return entry
 
 
@@ -284,15 +292,52 @@ def record_grader(lesson: str, passed: int, total: int) -> None:
         log_event("grader", lesson=lesson, passed=passed, total=total)
 
 
-def record_derivation(item: str, correct: bool) -> None:
+def record_derivation(item: str, correct: bool, day: dt.date | None = None) -> None:
+    """Record one try of a hand derivation.
+
+    Spaced review (DID-10): a solved derivation gets a Leitner ``box`` and a
+    ``due`` date, with the same intervals as the drill concepts. A correct try
+    on or after the due date moves it up one box; a wrong try of a solved
+    derivation sets it back to box 1. Before the first correct try nothing
+    is scheduled. Entries from older versions (no box) wait until the next try.
+    """
+    day = day or today()
     with _lock():
         state = load()
         entry = state["derivations"].setdefault(item, {"tries": 0})
         entry["tries"] += 1
         if correct:
-            entry.setdefault("done", today().isoformat())
+            entry.setdefault("done", day.isoformat())
+            if dt.date.fromisoformat(entry.get("due", day.isoformat())) <= day:
+                entry["box"] = min(int(entry.get("box", 0)) + 1, len(INTERVALS) - 1)
+                entry["due"] = (day + dt.timedelta(days=INTERVALS[entry["box"]])).isoformat()
+        elif "done" in entry:
+            _back_to_box_1(entry, day)
         save(state)
-        log_event("derivation", item=item, correct=correct)
+        log_event("derivation", item=item, correct=correct, box=entry.get("box"))
+
+
+def _back_to_box_1(entry: dict[str, Any], day: dt.date) -> None:
+    entry["box"] = 1
+    entry["due"] = (day + dt.timedelta(days=INTERVALS[1])).isoformat()
+
+
+def derive_again(item: str, day: dt.date | None = None) -> None:
+    """After a failed exam question (DID-10): the derivation comes back tomorrow."""
+    day = day or today()
+    with _lock():
+        state = load()
+        _back_to_box_1(state["derivations"].setdefault(item, {"tries": 0}), day)
+        save(state)
+        log_event("derivation-again", item=item)
+
+
+def due_derivations(day: dt.date | None = None) -> list[str]:
+    """Derivations whose review date has come (oldest first)."""
+    day = day or today()
+    due = [(e["due"], d) for d, e in load()["derivations"].items()
+           if "due" in e and dt.date.fromisoformat(e["due"]) <= day]
+    return [d for _, d in sorted(due)]
 
 
 def record_interview(qid: str, score: int, seconds: float) -> None:

@@ -71,10 +71,13 @@ def lesson_mark(s: dict) -> str:
 def next_steps() -> list[str]:
     st = state.load()
     due = [c for c in state.due_concepts() if content.has_concept(c)]
+    derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
     steps = []
-    if due:
-        steps.append(f"Review first: `gnclab review`  ({len(due)} concept(s) due, about "
-                     f"{max(2, len(due))} min)")
+    if due or derivs:
+        what = ", ".join(x for x in (f"{len(due)} concept(s)" if due else "",
+                                     f"{len(derivs)} derivation(s)" if derivs else "") if x)
+        steps.append(f"Review first: `gnclab review`  ({what} due, about "
+                     f"{max(2, len(due) + 5 * len(derivs))} min)")
     for mod in content.MODULES.values():
         for lesson in mod.lessons:
             s = lesson_status(lesson, st)
@@ -207,7 +210,9 @@ def status_text(markdown: bool = False, columns: int | None = None) -> str:
     lines.append(f"every step done once, a review is still to come. {MARKS['started']} started. "
                  f"{MARKS['new']} not started.")
     lines.append("Retention: a concept in box 3 or higher is next reviewed in 7 days or more.")
-    lines.append(f"Due for review today: {len(due)} concept(s)")
+    derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
+    lines.append(f"Due for review today: {len(due)} concept(s)"
+                 + (f", {len(derivs)} derivation(s)" if derivs else ""))
     return "\n".join(lines)
 
 

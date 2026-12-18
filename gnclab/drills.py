@@ -28,8 +28,10 @@ class Stop(Exception):
     """The learner stopped the drill (q, Ctrl-C or end of input)."""
 
 
-def _ask(problem: Problem, concept: Concept, input_fn=None) -> bool | None:
-    """Ask one problem. True = right, False = wrong, None = skipped (not scored)."""
+def _ask(problem: Problem, concept: Concept, input_fn=None, info: dict | None = None) -> bool | None:
+    """Ask one problem. True = right, False = wrong, None = skipped (not scored).
+
+    ``info`` (if given) receives the answer text and the seconds taken (DID-23 log)."""
     input_fn = input_fn or input
     print(f"\n── {concept.title} ──")
     print(problem.prompt)
@@ -61,6 +63,8 @@ def _ask(problem: Problem, concept: Concept, input_fn=None) -> bool | None:
         given, problem.answer, problem.atol, problem.rtol, problem.sign_ambiguous,
         problem.period)
     secs = time.monotonic() - start
+    if info is not None:
+        info.update(given=text.strip()[:200], seconds=round(secs, 1))
     unit = f" {problem.unit}" if problem.unit else ""
     extra = "  (or its negative)" if problem.sign_ambiguous else ""
     shown = answers.fmt(problem.answer, problem.atol, problem.rtol)
@@ -92,7 +96,7 @@ def next_step(concept_id: str, ok: bool, entry: dict, due_before: str | None) ->
 
 
 def run_concepts(concept_ids: list[str], rounds: int = 1, seed: int | None = None,
-                 input_fn=None) -> tuple[int, int]:
+                 input_fn=None, source: str = "drill") -> tuple[int, int]:
     """Drill the concepts. Returns (right, scored); skipped problems are not scored.
 
     Stops early on ``q``, Ctrl-C or end of input; the answers given so far
@@ -104,14 +108,15 @@ def run_concepts(concept_ids: list[str], rounds: int = 1, seed: int | None = Non
         for _ in range(rounds):
             for cid in concept_ids:
                 concept = content.concept(cid)
-                gen = concept.generators[int(rng.integers(0, len(concept.generators)))]
-                ok = _ask(gen(rng), concept, input_fn)
+                kind = int(rng.integers(0, len(concept.generators)))
+                info: dict = {}
+                ok = _ask(concept.generators[kind](rng), concept, input_fn, info)
                 if ok is None:
                     skipped += 1
                     print(f"  next: re-read {sections.reread(concept.id)}, then try again.")
                     continue
                 before = state.load()["concepts"].get(concept.id, {}).get("due")
-                entry = state.record_concept(concept.id, ok)
+                entry = state.record_concept(concept.id, ok, source=source, kind=kind, **info)
                 print("  " + next_step(concept.id, ok, entry, before))
                 right += ok
                 total += 1
@@ -154,7 +159,7 @@ def try_it(*concept_ids: str, seed: int | None = None, input_fn=None) -> tuple[i
 
     print(f"Quick check: {len(ids)} problem{'s' if len(ids) > 1 else ''} on the part that you "
           "just read. Paper and a calculator are fine. Type skip to see the answer, q to stop.")
-    right, total = run_concepts(ids, 1, seed, read)
+    right, total = run_concepts(ids, 1, seed, read, source="quick")
     if total:
         print(f"\n{right}/{total} right. Wrong answers are part of learning: "
               "these concepts come back in your review.")
@@ -193,16 +198,22 @@ def interleave(concept_ids: list[str]) -> list[str]:
 def review(limit: int = 15, seed: int | None = None) -> None:
     due, gone = known_due()
     due = interleave(due)
+    derivs = [d for d in state.due_derivations() if content.has_derivation(d)]
     if gone:
         print(f"Skipped {len(gone)} concept id(s) from your progress file that this "
               f"version of the course does not have: {', '.join(gone)}.")
-    if not due:
+    if not due and not derivs:
         print("Nothing is due. Good. Run `gnclab next` for new work.")
         return
-    if len(due) > limit:
-        print(f"{limit} of {len(due)} due concepts now (the rest: run `gnclab review` again, "
-              "or use -n).")
-    else:
-        print(f"{len(due)} concept(s) due for review.")
-    right, total = run_concepts(due[:limit], 1, seed)
-    print(f"\nReview score: {right}/{total}.")
+    if due:
+        if len(due) > limit:
+            print(f"{limit} of {len(due)} due concepts now (the rest: run `gnclab review` "
+                  "again, or use -n).")
+        else:
+            print(f"{len(due)} concept(s) due for review.")
+        right, total = run_concepts(due[:limit], 1, seed, source="review")
+        print(f"\nReview score: {right}/{total}.")
+    if derivs:
+        print(f"\nDerive again on paper ({len(derivs)} due), then check your result:")
+        for d in derivs:
+            print(f"  gnclab derive {d}   ({content.derivation(d).lesson})")

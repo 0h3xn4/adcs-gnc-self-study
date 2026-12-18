@@ -72,6 +72,7 @@ def overview() -> dict:
         "desktop": os.environ.get("GNCLAB_DESKTOP") == "1",
         "next": next_steps(),
         "due": len(due),
+        "due_derivations": len([d for d in state.due_derivations() if content.has_derivation(d)]),
         "modules": modules,
     }
 

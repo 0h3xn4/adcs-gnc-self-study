@@ -851,8 +851,10 @@ async function load() {
   document.getElementById("root-line").hidden = false;
   const due = document.getElementById("due");
   due.replaceChildren();
-  if (data.due > 0) {
-    due.append(el("p", {}, data.due + " concept(s) due for review. ",
+  const dueD = data.due_derivations || 0;
+  if (data.due > 0 || dueD > 0) {
+    const parts = [data.due > 0 ? data.due + " concept(s)" : "", dueD > 0 ? dueD + " derivation(s)" : ""].filter(Boolean);
+    due.append(el("p", {}, parts.join(" and ") + " due for review. ",
       el("button", { type: "button", class: "primary", onclick: () => runInTerminal("review") }, "Review now")));
   }
   document.getElementById("next-steps").replaceChildren(...data.next.map(richStep));
