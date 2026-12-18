@@ -98,6 +98,11 @@ Add the bounds $z_0(t) \le z \le \ln(m_{wet} - \alpha\rho_1 t)$
 log-mass of the lightest possible trajectory up to time $t$, burning at
 full thrust from $m_{wet}$. Derive it in D6.
 
+```python
+from gnclab import try_it
+try_it("m09.convexification")   # quick check: the answer and the reason come after
+```
+
 ### Step 3: discretise
 
 Split $[0, t_f]$ into $N$ equal intervals. Hold $\mathbf u$ and $\sigma$
@@ -122,6 +127,11 @@ Now you have a **second-order cone program** (SOCP). In cvxpy, write the
 variables, the constraints as lists, `cp.Minimize(cp.sum(sigma))`, and
 call `solve()`. Check `prob.status`: if it is not optimal, $t_f$ is
 infeasible (or the solver failed); return `None`.
+
+```python
+from gnclab import try_it
+try_it("m09.zoh-mass", "m09.glide-slope")   # quick check: the answer and the reason come after
+```
 
 ### Step 4: time of flight
 

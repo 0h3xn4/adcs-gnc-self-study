@@ -62,6 +62,11 @@ and Eq. 12.131). A Gaussian keeps its form under such a map (NFBP builds
 Gaussian samples this way, App. A, Eq. A.6), and mean and covariance
 describe a Gaussian fully (NFBP App. A, p. 105).
 
+```python
+from gnclab import try_it
+try_it("m05.covariance")   # quick check: the answer and the reason come after
+```
+
 ### Sampling a Gaussian
 
 Monte Carlo tests need samples of $N(\mathbf m, P)$. A generator gives
@@ -75,6 +80,11 @@ Cholesky needs $P$ to be positive definite. A covariance that is only
 semi-definite (a perfectly known direction) needs an eigen-decomposition
 instead (NFBP App. A, Eqs. A.7–A.8; M&C Example 12.4) or a $UDU^T$ factor
 (NFBP §7.2).
+
+```python
+from gnclab import try_it
+try_it("m05.cholesky")   # quick check: the answer and the reason come after
+```
 
 ### Least squares
 
@@ -115,6 +125,11 @@ $L_w^T\mathbf y$. With $W = R^{-1}$, the scaled noise has covariance $I$.
 NFBP App. A (p. 106) uses a Cholesky factor of $R$ in the same way, to
 turn correlated measurements into uncorrelated ones.
 
+```python
+from gnclab import try_it
+try_it("m05.wls")   # quick check: the answer and the reason come after
+```
+
 ### Normal equations versus QR
 
 The normal equations are short to write but numerically poor. The
@@ -143,6 +158,11 @@ per second) widens the range of the numbers. NFBP §7.1 (p. 64) lists
 scaling the variables as one precaution; M&C §12.3.6 (p. 462) notes that
 the batch matrix becomes ill-conditioned when observability is low.
 Scale the states first; then choose the solver.
+
+```python
+from gnclab import try_it
+try_it("m05.conditioning")   # quick check: the answer and the reason come after
+```
 
 ---
 

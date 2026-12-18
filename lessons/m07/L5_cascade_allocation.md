@@ -80,6 +80,11 @@ crossover ($k_i = 0.1\,\omega_{c,in}\,k_p$), so the integral term costs
 about $\arctan(0.1) \approx 6°$ of phase there. The outer gain
 must use the real $T_{in}$, not $T_{in} = 1$.
 
+```python
+from gnclab import try_it
+try_it("m07.cascade")   # quick check: the answer and the reason come after
+```
+
 ### The quadrotor X mixer
 
 The controllers ask for a total thrust $T$ and a body torque
@@ -123,6 +128,11 @@ thrust differences give much less yaw torque than roll or pitch torque:
 and pitch in its attitude controller for this reason (parameter
 `MC_YAW_WEIGHT`, PX4 Parameter Reference).
 
+```python
+from gnclab import try_it
+try_it("m07.mixer")   # quick check: the answer and the reason come after
+```
+
 ### Allocation with limits
 
 In the workspace model, motors only push, and only up to a maximum:
@@ -149,6 +159,11 @@ torque instead. At the upper limit PX4 reduces the thrust in both cases
 (PX4 Guide, "Multicopter PID Tuning Guide (Manual/Advanced)", section
 "Airmode & Mixer Saturation"). The workspace keeps $T$ fixed; the project
 asks you to compare the two.
+
+```python
+from gnclab import try_it
+try_it("m07.allocation")   # quick check: the answer and the reason come after
+```
 
 ---
 

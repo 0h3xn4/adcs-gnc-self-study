@@ -50,6 +50,11 @@ $(n+m)\times(n+m)$ whose exponential $e^{M\Delta t}$ contains $\Phi$ and
 $\Gamma$ as blocks. Hint: the augmented state $[\mathbf x;\mathbf u]$ with
 $\dot{\mathbf u} = 0$ obeys a linear ODE.
 
+```python
+from gnclab import try_it
+try_it("m05.zoh")   # quick check: the answer and the reason come after
+```
+
 ### Continuous white noise
 
 Continuous white noise $\mathbf w(t)$ has
@@ -84,6 +89,11 @@ and combine them into $Q_d$. A good way: compute $e^M$ by hand for the
 double integrator, where $M$ is nilpotent and the series is finite, and
 compare with D5. Symmetrise the result to remove round-off. The method
 assumes $A$, $G$ and $Q_c$ are constant over the step (M&C p. 251).
+
+```python
+from gnclab import try_it
+try_it("m05.process-noise")   # quick check: the answer and the reason come after
+```
 
 ### The constant-velocity model
 
@@ -127,6 +137,11 @@ Each one is an instance of $\dot{\mathbf x} = A\mathbf x + G\mathbf w$, so
 Van Loan covers them all. In Module 6 (L2 and the attitude-estimator
 project) you build a gyro model from these blocks and check it with the
 Allan deviation.
+
+```python
+from gnclab import try_it
+try_it("m05.gauss-markov", "m05.sensor-noise")   # quick check: the answer and the reason come after
+```
 
 ---
 

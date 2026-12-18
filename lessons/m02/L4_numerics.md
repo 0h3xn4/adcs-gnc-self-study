@@ -69,6 +69,11 @@ two results of different order and adjust the step from their difference
 must choose it with this kind of study (Vallado §8.5.1 discusses the
 choice of a fixed step).
 
+```python
+from gnclab import try_it
+try_it("m02.step-size")   # quick check: the answer and the reason come after
+```
+
 ### Conservation drift: a free health check
 
 Torque-free, the exact solution keeps $T$ and the **inertial** vector
@@ -122,6 +127,11 @@ Properties to check:
   (pitch axis normal to the orbit) the attitude is stable; almost all
   gravity-gradient-stabilised spacecraft use this case (M&C §3.3.8,
   Eq. 3.198, p. 118).
+
+```python
+from gnclab import try_it
+try_it("m02.gravity-gradient")   # quick check: the answer and the reason come after
+```
 
 ---
 

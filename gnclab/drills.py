@@ -114,6 +114,32 @@ def drill(target: str, rounds: int = 1, seed: int | None = None) -> None:
     print(f"\nScore: {right}/{total}. Missed concepts come back tomorrow in `gnclab review`.")
 
 
+def try_it(*concept_ids: str, seed: int | None = None, input_fn=None) -> tuple[int, int]:
+    """Quick check after a part of a lesson: one problem for each concept (DID-04).
+
+    Use it in a lesson notebook: ``from gnclab import try_it; try_it("m01.elementary")``.
+    You get the answer and the reason after each problem. Answers count as drill answers
+    (review queue), the same as ``gnclab drill``.
+    """
+    ids = [content.concept(c).id for c in concept_ids]
+    ask = input_fn or input
+
+    def read(prompt: str) -> str:
+        try:
+            return ask(prompt)
+        except NotImplementedError:   # a notebook run without a front end (no keyboard input)
+            print(f"\n(No keyboard input here. In a terminal: gnclab drill {ids[0]})")
+            raise Stop from None
+
+    print(f"Quick check: {len(ids)} problem{'s' if len(ids) > 1 else ''} on the part that you "
+          "just read. Paper and a calculator are fine. Type skip to see the answer, q to stop.")
+    right, total = run_concepts(ids, 1, seed, read)
+    if total:
+        print(f"\n{right}/{total} right. Wrong answers are part of learning: "
+              "these concepts come back in your review.")
+    return right, total
+
+
 def known_due(day=None) -> tuple[list[str], list[str]]:
     """Due concept ids, split into (known, unknown to this version of the course)."""
     due = state.due_concepts(day)

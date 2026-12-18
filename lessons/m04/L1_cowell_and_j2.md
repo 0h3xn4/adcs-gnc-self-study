@@ -77,6 +77,11 @@ acceleration is about 1.4e-3 of point-mass gravity. That
 looks small. But it acts in the same sense orbit after orbit, so the
 effects accumulate (Lesson 2).
 
+```python
+from gnclab import try_it
+try_it("m04.j2-accel")   # quick check: the answer and the reason come after
+```
+
 ### Assumptions: what "ECI" means here
 
 In this module the ECI $z$ axis is Earth's spin axis, and that axis is
@@ -120,6 +125,11 @@ $\mathbf v\cdot\mathbf a_{\text{drag}}$ (Lesson 3).
 
 Conserved quantities are your best **independent test** of a propagator.
 They need no reference solution.
+
+```python
+from gnclab import try_it
+try_it("m04.j2-energy")   # quick check: the answer and the reason come after
+```
 
 ### Tolerances: `rtol` and `atol`
 

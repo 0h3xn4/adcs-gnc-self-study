@@ -76,6 +76,11 @@ Geostationary orbits are equatorial (Vallado p. 30), so this case is
 common. Find a way to compute $i$ that keeps full precision near 0 and
 $\pi$, and test it in the same cell. Your `rv2coe` must be precise there.
 
+```python
+from gnclab import try_it
+try_it("m03.coe-h", "m03.coe-quadrants")   # quick check: the answer and the reason come after
+```
+
 ### From elements to state (coe2rv)
 
 In PQW the state is simple:
@@ -130,6 +135,11 @@ undefined angles to zero and put the combined angle in the free slot
 
 With this rule `coe2rv(rv2coe(r, v))` gives back $(\mathbf r, \mathbf v)$
 in every case. Check that claim for $i = 180°$ on paper.
+
+```python
+from gnclab import try_it
+try_it("m03.special-angles")   # quick check: the answer and the reason come after
+```
 
 ### Near-singular orbits
 

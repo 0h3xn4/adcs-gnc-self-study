@@ -1584,3 +1584,25 @@ def test_desktop_menu_commands(browser, app_server):
     page.evaluate("window.gnclabMenu('help')")
     assert page.is_hidden("#help")
     page.close()
+
+
+@ui
+def test_lecture_offers_a_quick_check_after_the_video(browser, app_server):
+    """DID-04: under a lecture, a quick check (one drill problem per concept of its lesson);
+    when the video ends it becomes the focused main button; it runs `gnclab drill <lesson>`."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(json={
+        "id": "m01.L1", "title": "Frames", "video": "about:blank", "poster": "", "subtitles": "",
+        "chapters": [], "downloaded": False, "remote_video": "about:blank"}))
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L1']")
+    quiz = page.locator("#lecture-quiz")
+    quiz.wait_for()
+    assert "3 problems" in quiz.inner_text()
+    page.evaluate("document.getElementById('video').dispatchEvent(new Event('ended'))")
+    assert page.evaluate("document.activeElement.id") == "lecture-quiz-start"
+    assert "primary" in page.get_attribute("#lecture-quiz-start", "class")
+    page.route("**/gnclab/api/run", lambda r: r.fulfill(json={"error": "test"}, status=503))
+    page.click("#lecture-quiz-start")
+    page.wait_for_function("document.getElementById('panel-title').textContent === 'gnclab drill m01.L1'")
+    page.close()

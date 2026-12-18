@@ -41,6 +41,11 @@ Controllable does not mean cheap: FBS (§7.1, p. 7-4) notes that the
 input needed to reach a state can be very large when the time allowed is
 short.
 
+```python
+from gnclab import try_it
+try_it("m07.controllability")   # quick check: the answer and the reason come after
+```
+
 ### Pole placement (one input)
 
 For one input, a controllable system has a gain $K$ for any desired
@@ -108,6 +113,11 @@ separately only if $R$ is diagonal (same paper, Corollary 3). Pole
 placement has no such guarantee: FBS shows reasonable-looking pole-placement
 designs that are not robust (FBS §14.5, pp. 14-20–14-21).
 
+```python
+from gnclab import try_it
+try_it("m07.lqr")   # quick check: the answer and the reason come after
+```
+
 ### Integral action
 
 State feedback alone gets the steady state right only through an exact
@@ -148,6 +158,11 @@ p. 13-23). Warning: separation guarantees stability for the nominal
 model, not robustness. LQG has no guaranteed margins (Doyle 1978, as
 cited by Kashyap & Lessard, arXiv:2304.07576, §2). Check them at the
 plant input.
+
+```python
+from gnclab import try_it
+try_it("m07.pole-placement", "m07.separation")   # quick check: the answer and the reason come after
+```
 
 ---
 

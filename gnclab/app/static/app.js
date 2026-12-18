@@ -1082,7 +1082,23 @@ async function openLecture(id) {
     saveLecturePosition(d.id, video.currentTime);
   };
   video.onpause = () => saveLecturePosition(d.id, video.currentTime);
-  video.onended = () => markWatched(d.id);
+  // Quick check after the lecture (DID-04): one drill problem per concept of its lesson.
+  const quiz = document.getElementById("lecture-quiz");
+  const quizBtn = document.getElementById("lecture-quiz-start");
+  const quizLesson = allLessons().find(({ lesson }) => lesson.id === d.id);
+  quiz.hidden = !quizLesson || !quizLesson.lesson.drilled.total;
+  quizBtn.classList.remove("primary");
+  document.getElementById("lecture-quiz-text").textContent = quiz.hidden ? ""
+    : "After the lecture: " + quizLesson.lesson.drilled.total + " problems, one for each concept of this lesson.";
+  quizBtn.setAttribute("aria-label", "Quick check " + d.id);
+  quizBtn.onclick = () => runInTerminal("drill", d.id);
+  video.onended = () => {
+    markWatched(d.id);
+    if (quiz.hidden) return;
+    quizBtn.classList.add("primary");             // the next step now
+    quizBtn.focus({ preventScroll: true });
+    quiz.scrollIntoView({ block: "nearest" });
+  };
   const lessonLink = document.getElementById("lecture-lesson");
   const notebook = allLessons().find(({ lesson }) => lesson.id === d.id);
   lessonLink.hidden = !(notebook && notebook.lesson.notebook_exists);

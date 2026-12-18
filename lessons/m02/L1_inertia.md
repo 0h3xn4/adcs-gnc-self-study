@@ -72,6 +72,11 @@ A spacecraft is a bus, panels, tanks and instruments. To combine parts:
 All $I_k$ must be in the **same** axes before you add them. A part that is
 mounted at an angle needs a frame change first.
 
+```python
+from gnclab import try_it
+try_it("m02.parallel-axis")   # quick check: the answer and the reason come after
+```
+
 ### Change of frame
 
 The same body, the same point, but components in another frame. With
@@ -85,6 +90,11 @@ and transforms by Eq. 2.52). The trace (sum of the moments) does not change
 (cyclic trace identity, M&C Eq. 2.11c), and the eigenvalues do not change
 either: if $I_N\mathbf e = J\mathbf e$, then $I_B (A_{BN}\mathbf e) = J\,(A_{BN}\mathbf e)$.
 The eigenvalues are the principal moments (M&C Eq. 3.70). That is a good test.
+
+```python
+from gnclab import try_it
+try_it("m02.inertia-rotation")   # quick check: the answer and the reason come after
+```
 
 ### Principal axes
 
@@ -123,6 +133,11 @@ flat plate). The principal moments are positive unless all mass lies on
 one straight line: the idealised thin rod has one moment equal to zero
 (M&C p. 82). Find out yourself why the test must use the **principal**
 moments, and not the diagonal of an arbitrary frame.
+
+```python
+from gnclab import try_it
+try_it("m02.principal-axes")   # quick check: the answer and the reason come after
+```
 
 ---
 

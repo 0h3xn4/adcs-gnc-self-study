@@ -265,3 +265,40 @@ def test_reset_keeps_other_files_and_folders(tmp_path, monkeypatch, capsys):
     assert (folder / "sub").is_dir()
     assert not (folder / "state.json").exists() and not (folder / "log.jsonl").exists()
     assert not (tmp_path / "PROGRESS.md").exists()
+
+
+# ---- DID-04: quick check after a part of a lesson ------------------------------------
+
+def test_try_it_asks_one_problem_per_concept_and_records(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state, try_it
+    answers = iter(["skip", "0"])
+    right, total = try_it("m01.elementary", "m01.composition", seed=1, input_fn=lambda _: next(answers))
+    out = capsys.readouterr().out
+    assert "Quick check: 2 problems" in out and out.count("why:") == 2
+    assert total == 1 and "part of learning" in out
+    assert "m01.composition" in state.load()["concepts"]          # a drill answer
+    assert "m01.elementary" not in state.load()["concepts"]       # skipped: not scored
+
+
+def test_try_it_without_keyboard_input_stops_cleanly(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import try_it
+
+    def no_stdin(_):
+        raise NotImplementedError("stdin")
+    assert try_it("m01.elementary", input_fn=no_stdin) == (0, 0)
+    assert "gnclab drill m01.elementary" in capsys.readouterr().out
+
+
+def test_every_concept_has_one_quick_check_in_its_lesson():
+    """Each concept is asked once in the Read part of its lesson, after a subsection."""
+    import re
+    from gnclab import content
+    from gnclab.paths import repo_root
+    for lesson in content.all_lessons():
+        text = (repo_root() / lesson.source).read_text(encoding="utf-8")
+        read = text.split("\n## Read", 1)[1].split("\n## ", 1)[0]
+        asked = [c for args in re.findall(r"try_it\(([^)]*)\)", read)
+                 for c in re.findall(r'"([^"]+)"', args)]
+        assert sorted(asked) == sorted(lesson.concepts), lesson.id

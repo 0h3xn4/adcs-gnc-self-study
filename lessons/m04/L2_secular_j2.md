@@ -67,6 +67,11 @@ by several degrees per day (Vallado §9.6.1, Fig. 9-4). That is large.
 Put numbers into your $\dot\Omega$: the ISS orbit plane (400 km, 51.6°)
 turns once in about 70 days.
 
+```python
+from gnclab import try_it
+try_it("m04.nodal-rates")   # quick check: the answer and the reason come after
+```
+
 ### Sun-synchronous orbits
 
 The Earth goes once around the Sun in a tropical year of 365.2421897
@@ -93,6 +98,11 @@ Sun-synchronous orbit. Missions keep the node–Sun angle inside a window
 with out-of-plane burns that change $i$, and they overshoot $i$ on
 purpose so that the node drifts back through the window (Vallado §11.4.1,
 pp. 866–868).
+
+```python
+from gnclab import try_it
+try_it("m04.sun-sync")   # quick check: the answer and the reason come after
+```
 
 ### Critical inclination
 
@@ -122,6 +132,11 @@ propagator there, add the short-period terms to get osculating values
 (Vallado p. 886). If you start close to the frozen point but not on it,
 $e$ and $\omega$ circle around it. Farther away, the path is no longer a
 circle (Vallado p. 887).
+
+```python
+from gnclab import try_it
+try_it("m04.critical-frozen")   # quick check: the answer and the reason come after
+```
 
 ### Measuring a secular rate
 

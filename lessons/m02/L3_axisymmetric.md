@@ -53,6 +53,11 @@ opposite sign for a prolate body. M&C define the body nutation rate
 $\omega_p$ with the opposite sign: $\lambda = -\omega_p$ (M&C §3.3.4.1).
 Always state your convention.
 
+```python
+from gnclab import try_it
+try_it("m02.nutation")   # quick check: the answer and the reason come after
+```
+
 ### Motion seen in inertial space
 
 $\mathbf H$ is fixed in N. $\mathbf b_3$, $\boldsymbol\omega$ and
@@ -83,6 +88,11 @@ right.
 Geometrically: a *body cone* (around $\mathbf b_3$) rolls without
 slipping on a *space cone* (around $\mathbf H$). The contact line is
 $\boldsymbol\omega$ (M&C pp. 93–94, Fig. 3.4).
+
+```python
+from gnclab import try_it
+try_it("m02.precession")   # quick check: the answer and the reason come after
+```
 
 ### The closed-form attitude
 
@@ -116,6 +126,11 @@ Earth-pointing spacecraft in roll and yaw (M&C §3.3.8, pp. 114–116). The
 cost: from Eq. 3.82, a turn by an angle $\Delta\vartheta$ needs
 $\|\boldsymbol\tau\|\Delta t = H\Delta\vartheta$, so you need large
 torques or long times to move that axis on purpose.
+
+```python
+from gnclab import try_it
+try_it("m02.gyro-stiffness")   # quick check: the answer and the reason come after
+```
 
 ---
 

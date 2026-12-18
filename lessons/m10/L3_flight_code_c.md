@@ -90,6 +90,11 @@ Derivative on the measurement is the setpoint-weighting choice $\gamma = 0$
 of Feedback Systems (§11.5, p. 11-20): it avoids the large control peak
 that a step in the reference would cause.
 
+```python
+from gnclab import try_it
+try_it("m10.pid-discrete")   # quick check: the answer and the reason come after
+```
+
 ### Floating point
 
 The contract uses `double`. If your target only computes fast in
@@ -123,6 +128,11 @@ gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector 
 ```
 
 and treats every warning as a failure.
+
+```python
+from gnclab import try_it
+try_it("m10.numerics")   # quick check: the answer and the reason come after
+```
 
 ### Back-to-back testing
 

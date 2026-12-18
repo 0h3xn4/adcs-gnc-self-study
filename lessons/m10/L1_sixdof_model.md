@@ -74,6 +74,11 @@ gyroscopic effects and no ground effect. (Rotor drag and propeller
 gyroscopic torques are real effects: Faessler et al. 2018 model them.) Lesson 4 and the drone lab show
 what that costs.
 
+```python
+from gnclab import try_it
+try_it("m10.euler-eq")   # quick check: the answer and the reason come after
+```
+
 ### Rotors and the mixer
 
 The vehicle is a quad **X**. The rotor numbering and spin directions are
@@ -108,6 +113,11 @@ Sanity check: with rotor 1 alone, the right front corner goes up. So the
 vehicle rolls left (negative $L$) and pitches nose up (positive $M$).
 $B$ is invertible, so you can also go backwards: Lesson 2 calls that the
 **allocation**.
+
+```python
+from gnclab import try_it
+try_it("m10.mixer", "m10.hover")   # quick check: the answer and the reason come after
+```
 
 ### How to trust a simulator
 

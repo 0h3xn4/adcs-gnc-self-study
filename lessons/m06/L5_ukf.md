@@ -54,6 +54,11 @@ the usual choice (Vedvik & Karlgaard, §2.1). This course fixes the lower
 Cholesky factor and the order above, so the grader can compare your points
 one by one.
 
+```python
+from gnclab import try_it
+try_it("m06.ut-weights")   # quick check: the answer and the reason come after
+```
+
 ### The transform
 
 Push the points through: $\mathcal Y_j = h(\mathcal X_j)$. Then the
@@ -75,6 +80,11 @@ Test your UT on cases with an exact answer:
   uses $h(\bar{\mathbf x})$) misses $\operatorname{tr}(MP)$.
 * The **variance** of a quadratic is exact only for some parameter
   choices. For a scalar $x$ and $y = x^2$, D8 tells you which.
+
+```python
+from gnclab import try_it
+try_it("m06.ut-moments")   # quick check: the answer and the reason come after
+```
 
 ### The UKF update
 

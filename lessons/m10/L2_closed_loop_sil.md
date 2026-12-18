@@ -79,6 +79,11 @@ total thrust to keep attitude and rate control (`MC_AIRMODE`); and its
 attitude controller gives yaw less priority than roll and pitch
 (`MC_YAW_WEIGHT`) (PX4 Parameter Reference).
 
+```python
+from gnclab import try_it
+try_it("m10.cascade")   # quick check: the answer and the reason come after
+```
+
 ### What an accelerometer measures
 
 An accelerometer measures **specific force**: the sum of all external
@@ -105,6 +110,11 @@ Consequence: a tilt correction from the accelerometer is only a weak
 alternatives are a model with rotor drag (Martin & Sarras 2016) or a
 Kalman filter (Module 6).
 
+```python
+from gnclab import try_it
+try_it("m10.specific-force")   # quick check: the answer and the reason come after
+```
+
 ### The complementary filter
 
 The attitude estimator here is a **complementary filter**. Each step:
@@ -128,6 +138,11 @@ That is acceptable for a short hover, not for a long flight
 
 `gnc.h` gives the algorithm step by step. The grader compares your Python
 function with it to 1e-9.
+
+```python
+from gnclab import try_it
+try_it("m10.cf")   # quick check: the answer and the reason come after
+```
 
 ### Sensors and requirements
 

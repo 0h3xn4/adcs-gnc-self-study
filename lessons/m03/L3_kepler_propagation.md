@@ -80,6 +80,11 @@ $\sinh$ grows exponentially. Vallado discusses start values for both
 cases in §2.2.5 (Algorithm 4, p. 71, and "Hybrid Solutions", pp. 74–77).
 Check that the first step does not overshoot.
 
+```python
+from gnclab import try_it
+try_it("m03.kepler-eq", "m03.anomalies", "m03.time-of-flight")   # quick check: the answer and the reason come after
+```
+
 ### Propagation with f and g
 
 Motion stays in the plane of $\mathbf r_0$ and $\mathbf v_0$. So any later
@@ -112,6 +117,11 @@ Step 1 does not need the full element set. You need $a$, $e$ and the
 anomaly only. This avoids the special cases of Lesson 2. Universal
 variables (Vallado §2.2.4 and §2.3.1) do all conics in one formulation;
 they are an optional, more elegant route.
+
+```python
+from gnclab import try_it
+try_it("m03.lagrange-fg")   # quick check: the answer and the reason come after
+```
 
 ### Verify against numerical integration
 

@@ -119,6 +119,11 @@ quantities such as departure $C_3$ and arrival $v_\infty$ over a grid of
 departure and arrival dates; each cell is one Lambert solution (Vallado
 §12.3).
 
+```python
+from gnclab import try_it
+try_it("m08.lambert-geometry", "m08.departure")   # quick check: the answer and the reason come after
+```
+
 ---
 
 ## Do it

@@ -43,6 +43,11 @@ The reference epoch **J2000.0** is JD 2451545.0 = 2000-01-01 12:00 TT.
 Time differences are measured in **Julian centuries**:
 $T = (\mathrm{JD} - 2451545.0)/36525$ (Vallado pp. 183–184).
 
+```python
+from gnclab import try_it
+try_it("m03.julian-date")   # quick check: the answer and the reason come after
+```
+
 ### Sidereal time
 
 The Earth turns once relative to the stars in about 23 h 56 min 4 s
@@ -99,6 +104,11 @@ $\left.\frac{d\mathbf r}{dt}\right|_{ECI} = \left.\frac{d\mathbf r}{dt}\right|_{
 Use it to write the velocity relative to the Earth in ECEF components.
 Be careful in which frame each vector is written.
 
+```python
+from gnclab import try_it
+try_it("m03.sidereal")   # quick check: the answer and the reason come after
+```
+
 ### Geodetic coordinates on WGS-84
 
 The Earth is close to an ellipsoid. WGS-84 has semi-major axis
@@ -132,6 +142,11 @@ on the polar axis ($x = y = 0$), and height formulas that divide by
 $\cos\phi$ (Vallado uses a sine form near the poles). The grader tests
 the poles and heights up to 400 000 km.
 
+```python
+from gnclab import try_it
+try_it("m03.geodetic")   # quick check: the answer and the reason come after
+```
+
 ### Local orbital frames: RIC and LVLH
 
 Relative motion, rendezvous and error reports use frames that move with
@@ -151,6 +166,11 @@ case: $\hat{\mathbf z} = -\hat{\mathbf R}$ (to the Earth's centre),
 $\hat{\mathbf y} = -\hat{\mathbf C}$, $\hat{\mathbf x} = \hat{\mathbf y}\times\hat{\mathbf z}$.
 Always write down which LVLH you mean. As DCMs (passive), the rows are the
 frame axes written in ECI, exactly as in Module 1.
+
+```python
+from gnclab import try_it
+try_it("m03.local-frames")   # quick check: the answer and the reason come after
+```
 
 ---
 

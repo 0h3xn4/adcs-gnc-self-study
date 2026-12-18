@@ -53,6 +53,11 @@ about 1 deg and degrades quickly below that; he puts the crossover with
 Herrick–Gibbs between 1 deg and 5 deg (p. 467). Where exactly depends on
 the noise: you will find the crossover yourself below.
 
+```python
+from gnclab import try_it
+try_it("m08.gibbs")   # quick check: the answer and the reason come after
+```
+
 ### Herrick–Gibbs: three positions, close spacing
 
 For close spacing, expand $\mathbf r(t)$ in a Taylor series about $t_2$
@@ -135,6 +140,11 @@ Vallado (p. 439, after Long et al.) says Gauss works best when the
 observations are less than about 60 deg apart and very well at 10 deg or
 less. Laplace's method and the double-r method are alternatives; Vallado
 compares them (§7.3, p. 434).
+
+```python
+from gnclab import try_it
+try_it("m08.iod-angles")   # quick check: the answer and the reason come after
+```
 
 ---
 

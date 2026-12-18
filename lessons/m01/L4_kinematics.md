@@ -56,6 +56,11 @@ One more property: $q^T\dot q = 0$, so the exact solution keeps
 $\|q\| = 1$ (M&C Eq. 3.19). A numerical integrator only approximates the
 exact solution; the cell below shows what happens to the norm.
 
+```python
+from gnclab import try_it
+try_it("m01.quat-kinematics")   # quick check: the answer and the reason come after
+```
+
 ### Exact step for constant rate
 
 If $\boldsymbol\omega$ is constant over a step, the body turns by the angle
@@ -82,6 +87,11 @@ $q \leftarrow q/\|q\|$. This is a course rule. Solà says to check the norm
 over time and re-normalise "if needed" (Solà 2017, p. 52). M&C normalise
 quaternion estimates explicitly "for numerical precision" after each filter
 update (§5.8, p. 222).
+
+```python
+from gnclab import try_it
+try_it("m01.integration")   # quick check: the answer and the reason come after
+```
 
 ### Coning (preview)
 

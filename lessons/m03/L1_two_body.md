@@ -99,6 +99,11 @@ still right (both factors are negative). The true anomaly of a hyperbola
 is limited to $|\nu| < \nu_\infty = \arccos(-1/e)$, the asymptote
 direction (Vallado Eq. 2-29, Table 2-1).
 
+```python
+from gnclab import try_it
+try_it("m03.conics")   # quick check: the answer and the reason come after
+```
+
 ### Vis-viva, period, escape
 
 Energy depends only on $a$: $\varepsilon = -\mu/(2a)$ (Vallado §1.3.3).
@@ -118,6 +123,11 @@ $$ T = 2\pi\sqrt{\frac{a^3}{\mu}} . $$
 
 It depends on $a$ only, not on $e$ (Vallado §1.3.5, Eq. 1-26). An open
 orbit is not closed, so it has no period (Vallado p. 33).
+
+```python
+from gnclab import try_it
+try_it("m03.energy", "m03.period")   # quick check: the answer and the reason come after
+```
 
 ### Integrate, then check the invariants
 

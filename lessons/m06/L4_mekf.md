@@ -62,6 +62,11 @@ error drift **negative**, so after one step $P_{\theta\beta} < 0$; and the
 $[\hat{\boldsymbol\omega}\times]$ term turns the attitude covariance with
 the body.
 
+```python
+from gnclab import try_it
+try_it("m06.mekf-prop")   # quick check: the answer and the reason come after
+```
+
 ### Update with a vector measurement
 
 A unit-vector sensor (sun sensor, magnetometer, accelerometer at rest)
@@ -112,6 +117,11 @@ processed; then it equals the batch update (M&C §6.2.5). In this course
 Then the next vector uses a Jacobian at the corrected attitude, so the
 result is not exactly the batch update.
 
+```python
+from gnclab import try_it
+try_it("m06.mekf-update")   # quick check: the answer and the reason come after
+```
+
 ### Is it working?
 
 In simulation with truth, compute the error state
@@ -125,6 +135,11 @@ each component of the bias error with 1 deg/s.
 
 Initialise with Lesson 3: q-method for $\hat q$, `attitude_covariance` for
 the attitude block of $P_0$.
+
+```python
+from gnclab import try_it
+try_it("m06.consistency")   # quick check: the answer and the reason come after
+```
 
 ### On the drone
 

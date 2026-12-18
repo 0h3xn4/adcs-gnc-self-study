@@ -67,6 +67,11 @@ footnote 1). Also check that innovations are white: for a consistent
 filter they are uncorrelated between steps (Chen et al. 2018, Eq. 15), so
 their sample autocorrelation at lags $\ne 0$ should be small.
 
+```python
+from gnclab import try_it
+try_it("m05.nees")   # quick check: the answer and the reason come after
+```
+
 ### Divergence
 
 Process noise gives the filter a fading memory and compensates for
@@ -100,6 +105,11 @@ observable (M&C §5.6.1, Eq. 5.140). Numerical rank needs care: scale the
 states, and use the singular values of $\mathcal O$ (what
 `np.linalg.matrix_rank` does), not its determinant.
 
+```python
+from gnclab import try_it
+try_it("m05.observability")   # quick check: the answer and the reason come after
+```
+
 ### Steady state
 
 For a time-invariant model, $P_k^-$ usually converges quickly to a
@@ -108,6 +118,11 @@ becomes constant (M&C §12.3.7.1). NFBP §1.1.3
 (p. 4) states the condition as detectability, and warns that the
 steady-state gain belongs to linear time-invariant problems. D7 asks for
 the scalar case.
+
+```python
+from gnclab import try_it
+try_it("m05.steady-state")   # quick check: the answer and the reason come after
+```
 
 ### Smoothing
 
@@ -140,6 +155,11 @@ calibration (M&C §6.2.2, a gyro calibration smoother). The smoother is
 not causal, so it does not run in a real-time loop (M&C p. 468). NFBP
 notes that the RTS form can have numerical problems and prefers the
 Fraser–Potter form; this course uses RTS for its simple structure.
+
+```python
+from gnclab import try_it
+try_it("m05.smoother")   # quick check: the answer and the reason come after
+```
 
 ---
 
