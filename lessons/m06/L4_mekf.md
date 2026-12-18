@@ -6,11 +6,19 @@
 
 1. Explain why attitude needs a multiplicative error and a reset.
 2. Propagate the 6-state MEKF with gyro data and update it with vector measurements.
-3. Show that the filter is consistent and estimates the gyro bias.
+3. Verify that the filter is consistent and estimates the gyro bias.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L4")   # recall first: the answer and the reason come after
+```
 
 ### Why not a plain EKF on q?
 
@@ -62,6 +70,11 @@ error drift **negative**, so after one step $P_{\theta\beta} < 0$; and the
 $[\hat{\boldsymbol\omega}\times]$ term turns the attitude covariance with
 the body.
 
+```python
+from gnclab import try_it
+try_it("m06.mekf-prop")   # quick check: the answer and the reason come after
+```
+
 ### Update with a vector measurement
 
 A unit-vector sensor (sun sensor, magnetometer, accelerometer at rest)
@@ -112,6 +125,11 @@ processed; then it equals the batch update (M&C §6.2.5). In this course
 Then the next vector uses a Jacobian at the corrected attitude, so the
 result is not exactly the batch update.
 
+```python
+from gnclab import try_it
+try_it("m06.mekf-update")   # quick check: the answer and the reason come after
+```
+
 ### Is it working?
 
 In simulation with truth, compute the error state
@@ -125,6 +143,11 @@ each component of the bias error with 1 deg/s.
 
 Initialise with Lesson 3: q-method for $\hat q$, `attitude_covariance` for
 the attitude block of $P_0$.
+
+```python
+from gnclab import try_it
+try_it("m06.consistency")   # quick check: the answer and the reason come after
+```
 
 ### On the drone
 
@@ -216,9 +239,14 @@ derive("m06.D7", "...")   # symbols: b1, b2, b3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L4`.
+
 1. Why three attitude error states and not four?
 2. What goes wrong if you apply the reset on the other side of $\hat q$?
 3. Your NEES is far above the band from the start. Name three possible causes.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

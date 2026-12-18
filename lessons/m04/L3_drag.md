@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L3")   # recall first: the answer and the reason come after
+```
+
 ### The drag acceleration
 
 A satellite in LEO flies through a very thin gas. The drag acceleration
@@ -80,6 +88,11 @@ temperature of 1000 K above 500 km), and he calls the model a very simple
 approach for general studies. In this course it is a definition, not a
 substitute for a real model.
 
+```python
+from gnclab import try_it
+try_it("m04.atmosphere", "m04.drag")   # quick check: the answer and the reason come after
+```
+
 ### Energy and the drag paradox
 
 Drag does negative work (Vallado §9.6.2, p. 676). With the J2 energy $E$
@@ -126,6 +139,11 @@ the attitude-dependent area also enter. Give a range, not one number.
 Space debris rules limit the post-mission lifetime in LEO: 25 years in
 the IADC guidelines, and no more than 5 years under the newer US FCC rule
 (Shukla & Sawant 2024, arXiv:2408.13562, §1).
+
+```python
+from gnclab import try_it
+try_it("m04.decay")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -217,10 +235,15 @@ derive("m04.D7", "...")   # symbols: rho0, mu, a0, B, H
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L3`.
+
 1. Drag removes energy, but the satellite speeds up. Explain.
 2. Your lifetime estimate is 6 years. What range would you report, and why?
 3. Which is affected more by drag: a solar panel edge-on or face-on to
    the flow? How does that enter $B$?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

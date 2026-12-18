@@ -11,10 +11,10 @@ import os
 import re
 import sys
 
-from gnclab import __version__, content, state
+from gnclab import __version__, content, goal, state, why
 from gnclab.content import UnknownId
 from gnclab.paths import repo_root
-from gnclab.progress import lesson_done, lesson_status, next_steps
+from gnclab.progress import lesson_done, lesson_mark, lesson_status, next_steps
 
 
 def _exists(rel: str) -> bool:
@@ -44,7 +44,11 @@ def overview() -> dict:
                                 "total": len(s["derivations"]),
                                 "next": open_d[0] if open_d else None},
                 "drilled": {"done": sum(ok for _, ok in s["drilled"]), "total": len(s["drilled"])},
-                "done": lesson_done(s),
+                "done": lesson_done(s),          # practised: every step done once
+                "learned": {"done": sum(ok for _, ok in s["learned"]), "total": len(s["learned"])},
+                "mark": lesson_mark(s),          # learned | practised | started | new
+                "due": len(s["due"]),
+                "review_on": s["review_on"],
                 "started": s["started"],
             })
         exams = state.gate_exams(st, mod.id)
@@ -68,6 +72,9 @@ def overview() -> dict:
         "desktop": os.environ.get("GNCLAB_DESKTOP") == "1",
         "next": next_steps(),
         "due": len(due),
+        "due_derivations": len([d for d in state.due_derivations() if content.has_derivation(d)]),
+        "goal": {"minutes": goal.get(), "done": goal.minutes_this_week()},
+        "spacing_note": {"title": why.TITLE, "points": why.POINTS},
         "modules": modules,
     }
 
@@ -105,6 +112,11 @@ COMMANDS = {
     "review": (None, False),
     "check": (_lesson, True),
     "drill": (_drill_target, True),
+    "entry": (_lesson, True),
+    "recall": (_lesson, True),
+    "selfcheck": (_lesson, True),
+    "pretest": (_lesson, True),
+    "worked": (_lesson, True),
     "derive": (_derivation, True),
     "interview": (_module, False),
     "exam": (_module, True),

@@ -4,13 +4,21 @@
 
 **After this lesson you can:**
 
-1. Use the mean-element rates of RAAN, argument of perigee and mean anomaly.
+1. Compute the mean-element rates of RAAN, argument of perigee and mean anomaly.
 2. Design a Sun-synchronous orbit and explain the critical inclination.
 3. Measure secular rates from a numerical propagation and compare.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L2")   # recall first: the answer and the reason come after
+```
 
 ### Osculating and mean elements
 
@@ -67,6 +75,11 @@ by several degrees per day (Vallado §9.6.1, Fig. 9-4). That is large.
 Put numbers into your $\dot\Omega$: the ISS orbit plane (400 km, 51.6°)
 turns once in about 70 days.
 
+```python
+from gnclab import try_it
+try_it("m04.nodal-rates")   # quick check: the answer and the reason come after
+```
+
 ### Sun-synchronous orbits
 
 The Earth goes once around the Sun in a tropical year of 365.2421897
@@ -93,6 +106,11 @@ Sun-synchronous orbit. Missions keep the node–Sun angle inside a window
 with out-of-plane burns that change $i$, and they overshoot $i$ on
 purpose so that the node drifts back through the window (Vallado §11.4.1,
 pp. 866–868).
+
+```python
+from gnclab import try_it
+try_it("m04.sun-sync")   # quick check: the answer and the reason come after
+```
 
 ### Critical inclination
 
@@ -122,6 +140,11 @@ propagator there, add the short-period terms to get osculating values
 (Vallado p. 886). If you start close to the frozen point but not on it,
 $e$ and $\omega$ circle around it. Farther away, the path is no longer a
 circle (Vallado p. 887).
+
+```python
+from gnclab import try_it
+try_it("m04.critical-frozen")   # quick check: the answer and the reason come after
+```
 
 ### Measuring a secular rate
 
@@ -213,10 +236,15 @@ derive("m04.D5", "...")   # symbol: i
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L2`.
+
 1. Why must a Sun-synchronous orbit be retrograde?
 2. Which elements have secular J2 rates, and which have none? Why?
 3. Your rate formula disagrees with a propagation by 0.5 %. Name two
    possible causes that are not bugs.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

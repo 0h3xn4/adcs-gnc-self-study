@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L4")   # recall first: the answer and the reason come after
+```
+
 ### What a TLE is
 
 A **two-line element set** (TLE) is the public orbit product of the US
@@ -73,6 +81,11 @@ model errors and can even be negative (Vallado §2.4.2, p. 106).
 **Epoch as a Julian date:** take the Julian date of 1 January, 0h UTC, of
 the epoch year, and add (day − 1). Check value: 1 January 2000, 12h is
 JD 2451545.0 (Vallado §3.5.1, p. 183).
+
+```python
+from gnclab import try_it
+try_it("m04.tle")   # quick check: the answer and the reason come after
+```
 
 ### SGP4
 
@@ -153,6 +166,11 @@ one orbital period (Vallado §2.7): at 15° per hour, about 24° for a
 96-minute orbit. J2 changes this a
 little: a prograde orbit's node regresses westward, so the shift grows;
 a Sun-synchronous orbit's node moves eastward, so it shrinks.
+
+```python
+from gnclab import try_it
+try_it("m04.ground")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -246,10 +264,15 @@ project and the exam.
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L4`.
+
 1. Why must you not use TLE elements as osculating initial conditions?
 2. What goes wrong if you treat TEME as J2000?
 3. Your station sees the satellite 2 minutes earlier than predicted.
    Name three possible causes.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

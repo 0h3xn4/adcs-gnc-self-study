@@ -568,13 +568,15 @@ LESSONS = [
         ["m06.mekf-prop", "m06.mekf-update", "m06.consistency"],
         ["Explain why attitude needs a multiplicative error and a reset.",
          "Propagate the 6-state MEKF with gyro data and update it with vector measurements.",
-         "Show that the filter is consistent and estimates the gyro bias."]),
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "Verify that the filter is consistent and estimates the gyro bias."]),
     Lesson(
         "m06.L5", "Unscented Kalman filter",
         "notebooks/m06/L5_ukf.ipynb", "graders/m06/test_l5_ukf.py",
         ["m06.ut-weights", "m06.ut-moments"],
         ["Build scaled sigma points and their weights.",
-         "Know when the unscented transform is exact.",
+         # REVIEW (DID-01): goal wording draft of 2026-12-18; check it against the lesson.
+         "State when the unscented transform is exact.",
          "Run a UKF on the L1 example and compare it with the EKF."]),
 ]
 

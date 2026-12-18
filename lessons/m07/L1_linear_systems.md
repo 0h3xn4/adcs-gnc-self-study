@@ -6,7 +6,7 @@
 
 1. Linearise a nonlinear model about an equilibrium, analytically and by finite differences.
 2. Decide stability from eigenvalues, in continuous and discrete time.
-3. Get a transfer function from state space and read step-response metrics.
+3. Compute a transfer function from state space and read step-response metrics.
 
 ---
 
@@ -71,6 +71,11 @@ falls without control. FBS (Example 3.2) calls this class *balance
 systems*: the centre of mass is above a pivot and a force at the bottom
 keeps it upright. A rocket is one of its examples.
 
+```python
+from gnclab import try_it
+try_it("m07.linearization")   # quick check: the answer and the reason come after
+```
+
 ### Stability from eigenvalues
 
 The solution of $\dot{\mathbf x} = A\mathbf x$ is a sum of terms
@@ -87,6 +92,11 @@ In **discrete time**, $\mathbf x_{k+1} = A_d\mathbf x_k$ gives
 $\mathbf x_k = A_d^k\mathbf x_0$. It is stable if every $|\lambda_i| < 1$: inside the
 unit circle (M&C §12.1.3, p. 436). Do not mix the two tests up. A discrete system with
 $\lambda = -0.5$ is stable. A continuous one with $\lambda = 0.5$ is not.
+
+```python
+from gnclab import try_it
+try_it("m07.stability")   # quick check: the answer and the reason come after
+```
 
 ### Transfer functions
 
@@ -106,6 +116,11 @@ $$ C\,\mathrm{adj}(sI - A)\,B = \det(sI - A + BC) - \det(sI - A) \qquad (B\ \tex
 Check it on a $1\times 1$ case. Then use it with `np.poly`.
 The DC gain is $G(0) = -CA^{-1}B + D$: the final value of a unit step,
 if the system is stable (FBS §6.3, p. 6-24).
+
+```python
+from gnclab import try_it
+try_it("m07.transfer-function")   # quick check: the answer and the reason come after
+```
 
 ### Step-response metrics
 
@@ -127,6 +142,11 @@ approximation, not an exact result. Real systems have
 more poles and zeros. So you measure the metrics on the response itself.
 The grader compares your `step_metrics` with `control.step_info` from
 python-control.
+
+```python
+from gnclab import try_it
+try_it("m07.step-response")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -206,11 +226,16 @@ derive("m07.D2", "...")   # symbol: zeta
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L1`.
+
 1. You linearised a model and the controller works in simulation. When does
    the linear model stop being valid? How would you check?
 2. Why does a central difference beat a forward difference? Why can a
    tiny step size make things worse?
 3. A discrete system has eigenvalues $-0.9$ and $0.3 \pm 0.5j$. Stable?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

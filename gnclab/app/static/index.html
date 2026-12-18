@@ -63,6 +63,10 @@
       <a id="lecture-lesson" class="button" href="#">Open the lesson</a>
       <span id="lecture-state" class="muted small"></span>
     </div>
+    <p id="lecture-quiz" class="lecture-quiz" hidden>
+      <span id="lecture-quiz-text">After the lecture: one problem for each concept of this lesson.</span>
+      <button type="button" id="lecture-quiz-start">Quick check</button>
+    </p>
     <ul id="chapters" class="chapters"></ul>
     <p class="muted small">The videos stream from the course's lecture release on GitHub.
     "Keep offline" saves a video in your course folder (<code>.gnclab/lectures</code>).</p>
@@ -122,8 +126,11 @@
       <li><strong>Check 6/10</strong>: automatic tests of your code that pass, of all. <strong>broke</strong>: code that passed fails now.</li>
       <li><strong>Derive 1/2</strong>: hand derivations that you entered with Derive.</li>
       <li><strong>Drill 2/3</strong>: concepts that you answered correctly in a drill.</li>
-      <li><span data-status="done"></span> done (all three complete), <span data-status="started"></span> started,
-        <span data-status="new"></span> not started.</li>
+      <li><strong>Learned 1/3</strong>: concepts that you answered correctly again on a review day,
+        a day or more later. <strong>Review due</strong>: drill this lesson today.</li>
+      <li><span data-status="learned"></span> learned (all steps done, every concept passed again after a delay),
+        <span data-status="practised"></span> practised (all steps done once, a review is still to come),
+        <span data-status="started"></span> started, <span data-status="new"></span> not started.</li>
     </ul>
     <p><strong>Take the exam</strong>: 10 questions, offline, no notes and no code. You get the result
     at the end. 7/10 opens the next module. You can take it again.</p>
@@ -138,7 +145,8 @@
   <section data-tab="lectures">
     <h3>Lectures</h3>
     <p>Choose a lecture in the course list on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
-    goes to the lesson of the lecture.</p>
+    goes to the lesson of the lecture. <strong>Quick check</strong> asks one problem for each concept of the lesson,
+    with the answer and the reason after each one.</p>
     <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.
     <strong>Subtitles</strong> show the narration as text; they are off at first, so that you can watch
     the pictures.</p>

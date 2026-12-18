@@ -4,13 +4,21 @@
 
 **After this lesson you can:**
 
-1. Get a velocity from three positions with Gibbs and with Herrick–Gibbs.
-2. Know when each method is accurate.
+1. Compute a velocity from three positions with Gibbs and with Herrick–Gibbs.
+2. Explain when each method is accurate.
 3. Determine an orbit from three angle observations with Gauss's method.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L3")   # recall first: the answer and the reason come after
+```
 
 ### Why initial orbit determination
 
@@ -52,6 +60,11 @@ numerical instability. Vallado (p. 459) finds it works tolerably down to
 about 1 deg and degrades quickly below that; he puts the crossover with
 Herrick–Gibbs between 1 deg and 5 deg (p. 467). Where exactly depends on
 the noise: you will find the crossover yourself below.
+
+```python
+from gnclab import try_it
+try_it("m08.gibbs")   # quick check: the answer and the reason come after
+```
 
 ### Herrick–Gibbs: three positions, close spacing
 
@@ -136,6 +149,11 @@ observations are less than about 60 deg apart and very well at 10 deg or
 less. Laplace's method and the double-r method are alternatives; Vallado
 compares them (§7.3, p. 434).
 
+```python
+from gnclab import try_it
+try_it("m08.iod-angles")   # quick check: the answer and the reason come after
+```
+
 ---
 
 ## Do it
@@ -214,10 +232,15 @@ derive("m08.D4", "...")   # symbols: mu, r, tau
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L3`.
+
 1. Why does Gibbs fail for closely spaced vectors although it is "exact"?
 2. Why must the observer positions in Gauss's method be inertial, and
    different at each time?
 3. The eighth-degree polynomial has two positive roots. What do you do?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

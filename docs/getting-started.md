@@ -131,13 +131,30 @@ Windows browser.
 | Checks | `gnclab check m01.L1` | Auto-grader for your code. It says *what* is wrong, never how to fix it. |
 | Derivations | `gnclab derive m01.D1` | You derive on paper, then type the final result. sympy accepts any equivalent form. |
 | Drills | `gnclab drill m01.L1` | Numeric problems with new numbers each time, for pen and calculator. `skip` passes a problem, `q` stops. |
-| Review | `gnclab review` | Spaced repetition. Concepts that you missed come back, with fresh numbers. A few minutes a day. |
+| Review | `gnclab review` | Spaced repetition. Concepts come back after 1, 3, 7, 16, … days, missed ones sooner, mixed across lessons, with fresh numbers. Solved derivations come back too. A few minutes a day. |
+| Before a lesson | `gnclab entry m01.L2`, `gnclab pretest m01.L2` | Entry test: one problem per concept; a full pass does the drill step. Or try one problem first (not scored). |
+| In a lesson | `gnclab recall m01.L2`, `gnclab worked m01.L1` | Recall first: problems on what the lesson builds on. Worked example: all steps, then the last steps are yours (Module 1). |
+| After a lesson | `gnclab selfcheck m01.L1`, `gnclab reflect m01.L1` | Type your answers to Check yourself, then compare with the key points. An optional note on what was hardest. |
 | Interview | `gnclab interview m01` | Timed interview questions. You score yourself against the key points. |
 | Progress | `gnclab status` | Progress per lesson and retention. |
+| Goal | `gnclab goal 120` | An optional weekly goal in minutes, and the minutes practised this week. |
+| Retention | `gnclab report retention` | Pass rate at the delayed test per lesson; the weakest lessons and items. |
 
-A lesson is done when all its checks pass and you finished its derivations
-and drills. When all lessons of a module are done, `gnclab next` sends you
-to the module project, the interview questions, and the module exam.
+A lesson is *practised* when all its checks pass and you finished its
+derivations and drills. It is *learned* when you answer its concepts again
+correctly on a review day, a day or more later. When all lessons of a module
+are practised, `gnclab next` sends you to the module project, the interview
+questions, and the module exam.
+
+<!-- REVIEW (DID-18): text draft of 2026-12-18 (gnclab/why.py); check it against the cited papers. -->
+**Why reviews come back later, and why they feel hard** (`gnclab why`)
+
+- Spaced practice: you remember longer when you practise a topic again after a gap than when you practise it the same amount in one sitting (Cepeda et al., 2006).
+- Testing: to recall an answer yourself and then check it helps memory more than to read the text again (Roediger and Karpicke, 2006; Dunlosky et al., 2013).
+- Mixed review: problems from different lessons in one session make you choose the method yourself, as in an exam (Rohrer and Taylor, 2007).
+- Hard is useful: gaps, recall and mixing feel slower, but they often give better results later. Bjork (1994) calls them desirable difficulties.
+
+References: N. J. Cepeda, H. Pashler, E. Vul, J. T. Wixted, D. Rohrer: Distributed practice in verbal recall tasks. Psychological Bulletin 132(3), 2006, 354-380. H. L. Roediger, J. D. Karpicke: Test-enhanced learning. Psychological Science 17(3), 2006, 249-255. J. Dunlosky, K. A. Rawson, E. J. Marsh, M. J. Nathan, D. T. Willingham: Improving students' learning with effective learning techniques. Psychological Science in the Public Interest 14(1), 2013, 4-58. D. Rohrer, K. Taylor: The shuffling of mathematics problems improves learning. Instructional Science 35, 2007, 481-498. R. A. Bjork: Memory and metamemory considerations in the training of human beings. In J. Metcalfe, A. Shimamura (eds.): Metacognition, MIT Press, 1994, 185-205.
 
 **The module exam** runs offline: `gnclab exam m01`. It asks 10 questions
 (5 problems with fresh numbers, 2 derivations, 3 sets of true/false

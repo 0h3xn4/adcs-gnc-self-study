@@ -6,7 +6,7 @@
 
 1. Propagate $(q, \boldsymbol\omega)$ together with RK4 and pick the step size from an error estimate.
 2. Measure conservation drift as a numerical health check.
-3. Compute the gravity-gradient torque and know when it matters.
+3. Compute the gravity-gradient torque and decide when it matters.
 
 Constants used in this course: $\mu_\oplus = 3.986004418\times10^{14}$ m³/s²,
 $R_\oplus = 6378137.0$ m (both Vallado §1.3.5, p. 31),
@@ -17,6 +17,14 @@ back cover, and Eq. 8-23, p. 547; the table prints it rounded, 0.0010826267).
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m02.L4")   # recall first: the answer and the reason come after
+```
 
 ### One state, two equations
 
@@ -68,6 +76,11 @@ two results of different order and adjust the step from their difference
 (Vallado §8.5, pp. 530–531). This course uses a **fixed** step, so you
 must choose it with this kind of study (Vallado §8.5.1 discusses the
 choice of a fixed step).
+
+```python
+from gnclab import try_it
+try_it("m02.step-size")   # quick check: the answer and the reason come after
+```
 
 ### Conservation drift: a free health check
 
@@ -122,6 +135,11 @@ Properties to check:
   (pitch axis normal to the orbit) the attitude is stable; almost all
   gravity-gradient-stabilised spacecraft use this case (M&C §3.3.8,
   Eq. 3.198, p. 118).
+
+```python
+from gnclab import try_it
+try_it("m02.gravity-gradient")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -212,9 +230,14 @@ derive("m02.D8", "...")   # in z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L4`.
+
 1. Your RK4 drift halves when you halve $\Delta t$. What does that tell you?
 2. Why must the torque function get the stage time, not the step start time?
 3. Where is the gravity-gradient torque zero, and which of those attitudes is stable?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

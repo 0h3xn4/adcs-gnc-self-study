@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L3")   # recall first: the answer and the reason come after
+```
+
 ### The real problem
 
 Lesson 2 treated the engine as one acceleration limit, checked after
@@ -98,6 +106,11 @@ Add the bounds $z_0(t) \le z \le \ln(m_{wet} - \alpha\rho_1 t)$
 log-mass of the lightest possible trajectory up to time $t$, burning at
 full thrust from $m_{wet}$. Derive it in D6.
 
+```python
+from gnclab import try_it
+try_it("m09.convexification")   # quick check: the answer and the reason come after
+```
+
 ### Step 3: discretise
 
 Split $[0, t_f]$ into $N$ equal intervals. Hold $\mathbf u$ and $\sigma$
@@ -122,6 +135,11 @@ Now you have a **second-order cone program** (SOCP). In cvxpy, write the
 variables, the constraints as lists, `cp.Minimize(cp.sum(sigma))`, and
 call `solve()`. Check `prob.status`: if it is not optimal, $t_f$ is
 infeasible (or the solver failed); return `None`.
+
+```python
+from gnclab import try_it
+try_it("m09.zoh-mass", "m09.glide-slope")   # quick check: the answer and the reason come after
+```
 
 ### Step 4: time of flight
 
@@ -213,9 +231,14 @@ derive("m09.D6", "...")   # symbols: m_wet, alpha, rho2, t
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L3`.
+
 1. Why is $\rho_1 \le \|\mathbf T\|$ non-convex? What does "lossless" mean?
 2. Why minimise $\int\sigma\,dt$ and not $\int\Gamma\,dt$ after the change of variables?
 3. Your solver says "infeasible" for $t_f = 30$ s. Give two possible physical reasons.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L3`. It comes back at your next review.
 
 ## Sources and further reading
 

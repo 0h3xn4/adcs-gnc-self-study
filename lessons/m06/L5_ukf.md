@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Build scaled sigma points and their weights.
-2. Know when the unscented transform is exact.
+2. State when the unscented transform is exact.
 3. Run a UKF on the L1 example and compare it with the EKF.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L5")   # recall first: the answer and the reason come after
+```
 
 ### Approximate the distribution, not the function
 
@@ -54,6 +62,11 @@ the usual choice (Vedvik & Karlgaard, §2.1). This course fixes the lower
 Cholesky factor and the order above, so the grader can compare your points
 one by one.
 
+```python
+from gnclab import try_it
+try_it("m06.ut-weights")   # quick check: the answer and the reason come after
+```
+
 ### The transform
 
 Push the points through: $\mathcal Y_j = h(\mathcal X_j)$. Then the
@@ -75,6 +88,11 @@ Test your UT on cases with an exact answer:
   uses $h(\bar{\mathbf x})$) misses $\operatorname{tr}(MP)$.
 * The **variance** of a quadratic is exact only for some parameter
   choices. For a scalar $x$ and $y = x^2$, D8 tells you which.
+
+```python
+from gnclab import try_it
+try_it("m06.ut-moments")   # quick check: the answer and the reason come after
+```
 
 ### The UKF update
 
@@ -185,10 +203,15 @@ derive("m06.D8", "...")   # symbols: s, alpha, beta, kappa
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L5`.
+
 1. Why is the UT mean of $\mathbf x^TM\mathbf x$ exact, and the EKF
    prediction not?
 2. What happens to the weights for very small $\alpha$? Is that a problem?
 3. Give one situation where you would still choose the EKF.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L5`. It comes back at your next review.
 
 ## Go deeper (optional)
 

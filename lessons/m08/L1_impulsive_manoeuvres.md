@@ -4,13 +4,21 @@
 
 **After this lesson you can:**
 
-1. Use the rocket equation to go between delta-v and propellant mass.
-2. Compute Hohmann and bi-elliptic transfers and know when each wins.
+1. Convert between delta-v and propellant mass with the rocket equation.
+2. Compute Hohmann and bi-elliptic transfers and decide when each needs less delta-v.
 3. Combine a plane change with a speed change and apply burns as vectors.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L1")   # recall first: the answer and the reason come after
+```
 
 ### Constants and units for this module
 
@@ -47,6 +55,11 @@ $I_{sp}$ is in seconds. The logarithm is the key fact: for a fixed final
 (dry) mass, the propellant you need grows exponentially with $\Delta v$.
 Invert the equation yourself for the propellant mass.
 
+```python
+from gnclab import try_it
+try_it("m08.rocket")   # quick check: the answer and the reason come after
+```
+
 ### Vis-viva
 
 For any conic with semi-major axis $a$ (not a parabola), the speed at
@@ -71,6 +84,11 @@ other way round for a descent). So $a_t = (r_1 + r_2)/2$.
 Work out both speeds with vis-viva. The Hohmann transfer is the
 minimum-$\Delta v$ two-impulse transfer between coplanar circular orbits
 (Vallado Fig. 6-4, p. 323).
+
+```python
+from gnclab import try_it
+try_it("m08.hohmann")   # quick check: the answer and the reason come after
+```
 
 ### Bi-elliptic transfer
 
@@ -132,6 +150,11 @@ $(\mathbf r, \mathbf v)$:
 
 The grader applies your $\Delta\mathbf v$, integrates the two-body
 equations numerically, and checks the orbit you reach.
+
+```python
+from gnclab import try_it
+try_it("m08.plane-change")   # quick check: the answer and the reason come after
+```
 
 ### Delta-v budgets
 
@@ -201,11 +224,16 @@ derive("m08.D1", "...")   # symbols: mu, r1, r2
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L1`.
+
 1. Why is it wrong to add propellant masses of separate burns computed
    from the same initial mass?
 2. Where in an orbit do you change the plane, and why?
 3. Why can a three-burn transfer be cheaper than a two-burn one? What does
    it cost instead?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

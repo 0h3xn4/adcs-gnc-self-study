@@ -108,6 +108,41 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("-r", "--rounds", type=_positive_int, default=1)
     s.add_argument("--seed", type=int)
 
+    s = sub.add_parser("entry", help="entry test of a lesson: one problem per concept; a "
+                                     "full pass does its drill step")
+    s.add_argument("lesson")
+    s.add_argument("--seed", type=int)
+
+    sub.add_parser("why", help="why spaced, mixed and difficult practice helps")
+
+    s = sub.add_parser("reflect", help="optional note after a lesson: what was hardest, and "
+                                       "what will you do about it")
+    s.add_argument("lesson")
+    s.add_argument("text", nargs=argparse.REMAINDER, help="the note (else you are asked)")
+
+    s = sub.add_parser("pretest", help="try one problem before you read a lesson (not scored)")
+    s.add_argument("lesson")
+    s.add_argument("--seed", type=int)
+
+    s = sub.add_parser("goal", help="weekly study goal in minutes and the progress this week")
+    s.add_argument("minutes", nargs="?", type=int, help="minutes per week; 0 removes the goal")
+
+    s = sub.add_parser("selfcheck", help="Check yourself with typed answers, then the key "
+                                         "points (practice, not graded)")
+    s.add_argument("lesson")
+
+    s = sub.add_parser("recall", help="recall first: problems on what a lesson builds on")
+    s.add_argument("lesson")
+    s.add_argument("--seed", type=int)
+
+    s = sub.add_parser("worked", help="worked example with fading steps, e.g. m01.L1")
+    s.add_argument("lesson", nargs="?", help="omit to list the lessons with an example")
+    s.add_argument("-r", "--rounds", type=_positive_int, default=2,
+                   help="fading rounds after the full example (default 2)")
+    s.add_argument("--seed", type=int)
+    s.add_argument("--show", action="store_true",
+                   help="show the example also when your results in the lesson are strong")
+
     s = sub.add_parser("review", help="spaced-repetition review of due concepts")
     s.add_argument("-n", "--limit", type=_positive_int, default=15,
                    help="most concepts per session (default 15)")
@@ -129,6 +164,11 @@ def _main(argv: list[str] | None) -> int:
     s.add_argument("score", type=_score, help="0..10")
     s.add_argument("--kind", default="oral", choices=["oral", "mock-interview", "derivation", "project"])
     s.add_argument("--notes", default="")
+
+    s = sub.add_parser("report", help="course reports: alignment (goals and their practice "
+                                      "and test items), retention (delayed tests per lesson)")
+    s.add_argument("kind", choices=["alignment", "retention"])
+    s.add_argument("module", nargs="?", type=_module_id, help="only this module, e.g. m01")
 
     s = sub.add_parser("reset", help="delete all progress (for a fresh copy of the course)")
     s.add_argument("--yes", action="store_true", help="confirm; nothing is deleted without it")
@@ -185,6 +225,39 @@ def _main(argv: list[str] | None) -> int:
     elif a.cmd == "drill":
         from gnclab.drills import drill
         drill(a.target, a.rounds, a.seed)
+    elif a.cmd == "entry":
+        from gnclab.drills import entry
+        entry(a.lesson, a.seed)
+    elif a.cmd == "why":
+        from gnclab.why import text
+        print(text())
+    elif a.cmd == "reflect":
+        from gnclab.reflect import run as run_reflect
+        run_reflect(a.lesson, " ".join(a.text) if a.text else None)
+    elif a.cmd == "pretest":
+        from gnclab.drills import pretest
+        pretest(a.lesson, a.seed)
+    elif a.cmd == "goal":
+        from gnclab import goal
+        if a.minutes is not None:
+            if a.minutes < 0:
+                print("gnclab: give 0 or more minutes")
+                return 2
+            goal.set_goal(a.minutes)
+            print(f"Weekly goal: {a.minutes} min." if a.minutes else "Weekly goal removed.")
+        print(goal.text())
+    elif a.cmd == "selfcheck":
+        from gnclab.selfcheck import run as run_selfcheck
+        run_selfcheck(a.lesson)
+    elif a.cmd == "recall":
+        from gnclab.drills import recall
+        recall(a.lesson, a.seed)
+    elif a.cmd == "worked":
+        from gnclab import worked
+        if not a.lesson:
+            print("Lessons with a worked example: " + ", ".join(worked.lessons()))
+            return 0
+        worked.run(a.lesson, a.rounds, a.seed, show=a.show)
     elif a.cmd == "review":
         from gnclab.drills import review
         review(a.limit)
@@ -199,6 +272,12 @@ def _main(argv: list[str] | None) -> int:
         from gnclab import state
         state.record_exam(a.module, a.score, a.kind, a.notes)
         print("Recorded.")
+    elif a.cmd == "report" and a.kind == "retention":
+        from gnclab.retention import report
+        print(report(a.module))
+    elif a.cmd == "report":
+        from gnclab.alignment import report
+        print(report(a.module))
     elif a.cmd == "reset":
         from gnclab.paths import progress_dir, repo_root
         folder = progress_dir()

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L1")   # recall first: the answer and the reason come after
+```
+
 ### From KF to EKF
 
 Module 5 gave you the Kalman filter for **linear** models. Most navigation
@@ -69,6 +77,11 @@ that enters the velocity also reaches the position during the step. So $Q$
 is **not** zero in the position rows. Van Loan's method gives $\Phi$ and
 $Q$ with one matrix exponential (M&C Eqs. 6.56–6.58). The grader uses it.
 
+```python
+from gnclab import try_it
+try_it("m06.cv-noise")   # quick check: the answer and the reason come after
+```
+
 ### Jacobians: derive, then test
 
 An analytic Jacobian is fast and exact, but sign errors are easy. In this
@@ -84,6 +97,11 @@ Derive the bearing row yourself (D1). Check
 what the range row and bearing row look like geometrically: one is along the
 line of sight, one is across it.
 
+```python
+from gnclab import try_it
+try_it("m06.rb-jacobian")   # quick check: the answer and the reason come after
+```
+
 ### Angles need wrapping
 
 The bearing jumps from $+\pi$ to $-\pi$ when the target crosses the $-x$
@@ -91,6 +109,11 @@ axis. A raw difference $z - h(\hat{\mathbf x})$ can then be almost $2\pi$
 although the real error is tiny. The filter would make a huge, wrong
 correction. Wrap every angle innovation into $[-\pi, \pi)$. The grader flies
 a target across that line.
+
+```python
+from gnclab import try_it
+try_it("m06.kf-update")   # quick check: the answer and the reason come after
+```
 
 ### Linearisation error
 
@@ -107,6 +130,11 @@ sight that the curvature causes. So the EKF is **overconfident** in that
 direction: its $P$ is smaller than the real error. The drills of this
 lesson let you compute the bias, and the spread across the line of sight.
 Lesson 5 reduces these errors with the unscented transform.
+
+```python
+from gnclab import try_it
+try_it("m06.linearization")   # quick check: the answer and the reason come after
+```
 
 ### Consistency: NEES and NIS
 
@@ -216,12 +244,17 @@ derive("m06.D2", "...")   # symbols: q, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L1`.
+
 1. In the EKF, which quantities go through $f$ and $h$, and which through
    $F$ and $H$?
 2. Your EKF works in simulation but diverges when the target passes behind
    the sensor. What is your first suspect?
 3. Why is an EKF with large bearing uncertainty overconfident, not just
    biased?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m07.L4")   # recall first: the answer and the reason come after
+```
+
 ### The plant
 
 Module 1 gave the kinematics, Module 2 the dynamics:
@@ -59,6 +67,11 @@ with scalar $K_p = k_p$. Use $\dot{\delta q_4} = -\tfrac12\boldsymbol\omega\cdot
 $\dot V = -\boldsymbol\omega^TK_d\boldsymbol\omega \le 0$. Note what
 happens to the gyroscopic term in $\dot V$.
 
+```python
+from gnclab import try_it
+try_it("m07.attitude-pd")   # quick check: the answer and the reason come after
+```
+
 ### Unwinding
 
 $q$ and $-q$ are the same attitude. Without the sign, the law
@@ -94,6 +107,11 @@ Zhang, §III-A). The workspace function also accepts $\delta = 0$: that
 is the plain switch without hysteresis ($h$ flips as soon as
 $h\,\delta q_4 < 0$).
 
+```python
+from gnclab import try_it
+try_it("m07.unwinding")   # quick check: the answer and the reason come after
+```
+
 ### The gyroscopic term
 
 $\boldsymbol\omega\times(J\boldsymbol\omega)$ couples the axes. For
@@ -126,6 +144,11 @@ cover a saturated loop. Other options are a limit on the commanded rate
 Check large slews in a nonlinear simulation with the real limits (course
 advice: the Lyapunov argument does not cover the saturated loop, and M&C
 §7.1, p. 287, name saturation constraints as a difficulty of large slews).
+
+```python
+from gnclab import try_it
+try_it("m07.torque-terms")   # quick check: the answer and the reason come after
+```
 
 ### Simulating a sampled controller
 
@@ -213,12 +236,17 @@ derive("m07.D6", "...")   # symbols: J, Kp, Kd
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L4`.
+
 1. Your satellite sometimes turns 350° instead of 10°. Name the cause and
    two fixes.
 2. Why is the gyroscopic term not needed for convergence in regulation,
    yet useful in practice?
 3. Does per-axis torque clipping change the path of a large slew? Show it
    with your simulation.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

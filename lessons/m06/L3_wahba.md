@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L3")   # recall first: the answer and the reason come after
+```
+
 ### The problem
 
 You measure directions in the body: the Sun, the magnetic field, gravity,
@@ -84,6 +92,11 @@ the characteristic equation of $K$ by Newton–Raphson iteration (M&C
 when a robust eigenvalue solver is available (p. 189), so
 `numpy.linalg.eigh` of a 4×4 matrix is fine.
 
+```python
+from gnclab import try_it
+try_it("m06.wahba")   # quick check: the answer and the reason come after
+```
+
 ### How good is the answer?
 
 Take unit vectors whose noise lies in the plane perpendicular to the true
@@ -104,6 +117,11 @@ $\hat A\mathbf r_i$ in place of the true ones (p. 207). Two vectors far
 apart give a small, nearly round covariance. Two vectors close together
 give a large error about their common direction (see the two-vector case,
 M&C §5.5.3). Geometry matters as much as sensor quality.
+
+```python
+from gnclab import try_it
+try_it("m06.att-accuracy")   # quick check: the answer and the reason come after
+```
 
 ### A trap when you compare with scipy
 
@@ -164,11 +182,16 @@ derive("m06.D5", "...")   # symbols: s1, s2
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L3`.
+
 1. Which vector do you put first in TRIAD, and why?
 2. Why is the q-method answer the eigenvector of the **largest**
    eigenvalue, and what does the smallest one give?
 3. A sun sensor and a magnetometer are 10 deg apart. Which attitude axis is
    poorly known?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L1")   # recall first: the answer and the reason come after
+```
+
 ### Why one more simulator
 
 Modules 2, 7 and 9 each used a piece of the vehicle: rotation only, a
@@ -74,6 +82,11 @@ gyroscopic effects and no ground effect. (Rotor drag and propeller
 gyroscopic torques are real effects: Faessler et al. 2018 model them.) Lesson 4 and the drone lab show
 what that costs.
 
+```python
+from gnclab import try_it
+try_it("m10.euler-eq")   # quick check: the answer and the reason come after
+```
+
 ### Rotors and the mixer
 
 The vehicle is a quad **X**. The rotor numbering and spin directions are
@@ -108,6 +121,11 @@ Sanity check: with rotor 1 alone, the right front corner goes up. So the
 vehicle rolls left (negative $L$) and pitches nose up (positive $M$).
 $B$ is invertible, so you can also go backwards: Lesson 2 calls that the
 **allocation**.
+
+```python
+from gnclab import try_it
+try_it("m10.mixer", "m10.hover")   # quick check: the answer and the reason come after
+```
 
 ### How to trust a simulator
 
@@ -226,10 +244,15 @@ derive("m10.D2", "...")   # symbols: g, theta
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L1`.
+
 1. Why do we write Newton's law in N but Euler's equation in B?
 2. A colleague's simulator falls up when the rotors stop. Name two
    possible causes.
 3. Which invariants would you check after you change the integrator?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

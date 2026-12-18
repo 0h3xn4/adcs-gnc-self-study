@@ -37,12 +37,13 @@ function announce(text) {
   setTimeout(() => { box.textContent = text; }, TIMING.announceMs);   // a new text is read even if it is the same
 }
 
-// Status marks with words for screen readers: done, started, not started (UX-15).
+// Status marks with words for screen readers (UX-15): learned (passed again after a delay),
+// practised (every step done once, a review is still to come), started, not started.
 function statusMark(l) {
-  return statusIcon(l.done ? "done" : l.started ? "started" : "new");
+  return statusIcon(l.mark);
 }
 
-const STATUS_WORDS = { done: "done", started: "started", new: "not started" };
+const STATUS_WORDS = { learned: "learned", practised: "practised", started: "started", new: "not started" };
 
 function statusIcon(kind) {
   const word = STATUS_WORDS[kind];
@@ -67,7 +68,9 @@ const STATUS_SHAPES = {
   new: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }]],
   started: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }],
             ["path", { d: "M10 3a7 7 0 0 1 0 14z", fill: "currentColor" }]],
-  done: [["circle", { cx: 10, cy: 10, r: 8, fill: "currentColor" }],
+  practised: [["circle", { cx: 10, cy: 10, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 1.8 }],
+              ["circle", { cx: 10, cy: 10, r: 3.6, fill: "currentColor" }]],
+  learned: [["circle", { cx: 10, cy: 10, r: 8, fill: "currentColor" }],
          ["path", { d: "m6.4 10.2 2.4 2.4 4.8-5", class: "tick", fill: "none", "stroke-width": 1.9,
                     "stroke-linecap": "round", "stroke-linejoin": "round" }]],
 };
@@ -100,7 +103,7 @@ function addIcons(root = document) {
 // One segment per lesson, coloured as its status mark (the words are in the meta line).
 function lessonMeter(lessons) {
   return el("span", { class: "meter", "aria-hidden": "true" },
-    ...lessons.map((l) => el("span", { class: l.done ? "done" : l.started ? "started" : "" })));
+    ...lessons.map((l) => el("span", { class: l.mark === "new" ? "" : l.mark })));
 }
 
 function showTab(name) {
@@ -509,6 +512,7 @@ const PATH_RE = /((?:notebooks|workspace|projects|labs|docs)\/[\w./-]+\.(?:ipynb
 // Review, Take the exam) and name lessons and files, not paths; the command for a terminal and
 // the path are in the tooltip.
 const COMMAND_TERMS = { check: "Check", drill: "Drill", derive: "Derive", review: "Review now",
+                        entry: "Entry test", recall: "Recall first", worked: "Worked example", selfcheck: "Check yourself", pretest: "Try before you read",
                         exam: "Take the exam", interview: "Interview questions" };
 
 function pathName(path) {
@@ -564,6 +568,10 @@ function lessonChips(l) {
          l.derivations.total && l.derivations.done === l.derivations.total ? "ok" : ""),
     chip("Drill " + l.drilled.done + "/" + l.drilled.total,
          l.drilled.done === l.drilled.total ? "ok" : ""),
+    // Learned: concepts passed again after a delay. Due: their review date has come.
+    l.due ? chip("Review due", "warn")
+      : chip("Learned " + l.learned.done + "/" + l.learned.total,
+             l.learned.total && l.learned.done === l.learned.total ? "ok" : ""),
   ];
 }
 
@@ -596,12 +604,13 @@ document.addEventListener("click", (ev) => {   // a click elsewhere closes an op
   for (const d of document.querySelectorAll("details.more[open]")) if (!d.contains(ev.target)) d.open = false;
 });
 
-// The lesson's next step: open the lesson, then check, derive, drill; review it when done.
+// The lesson's next step: open the lesson, then check, derive, drill; drill again when its
+// concepts are due for review.
 function nextAction(l) {
   if (!l.notebook_exists || (!l.started && !l.grader)) return "lesson";
   if (!l.grader_done) return "check";
   if (l.derivations.next) return "derive";
-  if (l.drilled.done < l.drilled.total) return "drill";
+  if (l.drilled.done < l.drilled.total || l.due) return "drill";
   return "lesson";
 }
 
@@ -620,7 +629,7 @@ function lessonRow(mod, l) {
     lecture: button("Watch the lecture", () => watchLecture(l.id)),
   };
   const next = nextAction(l);
-  if (!l.done) actions[next].classList.add("primary");
+  if (!l.done || l.due) actions[next].classList.add("primary");
   const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
   const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},
@@ -630,9 +639,9 @@ function lessonRow(mod, l) {
 }
 
 function moduleMeta(mod) {
-  const done = mod.lessons.filter((l) => l.done).length;
+  const learned = mod.lessons.filter((l) => l.mark === "learned").length;
   const exam = mod.exam.passed ? "exam passed" : mod.exam.best !== null ? "exam " + mod.exam.best + "/10" : "";
-  return done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : "");
+  return learned + "/" + mod.lessons.length + " learned" + (exam ? " · " + exam : "");
 }
 
 function modNamed(node, label) { node.setAttribute("aria-label", label); return node; }
@@ -834,8 +843,8 @@ async function load() {
   fillLessonBar();
   showContinue();
   const lessons = data.modules.flatMap((m) => m.lessons);
-  document.getElementById("course-total").textContent = lessons.filter((l) => l.done).length + "/"
-    + lessons.length + " lessons done · " + data.modules.filter((m) => m.exam.passed).length + "/"
+  document.getElementById("course-total").textContent = lessons.filter((l) => l.mark === "learned").length + "/"
+    + lessons.length + " lessons learned · " + data.modules.filter((m) => m.exam.passed).length + "/"
     + data.modules.length + " exams passed";
   document.getElementById("version").textContent = data.version;
   document.getElementById("root").textContent = data.root;
@@ -843,9 +852,23 @@ async function load() {
   document.getElementById("root-line").hidden = false;
   const due = document.getElementById("due");
   due.replaceChildren();
-  if (data.due > 0) {
-    due.append(el("p", {}, data.due + " concept(s) due for review. ",
+  const dueD = data.due_derivations || 0;
+  if (data.due > 0 || dueD > 0) {
+    const parts = [data.due > 0 ? data.due + " concept(s)" : "", dueD > 0 ? dueD + " derivation(s)" : ""].filter(Boolean);
+    if (data.spacing_note) {   // DID-18: one tap away
+      const w = el("details", { class: "why" }, el("summary", {}, data.spacing_note.title),
+        el("ul", {}, data.spacing_note.points.map((p) => el("li", {}, p))));
+      due.append(w);
+    }
+    due.prepend(el("p", {}, parts.join(" and ") + " due for review. ",
       el("button", { type: "button", class: "primary", onclick: () => runInTerminal("review") }, "Review now")));
+  }
+  // weekly goal (DID-19): progress toward it, from recorded practice time
+  if (data.goal) {
+    const g = data.goal;
+    due.append(el("p", { class: "goal-line" }, g.minutes
+      ? `This week: ${g.done} of ${g.minutes} min practised. ${g.done >= g.minutes ? "Goal reached." : `${g.minutes - g.done} min to go.`}`
+      : `This week: ${g.done} min practised. Set a weekly goal in a terminal: gnclab goal 120.`));
   }
   document.getElementById("next-steps").replaceChildren(...data.next.map(richStep));
   showModule();
@@ -1082,7 +1105,23 @@ async function openLecture(id) {
     saveLecturePosition(d.id, video.currentTime);
   };
   video.onpause = () => saveLecturePosition(d.id, video.currentTime);
-  video.onended = () => markWatched(d.id);
+  // Quick check after the lecture (DID-04): one drill problem per concept of its lesson.
+  const quiz = document.getElementById("lecture-quiz");
+  const quizBtn = document.getElementById("lecture-quiz-start");
+  const quizLesson = allLessons().find(({ lesson }) => lesson.id === d.id);
+  quiz.hidden = !quizLesson || !quizLesson.lesson.drilled.total;
+  quizBtn.classList.remove("primary");
+  document.getElementById("lecture-quiz-text").textContent = quiz.hidden ? ""
+    : "After the lecture: " + quizLesson.lesson.drilled.total + " problems, one for each concept of this lesson.";
+  quizBtn.setAttribute("aria-label", "Quick check " + d.id);
+  quizBtn.onclick = () => runInTerminal("drill", d.id);
+  video.onended = () => {
+    markWatched(d.id);
+    if (quiz.hidden) return;
+    quizBtn.classList.add("primary");             // the next step now
+    quizBtn.focus({ preventScroll: true });
+    quiz.scrollIntoView({ block: "nearest" });
+  };
   const lessonLink = document.getElementById("lecture-lesson");
   const notebook = allLessons().find(({ lesson }) => lesson.id === d.id);
   lessonLink.hidden = !(notebook && notebook.lesson.notebook_exists);

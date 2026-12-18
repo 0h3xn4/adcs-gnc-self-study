@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Convert a state vector to classical elements and back.
-2. Do every quadrant check right.
-3. Handle circular and equatorial orbits with the special angles.
+2. Determine the correct quadrant of every angle element.
+3. Compute the special angles for circular and equatorial orbits.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m03.L2")   # recall first: the answer and the reason come after
+```
 
 ### Two descriptions of one orbit
 
@@ -76,6 +84,11 @@ Geostationary orbits are equatorial (Vallado p. 30), so this case is
 common. Find a way to compute $i$ that keeps full precision near 0 and
 $\pi$, and test it in the same cell. Your `rv2coe` must be precise there.
 
+```python
+from gnclab import try_it
+try_it("m03.coe-h", "m03.coe-quadrants")   # quick check: the answer and the reason come after
+```
+
 ### From elements to state (coe2rv)
 
 In PQW the state is simple:
@@ -130,6 +143,11 @@ undefined angles to zero and put the combined angle in the free slot
 
 With this rule `coe2rv(rv2coe(r, v))` gives back $(\mathbf r, \mathbf v)$
 in every case. Check that claim for $i = 180°$ on paper.
+
+```python
+from gnclab import try_it
+try_it("m03.special-angles")   # quick check: the answer and the reason come after
+```
 
 ### Near-singular orbits
 
@@ -196,10 +214,15 @@ derive("m03.D4", "...")   # symbols: e, nu
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L2`.
+
 1. Which sign test fixes the quadrant of $\nu$, and why does it work?
 2. A GEO satellite has $e = 2\times10^{-4}$ and $i = 0.02°$. Which
    elements would you trust, and which would you report instead?
 3. Why is $i$ the only angle that needs no quadrant check?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

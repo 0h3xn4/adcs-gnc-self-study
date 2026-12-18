@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Solve the axisymmetric torque-free problem in closed form.
-2. Give nutation rate (with sign), precession rate and nutation angle.
+2. Compute the nutation rate (with sign), the precession rate and the nutation angle.
 3. Explain gyroscopic stiffness with $d\mathbf H/dt = \boldsymbol\tau$.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m02.L3")   # recall first: the answer and the reason come after
+```
 
 ### Why this case
 
@@ -53,6 +61,11 @@ opposite sign for a prolate body. M&C define the body nutation rate
 $\omega_p$ with the opposite sign: $\lambda = -\omega_p$ (M&C §3.3.4.1).
 Always state your convention.
 
+```python
+from gnclab import try_it
+try_it("m02.nutation")   # quick check: the answer and the reason come after
+```
+
 ### Motion seen in inertial space
 
 $\mathbf H$ is fixed in N. $\mathbf b_3$, $\boldsymbol\omega$ and
@@ -83,6 +96,11 @@ right.
 Geometrically: a *body cone* (around $\mathbf b_3$) rolls without
 slipping on a *space cone* (around $\mathbf H$). The contact line is
 $\boldsymbol\omega$ (M&C pp. 93–94, Fig. 3.4).
+
+```python
+from gnclab import try_it
+try_it("m02.precession")   # quick check: the answer and the reason come after
+```
 
 ### The closed-form attitude
 
@@ -116,6 +134,11 @@ Earth-pointing spacecraft in roll and yaw (M&C §3.3.8, pp. 114–116). The
 cost: from Eq. 3.82, a turn by an angle $\Delta\vartheta$ needs
 $\|\boldsymbol\tau\|\Delta t = H\Delta\vartheta$, so you need large
 torques or long times to move that axis on purpose.
+
+```python
+from gnclab import try_it
+try_it("m02.gyro-stiffness")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -174,9 +197,14 @@ derive("m02.D6", "...")   # in It, Ia, wt, w3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L3`.
+
 1. Why are $\mathbf b_3$, $\boldsymbol\omega$ and $\mathbf H$ always coplanar?
 2. For an oblate spinner, which is larger: the angle ($\boldsymbol\omega$, $\mathbf b_3$) or the angle ($\mathbf H$, $\mathbf b_3$)?
 3. A thruster pushes on a spinning stage for 2 s. In which direction does the spin axis move?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Compute ZEM and ZEV and the minimum-energy command for a fixed final time.
-2. Show that the feedback law reproduces the open-loop optimal profile.
+2. Verify that the feedback law reproduces the open-loop optimal profile.
 3. Choose the time-to-go by a delta-v search under an acceleration limit.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L2")   # recall first: the answer and the reason come after
+```
 
 ### The model
 
@@ -45,6 +53,11 @@ $$ \mathbf{ZEM} = \mathbf r_f - \left(\mathbf r + \mathbf v\,t_{go} + \tfrac12\m
 ZEM and ZEV contain everything the guidance must correct. Gravity is
 inside them. So a law written in ZEM and ZEV commands only the thrust.
 
+```python
+from gnclab import try_it
+try_it("m09.zem-zev")   # quick check: the answer and the reason come after
+```
+
 ### Minimum energy, fixed final time
 
 Choose $\mathbf a(t)$ to minimise
@@ -73,6 +86,11 @@ This law has the name **E-guidance** (Cherry 1964, as cited in Malyuta
 Survey, §3.1). It minimises control effort (energy), not fuel
 (Malyuta Survey, §3.1; Everett & Iyer 2020): the costs
 $\int|\mathbf a|^2$ and $\int|\mathbf a|$ differ. Lesson 3 treats minimum fuel.
+
+```python
+from gnclab import try_it
+try_it("m09.e-guidance")   # quick check: the answer and the reason come after
+```
 
 ### Feedback = open loop
 
@@ -122,6 +140,11 @@ and search $t_f$ for its minimum, subject to $|\mathbf a(t)| \le a_{max}$
 along the whole profile. Two hints. First, $|\mathbf a(t)|$ is the norm of
 a linear function of time: where can its maximum be? Second, one component
 of $\mathbf a$ can change sign. Integrate the norm, not the components.
+
+```python
+from gnclab import try_it
+try_it("m09.descent-dv")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -202,9 +225,14 @@ derive("m09.D4", "...")   # symbols: r, v, rf, vf, af, T
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L2`.
+
 1. Why does gravity not appear explicitly in the ZEM/ZEV form of the law?
 2. Why does the feedback law reproduce the open-loop profile? What breaks this in flight?
 3. Why does $\Delta v(t_f)$ have a minimum? What happens to it for large $t_f$?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L2`. It comes back at your next review.
 
 ## Sources and further reading
 

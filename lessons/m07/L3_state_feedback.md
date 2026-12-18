@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m07.L3")   # recall first: the answer and the reason come after
+```
+
 ### State feedback
 
 PID uses one measured output. If you know the whole state $\mathbf x$, you
@@ -40,6 +48,11 @@ pp. 14-2 to 14-3).
 Controllable does not mean cheap: FBS (§7.1, p. 7-4) notes that the
 input needed to reach a state can be very large when the time allowed is
 short.
+
+```python
+from gnclab import try_it
+try_it("m07.controllability")   # quick check: the answer and the reason come after
+```
 
 ### Pole placement (one input)
 
@@ -108,6 +121,11 @@ separately only if $R$ is diagonal (same paper, Corollary 3). Pole
 placement has no such guarantee: FBS shows reasonable-looking pole-placement
 designs that are not robust (FBS §14.5, pp. 14-20–14-21).
 
+```python
+from gnclab import try_it
+try_it("m07.lqr")   # quick check: the answer and the reason come after
+```
+
 ### Integral action
 
 State feedback alone gets the steady state right only through an exact
@@ -148,6 +166,11 @@ p. 13-23). Warning: separation guarantees stability for the nominal
 model, not robustness. LQG has no guaranteed margins (Doyle 1978, as
 cited by Kashyap & Lessard, arXiv:2304.07576, §2). Check them at the
 plant input.
+
+```python
+from gnclab import try_it
+try_it("m07.pole-placement", "m07.separation")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -237,10 +260,15 @@ derive("m07.D5", "...")   # symbols: a, b, q, r
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L3`.
+
 1. Pole placement and LQR both give a $K$. Name two reasons to prefer LQR.
 2. Why does integral action remove the steady-state error for any
    constant disturbance?
 3. The separation principle holds. Why can the loop still be fragile?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

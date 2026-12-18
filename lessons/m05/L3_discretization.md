@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m05.L3")   # recall first: the answer and the reason come after
+```
+
 ### Why this lesson
 
 Physics is continuous: $\dot{\mathbf x} = A\mathbf x + B\mathbf u + G\mathbf w$.
@@ -50,6 +58,11 @@ $(n+m)\times(n+m)$ whose exponential $e^{M\Delta t}$ contains $\Phi$ and
 $\Gamma$ as blocks. Hint: the augmented state $[\mathbf x;\mathbf u]$ with
 $\dot{\mathbf u} = 0$ obeys a linear ODE.
 
+```python
+from gnclab import try_it
+try_it("m05.zoh")   # quick check: the answer and the reason come after
+```
+
 ### Continuous white noise
 
 Continuous white noise $\mathbf w(t)$ has
@@ -84,6 +97,11 @@ and combine them into $Q_d$. A good way: compute $e^M$ by hand for the
 double integrator, where $M$ is nilpotent and the series is finite, and
 compare with D5. Symmetrise the result to remove round-off. The method
 assumes $A$, $G$ and $Q_c$ are constant over the step (M&C p. 251).
+
+```python
+from gnclab import try_it
+try_it("m05.process-noise")   # quick check: the answer and the reason come after
+```
 
 ### The constant-velocity model
 
@@ -127,6 +145,11 @@ Each one is an instance of $\dot{\mathbf x} = A\mathbf x + G\mathbf w$, so
 Van Loan covers them all. In Module 6 (L2 and the attitude-estimator
 project) you build a gyro model from these blocks and check it with the
 Allan deviation.
+
+```python
+from gnclab import try_it
+try_it("m05.gauss-markov", "m05.sensor-noise")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -198,11 +221,16 @@ derive("m05.D6", "...")   # symbols: qc, tau, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L3`.
+
 1. What are the units of $Q_c$ for white acceleration noise, and why is it
    not a covariance?
 2. Why is $GQ_cG^T\Delta t$ a poor $Q_d$ for the double integrator?
 3. Your filter runs at 100 Hz and you move it to 400 Hz. What happens to
    $Q_d$, and what happens to the discrete gyro noise variance?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

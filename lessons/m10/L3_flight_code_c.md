@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L3")   # recall first: the answer and the reason come after
+```
+
 ### From design model to flight code
 
 Your Python functions from Lesson 2 are the **design model**: easy to plot,
@@ -90,6 +98,11 @@ Derivative on the measurement is the setpoint-weighting choice $\gamma = 0$
 of Feedback Systems (§11.5, p. 11-20): it avoids the large control peak
 that a step in the reference would cause.
 
+```python
+from gnclab import try_it
+try_it("m10.pid-discrete")   # quick check: the answer and the reason come after
+```
+
 ### Floating point
 
 The contract uses `double`. If your target only computes fast in
@@ -123,6 +136,11 @@ gcc -std=c99 -O2 -Wall -Wextra -pedantic -ffp-contract=off -fno-stack-protector 
 ```
 
 and treats every warning as a failure.
+
+```python
+from gnclab import try_it
+try_it("m10.numerics")   # quick check: the answer and the reason come after
+```
 
 ### Back-to-back testing
 
@@ -211,12 +229,17 @@ derive("m10.D6", "...")   # symbols: ki, dt, z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L3`.
+
 1. Why is a `static` variable inside a filter function a problem for a
    redundant flight computer?
 2. Your C and Python outputs differ by 3e-8. Bug or round-off? How do you
    decide?
 3. The rate command jumps from 0 to 5 rad/s. Why does derivative-on-
    measurement help?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Write the predict and update equations from memory.
-2. Use the Joseph form and explain when the short form is wrong.
-3. Show that a filter without process noise equals batch least squares.
+2. Update the covariance with the Joseph form and explain when the short form is wrong.
+3. Verify that a filter without process noise equals batch least squares.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m05.L2")   # recall first: the answer and the reason come after
+```
 
 ### From batch to recursive
 
@@ -75,6 +83,11 @@ the mean squared error (M&C §12.3.7.1). You derive it:
 
 Do the scalar case first (D3, D4), then the matrix case.
 
+```python
+from gnclab import try_it
+try_it("m05.kf-update", "m05.kf-predict")   # quick check: the answer and the reason come after
+```
+
 ### The Joseph form, and why
 
 Step 2 gives the **Joseph form** of the covariance update (M&C
@@ -103,6 +116,11 @@ to prefer Joseph in flight code:
 The cost is a few more matrix products. Square-root and U-D filters go
 further (M&C §12.3.7.4, p. 469; NFBP Ch. 7).
 
+```python
+from gnclab import try_it
+try_it("m05.joseph")   # quick check: the answer and the reason come after
+```
+
 ### Kalman filter = recursive least squares
 
 The Kalman gain is the same as the gain of sequential least squares
@@ -120,6 +138,11 @@ relative $10^{-8}$ and the covariance to a relative $10^{-7}$.
 With $Q > 0$, the estimate of the whole state history from all data is
 a fixed-interval smoothing problem (M&C §12.3.7.3; NFBP Ch. 10). Lesson 4
 returns to this.
+
+```python
+from gnclab import try_it
+try_it("m05.kf-batch")   # quick check: the answer and the reason come after
+```
 
 ### The innovation
 
@@ -235,11 +258,16 @@ derive("m05.D4", "...")   # symbols: p, r, h, k
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L2`.
+
 1. Name three reasons to use the Joseph form.
 2. What does a Kalman filter with $Q = 0$ compute, and why does it stop
    tracking a manoeuvring target?
 3. The filter runs at 10 Hz but a sensor delivers at 1 Hz. What do you do
    in the steps without a measurement?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

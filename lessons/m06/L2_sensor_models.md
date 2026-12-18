@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m06.L2")   # recall first: the answer and the reason come after
+```
+
 ### The gyro model
 
 A filter is only as good as its sensor model. The widely used rate-gyro
@@ -58,6 +66,11 @@ each sample and adds a small rate-random-walk term to the white-noise
 variance. The workspace uses the simpler form in the `simulate_gyro`
 docstring.
 
+```python
+from gnclab import try_it
+try_it("m06.gyro-noise")   # quick check: the answer and the reason come after
+```
+
 ### Allan variance
 
 How do you measure $\sigma_v$ and $\sigma_u$? Record the gyro at rest for
@@ -94,6 +107,11 @@ with known $N$ and $K$, and checks slopes and values. In Module 4 you
 logged the drone IMU at rest. Now you can turn that log into numbers for
 your filter.
 
+```python
+from gnclab import try_it
+try_it("m06.allan")   # quick check: the answer and the reason come after
+```
+
 ### Vector sensors: accelerometer and magnetometer
 
 An accelerometer measures **specific force**, not acceleration (Solà
@@ -121,6 +139,11 @@ local fields come from ferromagnetic materials and from current loops,
 such as electric motors (M&C §4.5, p. 136). This course models only their
 constant part, an offset $\mathbf b_{hi}$ that we call "hard iron".
 Calibrate it first (M&C §6.4 estimates such a bias vector).
+
+```python
+from gnclab import try_it
+try_it("m06.gravity-ref")   # quick check: the answer and the reason come after
+```
 
 ### Star tracker
 
@@ -202,10 +225,15 @@ derive("m06.D4", "...")   # symbols: K, tau
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m06.L2`.
+
 1. You double the gyro sample rate. What happens to the per-sample noise,
    and to the angle error after one minute?
 2. Why can a gyro + accelerometer filter not estimate yaw?
 3. Why is the overlapping Allan estimator preferred to the non-overlapping one?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m06.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

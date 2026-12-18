@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L2")   # recall first: the answer and the reason come after
+```
+
 ### One propagator for every conic
 
 Kepler's equation has a different form for ellipses, parabolas and
@@ -119,6 +127,11 @@ quantities such as departure $C_3$ and arrival $v_\infty$ over a grid of
 departure and arrival dates; each cell is one Lambert solution (Vallado
 §12.3).
 
+```python
+from gnclab import try_it
+try_it("m08.lambert-geometry", "m08.departure")   # quick check: the answer and the reason come after
+```
+
 ---
 
 ## Do it
@@ -210,12 +223,17 @@ derive("m08.D3", "...")   # symbol: z
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L2`.
+
 1. For given $\mathbf r_1$, $\mathbf r_2$ and $\Delta t$, how many
    zero-revolution solutions are there? What selects one?
 2. Why does the universal-variable formula lose precision near $z = 0$,
    and what do you do?
 3. Your Lambert solver fails for one cell of a porkchop plot. Name two
    likely reasons.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

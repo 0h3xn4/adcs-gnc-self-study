@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m02.L1")   # recall first: the answer and the reason come after
+```
+
 ### Why inertia comes first
 
 Module 1 was kinematics: how attitude follows from $\boldsymbol\omega$.
@@ -72,6 +80,11 @@ A spacecraft is a bus, panels, tanks and instruments. To combine parts:
 All $I_k$ must be in the **same** axes before you add them. A part that is
 mounted at an angle needs a frame change first.
 
+```python
+from gnclab import try_it
+try_it("m02.parallel-axis")   # quick check: the answer and the reason come after
+```
+
 ### Change of frame
 
 The same body, the same point, but components in another frame. With
@@ -85,6 +98,11 @@ and transforms by Eq. 2.52). The trace (sum of the moments) does not change
 (cyclic trace identity, M&C Eq. 2.11c), and the eigenvalues do not change
 either: if $I_N\mathbf e = J\mathbf e$, then $I_B (A_{BN}\mathbf e) = J\,(A_{BN}\mathbf e)$.
 The eigenvalues are the principal moments (M&C Eq. 3.70). That is a good test.
+
+```python
+from gnclab import try_it
+try_it("m02.inertia-rotation")   # quick check: the answer and the reason come after
+```
 
 ### Principal axes
 
@@ -123,6 +141,11 @@ flat plate). The principal moments are positive unless all mass lies on
 one straight line: the idealised thin rod has one moment equal to zero
 (M&C p. 82). Find out yourself why the test must use the **principal**
 moments, and not the diagonal of an arbitrary frame.
+
+```python
+from gnclab import try_it
+try_it("m02.principal-axes")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -185,9 +208,14 @@ In a terminal: `gnclab drill m02.L1` (about 10 min, pen and calculator).
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m02.L1`.
+
 1. Why does the parallel-axis shift always increase the moments?
 2. You add two inertia matrices from two CAD files. What must you check first?
 3. Your eigen-solver gives $\det = -1$. What do you do, and why is the result still correct?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m02.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

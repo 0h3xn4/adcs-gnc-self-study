@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m08.L4")   # recall first: the answer and the reason come after
+```
+
 ### The problem
 
 You have an initial guess $\mathbf x_0^*$ of the state at epoch $t_0 = 0$
@@ -78,6 +86,11 @@ $J = \begin{bmatrix}0 & I\\-I & 0\end{bmatrix}$, so $\det\Phi = 1$
 (Cunningham, Margolis & Woffinden, AAS 26-795, NTRS 20260005716,
 Eqs. 9–11).
 
+```python
+from gnclab import try_it
+try_it("m08.od-models")   # quick check: the answer and the reason come after
+```
+
 ### Normal equations and differential correction
 
 Stack all residuals $\mathbf y_k = \mathbf z_k - \mathbf h(\mathbf x^*(t_k))$.
@@ -128,6 +141,11 @@ A covariance is only as good as the models behind it (Vallado p. 757).
 Even a perfect epoch state degrades over time through force-model errors
 (Vallado §10.8.4), and drag-model uncertainty is a known problem in LEO
 (Vallado §10.8.1, consider parameters).
+
+```python
+from gnclab import try_it
+try_it("m08.lsq")   # quick check: the answer and the reason come after
+```
 
 ### Observability, briefly
 
@@ -197,10 +215,15 @@ derive("m08.D6", "...")   # symbols: dx, dy, dz, dvx, dvy, dvz
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m08.L4`.
+
 1. Why must the state and the STM be integrated together?
 2. Your final normalised rms is 4. Name three possible causes.
 3. What does $P_0$ **not** contain, and why does that matter for a
    conjunction warning?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m08.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

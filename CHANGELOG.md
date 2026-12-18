@@ -4,6 +4,120 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-18
+
+Didactic plan items 1 to 15, the whole plan (audit `AUDIT-didactic.md`): a lesson counts as
+learned only after you pass it again after a delay; every item is linked to
+a lesson goal; a quick check follows each part of a lesson and each
+lecture; Module 1 has worked examples with fading steps; each drill answer
+names the next step; reviews mix lessons; missed exam questions and solved
+derivations come back in review; a retention report; lessons start with
+"Recall first"; an entry test lets you skip what you know; Check yourself
+with typed answers and key points; a weekly minutes goal; one problem to
+try before you read; an optional reflection note; why spaced practice
+helps.
+
+**Saved data (additive, approved):** derivation entries in `state.json` may
+now have `box` and `due`; new optional top-level fields `goal` and
+`reflections`; drill lines in `log.jsonl` have extra keys and there are new
+event types (`selfcheck`, `goal`, `reflection`, `derivation-again`). Old
+files load as before; the state format stays 2. Lesson pages changed: run `gnclab lessons --force`
+to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
+
+### Added
+
+- **Worked examples (DID-06), Module 1 pilot.** `gnclab worked m01.L1`
+  (and `worked_example("m01.L1")` in the lesson notebook) shows one problem
+  solved step by step, then new numbers with the last step, then the last
+  two steps left to you. Lessons m01.L1, L3 and L4 have one. m01.L2 has
+  none: its formulas are derivation targets. The example texts are drafts
+  marked REVIEW in `gnclab/content/worked.py`. Rounds do not go into the
+  review queue. The textbook prints the full example.
+- **Next step after each drill answer (DID-13, DID-15).** A correct answer
+  names the next review date. A wrong or skipped answer names the lesson
+  part to re-read and says that wrong answers are part of practice. A wrong
+  derivation says that a new try has no penalty.
+- **Spaced review of derivations and exam misses (DID-10).** A solved
+  derivation comes back on the drill intervals (1, 3, 7, … days); a wrong
+  try after it was solved sets it back to 1 day. After an exam (never
+  during it), missed drill concepts go back to box 1 and missed derivations
+  are due tomorrow. `gnclab review`, `gnclab next`, `gnclab status` and the
+  desktop Home list due derivations.
+- **Retention report (DID-23).** `gnclab report retention [mXX]`: pass rate
+  at the delayed test (the first answer to a concept a day or more after
+  the previous one) per lesson, and the weakest lessons and items. Drill
+  log lines also record the answer, the seconds, the problem kind, the
+  source (drill, review, quick check, exam), the box before and whether the
+  concept was due.
+- **Check yourself with typed answers (DID-08, DID-09).** `gnclab selfcheck
+  <lesson>`: type a short answer, then compare with the key points (21
+  questions take them from the interview bank; match choice marked REVIEW)
+  or with the lesson, and mark the points you had. Practice only: never
+  counted as progress.
+- **Weekly goal (DID-19).** `gnclab goal 120` sets minutes per week;
+  `gnclab goal`, `gnclab status` and the desktop Home show "This week: N of
+  M min practised" (drill and exam time from the log).
+- **Try before you read (DID-12).** `gnclab pretest <lesson>`: one problem,
+  not scored and not recorded, with the answer and the reason at once.
+- **Reflection (DID-21).** `gnclab reflect <lesson>`: an optional note on
+  what was hardest and what you will do about it; it comes back at the next
+  review of that lesson. Never graded.
+- **Why spaced practice helps (DID-18).** `gnclab why`, one click away on
+  the desktop Home and in `docs/getting-started.md`: four sentences with
+  references (draft marked REVIEW).
+- **Recall first (DID-03).** 38 lessons start their Read part with one
+  problem for each concept from earlier lessons that they build on
+  (`gnclab recall <lesson>`; the choice is in `gnclab/content/prereq.py`,
+  marked REVIEW). Lessons that start a new subject have none.
+- **Entry test (DID-07).** `gnclab entry <lesson>` (and a button in the
+  phone app) asks one problem per concept before you read. A full pass does
+  the lesson's drill step, so the next step moves on to the code exercise.
+- **Less guidance when results are good (DID-07).** The worked example is
+  skipped when every concept of the lesson is at level 3 or higher
+  (`gnclab worked <lesson> --show` shows it).
+- **Quick checks (DID-04).** `gnclab.try_it("m01.elementary")` asks one
+  drill problem and then shows the answer and the reason. Each lesson asks
+  every one of its concepts once, right after the Read part that teaches
+  it. The desktop lecture player offers a quick check of the lesson's
+  concepts; it becomes the main button when the video ends. The textbook
+  shows a "Quick check" box with the `gnclab drill` command.
+- **Goals and their items (DID-02).** `gnclab/content/goals.py` links each
+  drill concept, derivation and exam statement set, and each lesson's code
+  exercise, to the goals of its lesson. `gnclab report alignment [mXX]`
+  lists per goal its practice and test items with a status (ok, types
+  differ, no test item, no practice item), and the items without a goal.
+
+- **Learned, apart from due.** A lesson is *practised* when its grader
+  passes, its derivations are done and every concept was answered correctly
+  once. It is *learned* only when every concept was answered correctly again
+  on a review day, a day or more later (Leitner box 2 or higher). Lessons
+  with concepts due for review are listed separately.
+- `gnclab status`: four marks (✅ learned, 🟦 practised, 🟨 started,
+  ⬜ not started), a "Learned: n/4 lessons · due for review: …" line per
+  module, and a Learned column in `PROGRESS.md`.
+- Desktop app: a fourth status mark (practised), a "Learned n/m" or
+  "Review due" chip per lesson, Drill as the next step of a due lesson, and
+  "lessons learned" in the course totals.
+
+### Changed
+
+- **A passed module exam moves the next step on (DID-07).** `gnclab next`
+  and the phone app's "Up next" skip the open derivations and drills of a
+  module whose exam you passed; the code exercises stay required, because
+  later modules use them.
+- **Mixed review (DID-11).** `gnclab review` takes the next concept from
+  another lesson where possible (oldest due still first). In the phone app,
+  Mixed practice uses only concepts you have drilled before.
+- **Goal wording (DID-01).** 24 goals now start with a verb that a test can
+  measure ("Know", "Use", "Get", "Handle", "Do", "Show" replaced); Module 5
+  Lesson 1 has 3 goals instead of 4. Wording drafts are marked REVIEW in
+  the content files; no fact changed. A test keeps the lesson pages and the
+  content files in step.
+- `gnclab next`: "Module mXX lessons are practised" (was "done").
+- The phone app (ADCS Academy) counts lesson and module progress from test
+  results only (drills, derivations, code); "Read" and "Lecture" stay as
+  marks of your place (gnclab-lectures).
+
 ## [0.19.0] - 2026-12-18
 
 A new look for the desktop app. Learning content, grading and behaviour are

@@ -4,13 +4,22 @@
 
 **After this lesson you can:**
 
-1. Derive and use the quaternion kinematic equation.
+1. Derive the quaternion kinematic equation $\dot q = \tfrac12\,\Xi(q)\,\boldsymbol\omega$
+   and compute $\dot q$ with it.
 2. Propagate attitude exactly for constant rate, and with RK4 for varying rate.
 3. Measure integrator order and norm drift.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m01.L4")   # recall first: the answer and the reason come after
+```
 
 ### Kinematics versus dynamics
 
@@ -55,6 +64,11 @@ One more property: $q^T\dot q = 0$, so the exact solution keeps
 $\|q\| = 1$ (M&C Eq. 3.19). A numerical integrator only approximates the
 exact solution; the cell below shows what happens to the norm.
 
+```python
+from gnclab import try_it
+try_it("m01.quat-kinematics")   # quick check: the answer and the reason come after
+```
+
 ### Exact step for constant rate
 
 If $\boldsymbol\omega$ is constant over a step, the body turns by the angle
@@ -81,6 +95,20 @@ $q \leftarrow q/\|q\|$. This is a course rule. Solà says to check the norm
 over time and re-normalise "if needed" (Solà 2017, p. 52). M&C normalise
 quaternion estimates explicitly "for numerical precision" after each filter
 update (§5.8, p. 222).
+
+**Worked example.** The cell below shows one problem solved step by step.
+Then it gives new numbers and leaves the last steps to you, one more step
+each round. Terminal: `gnclab worked m01.L4`.
+
+```python
+from gnclab import worked_example
+worked_example("m01.L4")   # worked example: all steps first, then the last steps are yours
+```
+
+```python
+from gnclab import try_it
+try_it("m01.integration")   # quick check: the answer and the reason come after
+```
 
 ### Coning (preview)
 
@@ -172,9 +200,14 @@ derive("m01.D6", "...")
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L4`.
+
 1. Why does $\delta q$ compose on the left and not on the right?
 2. You integrate gyro data at 100 Hz. Which integrator, and why?
 3. Why does forward Euler make $\|q\|$ grow, never shrink? (Hint: $q^T\dot q = 0$.)
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

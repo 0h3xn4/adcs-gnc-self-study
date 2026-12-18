@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m07.L5")   # recall first: the answer and the reason come after
+```
+
 ### Why a cascade
 
 Lesson 4 used one PD law from attitude error to torque. A nested
@@ -80,6 +88,11 @@ crossover ($k_i = 0.1\,\omega_{c,in}\,k_p$), so the integral term costs
 about $\arctan(0.1) \approx 6°$ of phase there. The outer gain
 must use the real $T_{in}$, not $T_{in} = 1$.
 
+```python
+from gnclab import try_it
+try_it("m07.cascade")   # quick check: the answer and the reason come after
+```
+
 ### The quadrotor X mixer
 
 The controllers ask for a total thrust $T$ and a body torque
@@ -123,6 +136,11 @@ thrust differences give much less yaw torque than roll or pitch torque:
 and pitch in its attitude controller for this reason (parameter
 `MC_YAW_WEIGHT`, PX4 Parameter Reference).
 
+```python
+from gnclab import try_it
+try_it("m07.mixer")   # quick check: the answer and the reason come after
+```
+
 ### Allocation with limits
 
 In the workspace model, motors only push, and only up to a maximum:
@@ -149,6 +167,11 @@ torque instead. At the upper limit PX4 reduces the thrust in both cases
 (PX4 Guide, "Multicopter PID Tuning Guide (Manual/Advanced)", section
 "Airmode & Mixer Saturation"). The workspace keeps $T$ fixed; the project
 asks you to compare the two.
+
+```python
+from gnclab import try_it
+try_it("m07.allocation")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -222,11 +245,16 @@ derive("m07.D8", "...")   # symbols: wi, k
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m07.L5`.
+
 1. Why must the outer loop be slower than the inner loop? What happens if
    it is not?
 2. Which motors speed up for a positive yaw torque in this geometry? Why?
 3. At full throttle the drone cannot both roll and yaw. What does your
    allocator give up, and why that one?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m07.L5`. It comes back at your next review.
 
 ## Go deeper (optional)
 

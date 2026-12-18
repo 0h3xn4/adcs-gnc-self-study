@@ -348,3 +348,123 @@ def test_next_wraps_under_the_text(capsys, monkeypatch):
     assert max(_columns(line) for line in lines) <= 80
     reason = next(i for i, line in enumerate(lines) if "a later change" in line or "m01.L1 Frames" in line)
     assert lines[reason].startswith(("1. ", "2. ")) and lines[reason + 1].startswith("   ")
+
+
+# ---- DID-17: a lesson is learned only after a pass after a delay ------------------------
+
+def _practise_l1(day):
+    """Grader passed, derivations done, every m01.L1 concept right once, all on ``day``."""
+    lesson = content.lesson("m01.L1")
+    state.record_grader(lesson.id, 3, 3)
+    st = state.load()
+    for d in content.module("m01").derivations.values():
+        if d.lesson == lesson.id:
+            st["derivations"][d.id] = {"tries": 1, "done": day.isoformat()}
+    state.save(st)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, day)
+    return lesson
+
+
+def test_one_sitting_gives_practised_not_learned(monkeypatch):
+    monkeypatch.setattr(state, "today", lambda: DAY)
+    lesson = _practise_l1(DAY)
+    for _ in range(3):                                    # more answers on the same day
+        for cid in lesson.concepts:
+            state.record_concept(cid, True, DAY)
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_done(s) and not progress.lesson_learned(s)
+    assert progress.lesson_mark(s) == "practised"
+    assert s["due"] == [] and s["review_on"] == "2026-01-02"
+    block = progress.status_text().split("Module m02")[0]
+    assert "Learned: 0/4 lessons" in block and "🟦 m01.L1" in block
+
+
+def test_pass_on_the_review_day_gives_learned(monkeypatch):
+    lesson = _practise_l1(DAY)
+    later = DAY + dt.timedelta(days=1)
+    monkeypatch.setattr(state, "today", lambda: later)
+    s = progress.lesson_status(lesson, state.load())
+    assert s["due"] == lesson.concepts                    # shown as due, not as learned
+    assert "due for review: m01.L1" in progress.status_text()
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, later)
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_mark(s) == "learned" and s["due"] == [] and s["review_on"] is None
+    assert "Learned: 1/4 lessons" in progress.status_text().split("Module m02")[0]
+    md = progress.status_text(markdown=True)
+    assert "| Learned |" in md and "✅ m01.L1" in md
+
+
+def test_a_wrong_review_answer_takes_learned_away(monkeypatch):
+    lesson = _practise_l1(DAY)
+    later = DAY + dt.timedelta(days=1)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, later)
+    state.record_concept(lesson.concepts[0], False, DAY + dt.timedelta(days=4))
+    monkeypatch.setattr(state, "today", lambda: DAY + dt.timedelta(days=4))
+    s = progress.lesson_status(lesson, state.load())
+    assert progress.lesson_mark(s) == "practised" and s["review_on"] == "2026-01-06"
+
+
+def test_marks_started_and_new():
+    s = progress.lesson_status(content.lesson("m01.L2"), state.load())
+    assert progress.lesson_mark(s) == "new"
+    state.record_concept("m01.euler321", False)
+    s = progress.lesson_status(content.lesson("m01.L2"), state.load())
+    assert progress.lesson_mark(s) == "started"
+
+
+# ---- DID-10: derivations and exam misses come back -------------------------------------
+
+def test_a_solved_derivation_gets_a_review_date(monkeypatch, tmp_path):
+    import datetime as dt
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state
+    d0 = dt.date(2026, 3, 1)
+    state.record_derivation("m01.D1", False, d0)              # not solved yet: nothing scheduled
+    assert "due" not in state.load()["derivations"]["m01.D1"]
+    state.record_derivation("m01.D1", True, d0)
+    e = state.load()["derivations"]["m01.D1"]
+    assert (e["box"], e["due"], e["done"]) == (1, "2026-03-02", "2026-03-01")
+    assert state.due_derivations(d0) == [] and state.due_derivations(dt.date(2026, 3, 2)) == ["m01.D1"]
+    state.record_derivation("m01.D1", True, dt.date(2026, 3, 2))
+    assert state.load()["derivations"]["m01.D1"]["box"] == 2
+    state.record_derivation("m01.D1", False, dt.date(2026, 3, 6))   # wrong review: box 1
+    e = state.load()["derivations"]["m01.D1"]
+    assert (e["box"], e["due"], e["done"]) == (1, "2026-03-07", "2026-03-01")
+
+
+def test_old_derivation_entries_still_load_and_are_not_due(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state
+    st = state.load()
+    st["derivations"]["m01.D1"] = {"tries": 2, "done": "2026-01-01"}
+    state.save(st)
+    assert state.due_derivations() == []
+
+
+def test_exam_misses_come_back_sooner(monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import exam, state
+    rows = [{"kind": "drill", "id": "m01.elementary", "points": 0, "most": 1},
+            {"kind": "drill", "id": "m01.composition", "points": 1, "most": 1},
+            {"kind": "derive", "id": "m01.D1", "points": 0, "most": 1},
+            {"kind": "check", "id": "m01.C1", "points": 0, "most": 1}]
+    exam.record({"module": "m01", "score": 2.0, "notes": "", "points": 1, "most": 4, "rows": rows})
+    st = state.load()
+    assert st["concepts"]["m01.elementary"]["box"] == 1 and "m01.composition" not in st["concepts"]
+    assert st["derivations"]["m01.D1"]["box"] == 1
+    assert "m01.D1" not in state.due_derivations()             # tomorrow, not today
+    assert len(st["exams"]) == 1
+
+
+def test_review_lists_due_derivations(monkeypatch, tmp_path, capsys):
+    import datetime as dt
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import drills, progress, state
+    state.derive_again("m01.D4", state.today() - dt.timedelta(days=2))
+    drills.review()
+    out = capsys.readouterr().out
+    assert "Derive again on paper (1 due)" in out and "gnclab derive m01.D4   (m01.L3)" in out
+    assert "1 derivation(s) due" in progress.next_steps()[0]

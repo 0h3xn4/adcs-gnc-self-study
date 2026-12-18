@@ -88,7 +88,8 @@ def derive(item_id: str, expr: str | None = None, record: bool = True) -> bool |
         hint = (" (Exact mode: give the truncated polynomial, not the closed form.)"
                 if item.mode == "exact" else "")
         print(f"✗ {item_id} not equal to the expected result. Check signs, factors of 2 "
-              f"and the convention.{hint}")
+              f"and the convention.{hint} A wrong try is a normal step: try again, there is "
+              "no penalty.")
     return ok
 
 

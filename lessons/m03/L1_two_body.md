@@ -6,7 +6,7 @@
 
 1. Write the two-body equation of motion and integrate it.
 2. Compute and use the integrals: angular momentum, energy, eccentricity vector.
-3. Use the conic equation, vis-viva and Kepler's third law.
+3. Calculate radius, speed and period with the conic equation, vis-viva and Kepler's third law.
 
 ---
 
@@ -99,6 +99,11 @@ still right (both factors are negative). The true anomaly of a hyperbola
 is limited to $|\nu| < \nu_\infty = \arccos(-1/e)$, the asymptote
 direction (Vallado Eq. 2-29, Table 2-1).
 
+```python
+from gnclab import try_it
+try_it("m03.conics")   # quick check: the answer and the reason come after
+```
+
 ### Vis-viva, period, escape
 
 Energy depends only on $a$: $\varepsilon = -\mu/(2a)$ (Vallado §1.3.3).
@@ -118,6 +123,11 @@ $$ T = 2\pi\sqrt{\frac{a^3}{\mu}} . $$
 
 It depends on $a$ only, not on $e$ (Vallado §1.3.5, Eq. 1-26). An open
 orbit is not closed, so it has no period (Vallado p. 33).
+
+```python
+from gnclab import try_it
+try_it("m03.energy", "m03.period")   # quick check: the answer and the reason come after
+```
 
 ### Integrate, then check the invariants
 
@@ -218,11 +228,16 @@ derive("m03.D2", "...")   # symbols: mu, eps, h
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L1`.
+
 1. Why is the orbit planar? Why does it not precess?
 2. Two orbits have the same $a$ but different $e$. Compare their periods
    and their energies.
 3. Your propagator shows the energy drifting linearly. What happens to
    the along-track position after 100 orbits?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

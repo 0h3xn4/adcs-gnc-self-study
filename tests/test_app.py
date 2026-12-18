@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from gnclab import content
+from gnclab import content, state
 from gnclab.app import api, server
 from gnclab.paths import repo_root
 
@@ -39,6 +39,34 @@ def test_overview_lists_every_module_and_lesson():
     assert data["next"] and "m01.L1" in data["next"][0]
     assert data["due"] == 0
     json.dumps(data)  # the server sends it as JSON
+
+
+def test_overview_marks_learned_apart_from_due(monkeypatch):
+    """DID-17: a lesson is "practised" after one sitting, "learned" only after a pass on a
+    later review day; due concepts are counted per lesson."""
+    import datetime as dt
+    day = dt.date(2026, 1, 1)
+    lesson = content.lesson("m01.L1")
+    state.record_grader(lesson.id, 3, 3)
+    st = state.load()
+    for d in content.module("m01").derivations.values():
+        if d.lesson == lesson.id:
+            st["derivations"][d.id] = {"tries": 1, "done": day.isoformat()}
+    state.save(st)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, day)
+    monkeypatch.setattr(state, "today", lambda: day)
+    row = api.overview()["modules"][0]["lessons"][0]
+    assert row["mark"] == "practised" and row["done"] and row["due"] == 0
+    assert row["learned"] == {"done": 0, "total": len(lesson.concepts)}
+    assert row["review_on"] == "2026-01-02"
+    later = day + dt.timedelta(days=1)
+    monkeypatch.setattr(state, "today", lambda: later)
+    assert api.overview()["modules"][0]["lessons"][0]["due"] == len(lesson.concepts)
+    for cid in lesson.concepts:
+        state.record_concept(cid, True, later)
+    row = api.overview()["modules"][0]["lessons"][0]
+    assert row["mark"] == "learned" and row["due"] == 0 and row["review_on"] is None
 
 
 def test_overview_shows_no_answers():
@@ -1022,7 +1050,7 @@ def test_continue_opens_the_last_place(browser, app_server):
     """UX-09: Home shows the course total and, after a lesson was opened, a Continue button
     that opens it again; the place is kept in the course folder (also after a new start)."""
     page = _home(browser, app_server, width=1280, height=860)
-    assert "/42 lessons done" in page.inner_text("#course-total")
+    assert "/42 lessons learned" in page.inner_text("#course-total")
     _act(page.locator("section.module[data-id=m01] tr").nth(2), "Code")
     page.frame_locator("#lab").locator(".jp-FileEditor").first.wait_for(timeout=60000)
     page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
@@ -1125,7 +1153,7 @@ def test_course_tree_on_the_left_of_every_tab(browser, app_server):
     page = _home(browser, app_server, width=1280, height=860)
     tree = page.locator("#tree")
     assert tree.is_visible() and page.locator("#tree .tree-mod").count() == 10
-    assert "/42 lessons done" in page.inner_text("#tree .course-total")
+    assert "/42 lessons learned" in page.inner_text("#tree .course-total")
     left = lambda sel: page.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().left")
     right_of_tree = page.evaluate("document.getElementById('tree').getBoundingClientRect().right")
     assert left("main") >= right_of_tree - 0.5
@@ -1344,6 +1372,35 @@ def test_start_page_shows_the_end_of_the_log(browser):
     page.close()
 
 
+# ---- DID-17: learned apart from due ----------------------------------------------------
+
+@ui
+def test_practised_lesson_due_for_review_shows_drill(browser, app_server):
+    """A practised lesson whose concepts are due shows the practised mark, a "Review due" chip
+    and Drill as its one next-step button; the course total counts learned lessons only."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+
+    def practised(route):
+        data = route.fetch().json()
+        row = data["modules"][0]["lessons"][0]
+        row.update(mark="practised", done=True, started=True, grader_done=True, due=2,
+                   grader={"passed": 3, "total": 3}, notebook_exists=True,
+                   derivations={"done": 1, "total": 1, "next": None},
+                   drilled={"done": 3, "total": 3}, learned={"done": 1, "total": 3})
+        route.fulfill(json=data)
+
+    page.route("**/gnclab/api/overview", practised)
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")
+    row = page.locator("section.module[data-id=m01] tr").first
+    assert row.locator("td.title .status").get_attribute("aria-label") == "practised"
+    assert "Review due" in row.locator(".chip").all_inner_texts()
+    assert row.locator("td.actions > button.primary").inner_text().startswith("Drill")
+    assert page.inner_text("#course-total").startswith("0/42 lessons learned")
+    page.close()
+
+
 # ---- one set of terms (UX-11) -------------------------------------------------------------
 
 @ui
@@ -1357,12 +1414,13 @@ def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
     assert "gnclab " not in text and "notebooks/" not in text and "workspace/" not in text
     assert "grader at" not in text
     cmd = steps.locator("button.cmd").first
-    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview")
+    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview", "Entry")
     assert cmd.get_attribute("title").startswith("Terminal: gnclab ")
     link = steps.locator("a").first
     assert "/" in link.get_attribute("title") and "/" not in link.inner_text()
     chips = page.locator("section.module tr").first.locator(".chip").all_inner_texts()
-    assert [c.split()[0] for c in chips] == ["Check", "Derive", "Drill"]
+    assert [c.split()[0] for c in chips[:3]] == ["Check", "Derive", "Drill"]
+    assert chips[3].split()[0] in ("Learned", "Review")     # the status after a delay (DID-17)
     page.close()
 
 
@@ -1382,7 +1440,7 @@ def test_screen_reader_names_and_structure(browser, app_server):
         .map((b) => b.getAttribute('aria-label') || b.textContent.trim())""")
     assert names and all(re.search(r"m\d\d\.L\d", n) for n in names), names[:5]
     marks = page.locator("#modules [role=img]").evaluate_all("ms => ms.map((m) => m.getAttribute('aria-label'))")
-    assert marks and set(marks) <= {"done", "started", "not started"}
+    assert marks and set(marks) <= {"learned", "practised", "started", "not started"}
     page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
         "ok": False, "code": 1, "cancelled": False, "output": "m01.L1: 3/10 checks passed\n"}))
     _act(page.locator("section.module[data-id=m01] tr").first, "Check")
@@ -1470,14 +1528,15 @@ def test_token_colours_are_readable_in_both_themes():
 
 
 def test_status_marks_are_drawn_icons():
-    """Status marks are drawn icons with words (done, started, not started), not emoji, on
+    """Status marks are drawn icons with words (learned, practised, started, not started), not emoji, on
     the page and in its help; buttons with data-icon get a line icon from app.js."""
     js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     for emoji in ("✅", "🟨", "⬜"):
         assert emoji not in js and emoji not in html
-    for kind in ("done", "started", "new"):
+    for kind in ("learned", "practised", "started", "new"):
         assert f'data-status="{kind}"' in html
+        assert re.search(rf"\b{kind}: \[\[", js), kind          # a drawn shape for each mark
     icons = set(re.findall(r'data-icon="(\w+)"', html))
     assert icons and all(re.search(rf"\b{name}: \[\[", js) for name in icons), icons
     assert (STATIC_DIR / "icon.svg").read_bytes() == (ROOT / "desktop" / "icon.svg").read_bytes()
@@ -1497,7 +1556,8 @@ def test_layout_status_icons_and_meters(browser, app_server, scheme):
     page = _home(browser, app_server, width=1280, height=860, scheme=scheme)
     marks = page.eval_on_selector_all("section.module td.title .status",
                                       "ns => ns.map((n) => [n.getAttribute('aria-label'), !!n.querySelector('svg')])")
-    assert marks and all(word in ("done", "started", "not started") and svg for word, svg in marks)
+    assert marks and all(word in ("learned", "practised", "started", "not started") and svg
+                         for word, svg in marks)
     rows = page.locator("section.module[data-id=m01] tr").count()
     assert page.locator("section.module[data-id=m01] .module-head .meter > span").count() == rows
     assert page.locator("#tab-home svg.icon").count() == 1
@@ -1583,4 +1643,26 @@ def test_desktop_menu_commands(browser, app_server):
     assert page.is_visible("#help")
     page.evaluate("window.gnclabMenu('help')")
     assert page.is_hidden("#help")
+    page.close()
+
+
+@ui
+def test_lecture_offers_a_quick_check_after_the_video(browser, app_server):
+    """DID-04: under a lecture, a quick check (one drill problem per concept of its lesson);
+    when the video ends it becomes the focused main button; it runs `gnclab drill <lesson>`."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(json={
+        "id": "m01.L1", "title": "Frames", "video": "about:blank", "poster": "", "subtitles": "",
+        "chapters": [], "downloaded": False, "remote_video": "about:blank"}))
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L1']")
+    quiz = page.locator("#lecture-quiz")
+    quiz.wait_for()
+    assert "3 problems" in quiz.inner_text()
+    page.evaluate("document.getElementById('video').dispatchEvent(new Event('ended'))")
+    assert page.evaluate("document.activeElement.id") == "lecture-quiz-start"
+    assert "primary" in page.get_attribute("#lecture-quiz-start", "class")
+    page.route("**/gnclab/api/run", lambda r: r.fulfill(json={"error": "test"}, status=503))
+    page.click("#lecture-quiz-start")
+    page.wait_for_function("document.getElementById('panel-title').textContent === 'gnclab drill m01.L1'")
     page.close()

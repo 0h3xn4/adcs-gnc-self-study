@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m04.L1")   # recall first: the answer and the reason come after
+```
+
 ### Course constants
 
 All of Module 4 uses these values (SI units). They are the WGS-84/EGM-96
@@ -77,6 +85,11 @@ acceleration is about 1.4e-3 of point-mass gravity. That
 looks small. But it acts in the same sense orbit after orbit, so the
 effects accumulate (Lesson 2).
 
+```python
+from gnclab import try_it
+try_it("m04.j2-accel")   # quick check: the answer and the reason come after
+```
+
 ### Assumptions: what "ECI" means here
 
 In this module the ECI $z$ axis is Earth's spin axis, and that axis is
@@ -120,6 +133,11 @@ $\mathbf v\cdot\mathbf a_{\text{drag}}$ (Lesson 3).
 
 Conserved quantities are your best **independent test** of a propagator.
 They need no reference solution.
+
+```python
+from gnclab import try_it
+try_it("m04.j2-energy")   # quick check: the answer and the reason come after
+```
 
 ### Tolerances: `rtol` and `atol`
 
@@ -227,10 +245,15 @@ derive("m04.D2", "...")   # symbols: r, z, mu, J2, R
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m04.L1`.
+
 1. Why is $v^2/2 - \mu/r$ not constant under J2, while $h_z$ is?
 2. Which assumption breaks energy conservation if you add $C_{2,2}$ and $S_{2,2}$?
 3. How do you show that your propagator tolerances are good enough,
    without a reference solution?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m04.L1`. It comes back at your next review.
 
 ## Go deeper (optional)
 

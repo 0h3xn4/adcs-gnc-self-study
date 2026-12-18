@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m03.L3")   # recall first: the answer and the reason come after
+```
+
 ### Where is the satellite at time t?
 
 Lesson 1 gave the shape of the orbit, $r(\nu)$. It did not give
@@ -80,6 +88,11 @@ $\sinh$ grows exponentially. Vallado discusses start values for both
 cases in §2.2.5 (Algorithm 4, p. 71, and "Hybrid Solutions", pp. 74–77).
 Check that the first step does not overshoot.
 
+```python
+from gnclab import try_it
+try_it("m03.kepler-eq", "m03.anomalies", "m03.time-of-flight")   # quick check: the answer and the reason come after
+```
+
 ### Propagation with f and g
 
 Motion stays in the plane of $\mathbf r_0$ and $\mathbf v_0$. So any later
@@ -112,6 +125,11 @@ Step 1 does not need the full element set. You need $a$, $e$ and the
 anomaly only. This avoids the special cases of Lesson 2. Universal
 variables (Vallado §2.2.4 and §2.3.1) do all conics in one formulation;
 they are an optional, more elegant route.
+
+```python
+from gnclab import try_it
+try_it("m03.lagrange-fg")   # quick check: the answer and the reason come after
+```
 
 ### Verify against numerical integration
 
@@ -209,12 +227,17 @@ derive("m03.D7", "...")   # symbols: a, r0, dE
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L3`.
+
 1. Why does Newton's method struggle for $e \to 1$ near periapsis? What
    did you do about it?
 2. Why are $f$ and $g$ enough to describe the motion? Which conservation
    law gives $f\dot g - \dot f g = 1$?
 3. Your propagator agrees with `solve_ivp` to 1e-3 but not to 1e-9. Who
    is wrong? How do you find out?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L3`. It comes back at your next review.
 
 ## Go deeper (optional)
 

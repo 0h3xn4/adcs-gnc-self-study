@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m03.L4")   # recall first: the answer and the reason come after
+```
+
 ### Time scales, briefly
 
 Several clocks run in parallel (Vallado §3.5, pp. 174–196):
@@ -42,6 +50,11 @@ $$ \mathrm{JD} = 367Y - \mathrm{INT}\!\left\{\frac{7\,[Y + \mathrm{INT}((M+9)/12
 The reference epoch **J2000.0** is JD 2451545.0 = 2000-01-01 12:00 TT.
 Time differences are measured in **Julian centuries**:
 $T = (\mathrm{JD} - 2451545.0)/36525$ (Vallado pp. 183–184).
+
+```python
+from gnclab import try_it
+try_it("m03.julian-date")   # quick check: the answer and the reason come after
+```
 
 ### Sidereal time
 
@@ -99,6 +112,11 @@ $\left.\frac{d\mathbf r}{dt}\right|_{ECI} = \left.\frac{d\mathbf r}{dt}\right|_{
 Use it to write the velocity relative to the Earth in ECEF components.
 Be careful in which frame each vector is written.
 
+```python
+from gnclab import try_it
+try_it("m03.sidereal")   # quick check: the answer and the reason come after
+```
+
 ### Geodetic coordinates on WGS-84
 
 The Earth is close to an ellipsoid. WGS-84 has semi-major axis
@@ -132,6 +150,11 @@ on the polar axis ($x = y = 0$), and height formulas that divide by
 $\cos\phi$ (Vallado uses a sine form near the poles). The grader tests
 the poles and heights up to 400 000 km.
 
+```python
+from gnclab import try_it
+try_it("m03.geodetic")   # quick check: the answer and the reason come after
+```
+
 ### Local orbital frames: RIC and LVLH
 
 Relative motion, rendezvous and error reports use frames that move with
@@ -151,6 +174,11 @@ case: $\hat{\mathbf z} = -\hat{\mathbf R}$ (to the Earth's centre),
 $\hat{\mathbf y} = -\hat{\mathbf C}$, $\hat{\mathbf x} = \hat{\mathbf y}\times\hat{\mathbf z}$.
 Always write down which LVLH you mean. As DCMs (passive), the rows are the
 frame axes written in ECI, exactly as in Module 1.
+
+```python
+from gnclab import try_it
+try_it("m03.local-frames")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -202,11 +230,16 @@ derive("m03.D8", "...")   # symbols: a, e, lat, h
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m03.L4`.
+
 1. Why does GMST advance by about 361° per solar day?
 2. A colleague's ground track is shifted east by 0.25° compared with
    yours. Name two candidate causes.
 3. Why is $\hat{\mathbf I}$ not along $\mathbf v$ on an eccentric orbit?
    When is the difference largest?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m03.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m01.L2")   # recall first: the answer and the reason come after
+```
+
 ### Three elementary rotations in a row
 
 Euler angles describe an attitude as three successive elementary rotations,
@@ -56,6 +64,11 @@ element rotation $\Omega, i, \omega$ is also a 3-1-3 sequence (Vallado §2.6,
 Algorithm 10, p. 119). Always state the sequence and the angle names: M&C
 warn that conventions differ between sources (p. 55).
 
+```python
+from gnclab import try_it
+try_it("m01.euler321")   # quick check: the answer and the reason come after
+```
+
 ### Euler angle rates
 
 The body rate $\boldsymbol\omega$ is the sum of the three angle rates, each
@@ -97,6 +110,11 @@ control because it avoids these singularities (§7.6, p. 313; Lesson 3).
 Euler angles stay useful: asymmetric (Tait-Bryan) angles have useful
 small-angle approximations (M&C p. 56 and §2.10, Eq. 2.185), and 3-2-1 is
 a common description for Earth-pointing spacecraft (M&C p. 55).
+
+```python
+from gnclab import try_it
+try_it("m01.gimbal-lock")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -168,9 +186,14 @@ derive("m01.D3", "...")   # symbols: theta, phi, w1, w2, w3
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m01.L2`.
+
 1. Why does `arctan(y/x)` fail for yaw, and what does `atan2` fix?
 2. At $\theta = 90°$, what can you still measure about yaw and roll?
 3. Is there a set of three angles without any singularity? Why not?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m01.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m09.L1")   # recall first: the answer and the reason come after
+```
+
 ### The model in this lesson
 
 All of Lesson 1 uses one simple model. Write it down; the grader uses it too.
@@ -56,6 +64,11 @@ moves downrange. That adds a term to $\dot\gamma$ (the entry equations in Ridder
 it). Derivation **D1** asks you for it. Check your answer: at
 circular orbital speed and $\gamma = 0$, $\dot\gamma$ must be zero.
 
+```python
+from gnclab import try_it
+try_it("m09.gravity-turn")   # quick check: the answer and the reason come after
+```
+
 ### Optimal steering in vacuum
 
 Above the bulk of the atmosphere, launchers typically switch to closed-loop vacuum
@@ -96,6 +109,11 @@ $\lambda_x \ne 0$ and you get the *bilinear* tangent law instead
 Hanson et al. 1995, p. 319: linear tangent steering is optimal in vacuum
 over a flat Earth). Check every sign in your own derivation (D2).
 
+```python
+from gnclab import try_it
+try_it("m09.lts")   # quick check: the answer and the reason come after
+```
+
 ### Targeting: three equations, three unknowns
 
 Unknowns: $p = (\tan\theta_0, c, t_f)$. Conditions:
@@ -129,6 +147,11 @@ the flat model overstates the net downward acceleration. We use it here
 because it shows the structure of the optimal law exactly. PEG keeps the
 linear-tangent steering form but predicts the burnout state with a better
 method, and re-runs every cycle (Mahajan & Condon 2025, p. 2).
+
+```python
+from gnclab import try_it
+try_it("m09.ascent-budget")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -197,9 +220,14 @@ derive("m09.D2", "...")   # symbols: p, q, r, t
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m09.L1`.
+
 1. Why does a launcher fly a gravity turn in the atmosphere, but not in vacuum?
 2. Which assumption makes $\lambda_h$ constant? Which one makes $\lambda_x = 0$?
 3. Your flat-planet solution flies a lunar ascent to orbital speed. What is wrong with it?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m09.L1`. It comes back at your next review.
 
 ## Sources and further reading
 

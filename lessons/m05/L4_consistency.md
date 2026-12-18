@@ -5,12 +5,20 @@
 **After this lesson you can:**
 
 1. Test filter consistency with NEES and NIS and chi-square bounds.
-2. Recognise divergence from a wrong $Q$ and from unobservable states.
+2. Identify divergence from a wrong $Q$ and from unobservable states.
 3. Smooth a trajectory with the RTS smoother.
 
 ---
 
 ## Read
+
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m05.L4")   # recall first: the answer and the reason come after
+```
 
 ### A filter must know how wrong it is
 
@@ -67,6 +75,11 @@ footnote 1). Also check that innovations are white: for a consistent
 filter they are uncorrelated between steps (Chen et al. 2018, Eq. 15), so
 their sample autocorrelation at lags $\ne 0$ should be small.
 
+```python
+from gnclab import try_it
+try_it("m05.nees")   # quick check: the answer and the reason come after
+```
+
 ### Divergence
 
 Process noise gives the filter a fading memory and compensates for
@@ -100,6 +113,11 @@ observable (M&C §5.6.1, Eq. 5.140). Numerical rank needs care: scale the
 states, and use the singular values of $\mathcal O$ (what
 `np.linalg.matrix_rank` does), not its determinant.
 
+```python
+from gnclab import try_it
+try_it("m05.observability")   # quick check: the answer and the reason come after
+```
+
 ### Steady state
 
 For a time-invariant model, $P_k^-$ usually converges quickly to a
@@ -108,6 +126,11 @@ becomes constant (M&C §12.3.7.1). NFBP §1.1.3
 (p. 4) states the condition as detectability, and warns that the
 steady-state gain belongs to linear time-invariant problems. D7 asks for
 the scalar case.
+
+```python
+from gnclab import try_it
+try_it("m05.steady-state")   # quick check: the answer and the reason come after
+```
 
 ### Smoothing
 
@@ -140,6 +163,11 @@ calibration (M&C §6.2.2, a gyro calibration smoother). The smoother is
 not causal, so it does not run in a real-time loop (M&C p. 468). NFBP
 notes that the RTS form can have numerical problems and prefers the
 Fraser–Potter form; this course uses RTS for its simple structure.
+
+```python
+from gnclab import try_it
+try_it("m05.smoother")   # quick check: the answer and the reason come after
+```
 
 ---
 
@@ -232,11 +260,16 @@ derive("m05.D7", "...")   # symbols: q, r
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m05.L4`.
+
 1. NEES or NIS: which one can you use on flight data, and why?
 2. Your average NEES is 10 for a 2-state filter. What is wrong, and what do
    you change first?
 3. Give a GNC example of an unobservable state, and say what the filter's
    covariance does in that direction.
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m05.L4`. It comes back at your next review.
 
 ## Go deeper (optional)
 

@@ -12,6 +12,14 @@
 
 ## Read
 
+**Recall first.** One problem for each idea from earlier lessons that
+this lesson uses. Answer from memory.
+
+```python
+from gnclab import recall
+recall("m10.L2")   # recall first: the answer and the reason come after
+```
+
 ### Software-in-the-loop
 
 In a **SIL** simulation, the flight software runs on a workstation (your
@@ -79,6 +87,11 @@ total thrust to keep attitude and rate control (`MC_AIRMODE`); and its
 attitude controller gives yaw less priority than roll and pitch
 (`MC_YAW_WEIGHT`) (PX4 Parameter Reference).
 
+```python
+from gnclab import try_it
+try_it("m10.cascade")   # quick check: the answer and the reason come after
+```
+
 ### What an accelerometer measures
 
 An accelerometer measures **specific force**: the sum of all external
@@ -105,6 +118,11 @@ Consequence: a tilt correction from the accelerometer is only a weak
 alternatives are a model with rotor drag (Martin & Sarras 2016) or a
 Kalman filter (Module 6).
 
+```python
+from gnclab import try_it
+try_it("m10.specific-force")   # quick check: the answer and the reason come after
+```
+
 ### The complementary filter
 
 The attitude estimator here is a **complementary filter**. Each step:
@@ -128,6 +146,11 @@ That is acceptable for a short hover, not for a long flight
 
 `gnc.h` gives the algorithm step by step. The grader compares your Python
 function with it to 1e-9.
+
+```python
+from gnclab import try_it
+try_it("m10.cf")   # quick check: the answer and the reason come after
+```
 
 ### Sensors and requirements
 
@@ -236,11 +259,16 @@ derive("m10.D4", "...")   # symbols: k, b, dt
 
 ## Check yourself (answer aloud, no notes)
 
+Type your answers, then compare with the key points: `gnclab selfcheck m10.L2`.
+
 1. Your SIL passes, but the controller reads `scenario["plant"]["m"]`.
    What is wrong?
 2. Why can a quadrotor accelerometer not tell a 10 deg bank from level
    flight?
 3. You double the filter gain $k$. Which error grows, and which shrinks?
+
+After the lesson (optional): what was hardest, and what will you do about it?
+Write it down with `gnclab reflect m10.L2`. It comes back at your next review.
 
 ## Go deeper (optional)
 
