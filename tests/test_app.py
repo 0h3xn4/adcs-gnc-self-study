@@ -496,11 +496,21 @@ def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     page.close()
 
 
+def _act(scope, name):
+    """Clicks the action `name` of a lesson row or a module foot: the visible next-step
+    button, or the same action in its "More" list (UX-08)."""
+    target = scope.get_by_role("button", name=name, exact=True).or_(
+        scope.get_by_role("link", name=name, exact=True)).first
+    if not target.is_visible():
+        scope.locator("details.more > summary").first.click()
+    target.click()
+
+
 @ui
 def test_layout_terminal_shows_only_the_command(browser, app_server):
     """VIS-06: the terminal panel runs the command itself: no shell prompt, no echoed command."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").first.get_by_role("button", name="Drill", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function("document.querySelector('.xterm-rows') && /answer>/.test(document.querySelector('.xterm-rows').innerText)",
                            timeout=60000)
     text = page.inner_text(".xterm-rows")
@@ -525,7 +535,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     """UX-01: Close, or a click on another command, never ends a running exam without a
     question; Escape and the default button keep the exam."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     assert running
@@ -536,8 +546,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
     assert page.is_visible("#panel")
     assert _terminals(page) == running
-    page.locator("details.module[data-id=m01] tr").first.get_by_role(
-        "button", name="Check", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
     assert page.is_visible("#confirm")
     page.keyboard.press("Escape")
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
@@ -557,8 +566,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     """UX-01: a tab change hides the panel but keeps the command; the top-bar marker brings
     it back. A drill saves every answer, so Close asks nothing."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").first.get_by_role(
-        "button", name="Drill", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     page.click("#tab-lectures")
@@ -581,8 +589,7 @@ def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
     """UX-02: the learner opens the code to fix the failed checks; back on the home screen
     the report is still shown."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").first.get_by_role(
-        "button", name="Check", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     page.click("#tab-lab")
@@ -601,8 +608,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
     """UX-06 (WCAG 2.1.2 no keyboard trap): Tab leaves the terminal; Escape moves the focus to
     Close; a second Escape closes the panel."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").first.get_by_role(
-        "button", name="Drill", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     in_term = "Boolean(document.activeElement.closest('.xterm'))"
     page.wait_for_function(in_term, timeout=10000)
@@ -624,7 +630,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
 def test_escape_on_a_running_exam_asks_first(browser, app_server):
     """UX-01 with UX-06: Escape cannot end an exam without the question."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click(".xterm")
     page.keyboard.press("Escape")
@@ -724,7 +730,7 @@ def test_no_zoom_calls_in_a_browser(browser, app_server):
 
 def _open_code_and_type(page, text):
     """Opens workspace/m01_attitude.py from the m01.L1 row and types at its end, unsaved."""
-    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Code").click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
     editor = page.frame_locator("#lab").locator(".jp-FileEditor .cm-content").first
     editor.wait_for(timeout=60000)
     editor.click()
@@ -747,8 +753,7 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-BEFORE-CHECK\n")
     page.click("#tab-home")
-    page.locator("details.module[data-id=m01] tr").first.get_by_role(
-        "button", name="Check", exact=True).click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     assert "SAVED-BEFORE-CHECK" in stub_m01.read_text(encoding="utf-8")
@@ -760,13 +765,13 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
 def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
     """UX-04: a second link opens its file in the same JupyterLab: no reload, no lost edits."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Notebook").click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Open lesson")
     lab = page.frame_locator("#lab")
     lab.locator(".jp-NotebookPanel:not(.lm-mod-hidden)").first.wait_for(timeout=60000)
     page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=30000)
     page.evaluate("document.getElementById('lab').contentWindow.__sameLab = true")
     page.click("#tab-home")
-    page.locator("details.module[data-id=m01] tr").first.get_by_role("link", name="Code").click()
+    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
     lab.locator(".jp-FileEditor:not(.lm-mod-hidden)").first.wait_for(timeout=30000)
     assert page.evaluate("document.getElementById('lab').contentWindow.__sameLab === true")
     page.close()
@@ -779,7 +784,7 @@ def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, s
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-ON-CLOSE\n")
     page.click("#tab-home")
-    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
     page.wait_for_selector("#confirm", state="visible", timeout=5000)
@@ -801,7 +806,7 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     """UX-02: the JupyterLab tab names the lesson of the open file and runs its check there;
     the report shows under JupyterLab, not on top of it."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01] tr").nth(1).get_by_role("link", name="Code").click()
+    _act(page.locator("details.module[data-id=m01] tr").nth(1), "Code")
     assert page.is_visible("#lessonbar")
     assert page.input_value("#lessonbar-lesson") == "m01.L2"
     assert "checks" in page.inner_text("#lessonbar-progress")
@@ -832,7 +837,7 @@ def test_an_exam_never_shows_next_to_the_code(browser, app_server):
     """The exam allows no lessons and no code: on the JupyterLab tab its panel is hidden and
     only the top-bar marker shows."""
     page = _home(browser, app_server, width=1280, height=860)
-    page.locator("details.module[data-id=m01]").get_by_role("button", name="Take the exam").click()
+    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click("#tab-lab")
     assert page.is_hidden("#panel") and page.is_visible("#session-marker")
@@ -840,4 +845,32 @@ def test_an_exam_never_shows_next_to_the_code(browser, app_server):
     page.click("#panel-close")
     page.click("#confirm-stop")
     page.wait_for_selector("#panel", state="hidden", timeout=5000)
+    page.close()
+
+
+# ---- fewer controls at once (UX-08) ---------------------------------------------------
+
+@ui
+def test_each_lesson_shows_one_next_step(browser, app_server):
+    """UX-08: a lesson row shows one action (its next step) and a "More" list with the rest;
+    the list opens from the keyboard and Escape closes it without closing anything else."""
+    page = _home(browser, app_server, width=1280, height=860)
+    rows = page.locator("details.module tr")
+    for i in range(rows.count()):
+        visible = rows.nth(i).locator("td.actions > a, td.actions > button, td.actions > details > summary")
+        assert visible.count() == 2, rows.nth(i).inner_text()[:40]
+    first = rows.first
+    shown_action = first.locator("td.actions > a, td.actions > button").inner_text()
+    first.locator("summary").focus()
+    page.keyboard.press("Enter")
+    items = first.locator(".more-items > *")
+    in_list = [items.nth(i).inner_text() for i in range(items.count())]
+    assert sorted([shown_action, *in_list]) == ["Check", "Code", "Derive", "Drill", "Open lesson"]
+    page.keyboard.press("Escape")
+    assert not first.locator("details.more").evaluate("d => d.open")
+    assert page.evaluate("document.activeElement.textContent.trim()").startswith("More")
+    shown = page.evaluate("""() => [...document.querySelectorAll('#modules button, #modules a, #modules summary')]
+        .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
+    # every module open: 42 rows x 2, 10 module heads, 10 feet x 3 (before this change: 263)
+    assert shown <= 42 * 2 + 10 + 10 * 3
     page.close()

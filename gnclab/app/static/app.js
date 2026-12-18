@@ -345,24 +345,70 @@ function lessonChips(l) {
   ];
 }
 
+// "More" list: the actions that are not the next step (UX-08: fewer choices at once). A
+// disclosure (details/summary): it opens with Enter, Space or a click; Escape closes it.
+function moreList(label, items) {
+  items = items.filter(Boolean);
+  if (!items.length) return null;
+  const d = el("details", { class: "more" },
+    el("summary", { class: "button", "aria-label": label }, "More"),
+    el("div", { class: "more-items" }, ...items));
+  d.addEventListener("toggle", () => {
+    if (!d.open) return;
+    for (const other of document.querySelectorAll("details.more[open]")) if (other !== d) other.open = false;
+  });
+  d.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && d.open) {
+      ev.preventDefault();                      // closes the list, not the panel
+      d.open = false;
+      d.querySelector("summary").focus();
+    }
+  });
+  d.addEventListener("click", (ev) => {        // a chosen action closes the list
+    if (ev.target.closest(".more-items > *")) d.open = false;
+  });
+  return d;
+}
+
+document.addEventListener("click", (ev) => {   // a click elsewhere closes an open list
+  for (const d of document.querySelectorAll("details.more[open]")) if (!d.contains(ev.target)) d.open = false;
+});
+
+// The lesson's next step: open the lesson, then check, derive, drill; review it when done.
+function nextAction(l) {
+  if (!l.notebook_exists || (!l.started && !l.grader)) return "lesson";
+  if (!l.grader_done) return "check";
+  if (l.derivations.next) return "derive";
+  if (l.drilled.done < l.drilled.total) return "drill";
+  return "lesson";
+}
+
 function lessonRow(mod, l) {
   const chips = el("td", { class: "chips" }, ...lessonChips(l));
-  const actions = el("td", { class: "actions" },
-    l.notebook_exists ? labLink(l.notebook, "Notebook", "button", l.id)
-      : el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing notebooks" }, "Build notebook"),
-    mod.workspace ? labLink(mod.workspace, "Code", "button", l.id) : null,
-    el("button", { type: "button", class: "primary", onclick: () => runCheck(l.id) }, "Check"),
-    el("button", { type: "button", onclick: () => runInTerminal("drill", l.id) }, "Drill"),
-    l.derivations.next ? el("button", { type: "button", onclick: () => runInTerminal("derive", l.derivations.next) }, "Derive") : null);
+  const button = (label, onclick) => el("button", { type: "button", onclick }, label);
+  const actions = {
+    lesson: l.notebook_exists ? labLink(l.notebook, "Open lesson", "button", l.id)
+      : el("button", { type: "button", onclick: buildNotebooks, title: "Build the missing lesson notebooks" }, "Build lesson"),
+    code: mod.workspace ? labLink(mod.workspace, "Code", "button", l.id) : null,
+    check: button("Check", () => runCheck(l.id)),
+    derive: l.derivations.next ? button("Derive", () => runInTerminal("derive", l.derivations.next)) : null,
+    drill: button("Drill", () => runInTerminal("drill", l.id)),
+  };
+  const next = nextAction(l);
+  if (!l.done) actions[next].classList.add("primary");
+  const rest = Object.entries(actions).filter(([k]) => k !== next).map(([, a]) => a);
+  const cell = el("td", { class: "actions" }, actions[next], moreList("More actions for " + l.id, rest));
   return el("tr", {},
     el("td", { class: "title" }, (l.done ? "✅ " : l.started ? "🟨 " : "⬜ "), el("strong", {}, l.id), " ", l.title,
        el("span", { class: "muted small nowrap" }, " · " + l.minutes + " min")),
-    chips, actions);
+    chips, cell);
 }
 
 function moduleBlock(mod, open) {
   const done = mod.lessons.filter((l) => l.done).length;
   const exam = mod.exam.passed ? "exam passed" : mod.exam.best !== null ? "exam " + mod.exam.best + "/10" : "";
+  // The exam is the next step once every lesson is done; it stays open to take at any time.
+  const examNext = !mod.exam.passed && done === mod.lessons.length;
   const d = el("details", { class: "module", open: open ? "" : null },
     el("summary", {},
       el("span", { class: "module-id" }, mod.id),
@@ -370,13 +416,15 @@ function moduleBlock(mod, open) {
       el("span", { class: "module-meta muted" }, done + "/" + mod.lessons.length + " lessons" + (exam ? " · " + exam : ""))),
     el("table", { class: "lessons" }, el("tbody", {}, ...mod.lessons.map((l) => lessonRow(mod, l)))),
     el("div", { class: "module-foot" },
+      el("button", { type: "button", class: examNext ? "primary" : "", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
       mod.project ? labLink(mod.project, "Project brief") : null,
-      mod.hardware ? labLink(mod.hardware, "Drone lab") : null,
-      mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null,
-      el("button", { type: "button", onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
-      el("button", { type: "button", onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
-      el("button", { type: "button", class: "primary", onclick: () => runInTerminal("exam", mod.id) }, "Take the exam"),
-      el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module")));
+      moreList("More actions for " + mod.id, [
+        el("button", { type: "button", onclick: () => runInTerminal("drill", mod.id) }, "Drill the module"),
+        el("button", { type: "button", onclick: () => runInTerminal("interview", mod.id) }, "Interview questions"),
+        mod.hardware ? labLink(mod.hardware, "Drone lab") : null,
+      ]),
+      el("span", { class: "muted small" }, "Offline, 10 questions; " + mod.exam.pass_mark + "/10 opens the next module"),
+      mod.hardware_note ? el("span", { class: "small note" }, "Drone: " + mod.hardware_note) : null));
   return d;
 }
 
