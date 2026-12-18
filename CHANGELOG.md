@@ -6,11 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.20.0] - 2026-12-18
 
-Didactic plan items 1 to 5 and 7 (audit `AUDIT-didactic.md`): a lesson
-counts as learned only after you pass it again after a delay; every item is
-linked to a lesson goal; a quick check follows each part of a lesson and
-each lecture; Module 1 has worked examples with fading steps; each drill
-answer names the next step; reviews mix lessons. No change to saved data. Lesson pages changed: run `gnclab lessons --force`
+Didactic plan items 1 to 8 (audit `AUDIT-didactic.md`): a lesson counts as
+learned only after you pass it again after a delay; every item is linked to
+a lesson goal; a quick check follows each part of a lesson and each
+lecture; Module 1 has worked examples with fading steps; each drill answer
+names the next step; reviews mix lessons; missed exam questions and solved
+derivations come back in review; a retention report.
+
+**Saved data (additive, approved):** derivation entries in `state.json` may
+now have `box` and `due`; drill lines in `log.jsonl` have extra keys. Old
+files load as before; the state format stays 2. Lesson pages changed: run `gnclab lessons --force`
 to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
 ### Added
@@ -26,6 +31,18 @@ to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
   names the next review date. A wrong or skipped answer names the lesson
   part to re-read and says that wrong answers are part of practice. A wrong
   derivation says that a new try has no penalty.
+- **Spaced review of derivations and exam misses (DID-10).** A solved
+  derivation comes back on the drill intervals (1, 3, 7, … days); a wrong
+  try after it was solved sets it back to 1 day. After an exam (never
+  during it), missed drill concepts go back to box 1 and missed derivations
+  are due tomorrow. `gnclab review`, `gnclab next`, `gnclab status` and the
+  desktop Home list due derivations.
+- **Retention report (DID-23).** `gnclab report retention [mXX]`: pass rate
+  at the delayed test (the first answer to a concept a day or more after
+  the previous one) per lesson, and the weakest lessons and items. Drill
+  log lines also record the answer, the seconds, the problem kind, the
+  source (drill, review, quick check, exam), the box before and whether the
+  concept was due.
 - **Quick checks (DID-04).** `gnclab.try_it("m01.elementary")` asks one
   drill problem and then shows the answer and the reason. Each lesson asks
   every one of its concepts once, right after the Read part that teaches
