@@ -6,11 +6,25 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.20.0] - 2026-12-18
 
-Didactic plan item 1 (audit DID-16, DID-17): a lesson counts as learned only
-after you pass it again after a delay. No change to saved data: the Leitner
-boxes already hold what is needed.
+Didactic plan items 1 to 3 (audit `AUDIT-didactic.md`): a lesson counts as
+learned only after you pass it again after a delay; every item is linked to
+a lesson goal; a quick check follows each part of a lesson and each lecture.
+No change to saved data. Lesson pages changed: run `gnclab lessons --force`
+to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
 ### Added
+
+- **Quick checks (DID-04).** `gnclab.try_it("m01.elementary")` asks one
+  drill problem and then shows the answer and the reason. Each lesson asks
+  every one of its concepts once, right after the Read part that teaches
+  it. The desktop lecture player offers a quick check of the lesson's
+  concepts; it becomes the main button when the video ends. The textbook
+  shows a "Quick check" box with the `gnclab drill` command.
+- **Goals and their items (DID-02).** `gnclab/content/goals.py` links each
+  drill concept, derivation and exam statement set, and each lesson's code
+  exercise, to the goals of its lesson. `gnclab report alignment [mXX]`
+  lists per goal its practice and test items with a status (ok, types
+  differ, no test item, no practice item), and the items without a goal.
 
 - **Learned, apart from due.** A lesson is *practised* when its grader
   passes, its derivations are done and every concept was answered correctly
@@ -26,6 +40,11 @@ boxes already hold what is needed.
 
 ### Changed
 
+- **Goal wording (DID-01).** 24 goals now start with a verb that a test can
+  measure ("Know", "Use", "Get", "Handle", "Do", "Show" replaced); Module 5
+  Lesson 1 has 3 goals instead of 4. Wording drafts are marked REVIEW in
+  the content files; no fact changed. A test keeps the lesson pages and the
+  content files in step.
 - `gnclab next`: "Module mXX lessons are practised" (was "done").
 - The phone app (ADCS Academy) counts lesson and module progress from test
   results only (drills, derivations, code); "Read" and "Lecture" stay as
