@@ -6,12 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.20.0] - 2026-12-18
 
-Didactic plan items 1 to 8 (audit `AUDIT-didactic.md`): a lesson counts as
+Didactic plan items 1 to 10 (audit `AUDIT-didactic.md`): a lesson counts as
 learned only after you pass it again after a delay; every item is linked to
 a lesson goal; a quick check follows each part of a lesson and each
 lecture; Module 1 has worked examples with fading steps; each drill answer
 names the next step; reviews mix lessons; missed exam questions and solved
-derivations come back in review; a retention report.
+derivations come back in review; a retention report; lessons start with
+"Recall first"; an entry test lets you skip what you know.
 
 **Saved data (additive, approved):** derivation entries in `state.json` may
 now have `box` and `due`; drill lines in `log.jsonl` have extra keys. Old
@@ -43,6 +44,16 @@ to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
   log lines also record the answer, the seconds, the problem kind, the
   source (drill, review, quick check, exam), the box before and whether the
   concept was due.
+- **Recall first (DID-03).** 38 lessons start their Read part with one
+  problem for each concept from earlier lessons that they build on
+  (`gnclab recall <lesson>`; the choice is in `gnclab/content/prereq.py`,
+  marked REVIEW). Lessons that start a new subject have none.
+- **Entry test (DID-07).** `gnclab entry <lesson>` (and a button in the
+  phone app) asks one problem per concept before you read. A full pass does
+  the lesson's drill step, so the next step moves on to the code exercise.
+- **Less guidance when results are good (DID-07).** The worked example is
+  skipped when every concept of the lesson is at level 3 or higher
+  (`gnclab worked <lesson> --show` shows it).
 - **Quick checks (DID-04).** `gnclab.try_it("m01.elementary")` asks one
   drill problem and then shows the answer and the reason. Each lesson asks
   every one of its concepts once, right after the Read part that teaches
@@ -69,6 +80,10 @@ to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
 ### Changed
 
+- **A passed module exam moves the next step on (DID-07).** `gnclab next`
+  and the phone app's "Up next" skip the open derivations and drills of a
+  module whose exam you passed; the code exercises stay required, because
+  later modules use them.
 - **Mixed review (DID-11).** `gnclab review` takes the next concept from
   another lesson where possible (oldest due still first). In the phone app,
   Mixed practice uses only concepts you have drilled before.
