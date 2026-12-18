@@ -6,14 +6,26 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.20.0] - 2026-12-18
 
-Didactic plan items 1 to 3 (audit `AUDIT-didactic.md`): a lesson counts as
-learned only after you pass it again after a delay; every item is linked to
-a lesson goal; a quick check follows each part of a lesson and each lecture.
-No change to saved data. Lesson pages changed: run `gnclab lessons --force`
+Didactic plan items 1 to 5 and 7 (audit `AUDIT-didactic.md`): a lesson
+counts as learned only after you pass it again after a delay; every item is
+linked to a lesson goal; a quick check follows each part of a lesson and
+each lecture; Module 1 has worked examples with fading steps; each drill
+answer names the next step; reviews mix lessons. No change to saved data. Lesson pages changed: run `gnclab lessons --force`
 to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
 ### Added
 
+- **Worked examples (DID-06), Module 1 pilot.** `gnclab worked m01.L1`
+  (and `worked_example("m01.L1")` in the lesson notebook) shows one problem
+  solved step by step, then new numbers with the last step, then the last
+  two steps left to you. Lessons m01.L1, L3 and L4 have one. m01.L2 has
+  none: its formulas are derivation targets. The example texts are drafts
+  marked REVIEW in `gnclab/content/worked.py`. Rounds do not go into the
+  review queue. The textbook prints the full example.
+- **Next step after each drill answer (DID-13, DID-15).** A correct answer
+  names the next review date. A wrong or skipped answer names the lesson
+  part to re-read and says that wrong answers are part of practice. A wrong
+  derivation says that a new try has no penalty.
 - **Quick checks (DID-04).** `gnclab.try_it("m01.elementary")` asks one
   drill problem and then shows the answer and the reason. Each lesson asks
   every one of its concepts once, right after the Read part that teaches
@@ -40,6 +52,9 @@ to rebuild your notebooks (the old ones are kept in `notebooks/backup/`).
 
 ### Changed
 
+- **Mixed review (DID-11).** `gnclab review` takes the next concept from
+  another lesson where possible (oldest due still first). In the phone app,
+  Mixed practice uses only concepts you have drilled before.
 - **Goal wording (DID-01).** 24 goals now start with a verb that a test can
   measure ("Know", "Use", "Get", "Handle", "Do", "Show" replaced); Module 5
   Lesson 1 has 3 goals instead of 4. Wording drafts are marked REVIEW in
