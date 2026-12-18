@@ -62,6 +62,8 @@ unchanged.
 
 - Continue no longer opens the previous file while JupyterLab restores its
   layout.
+- An open "More" list no longer closes when Home loads again (on return to
+  Home or when the window gets the focus back); the focus stays on it.
 
 ## [0.17.0] - 2026-12-18
 

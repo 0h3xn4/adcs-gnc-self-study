@@ -906,7 +906,20 @@ function showModule() {
   if (!overview) return;
   selectedModule = pickModule();
   const mod = overview.modules.find((m) => m.id === selectedModule);
-  document.getElementById("modules").replaceChildren(moduleBlock(mod));
+  // Home loads again when it is shown or gets the focus back: keep the "More" lists that are
+  // open and the focused control, so that a list does not close under the pointer.
+  const box = document.getElementById("modules");
+  const keyOf = (n) => { const owner = n.closest("[data-id]"); return owner ? owner.dataset.id : ""; };
+  const open = new Set([...box.querySelectorAll("details.more[open]")].map(keyOf));
+  const active = box.contains(document.activeElement) ? document.activeElement : null;
+  const focusKey = active && [keyOf(active), active.getAttribute("aria-label") || active.textContent];
+  box.replaceChildren(moduleBlock(mod));
+  box.querySelectorAll("details.more").forEach((d) => { if (open.has(keyOf(d))) d.open = true; });
+  if (focusKey) {
+    const again = [...box.querySelectorAll("button, a, summary")].find((n) => keyOf(n) === focusKey[0]
+      && (n.getAttribute("aria-label") || n.textContent) === focusKey[1]);
+    if (again) again.focus();
+  }
   renderTree();
 }
 

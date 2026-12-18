@@ -882,6 +882,22 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
 
 
 @ui
+def test_home_reload_keeps_an_open_more_list(browser, app_server):
+    """Home loads again when the window gets the focus back: an open "More" list stays open
+    and keeps the focus (before, it closed under the pointer)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    row = page.locator("section.module[data-id=m01] tr").first
+    row.locator("details.more > summary").first.click()
+    with page.expect_response(lambda r: "/gnclab/api/overview" in r.url):
+        page.evaluate("window.dispatchEvent(new Event('focus'))")
+    page.wait_for_timeout(100)
+    row = page.locator("section.module[data-id=m01] tr").first
+    assert row.locator("details.more").first.evaluate("d => d.open")
+    assert page.evaluate("document.activeElement.tagName") == "SUMMARY"
+    page.close()
+
+
+@ui
 def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
     """UX-04: a second link opens its file in the same JupyterLab: no reload, no lost edits."""
     page = _home(browser, app_server, width=1280, height=860)
