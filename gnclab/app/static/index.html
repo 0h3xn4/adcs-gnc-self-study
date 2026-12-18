@@ -17,7 +17,6 @@
     <button type="button" id="tab-home" class="tab active" aria-current="page" aria-controls="home">Home</button>
     <button type="button" id="tab-lab" class="tab" aria-controls="lab">JupyterLab</button>
     <button type="button" id="tab-lectures" class="tab" aria-controls="lectures">Lectures</button>
-    <button type="button" id="refresh" title="Load progress again">Refresh</button>
   </nav>
   <button type="button" id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help"
           title="Help (F1)">Help</button>
@@ -59,6 +58,7 @@
       <label>Speed <select id="speed">
         <option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
       </select></label>
+      <button type="button" id="subtitles" aria-pressed="false" title="Subtitles (the narration as text)">Subtitles</button>
       <button type="button" id="lecture-download"></button>
       <a id="lecture-lesson" class="button" href="#">Open the lesson</a>
       <span id="lecture-state" class="muted small"></span>
@@ -138,7 +138,9 @@
     <h3>Lectures</h3>
     <p>Choose a lecture in the course list on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
     goes to the lesson of the lecture.</p>
-    <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.</p>
+    <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.
+    <strong>Subtitles</strong> show the narration as text; they are off at first, so that you can watch
+    the pictures.</p>
   </section>
   <section>
     <h3>Keys</h3>
@@ -146,6 +148,8 @@
       <dt><kbd>F1</kbd></dt><dd>Open or close this help</dd>
       <dt><kbd>Esc</kbd></dt><dd>Leave the terminal; again: close the panel</dd>
       <dt><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, back to 100 % (desktop app)</dd>
+      <dt><kbd>Alt</kbd> <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></dt><dd>Home, JupyterLab, Lectures</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Check the current lesson</dd>
       <dt><kbd>Enter</kbd></dt><dd>Open a "More" list</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>On a panel edge: make the panel wider, narrower, higher or lower</dd>
     </dl>

@@ -120,7 +120,8 @@ def test_extra_options_replace_the_defaults():
 def test_static_files_are_packaged():
     static = Path(server.STATIC)
     for name in ("index.html", "app.js", "style.css", "vendor/xterm.js", "vendor/xterm.css",
-                 "vendor/addon-fit.js", "vendor/LICENSE-xterm", "../lab_settings/overrides.json"):
+                 "vendor/addon-fit.js", "vendor/LICENSE-xterm", "tokens.css", "../lab_settings/overrides.json",
+                 "../lab_settings/page_config.json"):
         assert (static / name).is_file(), name
     assert "{{BASE_URL}}" in (static / "index.html").read_text(encoding="utf-8")
 
@@ -598,7 +599,7 @@ def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     top, bar = page.evaluate("[document.getElementById('lab').getBoundingClientRect().top,"
                              " document.querySelector('.top').getBoundingClientRect().bottom]")
     assert top >= bar - 0.5
-    assert page.is_hidden("#refresh")           # VIS-12: Refresh is for the home screen only
+    assert page.locator("#refresh").count() == 0  # UX-16: no Refresh (Home loads when shown)
     page.close()
 
 
@@ -757,7 +758,7 @@ def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
     defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False,
-                "panel_h": None, "tree_w": None, "help_w": None}
+                "panel_h": None, "tree_w": None, "help_w": None, "subtitles": False}
     assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
@@ -1411,3 +1412,84 @@ def test_timing_limits_are_in_one_table():
     assert "const TIMING = {" in js
     literal = re.findall(r"set(?:Timeout|Interval)\([^;]*?,\s*\d+\s*\)", js)
     assert not literal, literal
+
+
+# ---- small items (UX-16, UX-17, UX-20, UX-21, UX-23) -------------------------------------
+
+@ui
+def test_shortcuts_switch_views_and_check(browser, app_server):
+    """UX-20: Alt+1/2/3 open Home, JupyterLab, Lectures (also from the JupyterLab frame);
+    Ctrl+Shift+Enter checks the current lesson. UX-21: no extension manager or debugger."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.keyboard.press("Alt+3")
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
+    page.keyboard.press("Alt+2")
+    assert page.get_attribute("#tab-lab", "aria-current") == "page"
+    lab = page.frame_locator("#lab")
+    lab.locator("#jp-main-dock-panel").wait_for(timeout=60000)
+    assert lab.locator("[data-id='extensionmanager.main-view'], [data-id='jp-debugger-sidebar']").count() == 0
+    page.select_option("#lessonbar-lesson", "m01.L2")
+    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+        "ok": True, "code": 0, "cancelled": False, "output": "m01.L2: 6/6 checks passed\n"}))
+    lab.locator("#jp-main-dock-panel").click()
+    page.keyboard.press("Control+Shift+Enter")
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('6/6 checks passed')")
+    assert page.inner_text("#panel-title") == "gnclab check m01.L2"
+    page.click("#panel-close")
+    lab.locator("#jp-main-dock-panel").click()
+    page.keyboard.press("Alt+1")
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
+    page.close()
+
+
+_LECTURE = {"id": "m01.L1", "title": "Frames", "video": "data:video/mp4;base64,", "poster": "",
+            "subtitles": "data:text/vtt;base64,V0VCVlRUCgowMDowMC4wMDAgLS0+IDAwOjAxLjAwMApIZWxsbwo=",
+            "remote_video": "https://example.org/x.mp4", "chapters": [], "downloaded": True, "size_bytes": 1}
+
+
+@ui
+def test_subtitles_off_at_first_and_delete_can_be_undone(browser, app_server):
+    """UX-17: subtitles are off at first, one click turns them on, the choice is kept.
+    UX-23: "Delete offline copy" shows Undo; Undo keeps the file (no delete call)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    deletes = []
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: (
+        deletes.append(1) if r.request.method == "POST" else None,
+        r.fulfill(json={"deleted": True} if r.request.method == "POST" else _LECTURE)))
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L1']")
+    page.wait_for_selector("#lecture-tools:not([hidden])")
+    mode = "[...document.getElementById('video').textTracks].map((t) => t.mode).join()"
+    assert page.get_attribute("#subtitles", "aria-pressed") == "false"
+    assert page.evaluate(mode) in ("hidden", "disabled")
+    page.click("#subtitles")
+    assert page.get_attribute("#subtitles", "aria-pressed") == "true" and page.evaluate(mode) == "showing"
+    assert _prefs(page)["subtitles"] is True
+    page.click("#lecture-download")                   # "Delete offline copy"
+    assert "few seconds" in page.inner_text("#lecture-state")
+    page.click("#lecture-state button")               # Undo
+    assert page.inner_text("#lecture-download") == "Delete offline copy" and not deletes
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"subtitles": False})
+    page.close()
+
+
+@ui
+def test_desktop_menu_commands(browser, app_server):
+    """UX-22: the desktop menu bar (main.rs) calls window.gnclabMenu: views, zoom and Help."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.add_init_script(_FAKE_TAURI)
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.evaluate("window.gnclabMenu('lectures')")
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
+    page.evaluate("window.gnclabMenu('zoom-in')")
+    zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
+    assert page.evaluate(zooms)[-1] == 1.1
+    page.evaluate("window.gnclabMenu('zoom-reset')")
+    assert page.evaluate(zooms)[-1] == 1
+    page.evaluate("window.gnclabMenu('help')")
+    assert page.is_visible("#help")
+    page.evaluate("window.gnclabMenu('help')")
+    assert page.is_hidden("#help")
+    page.close()

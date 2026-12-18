@@ -1,0 +1,7 @@
+{
+  "disabledExtensions": [
+    "@jupyterlab/extensionmanager-extension",
+    "@jupyterlab/debugger-extension",
+    "@jupyterlab/application-extension:property-inspector"
+  ]
+}

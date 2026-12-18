@@ -31,6 +31,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Emitter, Listener, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -410,6 +411,47 @@ fn smoke_report(app: &AppHandle) {
     app.exit(if ok { 0 } else { 1 });
 }
 
+/// A small menu bar, as desktop apps have (UX-22): File > Quit, View > zoom and the three
+/// views, Help > Help and About. The home page does the work (window.gnclabMenu); on the start
+/// page the items do nothing yet. Keys are shown in the labels: the page itself handles them,
+/// also inside the JupyterLab frame, so the menu sets no accelerators of its own.
+fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let item = |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
+    let file = Submenu::with_items(app, "File", true, &[&item("quit", "Quit")?])?;
+    let view = Submenu::with_items(app, "View", true, &[
+        &item("home", "Home (Alt+1)")?,
+        &item("lab", "JupyterLab (Alt+2)")?,
+        &item("lectures", "Lectures (Alt+3)")?,
+        &PredefinedMenuItem::separator(app)?,
+        &item("zoom-in", "Zoom in (Ctrl +)")?,
+        &item("zoom-out", "Zoom out (Ctrl -)")?,
+        &item("zoom-reset", "Actual size (Ctrl 0)")?,
+    ])?;
+    let about = AboutMetadata {
+        name: Some("gnclab".into()),
+        version: Some(app.package_info().version.to_string()),
+        comments: Some("A self-study course in spacecraft attitude, GNC and flight dynamics.".into()),
+        ..Default::default()
+    };
+    let help = Submenu::with_items(app, "Help", true, &[
+        &item("help", "Help (F1)")?,
+        &PredefinedMenuItem::about(app, Some("About gnclab"), Some(about))?,
+    ])?;
+    Menu::with_items(app, &[&file, &view, &help])
+}
+
+fn on_menu(app: &AppHandle, event: MenuEvent) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    let id = event.id().as_ref().to_string();
+    if id == "quit" {
+        let _ = window.close(); // the close question and the save run as for the window's X
+        return;
+    }
+    if ["home", "lab", "lectures", "zoom-in", "zoom-out", "zoom-reset", "help"].contains(&id.as_str()) {
+        let _ = window.eval(&format!("window.gnclabMenu && window.gnclabMenu({id:?})"));
+    }
+}
+
 fn main() {
     let smoke = std::env::var_os("GNCLAB_DESKTOP_SMOKE").map(PathBuf::from);
     let app = tauri::Builder::default()
@@ -421,6 +463,7 @@ fn main() {
             closing: AtomicBool::new(false),
             close_ok: AtomicBool::new(false),
         })
+        .on_menu_event(on_menu)
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 on_close_requested(window.app_handle(), api);
@@ -441,8 +484,10 @@ fn main() {
             }
         })
         .setup(|app| {
+            let menu = build_menu(app.handle())?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("gnclab")
+                .menu(menu)
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(800.0, 560.0)
                 // Zoom keys stay off here: the home page handles Ctrl +/-/0 and Ctrl+wheel, also
@@ -459,6 +504,9 @@ fn main() {
                     if let Some(rest) = title.strip_prefix(CLOSE_SIGNAL) {
                         let word = rest.rsplit(':').next().unwrap_or("").to_string();
                         *window.app_handle().state::<AppState>().close_word.lock().unwrap() = Some(word);
+                    } else if !title.is_empty() {
+                        // The window title names the view ("Lectures – gnclab", UX-22).
+                        let _ = window.set_title(&title);
                     }
                 })
                 .on_new_window(|url, _features| {

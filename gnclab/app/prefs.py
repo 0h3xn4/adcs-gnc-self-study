@@ -107,6 +107,7 @@ KEYS: dict[str, tuple[Callable[[Any], Any], Any]] = {
     "panel_h": (_size(PANEL_MIN, PANEL_MAX, 3), None),
     "tree_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
     "help_w": (_size(WIDTH_MIN, WIDTH_MAX, 0), None),
+    "subtitles": (_flag, False),   # lecture subtitles: off at first (UX-17)
 }
 
 

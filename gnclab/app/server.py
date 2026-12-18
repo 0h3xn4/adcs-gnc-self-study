@@ -330,7 +330,8 @@ def jupyter_argv(args: argparse.Namespace, token: str) -> list[str]:
         "--LabApp.default_url=/gnclab",
         f"--IdentityProvider.token={token}",
         # No news feed and no update check: the app makes no calls to the internet
-        # (lab_settings/overrides.json turns off the "Jupyter news?" question).
+        # (lab_settings/overrides.json turns off the "Jupyter news?" question; page_config.json
+        # turns off the extension manager, the debugger and the property inspector, UX-21).
         "--LabApp.news_url=",
         "--LabApp.check_for_updates_class=jupyterlab.NeverCheckForUpdate",
         f"--LabApp.app_settings_dir={LAB_SETTINGS}",

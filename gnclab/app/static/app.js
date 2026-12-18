@@ -21,6 +21,7 @@ const TIMING = {
   downloadPollMs: 1500,    // how often a running download shows its progress
   zoomStatusMs: 1500,      // how long "Zoom 125 %" stays on screen
   closeTitleMs: 1000,      // when the window title comes back after "stay" at a close
+  undoMs: 8000,            // how long "Undo" stays after "Delete offline copy"
   announceMs: 50,          // pause before a screen reader message, so that a repeated one is read
 };
 
@@ -57,7 +58,6 @@ function showTab(name) {
   // shows a marker that brings it back (UX-01).
   showPanelArea();
   if (name !== "lectures") document.getElementById("video").pause();
-  document.getElementById("refresh").hidden = name !== "home";  // it reloads the home screen only
   for (const key of Object.keys(views)) {
     const t = document.getElementById("tab-" + key);
     t.classList.toggle("active", key === name);
@@ -627,7 +627,7 @@ let overview = null;   // the last /gnclab/api/overview answer
 // Kept in the course folder (/gnclab/api/prefs): the page's localStorage is new at each start.
 
 let prefs = { zoom: 1, last: null, lecture_positions: {}, lectures_watched: [], help_open: false,
-              panel_h: null, tree_w: null, help_w: null };
+              panel_h: null, tree_w: null, help_w: null, subtitles: false };
 
 function savePref(key, value) {
   prefs[key] = value;
@@ -959,6 +959,7 @@ async function loadLectures() {
 }
 
 async function openLecture(id) {
+  finishDelete();                 // a pending "Delete offline copy" happens now
   currentLecture = id;
   setLast({ kind: "lecture", id });
   const video = document.getElementById("video");
@@ -983,8 +984,14 @@ async function openLecture(id) {
   video.poster = d.poster;
   video.src = d.video;
   if (d.subtitles) {
-    video.append(el("track", { kind: "subtitles", srclang: "en", label: "English", src: d.subtitles, default: "" }));
+    // Off at first (UX-17): narration and the same text together split the attention. One
+    // click turns them on, and the choice is kept.
+    const track = el("track", { kind: "subtitles", srclang: "en", label: "English", src: d.subtitles });
+    track.addEventListener("load", () => showSubtitles());
+    video.append(track);
   }
+  document.getElementById("subtitles").hidden = !d.subtitles;
+  showSubtitles();
   video.hidden = false;
   video.playbackRate = Number(document.getElementById("speed").value);
   // The position lives in the course folder (prefs): localStorage is new at each app start.
@@ -1022,6 +1029,36 @@ async function openLecture(id) {
   loadLectures();
 }
 
+function showSubtitles() {
+  const video = document.getElementById("video");
+  for (const t of video.textTracks) t.mode = prefs.subtitles ? "showing" : "hidden";
+  document.getElementById("subtitles").setAttribute("aria-pressed", String(prefs.subtitles));
+}
+
+document.getElementById("subtitles").addEventListener("click", () => {
+  savePref("subtitles", !prefs.subtitles);
+  showSubtitles();
+});
+
+// "Delete offline copy" can be undone for a few seconds (UX-23): the file goes after that.
+let pendingDelete = null;
+
+function finishDelete() {
+  if (!pendingDelete) return;
+  const { id, timer } = pendingDelete;
+  clearTimeout(timer);
+  pendingDelete = null;
+  if (currentLecture === id) {   // release the file first (Windows cannot delete an open file)
+    const video = document.getElementById("video");
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+  return call("lectures/" + id, { action: "delete" }).catch(() => {}).then(() => {
+    if (currentLecture === id) openLecture(id); else loadLectures();
+  });
+}
+
 function showDownloadState(d) {
   const btn = document.getElementById("lecture-download");
   const state = document.getElementById("lecture-state");
@@ -1043,20 +1080,29 @@ function showDownloadState(d) {
     return;
   }
   btn.disabled = false;
+  btn.hidden = false;
   state.textContent = dl && dl.error
     ? "The download stopped (" + dl.error + "). The video still plays online; \"Keep offline\" tries again."
     : d.downloaded ? "Saved for offline use." : "";
   btn.textContent = d.downloaded ? "Delete offline copy" : "Keep offline" + (d.size_bytes ? " (" + Math.round(d.size_bytes / 1e6) + " MB)" : "");
   btn.onclick = async () => {
-    if (d.downloaded) {  // release the file first (Windows cannot delete an open file)
-      const video = document.getElementById("video");
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
+    if (d.downloaded) {
+      finishDelete();
+      btn.hidden = true;
+      const undo = el("button", { type: "button", onclick: () => {
+        clearTimeout(pendingDelete.timer);
+        pendingDelete = null;
+        btn.hidden = false;
+        showDownloadState(d);
+        btn.focus();
+      } }, "Undo");
+      state.replaceChildren("The offline copy goes in a few seconds. ", undo);
+      undo.focus();
+      pendingDelete = { id: d.id, timer: setTimeout(() => { btn.hidden = false; finishDelete(); }, TIMING.undoMs) };
+      return;
     }
-    await call("lectures/" + d.id, { action: d.downloaded ? "delete" : "download" });
-    const fresh = await call("lectures/" + d.id);
-    if (!d.downloaded || !fresh.downloaded) openLecture(d.id); else showDownloadState(fresh);
+    await call("lectures/" + d.id, { action: "download" });
+    openLecture(d.id);
   };
   if (d.downloaded !== undefined && !dl && currentLecture === d.id) loadLectures();
 }
@@ -1286,6 +1332,38 @@ call("prefs").then((p) => {
   if (tauri && p.zoom !== 1) setZoom(p.zoom, false);
 }).catch(() => {});
 
+// Shortcuts for frequent actions (UX-20): Alt+1/2/3 views, Ctrl+Shift+Enter Check the current
+// lesson (JupyterLab uses Shift+Enter and Ctrl+Enter itself). They work in the JupyterLab frame too.
+function onShortcut(ev) {
+  if (ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && ["1", "2", "3"].includes(ev.key)) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    showTab({ 1: "home", 2: "lab", 3: "lectures" }[ev.key]);
+    return;
+  }
+  if (ev.key === "Enter" && ev.ctrlKey && ev.shiftKey && !ev.altKey) {
+    const lesson = currentTab === "lab" ? barLesson : prefs.last && prefs.last.id;
+    if (!lesson) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    runCheck(lesson);
+  }
+}
+
+window.addEventListener("keydown", onShortcut, { capture: true });
+
+// The desktop app's menu bar calls this (desktop/src-tauri/src/main.rs, UX-22).
+window.gnclabMenu = (cmd) => {
+  if (["home", "lab", "lectures"].includes(cmd)) showTab(cmd);
+  else if (cmd === "zoom-in" && tauri) setZoom(zoomStep(1), true);
+  else if (cmd === "zoom-out" && tauri) setZoom(zoomStep(-1), true);
+  else if (cmd === "zoom-reset" && tauri) setZoom(1, true);
+  else if (cmd === "help") showHelp(document.getElementById("help").hidden);
+};
+document.getElementById("lab").addEventListener("load", (ev) => {
+  try { ev.target.contentWindow.addEventListener("keydown", onShortcut, { capture: true }); } catch (e) { /* not loaded */ }
+});
+
 if (tauri) {
   listenForZoom(window);
   // JupyterLab is a frame of this page (same server): its keys do not reach this window.
@@ -1297,7 +1375,9 @@ if (tauri) {
 document.getElementById("tab-home").addEventListener("click", () => showTab("home"));
 document.getElementById("tab-lab").addEventListener("click", () => showTab("lab"));
 document.getElementById("tab-lectures").addEventListener("click", () => showTab("lectures"));
-document.getElementById("refresh").addEventListener("click", load);
+// Home is up to date without a Refresh button (UX-16): it loads again when it is shown and
+// when the window gets the focus back (progress can change in a terminal or a notebook).
+window.addEventListener("focus", () => { if (currentTab === "home") load(); });
 document.getElementById("panel-close").addEventListener("click", hidePanel);
 document.getElementById("session-marker").addEventListener("click", () => showTab("home"));
 showTree(false);
