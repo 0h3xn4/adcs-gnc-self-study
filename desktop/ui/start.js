@@ -12,7 +12,11 @@ function show(ev) {
   statusEl.textContent = text;
   statusEl.classList.toggle("error", Boolean(error));
   spinEl.hidden = Boolean(error);
-  if (log) { logEl.hidden = false; logEl.textContent = log; }
+  if (log) {
+    logEl.hidden = false;
+    logEl.textContent = log;
+    logEl.scrollTop = logEl.scrollHeight;   // the last lines say why it stopped (UX-14)
+  }
   if (error) hintEl.textContent = "Close the app and start it again. If this happens again, send the log above to the course owner.";
 }
 

@@ -13,9 +13,10 @@ XSRF header, as every Jupyter API call does):
 - ``GET  /gnclab/api/overview``      progress, next steps (``gnclab.app.api.overview``)
 - ``POST /gnclab/api/check``         ``{"lesson": "m01.L1"}``: run ``gnclab check``, return its output
 - ``POST /gnclab/api/lessons``       build missing notebooks (``gnclab lessons``)
+- ``POST /gnclab/api/cancel``        ``{"job": "check"|"lessons"}``: stop that running command
 - ``GET  /gnclab/api/update``        is a newer desktop app out? (``gnclab.app.updates``)
 - ``GET  /gnclab/api/lectures[/<id>]`` lecture list, or one lecture's player data;
-  ``POST`` ``{"action": "download"|"delete"}`` keeps a video for offline use
+  ``POST`` ``{"action": "download"|"cancel"|"delete"}`` keeps a video for offline use
   (``gnclab.app.lectures``); ``GET /gnclab/lectures/files/<file>`` serves them
 - ``POST /gnclab/api/run``           ``{"cmd": "drill", "arg": "m01.L1"}``: open a Jupyter
   terminal that runs the command; the page connects to it with xterm.js
@@ -29,8 +30,10 @@ import html
 import json
 import os
 import secrets
+import signal
 import subprocess
 import sys
+import threading
 import sysconfig
 from pathlib import Path
 
@@ -43,13 +46,74 @@ def _jupyter_server_extension_points():
     return [{"module": "gnclab.app"}]
 
 
-def _gnclab(*args: str) -> subprocess.CompletedProcess:
+# Commands that the page waits for (check, lessons). Cancel stops one with all its child
+# processes (the grader runs in a child of `gnclab check`).
+JOBS = ("check", "lessons")
+STOP_GRACE = 3.0  # s between the polite stop and the hard kill
+_jobs: dict[str, subprocess.Popen] = {}
+_cancelled: set[str] = set()
+_jobs_lock = threading.Lock()
+
+
+def _stop_tree(proc: subprocess.Popen, hard: bool) -> None:
+    """Stop `proc` and its children (POSIX: its process group; Windows: taskkill /T)."""
+    if proc.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", *(["/F"] if hard else [])],
+                           capture_output=True, timeout=30)
+            if hard:
+                proc.kill()
+        else:
+            os.killpg(proc.pid, signal.SIGKILL if hard else signal.SIGTERM)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _run_job(cmd: list[str], job: str | None, cwd, env=None) -> tuple[subprocess.CompletedProcess, bool]:
+    """Run `cmd` in a new process group; returns the finished process and whether
+    `cancel(job)` stopped it. CHECK_TIMEOUT is the longest run."""
+    group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
+             else {"start_new_session": True})
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, encoding="utf-8", errors="replace", **group)
+    if job:
+        with _jobs_lock:
+            _jobs[job] = proc
+            _cancelled.discard(job)
+    try:
+        try:
+            out, err = proc.communicate(timeout=CHECK_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            _stop_tree(proc, hard=True)
+            out, err = proc.communicate()
+    finally:
+        with _jobs_lock:
+            if job and _jobs.get(job) is proc:
+                del _jobs[job]
+            cancelled = bool(job) and job in _cancelled
+            _cancelled.discard(job)
+    return subprocess.CompletedProcess(proc.args, proc.returncode, out, err), cancelled
+
+
+def _gnclab(*args: str, job: str | None = None) -> tuple[subprocess.CompletedProcess, bool]:
     """Run the gnclab command line in a child process, in the course folder."""
     from gnclab.paths import repo_root
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    return subprocess.run([sys.executable, "-m", "gnclab.cli", *args], cwd=repo_root(), env=env,
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=CHECK_TIMEOUT)
+    return _run_job([sys.executable, "-m", "gnclab.cli", *args], job, repo_root(), env)
+
+
+def cancel(job: str) -> bool:
+    """Stop the running `job` (and its children). False if it does not run."""
+    with _jobs_lock:
+        proc = _jobs.get(job)
+        if proc is None or proc.poll() is not None:
+            return False
+        _cancelled.add(job)
+    _stop_tree(proc, hard=False)
+    threading.Timer(STOP_GRACE, _stop_tree, args=(proc, True)).start()
+    return True
 
 
 def _handlers(base_url: str):
@@ -73,7 +137,13 @@ def _handlers(base_url: str):
     class OverviewHandler(APIHandler):
         @tornado.web.authenticated
         async def get(self):
-            data = await tornado.ioloop.IOLoop.current().run_in_executor(None, api.overview)
+            from gnclab.paths import CourseFilesNotFound
+            from gnclab.state import StateFileError
+            try:
+                data = await tornado.ioloop.IOLoop.current().run_in_executor(None, api.overview)
+            except (StateFileError, CourseFilesNotFound) as exc:
+                # Its text says what happened and what to do (UX-14): the page shows it as it is.
+                raise tornado.web.HTTPError(409, str(exc)) from None
             self.finish(json.dumps(data))
 
     class CheckHandler(APIHandler):
@@ -84,9 +154,10 @@ def _handlers(base_url: str):
                 args = api.command_args("check", body.get("lesson"))
             except api.BadCommand as exc:
                 raise tornado.web.HTTPError(400, str(exc)) from None
-            proc = await tornado.ioloop.IOLoop.current().run_in_executor(None, lambda: _gnclab(*args))
-            self.finish(json.dumps({"ok": proc.returncode == 0, "code": proc.returncode,
-                                    "output": proc.stdout + proc.stderr}))
+            proc, cancelled = await tornado.ioloop.IOLoop.current().run_in_executor(
+                None, lambda: _gnclab(*args, job="check"))
+            self.finish(json.dumps({"ok": proc.returncode == 0 and not cancelled, "code": proc.returncode,
+                                    "cancelled": cancelled, "output": proc.stdout + proc.stderr}))
 
     class UpdateHandler(APIHandler):
         @tornado.web.authenticated
@@ -123,6 +194,8 @@ def _handlers(base_url: str):
             try:
                 if action == "download":
                     self.finish(json.dumps(lectures.start_download(lecture_id)))
+                elif action == "cancel":
+                    self.finish(json.dumps({"cancelled": lectures.cancel_download(lecture_id)}))
                 elif action == "delete":
                     try:
                         lectures.delete_download(lecture_id)
@@ -130,7 +203,7 @@ def _handlers(base_url: str):
                         raise tornado.web.HTTPError(409, f"the video is still open: {exc}") from None
                     self.finish(json.dumps({"deleted": True}))
                 else:
-                    raise tornado.web.HTTPError(400, "action must be download or delete")
+                    raise tornado.web.HTTPError(400, "action must be download, cancel or delete")
             except lectures.UnknownLecture as exc:
                 raise tornado.web.HTTPError(404, str(exc)) from None
 
@@ -147,8 +220,18 @@ def _handlers(base_url: str):
     class LessonsHandler(APIHandler):
         @tornado.web.authenticated
         async def post(self):
-            proc = await tornado.ioloop.IOLoop.current().run_in_executor(None, lambda: _gnclab("lessons"))
-            self.finish(json.dumps({"ok": proc.returncode == 0, "output": proc.stdout + proc.stderr}))
+            proc, cancelled = await tornado.ioloop.IOLoop.current().run_in_executor(
+                None, lambda: _gnclab("lessons", job="lessons"))
+            self.finish(json.dumps({"ok": proc.returncode == 0 and not cancelled, "cancelled": cancelled,
+                                    "output": proc.stdout + proc.stderr}))
+
+    class CancelHandler(APIHandler):
+        @tornado.web.authenticated
+        def post(self):
+            job = (self.get_json_body() or {}).get("job")
+            if job not in JOBS:
+                raise tornado.web.HTTPError(400, "job must be one of: " + ", ".join(JOBS))
+            self.finish(json.dumps({"cancelled": cancel(job)}))
 
     class RunHandler(APIHandler):
         @tornado.web.authenticated
@@ -186,6 +269,7 @@ def _handlers(base_url: str):
         (url_path_join(root, "api", "overview"), OverviewHandler),
         (url_path_join(root, "api", "check"), CheckHandler),
         (url_path_join(root, "api", "lessons"), LessonsHandler),
+        (url_path_join(root, "api", "cancel"), CancelHandler),
         (url_path_join(root, "api", "update"), UpdateHandler),
         (url_path_join(root, "api", "lectures"), LecturesHandler),
         (url_path_join(root, "api", "lectures", r"(m\d\d\.L\d+)"), LectureHandler),
@@ -246,7 +330,8 @@ def jupyter_argv(args: argparse.Namespace, token: str) -> list[str]:
         "--LabApp.default_url=/gnclab",
         f"--IdentityProvider.token={token}",
         # No news feed and no update check: the app makes no calls to the internet
-        # (lab_settings/overrides.json turns off the "Jupyter news?" question).
+        # (lab_settings/overrides.json turns off the "Jupyter news?" question; page_config.json
+        # turns off the extension manager, the debugger and the property inspector, UX-21).
         "--LabApp.news_url=",
         "--LabApp.check_for_updates_class=jupyterlab.NeverCheckForUpdate",
         f"--LabApp.app_settings_dir={LAB_SETTINGS}",

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>gnclab</title>
+<title>Home – gnclab</title>
+<link rel="stylesheet" href="{{STATIC}}/tokens.css">
 <link rel="stylesheet" href="{{STATIC}}/style.css">
 <link rel="stylesheet" href="{{STATIC}}/vendor/xterm.css">
 <script>window.GNCLAB_BASE_URL = {{BASE_URL}};</script>
@@ -12,15 +13,30 @@
 <header class="top">
   <div class="brand">gnclab <span id="version" class="muted"></span></div>
   <button type="button" id="session-marker" class="session-marker" hidden></button>
-  <nav role="tablist">
-    <button type="button" role="tab" id="tab-home" class="tab active" aria-selected="true">Home</button>
-    <button type="button" role="tab" id="tab-lab" class="tab" aria-selected="false">JupyterLab</button>
-    <button type="button" role="tab" id="tab-lectures" class="tab" aria-selected="false">Lectures</button>
-    <button type="button" id="refresh" title="Load progress again">Refresh</button>
+  <nav aria-label="Views">
+    <button type="button" id="tab-home" class="tab active" aria-current="page" aria-controls="home">Home</button>
+    <button type="button" id="tab-lab" class="tab" aria-controls="lab">JupyterLab</button>
+    <button type="button" id="tab-lectures" class="tab" aria-controls="lectures">Lectures</button>
   </nav>
+  <button type="button" id="help-toggle" class="help-toggle" aria-expanded="false" aria-controls="help"
+          title="Help (F1)">Help</button>
 </header>
 
+<nav id="tree" class="tree" aria-labelledby="tree-h" hidden>
+  <div class="tree-head">
+    <h2 id="tree-h">Course</h2>
+    <button type="button" id="tree-close" class="tree-close" hidden>Close</button>
+  </div>
+  <p id="course-total" class="muted small course-total"></p>
+  <ul id="tree-list" class="tree-list"><li class="muted">Loading…</li></ul>
+  <div id="tree-resize" class="resize resize-x" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Course list width" aria-controls="tree"
+       title="Drag, or click, to change the width. Arrow keys also work."></div>
+</nav>
+
 <div id="lessonbar" class="lessonbar" role="region" aria-label="Current lesson" hidden>
+  <h1 class="sr-only">JupyterLab</h1>
+  <button type="button" id="tree-toggle" aria-expanded="false" aria-controls="tree">Course</button>
   <label for="lessonbar-lesson">Lesson</label>
   <select id="lessonbar-lesson"></select>
   <span id="lessonbar-progress"></span>
@@ -29,18 +45,22 @@
 </div>
 
 <iframe id="lab" title="JupyterLab" hidden></iframe>
+<div id="lab-loading" class="lab-loading" role="status" hidden><span class="spinner" aria-hidden="true"></span>
+  Starting JupyterLab…</div>
 
 <section id="lectures" class="lectures" hidden aria-label="Lectures">
-  <div id="lecture-list" class="lecture-list"><p class="muted">Loading…</p></div>
+  <h1 class="sr-only">Lectures</h1>
   <div class="player">
     <h2 id="lecture-title">Choose a lecture</h2>
     <video id="video" controls preload="metadata" hidden></video>
-    <p id="video-error" class="error" hidden></p>
+    <div id="video-error" class="error" hidden></div>
     <div id="lecture-tools" class="lecture-tools" hidden>
       <label>Speed <select id="speed">
         <option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option>
       </select></label>
+      <button type="button" id="subtitles" aria-pressed="false" title="Subtitles (the narration as text)">Subtitles</button>
       <button type="button" id="lecture-download"></button>
+      <a id="lecture-lesson" class="button" href="#">Open the lesson</a>
       <span id="lecture-state" class="muted small"></span>
     </div>
     <ul id="chapters" class="chapters"></ul>
@@ -50,17 +70,16 @@
 </section>
 
 <main id="home">
+  <h1 class="sr-only">Home</h1>
   <section id="next" class="card" aria-labelledby="next-h">
     <p id="update" class="update" hidden></p>
     <h2 id="next-h">Next</h2>
+    <p id="continue" class="continue" hidden></p>
     <div id="due"></div>
     <ol id="next-steps"><li class="muted">Loading…</li></ol>
   </section>
 
-  <section aria-labelledby="modules-h">
-    <h2 id="modules-h">Modules</h2>
-    <div id="modules"></div>
-  </section>
+  <div id="modules"></div>
 
   <p class="muted small">Everything here works offline, the module exams included
   (<code>gnclab exam m01</code>). Optional extras in Claude Code, if you have it: an oral
@@ -69,16 +88,77 @@
 </main>
 
 <div id="panel" class="panel" hidden>
+  <div id="panel-resize" class="resize resize-y" role="separator" aria-orientation="horizontal" tabindex="0"
+       aria-label="Panel height" aria-controls="panel"
+       title="Drag, or click, to change the height. Arrow keys also work."></div>
   <div class="panel-head">
     <strong id="panel-title"></strong>
     <span id="panel-hint" class="muted small panel-hint" hidden>Esc leaves the terminal. Esc again closes the panel.</span>
+    <span id="panel-busy" class="busy small" role="status" hidden><span class="spinner" aria-hidden="true"></span>
+      <span id="panel-busy-text"></span></span>
+    <button type="button" id="panel-cancel" hidden>Cancel</button>
     <button type="button" id="panel-close">Close</button>
   </div>
   <pre id="panel-output" class="output" hidden></pre>
   <div id="panel-term" class="term" hidden></div>
 </div>
 
+<aside id="help" class="help" aria-labelledby="help-h" hidden>
+  <div id="help-resize" class="resize resize-x" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Help width" aria-controls="help"
+       title="Drag, or click, to change the width. Arrow keys also work."></div>
+  <div class="help-head">
+    <h2 id="help-h">Help</h2>
+    <button type="button" id="help-close">Close</button>
+  </div>
+  <section data-tab="home">
+    <h3>Home</h3>
+    <p>The <strong>course list</strong> on the left shows each module and lesson with its status.
+    Choose a module there to see its lessons here.</p>
+    <p><strong>Continue</strong> opens the lesson, code or lecture where you stopped.
+    <strong>Next</strong> is the step that the course suggests now.</p>
+    <p>Each lesson shows <strong>one button: its next step</strong>. <strong>More</strong> has the other actions.</p>
+    <ul>
+      <li><strong>Check 6/10</strong>: automatic tests of your code that pass, of all. <strong>broke</strong>: code that passed fails now.</li>
+      <li><strong>Derive 1/2</strong>: hand derivations that you entered with Derive.</li>
+      <li><strong>Drill 2/3</strong>: concepts that you answered correctly in a drill.</li>
+      <li>✅ done (all three complete), 🟨 started, ⬜ not started.</li>
+    </ul>
+    <p><strong>Take the exam</strong>: 10 questions, offline, no notes and no code. You get the result
+    at the end. 7/10 opens the next module. You can take it again.</p>
+  </section>
+  <section data-tab="lab">
+    <h3>JupyterLab</h3>
+    <p>The <strong>lesson bar</strong> shows the lesson of the open file. <strong>Course</strong> opens
+    the course list, which opens a lesson here. <strong>Check</strong> saves your
+    open files, then runs the lesson's automatic tests. The report stays under JupyterLab.</p>
+    <p>Lessons are in <code>notebooks/</code>. Your code is in <code>workspace/</code>.</p>
+  </section>
+  <section data-tab="lectures">
+    <h3>Lectures</h3>
+    <p>Choose a lecture in the course list on the left. The chapter list jumps in the video. <strong>Open the lesson</strong>
+    goes to the lesson of the lecture.</p>
+    <p>Videos stream from GitHub. <strong>Keep offline</strong> saves one in your course folder.
+    <strong>Subtitles</strong> show the narration as text; they are off at first, so that you can watch
+    the pictures.</p>
+  </section>
+  <section>
+    <h3>Keys</h3>
+    <dl class="keys">
+      <dt><kbd>F1</kbd></dt><dd>Open or close this help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Leave the terminal; again: close the panel</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, out, back to 100 % (desktop app)</dd>
+      <dt><kbd>Alt</kbd> <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></dt><dd>Home, JupyterLab, Lectures</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Check the current lesson</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Open a "More" list</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>On a panel edge: make the panel wider, narrower, higher or lower</dd>
+    </dl>
+  </section>
+  <p class="muted small">Your work and progress are in your course folder: <code id="help-root"></code></p>
+</aside>
+
 <div id="zoom-status" class="zoom-status" role="status" hidden></div>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 
 <dialog id="confirm" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
   <h2 id="confirm-title"></h2>

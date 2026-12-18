@@ -4,6 +4,7 @@ import http.cookiejar
 import importlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -119,7 +120,8 @@ def test_extra_options_replace_the_defaults():
 def test_static_files_are_packaged():
     static = Path(server.STATIC)
     for name in ("index.html", "app.js", "style.css", "vendor/xterm.js", "vendor/xterm.css",
-                 "vendor/addon-fit.js", "vendor/LICENSE-xterm", "../lab_settings/overrides.json"):
+                 "vendor/addon-fit.js", "vendor/LICENSE-xterm", "tokens.css", "../lab_settings/overrides.json",
+                 "../lab_settings/page_config.json"):
         assert (static / name).is_file(), name
     assert "{{BASE_URL}}" in (static / "index.html").read_text(encoding="utf-8")
 
@@ -144,7 +146,8 @@ def app_server(tmp_path_factory):
     port, token = _free_port(), "test-token-123"
     env = dict(os.environ, GNCLAB_ROOT=str(course), GNCLAB_PROGRESS_DIR=str(course / "progress"),
                PYTHONPATH=os.pathsep.join(filter(None, [str(course), os.environ.get("PYTHONPATH")])),
-               JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8")
+               JUPYTER_RUNTIME_DIR=str(course / ".runtime"), PYTHONIOENCODING="utf-8",
+               JUPYTERLAB_WORKSPACES_DIR=str(course / ".workspaces"))   # no layout from other runs
     extra = ["--allow-root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
     log = open(course / "server.log", "w", encoding="utf-8")
     proc = subprocess.Popen([sys.executable, "-m", "gnclab.cli", "app", "--no-browser",
@@ -204,7 +207,7 @@ def test_home_page_needs_the_token(app_server):
 
 def test_home_page_and_overview(app_server):
     opener, _, page = _session(app_server)
-    assert "<title>gnclab</title>" in page and "/gnclab/static/app.js" in page
+    assert "<title>Home – gnclab</title>" in page and "/gnclab/static/app.js" in page
     data = json.loads(opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30).read())
     assert data["root"] == str(app_server["course"])
     js = opener.open(f"{app_server['base']}/gnclab/static/app.js", timeout=10).read()
@@ -394,6 +397,99 @@ def test_a_broken_download_leaves_no_file(lecture_root):
     assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L2*"))
 
 
+class SlowResponse(FakeResponse):
+    """A download that sends one block, then waits until the test lets it go on."""
+
+    def __init__(self, gate):
+        super().__init__(b"x" * (1 << 20) * 3)
+        self.gate = gate
+
+    def read(self, n=-1):
+        if len(self.data) < (3 << 20):
+            self.gate.wait(10)
+        return super().read(n)
+
+
+def test_a_download_can_be_cancelled(lecture_root):
+    """UX-12: Cancel stops a lecture download and leaves no part file."""
+    import threading
+    gate = threading.Event()
+    lectures.start_download("m01.L3", opener=lambda req, timeout: SlowResponse(gate))
+    for _ in range(100):
+        if lectures._download_state("m01.L3").get("download", {}).get("done"):
+            break
+        time.sleep(0.05)
+    assert lectures.cancel_download("m01.L3")
+    gate.set()
+    for _ in range(100):
+        if not lectures._download_state("m01.L3"):
+            break
+        time.sleep(0.05)
+    assert lectures._download_state("m01.L3") == {}            # no error shown: the learner chose it
+    assert not list((lecture_root / ".gnclab" / "lectures").glob("m01-L3*"))
+    assert not lectures.cancel_download("m01.L3")             # nothing runs now
+
+
+_SLOW_TREE = """import subprocess, sys, time
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+print(child.pid, flush=True)
+time.sleep(120)
+"""
+
+
+def _alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    try:                                   # a zombie (ended, not yet reaped) counts as ended
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().split(")")[-1].split()[0] != "Z"
+    except OSError:
+        return True
+
+
+def test_cancel_stops_a_job_and_its_children(tmp_path):
+    """UX-12: Cancel stops a running check with the grader that it started (the whole tree)."""
+    import threading
+    from gnclab.app import server
+    result = {}
+    t = threading.Thread(target=lambda: result.update(
+        r=server._run_job([sys.executable, "-c", _SLOW_TREE], "check", tmp_path)))
+    t.start()
+    for _ in range(100):
+        if "check" in server._jobs:
+            break
+        time.sleep(0.05)
+    time.sleep(1.0)                        # the child has started
+    started = time.monotonic()
+    assert server.cancel("check")
+    t.join(30)
+    assert not t.is_alive() and time.monotonic() - started < server.STOP_GRACE + 5
+    proc, cancelled = result["r"]
+    assert cancelled
+    child = int(proc.stdout.split()[0])
+    for _ in range(50):
+        if not _alive(child):
+            break
+        time.sleep(0.1)
+    assert not _alive(child)
+    assert not server.cancel("check")      # nothing runs now
+
+
+def test_cancel_route(app_server):
+    opener, xsrf, _ = _session(app_server)
+    base = app_server["base"]
+    assert json.loads(_post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "check"}).read()) == \
+        {"cancelled": False}
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        _post(opener, xsrf, f"{base}/gnclab/api/cancel", {"job": "rm"})
+    assert exc.value.code == 400
+
+
 def test_lecture_routes(app_server):
     folder = app_server["course"] / ".gnclab" / "lectures"
     folder.mkdir(parents=True, exist_ok=True)
@@ -439,10 +535,20 @@ def browser():
 def _home(browser, srv, width=800, height=560, scheme="light"):
     page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
     page.goto(f"{srv['base']}/gnclab?token={srv['token']}")
-    page.wait_for_selector("details.module")
-    for summary in page.query_selector_all("details.module:not([open]) > summary"):
-        summary.click()               # every module open: every lesson row is on the page
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")   # Home shows the module of the last place: start at m01
+    page.wait_for_selector("section.module[data-id=m01]")
     return page
+
+
+def _each_module(page):
+    """Selects each module in the course tree in turn: Home shows one module at a time."""
+    ids = page.eval_on_selector_all("#tree .tree-mod", "bs => bs.map((b) => b.dataset.id)")
+    assert len(ids) == 10
+    for mid in ids:
+        page.click(f"#tree .tree-mod[data-id={mid}]")
+        page.wait_for_selector(f"section.module[data-id={mid}]")
+        yield mid
 
 
 # Contrast of each element's text against the card behind it (WCAG relative luminance).
@@ -465,11 +571,12 @@ def test_layout_nothing_leaves_the_smallest_window(browser, app_server, scheme):
     """VIS-01, VIS-05: at the desktop app's minimum size every button stays inside. 780 px:
     the window is at least 800 px, less a classic Windows scroll bar (17 px)."""
     page = _home(browser, app_server, width=780, scheme=scheme)
-    out = page.evaluate("""() => [...document.querySelectorAll('button, a, .chip, td')]
-        .filter((e) => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
-        .map((e) => e.textContent.trim().slice(0, 30))""")
-    assert not out, f"outside the window: {out[:10]}"
-    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    for mid in _each_module(page):
+        out = page.evaluate("""() => [...document.querySelectorAll('button, a, .chip, td')]
+            .filter((e) => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+            .map((e) => e.textContent.trim().slice(0, 30))""")
+        assert not out, f"{mid}: outside the window: {out[:10]}"
+        assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     page.close()
 
 
@@ -492,15 +599,15 @@ def test_layout_jupyterlab_frame_starts_below_the_bar(browser, app_server):
     top, bar = page.evaluate("[document.getElementById('lab').getBoundingClientRect().top,"
                              " document.querySelector('.top').getBoundingClientRect().bottom]")
     assert top >= bar - 0.5
-    assert page.is_hidden("#refresh")           # VIS-12: Refresh is for the home screen only
+    assert page.locator("#refresh").count() == 0  # UX-16: no Refresh (Home loads when shown)
     page.close()
 
 
 def _act(scope, name):
     """Clicks the action `name` of a lesson row or a module foot: the visible next-step
     button, or the same action in its "More" list (UX-08)."""
-    target = scope.get_by_role("button", name=name, exact=True).or_(
-        scope.get_by_role("link", name=name, exact=True)).first
+    named = re.compile("^" + re.escape(name) + "( |$)")     # "Check m01.L1": the name says its lesson
+    target = scope.get_by_role("button", name=named).or_(scope.get_by_role("link", name=named)).first
     if not target.is_visible():
         scope.locator("details.more > summary").first.click()
     target.click()
@@ -510,7 +617,7 @@ def _act(scope, name):
 def test_layout_terminal_shows_only_the_command(browser, app_server):
     """VIS-06: the terminal panel runs the command itself: no shell prompt, no echoed command."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function("document.querySelector('.xterm-rows') && /answer>/.test(document.querySelector('.xterm-rows').innerText)",
                            timeout=60000)
     text = page.inner_text(".xterm-rows")
@@ -535,7 +642,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     """UX-01: Close, or a click on another command, never ends a running exam without a
     question; Escape and the default button keep the exam."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     assert running
@@ -546,7 +653,7 @@ def test_session_running_exam_asks_before_it_ends(browser, app_server):
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
     assert page.is_visible("#panel")
     assert _terminals(page) == running
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     assert page.is_visible("#confirm")
     page.keyboard.press("Escape")
     page.wait_for_selector("#confirm", state="hidden", timeout=5000)
@@ -566,7 +673,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     """UX-01: a tab change hides the panel but keeps the command; the top-bar marker brings
     it back. A drill saves every answer, so Close asks nothing."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     running = _terminals(page)
     page.click("#tab-lectures")
@@ -574,7 +681,7 @@ def test_session_goes_on_while_another_tab_is_open(browser, app_server):
     assert page.is_visible("#session-marker")
     assert "gnclab drill m01.L1" in page.inner_text("#session-marker")
     page.click("#session-marker")
-    assert page.get_attribute("#tab-home", "aria-selected") == "true"
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
     assert page.is_visible("#panel") and page.is_hidden("#session-marker")
     assert "answer>" in page.inner_text(".xterm-rows")
     assert _terminals(page) == running
@@ -589,7 +696,7 @@ def test_check_report_is_still_there_after_a_tab_change(browser, app_server):
     """UX-02: the learner opens the code to fix the failed checks; back on the home screen
     the report is still shown."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     page.click("#tab-lab")
@@ -608,7 +715,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
     """UX-06 (WCAG 2.1.2 no keyboard trap): Tab leaves the terminal; Escape moves the focus to
     Close; a second Escape closes the panel."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Drill")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Drill")
     page.wait_for_function(_PROMPT, timeout=60000)
     in_term = "Boolean(document.activeElement.closest('.xterm'))"
     page.wait_for_function(in_term, timeout=10000)
@@ -630,7 +737,7 @@ def test_keyboard_leaves_the_terminal(browser, app_server):
 def test_escape_on_a_running_exam_asks_first(browser, app_server):
     """UX-01 with UX-06: Escape cannot end an exam without the question."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click(".xterm")
     page.keyboard.press("Escape")
@@ -650,23 +757,36 @@ def test_escape_on_a_running_exam_asks_first(browser, app_server):
 def test_prefs_defaults_and_damaged_file(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    assert prefs.load() == {"zoom": 1.0}
+    defaults = {"zoom": 1.0, "last": None, "lecture_positions": {}, "lectures_watched": [], "help_open": False,
+                "panel_h": None, "tree_w": None, "help_w": None, "subtitles": False}
+    assert prefs.load() == defaults
     prefs.path().parent.mkdir(parents=True)
     prefs.path().write_text("{not json", encoding="utf-8")
-    assert prefs.load() == {"zoom": 1.0}
-    prefs.path().write_text('{"zoom": 99, "other": 1}', encoding="utf-8")
-    assert prefs.load() == {"zoom": 1.0}
+    assert prefs.load() == defaults
+    prefs.path().write_text('{"zoom": 99, "other": 1, "last": {"kind": "shell"}}', encoding="utf-8")
+    assert prefs.load() == defaults
 
 
 def test_prefs_store_only_known_valid_values(tmp_path, monkeypatch):
     from gnclab.app import prefs
     monkeypatch.setattr(prefs, "repo_root", lambda: tmp_path)
-    assert prefs.save({"zoom": 1.25}) == {"zoom": 1.25}
-    assert prefs.load() == {"zoom": 1.25}
-    for bad in ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None):
+    assert prefs.save({"zoom": 1.25})["zoom"] == 1.25
+    assert prefs.load()["zoom"] == 1.25
+    saved = prefs.save({"last": {"kind": "lesson", "id": "m01.L3", "file": "code"},
+                        "lecture_positions": {"m02.L1": 61.7}, "lectures_watched": ["m01.L2", "m01.L1", "m01.L2"]})
+    assert saved["last"] == {"kind": "lesson", "id": "m01.L3", "file": "code"}
+    assert saved["lecture_positions"] == {"m02.L1": 61} and saved["lectures_watched"] == ["m01.L1", "m01.L2"]
+    saved = prefs.save({"panel_h": 0.6123, "tree_w": 300.4, "help_w": None})
+    assert (saved["panel_h"], saved["tree_w"], saved["help_w"]) == (0.612, 300.0, None)
+    bads = ({"zoom": 0.1}, {"zoom": "2"}, {"zoom": True}, {"colour": "red"}, {}, [1], None,
+            {"last": {"kind": "lecture", "id": "../etc"}}, {"last": {"kind": "lesson", "id": "m01.L1", "file": "x"}},
+            {"lecture_positions": {"m01.L1": -1}}, {"lecture_positions": {"<b>": 1}},
+            {"lectures_watched": ["m01.L1"] * 101}, {"lectures_watched": "m01.L1"},
+            {"panel_h": 0.99}, {"panel_h": "50%"}, {"tree_w": 5000}, {"help_w": False})
+    for bad in bads:
         with pytest.raises(prefs.BadPref):
             prefs.save(bad)
-    assert json.loads(prefs.path().read_text(encoding="utf-8")) == {"zoom": 1.25}
+    assert json.loads(prefs.path().read_text(encoding="utf-8")) == saved
 
 
 def test_prefs_route(app_server):
@@ -692,7 +812,7 @@ def test_zoom_keys_in_the_desktop_app(browser, app_server):
     page = browser.new_page(viewport={"width": 1280, "height": 860})
     page.add_init_script(_FAKE_TAURI)
     page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
-    page.wait_for_selector("details.module")
+    page.wait_for_selector("section.module")
     zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
     page.keyboard.press("Control+Equal")
     page.keyboard.press("Control+Equal")
@@ -730,7 +850,7 @@ def test_no_zoom_calls_in_a_browser(browser, app_server):
 
 def _open_code_and_type(page, text):
     """Opens workspace/m01_attitude.py from the m01.L1 row and types at its end, unsaved."""
-    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Code")
     editor = page.frame_locator("#lab").locator(".jp-FileEditor .cm-content").first
     editor.wait_for(timeout=60000)
     editor.click()
@@ -753,7 +873,7 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-BEFORE-CHECK\n")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] tr").first, "Check")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
     assert "SAVED-BEFORE-CHECK" in stub_m01.read_text(encoding="utf-8")
@@ -762,16 +882,32 @@ def test_check_saves_the_open_files_first(browser, app_server, stub_m01):
 
 
 @ui
+def test_home_reload_keeps_an_open_more_list(browser, app_server):
+    """Home loads again when the window gets the focus back: an open "More" list stays open
+    and keeps the focus (before, it closed under the pointer)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    row = page.locator("section.module[data-id=m01] tr").first
+    row.locator("details.more > summary").first.click()
+    with page.expect_response(lambda r: "/gnclab/api/overview" in r.url):
+        page.evaluate("window.dispatchEvent(new Event('focus'))")
+    page.wait_for_timeout(100)
+    row = page.locator("section.module[data-id=m01] tr").first
+    assert row.locator("details.more").first.evaluate("d => d.open")
+    assert page.evaluate("document.activeElement.tagName") == "SUMMARY"
+    page.close()
+
+
+@ui
 def test_links_open_files_in_the_running_jupyterlab(browser, app_server):
     """UX-04: a second link opens its file in the same JupyterLab: no reload, no lost edits."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").first, "Open lesson")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Open lesson")
     lab = page.frame_locator("#lab")
     lab.locator(".jp-NotebookPanel:not(.lm-mod-hidden)").first.wait_for(timeout=60000)
     page.wait_for_function("Boolean(document.getElementById('lab').contentWindow.jupyterapp)", timeout=30000)
     page.evaluate("document.getElementById('lab').contentWindow.__sameLab = true")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] tr").first, "Code")
+    _act(page.locator("section.module[data-id=m01] tr").first, "Code")
     lab.locator(".jp-FileEditor:not(.lm-mod-hidden)").first.wait_for(timeout=30000)
     assert page.evaluate("document.getElementById('lab').contentWindow.__sameLab === true")
     page.close()
@@ -784,7 +920,7 @@ def test_window_close_saves_and_asks_about_a_running_exam(browser, app_server, s
     page = _home(browser, app_server, width=1280, height=860)
     _open_code_and_type(page, "\n# SAVED-ON-CLOSE\n")
     page.click("#tab-home")
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.evaluate("() => { window.gnclabBeforeClose(); }")   # main.rs does not wait for it either
     page.wait_for_selector("#confirm", state="visible", timeout=5000)
@@ -806,15 +942,15 @@ def test_lesson_bar_checks_next_to_the_code(browser, app_server):
     """UX-02: the JupyterLab tab names the lesson of the open file and runs its check there;
     the report shows under JupyterLab, not on top of it."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] tr").nth(1), "Code")
+    _act(page.locator("section.module[data-id=m01] tr").nth(1), "Code")
     assert page.is_visible("#lessonbar")
     assert page.input_value("#lessonbar-lesson") == "m01.L2"
-    assert "checks" in page.inner_text("#lessonbar-progress")
+    assert "Check" in page.inner_text("#lessonbar-progress")
     page.click("#lessonbar-check")
     page.wait_for_function("document.getElementById('panel-output').textContent.includes('m01.L2')"
                            " && document.getElementById('panel-output').textContent.includes('checks passed')",
                            timeout=120000)
-    assert page.get_attribute("#tab-lab", "aria-selected") == "true"      # still next to the code
+    assert page.get_attribute("#tab-lab", "aria-current") == "page"      # still next to the code
     frame_bottom, panel_top = page.evaluate("[document.getElementById('lab').getBoundingClientRect().bottom,"
                                             " document.getElementById('panel').getBoundingClientRect().top]")
     assert frame_bottom <= panel_top + 0.5
@@ -837,7 +973,7 @@ def test_an_exam_never_shows_next_to_the_code(browser, app_server):
     """The exam allows no lessons and no code: on the JupyterLab tab its panel is hidden and
     only the top-bar marker shows."""
     page = _home(browser, app_server, width=1280, height=860)
-    _act(page.locator("details.module[data-id=m01] .module-foot"), "Take the exam")
+    _act(page.locator("section.module[data-id=m01] .module-foot"), "Take the exam")
     page.wait_for_function(_PROMPT, timeout=60000)
     page.click("#tab-lab")
     assert page.is_hidden("#panel") and page.is_visible("#session-marker")
@@ -855,22 +991,521 @@ def test_each_lesson_shows_one_next_step(browser, app_server):
     """UX-08: a lesson row shows one action (its next step) and a "More" list with the rest;
     the list opens from the keyboard and Escape closes it without closing anything else."""
     page = _home(browser, app_server, width=1280, height=860)
-    rows = page.locator("details.module tr")
-    for i in range(rows.count()):
-        visible = rows.nth(i).locator("td.actions > a, td.actions > button, td.actions > details > summary")
-        assert visible.count() == 2, rows.nth(i).inner_text()[:40]
+    for mid in _each_module(page):
+        rows = page.locator("section.module tr")
+        for i in range(rows.count()):
+            visible = rows.nth(i).locator("td.actions > a, td.actions > button, td.actions > details > summary")
+            assert visible.count() == 2, rows.nth(i).inner_text()[:40]
+        shown = page.evaluate("""() => [...document.querySelectorAll('#modules button, #modules a, #modules summary')]
+            .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
+        assert shown <= rows.count() * 2 + 3, mid      # rows x 2, the foot: exam, brief, More
+    page.click("#tree .tree-mod[data-id=m01]")
+    rows = page.locator("section.module tr")
     first = rows.first
     shown_action = first.locator("td.actions > a, td.actions > button").inner_text()
     first.locator("summary").focus()
     page.keyboard.press("Enter")
     items = first.locator(".more-items > *")
     in_list = [items.nth(i).inner_text() for i in range(items.count())]
-    assert sorted([shown_action, *in_list]) == ["Check", "Code", "Derive", "Drill", "Open lesson"]
+    assert sorted([shown_action, *in_list]) == ["Check", "Code", "Derive", "Drill", "Open lesson",
+                                                "Watch the lecture"]
     page.keyboard.press("Escape")
     assert not first.locator("details.more").evaluate("d => d.open")
     assert page.evaluate("document.activeElement.textContent.trim()").startswith("More")
-    shown = page.evaluate("""() => [...document.querySelectorAll('#modules button, #modules a, #modules summary')]
-        .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })).length""")
-    # every module open: 42 rows x 2, 10 module heads, 10 feet x 3 (before this change: 263)
-    assert shown <= 42 * 2 + 10 + 10 * 3
+    page.close()
+
+
+# ---- Continue and course position (UX-09) ------------------------------------------------
+
+@ui
+def test_continue_opens_the_last_place(browser, app_server):
+    """UX-09: Home shows the course total and, after a lesson was opened, a Continue button
+    that opens it again; the place is kept in the course folder (also after a new start)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    assert "/42 lessons done" in page.inner_text("#course-total")
+    _act(page.locator("section.module[data-id=m01] tr").nth(2), "Code")
+    page.frame_locator("#lab").locator(".jp-FileEditor").first.wait_for(timeout=60000)
+    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+        .then((p) => p.last && p.last.id === 'm01.L3' && p.last.file === 'code')""", timeout=10000)
+    page.close()
+    again = _home(browser, app_server, width=1280, height=860)
+    again.wait_for_selector("#continue:not([hidden])", timeout=10000)
+    assert "Continue the code" in again.inner_text("#continue") and "m01.L3" in again.inner_text("#continue")
+    again.click("#continue button")
+    assert again.get_attribute("#tab-lab", "aria-current") == "page"
+    assert again.input_value("#lessonbar-lesson") == "m01.L3"
+    again.close()
+
+
+@ui
+def test_lessons_and_lectures_link_to_each_other(browser, app_server):
+    """UX-09: a lesson's More list opens its lecture; the lecture list marks watched lectures."""
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": ["m01.L2"]})
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: r.fulfill(status=502, body="{}"))  # offline here
+    _act(page.locator("section.module[data-id=m01] tr").first, "Watch the lecture")
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
+    page.wait_for_function("document.getElementById('lecture-title').textContent.startsWith('m01.L1')")
+    page.wait_for_selector("#tree .tree-lesson[data-id='m01.L2'] .mark")
+    assert "watched" in page.inner_text("#tree .tree-lesson[data-id='m01.L2']")
+    assert "watched" not in page.inner_text("#tree .tree-lesson[data-id='m01.L3']")
+    assert page.get_attribute("#tree .tree-lesson[data-id='m01.L1']", "aria-current") == "location"
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"lectures_watched": [], "last": None})
+    page.close()
+
+
+# ---- help (UX-10) ----------------------------------------------------------------------
+
+@ui
+@pytest.mark.parametrize("tab", ["home", "lab", "lectures"])
+def test_help_is_in_the_same_place_on_every_tab(browser, app_server, tab):
+    """UX-10, WCAG 3.2.6: the Help button is at the same place on every tab; F1 and the
+    button open a panel on the right that starts with the current tab's part; Escape closes it."""
+    opener, xsrf, _ = _session(app_server)    # the last test's "closed" may not have reached the server
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"help_open": False})
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-" + tab)
+    box = page.locator("#help-toggle").bounding_box()
+    assert box["x"] + box["width"] > 1280 - 40 and box["y"] < 50          # right end of the top bar
+    page.click("#help-toggle")
+    assert page.is_visible("#help")
+    assert page.get_attribute("#help-toggle", "aria-expanded") == "true"
+    assert page.locator("#help section").first.get_attribute("data-tab") == tab
+    assert page.evaluate("document.activeElement.id") == "help-close"
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#help")
+    assert page.evaluate("document.activeElement.id") == "help-toggle"
+    page.keyboard.press("F1")
+    assert page.is_visible("#help")
+    page.keyboard.press("F1")
+    assert page.is_hidden("#help")
+    page.close()
+
+
+@ui
+def test_help_does_not_cover_the_work(browser, app_server):
+    """The open help panel takes room on the right: JupyterLab and the lesson bar end before it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    page.keyboard.press("F1")
+    right = page.evaluate("[document.getElementById('lab').getBoundingClientRect().right,"
+                          " document.getElementById('lessonbar').getBoundingClientRect().right,"
+                          " document.getElementById('help').getBoundingClientRect().left]")
+    assert right[0] <= right[2] + 0.5 and right[1] <= right[2] + 0.5
+    page.keyboard.press("F1")
+    page.close()
+
+
+@ui
+@pytest.mark.parametrize("width", [1280, 1050])
+def test_tree_and_help_leave_room_for_the_lessons(browser, app_server, width):
+    """With the course tree on the left and the help on the right, every lesson button stays
+    between them (the lesson rows wrap by the room of the content, not of the window)."""
+    page = _home(browser, app_server, width=width, height=860)
+    page.click("#help-toggle")
+    out = page.evaluate("""() => { const help = document.getElementById('help').getBoundingClientRect().left;
+        const tree = document.getElementById('tree').getBoundingClientRect().right;
+        return [...document.querySelectorAll('#modules button, #modules a, #modules summary, #modules .chip')]
+          .filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }))
+          .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
+          .filter(([, r]) => r.right > help + 0.5 || r.left < tree - 0.5).map(([t]) => t); }""")
+    assert not out, out[:5]
+    page.click("#help-close")
+    page.close()
+
+
+# ---- course tree on the left (layout rule) ----------------------------------------------
+
+@ui
+def test_course_tree_on_the_left_of_every_tab(browser, app_server):
+    """Layout rule "navigation left, content centre": the course tree (module > lesson, with
+    status) is left of the content on Home and Lectures; Home shows the module chosen there.
+    In JupyterLab it opens from the lesson bar, Escape closes it, a lesson opens its notebook."""
+    page = _home(browser, app_server, width=1280, height=860)
+    tree = page.locator("#tree")
+    assert tree.is_visible() and page.locator("#tree .tree-mod").count() == 10
+    assert "/42 lessons done" in page.inner_text("#tree .course-total")
+    left = lambda sel: page.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().left")
+    right_of_tree = page.evaluate("document.getElementById('tree').getBoundingClientRect().right")
+    assert left("main") >= right_of_tree - 0.5
+    page.click("#tree .tree-mod[data-id=m03]")
+    assert page.locator("section.module").count() == 1
+    assert page.get_attribute("section.module", "data-id") == "m03"
+    assert page.get_attribute("#tree .tree-mod[data-id=m03]", "aria-expanded") == "true"
+    page.click("#tree .tree-lesson[data-id='m03.L2']")
+    assert page.evaluate("document.activeElement.closest('tr').dataset.id") == "m03.L2"
+
+    page.click("#tab-lectures")
+    assert tree.is_visible() and left(".lectures") >= right_of_tree - 0.5
+
+    page.click("#tab-lab")
+    assert tree.is_hidden()
+    page.frame_locator("#lab").locator("#jp-main-dock-panel").wait_for(timeout=60000)
+    page.click("#tree-toggle")
+    assert tree.is_visible() and page.get_attribute("#tree-toggle", "aria-expanded") == "true"
+    page.keyboard.press("Escape")
+    assert tree.is_hidden() and page.evaluate("document.activeElement.id") == "tree-toggle"
+    page.click("#tree-toggle")
+    page.click("#tree .tree-mod[data-id=m02]")          # opens a second module, the list stays
+    assert page.get_attribute("#tree .tree-mod[data-id=m02]", "aria-expanded") == "true"
+    page.click("#tree .tree-lesson[data-id='m01.L2']")
+    assert tree.is_hidden()
+    assert page.input_value("#lessonbar-lesson") == "m01.L2"
+    page.wait_for_function("""() => { const w = document.getElementById('lab').contentWindow.jupyterapp
+        .shell.currentWidget; return w && w.context && w.context.path.endsWith('L2_euler_angles.ipynb'); }""",
+                           timeout=60000)
+    page.close()
+
+
+# ---- waits: busy sign, elapsed time, Cancel (UX-12) ------------------------------------
+
+@ui
+def test_a_long_check_shows_busy_time_and_cancel(browser, app_server):
+    """UX-12, timing rule: a check shows a busy sign after 1 s, the elapsed time and Cancel
+    after 10 s; Cancel asks the server to stop the grader and says so in plain words."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.clock.install()
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.click("#tree .tree-mod[data-id=m01]")
+    held, cancels = [], []
+    page.route("**/gnclab/api/check", lambda route: held.append(route))
+    page.route("**/gnclab/api/cancel", lambda route: (cancels.append(route.request.post_data_json),
+                                                      route.fulfill(json={"cancelled": True})))
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.startsWith('Running')")
+    assert page.is_hidden("#panel-busy")                        # no sign for short waits
+    page.clock.run_for(1100)
+    assert page.is_visible("#panel-busy") and page.is_hidden("#panel-cancel")
+    page.clock.run_for(10000)
+    assert page.is_visible("#panel-cancel")
+    assert page.inner_text("#panel-busy-text").endswith("11 s")
+    page.click("#panel-cancel")
+    page.wait_for_function("document.getElementById('panel-cancel').disabled")
+    assert cancels == [{"job": "check"}]
+    held[0].fulfill(json={"ok": False, "code": -15, "cancelled": True, "output": ""})
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('cancelled')")
+    assert "Click Check to run it again" in page.inner_text("#panel-output")
+    assert page.is_hidden("#panel-busy") and page.is_hidden("#panel-cancel")
+    page.close()
+
+
+@ui
+def test_jupyterlab_shows_a_busy_sign_while_it_starts(browser, app_server):
+    """UX-12: the JupyterLab frame is empty for 1-6 s at its start: a busy sign covers it."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.click("#tab-lab")
+    assert page.is_visible("#lab-loading")
+    page.wait_for_selector("#lab-loading", state="hidden", timeout=60000)
+    page.frame_locator("#lab").locator("#jp-main-dock-panel").wait_for(timeout=5000)
+    page.click("#tab-home")
+    assert page.is_hidden("#lab-loading")
+    page.close()
+
+
+# ---- resizable panels (UX-13) -----------------------------------------------------------
+
+def _prefs(page):
+    return page.evaluate("fetch('gnclab/api/prefs').then((r) => r.json())")
+
+
+@ui
+def test_panels_are_resizable_and_keep_their_size(browser, app_server):
+    """UX-13, rule "window and panels are resizable": the output panel, the course tree and
+    the help panel change size by drag, by click (no drag needed) and by arrow keys; the sizes
+    are there again at the next start."""
+    page = _home(browser, app_server, width=1280, height=800)
+    page.route("**/gnclab/api/check", lambda route: None)           # the check never ends here
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_selector("#panel:not([hidden])")
+    height = lambda: page.evaluate("document.getElementById('panel').offsetHeight")
+    assert abs(height() - 0.45 * 800) < 2
+    sep = page.locator("#panel-resize").bounding_box()
+    page.mouse.move(sep["x"] + 300, sep["y"] + 4)
+    page.mouse.down()
+    page.mouse.move(sep["x"] + 300, 200, steps=5)
+    page.mouse.up()
+    assert abs(height() - 600) < 2                                  # dragged to y = 200
+    page.focus("#panel-resize")
+    page.keyboard.press("ArrowDown")
+    assert abs(height() - 0.70 * 800) < 2
+    assert page.get_attribute("#panel-resize", "aria-valuenow") == "70"
+    page.click("#panel-resize")               # a click steps through 30, 45, 70 %: from 70 to 30
+    assert abs(height() - 0.30 * 800) < 2
+    page.click("#panel-resize")
+    assert abs(height() - 0.45 * 800) < 2
+
+    tree = lambda: page.evaluate("document.getElementById('tree').offsetWidth")
+    before = tree()
+    page.focus("#tree-resize")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    assert tree() == before + 32
+    page.keyboard.press("F1")
+    help_w = lambda: page.evaluate("document.getElementById('help').offsetWidth")
+    wide = help_w()
+    page.focus("#help-resize")
+    page.keyboard.press("ArrowLeft")
+    assert help_w() == wide + 16
+    page.wait_for_function("""fetch('gnclab/api/prefs').then((r) => r.json())
+        .then((p) => p.tree_w && p.help_w && p.panel_h)""")
+    saved = _prefs(page)
+    page.close()
+
+    again = _home(browser, app_server, width=1280, height=800)
+    again.wait_for_function(f"document.getElementById('tree').offsetWidth === {before + 32}")
+    assert again.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--panel-h').trim()") \
+        == f"{saved['panel_h'] * 100:g}vh"
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs",
+          {"panel_h": None, "tree_w": None, "help_w": None, "help_open": False})
+    again.close()
+
+
+# ---- error messages with cause and next step (UX-14) ------------------------------------
+
+@pytest.fixture
+def damaged_state(app_server):
+    """progress/state.json of the app server's course is damaged for one test."""
+    path = app_server["course"] / "progress" / "state.json"
+    old = path.read_bytes() if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{not json", encoding="utf-8")
+    yield path
+    if old is None:
+        path.unlink()
+    else:
+        path.write_bytes(old)
+
+
+def test_a_damaged_progress_file_gives_its_cause_and_next_step(app_server, damaged_state):
+    """UX-14: the overview route sends the progress file's own message (cause and repair),
+    not "Unhandled error"."""
+    opener, _, _ = _session(app_server)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        opener.open(f"{app_server['base']}/gnclab/api/overview", timeout=30)
+    assert exc.value.code == 409
+    message = json.loads(exc.value.read())["message"]
+    assert "is damaged" in message and "state.json.bak" in message
+
+
+@ui
+def test_home_explains_a_damaged_progress_file(browser, app_server, damaged_state):
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    box = page.locator("#due .problem")
+    box.wait_for()
+    text = box.inner_text()
+    assert "Your progress cannot be shown." in text and "state.json.bak" in text
+    assert "Unhandled" not in text and box.get_attribute("role") == "alert"
+    assert box.locator("button", has_text="Try again").is_visible()
+    page.close()
+
+
+@ui
+def test_errors_say_what_to_do(browser, app_server):
+    """UX-14: a server that does not answer, or a lecture without a connection, gives the
+    cause and the next step in plain words, not an HTTP status."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.route("**/gnclab/api/check", lambda route: route.abort())
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('did not run')")
+    out = page.inner_text("#panel-output")
+    assert "does not answer" in out and "Close the app and open it again" in out
+    page.route("**/gnclab/api/lectures/m01.L2", lambda r: r.fulfill(
+        status=502, json={"message": "cannot reach the lecture files: timed out"}))
+    page.click("#panel-close")
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L2']")
+    err = page.locator("#video-error .problem")
+    err.wait_for()
+    assert "no connection to GitHub" in err.inner_text() and "offline" in err.inner_text()
+    page.close()
+
+
+_FAKE_START_EVENTS = """window.__TAURI__ = { event: {
+  listen: (name, fn) => { window.__show = fn; }, emit: () => {} } };"""
+
+
+@ui
+def test_start_page_shows_the_end_of_the_log(browser):
+    """UX-14: when the course server stops, the start page shows the last lines of its log
+    (the cause), not the first ones."""
+    page = browser.new_page(viewport={"width": 800, "height": 600})
+    page.add_init_script(_FAKE_START_EVENTS)
+    page.goto((ROOT / "desktop" / "ui" / "index.html").as_uri())
+    log = "\n".join(f"line {i}" for i in range(200)) + "\nOSError: the cause"
+    page.evaluate("(log) => window.__show({ payload: { text: 'The course server stopped (1).', error: true, log } })", log)
+    at_end = page.evaluate("""() => { const p = document.getElementById('log');
+        return p.scrollHeight > p.clientHeight && p.scrollTop + p.clientHeight >= p.scrollHeight - 2; }""")
+    assert at_end
+    assert "Close the app" in page.inner_text("#hint")
+    page.close()
+
+
+# ---- one set of terms (UX-11) -------------------------------------------------------------
+
+@ui
+def test_next_steps_use_the_words_of_the_buttons(browser, app_server):
+    """UX-11: Next names actions with the button words (Check, Drill, ...) and lessons by their
+    id, not by command lines or paths; the command and the path are in the tooltip. The lesson
+    chips use the same words as the buttons."""
+    page = _home(browser, app_server, width=1280, height=860)
+    steps = page.locator("#next-steps")
+    text = steps.inner_text()
+    assert "gnclab " not in text and "notebooks/" not in text and "workspace/" not in text
+    assert "grader at" not in text
+    cmd = steps.locator("button.cmd").first
+    assert cmd.inner_text().split()[0] in ("Check", "Drill", "Derive", "Review", "Take", "Interview")
+    assert cmd.get_attribute("title").startswith("Terminal: gnclab ")
+    link = steps.locator("a").first
+    assert "/" in link.get_attribute("title") and "/" not in link.inner_text()
+    chips = page.locator("section.module tr").first.locator(".chip").all_inner_texts()
+    assert [c.split()[0] for c in chips] == ["Check", "Derive", "Drill"]
+    page.close()
+
+
+# ---- screen reader and focus (UX-15, UX-19) ------------------------------------------------
+
+@ui
+def test_screen_reader_names_and_structure(browser, app_server):
+    """UX-15: the view buttons mark the current view (aria-current) and the window title names
+    it; each view has one h1; every lesson action names its lesson; status marks have words;
+    the end of a check is announced. UX-19: a 2 px focus ring."""
+    page = _home(browser, app_server, width=1280, height=860)
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
+    assert page.title() == "Home – gnclab"
+    visible_h1 = "[...document.querySelectorAll('h1')].filter((h) => !h.closest('[hidden]')).length"
+    assert page.evaluate(visible_h1) == 1
+    names = page.evaluate("""() => [...document.querySelectorAll('#modules tr button, #modules tr a')]
+        .map((b) => b.getAttribute('aria-label') || b.textContent.trim())""")
+    assert names and all(re.search(r"m\d\d\.L\d", n) for n in names), names[:5]
+    marks = page.locator("#modules [role=img]").evaluate_all("ms => ms.map((m) => m.getAttribute('aria-label'))")
+    assert marks and set(marks) <= {"done", "started", "not started"}
+    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+        "ok": False, "code": 1, "cancelled": False, "output": "m01.L1: 3/10 checks passed\n"}))
+    _act(page.locator("section.module[data-id=m01] tr").first, "Check")
+    page.wait_for_function("document.getElementById('announce').textContent.includes('3/10 checks passed')")
+    assert page.get_attribute("#announce", "role") == "status"
+    page.click("#panel-close")
+    page.click("#tab-lectures")
+    assert page.title() == "Lectures – gnclab" and page.get_attribute("#tab-home", "aria-current") is None
+    assert page.evaluate(visible_h1) == 1
+    page.focus("#tab-home")
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Tab")
+    ring = page.evaluate("[getComputedStyle(document.activeElement).outlineStyle,"
+                         " getComputedStyle(document.activeElement).outlineWidth]")
+    assert ring == ["solid", "2px"]
+    page.close()
+
+
+# ---- design tokens and timing in one place (UX-18) ----------------------------------------
+
+STATIC_DIR = ROOT / "gnclab" / "app" / "static"
+
+
+def test_design_tokens_are_in_one_place():
+    """UX-18: colours and fonts are only in tokens.css; the desktop start page uses the same
+    file (a copy, because it loads before the course server runs)."""
+    tokens = (STATIC_DIR / "tokens.css").read_text(encoding="utf-8")
+    assert (ROOT / "desktop" / "ui" / "tokens.css").read_text(encoding="utf-8") == tokens, \
+        "copy gnclab/app/static/tokens.css to desktop/ui/tokens.css"
+    colour = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(")
+    for css in (STATIC_DIR / "style.css", ROOT / "desktop" / "ui" / "start.css"):
+        text = css.read_text(encoding="utf-8")
+        assert not colour.findall(text), f"{css.name}: colours belong in tokens.css"
+        assert "font-family: system-ui" not in text and "monospace" not in text
+    for page in (STATIC_DIR / "index.html", ROOT / "desktop" / "ui" / "index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert html.index("tokens.css") < html.index("style.css" if "static" in str(page) else "start.css")
+
+
+def test_timing_limits_are_in_one_table():
+    """UX-18: every wait of the page comes from the TIMING table of app.js."""
+    js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    assert "const TIMING = {" in js
+    literal = re.findall(r"set(?:Timeout|Interval)\([^;]*?,\s*\d+\s*\)", js)
+    assert not literal, literal
+
+
+# ---- small items (UX-16, UX-17, UX-20, UX-21, UX-23) -------------------------------------
+
+@ui
+def test_shortcuts_switch_views_and_check(browser, app_server):
+    """UX-20: Alt+1/2/3 open Home, JupyterLab, Lectures (also from the JupyterLab frame);
+    Ctrl+Shift+Enter checks the current lesson. UX-21: no extension manager or debugger."""
+    page = _home(browser, app_server, width=1280, height=860)
+    page.keyboard.press("Alt+3")
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
+    page.keyboard.press("Alt+2")
+    assert page.get_attribute("#tab-lab", "aria-current") == "page"
+    lab = page.frame_locator("#lab")
+    lab.locator("#jp-main-dock-panel").wait_for(timeout=60000)
+    assert lab.locator("[data-id='extensionmanager.main-view'], [data-id='jp-debugger-sidebar']").count() == 0
+    page.select_option("#lessonbar-lesson", "m01.L2")
+    page.route("**/gnclab/api/check", lambda r: r.fulfill(json={
+        "ok": True, "code": 0, "cancelled": False, "output": "m01.L2: 6/6 checks passed\n"}))
+    lab.locator("#jp-main-dock-panel").click()
+    page.keyboard.press("Control+Shift+Enter")
+    page.wait_for_function("document.getElementById('panel-output').textContent.includes('6/6 checks passed')")
+    assert page.inner_text("#panel-title") == "gnclab check m01.L2"
+    page.click("#panel-close")
+    lab.locator("#jp-main-dock-panel").click()
+    page.keyboard.press("Alt+1")
+    assert page.get_attribute("#tab-home", "aria-current") == "page"
+    page.close()
+
+
+_LECTURE = {"id": "m01.L1", "title": "Frames", "video": "data:video/mp4;base64,", "poster": "",
+            "subtitles": "data:text/vtt;base64,V0VCVlRUCgowMDowMC4wMDAgLS0+IDAwOjAxLjAwMApIZWxsbwo=",
+            "remote_video": "https://example.org/x.mp4", "chapters": [], "downloaded": True, "size_bytes": 1}
+
+
+@ui
+def test_subtitles_off_at_first_and_delete_can_be_undone(browser, app_server):
+    """UX-17: subtitles are off at first, one click turns them on, the choice is kept.
+    UX-23: "Delete offline copy" shows Undo; Undo keeps the file (no delete call)."""
+    page = _home(browser, app_server, width=1280, height=860)
+    deletes = []
+    page.route("**/gnclab/api/lectures/m01.L1", lambda r: (
+        deletes.append(1) if r.request.method == "POST" else None,
+        r.fulfill(json={"deleted": True} if r.request.method == "POST" else _LECTURE)))
+    page.click("#tab-lectures")
+    page.click("#tree .tree-lesson[data-id='m01.L1']")
+    page.wait_for_selector("#lecture-tools:not([hidden])")
+    mode = "[...document.getElementById('video').textTracks].map((t) => t.mode).join()"
+    assert page.get_attribute("#subtitles", "aria-pressed") == "false"
+    assert page.evaluate(mode) in ("hidden", "disabled")
+    page.click("#subtitles")
+    assert page.get_attribute("#subtitles", "aria-pressed") == "true" and page.evaluate(mode) == "showing"
+    assert _prefs(page)["subtitles"] is True
+    page.click("#lecture-download")                   # "Delete offline copy"
+    assert "few seconds" in page.inner_text("#lecture-state")
+    page.click("#lecture-state button")               # Undo
+    assert page.inner_text("#lecture-download") == "Delete offline copy" and not deletes
+    opener, xsrf, _ = _session(app_server)
+    _post(opener, xsrf, f"{app_server['base']}/gnclab/api/prefs", {"subtitles": False})
+    page.close()
+
+
+@ui
+def test_desktop_menu_commands(browser, app_server):
+    """UX-22: the desktop menu bar (main.rs) calls window.gnclabMenu: views, zoom and Help."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    page.add_init_script(_FAKE_TAURI)
+    page.goto(f"{app_server['base']}/gnclab?token={app_server['token']}")
+    page.wait_for_selector("section.module")
+    page.evaluate("window.gnclabMenu('lectures')")
+    assert page.get_attribute("#tab-lectures", "aria-current") == "page"
+    page.evaluate("window.gnclabMenu('zoom-in')")
+    zooms = "window.__calls.filter((c) => c[0] === 'plugin:webview|set_webview_zoom').map((c) => c[1].value)"
+    assert page.evaluate(zooms)[-1] == 1.1
+    page.evaluate("window.gnclabMenu('zoom-reset')")
+    assert page.evaluate(zooms)[-1] == 1
+    page.evaluate("window.gnclabMenu('help')")
+    assert page.is_visible("#help")
+    page.evaluate("window.gnclabMenu('help')")
+    assert page.is_hidden("#help")
     page.close()

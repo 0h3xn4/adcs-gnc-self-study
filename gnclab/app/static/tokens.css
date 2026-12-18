@@ -1,0 +1,31 @@
+/* Design tokens of the desktop app: colours, fonts, sizes, radii and motion, in one place
+   (UX-18). The home screen (gnclab/app/static/style.css) and the start page of the desktop
+   window (desktop/ui/start.css) use only these. desktop/ui/tokens.css is a copy of this
+   file (the start page loads before the course server runs); tests/test_app.py keeps the
+   two equal. Timing limits are in the TIMING table at the top of app.js. */
+:root {
+  /* colours, light theme; contrast of text on --card and --bg is at least 4.5:1 */
+  --bg: #f7f7f5; --fg: #1d1f21; --muted: #6b6f75; --card: #fff; --line: #e2e2de;
+  --accent: #1f5fae; --on-accent: #fff; --ok: #1d7a46; --warn: #a15c00; --bad: #b3261e;
+  --term-bg: #000; --video-bg: #000;
+  --backdrop: rgba(0, 0, 0, .45); --shadow: 0 4px 14px rgba(0, 0, 0, .18);
+  /* fonts */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  /* sizes of the layout */
+  --top-h: 3.4rem;   /* top bar; the JupyterLab frame starts below it */
+  --bar-h: 2.8rem;   /* lesson bar above the JupyterLab frame */
+  --panel-h: 45vh;   /* check/terminal panel (the learner can change it) */
+  --help-w: 22rem;   /* help panel on the right (the learner can change it) */
+  --tree-w: 16rem;   /* course tree on the left (the learner can change it) */
+  /* corners and lines */
+  --radius-s: 6px; --radius: 8px; --radius-l: 10px; --focus-w: 2px;
+  /* motion: only the busy sign moves */
+  --spin-period: 1s;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181a; --fg: #e6e6e3; --muted: #9a9ea4; --card: #212326; --line: #34363a;
+          --accent: #7fb0ff; --on-accent: #0d1b2e; --ok: #5fcf8f; --warn: #e2a64a; --bad: #ff8a80; }
+}
+@media (max-width: 900px) { :root { --tree-w: 13rem; } }
+@media (prefers-reduced-motion: reduce) { :root { --spin-period: 0s; } }
