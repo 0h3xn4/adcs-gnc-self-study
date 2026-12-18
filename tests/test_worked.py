@@ -115,3 +115,4 @@ def test_book_prints_the_full_example_and_the_command():
     assert "Worked example: quaternion from axis and angle" in md
     assert "`gnclab worked m01.L3`" in md
     assert "worked_example(" not in md
+    assert "**Worked 1.3** *(your turn 1 of 2" in md               # printed fading rounds

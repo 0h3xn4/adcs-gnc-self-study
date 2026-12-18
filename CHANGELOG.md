@@ -4,6 +4,54 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-18
+
+The printable textbook and its answer booklet now follow the course's
+learning steps on paper (audit `AUDIT-textbook-didactic.md`, DID-B01 to
+DID-B11). Before, those steps were only pointers to the software. The
+facts are the same: every new problem is an existing drill generator with
+fixed numbers, and every answer is the drill's own value and reason. New
+guidance sentences are drafts marked REVIEW in `gnclab/book`. The book
+grows from about 274 to 344 pages, the booklet from about 27 to 115.
+
+### Added
+
+- **Quick checks in print (DID-B01).** After each text part that has a
+  quick check, the book prints numbered problems ("Check 1.3") to answer
+  with the text covered. Answers are in the booklet.
+- **Recall first in print (DID-B02).** Each section that builds on earlier
+  ones starts with problems on those parts ("Recall 2.1"). The book names
+  where to look back.
+- **Fading in print (DID-B03).** After each full worked example (Module 1),
+  two rounds with new numbers: first the last step is left blank, then the
+  last two ("Worked 1.1", "Worked 1.2"). The booklet gives each blank step
+  with its full step text.
+- **Mixed review (DID-B04).** Each chapter ends with a mixed review: the
+  chapter's own topics, plus topics from 1, 2, 4 and 8 chapters back,
+  interleaved ("Review 3.4"). Do it a day after the chapter and again a
+  week later.
+- **Entry test (DID-B07).** Each chapter starts with an optional entry test
+  (one problem per concept, by section). All right in a section: skim it,
+  then do its programming exercise.
+- **Goal map (DID-B06).** Each learning goal names the checks, exercises,
+  derivations and programming exercise that practise it, or says that the
+  module exam tests it.
+- **Why recall, spacing and mixing help (DID-B09)** in "How to use this
+  book", with the same text and references as `gnclab why`.
+- **Learning record (DID-B10)**, Appendix C: a weekly minutes goal, and for
+  each section the dates "practised", "learned" (solved again after at least a
+  day) and "due". There is also a column for the reflection note.
+
+### Changed
+
+- **Booklet feedback (DID-B05, DID-B08).** Every answer now has the value,
+  the reason and a next step (the section and part to re-read, then solve
+  the problem again the next day). The front page says that a wrong answer
+  is a normal step and has no penalty. Each section's "Check yourself" names
+  where to compare. The booklet prints no key points (spoiler rule).
+- **Print wording (DID-B11).** Notebook-only sentences ("the cell below",
+  "type your answers", `gnclab reflect`) have print wording.
+
 ## [0.20.0] - 2026-12-18
 
 Didactic plan items 1 to 15, the whole plan (audit `AUDIT-didactic.md`): a lesson counts as

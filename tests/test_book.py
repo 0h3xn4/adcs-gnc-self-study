@@ -232,7 +232,8 @@ def test_exercises_are_fenced_for_the_print_filter(book_text, answers_text):
     assert book_text.count("::: exercise\n**Exercise ") == len(
         re.findall(r"^\*\*Exercise ", book_text, re.M))
     assert "::: check\n**Check your code:**" in book_text
-    assert answers_text.count("::: exercise\n**") == len(re.findall(r"^\*\*\d+\.\d+\*\* ", answers_text, re.M))
+    labels = re.findall(r"^\*\*(?:(?:Entry|Recall|Check|Worked|Review) )?\d+\.\d+\*\* ", answers_text, re.M)
+    assert answers_text.count("::: exercise\n**") == len(labels)
     lua = (Path(book.__file__).parent / "print.lua").read_text(encoding="utf-8")
     for name in ("gnclabcheck", "gnclabexercise", "gnclabdisplay", "allowbreak"):
         assert name in lua
@@ -292,3 +293,117 @@ def test_check_pdf_reports_page_size_and_fonts(monkeypatch, tmp_path):
     problems = book.check_pdf(tmp_path / "x.pdf", book.TRIMS["17x24"])
     assert any(p.startswith("page 2:") for p in problems)
     assert "font not embedded: Foo" in problems and "Type 3 font: Foo" in problems
+
+
+# ---- printed learning steps (didactic audit of the book, DID-B01 to DID-B11) ----
+
+_LABEL = r"(?:Entry|Recall|Check|Worked|Review) \d+\.\d+"
+
+
+def test_every_printed_problem_has_one_answer_in_the_booklet(book_text, answers_text):
+    """Entry, recall, check, worked and review problems: same labels, one answer each."""
+    asked = re.findall(rf"^\*\*({_LABEL})\*\* ", book_text, re.M)
+    answered = re.findall(rf"^\*\*({_LABEL})\*\* ", answers_text, re.M)
+    assert sorted(asked) == sorted(answered)
+    assert len(asked) == len(set(asked))
+    for kind in ("Entry", "Recall", "Check", "Worked", "Review"):
+        assert any(a.startswith(kind) for a in asked), kind
+
+
+def test_each_quick_check_cell_is_printed_as_problems(book_text):
+    """A quick check after a text segment is a printed problem, not a pointer (DID-B01)."""
+    assert "**Quick check:** `gnclab drill" not in book_text
+    assert "**Your turn:** `gnclab worked" not in book_text
+    cells = sum(len(ids) for m in content.MODULES.values() for les in m.lessons
+                for kind, ids in book.practice.page_cells(les.source) if kind == "check")
+    assert len(re.findall(r"^\*\*Check \d+\.\d+\*\* ", book_text, re.M)) == cells >= 100
+
+
+def test_recall_first_uses_the_prerequisites():
+    from gnclab.content.prereq import PREREQS
+    for module in content.MODULES.values():
+        cp = book.practice.chapter(module.id)
+        for lesson in module.lessons:
+            got = [it.concept for it in cp.recall.get(lesson.id, [])]
+            assert got == list(PREREQS.get(lesson.id, ())), lesson.id
+
+
+def test_printed_problems_are_deterministic_and_differ_from_the_exercises():
+    module = content.MODULES["m01"]
+    book.practice.chapter.cache_clear()
+    a = [(it.label, it.problem.prompt) for it in book.practice.chapter("m01").order["m01.L1"]
+         if isinstance(it, book.practice.Item)]
+    book.practice.chapter.cache_clear()
+    b = [(it.label, it.problem.prompt) for it in book.practice.chapter("m01").order["m01.L1"]
+         if isinstance(it, book.practice.Item)]
+    assert a == b
+    exercise_prompts = {e.problem.prompt for e in book.exercises(module)}
+    assert not exercise_prompts & {p for _, p in a}
+
+
+def test_fading_rounds_leave_the_last_steps_blank(book_text):
+    """Worked example, then round 1 (last step yours), round 2 (last two) (DID-B03)."""
+    from gnclab import worked
+    for lesson_id in worked.lessons():
+        module = content.module(lesson_id.split(".")[0])
+        rounds = book.practice.chapter(module.id).fading[lesson_id]
+        assert [len(r.hidden) for r in rounds] == [1, 2]
+        for r in rounds:
+            assert f"**{r.label}** *(your turn {r.round_no} of 2" in book_text
+            for k in r.hidden:
+                assert r.example.steps[k].text not in book_text   # the answer stays hidden
+                assert r.example.steps[k].ask in book_text
+
+
+def test_mixed_review_is_spaced_and_interleaved():
+    """Each chapter reviews itself and 1, 2, 4 and 8 chapters back, mixed (DID-B04)."""
+    mods = list(content.MODULES.values())
+    for pos, module in enumerate(mods):
+        items = book.practice.chapter(module.id).review
+        chapters = [it.concept.split(".")[0] for it in items]
+        assert module.id in chapters
+        for back in book.practice.REVIEW_BACK:
+            if pos - back >= 0:
+                assert mods[pos - back].id in chapters, (module.id, back)
+        if pos >= 1:
+            same = sum(a == b for a, b in zip(chapters, chapters[1:]))
+            assert same <= len(chapters) // 3, (module.id, chapters)
+
+
+def test_every_goal_names_its_practice_or_its_test(book_text):
+    """Goal box: where each goal is practised, or that the exam tests it (DID-B06)."""
+    assert "**Learning goals.** After this section you can:" in book_text
+    assert "**After this lesson you can:**" not in book_text
+    for module in content.MODULES.values():
+        for lesson in module.lessons:
+            notes = book.goal_practice(module, lesson.id)
+            assert set(notes) <= set(range(1, len(lesson.objectives) + 1))
+    assert "*(practice: Checks 1.1–1.2; Exercises 1.1–1.3; programming exercise)*" in book_text
+
+
+def test_booklet_answers_give_a_reason_and_a_next_step(answers_text):
+    """Feedback: value, why, next step; errors are a normal step (DID-B05)."""
+    blocks = re.findall(r"^::: exercise\n(.*?)^:::$", answers_text, re.M | re.S)
+    assert blocks and all("*Why:*" in b and "*Next:*" in b for b in blocks)
+    assert "re-read Section 1.1, “Elementary rotations”" in answers_text
+    assert "A wrong answer is a normal step of learning" in answers_text
+    for word in ("well done", "great job", "talent", "smart", "your rank", "points:"):
+        assert word not in answers_text.lower()
+
+
+def test_book_says_why_and_has_a_learning_record(indexed_text, book_text):
+    from gnclab import why
+    assert "## Why this book makes you recall, wait and mix" in book_text
+    assert book.md_escape(why.POINTS[0]) in book_text
+    assert "# Learning record" in book_text and "\\begin{longtable}" in book_text
+    assert "learning record at the end of the book" in book_text
+    for lesson_id in ("m01.L1", "m10.L4"):
+        assert f"`gnclab reflect {lesson_id}`" not in book_text
+    assert "Type your answers, then compare with the key points" not in book_text
+    assert "## Entry test (optional) {.unnumbered}" in book_text
+    assert book_text.count("\n## Mixed review\n") == len(content.MODULES)
+
+
+def test_num_ranges():
+    assert book._num_ranges(["1.3", "1.4", "1.5", "1.9"]) == "1.3–1.5, 1.9"
+    assert book._num_ranges(["2.1"]) == "2.1"
