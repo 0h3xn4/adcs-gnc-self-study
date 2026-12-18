@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-12-18
+
+### Added
+
+- **Zoom in the desktop app.** Ctrl +, Ctrl − and Ctrl 0 and Ctrl + mouse
+  wheel zoom the whole window, JupyterLab included; a short note shows the
+  level, and the level is kept for the next start (new file
+  `.gnclab/ui.json` in the course folder for display settings).
+- **Lesson bar in the JupyterLab tab.** Above JupyterLab, a bar shows the
+  lesson of the open file, its progress, and Check and Drill. A check
+  report or a drill now shows under JupyterLab, next to the code; an exam
+  still shows only on Home.
+
+### Changed
+
+- **No lost edits in the desktop app.** Check first saves the open files
+  in JupyterLab, so it grades what is on the screen. Lesson and code links
+  open the file in the running JupyterLab instead of loading it again
+  (which lost unsaved edits). JupyterLab saves every 15 s (was 120 s).
+  Closing the window saves the open files first; during an exam it asks.
+
 ## [0.16.0] - 2026-12-17
 
 ### Changed
