@@ -114,6 +114,7 @@ COMMANDS = {
     "entry": (_lesson, True),
     "recall": (_lesson, True),
     "selfcheck": (_lesson, True),
+    "pretest": (_lesson, True),
     "worked": (_lesson, True),
     "derive": (_derivation, True),
     "interview": (_module, False),

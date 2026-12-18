@@ -514,3 +514,15 @@ def test_worked_example_is_skipped_when_results_are_strong(capsys, monkeypatch, 
     assert "worked example is skipped" in out and "Worked example:" not in out
     worked.run("m01.L3", input_fn=lambda _: "q", show=True)
     assert "Worked example:" in capsys.readouterr().out
+
+
+# ---- DID-12: try before you read ---------------------------------------------------------
+
+def test_pretest_shows_the_answer_and_records_nothing(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("GNCLAB_PROGRESS_DIR", str(tmp_path))
+    from gnclab import state
+    from gnclab.drills import pretest
+    assert pretest("m01.L3", seed=2, input_fn=lambda _: "0, 0, 0, 1") is False
+    out = capsys.readouterr().out
+    assert "not scored and not recorded" in out and "why:" in out and "Now read m01.L3" in out
+    assert state.load()["concepts"] == {} and not state._log_path().exists()

@@ -96,7 +96,8 @@ def next_steps() -> list[str]:
                         f"(entry test), so skim the parts that you need."
                         if known else
                         f"    1. Open {lesson.notebook} ({lesson.minutes_read} min read). "
-                        f"Know it already? `gnclab entry {lesson.id}` (about 5 min).")
+                        f"Know it already? `gnclab entry {lesson.id}` (about 5 min). "
+                        f"Or try one problem first: `gnclab pretest {lesson.id}`.")
                 steps.append(
                     f"{lesson.id} {lesson.title}{where}\n"
                     f"{read}"

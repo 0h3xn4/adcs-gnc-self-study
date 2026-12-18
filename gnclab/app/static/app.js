@@ -512,7 +512,7 @@ const PATH_RE = /((?:notebooks|workspace|projects|labs|docs)\/[\w./-]+\.(?:ipynb
 // Review, Take the exam) and name lessons and files, not paths; the command for a terminal and
 // the path are in the tooltip.
 const COMMAND_TERMS = { check: "Check", drill: "Drill", derive: "Derive", review: "Review now",
-                        entry: "Entry test", recall: "Recall first", worked: "Worked example", selfcheck: "Check yourself",
+                        entry: "Entry test", recall: "Recall first", worked: "Worked example", selfcheck: "Check yourself", pretest: "Try before you read",
                         exam: "Take the exam", interview: "Interview questions" };
 
 function pathName(path) {

@@ -272,3 +272,24 @@ def entry(lesson_id: str, seed: int | None = None, input_fn=None) -> tuple[int, 
         print(f"\n{right}/{len(ids)} right. Read the lesson: wrong answers are part of "
               "practice, and these concepts come back in your review.")
     return right, total
+
+
+def pretest(lesson_id: str, seed: int | None = None, input_fn=None) -> bool | None:
+    """Try before you read (DID-12): one problem of the lesson's first concept, before the
+    lesson. Not scored and not recorded; the answer and the reason come at once."""
+    lesson = content.lesson(lesson_id)
+    if not lesson.concepts:
+        print(f"{lesson.id} has no drill problems.")
+        return None
+    concept = content.concept(lesson.concepts[0])
+    rng = np.random.default_rng(seed)
+    print(f"Try before you read ({lesson.id}): one problem, not scored and not recorded. "
+          "A guess is fine: trying first helps you notice what the lesson answers.")
+    try:
+        ok = _ask(concept.generators[int(rng.integers(0, len(concept.generators)))](rng),
+                  concept, input_fn)
+    except Stop:
+        print("\nStopped.")
+        return None
+    print(f"\nNow read {lesson.id}: {lesson.notebook}.")
+    return ok
