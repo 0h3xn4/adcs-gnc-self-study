@@ -238,6 +238,25 @@ def test_release_subject_without_version_bump_is_not_tagged(world, capsys):
     assert "not tagged" in capsys.readouterr().out
 
 
+def test_version_bump_without_release_subject_is_reported(world, capsys):
+    # 2026-12-19: a feature PR also set 0.22.0; its squash subject was
+    # "feat(...)", so nothing was tagged and the release workflow's
+    # android-app job failed with a bare "Not Found".
+    r2, r3 = history(world)
+    commit(world.repo, "feat: worked examples (#147)", "0.4.0")
+    world.push()
+    assert load().main(["--repo", "o/r"]) == 1
+    assert world.tags() == {"refs/tags/v0.2.0": r2, "refs/tags/v0.3.0": r3}
+    out = capsys.readouterr().out
+    assert "version 0.4.0" in out and "'chore(release): 0.4.0'" in out
+
+
+def test_released_head_version_is_not_reported(world, capsys):
+    history(world)
+    assert load().main(["--repo", "o/r"]) == 0
+    assert "PROBLEM" not in capsys.readouterr().out
+
+
 def test_only_first_parent_history_counts(world):
     commit(world.repo, "chore: start", "0.1.0")
     git(world.repo, "checkout", "-q", "-b", "side")

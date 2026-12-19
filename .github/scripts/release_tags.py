@@ -117,6 +117,26 @@ def release_commits(ref: str = "HEAD") -> tuple[list[tuple[str, str]], list[str]
     return [(v, s) for v, s in seen.items()], problems
 
 
+def unreleased_head_version(commits: list[tuple[str, str]]) -> list[str]:
+    """Report a version on HEAD that no release commit set.
+
+    This happens when a release PR's squash merge loses its
+    "chore(release): X.Y.Z" subject (e.g. a feature PR that also bumps the
+    version). Nothing is tagged then, and the later jobs of the release
+    workflow fail with a bare "Not Found" for the missing release.
+    """
+    version = version_in(file_at("HEAD", "pyproject.toml"), PYPROJECT_VERSION)
+    if version is None or version in {v for v, _ in commits}:
+        return []
+    return [
+        f"pyproject.toml on HEAD has version {version}, but no first-parent "
+        f"commit with the subject 'chore(release): {version}' set it, so "
+        f"v{version} gets no tag and no release. Keep that exact subject on "
+        f"the squash merge of a release PR. To ship the change now, open a "
+        f"release PR for the next patch version."
+    ]
+
+
 def changelog_section(text: str, version: str) -> str | None:
     """Return the body of "## [version]" in a Keep a Changelog file."""
     head = re.compile(rf"^## \[{re.escape(version)}\][^\n]*\n", re.M)
@@ -225,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--repo or GITHUB_REPOSITORY is required")
 
     commits, problems = release_commits()
+    problems += unreleased_head_version(commits)
     if not commits:
         print("No release commits found.")
     changelog = file_at("HEAD", "CHANGELOG.md") or ""
