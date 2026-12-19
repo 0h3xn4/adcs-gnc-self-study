@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-19
+
+Worked examples are clean and easy to read (Burki, 2026-12-19: "so
+convoluted and users get lost easily"). The numbers, the relations and
+the sources are the same; only the layout and the wording changed.
+
+### Changed
+
+- **One clear layout for every worked example** (`gnclab worked`, lesson
+  notebooks, the desktop app's terminal, the textbook): *Given*, *Find*,
+  numbered steps, *Answer*, *Source*. Each step has a short title (what
+  the step does), the work in short lines, and the result after an arrow.
+  Before, each step was one long paragraph that mixed the rule, the
+  reason, the source and the result.
+- **Sources moved out of the steps** into the Source line at the end
+  (same citations: M&C Eq. 2.47 and p. 55, Eq. 2.124; Vallado §8.5).
+- **Matrices print as aligned columns** next to their name.
+- **Smaller steps.** Composition (m01.L1) now has four steps: the order,
+  which row and column, the column of R_3, and the dot product with every
+  product written out. The step-size example (m01.L4) names its
+  quantities h_old, h_new, e_old and e_new. The quaternion example
+  (m01.L3) keeps its four steps.
+- A fading round says "the last step" instead of "the last 1 step".
+
+### Added
+
+- `gnclab.worked.as_dict(example, hidden)`: the parts of an example as
+  plain data, so an app can lay it out itself (the phone app shows a real
+  matrix, subscripts and step cards). `round_text()` prints a fading
+  round; `Given` holds a given quantity or matrix.
+
 ## [0.21.1] - 2026-12-18
 
 Explorer pictures no longer flicker or jump while a slider moves, in the
