@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.22.0] - 2026-12-19
+## [0.22.1] - 2026-12-19
+
+Version 0.22.0 was merged without its release commit subject, so it got
+no tag and no release. Its changes ship here as 0.22.1.
 
 Worked examples are clean and easy to read (Burki, 2026-12-19: "so
 convoluted and users get lost easily"). The numbers, the relations and
