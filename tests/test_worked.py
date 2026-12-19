@@ -40,10 +40,46 @@ def test_worked_examples_show_no_derivation_target(lesson_id):
 
 def test_the_composition_example_uses_the_printed_numbers():
     ex = worked.example("m01.L1", 7)
-    rows = [np.array(answers.parse(r)) for r in re.findall(r"^\s+(\[.*\])$", ex.problem, re.M)]
-    i, j = (int(x) - 1 for x in re.search(r"row (\d), column (\d)", ex.problem).groups())
-    col = ex.steps[1].value
-    assert np.isclose(rows[i] @ col, ex.steps[2].value, atol=1e-9)
+    A_CB = np.array([[float(x) for x in row] for row in ex.given[1].rows()])
+    printed = [np.array(answers.parse(r)) for r in re.findall(r"^\s+.*?(\[ .* \])$", ex.problem, re.M)]
+    assert len(printed) == 3 and np.allclose(printed, A_CB)
+    i, j = (int(x) - 1 for x in re.search(r"row (\d), column (\d)", ex.find).groups())
+    col = ex.steps[2].value
+    assert np.isclose(A_CB[i] @ col, ex.steps[3].value, atol=2e-4)
+    assert f"{ex.steps[3].value:+.4f}" in ex.answer
+
+
+@pytest.mark.parametrize("lesson_id", worked.lessons())
+def test_every_example_has_the_same_clear_layout(lesson_id):
+    """Given, Find, numbered steps (title, work, result), Answer, Source; short lines."""
+    for seed in range(30):
+        ex = worked.example(lesson_id, seed)
+        text = worked.full_text(ex)
+        heads = [ln.split()[0] for ln in text.splitlines()[1:] if ln and not ln.startswith(" ")]
+        assert heads == ["Given", "Find", *["Step"] * len(ex.steps), "Answer", "Source"]
+        assert max(len(ln) for ln in text.splitlines()) <= 80, "fits a terminal"
+        assert ex.given and ex.find and ex.answer
+        for s in ex.steps:
+            assert s.title and len(s.title) <= 40 and s.result
+            assert "M&C" not in s.text and "Eq." not in s.text, "sources go in the Source line"
+            assert all(len(w) <= 72 for w in s.work)
+
+
+@pytest.mark.parametrize("lesson_id", worked.lessons())
+def test_app_data_hides_the_asked_steps_and_the_answer(lesson_id):
+    ex = worked.example(lesson_id, 3)
+    full = worked.as_dict(ex)
+    assert full["answer"] == ex.answer and all("result" in st for st in full["steps"])
+    hidden = worked.hidden_steps(ex, 2)
+    d = worked.as_dict(ex, hidden)
+    assert d["answer"] is None
+    for k, st in enumerate(d["steps"]):
+        assert st["n"] == k + 1 and st["title"] == ex.steps[k].title
+        if k in hidden:
+            assert "result" not in st and "work" not in st and st["ask"] and st["accepted"]
+        else:
+            assert st["result"] == ex.steps[k].result
+    assert ex.steps[hidden[-1]].result not in str(d)
 
 
 def test_fading_hides_one_more_step_each_round():

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from gnclab.worked import Example, Step
+from gnclab.worked import Example, Given, Step
 
 D2R = np.pi / 180.0
 
@@ -44,11 +44,16 @@ def _v(x, n=4) -> str:
     return "[" + ", ".join(f"{float(v):+.{n}f}" for v in np.atleast_1d(x)) + "]"
 
 
-ORD = {1: "first", 2: "second", 3: "third"}
+def _sum(terms) -> str:
+    """-0.1988 + 0.1007 - 0.0021: a sum of numbers with plain signs."""
+    out = f"{float(terms[0]):.4f}"
+    for t in terms[1:]:
+        out += f" {'-' if t < 0 else '+'} {abs(float(t)):.4f}"
+    return out
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18; check it against M&C
-# Eq. 2.47 and p. 55 (as cited in lessons/m01/L1).
+# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
+# against M&C Eq. 2.47 and p. 55 (as cited in lessons/m01/L1).
 def m01_l1(rng) -> Example:
     a = float(rng.integers(15, 75))
     # Inputs are printed with 4 decimals and the answer uses the printed values.
@@ -56,28 +61,37 @@ def m01_l1(rng) -> Example:
     i, j = int(rng.integers(0, 3)), int(rng.integers(0, 2))   # column 3 of R3 is trivial
     col = np.round(_r3(a * D2R)[:, j], 4)
     row = A_CB[i]
-    val = float(row @ col)
-    rows = "\n".join("  " + _v(r) for r in A_CB)
+    terms = np.round(row * col, 4)
+    val = float(terms.sum())            # the sum of the printed products
+    r, c = i + 1, j + 1
+    el = f"A_CN({r},{c})"
+    products = " + ".join(f"({x:+.4f})({y:+.4f})" for x, y in zip(row, col))
     return Example(
         lesson="m01.L1", concept="m01.composition",
         title="compose two rotations",
-        problem=(f"A_BN = R3({a:.0f} deg). A_CB is this matrix:\n{rows}\n"
-                 f"Give the element in row {i + 1}, column {j + 1} of A_CN."),
+        given=[Given("A_BN", f"R_3({a:.0f}°)"), Given("A_CB", A_CB)],
+        find=f"{el}, the element in row {r}, column {c} of A_CN",
+        answer=f"{el} = {val:+.4f}",
         steps=[
-            Step("Order: the newest rotation stands on the left, so A_CN = A_CB A_BN "
-                 "(inner subscripts cancel; M&C Eq. 2.47). The element in row "
-                 f"{i + 1}, column {j + 1} of A_CN is row {i + 1} of A_CB times column "
-                 f"{j + 1} of A_BN.", "", None),
-            Step(f"Column {j + 1} of R3({a:.0f} deg), from the R3 matrix of the lesson "
-                 f"(M&C p. 55): {_v(col)}.",
-                 f"Give column {j + 1} of A_BN = R3({a:.0f} deg) as three numbers.",
-                 col, atol=1e-3, rtol=0.0),
-            Step(f"Row {i + 1} of A_CB is {_v(row)}. The dot product with the column is "
-                 f"{val:+.4f}.",
-                 f"Give the element in row {i + 1}, column {j + 1} of A_CN.",
-                 val, atol=1e-3, rtol=0.0),
+            Step("Put the rotations in order", "A_CN = A_CB A_BN",
+                 work=["The newest rotation stands on the left.",
+                       "The inner subscripts (B) cancel."]),
+            Step("Pick one row and one column",
+                 f"{el} = (row {r} of A_CB) · (column {c} of A_BN)",
+                 work=["Each element of A_CB A_BN is a row of A_CB times a column of A_BN."]),
+            Step(f"Write column {c} of A_BN", _v(col),
+                 f"Give column {c} of A_BN = R_3({a:.0f}°) as three numbers.", col,
+                 work=[f"A_BN = R_3({a:.0f}°). Use the R_3 matrix of the lesson."],
+                 atol=1e-3, rtol=0.0),
+            Step("Take the dot product", f"{el} = {val:+.4f}",
+                 f"Give {el}, the element in row {r}, column {c} of A_CN.", val,
+                 work=[f"Row {r} of A_CB = {_v(row)}",
+                       "Multiply entry by entry, then add:",
+                       products,
+                       "= " + _sum(terms)],
+                 atol=1e-3, rtol=0.0),
         ],
-        source="Markley & Crassidis, Eq. 2.47 (composition) and p. 55 (R3).",
+        source="Markley & Crassidis, Eq. 2.47 (composition) and p. 55 (R_3).",
     )
 
 
@@ -87,8 +101,8 @@ _AXES = [np.array(v, float) / n for v, n in [
     ((4, -3, 0), 5)]]
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18; check it against M&C
-# Eq. 2.124 (as cited in lessons/m01/L3).
+# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
+# against M&C Eq. 2.124 (as cited in lessons/m01/L3).
 def m01_l3(rng) -> Example:
     e = _AXES[int(rng.integers(0, len(_AXES)))]
     phi = float(rng.choice([40, 70, 100, 110, 130, 140, 160]))
@@ -98,25 +112,30 @@ def m01_l3(rng) -> Example:
     return Example(
         lesson="m01.L3", concept="m01.quat-def",
         title="quaternion from axis and angle",
-        problem=(f"A rotation of {phi:.0f} deg about the unit axis e = {_v(e)}.\n"
-                 "Give q = [q1, q2, q3, q4] (scalar last)."),
+        given=[Given("phi", f"{phi:.0f}°", "rotation angle"),
+               Given("e", _v(e), "unit axis")],
+        find="q = [q1, q2, q3, q4], scalar part last",
+        answer=f"q = {_v(q)}",
         steps=[
-            Step("The relation: q = [e sin(phi/2); cos(phi/2)], scalar last "
-                 "(M&C Eq. 2.124). It uses the half angle.", "", None),
-            Step(f"Half angle: phi/2 = {half:.0f} deg.",
+            Step("Write the relation", "q = [e sin(phi/2); cos(phi/2)]",
+                 work=["It uses the half angle.", "The scalar part q4 is last."]),
+            Step("Halve the angle", f"phi/2 = {half:.0f}°",
                  "Give the half angle phi/2 in deg.", half, unit="deg", atol=0.01, rtol=0.0),
-            Step(f"sin(phi/2) = {sc[0]:.4f} and cos(phi/2) = {sc[1]:.4f}.",
+            Step("Take the sine and the cosine",
+                 f"sin(phi/2) = {sc[0]:.4f},  cos(phi/2) = {sc[1]:.4f}",
                  "Give sin(phi/2) and cos(phi/2) as two numbers.", sc, atol=1e-3, rtol=0.0),
-            Step(f"Vector part = e sin(phi/2) = {_v(q[:3])}; scalar part q4 = cos(phi/2) = "
-                 f"{q[3]:.4f}. So q = {_v(q)}. Check: the norm is 1.",
-                 "Give q = [q1, q2, q3, q4].", q, atol=1e-3, rtol=0.0),
+            Step("Build q", f"q = {_v(q)}",
+                 "Give q = [q1, q2, q3, q4].", q,
+                 work=[f"Vector part: e sin(phi/2) = {_v(q[:3])}",
+                       f"Scalar part: q4 = cos(phi/2) = {q[3]:.4f}"],
+                 note="Check: the norm of q is 1.", atol=1e-3, rtol=0.0),
         ],
         source="Markley & Crassidis, Eq. 2.124.",
     )
 
 
-# REVIEW (DID-06): worked example draft of 2026-12-18; check it against
-# Vallado §8.5, p. 529 (as cited in lessons/m01/L4).
+# REVIEW (DID-06): worked example draft of 2026-12-18 (layout 2026-12-19); check it
+# against Vallado §8.5, p. 529 (as cited in lessons/m01/L4).
 def m01_l4(rng) -> Example:
     h1 = float(rng.choice([2.0, 5.0, 10.0, 20.0]))
     k = float(rng.choice([2.0, 4.0, 5.0, 10.0]))
@@ -129,20 +148,27 @@ def m01_l4(rng) -> Example:
     return Example(
         lesson="m01.L4", concept="m01.integration",
         title="estimate the error of a new step size",
-        problem=(f"You integrate a smooth ODE over a fixed time span with classic RK4. "
-                 f"With step h = {h1:g} s the global error is {e1:.1e}.\n"
-                 f"Estimate the global error with step h = {h2:g} s."),
+        given=[Given("", "classic RK4 on a smooth ODE over a fixed time span"),
+               Given("h_old", f"{h1:g} s", "old step"),
+               Given("e_old", f"{e1:.1e}", "global error with h_old"),
+               Given("h_new", f"{h2:g} s", "new step")],
+        find="e_new, the global error with h_new (an estimate)",
+        answer=f"e_new ≈ {e2:.3e}",
         steps=[
-            Step("Classic RK4 is a fourth-order method: its global error scales with h^p, "
-                 "p = 4 (Vallado §8.5, p. 529).",
-                 "Give the order p of classic RK4.", 4.0, atol=1e-9, rtol=0.0),
-            Step(f"Step ratio: new h / old h = {h2:g} / {h1:g} = {ratio:g}.",
-                 "Give the step ratio (new h / old h).", ratio, rtol=1e-6),
-            Step(f"Error factor = (step ratio)^p = {ratio:g}^4 = {factor:.6g}.",
-                 "Give the error factor (step ratio)^p.", factor, rtol=1e-3),
-            Step(f"New error = {e1:.1e} × {factor:.6g} = {e2:.3e}. This is an estimate "
-                 "from the scaling rule, not an exact value.",
-                 "Give the new global error.", e2, rtol=2e-3),
+            Step("Find the order p", "p = 4",
+                 "Give the order p of classic RK4.", 4.0,
+                 work=["Classic RK4 is a fourth-order method.",
+                       "Its global error scales with h^p."],
+                 atol=1e-9, rtol=0.0),
+            Step("Find the step ratio", f"h_new / h_old = {h2:g} / {h1:g} = {ratio:g}",
+                 "Give the step ratio h_new / h_old.", ratio, rtol=1e-6),
+            Step("Find the error factor", f"(h_new / h_old)^p = {ratio:g}^4 = {factor:.6g}",
+                 "Give the error factor (h_new / h_old)^p.", factor, rtol=1e-3),
+            Step("Scale the error", f"e_new = {e1:.1e} × {factor:.6g} = {e2:.3e}",
+                 "Give the new global error e_new.", e2,
+                 work=["e_new = e_old × error factor"],
+                 note="This is an estimate from the scaling rule, not an exact value.",
+                 rtol=2e-3),
         ],
         source="Vallado, §8.5, p. 529.",
     )

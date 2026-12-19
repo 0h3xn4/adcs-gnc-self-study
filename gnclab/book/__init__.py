@@ -631,17 +631,10 @@ def _worked_md(rounds: list[practice.Fading], lesson_id: str) -> str:
     for fr in rounds:
         n = len(fr.hidden)
         steps = "the last step is" if n == 1 else f"the last {n} steps are"
-        lines = [fr.example.problem, ""]
-        for k, step in enumerate(fr.example.steps):
-            if k in fr.hidden:
-                unit = f" ({step.unit})" if step.unit else ""
-                lines.append(f"Step {k + 1}. Your turn: {step.ask}{unit}\n"
-                             f"        Answer: ______________________")
-            else:
-                lines.append(f"Step {k + 1}. {step.text}")
+        text = worked.round_text(fr.example, fr.hidden, blank=True)
         parts += ["", "::: exercise",
                   f"**{fr.label}** *(your turn {fr.round_no} of {len(rounds)}: new numbers, "
-                  f"{steps} yours)*", "", "```text\n" + "\n".join(lines) + "\n```", ":::"]
+                  f"{steps} yours)*", "", f"```text\n{text}\n```", ":::"]
     concept = content.concept(rounds[0].example.concept).title if rounds else ""
     if concept:
         parts += ["", f"Then solve the full task without steps: the quick check and the "
