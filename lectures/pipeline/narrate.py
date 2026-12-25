@@ -49,6 +49,8 @@ PAUSE = {".": 0.65, "?": 1.0, "!": 0.65}          # after a sentence, inside a p
 COMMA = 0.27                                      # shortest pause at a comma (same recording)
 LEVEL = -21.0                                     # speech level of every sentence, dBFS (RMS)
 TRIES = (1.0, 0.97, 1.03, 0.94)
+BATCH = 45.0                                      # s of speech in one run of the decoder
+SILENCE = 4299                                    # speech token of a silence
 TOKENS_MAX = 9.6                                  # s; the speech encoder reads at most 10 s at a time
 
 
@@ -147,6 +149,7 @@ class Speaker:
 MORE_WORDS: dict[str, str] = {
     "yaw": "jˈɑː",                                          # "yaw first" was heard as "your first"
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
+    "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
 }
 
 
@@ -166,18 +169,25 @@ class Narrator:
         _, tokens, spk, feat = self.enc.run(None, {"audio_values": a[None].astype(np.float32)})
         return tokens, spk, feat
 
-    def convert(self, a: np.ndarray) -> np.ndarray:
+    def tokens(self, a: np.ndarray) -> np.ndarray:
         cuts = [0]
         while len(a) - cuts[-1] > TOKENS_MAX * SR:          # long sentence: cut in its longest pause
             lo, hi = cuts[-1] + 2 * SR, cuts[-1] + int(TOKENS_MAX * SR)
             runs = [(q - p, (p + q) // 2) for p, q in quiet_runs(a) if lo < (p + q) // 2 < hi]
             cuts.append(max(runs)[1] if runs else hi)
         cuts.append(len(a))
-        tok = [self.encode(a[x:y])[0] for x, y in zip(cuts, cuts[1:])]
-        v = self.voice
-        st = np.concatenate([v["tokens"], *tok, np.full((1, 3), 4299)], 1).astype(np.int64)
-        return self.dec.run(None, {"speech_tokens": st, "speaker_embeddings": v["speaker"],
-                                   "speaker_features": v["features"]})[0].squeeze()
+        return np.concatenate([self.encode(a[x:y])[0] for x, y in zip(cuts, cuts[1:])] + [np.full((1, 3), SILENCE)], 1)
+
+    def convert(self, clips: list[np.ndarray]) -> list[np.ndarray]:
+        """The clips in the narrator's voice. One run of the decoder for all of them: every run
+        costs as much as ten more seconds of speech, because the voice sample goes in first."""
+        tok, v = [self.tokens(a) for a in clips], self.voice
+        st = np.concatenate([v["tokens"], *tok], 1).astype(np.int64)
+        out = self.dec.run(None, {"speech_tokens": st, "speaker_embeddings": v["speaker"],
+                                  "speaker_features": v["features"]})[0].squeeze()
+        n = np.cumsum([0] + [x.shape[1] for x in tok])
+        k = len(out) / n[-1]                                 # samples per token
+        return [out[int(p * k):int(q * k)] for p, q in zip(n, n[1:])]
 
     def likeness(self, a: np.ndarray) -> float:
         s, r = self.encode(a[:10 * SR])[1].ravel(), self.voice["speaker"].ravel()
@@ -206,9 +216,19 @@ class Listener:
         return out + (c["diffs"] if c else [])
 
 
+# British spellings in the scripts, American ones from the recogniser.
+SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm])anoeuvr(e|ing)", r"\1aneuver\2"),
+            (r"\b([Mm])aneuvere", r"\1aneuver"),
+            (r"(?i)\b((?:recogn|memor|organ|minim|maxim|optim|linear|normal|stabil|real|general|summar|factor|initial|synchron)i)s(?=e|ing)", r"\1z"),
+            (r"\b([Aa])nalyse", r"\1nalyze"),
+            (r"\b(kilo|centi|milli|)metre", r"\1meter"), (r"\b([Cc])entre", r"\1enter"))
+
+
 def reference(sentence: str) -> str:
     """What the recogniser should write for a sentence (symbols as joined letters)."""
     s = re.sub(r"\batan2\b", "A tan two", sentence)
+    for uk, us in SPELLING:
+        s = re.sub(uk, us, s)
     return re.sub(r"\b[A-Z](?: [A-Z]\b)+", lambda m: m[0].replace(" ", ""), s)
 
 
@@ -245,44 +265,68 @@ class Studio:
         self.cache = BUILD / "narration-sentences"
         self.cache.mkdir(parents=True, exist_ok=True)
 
-    def sentence(self, s: str, tone: str):
-        """(audio, heard words, problems) of one sentence; cached."""
+    def _file(self, s: str, tone: str) -> Path:
         key = hashlib.sha1(f"n1|{self.tag}|{BASE_VOICE}|{SPEED[tone]}|{COMMA}|{LEVEL}|{TRIES}|"
                            f"{self.speaker.phonemes(spoken_text(s))}".encode()).hexdigest()[:16]
-        f = self.cache / f"{key}.npz"
-        if f.exists():
-            d = np.load(f, allow_pickle=False)
-            return d["a"], json.loads(str(d["heard"])), json.loads(str(d["problems"]))
-        best = None
-        for factor in TRIES:
-            a = widen_commas(trim(self.speaker.say(s, tone, factor)), s)
-            if self.narrator:
-                a = trim(self.narrator.convert(a))
-            a = level(a)
+        return self.cache / f"{key}.npz"
+
+    def clips(self, sents: list[str], tone: str, factor: float) -> list[np.ndarray]:
+        out = [widen_commas(trim(self.speaker.say(s, tone, factor)), s) for s in sents]
+        if self.narrator:
+            groups, left = [[]], BATCH
+            for a in out:
+                if len(a) / SR > left and groups[-1]:
+                    groups.append([])
+                    left = BATCH
+                groups[-1].append(a)
+                left -= len(a) / SR
+            out = [trim(b) for g in groups for b in self.narrator.convert(g)]
+        return [level(a) for a in out]
+
+    def retry(self, s: str, tone: str, best):
+        """Other speeds for a sentence that was not understood. Keeps the best one."""
+        for factor in TRIES[1:]:
+            a = self.clips([s], tone, factor)[0]
             heard = self.listener.hear(a)
             probs = self.listener.problems(s, a, heard)
-            if best is None or len(probs) < len(best[2]):
+            if len(probs) < len(best[2]):
                 best = (a, heard, probs)
             if not probs:
                 break
-        np.savez(f, a=best[0].astype(np.float32), heard=json.dumps(best[1]), problems=json.dumps(best[2]))
         return best
 
     def passage(self, text: str, tone: str):
-        """(audio, word times, problems) of one passage."""
-        parts, times, probs, t = [], [], [], 0.0
+        """(audio, word times, problems) of one passage. Sentences are cached."""
         sents = split_sentences(text)
-        for k, s in enumerate(sents):
-            a, heard, p = self.sentence(s, tone)
-            probs += [f"{s} :: {x}" for x in p]
-            times += [(round(x + t, 3), round(y + t, 3))
-                      for x, y in narration.align(s.split(), [tuple(h) for h in heard], len(a) / SR)]
-            parts.append(a)
-            t += len(a) / SR
+        files = [self._file(s, tone) for s in sents]
+        new = [k for k, f in enumerate(files) if not f.exists()]
+        if new:
+            for k, a in zip(new, self.clips([sents[k] for k in new], tone, TRIES[0])):
+                np.savez(files[k], a=a.astype(np.float32), heard="", problems="[]")
+        got = [np.load(f, allow_pickle=False) for f in files]
+        parts, at, t = [], [], 0.0
+        for k, (s, d) in enumerate(zip(sents, got)):
+            at.append(t)
+            parts.append(d["a"])
             if k < len(sents) - 1:
-                gap = np.zeros(int(PAUSE[s.rstrip("'\"")[-1]] * SR), np.float32)
-                parts.append(gap)
-                t += len(gap) / SR
+                parts.append(np.zeros(int(PAUSE[s.rstrip("'\"")[-1]] * SR), np.float32))
+            t = sum(map(len, parts)) / SR
+        if new:                       # listen to the whole passage: one run, and the context prevents false alarms
+            words = self.listener.hear(np.concatenate(parts))
+            for k in new:
+                a, x = got[k]["a"], at[k]
+                y = x + len(a) / SR
+                heard = [(w, max(0.0, p - x), max(0.0, q - x)) for w, p, q in words if x - 0.3 < (p + q) / 2 < y + 0.3]
+                best = (a, heard, self.listener.problems(sents[k], a, heard))
+                if best[2]:
+                    best = self.retry(sents[k], tone, best)
+                np.savez(files[k], a=best[0].astype(np.float32), heard=json.dumps(best[1]), problems=json.dumps(best[2]))
+            return self.passage(text, tone)
+        times, probs = [], []
+        for s, d, x in zip(sents, got, at):
+            probs += [f"{s} :: {p}" for p in json.loads(str(d["problems"]))]
+            times += [(round(p + x, 3), round(q + x, 3))
+                      for p, q in narration.align(s.split(), [tuple(h) for h in json.loads(str(d["heard"]))], len(d["a"]) / SR)]
         return np.concatenate(parts), times, probs
 
 
