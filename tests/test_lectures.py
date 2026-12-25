@@ -214,13 +214,14 @@ def test_lecture_scripts_do_not_copy_the_shared_helpers():
             assert path.stem in {"L2_orbital_elements", "L4_frames_and_time"}, path.name
             continue
         users += 1
-        assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
-                    if isinstance(t, ast.Name)}
-        assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
-                     if isinstance(t, ast.Tuple) for e in t.elts if isinstance(e, ast.Name)}
-        assert {"HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"} <= assigned, path.name
-        attrs = {n.target.id for n in cls.body if isinstance(n, ast.AnnAssign)}
-        assert {"_headings", "_small"} <= attrs, path.name
+        if "ScriptedLecture" not in bases:                        # the kit holds the grid of a scripted lecture
+            assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                        if isinstance(t, ast.Name)}
+            assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                         if isinstance(t, ast.Tuple) for e in t.elts if isinstance(e, ast.Name)}
+            assert {"HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"} <= assigned, path.name
+            attrs = {n.target.id for n in cls.body if isinstance(n, ast.AnnAssign)}
+            assert {"_headings", "_small"} <= attrs, path.name
         for m in cls.body:
             if isinstance(m, ast.FunctionDef) and m.name in shared:
                 assert ast.dump(m) != shared[m.name], (
