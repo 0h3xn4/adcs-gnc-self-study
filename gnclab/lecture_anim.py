@@ -1003,7 +1003,7 @@ class LectureTools:
                     if fs < lim - 0.6 and not small_ok and not head:
                         self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
                     return
-                if not m.submobjects and isinstance(m, VMobject) and len(m.points):
+                if not m.submobjects and isinstance(m, VMobject) and len(m.points) and not getattr(m, "audit_ok", False):
                     if not head:
                         P_ = m.points
                         if P_[:, 0].min() < CX0 - 0.05 or P_[:, 0].max() > CX1 + 0.05 or \
