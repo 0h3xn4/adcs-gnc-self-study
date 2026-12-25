@@ -365,8 +365,8 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("times a bracket", FadeIn(m[2:4]), FadeIn(m[7]))
         t.at("two over r", FadeIn(m[4]), FadeIn(m[5]), FadeIn(m[6]))
         t.at("Mu is the pull", FadeIn(T("μ: the pull of the Earth", 0, -1.0, 40)))
-        t.at("The small r", FadeIn(T("r: where you are", 0, -1.7, 40, EST)))
-        t.at("And a is half", FadeIn(T("a: half the length of the orbit", 0, -2.4, 40, LARGE)))
+        t.at("And r is your distance", FadeIn(T("r: your distance now", 0, -1.7, 40, EST)))
+        t.at("The letter a", FadeIn(T("a: half the length of the orbit", 0, -2.4, 40, LARGE)))
 
     def p_speed_3(self, t):
         self.show([FadeIn(self.line3().scale(.8).move_to([0, 1.5, 0]))], rt=.4)

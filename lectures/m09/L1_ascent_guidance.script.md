@@ -167,7 +167,7 @@ No, and that's a trap. In the first hundred seconds, the angle falls by six degr
 Now look at what is not in this law. There's no thrust in it, and no mass. So it's true for a strong engine and for a weak one, and even for a thrust that changes on the way, as long as you know how. The form stays the same. Only the two numbers change.
 
 [law.7 | normal | Mahajan & Condon 2025, Eq. (21), p. 6]
-And if the distance along the ground does matter? Then it has a price, too. The law gets a second straight line, below the first one, so it's one line divided by another line. That's the bilinear tangent law. It's the same idea with one more number.
+And if the distance along the ground does matter? Then it has a price, too. The rule gets a second straight line, below the first one, so it's one line divided by another line. That's the bilinear tangent law. It's the same idea with one more number.
 
 [law.8 | normal | Mahajan & Condon 2025, pp. 1–2]
 This isn't only theory. The guidance of the Saturn five was called IGM, and the one of the Space Shuttle was called PEG. Both were based on this law, and on the flat ground, too. And the newest big rockets of NASA still use a relative of it.
@@ -231,7 +231,7 @@ Do you remember the catch from the beginning? The Moon isn't flat. Throw a stone
 So the faster you fly to the side, the less you feel gravity. A part of it is simply used up for the bend. This part is the speed squared, divided by the distance to the centre. It's called the centrifugal term, and our flat Moon doesn't have it.
 
 [round.3 | question | -]
-How large is it at the end of our flight, compared with gravity? What's your guess? A tenth? A half?
+How large is it at the end of our flight, compared with gravity? What's your guess? One tenth? Or maybe half?
 
 [round.4 | normal | Vallado, Table D-3, p. 1041]
 It's all of it. At one thousand seven hundred metres per second, the term is one point six six. Gravity is one point six two. At the end of the flight, nothing pulls us towards the ground any more. But our flat Moon still pulls with full force.

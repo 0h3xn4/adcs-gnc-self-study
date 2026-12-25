@@ -726,8 +726,8 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_round_3(self, t):
         self.show([FadeIn(tex(r"\frac{v^2}{r}", size=130, color=EST).move_to([-3.6, .6, 0]))], rt=.4)
-        t.at("A tenth", FadeIn(T("a tenth?", 2.0, 1.3, 58)))
-        t.at("A half", FadeIn(T("a half?", 2.0, .1, 58)))
+        t.at("One tenth", FadeIn(T("a tenth?", 2.0, 1.3, 58)))
+        t.at("maybe half", FadeIn(T("a half?", 2.0, .1, 58)))
 
     def p_round_4(self, t):
         self.show([], rt=.1)

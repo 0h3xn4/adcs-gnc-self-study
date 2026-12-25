@@ -93,7 +93,7 @@ So fuel grows much faster than delta v. That's why people fight for every metre 
 To find delta v, we need speeds. How fast is a satellite on a given orbit, at a given place? In Module three, we had two formulas for the same energy. If you put them together, you get one beautiful line.
 
 [speed.2 | normal | Vallado §1.3.3, p. 27, Eq. (1-22)]
-It has an old name, vis viva. The speed squared is mu, times a bracket. In the bracket, there's two over r, minus one over a. Mu is the pull of the Earth. The small r is where you are now. And a is half the length of the whole orbit.
+It has an old name, vis viva. The speed squared is mu, times a bracket. In the bracket, there's two over r, minus one over a. Mu is the pull of the Earth. And r is your distance right now. The letter a is half the length of the whole orbit.
 
 [speed.3 | normal | -]
 Read it like a sentence. How fast you are depends on two things only. On the place where you are, and on the size of the orbit. The shape isn't in it. The direction isn't in it.
