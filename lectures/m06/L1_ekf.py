@@ -237,7 +237,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_open_4(self, t):
         self.show([FadeIn(T("module 5", 0, 2.55, 36, GREY_A))], rt=.4)
-        t.at("you built a filter", FadeIn(self.flow([["predict"], ["compare"], ["correct"]], 1.2, w=3.2, size=40)[0]))
+        t.at("you built a filter", FadeIn(VGroup(*self.flow([["predict"], ["compare"], ["correct"]], 1.2, w=3.2, size=40))))
         t.at("F for the motion", FadeIn(tex(r"\mathbf x_{\text{new}} = \mathbf F\,\mathbf x", size=76, color=EST).move_to([-3.3, -.8, 0])))
         t.at("H for the sensor", FadeIn(tex(r"\mathbf z = \mathbf H\,\mathbf x", size=76, color=MEAS).move_to([3.3, -.8, 0])))
         t.at("Straight lines only", FadeIn(T("straight lines only", 0, -2.2, 50, RED)))
@@ -604,7 +604,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("the motion is straight", FadeIn(T("the ship: a curved sensor", 0, 2.0, 46, MEAS)))
         t.at("For a satellite", FadeIn(T("a satellite: often a curved motion", 0, .9, 46, CLOUD)))
-        t.at("You write down f", FadeIn(self.flow([["f and h"], ["slopes"], ["filter"]], -1.2, w=2.8, size=44)[0]))
+        t.at("You write down f", FadeIn(VGroup(*self.flow([["f and h"], ["slopes"], ["filter"]], -1.2, w=2.8, size=44))))
 
     # ============================================================ 5 - slopes
     def hollow(self, marks=()):
