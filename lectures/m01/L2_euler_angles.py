@@ -89,6 +89,7 @@ def flat(o, L, a):
 
 # ---------------------------------------------------------------------------- the paper plane
 _W = np.diag([1.0, -1.0, -1.0])
+CAM = (126, 32)              # from behind and above, on the left: wings, nose and axes stay readable in every pose
 
 
 class DView(View):
@@ -178,7 +179,7 @@ class Lecture(ScriptedLecture):
         T = [ValueTracker(x) for x in (y, p, r)]
         return T, lambda: A321(*[t.get_value() * D for t in T])
 
-    def plane_pic(self, getA, c=(-3.5, -0.1), s=1.95, az=-66, el=22, L=1.2, nlab=False, blab=True, k=0.95):
+    def plane_pic(self, getA, c=(-3.5, -0.1), s=1.95, az=CAM[0], el=CAM[1], L=1.2, nlab=False, blab=True, k=0.95):
         v = DView(az, el).at(c, s)
         N = frame3(v, lambda: L * np.eye(3), NLAB if nlab else [None] * 3, [GREYN] * 3, live=False, sw=6)
         B = frame3(v, lambda: L * np.asarray(getA()), BLAB if blab else [None] * 3, AXES)
@@ -205,7 +206,7 @@ class Lecture(ScriptedLecture):
             out.add(row)
         return out
 
-    def axis_line(self, v, d, color, L=1.75, sw=5):
+    def axis_line(self, v, d, color, L=1.15, sw=5):
         d = unit(d)
         return DashedLine(v.p(-L * d), v.p(L * d), color=color, stroke_width=sw, dash_length=0.14)
 
@@ -250,7 +251,7 @@ class Lecture(ScriptedLecture):
         t.at("the rings line up", *[x.animate.set_value(q) for x, q in zip(T, (0, 90, 0))], rt=2.6)
         n = txt("gimbal lock", 46, RED, weight="BOLD").move_to([RX, 1.8, 0])
         t.at("This is called gimbal lock", FadeIn(n, scale=1.2))
-        rows = column(txt("a 4th ring: no lock", TX), txt("3 rings: simpler, lighter, cheaper", TX, VEC),
+        rows = column(txt("a 4th ring: no lock", TX), txt("3 rings: simpler, cheaper", TX, VEC),
                       txt("procedures and a warning", TX), buff=0.55).move_to([RX, -0.9, 0])
         t.at("A fourth ring", FadeIn(rows[0]))
         t.at("three rings were simpler", FadeIn(rows[1]))
@@ -259,7 +260,7 @@ class Lecture(ScriptedLecture):
     def p_open_3(self, t):
         v = DView(-62, 24).at((-3.4, -0.2), 1.62)
         g = rings(v, 0, PI / 2, 0)
-        w = column(txt("a machine of the 1960s", TX, GREY_B), txt("or something in your software?", TX), buff=0.35).move_to([RX, 1.6, 0])
+        w = column(txt("a machine of the 1960s", TX, GREY_B), txt("or in your software?", TX), buff=0.35).move_to([RX, 1.6, 0])
         self.show([FadeIn(g), FadeIn(w[0])], rt=0.8)
         t.at("modern software", FadeIn(w[1]))
         sym = VGroup(*[tex(GRK[i], size=88, color=YPR[i]) for i in range(3)]).arrange(RIGHT, buff=1.0).move_to([RX, -1.0, 0])
@@ -347,20 +348,22 @@ class Lecture(ScriptedLecture):
         t.at("a proper right-handed", FadeIn(ok))
 
     def p_three_2(self, t):
-        self.show([], rt=0.5)
+        sets = []
+        for x in (-4.4, 0, 4.4):
+            T, getA = self.attitude()
+            sets.append((T, *self.plane_pic(getA, (x, 0.3), 1.35, blab=False)))
+        self.show([FadeIn(q[4]) for q in sets])
         for i, (x, w, name, swing) in enumerate(((-4.4, "about axis three", "yaw", 32), (0, "about axis two", "pitch", 32),
                                                  (4.4, "about axis one", "roll", 38))):
-            T, getA = self.attitude()
-            v, N, B, pl = self.plane_pic(getA, (x, 0.3), 1.35, blab=False)
+            T, v, N, B, pl = sets[i]
             k = 2 - i
             ax = self.axis_line(v, np.eye(3)[k], YPR[i], 1.35)
             lab = VGroup(txt(name, 40, YPR[i], weight="BOLD"), txt(f"axis {k + 1}", TX, GREY_B)).arrange(DOWN, buff=0.2).move_to([x, -2.3, 0])
-            t.at(w, FadeIn(pl), FadeIn(ax), rt=0.7)
             self.add(pl)
+            t.at(w, FadeIn(ax), rt=0.7)
             t.do(T[i].animate.set_value(swing), rt=0.9)
             t.do(T[i].animate.set_value(-swing if i != 1 else -swing / 2), rt=1.2)
             t.at(f"That is {name}", FadeIn(lab), T[i].animate.set_value(0), rt=0.8)
-        t.at("The words come from", Indicate(self.mobjects[-1], color=WHITE, scale_factor=1.05), rt=0.8)
 
     def p_three_3(self, t):
         c = np.array([0, -9.4, 0])
@@ -376,7 +379,7 @@ class Lecture(ScriptedLecture):
         pt = VGroup(Circle(0.24, color=C2, fill_color="#0b1a2e", fill_opacity=1, stroke_width=6), Dot(radius=0.09, color=C2)).move_to(p)
         assert np.allclose(np.cross([0, -1, 0], [1, 0, 0]), [0, 0, 1])          # axis 2 = axis 3 x axis 1: towards you
         self.show([FadeIn(e), Create(orb), FadeIn(sc)])
-        t.at("The roll axis", GrowArrow(r), FadeIn(txt("roll: along the flight", TX, C1).next_to(r, UP, buff=0.25).shift(0.9 * RIGHT)))
+        t.at("The roll axis", GrowArrow(r), FadeIn(txt("roll: along the flight", TX, C1).next_to(r, UP, buff=0.25).shift(1.35 * RIGHT)))
         t.at("The yaw axis", GrowArrow(y), FadeIn(txt("yaw: down", TX, C3).next_to(y, RIGHT, buff=0.25).shift(0.2 * DOWN)))
         t.at("the pitch axis is", FadeIn(pt, scale=1.6), FadeIn(txt("pitch: towards you", TX, C2).next_to(p, LEFT, buff=0.75).shift(0.35 * UP)))
 
@@ -389,7 +392,7 @@ class Lecture(ScriptedLecture):
         t.at("three of these turns", FadeIn(h))
         t.at("about an axis of", self.T[0].animate.set_value(45), rt=1.6)
         now = self.axis_line(v, R3(45 * D)[1], C2)
-        old = self.axis_line(v, np.eye(3)[1], GREY_B, 1.5, 4)
+        old = self.axis_line(v, np.eye(3)[1], GREY_B, 1.15, 4)
         g = txt("the axis as it is now", TX, C2).move_to([RX, 0.1, 0])
         b = txt("not where it was", TX, GREY_B).move_to([RX, -0.8, 0])
         t.at("as it is now", FadeIn(now), FadeIn(g))
@@ -429,7 +432,7 @@ class Lecture(ScriptedLecture):
 
     def p_three_7(self, t):
         f = self.product(80).move_to([-0.6, 0.9, 0])
-        r = tex(r"\;\mathbf r_N", size=80, color=GREYN).next_to(f, RIGHT, buff=0.15)
+        r = tex(r"\;\mathbf r_N", size=80, color=GREYN).next_to(f, RIGHT, buff=0.3)
         self.show([FadeIn(f[4], scale=1.3)])
         t.at("A B N equals", FadeIn(f[:2]), FadeIn(f[2]))
         t.at("times R two", FadeIn(f[3]))
@@ -468,7 +471,6 @@ class Lecture(ScriptedLecture):
 
     def p_three_9(self, t):
         cols, links, heads = self.pipe
-        self.show([], keep=[cols[0], cols[1], links[0], heads[0], *self.boxes], rt=0.3)
         for k, (w1, w2, ws, i) in enumerate((("Pitch by thirty", "That gives", ("zero point three nine", "zero point two three", "one point two seven"), 1),
                                              ("And roll by twenty", "The result is", ("zero point three nine", "zero point six five", "one point one one"), 0))):
             c = cols[k + 2]
@@ -510,8 +512,8 @@ class Lecture(ScriptedLecture):
         t.at("You couldn't", FadeIn(w), G.animate.set_color(RED))
 
     def p_names_2(self, t):
-        self.show([], rt=0.4)
-        lab, trk = [], []
+        self.show([FadeIn(txt("problem 1: the order", 36).move_to([0, 0.4, 0]))], rt=0.8)
+        trk = []
         for x in (-3.4, 3.4):
             T = [ValueTracker(0) for _ in range(3)]
             if x < 0:
@@ -522,7 +524,6 @@ class Lecture(ScriptedLecture):
             trk.append((T, N, B, pl))
         w = txt("same three angles: 40°, 30°, 20°", TX, VEC).move_to([0, 2.45, 0])
         l1, l2 = txt("yaw, pitch, roll", TX).move_to([-3.4, -2.6, 0]), txt("roll, pitch, yaw", TX).move_to([3.4, -2.6, 0])
-        t.at("The first problem", FadeIn(txt("problem 1: the order", 36).move_to([0, 2.45, 0])), rt=0.8)
         t.go("With three turns")
         self.show([FadeIn(w), *[FadeIn(m) for g in trk for m in g[1:]]])
         for g in trk:
@@ -632,8 +633,10 @@ class Lecture(ScriptedLecture):
         ar = arrow2([-0.7, 0.3, 0], [1.5, 0.3, 0], VEC, 9, 0.3)
         scr = VGroup(RoundedRectangle(width=4.2, height=3.0, corner_radius=0.15, color=GREY_B, stroke_width=5),
                      column(txt("yaw    ?", 36, C3), txt("pitch  ?", 36, C2), txt("roll    ?", 36, C1), buff=0.4)).move_to([4.2, 0.3, 0])
-        self.show([], rt=0.3)
-        t.at("gives you a matrix", FadeIn(G), FadeIn(la))
+        self.show([FadeIn(VGroup(txt("yaw, pitch, roll", 38), tex(r"\longrightarrow", size=64), txt("matrix", 38, VEC))
+                          .arrange(RIGHT, buff=0.5).move_to([0, 0.4, 0]))], rt=0.8)
+        t.go("gives you a matrix", lead=0.5)
+        self.show([FadeIn(G), FadeIn(la)], rt=0.8)
         t.at("wants to see", FadeIn(scr))
         t.at("how do you get", GrowArrow(ar), FadeIn(tex("?", size=80, color=VEC).next_to(ar, UP, buff=0.2)))
 
@@ -704,7 +707,7 @@ class Lecture(ScriptedLecture):
     def p_backwards_5(self, t):
         self.cp = o, R, base = self.circle_pic()
         P = self.point_on(o, R, 150)
-        self.show([FadeIn(base)])
+        self.show([FadeIn(base)], rt=0.4)
         arc = Arc(0.7, 0, 150 * D, arc_center=o, color=VEC, stroke_width=5)
         la = tex(r"150^\circ", color=VEC).move_to(o + np.array([0.75, 0.95, 0]))
         t.at("the true yaw angle", FadeIn(P[:2]), Create(arc), FadeIn(la))
@@ -715,16 +718,16 @@ class Lecture(ScriptedLecture):
         t.at("you get minus thirty", FadeIn(q))
         W = self.point_on(o, R, -30, RED, False)
         t.at("the opposite direction", FadeIn(W), rt=0.9)
-        w = txt("the screen shows the opposite way", TX, RED).move_to([RX, -2.1, 0])
+        w = txt("the screen: the opposite way", TX, RED).move_to([RX, -2.1, 0])
         t.at("your screen says", FadeIn(w))
         self.PW = VGroup(P, W)
 
     def p_backwards_6(self, t):
         o, R, base = self.cp
         P, W = self.point_on(o, R, 150, VEC, False), self.point_on(o, R, -30, RED, False)
-        s1 = tex(r"\frac{+}{-} = -", size=76).move_to([RX - 1.4, 1.0, 0])
-        s2 = tex(r"\frac{-}{+} = -", size=76).move_to([RX + 1.4, 1.0, 0])
-        self.show([FadeIn(base), FadeIn(P), FadeIn(W)])
+        s1 = tex(r"\frac{+}{-} = -", size=76).move_to([RX - 1.6, 1.0, 0])
+        s2 = tex(r"\frac{-}{+} = -", size=76).move_to([RX + 1.6, 1.0, 0])
+        self.show([FadeIn(P), FadeIn(W)], keep=[base])
         t.at("Plus divided by minus", FadeIn(s1), Indicate(P[1], color=VEC, scale_factor=1.8))
         t.at("minus divided by plus", FadeIn(s2), Indicate(W[1], color=RED, scale_factor=1.8))
         w = txt("after the division: the same", TX, RED).move_to([RX, -0.9, 0])
@@ -736,7 +739,7 @@ class Lecture(ScriptedLecture):
         P = self.point_on(o, R, 150)
         f = tex(r"\mathrm{atan2}(\,", r"\sin", r",\ ", r"\cos", r"\,)", size=72).move_to([RX, 1.7, 0])
         f[1].set_color(C2), f[3].set_color(C1)
-        self.show([FadeIn(base)], keep=[], rt=0.6)
+        self.show([], keep=[base], rt=0.6)
         t.at("The function atan2", FadeIn(f))
         t.at("the coordinates of a point", FadeIn(P[:2]))
         t.at("how far to go to the right", Create(P[3]), FadeIn(txt("cosine: right or left", TX, C1).move_to([RX, 0.5, 0])))
@@ -750,7 +753,7 @@ class Lecture(ScriptedLecture):
         o, R, base = self.cp
         q = VGroup(*[tex(str(k + 1), size=60, color=GREY_B).move_to(flat(o, 1.25, (45 + 90 * k) * D)) for k in range(4)])
         c = column(tex(r"\sin = -0.50", size=56, color=C2), tex(r"\cos = -0.87", size=56, color=C1), buff=0.35).move_to([RX, 1.3, 0])
-        self.show([FadeIn(base)], rt=0.5)
+        self.show([], keep=[base], rt=0.5)
         t.at("The sine is", FadeIn(c[0]))
         t.at("the cosine is", FadeIn(c[1]))
         t.at("In which quarter", FadeIn(q))
@@ -799,9 +802,9 @@ class Lecture(ScriptedLecture):
     def p_rates_1(self, t):
         w = 0.9 * unit([0.55, 0.45, -0.75])
         q = ValueTracker(0)
-        v = DView(-66, 22).at((-3.5, -0.1), 1.95)
+        v = DView(*CAM).at((-3.5, -0.1), 1.95)
         getA = lambda: A_ax(w, q.get_value()) @ A321(0.2, 0.15, 0)  # noqa: E731
-        sc = spacecraft(View(-66, 22).at((-3.5, -0.1), 1.95), lambda: getA() @ _W, 0.95)
+        sc = spacecraft(View(*CAM).at((-3.5, -0.1), 1.95), lambda: getA() @ _W, 0.95)
         B = frame3(v, lambda: 1.2 * getA(), BLAB, AXES)
         self.show([FadeIn(sc)])
         t.at("a spacecraft moves", q.animate(rate_func=linear).set_value(0.7), rt=2.4)
@@ -851,14 +854,14 @@ class Lecture(ScriptedLecture):
         t.at("the roll, was made", Create(ls[2]), FadeIn(rows[2]))
         t.at("The pitch was made", Create(ls[1]), FadeIn(rows[1]))
         t.at("And the yaw was", Create(ls[0]), FadeIn(rows[0]))
-        w = txt("three axes, three different frames", TX, VEC).move_to([RX, -2.3, 0])
+        w = txt("three axes of three frames", TX, VEC).move_to([RX, -2.3, 0])
         t.at("three axes that belong", FadeIn(w))
         self.r3 = (v, pl, ls, e)
 
     def p_rates_4(self, t):
         v, pl, ls, e = self.r3
         pl.clear_updaters()
-        rate = [0.75, 0.6, 0.8]                                          # yaw, pitch, roll speeds of the sketch
+        rate = [1.2, 0.95, 0.6]                                          # yaw, pitch, roll speeds of the sketch
         ar, start = [], np.zeros(3)
         for i in (2, 1, 0):
             ar.append(Vec3(v, lambda i=i: rate[i] * e[i], YPR[i], base=lambda s=start.copy(): s, sw=10, tip=0.3, live=False))
@@ -885,7 +888,7 @@ class Lecture(ScriptedLecture):
         f.scale_to_fit_width(min(f.width, 12.6)).move_to([0, 0.7, 0])
         x = np.array([.3, .4, .5])                                       # roll, pitch, yaw speeds: the same as the matrix M
         assert np.allclose(M_rates(TH, PH) @ x[::-1], [x[0], 0, 0] + R1(PH) @ [0, x[1], 0] + R1(PH) @ R2(TH) @ [0, 0, x[2]])
-        n = [txt("nothing to do", TS, C1).next_to(g1, DOWN, buff=0.5), txt("through the roll", TS, C2).next_to(VGroup(r1, g2), DOWN, buff=0.5),
+        n = [txt("as it is", TS, C1).next_to(g1, DOWN, buff=0.5), txt("through the roll", TS, C2).next_to(VGroup(r1, g2), DOWN, buff=0.5),
              txt("through pitch and roll", TS, C3).next_to(VGroup(r1b, g3), DOWN, buff=0.5)]
         self.show([FadeIn(f[0])], rt=0.7)
         t.at("The roll arrow already", FadeIn(g1))
@@ -952,7 +955,7 @@ class Lecture(ScriptedLecture):
 
     def p_rates_9(self, t):
         v, N, B, pl, e = self.tilted(blab=False)
-        rate, ar, start = [0.75, 0.6, 0.8], VGroup(), np.zeros(3)
+        rate, ar, start = [1.2, 0.95, 0.6], VGroup(), np.zeros(3)
         for i in (2, 1, 0):
             ar.add(Vec3(v, lambda i=i: rate[i] * e[i], YPR[i], base=lambda s=start.copy(): s, sw=10, tip=0.3, live=False))
             start = start + rate[i] * e[i]
@@ -965,7 +968,7 @@ class Lecture(ScriptedLecture):
     # ============================================================ 5 the lock
     def lock_pic(self, T, getA, c=(-3.4, -0.1), s=1.9):
         """The plane with its yaw axis (vertical, first turn) and its roll axis (along the nose)."""
-        v = DView(-66, 18).at(c, s)
+        v = DView(*CAM).at(c, s)
         pl = paper_plane(v, getA, 0.95)
         yaw = self.axis_line(v, [0, 0, 1], C3, 1.4, 7)
         roll = always_redraw(lambda: self.axis_line(v, getA()[0], C1, 1.25, 7))
@@ -1028,7 +1031,7 @@ class Lecture(ScriptedLecture):
         pl = paper_plane(v, getA, 0.95)
         yaw, roll = self.axis_line(v, [0, 0, 1], C3, 1.4, 7), self.axis_line(v, [0, 0, 1], C1, 1.25, 7)
         lost = self.axis_line(v, [1, 0, 0], VEC, 1.3, 7)
-        rows = [txt("pitch: moves the nose the other way", TS, C2), txt("yaw and roll: only spin the plane", TS)]
+        rows = [txt("pitch: the wrong direction", TS, C2), txt("yaw and roll: only a spin", TS)]
         for r, y in zip(rows, (0.9, 0.0)):
             r.move_to([RX, y, 0])
         self.show([FadeIn(pl), FadeIn(yaw), FadeIn(roll)])
@@ -1037,7 +1040,7 @@ class Lecture(ScriptedLecture):
         t.at("Pitch can't do it", FadeIn(rows[0]), T[1].animate(rate_func=there_and_back).set_value(65), rt=1.8)
         t.at("Yaw and roll can't", FadeIn(rows[1]), T[0].animate(rate_func=there_and_back).set_value(45), rt=2.0)
         t.at("make that move easily", tip.animate.set_value(38), rt=1.4)
-        w = VGroup(txt("possible for the plane,", TX, GREEN), txt("impossible for small angle changes", TS, RED)).arrange(DOWN, buff=0.25).move_to([RX, -1.6, 0])
+        w = VGroup(txt("possible for the plane,", TX, GREEN), txt("not for small angle changes", TS, RED)).arrange(DOWN, buff=0.25).move_to([RX, -1.6, 0])
         t.at("no small change", FadeIn(w), rt=0.9)
 
     def p_lock_6(self, t):
@@ -1100,18 +1103,18 @@ class Lecture(ScriptedLecture):
             r[0].move_to([1.7, 0.4 - 1.1 * k, 0])
             r[1].move_to([5.3, 0.4 - 1.1 * k, 0])
             r.add(DoubleArrow([2.7, 0.4 - 1.1 * k, 0], [4.0, 0.4 - 1.1 * k, 0], buff=0, color=GREY_B, stroke_width=5, tip_length=0.2))
-        t.at("The problem belongs", FadeIn(txt("a problem of the number, not of the ground", TS, VEC).move_to([RX - 0.1, 1.4, 0])))
+        t.at("The problem belongs", FadeIn(txt("a problem of the number", TX, VEC).move_to([RX, 1.4, 0])))
         t.at("Pitch plays the role", FadeIn(rows[0]))
         t.at("yaw plays the role", FadeIn(rows[1]))
 
     def p_lock_9(self, t):
-        ax = Axes(x_range=[0, 95, 30], y_range=[0, 40, 10], x_length=6.6, y_length=4.4, tips=False,
-                  axis_config={"color": GREY_B, "stroke_width": 4}).move_to([-2.4, 0.25, 0])
+        ax = Axes(x_range=[0, 95, 30], y_range=[0, 40, 10], x_length=6.6, y_length=4.05, tips=False,
+                  axis_config={"color": GREY_B, "stroke_width": 4}).move_to([-2.4, 0.15, 0])
         c = ax.plot(yaw_rate, x_range=[0, 89, 0.5], color=C3, stroke_width=8)
         tx = VGroup(*[tex(rf"{q}^\circ", size=MS).next_to(ax.c2p(q, 0), DOWN, buff=0.2) for q in (0, 30, 60, 90)],
                     *[tex(str(q), size=MS).next_to(ax.c2p(0, q), LEFT, buff=0.2) for q in (20, 40)])
         ly = txt("yaw speed (°/s)", TX, C3).next_to(ax, UP, buff=0.1).align_to(ax, LEFT).shift(0.3 * RIGHT)
-        lx = txt("pitch", TX, C2).move_to([ax.c2p(45, 0)[0], -2.9, 0])
+        lx = txt("pitch", TX, C2).move_to([ax.c2p(45, 0)[0], -2.82, 0])
         p = column(txt("constant body rate", TX), txt("roll 20°", TX, C1), buff=0.3).move_to([4.6, 1.9, 0])
         self.show([FadeIn(ax), FadeIn(tx), FadeIn(ly), FadeIn(lx)])
         t.at("constant rotation rate", FadeIn(p[0]), rt=0.7)
@@ -1137,7 +1140,7 @@ class Lecture(ScriptedLecture):
         rd = self.readout([lambda k=k: ang(k) for k in range(3)], (1.0, 1.7), 48)
         self.show([FadeIn(pl), FadeIn(rd), FadeIn(txt("a gentle turn", TX, GREEN).move_to([-3.5, -2.7, 0]))])
         self.add(pl, rd)
-        t.at("Imagine what that does", s.animate(rate_func=linear).set_value(30), rt=2.0)
+        t.do(s.animate(rate_func=linear).set_value(30), rt=2.0)
         t.at("a huge yaw rate", FadeIn(txt("controller: tries to stop it", TX, RED).move_to([RX, -1.2, 0])), s.animate(rate_func=linear).set_value(39), rt=2.0)
         t.at("adds up the angles", FadeIn(txt("small time steps: growing errors", TS, RED).move_to([RX, -2.1, 0])), s.animate(rate_func=linear).set_value(46), rt=2.0)
         t.at("the real spacecraft turns", s.animate(rate_func=linear).set_value(80), rt=2.6)
@@ -1289,7 +1292,7 @@ class Lecture(ScriptedLecture):
         T, getA = self.attitude(0, 90, 0)
         t.go("At ninety degrees")
         v2, p2, yaw, roll = self.lock_pic(T, getA)
-        w = txt("90° of pitch: two axes on one line", TS, RED).move_to([RX, 0.4, 0])
+        w = VGroup(txt("90° of pitch:", TX, RED), txt("two axes on one line", TX, RED)).arrange(DOWN, buff=0.2).move_to([RX, 0.8, 0])
         self.show([FadeIn(p2), FadeIn(yaw), FadeIn(roll), FadeIn(w)])
         t.at("the longitude at the", FadeIn(txt("like longitude at the pole", TX).move_to([RX, -0.8, 0])))
 

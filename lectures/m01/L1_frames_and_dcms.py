@@ -141,7 +141,7 @@ class Lecture(ScriptedLecture):
              Indicate(self.nN, color=WHITE, scale_factor=1.12))
 
     def p_open_3(self, t):
-        v, N, B, craft = self.frames_picture(lambda: A30, craft=True, labels=False, box=(-6.6, -0.2, -3.1, 2.8))
+        v, N, B, craft = self.frames_picture(lambda: A30, craft=True, labels=False, az=20, box=(-6.6, -0.2, -3.1, 2.8))
         for m in (*B, craft):
             m.clear_updaters()
         ray = Vec3(v, lambda: 1.35 * S_N, VEC, None, sw=6, live=False)
