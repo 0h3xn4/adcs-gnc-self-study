@@ -1,1510 +1,960 @@
-"""m06.L3 - Static attitude determination (animated lecture).
+"""m06.L3 - Static attitude determination: the pictures.
 
-Built on the approved M01 lectures and M06 L2 (same layout grid, helpers and colours):
+The words are in L3_wahba.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
+(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
-
-Rules kept by the code (as in M01-M06):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the narration uses
-  (asserted below): the information count of one and two unit vectors, the RMS error of twenty
-  thousand simulated Sun-and-field snapshots with either vector first, the 9 : 1 weight ratio,
-  the planar loss curve of the Wahba sketch, the eigenvalues of K for one snapshot and for two
-  parallel vectors, the attitude error of the q-method answer, and the long-to-short ratio of the
-  two-vector error ellipse (predicted and from twenty thousand simulated snapshots);
-- after every animation a layout check reports content outside the grid, text below the phone
-  minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m06.py, lesson m06 L3): the lecture never shows or says how A follows
-from the two triads (the lesson's "find A from M_b and M_r yourself"); in this file the TRIAD
-answer is computed with scipy's align_vectors with an infinite primary weight (its docstring) and
-checked against the TRIAD properties (A r1 = b1, best fit of the second vector about b1). It never
-shows the components or signs of z in Davenport's K (the lesson's exercise; drill g_K_parts); in
-this file K is computed from its defining property q^T K q = tr(A(q) B^T) (polarization), not
-from a formula for z. It never relates the minimum loss to the largest eigenvalue (drill
-g_wahba_loss): the eigenvalue bars carry no numbers. It shows no per-axis error of two
-perpendicular vectors and no error about the axis normal to both (derivation D5, drill
-g_two_vectors): the two-vector picture shows only the error ellipse for rotations about axes in
-the plane of the two vectors, without sigma values, and only the long-to-short ratio at twenty
-degrees (equal noise). It does not answer the "Check yourself" questions as asked (which vector
-first and why is the lesson's own text; the smallest eigenvalue is not discussed; the 10-degree
-Sun-magnetometer case is not shown).
-
-Course conventions (lesson m06 L3): b_i ~ A r_i, A = A_BN, b_i in B, r_i in N, unit vectors;
-L(A) = 1/2 sum w_i |b_i - A r_i|^2 with A^T A = I, det A = 1; w_i = 1/sigma_i^2; B = sum w_i b_i r_i^T;
-gain tr(A B^T) = q^T K q (scalar-last quaternion); P = [sum sigma_i^-2 (I - b_i b_i^T)]^-1 in body axes.
-Every cited narration block is listed in L3_wahba.sources.md.
+Examiner rule: this lecture does not say how A follows from the two triads (exercise of the
+lesson), does not show the components or signs of z in K, never connects the smallest loss with
+the largest eigenvalue, says nothing about the smallest eigenvalue, and gives no error about the
+axis that is perpendicular to two arrows (derivation D5). In this file the attitudes come from
+scipy, and K from its defining property, so the file holds neither recipe.
+Sources: L3_wahba.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
-from scipy.spatial.transform import Rotation as Rot
+from scipy.spatial.transform import Rotation
 
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 col_vector, course_map)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_estimate import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
 
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-RW = RBOX[1] - RBOX[0]
-LW = LBOX[1] - LBOX[0]
+SEEN, MAP, LAKE = EST, CLOUD, "#4aa3df"
 
+# ---------------------------------------------------------------------------- the hill: three landmarks (deg to the east of north)
+SAYS = np.array([30.0, 34.0, 29.0])                       # church, lake, tower
+ON_MAP = np.array([75.0, 5.0, -40.0])                     # their directions on the map, from north to the east
+LOOK = SAYS.mean()
+assert LOOK == 31 and ((SAYS - 31) ** 2).tolist() == [1, 9, 4] and ((SAYS - 40) ** 2).tolist() == [100, 36, 121]
+W3 = np.array([1, 1 / 9, 1])
+assert f"{(W3 @ SAYS) / W3.sum():.1f}" == "29.7" and (W3 @ SAYS) / W3.sum() < LOOK
 
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
 
+def loss(g):
+    return ((SAYS[:, None] - np.atleast_1d(g)) ** 2).sum(0)
 
-# colours (one meaning each, the whole lecture)
-SUNC = YELLOW                     # the Sun vector, the first vector, highlights
-MAGC = GREEN                      # the magnetic field vector, the second vector
-BODY = "#58c4dd"                  # measurements and things in body axes (b_i, body triad, estimates)
-REF = GREY_B                      # reference vectors (r_i, reference triad), axes, captions
-ERR = RED                         # misfits, errors, warnings
-NC = GREY_B
 
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
+assert loss(np.linspace(0, 90, 901)).argmin() == 310 and loss(31)[0] == 14 and loss(40)[0] == 257
 
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-D2R = np.pi / 180
+# ---------------------------------------------------------------------------- a corner with numbers
+V1, V2 = np.array([1, 0, 0.0]), np.array([.6, .8, 0])
+T2 = np.cross(V1, V2)
+assert np.allclose(T2, [0, 0, .8]) and np.allclose(np.cross(V1, T2 / .8), [0, -1, 0])
 
 
-# ----------------------------------------------------------------------------
-# numbers (numpy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+# ---------------------------------------------------------------------------- snapshots: sun sensor 0.1 deg, magnetometer 1 deg, 70 degrees apart
+def noisy(rng, v, s):
+    """Unit vectors around v with an error of s (radians) in each of the two directions across v."""
+    e = unit(np.cross(v, [.3, .5, .81]))
+    f = np.cross(v, e)
+    n = s * rng.normal(size=2)
+    return unit(v + n[0] * e + n[1] * f)
 
 
-def skew(a):
-    return np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
+def typical(first, second, s1, s2, runs=4000, seed=2):
+    """RMS error (deg) if the first arrow is trusted completely (scipy: an infinite weight).
+    The script speaks of 20,000 snapshots: that run is in verification/m06/lectures_v7_check.py."""
+    rng = np.random.default_rng(seed)
+    e = [Rotation.align_vectors([noisy(rng, first, s1), noisy(rng, second, s2)], [first, second], weights=[np.inf, 1])[0].magnitude() for _ in range(runs)]
+    return np.degrees(np.sqrt(np.mean(np.square(e))))
 
 
-def A_axis(e, phi):
-    """Passive attitude matrix of a turn phi about the unit axis e (M&C Eq. 2.108)."""
-    e = unit(e)
-    return np.cos(phi) * np.eye(3) - np.sin(phi) * skew(e) + (1 - np.cos(phi)) * np.outer(e, e)
+SUN, MAG = V1, np.array([np.cos(70 * D), np.sin(70 * D), 0])
+GOOD, BAD = typical(SUN, MAG, .1 * D, 1 * D), typical(MAG, SUN, 1 * D, .1 * D)
+assert f"{GOOD:.1f}" == "1.1" and f"{BAD:.1f}" == "1.5" and GOOD < .75 * BAD
 
-
-def A_of_q(q):
-    """M&C Eq. (2.125), first line (scalar-last quaternion)."""
-    v, s = np.asarray(q[:3], float), float(q[3])
-    return (s * s - v @ v) * np.eye(3) - 2 * s * skew(v) + 2 * np.outer(v, v)
-
-
-def q_of_axis(e, phi):
-    return np.concatenate([unit(e) * np.sin(phi / 2), [np.cos(phi / 2)]])
-
-
-_qc = q_of_axis([1, -2, 2], 0.7)
-assert np.allclose(A_of_q(_qc), A_axis([1, -2, 2], 0.7))
-
-
-def profile_B(bs, rs, ws):
-    return sum(w * np.outer(b, r) for b, r, w in zip(bs, rs, ws))
-
-
-def K_from_gain(B):
-    """The symmetric 4x4 matrix with q^T K q = tr(A(q) B^T) for every q, by polarization of that
-    quadratic form (the defining property of Davenport's K, M&C Eqs. 5.16-5.17)."""
-    f = lambda q: np.trace(A_of_q(q) @ B.T)
-    E = np.eye(4)
-    K = np.zeros((4, 4))
-    for i in range(4):
-        K[i, i] = f(E[i])
-    for i in range(4):
-        for j in range(i + 1, 4):
-            K[i, j] = K[j, i] = 0.5 * (f(E[i] + E[j]) - K[i, i] - K[j, j])
-    return K
-
-
-_rngk = np.random.default_rng(4)
-_Bk = _rngk.normal(size=(3, 3))
-_Kk = K_from_gain(_Bk)
-for _ in range(5):
-    _q = unit(_rngk.normal(size=4))
-    assert abs(_q @ _Kk @ _q - np.trace(A_of_q(_q) @ _Bk.T)) < 1e-12
-assert abs(np.trace(_Kk)) < 1e-12                                   # K is traceless (M&C p. 187)
-assert np.allclose(_Kk[:3, :3], _Bk + _Bk.T - np.trace(_Bk) * np.eye(3))   # the block shown on screen
-
-
-def q_method(bs, rs, ws):
-    K = K_from_gain(profile_B(bs, rs, ws))
-    lam, V = np.linalg.eigh(K)
-    q = V[:, -1] * np.sign(V[3, -1])
-    return A_of_q(q), lam, q, K
-
-
-def triad(b1, b2, r1, r2):
-    """TRIAD answer from scipy's align_vectors with an infinite primary weight (docstring, scipy 1.18):
-    a = body vectors, b = reference vectors, so as_matrix() is A_BN (lesson m06 L3)."""
-    R, _ = Rot.align_vectors(np.array([b1, b2]), np.array([r1, r2]), weights=[np.inf, 1.0])
-    return R.as_matrix()
-
-
-def err_deg(A, At):
-    E = A @ At.T
-    return np.degrees(np.arccos(np.clip((np.trace(E) - 1) / 2, -1, 1)))
-
-
-def dtheta(A, At):
-    """Small error rotation vector in body axes: A = (I - [dtheta x]) At."""
-    E = A @ At.T
-    return 0.5 * np.array([E[1, 2] - E[2, 1], E[2, 0] - E[0, 2], E[0, 1] - E[1, 0]])
-
-
-def noisy(b, s, rng):
-    """QUEST measurement model: small noise perpendicular to b, sigma s per axis."""
-    n = s * rng.standard_normal(3)
-    n -= (n @ b) * b
-    return unit(b + n)
-
-
-# the Sun-and-field example (reference vectors in N, a true attitude)
-R1 = unit([1.0, 0.3, 0.2])                     # Sun, in N
-R2 = unit([0.2, 1.0, -0.5])                    # magnetic field, in N
-ANG12 = np.degrees(np.arccos(R1 @ R2))
-assert 60 < ANG12 < 80
-A_TRUE = A_axis([1, 2, 3], 40 * D2R)
-B1T, B2T = A_TRUE @ R1, A_TRUE @ R2
-S_SUN, S_MAG = 0.1 * D2R, 1.0 * D2R            # 0.1 deg and 1 deg per axis
-
-# TRIAD properties (checked on one noisy pair, not shown)
-_rng0 = np.random.default_rng(7)
-_b1, _b2 = noisy(B1T, S_SUN, _rng0), noisy(B2T, S_MAG, _rng0)
-_At = triad(_b1, _b2, R1, R2)
-assert np.allclose(_At @ _At.T, np.eye(3)) and np.linalg.det(_At) > 0
-assert np.allclose(_At @ R1, _b1, atol=1e-9)                      # the first vector is matched exactly
-_scan = [np.linalg.norm(_b2 - A_axis(_b1, a) @ _At @ R2) for a in np.linspace(-0.2, 0.2, 401)]
-assert np.argmin(_scan) == 200                                    # best fit of the second vector about b1
-
-# chapter 2: twenty thousand snapshots, Sun first versus field first
-NMC = 20000
-_rng2 = np.random.default_rng(1)
-_e_sf, _e_mf, _e_q = [], [], []
-for _ in range(NMC):
-    b1, b2 = noisy(B1T, S_SUN, _rng2), noisy(B2T, S_MAG, _rng2)
-    _e_sf.append(err_deg(triad(b1, b2, R1, R2), A_TRUE))
-    _e_mf.append(err_deg(triad(b2, b1, R2, R1), A_TRUE))
-RMS_SF = float(np.sqrt(np.mean(np.square(_e_sf))))
-RMS_MF = float(np.sqrt(np.mean(np.square(_e_mf))))
-assert f"{RMS_SF:.1f}" == "1.1" and f"{RMS_MF:.1f}" == "1.5", (RMS_SF, RMS_MF)
-
-# chapter 3: weights 1/sigma^2; three times the noise -> one ninth of the weight
-W_RATIO = (1 / 1.0 ** 2) / (1 / 3.0 ** 2)
-assert abs(W_RATIO - 9) < 1e-12
-
-# chapter 3: the planar sketch of Wahba's problem (three pairs, equal weights)
-PHI_T = 40.0                                   # true turn of the sketch, degrees
-REF_ANG = np.array([15.0, 105.0, 215.0])       # reference directions (degrees)
-MEAS_ANG = REF_ANG + PHI_T + np.array([4.0, -3.0, 2.5])   # measured directions with small errors
-PHIS = np.linspace(0.0, 80.0, 161)
-
-
-def loss2(phi):
-    """1/2 sum |b_i - R(phi) r_i|^2 for unit vectors in the plane."""
-    d = np.radians(MEAS_ANG - (REF_ANG + phi))
-    return 0.5 * np.sum((np.cos(d) - 1) ** 2 + np.sin(d) ** 2)
-
-
-LOSS = np.array([loss2(p) for p in PHIS])
-PHI_BEST = float(PHIS[np.argmin(LOSS)])
-assert abs(PHI_BEST - (PHI_T + 1.0)) < 1.0 and LOSS[0] > 5 * LOSS.min() and LOSS[-1] > 5 * LOSS.min()
-
-# chapter 4: the 2-D sketch of a quadratic form on the unit circle
-K2 = np.array([[1.6, 0.55], [0.55, 0.7]])
-_l2, _v2 = np.linalg.eigh(K2)
-EIG2_ANG = float(np.degrees(np.arctan2(_v2[1, -1], _v2[0, -1]))) % 180
-_ph = np.radians(np.linspace(0, 180, 3601))
-_f2 = [np.array([np.cos(p), np.sin(p)]) @ K2 @ np.array([np.cos(p), np.sin(p)]) for p in _ph]
-assert abs(np.degrees(_ph[int(np.argmax(_f2))]) - EIG2_ANG) < 0.1 and abs(max(_f2) - _l2[-1]) < 1e-6
-
-# chapter 4: one snapshot with three vectors (Sun, field, one star), solved by the q method
-# (weights 1/sigma^2, scaled to sum 1; M&C p. 207 allows any common scale c)
-R3 = unit([-0.3, 0.4, 0.85])                   # a star, in N
-S_STAR = 0.2 * D2R
-SIG4 = (0.1, 1.0, 0.2)                         # degrees, shown on screen
-assert np.allclose(np.radians(SIG4), [S_SUN, S_MAG, S_STAR])
-_rng4 = np.random.default_rng(11)
-SNAP_B = [noisy(B1T, S_SUN, _rng4), noisy(B2T, S_MAG, _rng4), noisy(A_TRUE @ R3, S_STAR, _rng4)]
-_w = 1 / np.radians(SIG4) ** 2
-W4 = _w / _w.sum()
-A4, LAM4, Q4, K4 = q_method(SNAP_B, [R1, R2, R3], W4)
-Q_TRUE = Rot.from_matrix(A_TRUE.T).as_quat()      # scipy: active rotation = conjugate of the M&C q
-Q_TRUE = Q_TRUE * np.sign(Q_TRUE[3])
-assert np.allclose(A_of_q(Q_TRUE), A_TRUE)
-ERR4 = err_deg(A4, A_TRUE)
-assert f"{ERR4:.1f}" == "0.1", ERR4
-assert np.all(np.diff(LAM4) > 0.3)                                # four distinct bars
-_R4, _ = Rot.align_vectors(np.array(SNAP_B), np.array([R1, R2, R3]), weights=W4)
-assert np.allclose(_R4.as_matrix(), A4, atol=1e-9)                # scipy solves the same Wahba problem
-Q4S = [f"{x:.2f}" for x in Q4]
-QTS = [f"{x:.2f}" for x in Q_TRUE]
-# parallel vectors: the two largest eigenvalues tie
-LAM_PAR = np.linalg.eigvalsh(K_from_gain(profile_B([B1T, B1T], [R1, R1], [0.5, 0.5])))
-assert abs(LAM_PAR[-1] - LAM_PAR[-2]) < 1e-12 and LAM_PAR[-2] - LAM_PAR[-3] > 0.5
-
-# chapter 5: two vectors with equal noise in the x-y plane, at +-theta/2 about the x axis
-SIG5 = 1.0 * D2R
-
-
-def cov2(theta_deg, s=SIG5):
-    h = np.radians(theta_deg) / 2
-    bs = [np.array([np.cos(h), np.sin(h), 0.0]), np.array([np.cos(h), -np.sin(h), 0.0])]
-    F = sum(s ** -2 * (np.eye(3) - np.outer(b, b)) for b in bs)      # M&C Eq. (5.114)
-    return np.linalg.inv(F), bs
-
-
-def ellipse_axes(theta_deg):
-    """1-sigma semi-axes (along x, along y) of the in-plane block, in units of sigma."""
-    P, _ = cov2(theta_deg)
-    assert abs(P[0, 1]) < 1e-15 * P[0, 0] and abs(P[0, 2]) < 1e-15 * P[0, 0]
-    return np.sqrt(P[0, 0]) / SIG5, np.sqrt(P[1, 1]) / SIG5
-
-
-_a90, _b90 = ellipse_axes(90.0)
-assert abs(_a90 - _b90) < 1e-12                                   # a circle at 90 degrees
-TH_CLOSE = 20.0
-_a20, _b20 = ellipse_axes(TH_CLOSE)
-RATIO20 = _a20 / _b20
-assert f"{RATIO20:.1f}" == "5.7"
-# Monte Carlo: q method with equal weights, true attitude = identity (body = reference)
-_P20, BS20 = cov2(TH_CLOSE)
-_rng5 = np.random.default_rng(5)
-MC5 = []
-for _ in range(NMC):
-    _bm = [noisy(b, SIG5, _rng5) for b in BS20]
-    _A, *_ = q_method(_bm, BS20, [1.0, 1.0])
-    MC5.append(dtheta(_A, np.eye(3)))
-MC5 = np.array(MC5)
-_sx, _sy = MC5[:, 0].std(), MC5[:, 1].std()
-RATIO_MC = _sx / _sy
-assert f"{RATIO_MC:.1f}" == "5.6" and abs(_sx / np.sqrt(_P20[0, 0]) - 1) < 0.06
-assert abs(_sy / np.sqrt(_P20[1, 1]) - 1) < 0.06
-IN2 = float(np.mean((MC5[:, 0] / np.sqrt(_P20[0, 0])) ** 2 + (MC5[:, 1] / np.sqrt(_P20[1, 1])) ** 2 < 4))
-assert 0.83 < IN2 < 0.89                                          # 2-sigma ellipse holds about 86 percent
-
-
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M04 L1 / M06 L1-L2)
-# ----------------------------------------------------------------------------
-def dirv(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R), 0.0])
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def rclamp(m, x0=RBOX[0] + 0.05, x1=CX1 - 0.1):
-    """Keep a right-column group inside the content area (shift only)."""
-    if m.get_right()[0] > x1:
-        m.shift((m.get_right()[0] - x1) * LEFT)
-    if m.get_left()[0] < x0:
-        m.shift((x0 - m.get_left()[0]) * RIGHT)
-    return m
-
-
-def ok(*mobs):
-    for m in mobs:
-        m.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def dashed(a, b, color, sw=4):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=0.12)
-    d.audit_ok = True
-    return d
-
-
-def chip(text, color, w=2.2, h=0.95, fs=TX):
-    box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
-                           fill_color="#13253d", fill_opacity=1)
-    box.audit_ok = True
-    return VGroup(box, Text(text, font_size=fs, color=color).move_to(box))
-
-
-def drone_top(c, r=1.25, color=WHITE):
-    """Top view of an X quadcopter; the front marker points to +x (scene right)."""
-    g = VGroup()
-    for a in (45, 135, 225, 315):
-        g.add(ok(Line(c, c + r * dirv(a), color=color, stroke_width=6)))
-    for a in (45, 135, 225, 315):
-        g.add(ok(Circle(radius=0.36 * r / 1.25, color=color, stroke_width=5).move_to(c + r * dirv(a))))
-    g.add(ok(Square(side_length=0.5 * r / 1.25, color=color, stroke_width=4, fill_color="#2a3b55", fill_opacity=1)
-             .move_to(c)))
-    g.add(ok(Triangle(color=SUNC, fill_color=SUNC, fill_opacity=1, stroke_width=4).scale(0.17 * r / 1.25)
-             .rotate(-PI / 2).move_to(c + 0.55 * r / 1.25 * RIGHT)))
-    return g
-
-
-# -- a fixed oblique view for 3-D sketches (orthographic) ----------------------
-AZ, EL = 35 * D2R, 20 * D2R
-V_RIGHT = np.array([-np.sin(AZ), np.cos(AZ), 0.0])
-V_UP = np.array([-np.sin(EL) * np.cos(AZ), -np.sin(EL) * np.sin(AZ), np.cos(EL)])
-
-
-def P3(v, o, s=1.0):
-    """Screen point of the 3-D vector v (drawn from the screen origin o, scale s)."""
-    v = np.asarray(v, float)
-    return np.asarray(o, float) + s * np.array([v @ V_RIGHT, v @ V_UP, 0.0])
-
-
-def arrow3(o, v, color, s=1.0, sw=SW, tip=0.24, opacity=1.0):
-    return arrow2(P3(np.zeros(3), o, s), P3(v, o, s), color, sw, tip, opacity)
-
-
-def act(e, phi):
-    """Active turn of a vector by phi about the unit axis e (the transpose of A_axis)."""
-    return A_axis(e, phi).T
-
-
-def spacecraft(o, C, s=1.0, h=0.45):
-    """A box with two solar panels; C maps body components to the drawing frame."""
-    corners = np.array([[x, y, z] for x in (-h, h) for y in (-h, h) for z in (-h, h)])
-    W = [C @ c for c in corners]
-    g = VGroup()
-    faces = [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)]
-    for f in faces:
-        g.add(ok(Polygon(*[P3(W[i], o, s) for i in f], color=WHITE, stroke_width=4, fill_color="#2a3b55",
-                         fill_opacity=0.55)))
-    for sg in (1, -1):
-        pan = [C @ np.array([0.0, sg * y, z]) for y, z in ((1.25 * h, -0.8 * h), (3.4 * h, -0.8 * h),
-                                                             (3.4 * h, 0.8 * h), (1.25 * h, 0.8 * h))]
-        g.add(ok(Polygon(*[P3(p, o, s) for p in pan], color=BODY, stroke_width=4, fill_color="#1d4f6e",
-                         fill_opacity=0.9)))
-    return g
-
-
-def ring3(o, axis, v, s=1.0, color=MAGC, n=90, sw=4):
-    """The circle traced by the tip of v when it turns about axis (a cone's rim)."""
-    pts = [P3(act(axis, a) @ v, o, s) for a in np.linspace(0, 2 * np.pi, n)]
-    return ok(DashedVMobject(polyline(pts, color, sw), num_dashes=40))
-
-
-def triad_frame(v1, v2):
-    """The triad of the lesson: t1 = v1, t2 along v1 x v2, t3 = t1 x t2 (columns)."""
-    t1 = unit(v1)
-    t2 = unit(np.cross(v1, v2))
-    return np.column_stack([t1, t2, np.cross(t1, t2)])
-
-
-def ellipse2(c, a, b, color, sw=6, angle=0.0):
-    e = Ellipse(width=2 * a, height=2 * b, color=color, stroke_width=sw).rotate(angle).move_to(c)
-    e.audit_ok = True
-    return e
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m06.L3"
-    title = "Static attitude determination"
-
-
-    # -- checks (as in M01-M06) -------------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            k = w / mob.width
-            for x in mob.get_family():
-                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
-                if fs is not None:
-                    lim = 44 if isinstance(x, MathTex) else 30
-                    if fs * k < lim - 0.6:
-                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    # -- timing helpers (as in M01-M06) -----------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_one_arrow()
-        self.ch_triad()
-        self.ch_wahba()
-        self.ch_qmethod()
-        self.ch_accuracy()
-        self.ch_recap()
-
-    # ==================================================================
-    # shared pictures
-    # ==================================================================
-    O1 = np.array([-3.5, -1.0, 0.0])           # origin of the chapter 1 sketch
-    L1 = 3.0                                    # arrow length (scene units)
-    SUN_W = unit([0.0, 0.6, 0.8])               # Sun direction in the drawing frame
-    MAG_W = unit([0.6, -0.1, 0.8])              # field direction in the drawing frame
-    C0 = act([0, 0, 1], 20 * D2R)               # the drawn body at the start
-
-    def craft(self, phi_tracker, axis=None, o=None, s=1.0):
-        axis = self.SUN_W if axis is None else axis
-        o = self.O1 if o is None else o
-        return always_redraw(lambda: spacecraft(o, act(axis, phi_tracker.get_value()) @ self.C0, s))
-
-    def vec_label(self, tex, tip, color, d, fs=MS):
-        lab = MathTex(tex, font_size=fs, color=color)
-        lab.move_to(np.asarray(tip, float) + np.asarray(d, float))
-        return lab
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(card, CX1 - CX0 - 0.6)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
-
-        o = self.O1
-        phi0 = ValueTracker(0.0)
-        sc = spacecraft(o, self.C0)
-        sun = arrow3(o, self.L1 * self.SUN_W, SUNC)
-        mag = arrow3(o, self.L1 * self.MAG_W, MAGC)
-        l_sun = Text("Sun", font_size=TX, color=SUNC).next_to(P3(self.L1 * self.SUN_W, o), RIGHT, buff=0.15)
-        l_mag = Text("magnetic field", font_size=TX, color=MAGC).next_to(P3(self.L1 * self.MAG_W, o), UP, buff=0.15)
-        msg = VGroup(Text("two measured directions", font_size=TX, color=WHITE),
-                     Text("→ the full attitude", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
-        msg.move_to([3.3, -0.3, 0])
-        txt = ("Welcome to Module six, lesson three. A spacecraft measures two directions, the Sun and the Earth's "
-               "magnetic field. From these two arrows alone, it can find its full attitude.")
-        with self.S(txt, cite="M&C §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, max(0.0, T[1][0] - 0.2))
-            self.play(FadeOut(card), FadeIn(sc), run_time=1.0)
-            self.play(GrowArrow(sun), FadeIn(l_sun), run_time=1.0)
-            self.play(GrowArrow(mag), FadeIn(l_mag), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(msg), run_time=1.0)
-
-        tl = VGroup(
-            VGroup(Text("1978", font_size=TX, color=GREY_B), Text("HEAO-B: q method", font_size=TX)),
-            VGroup(Text("1979", font_size=TX, color=GREY_B), Text("MAGSAT: needs speed", font_size=TX)),
-            VGroup(Text("→", font_size=TX, color=SUNC), Text("QUEST (Shuster)", font_size=TX, color=SUNC)),
-        )
-        for row in tl:
-            row.arrange(RIGHT, buff=0.3)
-        tl.arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        self.fitw(tl, RW + 0.4)
-        tl.move_to([RX - 0.2, 0.2, 0])
-        txt = ("This problem has real history. Davenport's method computed the attitude of an astronomy observatory "
-               "satellite. One year later, the Magsat spacecraft needed answers more often than the computers of the "
-               "time could give. So a faster algorithm, Quest, was devised for it.")
-        with self.S(txt, cite="M&C §5.3.2, p. 189; Ch. 1, p. 2") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(tl[0])], keep=[sc, sun, mag, l_sun, l_mag], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tl[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(tl[2]), run_time=1.0)
-
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module six, lesson three. Lesson two gave you the sensor models. Today you turn their vectors "
-               "into an attitude. In lesson four, you build the attitude filter.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[2], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[1], color=GREY_B, scale_factor=1.06), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[3], color=GREY_B, scale_factor=1.06), run_time=1.2)
-
-        # recap of M06 L2 -------------------------------------------------------
-        h_back = band_title("From lesson 2")
-        th = self.l2_thumbs()
-        txt = ("First, a short look back. A gyro adds a wandering bias and white noise to the true rate. Gravity alone "
-               "fixes roll and pitch, but not yaw. And a star tracker is weakest about its boresight.")
-        with self.S(txt, cite="M&C §4.7.1, p. 143, Eq. (4.31); §5.1, p. 184; §4.2.3, p. 128") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
-
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Text("1 · build TRIAD and know", font_size=TX),
-            Text("     when it is good enough", font_size=TX),
-            Text("2 · solve Wahba's problem", font_size=TX),
-            Text("     with Davenport's q method", font_size=TX),
-            Text("3 · estimate the attitude accuracy", font_size=TX),
-            Text("     from the geometry", font_size=TX),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. You build Triad, and you know when it is good enough. You solve "
-               "Wahba's problem with Davenport's q method. And you estimate the attitude accuracy from the geometry.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k, grp in enumerate((goals[0:2], goals[2:4], goals[4:6])):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(grp, shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The plan")
-        route = agenda(["One arrow is not enough", "TRIAD", "Wahba's problem", "Davenport's q method",
-                        "How good is the answer?", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five short ideas, then a recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l2_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.15)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.45, 0])
-
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.45, 0])
-        # 1: gyro output and its wandering bias (illustration)
-        c = mid(0)
-        rng = np.random.default_rng(3)
-        bias = np.cumsum(rng.standard_normal(120)) * 0.09
-        bias -= bias.mean()
-        outp = bias + 0.25 * rng.standard_normal(120)
-        assert np.abs(outp).max() < 1.6
-        xs = np.linspace(c[0] - 1.8, c[0] + 1.8, 120)
-        g = VGroup(polyline([[x, c[1] + v, 0] for x, v in zip(xs, outp)], BODY, 4, 0.8),
-                   polyline([[x, c[1] + v, 0] for x, v in zip(xs, bias)], SUNC, 7))
-        out.append(VGroup(g, cap(0, MathTex(r"\tilde\omega = \omega + \beta + \eta_v", font_size=MS))))
-        # 2: gravity cannot see a yaw turn
-        c = mid(1)
-        g = VGroup(drone_top(c, r=0.95),
-                   ok(Arc(radius=1.55, start_angle=20 * D2R, angle=70 * D2R, arc_center=c, color=ERR, stroke_width=6)
-                      .add_tip(tip_length=0.22)))
-        out.append(VGroup(g, cap(1, Text("gravity: not yaw", font_size=TS))))
-        # 3: star tracker field of view, roll arc
-        c = mid(2)
-        h = 1.0
-        stars = [(-0.72, 0.55), (0.35, 0.78), (0.8, -0.2), (-0.3, -0.65), (0.15, 0.1), (-0.85, -0.35), (0.6, -0.8)]
-        g = VGroup(ok(Square(side_length=2 * h, color=WHITE, stroke_width=5).move_to(c)),
-                   *[ok(Star(n=5, outer_radius=0.09, color=WHITE, fill_opacity=1, stroke_width=4)
-                        .move_to(c + h * 0.9 * np.array([p[0], p[1], 0]))) for p in stars],
-                   ok(Arc(radius=0.6, start_angle=0, angle=1.5 * PI, arc_center=c, color=ERR, stroke_width=6)))
-        out.append(VGroup(g, cap(2, Text("roll is the weak axis", font_size=TS))))
-        return out
-
-    # ==================================================================
-    # 1 · One arrow is not enough
-    # ==================================================================
-    def ch_one_arrow(self):
-        hd = self.heading("1 · One arrow is not enough")
-        o, L = self.O1, self.L1
-        phi = ValueTracker(0.0)
-        sc = self.craft(phi)
-        sun_tip = P3(L * self.SUN_W, o)
-        sun = arrow3(o, L * self.SUN_W, SUNC)
-        l_sun = Tex(r"Sun, $\mathbf b_1$", font_size=MS, color=SUNC)
-        l_sun.move_to([-1.0 + l_sun.width / 2, sun_tip[1] + 0.5, 0])     # clear of the cone drawn later
-        eq = MathTex(r"\mathbf b_1", r"=", r"A", r"\,\mathbf r_1", font_size=60)
-        eq[0].set_color(SUNC)
-        eq.move_to([RX + 0.6, 2.0, 0])
-        rclamp(eq)
-        exp = VGroup(Tex(r"$\mathbf b_1$: measured, in B", font_size=MS, color=SUNC),
-                     Tex(r"$\mathbf r_1$: from a model, in N", font_size=MS, color=REF)).arrange(
-            DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(exp, RW - 0.6)
-        exp.move_to([RX + 0.6, 0.6, 0])
-        rclamp(exp)
-        txt = ("Your Sun sensor reports a direction in the body frame. Call it b one. A model gives the same direction in "
-               "the reference frame. Call it r one. The attitude matrix maps r one onto b one.")
-        with self.S(txt, cite="M&C §5.1, pp. 184–185, Eq. (5.1)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(sc), GrowArrow(sun)], rt=1.2)
-            self.play(FadeIn(l_sun), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(exp[1]), run_time=1.0)
-            self.play(FadeIn(exp[0]), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(Write(eq), run_time=1.5)
-
-        q = Text("one direction enough?", font_size=TX, color=SUNC).move_to([RX + 0.6, -1.4, 0])
-        with self.S("Before I show it. Is one direction enough to find the attitude?", tone="question") as t:
-            self.play(FadeIn(q), run_time=1.0)
-        self.wait(PAUSE)
-
-        spin_lab = VGroup(Text("spin about the Sun line:", font_size=TX, color=ERR),
-                          Text("the sensor sees no change", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
-        self.fitw(spin_lab, RW - 0.4)
-        spin_lab.move_to([RX + 0.6, -1.4, 0])
-        rclamp(spin_lab)
-        txt = ("Watch. Spin the spacecraft about the Sun line. The Sun stays at the same place in the body frame, so the "
-               "sensor sees no change. One direction leaves this spin free.")
-        with self.S(txt, cite="M&C §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeOut(q)], keep=[hd, sc, sun, l_sun, eq, exp], rt=0.6)
-            self.play(phi.animate.set_value(2 * PI), run_time=4.0, rate_func=smooth)
-            self.at(t, T[2][0])
-            self.play(FadeIn(spin_lab), run_time=1.0)
-
-        # the second direction: the magnetometer arrow turns with the body
-        phi.set_value(0.0)
-        mag_tip = P3(L * self.MAG_W, o)
-        field = arrow3(o, L * self.MAG_W, MAGC, sw=13, tip=0.32)
-        l_field = Text("field", font_size=TX, color=MAGC).next_to(mag_tip, LEFT, buff=0.25)
-        meas = always_redraw(lambda: arrow3(o, L * (act(self.SUN_W, phi.get_value()) @ self.MAG_W), BODY, sw=5, tip=0.2))
-        rim = ring3(o, self.SUN_W, L * self.MAG_W, color=BODY)
-        l_meas = Text("magnetometer", font_size=TX, color=BODY)
-        l_meas.move_to([RX + 0.6, -0.2, 0])
-        rclamp(l_meas)
-        two = VGroup(Text("only one angle fits", font_size=TX, color=MAGC),
-                     Text("two directions fix A", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
-        two.move_to([RX + 0.6, -1.5, 0])
-        rclamp(two)
-        txt = ("Now add the magnetometer. Its arrow is fixed to the body. As the body spins, this arrow sweeps a cone. It "
-               "points along the real field at only one angle. Two directions fix the attitude.")
-        with self.S(txt, cite="M&C §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([GrowArrow(field), FadeIn(l_field)], keep=[hd, sc, sun, l_sun, eq], rt=1.0)
-            self.play(FadeIn(meas), FadeIn(l_meas), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(phi.animate.set_value(2 * PI), Create(rim), run_time=3.2, rate_func=linear)
-            self.at(t, T[3][0])
-            self.play(Indicate(field, color=MAGC, scale_factor=1.1), FadeIn(two[0]), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(two[1]), run_time=1.0)
-
-        cnt = VGroup(Tex(r"1 unit vector: 2 numbers", font_size=MS, color=SUNC),
-                     Tex(r"attitude: 3 numbers", font_size=MS, color=WHITE),
-                     Tex(r"2 unit vectors: 4 numbers", font_size=MS, color=MAGC)).arrange(DOWN, buff=0.45)
-        self.fitw(cnt, RW - 0.4)
-        cnt.move_to([RX + 0.6, 0.0, 0])
-        rclamp(cnt)
-        txt = ("Count the numbers. A unit vector carries only two numbers of attitude information, because its length "
-               "is fixed. The attitude needs three. So two vectors give four, one more than you need.")
-        with self.S(txt, cite="M&C §5.1, p. 184; Ch. 5, pp. 183–184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(cnt[0])], keep=[hd, sc, sun, l_sun, field, l_field, meas, rim], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(cnt[1]), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(FadeIn(cnt[2]), run_time=0.9)
-
-        stat = VGroup(Text("static attitude", font_size=TX, color=SUNC),
-                      Text("determination", font_size=TX, color=SUNC),
-                      Text("one snapshot", font_size=TX),
-                      Text("no dynamics, no memory", font_size=TX),
-                      Text("usually no earlier estimate", font_size=TX)).arrange(DOWN, buff=0.35)
-        stat[1].next_to(stat[0], DOWN, buff=0.15)
-        self.fitw(stat, RW - 0.2)
-        stat.move_to([RX + 0.6, 0.0, 0])
-        rclamp(stat)
-        txt = ("This is static attitude determination. It uses one snapshot, with no dynamics and no memory. And it "
-               "usually needs no earlier estimate of the attitude.")
-        with self.S(txt, cite="M&C Ch. 5, p. 183") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(stat[0]), FadeIn(stat[1])], keep=[hd, sc, sun, l_sun, field, l_field, meas, rim], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(stat[2]), FadeIn(stat[3]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(stat[4]), run_time=1.0)
-
-        # quick check: two parallel directions
-        par = arrow3(o, 0.7 * L * self.SUN_W, MAGC, sw=9)
-        qq = VGroup(Text("both directions parallel:", font_size=TX, color=WHITE),
-                    Text("is A fixed?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
-        qq.move_to([RX + 0.6, 0.6, 0])
-        rclamp(qq)
-        with self.S("Time for a quick check. Your two directions are parallel. Is the attitude fixed?",
-                    tone="question") as t:
-            self.swap([FadeIn(par), FadeIn(qq)], keep=[hd, sc, sun, l_sun], rt=1.0)
-        self.wait(QPAUSE)
-        ans = VGroup(Text("no: the spin is free again", font_size=TX, color=ERR),
-                     Text("need two directions", font_size=TX, color=WHITE),
-                     Text("that are not parallel", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
-        self.fitw(ans, RW - 0.4)
-        ans.move_to([RX + 0.6, -1.4, 0])
-        rclamp(ans)
-        phi.set_value(0.0)
-        txt = "No. Parallel directions act like one, and leave the spin free. You need two directions that are not parallel."
-        with self.S(txt, cite="M&C §5.1, p. 184", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(phi.animate.set_value(2 * PI), FadeIn(ans[0]), run_time=3.0, rate_func=smooth)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ans[1:]), run_time=1.0)
-
-    # ==================================================================
-    # 2 · TRIAD
-    # ==================================================================
-    def triad_pic(self, o, v1, v2, s=1.0, names=(r"\mathbf v_1", r"\mathbf v_2"), tnames=True, col=WHITE,
-                  only_v=False):
-        """Two vectors and the triad built from them (t1 lies along v1)."""
-        T = triad_frame(v1, v2)
+
+def stars(runs=400, s=5 / 3600 * D, seed=1):
+    """Median error (arcsec) with two and with ten stars in a field of 10 by 10 degrees."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(runs):
+        p = rng.uniform(-5, 5, (10, 2)) * D
+        S = np.array([unit([*q, 1]) for q in p])
+        M = np.array([noisy(rng, v, s) for v in S])
+        a = Rotation.align_vectors(M[:2], S[:2], weights=[np.inf, 1])[0].magnitude()
+        out.append([a, Rotation.align_vectors(M, S)[0].magnitude()])
+    return np.degrees(np.median(out, 0)) * 3600
+
+
+TWO, TEN = stars()
+assert 50 < TWO < 60 and 15 < TEN < 18 and 2.7 < TWO / TEN < 3.5
+
+# ---------------------------------------------------------------------------- the small hill: a matrix with two rows
+K2 = np.array([[2, 1], [1, 2.0]])
+
+
+def height(a):
+    q = np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])
+    return np.einsum("i...,ij,j...->...", q, K2, q)
+
+
+_d = np.array([1, 1]) / np.sqrt(2)
+assert height(0) == 2 and np.isclose(height(45), 3) and np.allclose(K2 @ _d, 3 * _d) and np.linspace(0, 180, 181)[height(np.linspace(0, 180, 181)).argmax()] == 45
+
+
+# ---------------------------------------------------------------------------- two arrows with the same error: the worst error, in units of one arrow
+def worst(deg):
+    b = np.array([[1, 0, 0], [np.cos(deg * D), np.sin(deg * D), 0]])
+    return np.sqrt(np.linalg.eigvalsh(np.linalg.inv(sum(np.eye(3) - np.outer(v, v) for v in b))).max())
+
+
+assert np.isclose(worst(90), 1) and round(worst(20)) == 4 and round(worst(5)) == 16
+assert 360 * 180 * 360 > 2e7
+
+
+class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ shared pictures
+    def church(self, x, y, k=1.0):
+        return VGroup(Rectangle(width=1.0, height=.6, stroke_width=0, fill_color=GREY_A, fill_opacity=1).move_to([.25, .3, 0]), Rectangle(width=.4, height=1.0, stroke_width=0, fill_color=WHITE, fill_opacity=1).move_to([-.35, .5, 0]),
+                      Polygon([-.6, 1.0, 0], [-.1, 1.0, 0], [-.35, 1.55, 0], stroke_width=0, fill_color=RED, fill_opacity=1), Polygon([-.15, .6, 0], [.85, .6, 0], [.35, .95, 0], stroke_width=0, fill_color=RED_E, fill_opacity=1)).scale(k).move_to([x, y, 0])
+
+    def lake(self, x, y, k=1.0):
+        return VGroup(Ellipse(width=1.5, height=.7, stroke_width=0, fill_color=LAKE, fill_opacity=1), Ellipse(width=.8, height=.5, stroke_width=0, fill_color=LAKE, fill_opacity=1).shift([.5, .18, 0])).scale(k).move_to([x, y, 0])
+
+    def mast(self, x, y, k=1.0):
+        return VGroup(Polygon([-.28, 0, 0], [.28, 0, 0], [.08, 1.3, 0], [-.08, 1.3, 0], stroke_width=0, fill_color=GREY_B, fill_opacity=1), Dot([0, 1.35, 0], radius=.13, color=RED)).scale(k).move_to([x, y, 0])
+
+    def marks(self, deg, R, o, k=.6, only=(0, 1, 2)):
+        """Church, lake and tower around o, for somebody who looks deg to the east of north (up)."""
         g = VGroup()
-        a1 = arrow3(o, unit(v1), SUNC, s)
-        a2 = arrow3(o, unit(v2), MAGC, s)
-        l1 = self.vec_label(names[0], P3(unit(v1), o, s), SUNC, 0.45 * unit(P3(unit(v1), o, s) - o + 0.001))
-        l2 = self.vec_label(names[1], P3(unit(v2), o, s), MAGC, 0.45 * unit(P3(unit(v2), o, s) - o + 0.001))
-        g.add(a1, a2, l1, l2)
-        if only_v:
-            return g
-        a_t2 = arrow3(o, T[:, 1], col, s)
-        a_t3 = arrow3(o, T[:, 2], col, s)
-        g.add(a_t2, a_t3)
-        if tnames:
-            for k, a in ((1, a_t2), (2, a_t3)):
-                tip = P3(T[:, k], o, s)
-                g.add(self.vec_label(rf"\mathbf t_{k + 1}", tip, col, 0.42 * unit(tip - o + 0.001)))
+        for j in only:
+            a = np.radians(90 - (ON_MAP[j] - deg))
+            g.add((self.church, self.lake, self.mast)[j](o[0] + R * np.cos(a), o[1] + R * np.sin(a), k))
         return g
 
-    def ch_triad(self):
-        hd = self.heading("2 · TRIAD")
-        o, s = np.array([-3.2, -0.3, 0.0]), 2.3
-        V1, V2 = self.SUN_W, self.MAG_W
-        base = self.triad_pic(o, V1, V2, s, only_v=True)
-        info = VGroup(Text("TRIAD", font_size=40, color=SUNC, weight="BOLD"),
-                      Text("Black, 1964", font_size=TX, color=GREY_B),
-                      Text("first published method", font_size=TX),
-                      Text("exactly two vectors", font_size=TX)).arrange(DOWN, buff=0.3)
-        info.move_to([RX + 0.5, 0.6, 0])
-        rclamp(info)
-        txt = "Triad was the first published method of its kind. It uses exactly two vectors."
-        with self.S(txt, cite="M&C Ch. 5, p. 183; §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(base), FadeIn(info[0:2])], rt=1.2)
-            self.play(FadeIn(info[2]), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(info[3]), run_time=0.8)
+    def paper(self, o, deg=0.0, k=1.0):
+        """The map, turned by deg to the right."""
+        o = pic(o)
+        g = VGroup(RoundedRectangle(width=4.2, height=4.0, corner_radius=.15, color=WHITE, fill_color="#5b5237", fill_opacity=1, stroke_width=4),
+                   self.church(1.35, .45, .5), self.lake(.15, 1.35, .6), self.mast(-1.05, 1.0, .6), arrow2([-1.5, -1.6, 0], [-1.5, -.5, 0], RED, sw=7), txt("N", 34, RED).move_to([-1.05, -.85, 0]), Dot(ORIGIN, radius=.12, color=EST))
+        return g.scale(k).rotate(-np.radians(deg), about_point=ORIGIN).shift(o)
 
-        full = self.triad_pic(o, V1, V2, s)
-        Tm = triad_frame(V1, V2)
-        f = VGroup(MathTex(r"\mathbf t_1 = \frac{\mathbf v_1}{\|\mathbf v_1\|}", font_size=MS),
-                   MathTex(r"\mathbf t_2 = \frac{\mathbf v_1 \times \mathbf v_2}{\|\mathbf v_1 \times \mathbf v_2\|}",
-                           font_size=MS),
-                   MathTex(r"\mathbf t_3 = \mathbf t_1 \times \mathbf t_2", font_size=MS)).arrange(
-            DOWN, aligned_edge=LEFT, buff=0.35)
-        self.fitw(f, RW - 0.2)
-        f.move_to([RX + 0.4, 0.3, 0])
-        rclamp(f)
-        t1lab = self.vec_label(r"\mathbf v_1 = \mathbf t_1", P3(V1, o, s), SUNC, np.array([0.75, 0.3, 0]))
-        txt = ("It builds a new frame from the two vectors. The first axis is the first vector. The second axis "
-               "lies along their cross product. The last axis completes a right handed set.")
-        with self.S(txt, cite="M&C §5.1, p. 185, Eq. (5.5)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([], keep=[hd, base], rt=0.6)
-            self.at(t, T[1][0])
-            self.play(Write(f[0]), ReplacementTransform(base[2], t1lab), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Write(f[1]), GrowArrow(full[4]), FadeIn(full[6]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Write(f[2]), GrowArrow(full[5]), FadeIn(full[7]), run_time=1.5)
-
-        # once in N, once in B
-        oL, oR, s2 = np.array([-3.9, -0.6, 0.0]), np.array([2.9, -0.6, 0.0]), 1.75
-        A_draw = A_axis([0.2, 0.3, 1.0], 75 * D2R)      # a drawing attitude chosen so both triads read well
-        refp = self.triad_pic(oL, V1, V2, s2, names=(r"\mathbf r_1", r"\mathbf r_2"), col=REF, tnames=False)
-        bodp = self.triad_pic(oR, A_draw @ V1, A_draw @ V2, s2, names=(r"\mathbf b_1", r"\mathbf b_2"), col=BODY,
-                              tnames=False)
-        capL = Text("reference triad, in N", font_size=TS, color=REF).move_to([oL[0], -2.75, 0])
-        capR = Text("body triad, in B", font_size=TS, color=BODY).move_to([oR[0], -2.75, 0])
-        bend = ok(CurvedArrow(np.array([-1.6, 1.8, 0]), np.array([0.8, 1.8, 0]), angle=-0.6, color=WHITE,
-                              stroke_width=6))
-        mapf = MathTex(r"A\,\mathbf t_i^{(r)} = \mathbf t_i^{(b)}", font_size=MS).move_to([-0.4, 2.45, 0])
-        txt = ("Do this twice, once with the body vectors, and once with the reference vectors. The attitude must turn "
-               "each reference axis onto its body partner. How to write A from the two triads is your first exercise.")
-        with self.S(txt, cite="M&C §5.1, p. 185, Eqs. (5.3)–(5.4)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(refp), FadeIn(capL)], keep=[hd], rt=1.0)
-            self.play(FadeIn(bodp), FadeIn(capR), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(bend), Write(mapf), run_time=1.5)
-
-        # what happens to an error in the second vector
-        delta = ValueTracker(0.0)
-
-        def v2now():
-            return act(V1, delta.get_value()) @ V2
-        ghost = VGroup(arrow3(o, Tm[:, 1], GREY_D, s, sw=5), arrow3(o, Tm[:, 2], GREY_D, s, sw=5))
-        live = always_redraw(lambda: VGroup(
-            arrow3(o, v2now(), MAGC, s),
-            arrow3(o, triad_frame(V1, v2now())[:, 1], WHITE, s),
-            arrow3(o, triad_frame(V1, v2now())[:, 2], WHITE, s)))
-        a_v1 = arrow3(o, V1, SUNC, s)
-        l_v1 = self.vec_label(r"\mathbf t_1 = \mathbf b_1", P3(V1, o, s), SUNC, np.array([0.95, 0.25, 0]))
-        q = VGroup(Text("the field has an error", font_size=TX),
-                   Text("where does it go?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
-        self.fitw(q, RW - 0.2)
-        q.move_to([RX + 0.5, 1.6, 0])
-        rclamp(q)
-        txt = "Before I show it. The field reading has an error. Where does that error go?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(a_v1), FadeIn(l_v1), FadeIn(live), FadeIn(q)], keep=[hd], rt=1.0)
-        self.wait(PAUSE)
-        res = VGroup(MathTex(r"A\,\mathbf r_1 = \mathbf b_1\ \ \text{exactly}", font_size=MS, color=SUNC),
-                     Text("a turn about b₁", font_size=TX, color=WHITE),
-                     Text("(error exaggerated)", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
-        self.fitw(res, RW - 0.2)
-        res.move_to([RX + 0.5, -0.9, 0])
-        rclamp(res)
-        txt = ("The first axis is the Sun vector, exactly. So the field error can only turn the triad about the Sun "
-               "line. Triad trusts its first vector completely.")
-        with self.S(txt, cite="M&C §5.1, p. 185") as t:
-            T = self.sent_times(t, txt)
-            self.add(ghost)
-            self.play(FadeIn(res[0]), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(delta.animate.set_value(35 * D2R), FadeIn(res[1:]), run_time=2.0)
-            self.play(Indicate(a_v1, color=SUNC, scale_factor=1.1), run_time=1.0)
-
-        # the order matters: twenty thousand snapshots
-        y1, y2, x0, k = 0.4, -0.9, -3.2, 3.6
-        b_sf = ok(Rectangle(width=k * RMS_SF, height=0.6, stroke_width=0, fill_color=SUNC, fill_opacity=1))
-        b_mf = ok(Rectangle(width=k * RMS_MF, height=0.6, stroke_width=0, fill_color=MAGC, fill_opacity=1))
-        b_sf.move_to([x0 + k * RMS_SF / 2, y1, 0])
-        b_mf.move_to([x0 + k * RMS_MF / 2, y2, 0])
-        lab_sf = Text("Sun first", font_size=TX, color=SUNC).next_to([x0, y1, 0], LEFT, buff=0.25)
-        lab_mf = Text("field first", font_size=TX, color=MAGC).next_to([x0, y2, 0], LEFT, buff=0.25)
-        v_sf = Text(f"{RMS_SF:.1f}°", font_size=TX).next_to(b_sf, RIGHT, buff=0.2)
-        v_mf = Text(f"{RMS_MF:.1f}°", font_size=TX).next_to(b_mf, RIGHT, buff=0.2)
-        top = VGroup(Text(f"{NMC} simulated snapshots · RMS attitude error", font_size=TS, color=GREY_B),
-                     Text("Sun sensor 0.1° · magnetometer 1°", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
-        self.fitw(top, CX1 - CX0 - 0.6)
-        top.move_to([0, 2.1, 0])
-        rule = Text("put the more accurate sensor first", font_size=TX, color=SUNC).move_to([0, -2.4, 0])
-        txt = ("Let's test the order with many simulated snapshots. The Sun sensor has an error of zero point "
-               "one degrees, the magnetometer one degree. With the Sun first, the typical error is one point one "
-               "degrees. With the field first, it is one point five.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(top)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(GrowFromEdge(b_sf, LEFT), FadeIn(lab_sf), run_time=1.0)
-            self.play(FadeIn(v_sf), run_time=0.6)
-            self.at(t, T[3][0])
-            self.play(GrowFromEdge(b_mf, LEFT), FadeIn(lab_mf), run_time=1.0)
-            self.play(FadeIn(v_mf), run_time=0.6)
-        with self.S("So put the more accurate sensor first.", cite="M&C §5.1, p. 185", tone="key") as t:
-            self.play(FadeIn(rule), run_time=1.0)
-
-        # quick check: ten stars
-        c = np.array([-2.6, -0.2, 0.0])
-        h = 2.3
-        STAR10 = [(-0.75, 0.6), (-0.2, 0.82), (0.45, 0.7), (0.82, 0.15), (0.55, -0.4), (0.0, -0.1), (-0.5, -0.25),
-                  (-0.85, -0.7), (0.2, -0.78), (0.78, -0.82)]
-        fov = ok(Square(side_length=2 * h, color=WHITE, stroke_width=5).move_to(c))
-        stars = VGroup(*[ok(Star(n=5, outer_radius=0.14, color=WHITE, fill_opacity=1, stroke_width=4)
-                            .move_to(c + h * 0.9 * np.array([p[0], p[1], 0]))) for p in STAR10])
-        qq = VGroup(Text("a star tracker sees 10 stars", font_size=TX),
-                    Text("how many can TRIAD use?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
-        self.fitw(qq, RW - 0.2)
-        qq.move_to([RX + 0.5, 1.4, 0])
-        rclamp(qq)
-        with self.S("Time for a quick check. A star tracker sees ten stars. How many can Triad use?",
-                    tone="question") as t:
-            self.swap([FadeIn(fov), FadeIn(stars), FadeIn(qq)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
-        ans = VGroup(Text("two, with no weights", font_size=TX, color=SUNC),
-                     Text("trusts the first completely", font_size=TX),
-                     Text("best sensor first", font_size=TX)).arrange(DOWN, buff=0.25)
-        self.fitw(ans, RW - 0.2)
-        ans.move_to([RX + 0.5, -1.1, 0])
-        rclamp(ans)
-        rings = VGroup(*[ok(Circle(radius=0.3, color=SUNC, stroke_width=6).move_to(stars[i])) for i in (1, 4)])
-        txt = ("Only two. Triad uses exactly two vectors, and gives them no weights. It trusts the first one "
-               "completely, so put your best sensor first.")
-        with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Create(rings), FadeIn(ans[0]), *[st.animate.set_opacity(0.35) for i, st in enumerate(stars)
-                                                     if i not in (1, 4)], run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ans[1:]), run_time=1.0)
-
-    # ==================================================================
-    # 3 · Wahba's problem
-    # ==================================================================
-    def ch_wahba(self):
-        hd = self.heading("3 · Wahba's problem")
-        c, R = np.array([-3.4, -0.2, 0.0]), 2.1
-        phi = ValueTracker(0.0)
-        circ = ok(Circle(radius=R, color=GREY_D, stroke_width=4).move_to(c))
-        meas = VGroup(*[arrow2(c, c + R * dirv(a), BODY) for a in MEAS_ANG])
-
-        def cand():
-            return VGroup(*[arrow2(c, c + R * dirv(a + phi.get_value()), REF, sw=6) for a in REF_ANG])
-
-        def gaps():
-            return VGroup(*[ok(Line(c + R * dirv(a + phi.get_value()), c + R * dirv(m), color=ERR, stroke_width=8))
-                            for a, m in zip(REF_ANG, MEAS_ANG)])
-        cand_m = always_redraw(cand)
-        gaps_m = always_redraw(gaps)
-        leg = VGroup(VGroup(ok(Line(ORIGIN, 0.6 * RIGHT, color=BODY, stroke_width=8)),
-                            MathTex(r"\mathbf b_i\ \text{measured}", font_size=MS, color=BODY)).arrange(RIGHT, buff=0.2),
-                     VGroup(ok(Line(ORIGIN, 0.6 * RIGHT, color=REF, stroke_width=8)),
-                            MathTex(r"A\,\mathbf r_i\ \text{candidate}", font_size=MS, color=REF)).arrange(RIGHT, buff=0.2),
-                     VGroup(ok(Line(ORIGIN, 0.6 * RIGHT, color=ERR, stroke_width=8)),
-                            Text("misfit", font_size=TX, color=ERR)).arrange(RIGHT, buff=0.2)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(leg, RW - 0.4)
-        leg.move_to([RX + 0.3, 1.55, 0])
-        rclamp(leg)
-        sk = Text("sketch: turns in a plane", font_size=TS, color=GREY_B).move_to([c[0], -2.85, 0])
-        txt = ("Now you have many vectors, and some are better than others. Picture it in a plane. Blue arrows are the "
-               "measurements. Grey arrows are the reference vectors, turned by a candidate attitude. The red gaps are "
-               "the misfits.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(circ), FadeIn(sk)], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(LaggedStart(*[GrowArrow(a) for a in meas], lag_ratio=0.3), FadeIn(leg[0]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(cand_m), FadeIn(leg[1]), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(gaps_m), FadeIn(leg[2]), run_time=1.0)
-
-        # the loss as the candidate turns
-        px0, py0, kx, ky = 0.9, -2.5, 5.0 / 80.0, 2.7 / LOSS.max()
-        lift = 0.3                                          # keeps the curve's minimum off the x axis
-        axes = VGroup(ok(arrow2([px0, py0, 0], [px0 + 5.5, py0, 0], NC, 5, 0.2)),
-                      ok(arrow2([px0, py0, 0], [px0, py0 + 3.4, 0], NC, 5, 0.2)))
-        xl = MathTex(r"\text{turn}", font_size=MS, color=NC).move_to([px0 + 5.0, py0 - 0.4, 0])
-        yl = MathTex(r"L", font_size=MS, color=NC).move_to([px0 - 0.35, py0 + 3.1, 0])
-
-        def curve_to(p):
-            pts = [[px0 + kx * x, py0 + lift + ky * y, 0] for x, y in zip(PHIS, LOSS) if x <= p + 1e-9]
-            if len(pts) < 2:
-                pts = [pts[0], pts[0]]
-            return polyline(pts, WHITE, 6)
-        crv = always_redraw(lambda: curve_to(phi.get_value()))
-        dot = always_redraw(lambda: ok(Dot([px0 + kx * phi.get_value(), py0 + lift + ky * loss2(phi.get_value()), 0],
-                                           radius=0.11, color=SUNC)))
-        best = Text("best fit", font_size=TX, color=SUNC).move_to([px0 + kx * PHI_BEST, py0 + lift + 0.9, 0])
-        txt = ("Turn the candidate, and add up the squared gaps. The total falls to a minimum, then rises again. The "
-               "best attitude sits at the bottom.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(xl), FadeIn(yl), FadeIn(crv), FadeIn(dot)],
-                      keep=[hd, circ, meas, cand_m, gaps_m, sk], rt=1.0)
-            self.play(phi.animate.set_value(80.0), run_time=4.0, rate_func=linear)
-            full = curve_to(80.0)
-            self.remove(crv)
-            self.add(full)
-            self.at(t, T[2][0])
-            self.play(phi.animate.set_value(PHI_BEST), FadeIn(best), run_time=1.6)
-
-        f = VGroup(MathTex(r"L(A) = \tfrac12 \sum_i w_i\, \|\mathbf b_i - A\,\mathbf r_i\|^2", font_size=MS),
-                   MathTex(r"A^TA = I,\quad \det A = +1", font_size=MS, color=GREY_B)).arrange(DOWN, buff=0.4)
-        self.fitw(f, RW - 0.2)
-        f.move_to([RX + 0.3, 0.9, 0])
-        rclamp(f)
-        who = Text("Grace Wahba, 1965", font_size=TX, color=SUNC).move_to([RX + 0.3, -1.0, 0])
-        txt = ("This is Wahba's problem, posed one year after Triad. Find the rotation that minimizes the weighted "
-               "squared misfits. And A must stay a rotation, with its transpose as its inverse and a determinant of "
-               "plus one.")
-        with self.S(txt, cite="M&C Ch. 5, p. 183; §5.2, p. 186, Eq. (5.7)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(who)], keep=[hd, circ, meas, cand_m, gaps_m, sk], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(f[0]), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(f[1]), run_time=1.0)
-
-        # weights
-        qw = VGroup(MathTex(r"\sigma_2 = 3\,\sigma_1", font_size=MS, color=MAGC),
-                    Text("how much less weight?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.3)
-        qw.move_to([RX + 0.3, -1.4, 0])
-        rclamp(qw)
-        with self.S("Before I show it. One sensor has three times the noise. How much less weight should it get?",
-                    tone="question") as t:
-            self.swap([FadeIn(qw)], keep=[hd, circ, meas, cand_m, gaps_m, sk, f], rt=1.0)
-        self.wait(PAUSE)
-        wf = MathTex(r"w_i = \frac{1}{\sigma_i^2}", font_size=60, color=SUNC).move_to([RX - 1.5, -1.3, 0])
-        wr = MathTex(rf"w_1 : w_2 = {W_RATIO:.0f} : 1", font_size=MS).move_to([RX + 1.5, -1.3, 0])
-        txt = ("Nine times less. The weight is one over the noise variance. With these weights, the answer is also "
-               "the best estimate.")
-        with self.S(txt, cite="M&C §5.5.2, pp. 206–207, Eq. (5.112)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(wr)], keep=[hd, circ, meas, cand_m, gaps_m, sk, f], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(wf), run_time=1.2)
-
-        g = VGroup(MathTex(r"\min L \iff \max\ \operatorname{tr}(A\,B^T)", font_size=MS),
-                   MathTex(r"B = \sum_i w_i\,\mathbf b_i\,\mathbf r_i^T", font_size=MS, color=SUNC),
-                   Text("attitude profile matrix · 3×3", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.4)
-        self.fitw(g, CX1 - CX0 - 0.6)
-        g.move_to([0, 0.2, 0])
-        txt = ("For unit vectors, expand the square. Then minimizing the loss is the same as maximizing one number, the "
-               "trace of A times B transpose. B is the attitude profile matrix. It packs every vector and weight into "
-               "one three by three matrix.")
-        with self.S(txt, cite="M&C §5.2, p. 186, Eqs. (5.8)–(5.11)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(g[0])], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Write(g[1]), run_time=1.4)
-            self.at(t, T[3][0])
-            self.play(FadeIn(g[2]), run_time=0.9)
-        with self.S("Wahba's problem asks for the rotation that best fits all the weighted vectors.",
-                    cite="M&C §5.2, p. 186", tone="key") as t:
-            self.play(Indicate(g[0], color=SUNC, scale_factor=1.08), run_time=1.5)
-
-    # ==================================================================
-    # 4 · Davenport's q method
-    # ==================================================================
-    def eig_bars(self, lam, x0, y0, w=0.75, gap=0.35, k=1.6, top=SUNC, tie=False):
+    def rays(self, o, L, deg, color, dashed=False, sw=8, only=(0, 1, 2), off=(0, 0, 0)):
+        """Arrows to the landmarks, for somebody who looks deg to the east of north (up is where they look)."""
         g = VGroup()
-        base = ok(Line([x0 - 0.2, y0, 0], [x0 + 4 * w + 3 * gap + 0.2, y0, 0], color=NC, stroke_width=4))
-        g.add(base)
-        for i, l in enumerate(lam):
-            hgt = max(abs(l) * k, 0.02)
-            col = top if (i == 3 or (tie and i == 2)) else GREY_B
-            r = ok(Rectangle(width=w, height=hgt, stroke_width=0, fill_color=col, fill_opacity=1))
-            r.move_to([x0 + w / 2 + i * (w + gap), y0 + np.sign(l) * hgt / 2, 0])
-            g.add(r)
+        for j in only:
+            a = np.radians(90 - (ON_MAP[j] - deg - off[j]))
+            q = pic(o) + L * np.array([np.cos(a), np.sin(a), 0])
+            g.add(DashedLine(pic(o), q, color=color, stroke_width=sw, dash_length=.16) if dashed else arrow2(pic(o), q, color, sw=sw))
         return g
 
-    def ch_qmethod(self):
-        hd = self.heading("4 · Davenport's q method")
-        f1 = MathTex(r"\operatorname{tr}\big(A(q)\,B^T\big)", r"=", r"q^T K\, q", font_size=60)
-        f1[2].set_color(SUNC)
-        f1.move_to([0, 1.6, 0])
-        quad = Text("A(q) is quadratic in q", font_size=TX, color=GREY_B).move_to([0, 0.4, 0])
-        txt = ("How do you find that best rotation? Davenport wrote A in terms of the quaternion. A of q is quadratic "
-               "in q, so the gain becomes a quadratic form, q transpose K q.")
-        with self.S(txt, cite="M&C §2.9.3, p. 46; §5.3.1, p. 187, Eqs. (5.16)–(5.17)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd)], rt=0.8)
-            self.at(t, T[1][0])
-            self.play(Write(f1[0]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(quad), Write(f1[1:]), run_time=1.4)
+    def you(self, o):
+        o = pic(o)
+        return VGroup(Circle(.22, color=EST, fill_color=EST, fill_opacity=1).move_to(o), Triangle(color=EST, fill_color=EST, fill_opacity=1).scale(.13).move_to(o + .36 * UP))
 
-        Km = MathTex(r"K = \begin{bmatrix} B + B^T - \operatorname{tr}(B)\, I_3 & \mathbf z \\ "
-                     r"\mathbf z^T & \operatorname{tr}(B) \end{bmatrix}", font_size=MS)
-        Km.move_to([0, -0.9, 0])
-        zc = VGroup(Tex(r"$\mathbf z$: from $B - B^T$", font_size=MS, color=SUNC),
-                    Text("its exact signs: your exercise", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.15)
-        zc.move_to([0, -2.5, 0])
-        txt = ("K is a symmetric four by four matrix, built only from B. Its vector z comes from the antisymmetric part "
-               "of B. The exact signs depend on the convention, and finding them is your exercise.")
-        with self.S(txt, cite="M&C §5.3.1, pp. 187–188, Eqs. (5.17)–(5.18)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeOut(quad), Write(Km)], keep=[hd, f1], rt=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(zc[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(zc[1]), run_time=1.0)
+    def corner(self, at, R=np.eye(3), k=1.5, colors=(EST, CLOUD, GREEN), names=(None, None, None), sw=11):
+        """Three edges at right angles; the rows of R are the edges."""
+        v = View(25, 24).at(at, k)
+        return frame3(v, lambda: R, list(names), list(colors), sw=sw, live=False)
 
-        # a 2-D sketch: a quadratic form on the unit circle
-        c = np.array([-3.4, -0.35, 0.0])
-        kr = 2.35 / max(_f2)
-        circ = ok(Circle(radius=1.0, color=GREY_D, stroke_width=4).move_to(c))
-        phi = ValueTracker(0.0)
+    TURN = R3(.55) @ R1(-.5)
+    CUT = View(25, 24)
 
-        def fval(p):
-            x = np.array([np.cos(p), np.sin(p)])
-            return float(x @ K2 @ x)
-        xv = always_redraw(lambda: arrow2(c, c + dirv(np.degrees(phi.get_value())), BODY, sw=7, tip=0.2))
-        ray = always_redraw(lambda: arrow2(c, c + kr * fval(phi.get_value()) * dirv(np.degrees(phi.get_value())),
-                                           SUNC, sw=5, tip=0.2, opacity=0.9))
+    def wood(self, at, k=1.3, R=np.eye(3)):
+        """Three walls of a wooden corner."""
+        v = View(25, 24).at(at, k)
+        O = np.zeros(3)
+        g = VGroup()
+        for (i, j), c in (((0, 1), "#8a6a3e"), ((1, 2), "#a58049"), ((0, 2), "#6f5530")):
+            g.add(Polygon(*[v.p(q) for q in (O, R[i], R[i] + R[j], R[j])], color=WHITE, stroke_width=3, fill_color=c, fill_opacity=.95))
+        return g
 
-        def trace_to(p):
-            ps = np.linspace(0, max(p, 1e-3), max(2, int(120 * p / (2 * PI)) + 2))
-            return polyline([c + kr * fval(a) * dirv(np.degrees(a)) for a in ps], SUNC, 6)
-        trc = always_redraw(lambda: trace_to(phi.get_value()))
-        sk = VGroup(Text("2-D sketch", font_size=TS, color=GREY_B),
-                    MathTex(r"\max_{\|\mathbf x\| = 1}\ \mathbf x^T K_2\, \mathbf x", font_size=MS)).arrange(DOWN, buff=0.3)
-        sk.move_to([RX + 0.3, 1.7, 0])
-        rclamp(sk)
-        with self.S("Before I show it. Which unit q makes q transpose K q largest?", tone="question") as t:
-            self.swap([FadeIn(circ), FadeIn(xv), FadeIn(sk)], keep=[hd], rt=1.0)
-        self.wait(PAUSE)
-        e_ang = EIG2_ANG
-        eline = dashed(c - 2.7 * dirv(e_ang), c + 2.7 * dirv(e_ang), WHITE, 5)
-        elab = Text("top eigenvector", font_size=TX, color=WHITE).move_to([RX + 0.3, -0.1, 0])
-        larrow = ok(arrow2([elab.get_left()[0] - 0.15, -0.1, 0], c + 2.75 * dirv(e_ang) + np.array([0.15, 0.0, 0]), WHITE, 5, 0.2))
-        txt = ("In two dimensions you can see it. Sweep a unit vector around the circle, and draw the value of the "
-               "quadratic form. It peaks along one special direction, the eigenvector with the largest eigenvalue.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.add(trc, ray)
-            self.at(t, T[1][0])
-            self.play(phi.animate.set_value(2 * PI), run_time=5.0, rate_func=linear)
-            self.at(t, T[2][0])
-            self.play(Create(eline), FadeIn(elab), GrowArrow(larrow), run_time=1.4)
-            self.play(phi.animate.set_value(2 * PI + e_ang * D2R), run_time=1.2)
+    def boxes(self, vals, at, w=1.15, h=.95, size=44, color=EST, hot=()):
+        """A table with 3 x 3 cells."""
+        o = pic(at)
+        g = VGroup()
+        for i in range(3):
+            for j in range(3):
+                q = o + np.array([(j - 1) * w, (1 - i) * h, 0])
+                on = (i, j) in hot
+                g.add(Rectangle(width=w, height=h, color=color, stroke_width=4, fill_color=EST, fill_opacity=.35 if on else 0).move_to(q))
+                s = vals[i][j]
+                if s != "":
+                    g.add(txt(s, size, WHITE if on else GREY_B).move_to(q))
+        return g
 
-        res = VGroup(Tex(r"4-D: $\hat q$ = eigenvector of $K$", font_size=MS, color=SUNC),
-                     Tex(r"for its largest eigenvalue", font_size=MS, color=SUNC)).arrange(DOWN, buff=0.2)
-        self.fitw(res, RW - 0.2)
-        res.move_to([RX + 0.3, -1.9, 0])
-        rclamp(res)
-        txt = ("The same holds in four dimensions. The optimal quaternion is the eigenvector of K for its largest "
-               "eigenvalue.")
-        with self.S(txt, cite="M&C §5.3.1, p. 188, Eq. (5.23)") as t:
-            self.play(FadeIn(res), run_time=1.2)
+    def loss_plot(self, o=(-5.4, -2.2), w=7.4, h=4.3):
+        g, P = self.graph((20, 42), (0, 330), (), xname="guess in degrees", o=o, w=w, h=h, yname="loss")
+        g[2].move_to(P(31, 0) + .95 * DOWN)
+        for v in (20, 31, 40):
+            g.add(txt(str(v), 34, GREY_B).move_to(P(v, 0) + .38 * DOWN))
+        x = np.linspace(20.7, 41.4, 80)
+        return g, P, self.curve(P, x, loss(x), EST, 8)
 
-        # one snapshot with three vectors
-        x0, y0 = -5.6, -0.1
-        bars = self.eig_bars(LAM4, x0, y0)
-        lam_l = MathTex(r"\lambda_{\max}", font_size=MS, color=SUNC).next_to(bars[4], UP, buff=0.15)
-        bcap = Text("eigenvalues of K", font_size=TS, color=GREY_B).move_to([x0 + 2.0, -2.45, 0])
-        sig = Text("Sun 0.1° · field 1° · star 0.2°", font_size=TS, color=GREY_B).move_to([0, 2.35, 0])
-        qh = VGroup(MathTex(r"\hat q", font_size=MS, color=SUNC), col_vector(Q4S)).arrange(DOWN, buff=0.2)
-        qt = VGroup(MathTex(r"q_{\text{true}}", font_size=MS, color=GREY_B), col_vector(QTS)).arrange(DOWN, buff=0.2)
-        cols = VGroup(qh, qt).arrange(RIGHT, buff=0.8).move_to([2.6, 0.0, 0])
-        err = Text(f"attitude error {ERR4:.1f}°", font_size=TX, color=SUNC).move_to([2.6, -2.45, 0])
-        txt = ("Let's run it on one snapshot with three vectors, the Sun, the field and one star. Numpy's eigenvalue solver returns "
-               "four eigenvalues. Take the eigenvector of the largest. Its attitude is just zero point one degrees "
-               "from the truth.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(sig)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(bars), FadeIn(bcap), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(lam_l), FadeIn(qh), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(qt), FadeIn(err), run_time=1.2)
+    # ============================================================ opening
+    def p_open_1(self, t):
+        o = (-3.2, -1.9)
+        self.show([FadeIn(self.you(o))], rt=.4)
+        t.at("a map in your hands", FadeIn(m := self.paper((3.4, -.2), 40, 1.0)))
+        t.at("a church over there", FadeIn(self.marks(LOOK, 3.6, o, .8, (0,))))
+        t.at("a lake over there", FadeIn(self.marks(LOOK, 3.6, o, .8, (1,))))
+        t.at("you turn the map", m.animate.rotate(np.radians(40 + 31), about_point=np.array([3.4, -.2, 0])), rt=1.8)
 
-        # quick check: parallel vectors
-        x1 = -1.9
-        barp = self.eig_bars(LAM_PAR, x1, -1.0, k=0.95, tie=True)
-        qq = VGroup(Text("two parallel vectors:", font_size=TX),
-                    Text("what happens to the top eigenvalues?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
-        self.fitw(qq, CX1 - CX0 - 0.6)
-        qq.move_to([0, 2.1, 0])
-        bcp = Text("eigenvalues of K", font_size=TS, color=GREY_B).move_to([x1 + 2.0, -2.45, 0])
-        with self.S("Time for a quick check. The two vectors are parallel. What happens to the top eigenvalues?",
-                    tone="question") as t:
-            self.swap([FadeIn(qq)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
-        tie = Text("a tie: the data do not fix the attitude", font_size=TX, color=ERR)
-        self.fitw(tie, CX1 - CX0 - 0.6)
-        tie.move_to([0, 0.75, 0])
-        txt = "They tie. Then the answer is not unique, because the data cannot fix the attitude."
-        with self.S(txt, cite="M&C §5.3.1, p. 189") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(barp), FadeIn(bcp), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(tie), run_time=1.0)
+    def p_open_2(self, t):
+        s = sat((-3.4, .2, 0), 3.0)
+        self.show([FadeIn(s)], rt=.4)
+        t.at("it's tumbling", s.animate.rotate(1.9), rt=1.6)
+        t.at("how fast it turns", FadeIn(T("gyro: how fast", 3.0, 1.0, 50, GREEN)))
+        t.at("where the satellite is pointing", FadeIn(T("but from where?", 3.0, -.4, 50, RED)))
 
-        hist = VGroup(
-            VGroup(Text("1979 · MAGSAT", font_size=TX, color=GREY_B),
-                   Text("4×4 eigenproblem: too slow", font_size=TX)).arrange(DOWN, buff=0.15),
-            VGroup(Text("QUEST (Shuster)", font_size=TX, color=SUNC),
-                   Text("Newton–Raphson on the", font_size=TX),
-                   Text("characteristic equation of K", font_size=TX)).arrange(DOWN, buff=0.15),
-            VGroup(Text("today: robust eigen solvers", font_size=TX, color=GREY_B),
-                   Text("numpy.linalg.eigh is fine", font_size=TX, color=BODY)).arrange(DOWN, buff=0.15),
-        ).arrange(DOWN, buff=0.5)
-        self.fitw(hist, CX1 - CX0 - 0.6)
-        hist.move_to([0, -0.15, 0])
-        txt = ("Early computers could not run the q method often enough for Magsat. So Quest "
-               "finds the largest eigenvalue by Newton Raphson iteration on the characteristic equation. Today, the "
-               "book still calls Davenport's method the best choice, when a robust eigenvalue solver is available.")
-        with self.S(txt, cite="M&C §5.3.2, pp. 189–191; §5.3.1, p. 189; Ch. 1, p. 2") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hist[0])], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(hist[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(hist[2]), run_time=1.0)
-        key = MathTex(r"\hat q = \text{eigenvector of } K \text{ for } \lambda_{\max}", font_size=MS, color=SUNC)
-        self.fitw(key, CX1 - CX0 - 0.6)
-        key.move_to([0, 0.0, 0])
-        with self.S("The best quaternion is the eigenvector of K with the largest eigenvalue.",
-                    cite="M&C §5.3.1, p. 188, Eq. (5.23)", tone="key") as t:
-            self.swap([FadeIn(key)], keep=[hd], rt=1.0)
+    def p_open_3(self, t):
+        o = np.array([-1.6, -.6, 0])
+        self.show([FadeIn(sat(o, 1.8))], rt=.4)
+        for cue, q, s, c in (("There's the sun", (3.0, 2.0), "sun", EST), ("There's the magnetic field", (-4.6, 1.6), "field", "#ff8a80"), ("There are the stars", (.2, 2.3), "stars", WHITE)):
+            u = unit(np.array([*q, 0]) - o)
+            t.at(cue, FadeIn(arrow2(o + .8 * u, o + 2.6 * u, c, sw=10)), FadeIn(T(s, *(o + 3.25 * u)[:2], 42, c)))
+        t.at("a map of all of them", FadeIn(self.card(["map of the sky"], (4.2, -1.6, 0), 4.0, 40, CLOUD)))
 
-    # ==================================================================
-    # 5 · How good is the answer?
-    # ==================================================================
-    def disk3(self, o, b, s, r=1.1, color=BODY):
-        b = unit(b)
-        u = unit(np.cross(b, [0.3, 0.2, 1.0]))
-        v = np.cross(b, u)
-        pts = [P3(r * (np.cos(a) * u + np.sin(a) * v), o, s) for a in np.linspace(0, 2 * np.pi, 80)]
-        d = Polygon(*pts, color=color, stroke_width=4, fill_color=color, fill_opacity=0.25)
-        d.audit_ok = True
-        return d
+    def p_open_4(self, t):
+        o = (-2.8, -2.2)
+        self.show([FadeIn(self.you(o)), FadeIn(self.marks(0, 4.0, o, .75, (0, 1)).shift(.0 * UP))], rt=.4)
+        t.at("The church says", FadeIn(self.rays(o, 2.9, 0, SEEN, only=(0,), off=(0, 0, 0))))
+        t.at("the lake says", FadeIn(self.rays(o, 2.9, 0, SEEN, only=(1,), off=(0, 12, 0))))
+        t.at("never fits perfectly", FadeIn(T("it never fits", 4.2, 1.2, 52, RED)), FadeIn(T("perfectly", 4.2, .5, 52, RED)))
 
-    def ch_accuracy(self):
-        hd = self.heading("5 · How good is the answer?")
-        o, s = np.array([-3.4, -0.6, 0.0]), 1.0
-        bdir = unit([0.1, 0.55, 0.85])
-        phi = ValueTracker(0.0)
-        sc = self.craft(phi, axis=bdir, o=o)
-        disk = self.disk3(o, bdir, s, r=1.6)
-        ab = arrow3(o, 2.5 * bdir, BODY)
-        lb = self.vec_label(r"\mathbf b", P3(2.5 * bdir, o, s), BODY, np.array([0.35, 0.1, 0]))
-        info = VGroup(Text("no information about", font_size=TX, color=ERR),
-                      Text("a turn about b itself", font_size=TX, color=ERR),
-                      Text("information: the plane ⟂ b", font_size=TX, color=BODY),
-                      MathTex(r"I - \mathbf b\,\mathbf b^T", font_size=MS, color=BODY)).arrange(DOWN, buff=0.22)
-        info[2].shift(0.25 * DOWN)
-        info[3].shift(0.25 * DOWN)
-        self.fitw(info, RW - 0.2)
-        info.move_to([RX + 0.4, 0.2, 0])
-        rclamp(info)
-        txt = ("How good is the answer? Start with one vector. It tells you nothing about a rotation about itself. Its "
-               "information lies only in the plane perpendicular to it.")
-        with self.S(txt, cite="M&C §5.5.2, pp. 206–207, Eq. (5.114)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(sc), GrowArrow(ab), FadeIn(lb)], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(phi.animate.set_value(2 * PI), FadeIn(info[0:2]), run_time=3.0, rate_func=smooth)
-            self.at(t, T[3][0])
-            self.play(FadeIn(disk), FadeIn(info[2:]), run_time=1.2)
+    def p_open_5(self, t):
+        self.show([FadeIn(T("two answers", 0, 2.4, 46))], rt=.4)
+        t.at("nineteen sixty four", FadeIn(T("1964", -3.3, 1.2, 84, CLOUD)), FadeIn(T("with a pencil", -3.3, -.2, 44)))
+        t.at("a year later", FadeIn(T("1965", 3.3, 1.2, 84, EST)), FadeIn(T("the best answer", 3.3, -.2, 44)))
 
-        Pf = MathTex(r"P_{\theta\theta} = \Big[\sum_i \sigma_i^{-2}", r"\big(I - \mathbf b_i\mathbf b_i^T\big)",
-                     r"\Big]^{-1}", font_size=MS)
-        Pf[1].set_color(BODY)
-        self.fitw(Pf, CX1 - CX0 - 0.8)
-        Pf.move_to([0, 1.2, 0])
-        br = ok(Brace(Pf[1], DOWN, color=BODY))
-        brl = Text("information of one vector", font_size=TX, color=BODY).next_to(br, DOWN, buff=0.15)
-        notes = VGroup(Text("attitude error covariance, body frame", font_size=TX, color=WHITE),
-                       Text("small noise, symmetric about each b", font_size=TS, color=GREY_B)
-                       ).arrange(DOWN, buff=0.3)
-        self.fitw(notes, CX1 - CX0 - 0.6)
-        notes.move_to([0, -1.9, 0])
-        txt = ("Add up the information of all the vectors, each weighted by one over its noise variance. The inverse of "
-               "the sum is the covariance of the attitude error. This assumes small noise that is "
-               "symmetric about each vector.")
-        with self.S(txt, cite="M&C §5.5.2, pp. 205–206, Eqs. (5.107), (5.112)–(5.114)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(Pf)], keep=[hd], rt=1.5)
-            self.play(GrowFromCenter(br), FadeIn(brl), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(notes[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(notes[1]), run_time=1.0)
+    def p_open_6(self, t):
+        self.goals(t, ["Attitude from two arrows", "The best attitude from many arrows", "Why an eigenvector is the answer", "How good the answer is"],
+                   ["from two arrows", "from many arrows", "why an eigenvector", "how good your answer"], "After this lecture", 44, .6)
 
-        # two vectors in a plane: the error ellipse for turns about axes in that plane
-        c = np.array([-0.2, -0.35, 0.0])
-        th = ValueTracker(90.0)
-        kE, La = 1.25, 2.2
+    # ============================================================ 1 - pairs
+    def p_pairs_1(self, t):
+        v = View(25, 24).at((-3.4, -.7), 2.0)
+        s = unit([.5, .6, .75])
+        self.show([FadeIn(frame3(v, lambda: np.eye(3), [None] * 3, [GREY_B] * 3, live=False, sw=6))], rt=.4)
+        t.at("the direction to the sun", FadeIn(Vec3(v, lambda: 1.4 * s, SEEN, None, live=False, sw=11)), FadeIn(T("sun", -1.5, 2.2, 42, SEEN)))
+        t.at("with three numbers", FadeIn(tex(r"\mathbf b = \begin{bmatrix} 0.46\\0.55\\0.69 \end{bmatrix}", size=72, color=SEEN).move_to([3.0, .8, 0])))
+        t.at("the length one", FadeIn(tex(r"|\mathbf b| = 1", size=72).move_to([3.0, -1.7, 0])))
 
-        def vecs():
-            h = th.get_value() / 2
-            return VGroup(arrow2(c, c + La * dirv(h), SUNC), arrow2(c, c + La * dirv(-h), MAGC))
+    def p_pairs_2(self, t):
+        self.show([FadeIn(self.card(["satellite", "measures"], (-3.5, 1.2, 0), 4.4, 44, SEEN))], rt=.4)
+        t.at("An almanac tells us", FadeIn(self.card(["map", "knows"], (3.5, 1.2, 0), 4.4, 44, MAP)))
+        t.at("this one r", FadeIn(tex(r"\mathbf r", size=130, color=MAP).move_to([3.5, -1.3, 0])), FadeIn(tex(r"\mathbf b", size=130, color=SEEN).move_to([-3.5, -1.3, 0])))
+        t.at("one real arrow", FadeIn(T("the same arrow", 0, -2.6, 42)))
 
-        def ell():
-            a, b = ellipse_axes(th.get_value())
-            return ellipse2(c, kE * a, kE * b, ERR, 6)
-        vv = always_redraw(vecs)
-        ee = always_redraw(ell)
-        lbl = always_redraw(lambda: VGroup(
-            self.vec_label(r"\mathbf b_1", c + La * dirv(th.get_value() / 2), SUNC, 0.4 * dirv(th.get_value() / 2)),
-            self.vec_label(r"\mathbf b_2", c + La * dirv(-th.get_value() / 2), MAGC, 0.4 * dirv(-th.get_value() / 2))))
-        cap = VGroup(Text("error of turns about axes in this plane", font_size=TS, color=ERR),
-                     Text("equal noise on both vectors", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
-        self.fitw(cap, CX1 - CX0 - 0.6)
-        cap.move_to([0, 2.3, 0])
-        txt = ("Let's draw it for two vectors with equal noise. Look at the error of turns about axes in their plane. "
-               "With the vectors ninety degrees apart, it is a circle.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(vv), FadeIn(lbl), FadeIn(cap)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ee), run_time=1.2)
-        qc = Text("closer together: which error grows?", font_size=TX, color=SUNC).move_to([0, -2.75, 0])
-        with self.S("Before I show it. The two directions move closer. Which error grows?", tone="question") as t:
-            self.play(FadeIn(qc), run_time=1.0)
-        self.wait(PAUSE)
-        rat = Text(f"20° apart: {RATIO20:.1f} × longer along the common direction", font_size=TX, color=ERR)
-        self.fitw(rat, CX1 - CX0 - 0.6)
-        rat.move_to([0, -2.75, 0])
-        txt = ("The error about their common direction grows. At twenty degrees apart, it is five point seven times "
-               "larger than across.")
-        with self.S(txt, cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(qc), th.animate.set_value(TH_CLOSE), run_time=3.0, rate_func=smooth)
-            self.at(t, T[1][0])
-            self.play(FadeIn(rat), run_time=1.0)
+    def p_pairs_3(self, t):
+        self.show([], rt=.2)
+        t.at("The attitude matrix", FadeIn(VGroup(*self.flow([["$\\mathbf r"], ["$\\mathbf A"], ["$\\mathbf b"]], 1.0, [MAP, WHITE, SEEN], w=2.8, msize=92))))
+        t.at("b is A times r", FadeIn(tex(r"\mathbf b = \mathbf A\,\mathbf r", size=120).move_to([0, -1.5, 0])))
 
-        # check by simulation
-        cs = np.array([0.0, -0.3, 0.0])
-        sx = 1.55 / np.sqrt(_P20[0, 0])                     # 1 sigma along x -> 1.55 units
-        pts = MC5[:700, :2] * sx
-        keep = (np.abs(pts[:, 0]) < 6.3) & (np.abs(pts[:, 1]) < 2.2)
-        assert keep.mean() > 0.97
-        dots = VGroup(*[ok(Dot(cs + np.array([p[0], p[1], 0]), radius=0.04, color=WHITE, fill_opacity=0.75))
-                        for p in pts[keep]])
-        e2 = ellipse2(cs, 2 * sx * np.sqrt(_P20[0, 0]), 2 * sx * np.sqrt(_P20[1, 1]), ERR, 6)
-        txtm = VGroup(Text(f"predicted {RATIO20:.1f} · simulated {RATIO_MC:.1f}", font_size=TX, color=WHITE),
-                      Text(f"2σ ellipse holds {100 * IN2:.0f} % of {NMC} snapshots", font_size=TS, color=ERR)
-                      ).arrange(DOWN, buff=0.2)
-        self.fitw(txtm, CX1 - CX0 - 0.6)
-        txtm.move_to([0, 2.2, 0])
-        txt = ("Let's check it. We simulate many snapshots and solve each with the q method. The ratio comes out at "
-               "five point six, close to the prediction.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(e2)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[FadeIn(d_) for d_ in dots], lag_ratio=0.002), run_time=2.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(txtm), run_time=1.0)
+    def p_pairs_4(self, t):
+        m = tex(r"\mathbf b", r"=", r"\mathbf A", r"\,", r"\mathbf r", size=150).move_to([0, 1.0, 0])
+        self.show([FadeIn(m)], rt=.4)
+        t.at("Now we know b", m[0].animate.set_color(GREEN), m[4].animate.set_color(GREEN))
+        t.at("we're looking for A", m[2].animate.set_color(EST), FadeIn(T("known: b and r     wanted: A", 0, -1.2, 48)))
 
-        # quick check: one vector along b3
-        o3 = np.array([-3.0, -1.1, 0.0])
-        ax3 = VGroup(arrow3(o3, 2.0 * np.array([1.0, 0, 0]), GREY_B, sw=5),
-                     arrow3(o3, 2.0 * np.array([0, 1.0, 0]), GREY_B, sw=5),
-                     arrow3(o3, 2.6 * np.array([0, 0, 1.0]), BODY, sw=8))
-        l3 = VGroup(self.vec_label(r"\mathbf b_1", P3([2.0, 0, 0], o3), GREY_B, np.array([-0.3, -0.3, 0])),
-                    self.vec_label(r"\mathbf b_2", P3([0, 2.0, 0], o3), GREY_B, np.array([0.4, -0.1, 0])),
-                    self.vec_label(r"\mathbf b_3", P3([0, 0, 2.6], o3), BODY, np.array([0.45, 0.0, 0])))
-        qq = VGroup(Text("one vector along b₃:", font_size=TX),
-                    Text("which axis is it blind about?", font_size=TX, color=SUNC)).arrange(DOWN, buff=0.2)
-        self.fitw(qq, RW - 0.2)
-        qq.move_to([RX + 0.4, 1.4, 0])
-        rclamp(qq)
-        with self.S("Time for a quick check. A vector points along b three. About which axis is it blind?",
-                    tone="question") as t:
-            self.swap([FadeIn(ax3), FadeIn(l3), FadeIn(qq)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
-        spin = ok(Arc(radius=0.55, start_angle=-30 * D2R, angle=300 * D2R, arc_center=P3([0, 0, 1.6], o3), color=ERR,
-                      stroke_width=6).add_tip(tip_length=0.2))
-        spin.stretch(0.45, 1)
-        ans = Text("about b₃ itself", font_size=TX, color=ERR).move_to([RX + 0.4, -0.2, 0])
-        with self.S("About b three itself. A vector carries no information about a rotation about itself.",
-                    cite="M&C §5.5.2, p. 207, Eq. (5.114)") as t:
-            self.play(Create(spin), FadeIn(ans), run_time=1.5)
-        rule = VGroup(Text("directions close together:", font_size=TX, color=WHITE),
-                      Text("large error about their", font_size=TX, color=ERR),
-                      Text("common direction", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
-        self.fitw(rule, RW - 0.2)
-        rule.move_to([RX + 0.4, -1.9, 0])
-        rclamp(rule)
-        with self.S("And directions close together give a large error about their common direction.",
-                    cite="M&C §5.5.3, pp. 207–208, Eq. (5.120)", tone="key") as t:
-            self.play(FadeIn(rule), run_time=1.2)
+    def p_pairs_5(self, t):
+        v = View(25, 24).at((-3.2, -.5), 2.4)
+        self.show([FadeIn(spacecraft(v, lambda: np.eye(3), .9, live=False)), FadeIn(Vec3(v, lambda: 1.6 * unit([.5, .6, .75]), SEEN, None, live=False, sw=11))], rt=.4)
+        t.at("Do you know your attitude", FadeIn(T("One arrow:", 3.2, .9, 52)), FadeIn(T("enough?", 3.2, 0, 64, EST)))
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(6)]
-        out = []
+    def p_pairs_6(self, t):
+        a = ValueTracker(0)
+        v = View(25, 14).at((-2.0, .3), 1.9)
+        s = np.array([0, 1.0, 0])
+        c = spacecraft(v, lambda: R2(a.get_value()), .95)
+        self.show([FadeIn(Line(v.p(-1.9 * s), v.p(1.9 * s), color=GREY_B, stroke_width=9)), FadeIn(c)], rt=.4)
+        t.at("The spit points to the sun", FadeIn(Circle(.55, color=EST, fill_color=EST, fill_opacity=1).move_to(v.p(3.9 * s))), FadeIn(arrow2(v.p(1.5 * s), v.p(3.3 * s), SEEN, sw=11)))
+        t.at("You can turn the chicken", a.animate.set_value(3.6), rt=3.0)
+        t.at("one turn stays", FadeIn(T("one turn stays open", 0, -2.5, 50, RED)))
+        self.stop(c)
 
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
+    def p_pairs_7(self, t):
+        self.show([], rt=.2)
+        t.at("needs three numbers", FadeIn(T("attitude: 3 numbers", 0, 1.6, 54)))
+        t.at("only two of them", FadeIn(T("arrow: 3 numbers, 2 are free", 0, .3, 50, SEEN)))
+        t.at("Two is less", FadeIn(tex(r"2 < 3", size=110, color=RED).move_to([0, -1.5, 0])))
 
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            self.fitw(mob, cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
-        # 1: one arrow leaves a spin free; the second fixes it
-        c = mid(0) + np.array([-0.4, -0.7, 0])
-        g = VGroup(spacecraft(c, self.C0, 0.6), arrow3(c, 1.5 * self.SUN_W, SUNC, sw=6),
-                   arrow3(c, 1.5 * self.MAG_W, MAGC, sw=6), ring3(c, self.SUN_W, 1.5 * self.MAG_W, color=BODY))
-        out.append(VGroup(g, cap(0, Text("two directions fix A", font_size=TS))))
-        # 2: TRIAD, best sensor first
-        c = mid(1) + np.array([-0.2, -0.3, 0])
-        Tm = triad_frame(self.SUN_W, self.MAG_W)
-        g = VGroup(arrow3(c, self.SUN_W, SUNC, 1.3, sw=6), arrow3(c, self.MAG_W, MAGC, 1.3, sw=6),
-                   arrow3(c, Tm[:, 1], WHITE, 1.3, sw=5), arrow3(c, Tm[:, 2], WHITE, 1.3, sw=5))
-        out.append(VGroup(g, cap(1, Text("best sensor first", font_size=TS))))
-        # 3: Wahba's loss curve
-        c = mid(2)
-        kx, ky = 3.6 / 80.0, 1.6 / LOSS.max()
-        pts = [c + np.array([-1.8 + kx * x, -0.8 + ky * y, 0]) for x, y in zip(PHIS, LOSS)]
-        g = VGroup(polyline(pts, WHITE, 5), ok(Dot(c + np.array([-1.8 + kx * PHI_BEST, -0.8 + ky * LOSS.min(), 0]),
-                                                   radius=0.09, color=SUNC)))
-        out.append(VGroup(g, cap(2, MathTex(r"w_i = 1/\sigma_i^2", font_size=MS))))
-        # 4: eigenvalue bars
-        c = mid(3)
-        g = self.eig_bars(LAM4, c[0] - 1.5, c[1] - 0.05, w=0.5, gap=0.3, k=0.75)
-        out.append(VGroup(g, cap(3, MathTex(r"\hat q \leftrightarrow \lambda_{\max}", font_size=MS))))
-        # 5: the stretched error ellipse
-        c = mid(4) + np.array([0, -0.1, 0])
-        a, b = ellipse_axes(TH_CLOSE)
-        g = VGroup(arrow2(c, c + 2.1 * dirv(10), SUNC, 5), arrow2(c, c + 2.1 * dirv(-10), MAGC, 5),   # heads past the outline
-                   ellipse2(c, 0.42 * a, 0.42 * b, ERR, 5))
-        out.append(VGroup(g, cap(4, Text("close → weak axis", font_size=TS))))
-        return out
+    def p_pairs_8(self, t):
+        o = (-3.4, -2.2)
+        self.show([FadeIn(T("2 + 2 = 4", 3.4, 2.0, 60, SEEN)), FadeIn(self.you(o))], rt=.4)
+        t.at("one number too many", FadeIn(T("needed: 3", 3.4, 1.1, 48)))
+        t.at("is fixed on the map", FadeIn(self.rays(o, 4.0, 10, MAP, True, only=(0, 1))), FadeIn(T("map: 70°", 3.4, -.6, 46, MAP)))
+        t.at("a slightly different angle", FadeIn(self.rays(o, 3.6, 10, SEEN, only=(0, 1), off=(0, 9, 0))), FadeIn(T("seen: 79°", 3.4, -1.5, 46, SEEN)))
+        assert ON_MAP[0] - ON_MAP[1] == 70
 
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def p_pairs_9(self, t):
+        o = np.array([-3.0, 0, 0])
+        self.show([FadeIn(arrow2(o + [0, .5, 0], o + [3.0, .5, 0], SEEN, sw=11))], rt=.4)
+        t.at("in the same direction", FadeIn(arrow2(o + [0, -.3, 0], o + [3.0, -.3, 0], CLOUD, sw=11)))
+        t.at("the opposite way", FadeIn(arrow2(o + [0, -1.1, 0], o + [-3.0, -1.1, 0], CLOUD, sw=11)))
+        t.at("the same spit", FadeIn(T("the same spit", 3.8, .1, 46, RED)))
+        t.at("must point in different", FadeIn(T("different directions", 0, -2.4, 50, GREEN)))
 
-        txt = ("Two directions that are not parallel fix the attitude. Triad trusts its first vector, so put your best "
-               "sensor first. Wahba's problem weights every vector. Use one over its "
-               "noise variance. The best quaternion is the eigenvector of K with the largest eigenvalue. And "
-               "directions close together give a large error about their common direction.")
-        with self.S(txt, cite="M&C §5.1, pp. 184–185; §5.2, p. 186; §5.3.1, p. 188; §5.5.2–5.5.3, pp. 206–208",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=SUNC, scale_factor=1.05), run_time=0.9)
-            for k, si in ((1, 1), (2, 2), (3, 4), (4, 5)):      # sentence 3 continues the weights idea
-                self.at(t, max(0.0, T[si][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+    def p_pairs_10(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("static attitude determination", "static attitude determination", EST), ("one photo", "one photo of the moment", WHITE), ("There's no memory", "no memory, no model", WHITE), ("need a first guess", "usually no first guess", GREEN)], 0, 1.8, 1.2, 50)
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=SUNC),
-                     Text("four functions  ·  gnclab check m06.L3", font_size=TX, color=GREY_B),
-                     Text("find A from the triads, and the signs of z", font_size=TX, color=GREY_B),
-                     Text("derive D5 on paper", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
-        for k in (1, 2, 3):
-            self.fitw(nxt[k], CX1 - CX0 - 0.3)
-        txt = ("Next, open the lesson notebook. Write the four functions, and run the lesson check. Find A from the two "
-               "triads, and the signs of z, yourself. Then derive D five on paper.")
-        with self.S(txt) as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def p_pairs_11(self, t):
+        self.show([FadeIn(tex(r"\mathbf b_i \approx \mathbf A\,\mathbf r_i", size=110).move_to([0, 1.5, 0]))], rt=.4)
+        t.at("One pair leaves", FadeIn(T("1 pair: a turn stays open", 0, -.3, 48, RED)))
+        t.at("the full attitude", FadeIn(T("2 different pairs: everything", 0, -1.5, 48, GREEN)))
+
+    # ============================================================ 2 - triad
+    def p_triad_1(self, t):
+        self.show([], rt=.2)
+        t.at("Harold Black", FadeIn(T("Harold Black, 1964", 0, 1.6, 56)))
+        t.at("called Triad", FadeIn(T("TRIAD", 0, .1, 96, EST)))
+        t.at("a group of three", FadeIn(T("a group of three", 0, -1.6, 46)))
+
+    def p_triad_2(self, t):
+        a, b = np.array([-4.8, -.4, 0]), np.array([-2.2, -.4, 0])
+        self.show([], rt=.2)
+        t.at("two crooked arrows", *[FadeIn(arrow2(q, q + 1.9 * np.array([np.cos(x), np.sin(x), 0]), c, sw=10)) for q, c, d in ((a, SEEN, 0), (b, MAP, .7)) for x in (.4 + d, 1.5 + d)], FadeIn(T("hard", -3.4, -1.6, 48, RED)))
+        t.at("a wooden corner", FadeIn(self.wood((3.4, .2), 1.6)))
+        t.at("then it's easy", FadeIn(T("easy", 3.4, -1.6, 48, GREEN)))
+        t.at("let's build corners", FadeIn(T("so: build corners", 0, -2.6, 48, EST)))
+
+    def build_(self, n):
+        """The corner of the two arrows V1 and V2, with n edges."""
+        v = View(-50, 26).at((-3.2, -.6), 2.6)
+        e = (V1, T2 / .8, np.cross(V1, T2 / .8))
+        g = VGroup(Vec3(v, lambda: V1, GREY_A, None, live=False, sw=7), Vec3(v, lambda: V2, GREY_A, r"\mathbf v_2", live=False, sw=7))
+        for k in range(n):
+            g.add(Vec3(v, lambda k=k: e[k], (EST, CLOUD, GREEN)[k], (r"\mathbf t_1", r"\mathbf t_2", r"\mathbf t_3")[k], live=False, sw=12))
+        return g, v
+
+    def p_triad_3(self, t):
+        self.show([FadeIn(self.build_(0)[0])], rt=.4)
+        t.at("the first arrow", FadeIn(self.build_(1)[0][-1]), FadeIn(tex(r"\mathbf t_1 = \mathbf v_1", size=84, color=EST).move_to([3.4, 1.6, 0])))
+
+    def edges(self, n):
+        return VGroup(*[tex(s, size=72, color=c).move_to([3.5, y, 0]) for s, c, y in ((r"\mathbf t_1 = \mathbf v_1", EST, 1.7), (r"\mathbf t_2 = \frac{\mathbf v_1\times\mathbf v_2}{|\mathbf v_1\times\mathbf v_2|}", CLOUD, .1), (r"\mathbf t_3 = \mathbf t_1\times\mathbf t_2", GREEN, -1.6))][:n])
+
+    def p_triad_4(self, t):
+        self.show([FadeIn(self.build_(1)[0]), FadeIn(self.edges(1))], rt=.4)
+        t.at("cross the second arrow", FadeIn(self.build_(2)[0][-1]))
+        t.at("divide it by its own", FadeIn(self.edges(2)[1]))
+
+    def p_triad_5(self, t):
+        self.show([FadeIn(self.build_(2)[0]), FadeIn(self.edges(2))], rt=.4)
+        t.at("cross the second edge", FadeIn(self.edges(3)[2]))
+        t.at("there's your corner", FadeIn(self.build_(3)[0][-1]))
+
+    def p_triad_6(self, t):
+        self.show([], rt=.2)
+        t.at("The first arrow is", FadeIn(tex(r"\mathbf v_1 = \begin{bmatrix}1\\0\\0\end{bmatrix}", size=68, color=EST).move_to([-4.6, 1.2, 0])))
+        t.at("The second one is", FadeIn(tex(r"\mathbf v_2 = \begin{bmatrix}0.6\\0.8\\0\end{bmatrix}", size=68).move_to([-1.0, 1.2, 0])))
+        t.at("The cross product gives", FadeIn(tex(r"\mathbf v_1\times\mathbf v_2 = \begin{bmatrix}0\\0\\0.8\end{bmatrix}", size=68).move_to([3.7, 1.2, 0])))
+        t.at("The second edge is", FadeIn(tex(r"\mathbf t_2 = \begin{bmatrix}0\\0\\1\end{bmatrix}", size=68, color=CLOUD).move_to([0, -1.6, 0])))
+
+    def p_triad_7(self, t):
+        self.show([*[FadeIn(tex(s, size=68, color=c).move_to([x, .9, 0])) for s, c, x in ((r"\mathbf t_1 = \begin{bmatrix}1\\0\\0\end{bmatrix}", EST, -4.2), (r"\mathbf t_2 = \begin{bmatrix}0\\0\\1\end{bmatrix}", CLOUD, 0))]], rt=.4)
+        t.at("zero, minus one", FadeIn(tex(r"\mathbf t_3 = \begin{bmatrix}0\\-1\\0\end{bmatrix}", size=68, color=GREEN).move_to([4.2, .9, 0])))
+        t.at("the length one", FadeIn(T("length 1, right angles", 0, -1.7, 50, GREEN)))
+
+    def two_corners(self, k=1.75):
+        return VGroup(self.corner((-3.6, .2), self.TURN, k), self.corner((3.6, .2), np.eye(3), k))
+
+    def p_triad_8(self, t):
+        g = self.two_corners()
+        self.show([], rt=.2)
+        t.at("Once from the two arrows of the sensors", FadeIn(g[0]), FadeIn(T("body", -3.6, -2.0, 50, SEEN)))
+        t.at("the two arrows of the map", FadeIn(g[1]), FadeIn(T("map", 3.6, -2.0, 50, MAP)))
+
+    def p_triad_9(self, t):
+        g = self.two_corners()
+        self.show([FadeIn(g), FadeIn(T("body", -3.6, -2.0, 50, SEEN)), FadeIn(T("map", 3.6, -2.0, 50, MAP))], rt=.4)
+        t.at("the turn that puts", FadeIn(CurvedArrow(np.array([1.9, 1.6, 0]), np.array([-1.9, 1.6, 0]), angle=.8, color=WHITE, stroke_width=9)), FadeIn(tex(r"\mathbf A", size=96).move_to([0, 1.3, 0])))
+        t.at("exactly one turn", FadeIn(T("exactly one", 0, -.4, 46, GREEN)))
+
+    def p_triad_10(self, t):
+        self.show([FadeIn(self.two_corners(1.3).shift(.9 * UP))], rt=.4)
+        t.at("your first exercise", FadeIn(tex(r"\mathbf A = \ ?", size=110, color=EST).move_to([0, -.7, 0])))
+        t.at("one short line", FadeIn(T("one short line", 0, -2.2, 46)))
+
+    def p_triad_11(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("from the two measured", "1 · corner from the sensors", SEEN), ("Build the same corner", "2 · corner from the map", MAP), ("puts one into", "3 · the turn between them", GREEN)], 0, 1.4, 1.3, 52)
+
+    # ============================================================ 3 - first
+    def tilted(self, e1, e2, at=(-2.6, -.6), k=2.2):
+        """The arrows with errors (turns e1 and e2, in radians) and the corner that Triad builds from them."""
+        v = View(-50, 26).at(at, k)
+        b1 = V1 @ R3(e1)
+        b2 = V2 @ R1(e2)
+        c = unit(np.cross(b1, b2))
+        g = VGroup(Vec3(v, lambda: b2, RED if e2 else GREY_A, None, live=False, sw=8))
+        for w, col in ((b1, EST), (c, CLOUD), (np.cross(b1, c), GREEN)):
+            g.add(Vec3(v, lambda w=w: w, col, None, live=False, sw=12))
+        return g
+
+    def p_first_1(self, t):
+        self.show([FadeIn(self.tilted(0, 0))], rt=.4)
+        t.at("into the corner", FadeIn(T("arrow 1: as it is", 3.4, 1.0, 46, EST)))
+        t.at("which way is sideways", FadeIn(T("arrow 2: sideways", 3.6, -.3, 46)))
+
+    def p_first_2(self, t):
+        g = self.tilted(0, 0)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("push it to the side", Transform(g, self.tilted(0, .45)), rt=1.6)
+        t.at("only around the first arrow", FadeIn(T("turns around arrow 1", 3.5, 1.0, 44, EST)))
+        t.at("fits the first arrow perfectly", FadeIn(tex(r"\mathbf A\,\mathbf r_1 = \mathbf b_1", size=80, color=EST).move_to([3.5, -.2, 0])))
+        t.at("only more or less", FadeIn(tex(r"\mathbf A\,\mathbf r_2 \approx \mathbf b_2", size=80).move_to([3.5, -1.5, 0])))
+
+    def p_first_3(self, t):
+        g = self.tilted(0, 0)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("the first arrow is wrong", Transform(g, self.tilted(.4, 0)), rt=1.6)
+        t.at("the whole corner is wrong", FadeIn(T("everything is wrong", 3.5, .8, 46, RED)))
+        t.at("doesn't even notice", FadeIn(T("and nobody notices", 3.5, -.4, 46)))
+
+    def p_first_4(self, t):
+        self.show([FadeIn(T("two sensors", 0, 2.4, 46))], rt=.4)
+        t.at("a good sun sensor", FadeIn(self.card(["sun sensor", "0.1°"], (-3.4, .8, 0), 4.6, 50, EST)))
+        t.at("a cheap magnetometer", FadeIn(self.card(["magnetometer", "1°"], (3.4, .8, 0), 4.6, 50, "#ff8a80")))
+        t.at("Which one goes first", FadeIn(T("Which one goes first?", 0, -1.8, 56)))
+
+    def p_first_5(self, t):
+        self.show([FadeIn(self.tilted(0, 0))], rt=.4)
+        t.at("The better arrow", FadeIn(T("1 · sun sensor", 3.4, 1.2, 52, EST)))
+        t.at("The magnetometer then", FadeIn(T("2 · magnetometer", 3.4, 0, 52)))
+        t.at("around the line to the sun", FadeIn(T("the turn around the sun", 3.4, -1.0, 40)))
+
+    def p_first_6(self, t):
+        self.show([], rt=.2)
+        t.at("twenty thousand snapshots", FadeIn(T("20 000 snapshots, 70° apart", 0, 2.1, 46)))
+        t.at("With the sun first", FadeIn(self.bar(-2.4, -2.0, 1.8 * GOOD, GREEN, "sun first", "1.1°", 1.5, 44)))
+        t.at("With the magnetic field first", FadeIn(self.bar(2.4, -2.0, 1.8 * BAD, RED, "field first", "1.5°", 1.5, 44)))
+
+    def p_first_7(self, t):
+        self.show([], rt=.2)
+        t.at("the same satellite", FadeIn(T("same sensors, same data", 0, 1.4, 50)))
+        t.at("in a different order", FadeIn(T("another order", 0, .1, 60, EST)))
+        t.at("more than a quarter", FadeIn(T("error: more than 25 % smaller", 0, -1.4, 50, GREEN)))
+
+    def p_first_8(self, t):
+        self.show([], rt=.2)
+        t.at("only a tenth of a degree", FadeIn(self.bar(-2.4, -1.9, .18, EST, "sun sensor", "0.1°", 1.5, 42)), FadeIn(self.bar(2.4, -1.9, 2.0, GREEN, "result", "1.1°", 1.5, 42)))
+        t.at("comes from the magnetometer", FadeIn(T("most of it: the second arrow", 0, 2.1, 48, "#ff8a80")))
+
+    def p_first_9(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("exactly two arrows", "exactly two arrows", WHITE), ("much better than", "one is much better", EST), ("it's fast", "fast, and hard to break", GREEN)], 0, 1.3, 1.3, 54)
+
+    def dots10(self, o, w=4.4, hot=()):
+        p = np.random.default_rng(14).uniform(-.43, .43, (10, 2)) * w
+        g = VGroup(Square(w, color=WHITE, stroke_width=6, fill_color="#05070d", fill_opacity=1).move_to(pic(o)))
+        for k, q in enumerate(p):
+            c = pic(o) + np.array([q[0], q[1], 0])
+            g.add(Dot(c, radius=.1, color=WHITE if not hot or k in hot else GREY_D))
+            if k in hot:
+                g.add(Circle(.26, color=EST, stroke_width=6).move_to(c))
+        return g
+
+    def p_first_10(self, t):
+        g = self.dots10((-3.2, -.1))
+        self.show([], rt=.2)
+        t.at("It sees ten stars", FadeIn(g), FadeIn(T("10 stars, all good", 3.2, 1.2, 48)))
+        t.at("Triad takes two", FadeOut(g), FadeIn(self.dots10((-3.2, -.1), hot=(0, 5))), FadeIn(T("TRIAD takes 2", 3.2, 0, 48, EST)))
+        t.at("the other eight", FadeIn(T("8 are thrown away", 3.2, -1.2, 48, RED)))
+
+    def p_first_11(self, t):
+        self.show([], rt=.2)
+        t.at("trusts its first arrow", FadeIn(T("TRIAD trusts arrow 1 completely", 0, 1.4, 52, EST)))
+        t.at("the best sensor goes first", FadeIn(T("best sensor first", 0, .1, 52, GREEN)))
+        t.at("only use two arrows", FadeIn(T("two arrows, never more", 0, -1.2, 52)))
+
+    # ============================================================ 4 - best
+    def p_best_1(self, t):
+        o = (-1.6, -2.3)
+        self.show([FadeIn(self.you(o))], rt=.4)
+        for j, cue in enumerate(("A church", "a lake", "and a tower")):
+            t.at(cue, FadeIn(self.marks(31, 4.3, o, .85, (j,))), FadeIn(self.rays(o, 3.2, 31, SEEN, only=(j,))))
+        t.at("in which direction", FadeIn(T("Where am I", 4.6, 1.2, 44, EST)), FadeIn(T("looking?", 4.6, .5, 44, EST)))
+
+    def says(self, y=.4, hide=None):
+        g = VGroup()
+        for j, x in enumerate((-4.2, 0, 4.2)):
+            g.add(VGroup((self.church, self.lake, self.mast)[j](x, y + 1.3, 1.0), T(f"{SAYS[j]:.0f}°", x, y - .3, 72, SEEN)))
+        return g
+
+    def p_best_2(self, t):
+        g = self.says()
+        self.show([], rt=.2)
+        t.at("thirty degrees", FadeIn(g[0]))
+        t.at("The lake says", FadeIn(g[1]))
+        t.at("The tower says", FadeIn(g[2]))
+        t.at("as happy as possible", FadeIn(T("Which one fits best?", 0, -1.9, 52, EST)))
+
+    def gaps(self, t, guess, cues, color):
+        self.show([FadeIn(self.says(.7)), FadeIn(T(f"guess {guess}°", -4.6, -2.45, 46, color))], rt=.4)
+        for j, x in enumerate((-4.2, 0, 4.2)):
+            d = abs(SAYS[j] - guess)
+            t.at(cues[j], FadeIn(T(f"{d:.0f}° off", x, -.6, 44)), rt=.4)
+        for j, x in enumerate((-4.2, 0, 4.2)):
+            t.at(cues[3 + j], FadeIn(T(f"{(SAYS[j] - guess) ** 2:.0f}", x, -1.45, 50, color)), rt=.5)
+        t.at(cues[6], FadeIn(T(f"sum = {loss(guess)[0]:.0f}", 1.6, -2.45, 60, color)))
+
+    def p_best_3(self, t):
+        self.gaps(t, 40, ("ten degrees off", "six degrees off", "eleven degrees off", "One hundred, plus", "thirty six", "one hundred and twenty one", "two hundred and fifty"), RED)
+
+    def p_best_4(self, t):
+        self.gaps(t, 31, ("one, three", "three, and two", "and two", "are one, nine", "nine, and four", "and four", "That's fourteen"), GREEN)
+
+    def p_best_5(self, t):
+        g, P, c = self.loss_plot()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("For every possible turn", Create(c), rt=1.6)
+        t.at("is called the loss", FadeIn(T("the loss", 4.4, 1.2, 54, EST)))
+        t.at("the smallest loss", FadeIn(Dot(P(31, 14), radius=.2, color=GREEN)), FadeIn(T("best: 31°", 4.4, 0, 54, GREEN)))
+
+    def wahba(self, size=88, w=False):
+        return tex(r"\tfrac12\sum_i", r"w_i\," if w else r"\,", r"\big|\mathbf b_i - \mathbf A\,\mathbf r_i\big|^2", size=size)
+
+    def p_best_6(self, t):
+        self.show([FadeIn(T("Grace Wahba, 1965", 0, 2.2, 50, EST))], rt=.4)
+        t.at("turn it with A", FadeIn(tex(r"\mathbf A\,\mathbf r_i", size=84, color=MAP).move_to([-4.0, .9, 0])))
+        t.at("Compare it with", FadeIn(tex(r"\mathbf b_i - \mathbf A\,\mathbf r_i", size=84).move_to([-.4, .9, 0])))
+        t.at("the length of the gap", FadeIn(tex(r"|\ldots|^2", size=84).move_to([3.8, .9, 0])))
+        t.at("as small as possible", FadeIn(self.wahba(92).move_to([0, -.7, 0])), FadeIn(T("as small as possible", 0, -2.75, 46, GREEN)))
+
+    def p_best_7(self, t):
+        self.show([], rt=.2)
+        t.at("The church is close", FadeIn(self.church(-3.4, 1.0, 1.7)), FadeIn(T("clear", -3.4, -.9, 48, GREEN)))
+        t.at("The lake is far away", FadeIn(self.lake(3.4, .8, .9).set_opacity(.5)), FadeIn(T("error 3 × larger", 3.4, -.9, 48, RED)))
+        t.at("How much should", FadeIn(T("How much should the lake count?", 0, -2.2, 50, EST)))
+
+    def p_best_8(self, t):
+        self.show([], rt=.2)
+        t.at("Nine times less", FadeIn(T("9 × less", -3.9, 1.4, 60, EST)))
+        t.at("one over sigma squared", FadeIn(tex(r"w = \frac{1}{\sigma^2}", size=92).move_to([2.6, 1.4, 0])))
+        t.at("In Wahba's formula", FadeIn(m := self.wahba(100, True).move_to([0, -1.2, 0])), m[1].animate.set_color(EST))
+
+    def p_best_9(self, t):
+        g, P = self.graph((28, 35), (0, 1), (), xname="", o=(-6.0, -.4), w=12, h=2.0)
+        ax = VGroup(Line(P(28, 0), P(35, 0), color=GREY_B, stroke_width=6), *[txt(f"{v}°", 36, GREY_B).move_to(P(v, 0) + .45 * DOWN) for v in range(28, 36)])
+        self.show([FadeIn(ax), *[FadeIn((self.church, self.lake, self.mast)[j](P(SAYS[j], 0)[0], .55, .75 if j != 1 else .4)) for j in range(3)]], rt=.4)
+        d = Triangle(color=EST, fill_color=EST, fill_opacity=1).scale(.24).move_to(P(31, 0) + 1.05 * DOWN)
+        t.at("less to say", FadeIn(d))
+        t.at("from thirty one to", d.animate.move_to(P(29.737, 0) + 1.05 * DOWN), rt=1.4)
+        t.at("twenty nine point seven", FadeIn(T("29.7°", P(29.737, 0)[0], -2.2, 60, EST)))
+
+    def p_best_10(self, t):
+        self.show([], rt=.2)
+        t.at("Two, ten", FadeIn(T("2, 10 or 1000 arrows", 0, 1.8, 56)))
+        t.at("Everyone gets a weight", *[FadeIn(self.bar(-4.5 + 1.5 * k, -2.0, h, EST, w=.9)) for k, h in enumerate((2.4, 1.2, 1.9, .3, 2.2, .7, 1.5))], FadeIn(T("everyone has a voice", 0, -2.6, 42)))
+
+    def p_best_11(self, t):
+        self.show([FadeIn(self.dots10((-4.2, 0), 3.6))], rt=.4)
+        t.at("only take two", FadeIn(self.bar(.9, -2.0, .07 * TWO, RED, "2 stars", '> 50"', 1.4, 42)))
+        t.at("With all ten", FadeIn(self.bar(4.2, -2.0, .07 * TEN, GREEN, "10 stars", '16"', 1.4, 42)))
+        t.at("three times better", FadeIn(T("3 × better", 4.2, 1.2, 50, GREEN)))
+
+    def p_best_12(self, t):
+        self.show([FadeIn(self.wahba(110, True).move_to([0, .9, 0]))], rt=.4)
+        t.at("as small as possible", FadeIn(T("find the rotation with the smallest sum", 0, -1.0, 46, GREEN)))
+        t.at("a good sensor counts", FadeIn(T("good sensors count more", 0, -2.1, 46, EST)))
+
+    # ============================================================ 5 - wish
+    def p_wish_1(self, t):
+        self.show([], rt=.2)
+        t.at("three hundred and sixty", FadeIn(T("the hill: 360 tries", 0, 1.8, 50)))
+        t.at("tens of millions", FadeIn(tex(r"360 \times 180 \times 360", size=76).move_to([0, .3, 0])), FadeIn(T("more than 20 million", 0, -.9, 52, RED)))
+        t.at("something smarter", FadeIn(T("something smarter", 0, -2.2, 50, GREEN)))
+
+    def two(self, o, a, c1=SEEN, c2=MAP, L=2.3):
+        o = pic(o)
+        return VGroup(arrow2(o, o + L * RIGHT, c2, sw=11), arrow2(o, o + L * np.array([np.cos(a), np.sin(a), 0]), c1, sw=11))
+
+    def p_wish_2(self, t):
+        self.show([FadeIn(self.two((-5.2, -.6), .5)), FadeIn(self.two((1.8, -.6), .12))], rt=.4)
+        t.at("the gap between them small", FadeIn(T("large gap", -4.0, -1.6, 44, RED)), FadeIn(T("small gap", 3.0, -1.6, 44, GREEN)))
+        t.at("the dot product", FadeIn(tex(r"\mathbf b\cdot\mathbf A\,\mathbf r", size=92, color=EST).move_to([0, 2.0, 0])))
+
+    def p_wish_3(self, t):
+        self.show([], rt=.2)
+        t.at("on top of each other", FadeIn(self.two((-4.6, .3), .03)), FadeIn(T("dot product 1, gap 0", -3.4, -.6, 42, GREEN)))
+        t.at("At a right angle", FadeIn(self.two((2.6, .3), PI / 2, L=1.7)), FadeIn(T("dot product 0", 3.4, -.6, 42, RED)))
+        t.at("a large dot product", FadeIn(T("small gap = large dot product", 0, -2.1, 52, EST)))
+
+    def p_wish_4(self, t):
+        self.show([], rt=.2)
+        t.at("every number of b", FadeIn(tex(r"\mathbf b\,\mathbf r^T", size=90).move_to([-4.6, 1.4, 0])), FadeIn(self.boxes([["b₁r₁", "b₁r₂", "b₁r₃"], ["b₂r₁", "b₂r₂", "b₂r₃"], ["b₃r₁", "b₃r₂", "b₃r₃"]], (1.6, 1.1), 1.7, .85, 38)))
+        t.at("add up all the tables", FadeIn(tex(r"\mathbf B = \sum_i w_i\,\mathbf b_i\,\mathbf r_i^T", size=92, color=EST).move_to([0, -1.6, 0])))
+
+    ONE = [["0", "1", "0"], ["0", "0", "0"], ["0", "0", "0"]]
+
+    def p_wish_5(self, t):
+        self.show([], rt=.2)
+        t.at("on its first axis", FadeIn(tex(r"\mathbf b = \begin{bmatrix}1\\0\\0\end{bmatrix}", size=68, color=SEEN).move_to([-4.6, .4, 0])))
+        t.at("on the second axis", FadeIn(tex(r"\mathbf r = \begin{bmatrix}0\\1\\0\end{bmatrix}", size=68, color=MAP).move_to([-1.2, .4, 0])))
+        t.at("a single one in it", FadeIn(self.boxes(self.ONE, (3.6, .3), hot=((0, 1),))))
+        assert np.outer([1, 0, 0], [0, 1, 0]).tolist() == [[int(s) for s in r] for r in self.ONE]
+
+    def p_wish_6(self, t):
+        self.show([FadeIn(self.boxes(self.ONE, (-3.6, .2), 1.3, 1.05, hot=((0, 1),)))], rt=.4)
+        t.at("dear attitude matrix", FadeIn(T("Dear A,", 2.8, 1.4, 50, EST)))
+        t.at("a large number at this place", FadeIn(T("large here, please", 3.0, .4, 46)))
+        t.at("the wish list", FadeIn(T("B = the wish list", 3.0, -1.4, 54, EST)))
+
+    def p_wish_7(self, t):
+        self.show([], rt=.2)
+        t.at("as our attitude", FadeIn(T("B = A ?", 0, 2.0, 64)))
+        v1, v2 = [View(25, 24).at(q, 1.35) for q in ((-3.6, -.5), (3.6, -.5))]
+        t.at("measurements are perfect", FadeIn(frame3(v1, lambda: np.eye(3), [None] * 3, [EST, CLOUD, GREEN], live=False, sw=11)), FadeIn(T("perfect: yes", -3.6, -2.3, 44, GREEN)))
+        S = np.array([[.95, .22, .05], [-.12, .8, .2], [.2, -.05, 1.12]])
+        t.at("a bit crooked", FadeIn(frame3(v2, lambda: S, [None] * 3, [EST, CLOUD, GREEN], live=False, sw=11)), FadeIn(T("real: a bit crooked", 3.6, -2.3, 44, RED)))
+
+    def p_wish_8(self, t):
+        self.show([], rt=.2)
+        t.at("ten arrows, or a thousand", FadeIn(VGroup(*[arrow2([-4.4, 0, 0], [-4.4 + 1.9 * np.cos(a), 1.9 * np.sin(a), 0], SEEN, sw=6) for a in np.linspace(0, TAU, 14, endpoint=False)])))
+        t.at("just nine numbers", FadeIn(arrow2([-1.9, 0, 0], [.6, 0, 0], WHITE, sw=9)), FadeIn(self.boxes([[""] * 3] * 3, (3.0, 0), 1.3, 1.2)), FadeIn(T("9 numbers", 3.0, -2.4, 48, EST)))
+
+    def p_wish_9(self, t):
+        self.show([], rt=.2)
+        t.at("the trace of A", FadeIn(tex(r"\operatorname{tr}(\mathbf A\,\mathbf B^T)", size=120, color=EST).move_to([0, 1.4, 0])))
+        t.at("along the diagonal", FadeIn(T("trace: sum along the diagonal", 0, -.1, 42)))
+        t.at("number by number", FadeIn(T("compare A with the wish list", 0, -1.0, 42)))
+        t.at("called the gain", FadeIn(T("the gain", 0, -2.3, 56, GREEN)))
+
+    def p_wish_10(self, t):
+        self.show([], rt=.2)
+        t.at("a small loss is", FadeIn(T("small loss = large gain", 0, 1.8, 56, GREEN)))
+        t.at("fit into one box", FadeIn(tex(r"\mathbf B = \sum_i w_i\,\mathbf b_i\,\mathbf r_i^T", size=100, color=EST).move_to([0, -.4, 0])), FadeIn(T("nine numbers", 0, -2.1, 46)))
+
+    # ============================================================ 6 - peak
+    def p_peak_1(self, t):
+        self.show([FadeIn(self.boxes([[""] * 3] * 3, (-3.8, .1), 1.2, 1.1))], rt=.4)
+        t.at("It has nine numbers", FadeIn(T("A: 9 numbers", -3.8, -2.2, 46)))
+        t.at("the length one", FadeIn(T("columns of length 1", 2.8, 1.0, 46, RED)))
+        t.at("at right angles", FadeIn(T("at right angles", 2.8, 0, 46, RED)))
+        t.at("breaks a rule", FadeIn(T("How do you search?", 2.8, -1.5, 48, EST)))
+
+    def p_peak_2(self, t):
+        self.show([], rt=.2)
+        t.at("Do you remember", FadeIn(T("Four numbers, one rule?", 0, .3, 60, EST)))
+
+    def p_peak_3(self, t):
+        self.show([], rt=.2)
+        t.at("The quaternion", FadeIn(tex(r"\mathbf q = \begin{bmatrix}q_1\\q_2\\q_3\\q_4\end{bmatrix}", size=72, color=EST).move_to([-3.6, 0, 0])))
+        t.at("Its length is one", FadeIn(tex(r"|\mathbf q| = 1", size=80).move_to([2.8, 1.3, 0])))
+        t.at("Paul Davenport", FadeIn(T("Paul Davenport:", 2.8, -.3, 48)), FadeIn(T("look for the best q", 2.8, -1.2, 48, GREEN)))
+
+    def p_peak_4(self, t):
+        self.show([], rt=.2)
+        t.at("products of two", FadeIn(tex(r"\mathbf A:\quad q_1^2,\ \ q_1 q_2,\ \ q_3 q_4,\ \ldots", size=76).move_to([0, 1.8, 0])))
+        t.at("q transposed, times", FadeIn(tex(r"\operatorname{tr}(\mathbf A\,\mathbf B^T) = \mathbf q^T\,\mathbf K\,\mathbf q", size=100, color=EST).move_to([0, 0, 0])))
+        t.at("four rows", FadeIn(T("K: 4 rows, 4 columns", 0, -1.8, 48)))
+
+    def p_peak_5(self, t):
+        self.show([], rt=.2)
+        t.at("A big block", FadeIn(tex(r"\mathbf K = \begin{bmatrix} \mathbf B + \mathbf B^T - \operatorname{tr}(\mathbf B)\,\mathbf I & \mathbf z \\ \mathbf z^T & \operatorname{tr}(\mathbf B) \end{bmatrix}", size=80, color=EST).move_to([0, .9, 0])))
+        t.at("a small vector called z", FadeIn(tex(r"\mathbf z:\ \text{from } \mathbf B - \mathbf B^T", size=66).move_to([0, -1.1, 0])))
+        t.at("careful with the signs", FadeIn(T("the signs: your exercise", 0, -2.2, 46, GREEN)))
+
+    def k2(self, at, size=72):
+        return tex(r"\begin{bmatrix}2&1\\1&2\end{bmatrix}", size=size).move_to(pic(at))
+
+    def p_peak_6(self, t):
+        self.show([], rt=.2)
+        t.at("the largest", FadeIn(tex(r"\mathbf q^T\,\mathbf K\,\mathbf q \to \text{max}", size=92, color=EST).move_to([0, 1.7, 0])))
+        t.at("a small brother", FadeIn(self.k2((0, -.8), 110)))
+
+    def hill(self):
+        g, P = self.graph((0, 135), (0, 3.4), (1, 2, 3), xname="direction of q", o=(-.4, -2.2), w=6.2, h=4.2, yname="qᵀKq")
+        g[5].move_to(P(98, 0) + .45 * DOWN)
+        for v in (0, 45):
+            g.add(txt(f"{v}°", 34, GREY_B).move_to(P(v, 0) + .4 * DOWN))
+        return g, P
+
+    def ring(self, o=(-3.9, -.2), R=1.9):
+        o = pic(o)
+        return VGroup(Circle(R, color=GREY_B, stroke_width=5).move_to(o), Line(o + 2.2 * LEFT, o + 2.2 * RIGHT, color=GREY_D, stroke_width=4), Line(o + 2.2 * DOWN, o + 2.2 * UP, color=GREY_D, stroke_width=4)), o
+
+    def p_peak_7(self, t):
+        a = ValueTracker(0)
+        r, o = self.ring()
+        g, P = self.hill()
+        q = always_redraw(lambda: arrow2(o, o + 1.9 * np.array([np.cos(a.get_value() * D), np.sin(a.get_value() * D), 0]), EST, sw=10))
+        d = always_redraw(lambda: Dot(P(a.get_value(), height(a.get_value())), radius=.16, color=EST))
+        c = always_redraw(lambda: self.curve(P, np.linspace(0, max(a.get_value(), .5), 60), height(np.linspace(0, max(a.get_value(), .5), 60)), EST, 7))
+        self.show([FadeIn(r), FadeIn(q)], rt=.4)
+        t.at("we get two", FadeIn(g), FadeIn(d))
+        self.add(c)
+        t.at("The number grows", a.animate.set_value(45), rt=2.2)
+        t.at("it reaches three", FadeIn(T("3", P(45, 3)[0], P(45, 3)[1] + .45, 48, GREEN)))
+        t.at("it goes down again", a.animate.set_value(120), rt=2.0)
+        self.stop(q, d, c)
+
+    def p_peak_8(self, t):
+        r, o = self.ring((-3.6, -.9), 1.3)
+        u = np.array([.7071, .7071, 0])
+        self.show([FadeIn(r), FadeIn(arrow2(o, o + 1.3 * u, EST, sw=11))], rt=.4)
+        t.at("If I multiply", FadeIn(tex(r"\begin{bmatrix}2&1\\1&2\end{bmatrix}\begin{bmatrix}0.71\\0.71\end{bmatrix} = \begin{bmatrix}2.12\\2.12\end{bmatrix}", size=62).move_to([3.0, 1.2, 0])))
+        t.at("exactly the same direction", FadeIn(arrow2(o + [.18, -.18, 0], o + 3.9 * u + [.18, -.18, 0], GREEN, sw=11)))
+        t.at("three times as long", FadeIn(T("3 × as long", 3.0, -.9, 50, GREEN)))
+
+    def p_peak_9(self, t):
+        g, P = self.hill()
+        g.shift(5.2 * LEFT)
+        x = np.linspace(0, 135, 80)
+        c = self.curve(P, x, height(x), EST, 7).shift(5.2 * LEFT)
+        q = P(45, 3) + 5.2 * LEFT
+        self.show([FadeIn(g), FadeIn(c)], rt=.4)
+        t.at("An eigenvector", FadeIn(T("eigenvector", 4.2, 1.8, 50, EST)))
+        t.at("is its eigenvalue", FadeIn(T("eigenvalue 3", 4.2, .8, 50, GREEN)))
+        t.at("On the top of the hill, a", FadeIn(Line(q + 1.3 * LEFT, q + 1.3 * RIGHT, color=GREEN, stroke_width=8)), FadeIn(Dot(q, radius=.17, color=GREEN)), FadeIn(T("flat on the top", 4.2, -.8, 46)))
+
+    def p_peak_10(self, t):
+        self.show([FadeIn(tex(r"\mathbf K\,\mathbf q = \lambda\,\mathbf q", size=100).move_to([0, 1.9, 0]))], rt=.4)
+        b = VGroup(*[Rectangle(width=1.1, height=h, stroke_width=0, fill_color=GREY_B, fill_opacity=.9).move_to([-3.4 + 1.8 * k, -2.0 + h / 2, 0]) for k, h in enumerate((.5, 1.1, 1.4, 2.6))])
+        t.at("four eigenvectors", FadeIn(b))
+        t.at("the largest eigenvalue", b[3].animate.set_fill(GREEN), FadeIn(T("take this one", 4.6, -.7, 44, GREEN)))
+        t.at("the best quaternion", FadeIn(tex(r"\hat{\mathbf q}", size=96, color=GREEN).move_to([4.6, -1.9, 0])))
+
+    def p_peak_11(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("There's no first guess", "no first guess", WHITE), ("no small steps", "no small steps", WHITE), ("on the wrong hill", "no wrong hill", WHITE), ("One matrix", "one matrix, one eigenvector", GREEN), ("Davenport's q method", "Davenport's q method", EST)], 0, 2.0, 1.05, 48)
+
+    def p_peak_12(self, t):
+        b = VGroup(*[Rectangle(width=1.1, height=h, stroke_width=0, fill_color=c, fill_opacity=.9).move_to([-5.2 + 1.5 * k, -1.8 + h / 2, 0]) for k, (h, c) in enumerate(((.7, GREY_B), (.7, GREY_B), (2.6, RED), (2.6, RED)))])
+        self.show([FadeIn(b)], rt=.4)
+        t.at("no single answer", FadeIn(T("a tie: no single answer", 3.0, 1.5, 44, RED)))
+        t.at("along one line", FadeIn(Line([.8, -.4, 0], [5.4, -.4, 0], color=GREY_B, stroke_width=6)), *[FadeIn(arrow2([1.4 + 1.3 * k, -.4, 0], [2.5 + 1.3 * k, -.4, 0], SEEN, sw=11)) for k in range(3)])
+        t.at("it can't know", FadeIn(T("the data can't tell", 3.0, -1.6, 44)))
+
+    def p_peak_13(self, t):
+        self.show([], rt=.2)
+        t.at("the eigenvector of K", FadeIn(tex(r"\mathbf K\,\hat{\mathbf q} = \lambda_{\max}\,\hat{\mathbf q}", size=116, color=EST).move_to([0, 1.0, 0])))
+        t.at("No first guess", FadeIn(T("no first guess, no search", 0, -1.2, 52, GREEN)))
+
+    # ============================================================ 7 - quest
+    def p_quest_1(self, t):
+        self.show([], rt=.2)
+        t.at("nineteen seventy eight", FadeIn(T("1978", -4.6, 1.5, 64, CLOUD)), FadeIn(T("X-ray telescope", .8, 1.5, 48)))
+        t.at("called Magsat", FadeIn(T("1979", -4.6, .1, 64, EST)), FadeIn(T("MAGSAT", .2, .1, 56, EST)))
+        t.at("much more often", FadeIn(T("needs its attitude much more often", 0, -1.7, 48, RED)))
+
+    def p_quest_2(self, t):
+        self.show([], rt=.2)
+        t.at("the computers of that time", FadeIn(VGroup(*[Rectangle(width=1.3, height=2.6, color=GREY_B, fill_color=GREY_D, fill_opacity=1, stroke_width=4).move_to([-5.0 + 1.5 * k, 0, 0]) for k in range(3)], *[Circle(.36, color=WHITE, stroke_width=5).move_to([-5.0 + 1.5 * k, .6, 0]) for k in range(3)])), FadeIn(T("too slow", -3.5, -2.0, 48, RED)))
+        t.at("Malcolm Shuster", FadeIn(T("Malcolm Shuster:", 2.8, .8, 50)), FadeIn(T("a shortcut", 2.8, -.2, 56, GREEN)))
+
+    def p_quest_3(self, t):
+        g, P = self.graph((0, 4), (-1.2, 3), (), xname="", o=(-6.0, -2.0), w=7.4, h=4.4)
+        f = lambda x: .55 * (x - .2) * (x - .8) * (x - 3.0) * .9                    # noqa: E731
+        x = np.linspace(.05, 3.62, 90)
+        self.show([FadeIn(Line(P(0, 0), P(4, 0), color=GREY_B, stroke_width=4)), FadeIn(self.curve(P, x, f(x), CLOUD, 7))], rt=.4)
+        t.at("only the largest eigenvalue", FadeIn(Dot(P(3, 0), radius=.17, color=GREEN)), FadeIn(T("only the largest", 4.3, 1.6, 42, GREEN)))
+        t.at("So he starts there", FadeIn(Dot(P(3.6, 0), radius=.15, color=EST)), FadeIn(T("a good start", 4.2, .5, 42, EST)))
+        s = (f(3.6 + 1e-5) - f(3.6 - 1e-5)) / 2e-5
+        n = 3.6 - f(3.6) / s
+        assert 3 < n < 3.25
+        t.at("one or two small steps", FadeIn(DashedLine(P(3.6, 0), P(3.6, f(3.6)), color=EST, stroke_width=5)), Create(Line(P(3.6, f(3.6)), P(n, 0), color=EST, stroke_width=7)), FadeIn(T("Newton's method", 4.2, -.6, 42)))
+
+    def p_quest_4(self, t):
+        self.show([], rt=.2)
+        t.at("called Quest", FadeIn(T("QUEST", 0, 1.6, 90, EST)))
+        t.at("used the most", FadeIn(T("the most used one", 0, .1, 50)))
+        t.at("the same answer", FadeIn(T("same answer, less work", 0, -1.3, 50, GREEN)))
+
+    def p_quest_5(self, t):
+        self.show([], rt=.2)
+        t.at("what should you use", FadeIn(T("And today?", 0, .3, 72, EST)))
+
+    def p_quest_6(self, t):
+        self.show([], rt=.2)
+        t.at("take Davenport's method", FadeIn(T("Davenport", 0, 1.6, 72, GREEN)))
+        t.at("still the best choice", FadeIn(T("with a good solver: still the best", 0, .2, 48)))
+        t.at("a few lines of code", FadeIn(self.mono("numpy.linalg.eigh(K)", 0, -1.4, 50, EST)))
+
+    def p_quest_7(self, t):
+        self.show([], rt=.2)
+        t.at("The trace of A", FadeIn(tex(r"\operatorname{tr}(\mathbf A(\mathbf q)\,\mathbf B^T)", size=92, color=MAP).move_to([-3.4, 1.0, 0])))
+        t.at("and q transposed K q", FadeIn(tex(r"\mathbf q^T\,\mathbf K\,\mathbf q", size=92, color=EST).move_to([3.4, 1.0, 0])), FadeIn(tex(r"\overset{?}{=}", size=92).move_to([.55, 1.1, 0])))
+        t.at("take a random q", FadeIn(T("random q, compute both, compare", 0, -.9, 48)))
+        t.at("a hundred times", FadeIn(T("100 times", 0, -2.0, 48, GREEN)))
+
+    def p_quest_8(self, t):
+        self.show([], rt=.2)
+        t.at("your K is right", FadeIn(T("always equal: K is right", 0, 1.0, 54, GREEN)))
+        t.at("a sign wrong", FadeIn(T("not equal: a wrong sign", 0, -.6, 54, RED)))
+
+    def p_quest_9(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("clever shortcut", "QUEST: a shortcut for slow computers", WHITE), ("simple and safe", "today: Davenport, simple and safe", GREEN), ("random quaternions", "check K with random quaternions", EST)], 0, 1.3, 1.3, 48)
+
+    # ============================================================ 8 - good
+    def p_good_1(self, t):
+        self.show([], rt=.2)
+        t.at("the best isn't always good", FadeIn(T("the best is not always good", 0, 1.2, 54)))
+        t.at("before you fly", FadeIn(T("How large is the error?", 0, -.5, 54, EST)))
+
+    def pencil(self, o, a=0.0, L=3.4):
+        g = VGroup(Rectangle(width=L, height=.42, stroke_width=0, fill_color=EST, fill_opacity=1).move_to([L / 2, 0, 0]), Line([0, .07, 0], [L, .07, 0], color="#b8902f", stroke_width=4), Polygon([L, .21, 0], [L, -.21, 0], [L + .55, 0, 0], stroke_width=0, fill_color="#e8cfa0", fill_opacity=1), Polygon([L + .35, .08, 0], [L + .35, -.08, 0], [L + .55, 0, 0], stroke_width=0, fill_color=GREY_E, fill_opacity=1))
+        return g.rotate(a, about_point=ORIGIN).shift(pic(o))
+
+    def p_good_2(self, t):
+        o = (-5.6, .4)
+        p = self.pencil(o)
+        self.show([FadeIn(p), FadeIn(Line([-.4, -1.9, 0], [-.4, 2.6, 0], color=GREY_B, stroke_width=9))], rt=.4)
+        t.at("tilt it to the left", p.animate.rotate(.3, about_point=pic(o)), FadeIn(T("tilt: seen", 3.2, 1.5, 50, GREEN)))
+        t.at("tilt it up", p.animate.rotate(-.5, about_point=pic(o)))
+        t.at("roll the pencil", p.animate.rotate(.2, about_point=pic(o)), FadeIn(Arc(radius=.55, start_angle=.6, angle=5.0, arc_center=[-3.9, .4, 0], color=RED, stroke_width=8).add_tip(tip_length=.25).stretch(.5, 0)))
+        t.at("blind for the third", FadeIn(T("roll: blind", 3.2, .2, 50, RED)))
+
+    def p_good_3(self, t):
+        self.show([], rt=.2)
+        t.at("one over sigma squared", FadeIn(tex(r"\frac{1}{\sigma^2},\ \frac{1}{\sigma^2}", size=92, color=GREEN).move_to([-3.2, 1.0, 0])), FadeIn(T("two directions", -3.2, -.6, 44)))
+        t.at("And zero", FadeIn(tex(r"0", size=110, color=RED).move_to([3.4, 1.0, 0])), FadeIn(T("around itself", 3.4, -.6, 44)))
+        t.at("means much information", FadeIn(tex(r"\frac{1}{\sigma^2}\,(\mathbf I - \mathbf b\,\mathbf b^T)", size=80, color=EST).move_to([0, -2.1, 0])))
+
+    def cov(self, size=100):
+        return tex(r"\mathbf P = \Big[\sum_i \frac{1}{\sigma_i^2}\,(\mathbf I - \mathbf b_i\,\mathbf b_i^T)\Big]^{-1}", size=size, color=EST)
+
+    def p_good_4(self, t):
+        self.show([], rt=.2)
+        t.at("Every arrow brings", FadeIn(VGroup(*self.flow([["arrows"], ["add up"], ["inverse"]], 1.4, w=3.0, size=44))))
+        t.at("the covariance of your", FadeIn(self.cov(88).move_to([0, -1.2, 0])))
+
+    def p_good_5(self, t):
+        self.show([FadeIn(self.cov(76).move_to([0, 1.7, 0]))], rt=.4)
+        t.at("The directions of the arrows", FadeIn(T("directions and sigmas", 0, -.1, 52)))
+        t.at("a single measurement", FadeIn(T("no measurement needed", 0, -1.2, 52, GREEN)))
+        t.at("years before the launch", FadeIn(T("years before the launch", 0, -2.2, 42)))
+
+    def cam(self, o, a, k=1.0, L=2.4):
+        o = pic(o)
+        g = VGroup(Rectangle(width=.8, height=.65, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4), Polygon([.4, .16, 0], [.72, .36, 0], [.72, -.36, 0], [.4, -.16, 0], color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4), arrow2([.85, 0, 0], [.85 + L, 0, 0], EST, sw=9))
+        return g.scale(k, about_point=ORIGIN).rotate(a, about_point=ORIGIN).shift(o)
+
+    def p_good_6(self, t):
+        self.show([], rt=.2)
+        t.at("side by side", FadeIn(self.cam((-5.6, .9), .05)), FadeIn(self.cam((-5.6, -.4), -.05)), FadeIn(T("side by side", -4.0, -1.9, 44)))
+        t.at("at a right angle", FadeIn(self.cam((2.4, -.6), 0)), FadeIn(self.cam((1.9, .0), PI / 2, L=1.6)), FadeIn(T("right angle", 3.6, -1.9, 44)))
+        t.at("Which one is better", FadeIn(T("Which one is better?", 0, -2.75, 46, EST)))
+
+    def broom(self, y, hands, wob):
+        o = np.array([-5.6, y, 0])
+        g = VGroup()
+        for a in ((wob, -wob) if wob > .06 else ()):
+            g.add(Line(o + hands[1] * RIGHT, o + hands[1] * RIGHT + (7.6 - hands[1]) * np.array([np.cos(a), np.sin(a), 0]), color=GREY_D, stroke_width=9))
+        g.add(Line(o, o + 7.6 * RIGHT, color="#c89b5a", stroke_width=14), Polygon(o + [7.6, .15, 0], o + [8.4, .45, 0], o + [8.4, -.45, 0], o + [7.6, -.15, 0], stroke_width=0, fill_color=EST, fill_opacity=.9))
+        g.add(*[Circle(.27, color=WHITE, fill_color="#e0a98a", fill_opacity=1, stroke_width=3).move_to(o + h * RIGHT) for h in hands])
+        return g
+
+    def p_good_7(self, t):
+        self.show([], rt=.2)
+        t.at("your hands close together", FadeIn(self.broom(1.2, (.4, 1.1), .16)), FadeIn(T("close", 5.0, 1.2, 46, RED)))
+        t.at("move your hands far apart", FadeIn(self.broom(-1.3, (.4, 5.4), .0)), FadeIn(T("far apart", 5.0, -1.3, 46, GREEN)))
+
+    def p_good_8(self, t):
+        self.show([], rt=.2)
+        t.at("at a right angle", FadeIn(self.two((-5.0, -.6), PI / 2, SEEN, SEEN, 2.1)), FadeIn(T("each one helps", -4.0, -1.6, 44, GREEN)))
+        o = np.array([1.8, -.1, 0])
+        t.at("close together", *[FadeIn(arrow2(o, o + 2.4 * np.array([np.cos(a), np.sin(a), 0]), SEEN, sw=11)) for a in (.17, -.17)], FadeIn(T("both nearly blind", 3.4, -1.6, 44, RED)))
+        t.at("The turn around their", FadeIn(DashedLine(o + .6 * LEFT, o + 3.9 * RIGHT, color=GREY_B, stroke_width=5)), FadeIn(Arc(radius=.6, start_angle=.6, angle=5.0, arc_center=o + 3.1 * RIGHT, color=RED, stroke_width=8).add_tip(tip_length=.25).stretch(.5, 0)))
+
+    def p_good_9(self, t):
+        self.show([FadeIn(T("worst error, in errors of one arrow", 0, 2.4, 42))], rt=.4)
+        for cue, x, a, c in (("At a right angle", -4, 90, GREEN), ("At twenty degrees", 0, 20, EST), ("at five degrees", 4, 5, RED)):
+            t.at(cue, FadeIn(self.bar(x, -2.2, .22 * worst(a), c, f"{a}°", f"{worst(a):.0f} ×", 1.4, 46)))
+
+    def p_good_10(self, t):
+        self.show([FadeIn(self.cam((-5.2, 0), 0, 1.5, .01))], rt=.4)
+        o = np.array([-3.9, 0, 0])
+        t.at("All its stars", *[FadeIn(arrow2(o, o + 4.0 * np.array([np.cos(a), np.sin(a), 0]), WHITE, sw=6)) for a in np.radians([-9, -5, -1, 4, 8])])
+        t.at("close together", FadeIn(T("arrows close together", 3.6, 1.6, 42)))
+        t.at("around its line of sight", FadeIn(T("weak around", 3.8, -1.2, 44, RED)), FadeIn(T("the line of sight", 3.8, -1.9, 44, RED)))
+
+    def p_good_11(self, t):
+        s = sat((-1.0, -1.0, 0), 2.2)
+        self.show([FadeIn(s)], rt=.4)
+        t.at("two star cameras", FadeIn(arrow2([-1.4, -.4, 0], [-3.6, 1.8, 0], EST, sw=11)), FadeIn(arrow2([-.6, -.4, 0], [1.6, 1.8, 0], EST, sw=11)))
+        t.at("very different directions", FadeIn(T("very different", 4.4, .4, 46, GREEN)), FadeIn(T("directions", 4.4, -.3, 46, GREEN)))
+
+    def p_good_12(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("An arrow is blind", "an arrow is blind around itself", RED), ("Add up the information", "add the information, then invert", EST), ("that are far apart", "far apart is better", GREEN)], 0, 1.3, 1.3, 50)
+
+    # ============================================================ 9 - trap
+    def p_trap_1(self, t):
+        self.show([], rt=.2)
+        t.at("with a library", FadeIn(self.mono("Rotation.align_vectors", 0, 1.2, 48, EST)))
+        t.at("lose an evening", FadeIn(T("a lost evening", 0, -.6, 54, RED)))
+
+    def p_trap_2(self, t):
+        self.show([], rt=.2)
+        t.at("the quaternion of the library", FadeIn(tex(r"\begin{bmatrix}0.1\\0.2\\0.3\\0.93\end{bmatrix}", size=70, color=SEEN).move_to([-3.2, .2, 0])), FadeIn(tex(r"\begin{bmatrix}-0.1\\-0.2\\-0.3\\0.93\end{bmatrix}", size=70, color=MAP).move_to([3.2, .2, 0])), FadeIn(T("you", -3.2, 2.3, 46, SEEN)), FadeIn(T("library", 3.2, 2.3, 46, MAP)))
+        t.at("nothing to find", FadeIn(T("nothing is wrong", 0, -2.4, 50, GREEN)))
+        assert f"{np.sqrt(1 - .14):.2f}" == "0.93"
+
+    def p_trap_3(self, t):
+        a, b = np.array([-3.4, -.7, 0]), np.array([3.4, -.7, 0])
+
+        def ax(o, q, c):
+            return VGroup(*[arrow2(o, o + 1.9 * np.array([np.cos(q + k * PI / 2), np.sin(q + k * PI / 2), 0]), c, sw=7) for k in range(2)])
+        self.show([], rt=.2)
+        t.at("how to change the axes", FadeIn(ax(a, 0, GREY_B)), FadeIn(ax(a, .5, SEEN)), FadeIn(T("you: turn the axes", -3.4, 2.1, 42, SEEN)))
+        t.at("that turns the arrow", FadeIn(ax(b, 0, GREY_B)), FadeIn(arrow2(b, b + 2.0 * np.array([np.cos(1.1), np.sin(1.1), 0]), GREY_A, sw=8)), FadeIn(arrow2(b, b + 2.0 * np.array([np.cos(.6), np.sin(.6), 0]), MAP, sw=10)), FadeIn(T("library: turn the arrow", 3.4, 2.1, 42, MAP)))
+        t.at("Both are right", FadeIn(T("both are right", 0, -2.4, 52, GREEN)))
+
+    def p_trap_4(self, t):
+        self.show([], rt=.2)
+        t.at("with a minus", FadeIn(tex(r"\mathbf q \quad\text{and}\quad -\mathbf q", size=110, color=EST).move_to([0, .9, 0])))
+        t.at("the same attitude", FadeIn(T("the same attitude", 0, -.9, 54, GREEN)))
+
+    def p_trap_5(self, t):
+        self.show([], rt=.2)
+        t.at("don't compare quaternions", FadeIn(q := T("quaternions", -3.4, 1.7, 52)), FadeIn(strike(q)))
+        t.at("Compare the matrices", FadeIn(T("matrices", 3.4, 1.7, 60, GREEN)))
+        t.at("the body arrows first", FadeIn(self.mono("align_vectors(b, r)", 0, 0, 50, EST)))
+        t.at("is exactly your A", FadeIn(tex(r"\text{matrix} = \mathbf A", size=84).move_to([0, -1.6, 0])))
+
+    def p_trap_6(self, t):
+        g = self.globe((-3.2, -.1), 2.2, land=True)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("The map must be right", FadeIn(T("the right map?", 3.2, 1.4, 52, EST)))
+        t.at("ten minutes later", FadeIn(CurvedArrow(np.array([-5.6, .9, 0]), np.array([-1.0, 1.4, 0]), angle=-1.6, color=WHITE, stroke_width=8)), FadeIn(T("10 min: 4500 km", 3.2, .1, 48)))
+        t.at("to the wrong map", FadeIn(T("best fit to the wrong map", 3.2, -1.4, 40, RED)))
+        assert 4400 < np.sqrt(398600.4418 / 6900) * 600 < 4700
+
+    def p_trap_7(self, t):
+        self.show([], rt=.2)
+        t.at("Compare matrices", FadeIn(T("compare matrices, not quaternions", 0, 1.0, 50, GREEN)))
+        t.at("the same place", FadeIn(T("same place, same moment", 0, -.7, 50, EST)))
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        o = (-3.0, -1.9)
+        self.show([FadeIn(self.you(o)), FadeIn(self.paper((3.6, .1), -31, .95))], rt=.4)
+        t.at("One landmark", FadeIn(self.marks(31, 3.6, o, .85, (0,))), FadeIn(self.rays(o, 2.6, 31, SEEN, only=(0,))))
+        t.at("Two landmarks", FadeIn(self.marks(31, 3.6, o, .85, (2,))), FadeIn(self.rays(o, 2.6, 31, SEEN, only=(2,))))
+
+    def p_recap_2(self, t):
+        g = self.two_corners(1.2)
+        self.show([], rt=.2)
+        t.at("builds two corners", FadeIn(g))
+        t.at("believes the first arrow", FadeIn(T("the best arrow first", 0, -2.4, 50, EST)))
+
+    def p_recap_3(self, t):
+        self.show([FadeIn(T("the best fit to all arrows", 0, 2.1, 50))], rt=.4)
+        t.at("into one box", FadeIn(VGroup(*self.flow([["$\\mathbf b_i,\\ \\mathbf r_i"], ["$\\mathbf B"], ["$\\mathbf K"], ["$\\hat{\\mathbf q}"]], 0, [WHITE, EST, EST, GREEN], w=2.1, msize=74))))
+        t.at("the largest eigenvalue", FadeIn(tex(r"\mathbf K\,\hat{\mathbf q} = \lambda_{\max}\,\hat{\mathbf q}", size=84, color=GREEN).move_to([0, -2.0, 0])))
+
+    def p_recap_4(self, t):
+        self.show([FadeIn(self.cov(76).move_to([0, 1.5, 0]))], rt=.4)
+        t.at("Think of the broom", FadeIn(self.broom(-1.2, (.4, 5.4), .0).shift(1.4 * RIGHT)))
+
+    def p_recap_5(self, t):
+        self.show([], rt=.2)
+        t.at("takes a photo", *[FadeIn(self.dots10((-4.6 + 4.6 * k, .9), 2.2)) for k in range(3)])
+        t.at("it's blind", *[FadeIn(T("blind", -2.3 + 4.6 * k, .9, 40, RED)) for k in range(2)])
+        t.at("But it also has a gyro", FadeIn(T("the gyro never sleeps", 0, -1.6, 52, GREEN)))
+
+    def p_recap_6(self, t):
+        self.show([], rt=.2)
+        t.at("The gyro carries", FadeIn(T("the gyro carries", -3.4, 1.4, 50, GREEN)))
+        t.at("The arrows correct", FadeIn(T("the arrows correct", 3.4, 1.4, 50, EST)))
+        t.at("the bias of the gyro", FadeIn(T("+ the bias of the gyro", 0, 0, 48)))
+        t.at("in the next lecture", FadeIn(T("lecture 4: the MEKF", 0, -1.7, 56, CLOUD)))

@@ -77,13 +77,13 @@ class AttitudePictures:
             t.at(w, FadeIn(m, shift=0.3 * RIGHT), rt=0.7)
         return r
 
-    def flow(self, items, y=0.6, colors=None, w=3.4, size=32):
+    def flow(self, items, y=0.6, colors=None, w=3.4, size=32, msize=52):
         g = VGroup()
         n = len(items)
         for k, s in enumerate(items):
             c = (colors or [WHITE] * n)[k]
             b = RoundedRectangle(width=w, height=1.7, corner_radius=0.2, color=c, stroke_width=5)
-            lab = VGroup(*[txt(x, size, c) if not x.startswith("$") else tex(x[1:], size=52, color=c) for x in s]).arrange(DOWN, buff=0.18)
+            lab = VGroup(*[txt(x, size, c) if not x.startswith("$") else tex(x[1:], size=msize, color=c) for x in s]).arrange(DOWN, buff=0.18)
             g.add(VGroup(b, lab).move_to([(k - (n - 1) / 2) * (w + 1.2), y, 0]))
         ar = VGroup(*[arrow2(g[k].get_right() + 0.1 * RIGHT, g[k + 1].get_left() + 0.1 * LEFT, WHITE) for k in range(n - 1)])
         return g, ar
