@@ -156,6 +156,16 @@ class ControlPictures:
             m.audit_ok = True
         return g, draw
 
+    def drone(self, o, deg=0.0, k=1.0, push=None, color=IN_):
+        """A drone from the side, leaning to the right by deg. push: the lengths of the two thrust arrows (left, right)."""
+        g = VGroup(RoundedRectangle(width=1.0, height=.4, corner_radius=.12, stroke_width=0, fill_color=GREY_B, fill_opacity=1), Line([-1.6, .15, 0], [1.6, .15, 0], color=GREY_B, stroke_width=11),
+                   *[VGroup(Line([q, .15, 0], [q, .5, 0], color=GREY_B, stroke_width=9), Line([q - .62, .55, 0], [q + .62, .55, 0], color=WHITE if push else color, stroke_width=9)) for q in (-1.5, 1.5)])
+        if push:
+            g.add(*[arrow2([q, .68, 0], [q, .68 + v, 0], color, sw=12, tip=.32) for q, v in zip((-1.5, 1.5), push) if v > .05])
+        g.scale(k, about_point=ORIGIN).rotate(-np.radians(deg), about_point=ORIGIN).shift(pic(o))
+        g.audit_ok = True
+        return g
+
     @staticmethod
     def x_(p, color=EST, r=.17, sw=9):
         """A cross on the map."""

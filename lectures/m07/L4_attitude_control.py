@@ -1075,13 +1075,6 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("you'll write the rule", FadeIn(self.card(["notebook", "rule, memory, limit,", "simulation"], (3.2, .1, 0), 5.8, 46, GREEN)))
         t.at("on paper", FadeIn(self.card(["paper first", "D6: the two gains", "for one axis"], (-3.4, .1, 0), 5.6, 46, EST)))
 
-    def drone(self, o, deg=0.0, k=1.0):
-        g = VGroup(RoundedRectangle(width=1.0, height=.4, corner_radius=.12, stroke_width=0, fill_color=GREY_B, fill_opacity=1), Line([-1.6, .15, 0], [1.6, .15, 0], color=GREY_B, stroke_width=11),
-                   *[VGroup(Line([q, .15, 0], [q, .5, 0], color=GREY_B, stroke_width=9), Line([q - .62, .55, 0], [q + .62, .55, 0], color=IN_, stroke_width=9)) for q in (-1.5, 1.5)])
-        g.scale(k, about_point=ORIGIN).rotate(-deg * D, about_point=ORIGIN).shift(pic(o))
-        g.audit_ok = True
-        return g
-
     def p_recap_6(self, t):
         g = self.drone((-4.2, -.2), 0, 1.1)
         self.show([FadeIn(self.top((-4.2, 1.6), 0, .8)), FadeIn(T("point", -2.0, 1.6, 50, GREEN))], rt=.4)

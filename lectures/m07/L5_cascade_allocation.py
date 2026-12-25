@@ -1,1301 +1,922 @@
-"""m07.L5 - Cascaded loops and allocation (animated lecture).
+"""m07.L5 - Cascaded loops and allocation: the pictures.
 
-Built on the approved M01 lectures and M07 L1-L4 (same layout grid, helpers and colours):
+The words are in L5_cascade_allocation.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
+(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
-
-Rules kept by the code (as in M01-M07):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the narration uses
-  (asserted below): the rate noise of a differenced attitude, the outer crossover with the inner
-  loop as a first-order lag, the attitude step responses for three bandwidth ratios, the
-  roll-to-yaw lever ratio of the Lee et al. vehicle, and the yaw-first allocation example;
-- after every animation a layout check reports content outside the grid, text below the
-  phone minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m07.py, lesson m07 L5): the lecture does not show or say the closed
-outer loop T_out, its characteristic polynomial, damping ratio or natural frequency (derivation D8,
-drill m07.cascade); the step responses are shown as curves only, without overshoot numbers. It
-does not show the mixer matrix, its rows, its inverse or a motor thrust formula (derivation D7,
-drill m07.mixer), and it does not give the sign of the yaw torque of a counter-clockwise rotor in
-FRD (lesson exercise; D7 depends on it) or say which motors speed up for a yaw torque. The bars of
-the allocation example carry no motor numbers. It shows no hover thrust per motor (drill) and no
-numeric yaw scale factor from given limits (drill m07.allocation; the example says only "about
-half"). It names D7, D8, the notebook and "gnclab check m07.L5" instead.
-
-Course conventions (lesson m07 L5): body FRD (x forward, y right, z down), motors 1..4 at
-(+d,+d), (-d,-d), (+d,-d), (-d,+d) with d = l/sqrt(2); 1 and 2 counter-clockwise, 3 and 4
-clockwise seen from above; thrust T_i along -z; |tau_z,i| = k_yaw T_i opposite to the spin.
-Lee et al. (arXiv:1003.2005) use a "+" layout and call the yaw coefficient c_tau_f.
-Every cited narration block is listed in L5_cascade_allocation.sources.md.
+Examiner rule: no closed outer loop, no damping ratio (D8), no row or entry of the mixer or of its inverse (D7),
+no sign of the yaw torque for a direction of spin, no statement which motors speed up for a yaw torque, no thrust
+per motor in hover, no factor for the yaw as a number. The bars of the motors carry no motor numbers.
+Sources: L5_cascade_allocation.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
+from scipy.spatial.transform import Rotation as Rot
 
-from gnclab.lecture_anim import (LectureTools, BG, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_control import *
+from gnclab.lecture_estimate import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
 
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-CBOX = (CX0, CX1, CY0, CY1)
+OUTER, INNER, ORDER = "#c792ea", "#7fc4ff", IN_
+SPIN1, SPIN2 = "#7fc4ff", "#ff9e64"
 
+# ---------------------------------------------------------------------------- the noise of differences
+DT = .005
+TN = np.arange(0, 2, DT)
+_th = 5 * np.sin(np.pi * TN) + .05 * np.random.default_rng(3).normal(size=len(TN))
+RATE = np.diff(_th) / DT
+TRUE = 5 * np.pi * np.cos(np.pi * TN[:-1])
+assert round(.05 * 2 ** .5 / DT) == 14 and 13 < np.std(RATE - TRUE) < 16 and round(TRUE.max()) == 16
 
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-# colours (one meaning each, the whole lecture)
-BODY = "#58c4dd"                  # inner rate loop, the vehicle body, counter-clockwise rotors
-OUT = YELLOW                      # outer attitude loop, highlights
-TGT = GREEN                       # the good variant, what is kept
-CRIT = RED                        # the bad variant, limit violations
-DMP = ORANGE                      # clockwise rotors, yaw
-RC = GREY_B                       # axes, limits
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 6
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-D2R = np.pi / 180
-
-# ----------------------------------------------------------------------------
-# numbers (numpy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-
-# chapter 1: rate from a differenced attitude versus the true rate
-DT1, SIG1 = 0.005, 0.05                     # 200 Hz, attitude noise 0.05 deg (1 sigma)
-T1S = np.arange(0.0, 2.0 + 1e-9, DT1)
-TH1 = 5.0 * np.sin(np.pi * T1S)             # deg
-W1 = 5.0 * np.pi * np.cos(np.pi * T1S)      # deg/s, true rate
-TH1M = TH1 + SIG1 * np.random.default_rng(3).standard_normal(T1S.size)
-W1D = np.diff(TH1M) / DT1                   # finite difference
-W1M = 0.5 * (W1[1:] + W1[:-1])
-NOISE1 = np.std(W1D - W1M)
-NOISE1_TH = np.sqrt(2) * SIG1 / DT1
-assert f"{NOISE1_TH:.0f}" == "14" and abs(NOISE1 - NOISE1_TH) < 1.5
-assert f"{W1.max():.0f}" == "16" and np.abs(W1D).max() < 60
-
-# chapter 2: inner loop as a first-order lag wi/(s + wi); outer gain k
-WI2, K2 = 40.0, 4.0
+# ---------------------------------------------------------------------------- the satellite of lecture 4 with two loops and a speed limit
+J3, AX = np.array([10., 12, 8]), unit(np.array([1, -2, .5]))
 
 
-def tin_mag(w, wi):
-    return wi / np.sqrt(w ** 2 + wi ** 2)
-
-
-def lout_mag(w, k, wi):
-    return k / w * tin_mag(w, wi)
-
-
-_lo, _hi = 0.1, 100.0                       # bisection for |L_out| = 1
-for _ in range(200):
-    _m = np.sqrt(_lo * _hi)
-    _lo, _hi = (_m, _hi) if lout_mag(_m, K2, WI2) > 1 else (_lo, _m)
-WC2 = _lo
-assert f"{WC2:.2f}" == "3.98" and abs(lout_mag(K2, K2, 1e9) - 1) < 1e-9
-
-
-def outer_step(k, wi, T, dt=1e-3):
-    """theta for a unit step of theta_ref: theta' = w, w' = wi (k (1 - theta) - w); RK4."""
-    def f(x):
-        return np.array([x[1], wi * (k * (1 - x[0]) - x[1])])
-    x = np.zeros(2)
-    out = []
-    for i in range(int(round(T / dt)) + 1):
-        out.append((i * dt, x[0]))
-        k1 = f(x)
-        k2_ = f(x + dt / 2 * k1)
-        k3 = f(x + dt / 2 * k2_)
-        k4 = f(x + dt * k3)
-        x = x + dt / 6 * (k1 + 2 * k2_ + 2 * k3 + k4)
+def slew(order, T=140, dt=.02):
+    """Angle along the turn (degrees, negative = past the target) with wheels of 0.05 N m. order(error vector, rate) = torque."""
+    w, r, out = np.zeros(3), Rot.from_rotvec(np.radians(150) * AX), []
+    for _ in range(int(T / dt) + 1):
+        v = r.as_rotvec()
+        out.append(np.degrees(v @ AX))
+        u = order(v, w)
+        n = np.linalg.norm(u)
+        u = u * min(1, .05 / n) if n else u
+        m = w + dt / 2 * (u - np.cross(w, J3 * w)) / J3
+        w = w + dt * (u - np.cross(m, J3 * m)) / J3
+        r = r * Rot.from_rotvec(m * dt)
     return np.array(out)
 
 
-T2 = 3.0
-RATIOS = (10, 2, 1)
-STEPS = {r: outer_step(K2, r * K2, T2) for r in RATIOS}
-OS = {r: STEPS[r][:, 1].max() - 1 for r in RATIOS}
-assert OS[10] < 1e-6 and 0.03 < OS[2] < 0.06 and 0.14 < OS[1] < 0.19
-assert all(STEPS[r][:, 1].max() < 1.3 and STEPS[r][:, 1].min() > -1e-9 for r in RATIOS)
-assert abs(STEPS[10][-1, 1] - 1) < 0.01
-
-# chapter 3/4: yaw authority of the Lee et al. vehicle (arXiv:1003.2005, Sec. VII)
-D_LEE, C_LEE = 0.315, 8.004e-3
-RATIO4 = D_LEE / C_LEE
-assert f"{RATIO4:.0f}" == "39"
-
-# chapter 3: lesson geometry, used only for the hover cancellation check (not shown)
-L5, KY5 = 0.125, 0.016
-D5 = L5 / np.sqrt(2)
-POS5 = np.array([[D5, D5], [-D5, -D5], [D5, -D5], [-D5, D5]])
-SPIN5 = np.array([1, 1, -1, -1])                         # +1 counter-clockwise seen from above
-
-
-def wrench(th, spin_sign=1.0):
-    """[T, tau_x, tau_y, tau_z] of four thrusts: tau = sum r_i x (0, 0, -T_i), yaw = k_yaw T_i per spin."""
-    tx = np.sum(-POS5[:, 1] * th)
-    ty = np.sum(POS5[:, 0] * th)
-    tz = spin_sign * KY5 * np.sum(SPIN5 * th)
-    return np.array([np.sum(th), tx, ty, tz])
-
-
-for _sg in (1.0, -1.0):                                  # either yaw sign: equal thrusts give no torque
-    assert np.allclose(wrench(np.full(4, 3.0), _sg)[1:], 0)
-    for _i in range(3):
-        _r = np.r_[POS5[_i], 0.0]
-        assert np.allclose(np.cross(_r, [0, 0, -1.0])[:2], [-_r[1], _r[0]])
-
-# chapter 5: allocation example (lesson notebook geometry and limits)
-TMIN5, TMAX5 = 0.3, 6.0
-M5 = np.array([wrench(e) for e in np.eye(4)]).T          # 4x4 map, built from the model (not shown)
-CMD5 = np.array([18.0, 0.15, -0.10, 0.10])
-FULL5 = np.linalg.solve(M5, CMD5)
-BASE5 = np.linalg.solve(M5, np.r_[CMD5[:3], 0.0])
-DYAW5 = np.linalg.solve(M5, np.r_[0.0, 0.0, 0.0, CMD5[3]])
-ALPHA5 = min([(TMAX5 - b) / dv for b, dv in zip(BASE5, DYAW5) if dv > 0] +
-             [(TMIN5 - b) / dv for b, dv in zip(BASE5, DYAW5) if dv < 0] + [1.0])
-GOT5 = BASE5 + ALPHA5 * DYAW5
-ACH5 = M5 @ GOT5
-assert FULL5.max() > TMAX5 and FULL5.min() > TMIN5            # full command leaves the box
-assert BASE5.max() < TMAX5 and BASE5.min() > TMIN5            # without yaw it fits
-assert abs(GOT5.max() - TMAX5) < 1e-9 and GOT5.min() >= TMIN5 - 1e-9
-assert np.allclose(ACH5[:3], CMD5[:3]) and 0.45 < ACH5[3] / CMD5[3] < 0.55  # "about half"
-assert np.allclose(np.linalg.solve(M5, M5 @ FULL5), FULL5)
-for _a in np.linspace(ALPHA5, 1.0, 50):                       # sorted bar order never changes while yaw shrinks
-    assert list(np.argsort(-(BASE5 + _a * DYAW5))) == list(np.argsort(-FULL5))
-
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M01-M07)
-# ----------------------------------------------------------------------------
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def ok(*mobs):
-    for m in mobs:
-        for x in m.get_family():
-            x.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def dashed(a, b, color, sw=4, dash=0.12):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=dash)
-    ok(d)
-    return d
-
-
-def P3(x, y):
-    return np.array([x, y, 0.0])
-
-
-class Plot:
-    """A rectangular plot area with a linear or log10 mapping on each axis."""
-
-    def __init__(self, x0, x1, y0, y1, u0, u1, v0, v1, logx=False, logy=False):
-        self.box = (x0, x1, y0, y1)
-        self.u0, self.u1, self.v0, self.v1 = u0, u1, v0, v1
-        self.logx, self.logy = logx, logy
-
-    def X(self, u):
-        u = np.log10(u) if self.logx else u
-        return self.box[0] + (u - self.u0) / (self.u1 - self.u0) * (self.box[1] - self.box[0])
-
-    def Y(self, v):
-        v = np.log10(v) if self.logy else v
-        return self.box[2] + (v - self.v0) / (self.v1 - self.v0) * (self.box[3] - self.box[2])
-
-    def p(self, u, v):
-        return P3(self.X(u), self.Y(v))
-
-    def curve(self, us, vs, color, sw=6):
-        pts = [self.p(u, v) for u, v in zip(us, vs)]
-        for q in pts:
-            assert self.box[0] - 1e-6 <= q[0] <= self.box[1] + 1e-6 and self.box[2] - 1e-6 <= q[1] <= self.box[3] + 1e-6
-        return polyline(pts, color, sw)
-
-    def frame(self, color=GREY_B):
-        x0, x1, y0, y1 = self.box
-        return VGroup(ok(Line(P3(x0, y0), P3(x1 + 0.25, y0), color=color, stroke_width=4)),
-                      ok(Line(P3(x0, y0), P3(x0, y1 + 0.15), color=color, stroke_width=4)))
-
-    def hline(self, v, color=GREY_B, dash=True):
-        a, b = P3(self.box[0], self.Y(v)), P3(self.box[1], self.Y(v))
-        return dashed(a, b, color) if dash else ok(Line(a, b, color=color, stroke_width=4))
-
-    def vline(self, u, color=GREY_B):
-        return dashed(P3(self.X(u), self.box[2]), P3(self.X(u), self.box[3]), color)
-
-
-
-def sat_sketch(c, th, s=1.0, color=BODY):
-    """A small three-axis spacecraft seen from above: body box and two solar panels, turned by th (rad)."""
-    body = Square(side_length=0.62 * s, color=WHITE, stroke_width=4, fill_color="#2a3f5f", fill_opacity=1)
-    pl = Rectangle(width=0.62 * s, height=0.3 * s, color=color, stroke_width=4, fill_color="#1d4e6b", fill_opacity=1)
-    pr = pl.copy()
-    pl.move_to(np.array([0, 0.31 * s + 0.36 * s, 0]))
-    pr.move_to(np.array([0, -0.31 * s - 0.36 * s, 0]))
-    g = VGroup(pl, pr, body)
-    g.rotate(th, about_point=ORIGIN).shift(c)
-    ok(g)
-    return g
-
-
-def pointer(c, R, th, color=BODY, r0=0.45):
-    a = c + r0 * np.array([np.cos(th), np.sin(th), 0])
-    b = c + (R - 0.05) * np.array([np.cos(th), np.sin(th), 0])
-    return ok(arrow2(a, b, color, 7, 0.28))
-
-
-def dial(c, R):
-    """Dial: circle, target tick at 0 deg (pointing right)."""
-    circ = ok(Circle(radius=R, color=RC, stroke_width=4).move_to(c))
-    tick = ok(Line(c + (R - 0.25) * RIGHT, c + (R + 0.25) * RIGHT, color=TGT, stroke_width=8))
-    return VGroup(circ, tick)
-
-
-def arc_path(c, R, a0, a1, color, sw=8):
-    """Arc on the dial from angle a0 to a1 (degrees, any direction)."""
-    if abs(a1 - a0) < 0.05:
-        a1 = a0 + 0.05 * (1 if a1 >= a0 else -1)
-    return ok(Arc(radius=R, start_angle=a0 * D2R, angle=(a1 - a0) * D2R, arc_center=c, color=color, stroke_width=sw))
-
-
-def xmark(q, color, r=0.13, sw=6):
-    return ok(VGroup(Line(q + r * UL, q + r * DR, color=color, stroke_width=sw),
-                     Line(q + r * UR, q + r * DL, color=color, stroke_width=sw)))
-
-
-
-
-def block(tex, c, w, h=0.95, color=WHITE, fs=MS):
-    r = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
-                         fill_color="#13253d", fill_opacity=1).move_to(c)
-    m = MathTex(tex, font_size=fs, color=WHITE).move_to(c)
-    return VGroup(r, m)
-
-
-def sumnode(c, color=WHITE, r=0.24):
-    c = np.asarray(c, float)
-    circ = Circle(radius=r, color=color, stroke_width=5, fill_color=BG, fill_opacity=1).move_to(c)
-    plus = VGroup(Line(c + 0.12 * LEFT, c + 0.12 * RIGHT, color=color, stroke_width=4),
-                  Line(c + 0.12 * UP, c + 0.12 * DOWN, color=color, stroke_width=4))
-    return ok(VGroup(circ, plus))
-
-
-def wire(points, color, sw=5):
-    pts = [np.asarray(p, float) for p in points]
-    g = VGroup()
-    if len(pts) > 2:
-        g.add(polyline(pts[:-1], color, sw))
-    g.add(ok(arrow2(pts[-2], pts[-1], color, sw, 0.2)))
-    return g
-
-
-def minus_at(c):
-    return MathTex("-", font_size=MS, color=WHITE).move_to(np.asarray(c, float))
-
-
-def drone_side(c, tilt_deg, s=1.0, thrust=True, tcolor=TGT):
-    """Side view: arm bar, hub, two rotors on masts, thrust arrow along the body normal."""
-    g = VGroup()
-    g.add(Rectangle(width=3.0 * s, height=0.2 * s, color=WHITE, stroke_width=4, fill_color="#2a3f5f", fill_opacity=1))
-    g.add(Rectangle(width=0.8 * s, height=0.42 * s, color=WHITE, stroke_width=4, fill_color="#2a3f5f",
-                    fill_opacity=1))
-    for sx in (-1, 1):
-        g.add(Line(np.array([sx * 1.3 * s, 0.1 * s, 0]), np.array([sx * 1.3 * s, 0.38 * s, 0]), color=WHITE,
-                   stroke_width=5))
-        g.add(Line(np.array([sx * 1.3 * s - 0.5 * s, 0.4 * s, 0]), np.array([sx * 1.3 * s + 0.5 * s, 0.4 * s, 0]),
-                   color=BODY, stroke_width=7))
-    if thrust:
-        g.add(arrow2(np.array([0, 0.25 * s, 0]), np.array([0, 1.75 * s, 0]), tcolor, 7, 0.28))
-    g.rotate(tilt_deg * D2R, about_point=ORIGIN).shift(np.asarray(c, float))
-    ok(g)
-    return g
-
-
-# top view of the X quad: screen up = body x (forward), screen right = body y (right), z into the page
-MOTOR_SCREEN = [(1, 1), (-1, -1), (-1, 1), (1, -1)]       # motors 1..4: (screen x, screen y) signs
-MOTOR_CCW = [True, True, False, False]
-
-
-def spin_arc(p, r, ccw, color):
-    a = Arc(radius=r, start_angle=(200 if ccw else -20) * D2R, angle=(220 if ccw else -220) * D2R, arc_center=p,
-            color=color, stroke_width=5)
-    a.add_tip(tip_length=0.2)
-    return ok(a)
-
-
-def quad_top(c, a=1.25, r=0.52, nums=True, spins=False, sw=8):
-    c = np.asarray(c, float)
-    g = VGroup()
-    arms, rotors, labels, arcs = VGroup(), VGroup(), VGroup(), VGroup()
-    for i, (sx, sy) in enumerate(MOTOR_SCREEN):
-        p = c + np.array([sx * a, sy * a, 0])
-        arms.add(Line(c, p, color=WHITE, stroke_width=sw))
-        col = BODY if MOTOR_CCW[i] else DMP
-        rotors.add(Circle(radius=r, color=col, stroke_width=5, fill_color="#13253d", fill_opacity=1).move_to(p))
-        labels.add(Text(str(i + 1), font_size=TX, color=WHITE, weight="BOLD").move_to(p))
-        arcs.add(spin_arc(p, r + 0.18, MOTOR_CCW[i], col))
-    hub = Square(side_length=0.5, color=WHITE, stroke_width=5, fill_color="#2a3f5f", fill_opacity=1).move_to(c)
-    g.add(arms, hub, rotors)
-    if nums:
-        g.add(labels)
-    ok(arms, hub, rotors)
-    g.arms, g.rotors, g.labels, g.arcs = arms, rotors, labels, arcs
-    if spins:
-        g.add(arcs)
-    return g
-
-
-def motor_pos(c, i, a=1.25):
-    sx, sy = MOTOR_SCREEN[i]
-    return np.asarray(c, float) + np.array([sx * a, sy * a, 0])
-
-
-def out_of_page(p, color, r=0.17):
-    """The symbol for a vector out of the page (here: thrust up, along -z)."""
-    return ok(VGroup(Circle(radius=r, color=color, stroke_width=5).move_to(p), Dot(p, radius=0.06, color=color)))
-
-
-class Bars:
-    """Four motor thrust bars on a linear axis 0..7.5 N, with the motor limits."""
-
-    def __init__(self, x0=-5.5, y0=-2.3, y1=2.15, vmax=7.5, w=0.7, gap=1.15):
-        self.x0, self.y0, self.y1, self.vmax, self.w, self.gap = x0, y0, y1, vmax, w, gap
-
-    def Y(self, v):
-        return self.y0 + v / self.vmax * (self.y1 - self.y0)
-
-    def xc(self, i):
-        return self.x0 + 0.75 + i * self.gap
-
-    def bars(self, vals):
-        vals = sorted(vals, reverse=True)          # sorted by size: no motor identity on screen
-        g = VGroup()
-        for i, v in enumerate(vals):
-            vin = min(v, TMAX5)
-            b = Rectangle(width=self.w, height=max(0.02, self.Y(vin) - self.y0), stroke_width=0,
-                          fill_color=BODY, fill_opacity=1)
-            b.move_to([self.xc(i), (self.Y(vin) + self.y0) / 2, 0])
-            g.add(b)
-            if v > TMAX5 + 1e-9:
-                o = Rectangle(width=self.w, height=self.Y(v) - self.Y(TMAX5), stroke_width=0, fill_color=CRIT,
-                              fill_opacity=1)
-                o.move_to([self.xc(i), (self.Y(v) + self.Y(TMAX5)) / 2, 0])
-                g.add(o)
-        ok(g)
+def two(v, w):
+    q = -.1 * v
+    n = np.linalg.norm(q)
+    return 5 * (q * min(1, np.radians(4) / n if n else 1) - w)
+
+
+ONE = slew(lambda v, w: -2 * np.sin(np.linalg.norm(v) / 2) * v / max(np.linalg.norm(v), 1e-12) - 6 * w)
+TWO = slew(two)
+TS = np.arange(len(ONE)) * .02
+_t = [TS[np.abs(y) > 1].max() for y in (ONE, TWO)]
+assert 58 < -ONE.min() < 60 and 100 < _t[0] < 110 and 57 < _t[1] < 62 and TWO.min() > -.5
+
+# ---------------------------------------------------------------------------- the outer loop with k = 4 around inner loops of different speed
+KO, TC = 4.0, np.arange(0, 6, .001)
+
+
+def step(w):
+    th = om = 0.0
+    out = []
+    for _ in TC:
+        out.append(th)
+        om += .001 * w * (KO * (1 - th) - om)
+        th += .001 * om
+    return np.array(out)
+
+
+ST = {n: step(n * KO) for n in (10, 2, 1, .5)}
+assert ST[10].max() < 1.001 and 1.03 < ST[2].max() < 1.06 and 1.15 < ST[1].max() < 1.18 and ST[.5].max() > 1.25
+_w = 4.0
+for _ in range(60):                                                                      # where |L| = 1
+    _w = 4 * 40 / np.hypot(40, _w)
+assert f"{_w:.2f}" == "3.98"
+
+# ---------------------------------------------------------------------------- full motors: 18 N, roll 0.15, pitch -0.10, yaw 0.10 N m
+# Only the results stand here, sorted by size, because the way to them is derivation D7. They are computed and
+# checked in gnclab-sources, verification/m07/lectures_v7_check.py.
+TMAX = 6.0
+FULL = np.array([6.770, 5.355, 3.079, 2.796])                                               # the four motors (N) for the whole order
+FIT = np.array([6.000, 4.586, 3.849, 3.566])                                                # with less yaw
+CUT = np.array([0.957, 0.547, 0.320, 0.877])                                                # what is left of thrust, roll, pitch, yaw after the cut
+YAW = 0.507
+assert abs(FULL.sum() - 18) < .01 and abs(FIT.sum() - 18) < .01 and abs(np.minimum(FULL, TMAX).sum() / 18 - CUT[0]) < .001 and FIT.max() <= TMAX
+assert round(.315 / .008004) == 39
+
+
+class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ shared pictures
+    def go(self, m, f):
+        def draw(q, a):
+            q.become(f(a))
+            q.audit_ok = True
+        return UpdateFromAlphaFunc(m, draw, rate_func=linear)
+
+    def window(self, x, y=.2, k=1.0):
+        g = VGroup(Rectangle(width=1.5 * k, height=2.0 * k, color="#b9783f", fill_color="#9fd3ff", fill_opacity=.6, stroke_width=12), Line([0, -k, 0], [0, k, 0], color="#b9783f", stroke_width=7), Line([-.75 * k, 0, 0], [.75 * k, 0, 0], color="#b9783f", stroke_width=7)).move_to([x, y, 0])
+        g.audit_ok = True
         return g
 
-    def axes(self):
-        x1 = self.xc(3) + 0.75
-        base = ok(Line([self.x0, self.y0, 0], [x1, self.y0, 0], color=RC, stroke_width=4))
-        top = dashed([self.x0, self.Y(TMAX5), 0], [x1, self.Y(TMAX5), 0], CRIT, 5)
-        bot = dashed([self.x0, self.Y(TMIN5), 0], [x1, self.Y(TMIN5), 0], RC, 4)
-        ltop = MathTex(r"t_{max} = 6\ \mathrm N", font_size=MS, color=CRIT).next_to(top, RIGHT, buff=0.2)
-        lbot = MathTex(r"t_{min} = 0.3\ \mathrm N", font_size=MS, color=RC).next_to(bot, RIGHT, buff=0.2)
-        return VGroup(base, top, bot, ltop, lbot)
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m07.L5"
-    title = "Cascaded loops and allocation"
-
-    # -- checks (as in M01-M07) -------------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            k = w / mob.width
-            for x in mob.get_family():
-                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
-                if fs is not None:
-                    lim = 44 if isinstance(x, MathTex) else 30
-                    if fs * k < lim - 0.6:
-                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    # -- timing helpers (as in M01-M06) -----------------------------------------------
-
-
-
-    def construct(self):
-        self.intro()
-        self.ch_two_loops()
-        self.ch_bandwidth()
-        self.ch_mixer()
-        self.ch_yaw()
-        self.ch_alloc()
-        self.ch_recap()
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def nested_loops(self, c):
-        names = [("position", OUT), ("velocity", TGT), ("current", BODY)]
-        sizes = [(8.6, 4.2), (6.4, 2.95), (4.2, 1.7)]
-        g = VGroup()
-        for (n, col), (w, h) in zip(names, sizes):
-            r = RoundedRectangle(width=w, height=h, corner_radius=0.25, stroke_color=col, stroke_width=6).move_to(c)
-            lab = Text(n + " loop", font_size=TS, color=col)
-            lab.move_to(r.get_top() + 0.32 * DOWN)
-            g.add(VGroup(ok(r), lab))
-        motor = VGroup(ok(Circle(radius=0.38, color=WHITE, stroke_width=5).move_to(c + 0.25 * DOWN)),
-                       Text("M", font_size=TS, color=WHITE, weight="BOLD").move_to(c + 0.25 * DOWN))
-        g.add(motor)
+    def person(self, at, color="#3b6ea5", cap=False, k=1.0):
+        o = pic(at)
+        g = VGroup(RoundedRectangle(width=1.1 * k, height=1.5 * k, corner_radius=.25, stroke_width=0, fill_color=color, fill_opacity=1).move_to(o), Circle(.45 * k, stroke_width=0, fill_color=SKIN, fill_opacity=1).move_to(o + 1.15 * k * UP),
+                   Dot(o + k * np.array([-.15, 1.18, 0]), radius=.05 * k, color="#10141b"), Dot(o + k * np.array([.15, 1.18, 0]), radius=.05 * k, color="#10141b"))
+        if cap:
+            g.add(RoundedRectangle(width=1.05 * k, height=.3 * k, corner_radius=.1, stroke_width=0, fill_color=WHITE, fill_opacity=1).move_to(o + 1.55 * k * UP), Rectangle(width=.8 * k, height=.12 * k, stroke_width=0, fill_color="#10141b", fill_opacity=1).move_to(o + 1.38 * k * UP))
+        g.audit_ok = True
         return g
 
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 7 · about 8 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.fitw(card, CX1 - CX0 - 0.6)
-        self.mark_small(card[0])
+    def helm(self, at, k=1.0, turn=0.0):
+        o = pic(at)
+        a = np.arange(8) * PI / 4 + turn
+        g = VGroup(Circle(.8 * k, color="#b9783f", stroke_width=13).move_to(o), *[Line(o, o + 1.08 * k * np.array([np.cos(q), np.sin(q), 0]), color="#b9783f", stroke_width=8) for q in a], Dot(o, radius=.17 * k, color="#e3c37a"))
+        g.audit_ok = True
+        return g
 
-        nest = self.nested_loops(P3(0, -0.15))
-        cap = Text("electrical drive: three nested loops", font_size=TS, color=GREY_B).move_to(P3(0, -2.75))
-        txt = ("Welcome to Module seven, lesson five. A typical electrical drive in Feedback Systems runs three loops, "
-               "one inside the other. Current is inside, then velocity, then position.")
-        with self.S(txt, cite="FBS §1.5, pp. 1-16–1-17, Fig. 1.13") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeOut(card), FadeIn(nest[3]), FadeIn(cap), run_time=1.2)
-            self.at(t, T[2][0])
-            for k in (2, 1, 0):
-                self.play(Create(nest[k][0]), FadeIn(nest[k][1]), run_time=1.0)
+    def ship(self, at, deg=90.0, k=1.0):
+        """A ship from above, its bow points along deg."""
+        g = VGroup(Polygon([-1.5, -.45, 0], [.7, -.45, 0], [1.6, 0, 0], [.7, .45, 0], [-1.5, .45, 0], color=WHITE, fill_color=GREY_B, fill_opacity=1, stroke_width=3), Rectangle(width=.7, height=.55, stroke_width=0, fill_color=WHITE, fill_opacity=1).move_to([-.5, 0, 0]), Dot([.4, 0, 0], radius=.13, color=RED))
+        g.scale(k, about_point=ORIGIN).rotate(deg * D, about_point=ORIGIN).shift(pic(at))
+        g.audit_ok = True
+        return g
 
-        txt = ("The book calls such nested loops common. Today you build two of them for the attitude of a drone. "
-               "Then you turn the torque into four motor thrusts.")
-        with self.S(txt, cite="FBS §1.5, pp. 1-16–1-17") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(nest[2][1], color=BODY, scale_factor=1.15), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(VGroup(nest[1][1], nest[0][1]), color=OUT, scale_factor=1.1), run_time=1.2)
+    CHAIN = (("position", OUTER), ("velocity", "#a9a4ff"), ("attitude", "#8fb8ff"), ("rate", INNER))
 
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is the last lesson of the control module. Lesson four gave one PD law, from attitude straight "
-               "to torque. In Module ten, these loops go into a full six degree of freedom quadrotor model.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[4], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[3], color=GREY_B, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Indicate(mods[9], color=YELLOW, scale_factor=1.08), run_time=1.5)
+    def nest(self, items, o=(0, -.2), w=11.0, h=4.6):
+        """Boxes inside boxes, the first name is the outermost."""
+        g = VGroup()
+        n = len(items)
+        for j, (s, c) in enumerate(items):
+            q = 1 - j / (n + .35)
+            b = RoundedRectangle(width=w * q, height=h * q, corner_radius=.2, color=c, stroke_width=7, fill_color="#10141b", fill_opacity=1).move_to(pic(o))
+            t = txt(s, 38 if n < 4 else 30, c)
+            t.move_to(b.get_top() + (.32 if n < 4 else .27) * DOWN if j < n - 1 else b.get_center())
+            g.add(VGroup(b, t))
+        g.audit_ok = True
+        return g
 
-        # recap of m07 L4 -------------------------------------------------------
-        h_back = band_title("From lesson 4")
-        th4 = self.l4_thumbs()
-        txt = ("First, a short look back. The PD law is a spring on the error and a damper on the rate. The sign of "
-               "delta q four keeps the turn on the shorter path. Torque limits take the loop outside that "
-               "proof. Lesson four named one option, a limit on the commanded rate.")
-        with self.S(txt, cite="M&C §7.2, pp. 290–291, Eqs. (7.7), (7.12); lesson L4") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th4[k], scale=0.9), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(Indicate(th4[2][2], color=OUT, scale_factor=1.1), run_time=1.2)
+    def steps_(self, items, y=.4, w=2.45, size=36):
+        """Blocks in a row with arrows: (name, colour)."""
+        n = len(items)
+        g = VGroup()
+        for j, (s, c) in enumerate(items):
+            x = (j - (n - 1) / 2) * (w + .75)
+            g.add(self.block(s, (x, y), c, w, 1.2, size))
+        a = VGroup(*[arrow2([(j - (n - 1) / 2) * (w + .75) + w / 2 + .06, y, 0], [(j + 1 - (n - 1) / 2) * (w + .75) - w / 2 - .06, y, 0], ORDER, sw=9, tip=.26) for j in range(n - 1)])
+        return g, a
 
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ design a rate loop inside an attitude loop", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ build the quadrotor X mixer from its geometry", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ allocate under motor limits: yaw gives way first", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, design an inner rate loop and an outer attitude loop, with "
-               "enough distance between their speeds. Second, build the quadrotor mixer from its geometry. Third, "
-               "share thrust and torque among the motors when they hit their limits.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
+    def loops(self):
+        """The two loops of one axis."""
+        X = (-5.2, -2.0, 1.2, 4.0)
+        y = .9
+        b = VGroup(self.block("outer", (-4.3, y), OUTER, 2.3, 1.2, 42), self.block("inner", (-.4, y), INNER, 2.3, 1.2, 42), self.block("drone", (3.5, y), GREY_A, 2.3, 1.2, 42))
+        a = VGroup(arrow2([-6.4, y, 0], [-5.5, y, 0], WHITE), arrow2([-3.1, y, 0], [-1.6, y, 0], ORDER, sw=10, tip=.3), arrow2([.8, y, 0], [2.3, y, 0], ORDER, sw=10, tip=.3))
+        r = VGroup(T("rate", -2.35, 1.35, 36, ORDER), T("torque", 1.55, 1.35, 36, ORDER))
+        f1 = VGroup(VMobject(color=INNER, stroke_width=7).set_points_as_corners([np.array(p, float) for p in ([3.2, .3, 0], [3.2, -.7, 0], [-.4, -.7, 0])]), arrow2([-.4, -.75, 0], [-.4, .25, 0], INNER, sw=7), T("gyro: rate", 1.4, -.35, 34, INNER))
+        f2 = VGroup(VMobject(color=OUTER, stroke_width=7).set_points_as_corners([np.array(p, float) for p in ([3.9, .3, 0], [3.9, -1.9, 0], [-4.3, -1.9, 0])]), arrow2([-4.3, -1.95, 0], [-4.3, .25, 0], OUTER, sw=7), T("attitude", 0, -1.55, 34, OUTER))
+        g = VGroup(b, a, r, f1, f2)
+        g.audit_ok = True
+        return g
 
-        h_route = band_title("The plan")
-        route = agenda(["Two loops, one inside the other", "Bandwidth separation", "The mixer",
-                        "Yaw: the weak axis", "Allocation at the limits", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
+    def quad(self, o=(-2.9, -.3), k=1.0, f=(1, 1, 1, 1), spin=False, push=False, numbers=None, turn=0.0):
+        """The drone from above. f: the size of the thrust, in the order front right, rear left, front left, rear right."""
+        o = pic(o)
+        R = np.array([[np.cos(turn), -np.sin(turn), 0], [np.sin(turn), np.cos(turn), 0], [0, 0, 1]])
+        c = [o + R @ (1.5 * k * np.array([x, y, 0.])) for x, y in ((1, 1), (-1, -1), (-1, 1), (1, -1))]
+        g = VGroup(Line(c[0], c[1], color=GREY_B, stroke_width=14 * k), Line(c[2], c[3], color=GREY_B, stroke_width=14 * k),
+                   RoundedRectangle(width=.95 * k, height=1.25 * k, corner_radius=.15, stroke_width=0, fill_color=GREY_B, fill_opacity=1).rotate(turn).move_to(o),
+                   Triangle(color=EST, fill_color=EST, fill_opacity=1, stroke_width=0).scale(.22 * k).rotate(turn).move_to(o + R @ (.3 * k * UP)))
+        for j, p in enumerate(c):
+            q = SPIN1 if j < 2 else SPIN2
+            g.add(Circle(.8 * k, color=q if spin else GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=.75).move_to(p))
+            if spin:
+                s = 1 if j < 2 else -1
+                g.add(CurvedArrow(p + .5 * k * np.array([np.cos(s * -.6), np.sin(s * -.6), 0]), p + .5 * k * np.array([np.cos(s * 3.4), np.sin(s * 3.4), 0]), angle=s * 4.0, color=q, stroke_width=7, tip_length=.2))
+            if push:
+                g.add(Dot(p, radius=.42 * k * f[j] ** .5, color=ORDER))
+        g.audit_ok = True
+        return g
 
-    def l4_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
+    def bars4(self, v, x0=-5.0, dx=1.35, y0=-2.0, s=.55, limit=True, names=False):
+        """The four motors as bars (N). Red above the limit."""
+        g = VGroup()
+        for j, q in enumerate(v):
+            g.add(Rectangle(width=.95, height=max(.03, s * min(q, TMAX)), stroke_width=0, fill_color=ORDER if q <= TMAX + 1e-6 else ORDER, fill_opacity=.9).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN))
+            if q > TMAX + 1e-6:
+                g.add(Rectangle(width=.95, height=s * (q - TMAX), stroke_width=0, fill_color=RED, fill_opacity=1).move_to([x0 + j * dx, y0 + s * TMAX, 0], aligned_edge=DOWN))
+        if limit:
+            g.add(DashedLine([x0 - .8, y0 + s * TMAX, 0], [x0 + 3 * dx + .8, y0 + s * TMAX, 0], color=GREEN, stroke_width=6))
+        g.audit_ok = True
+        return g
 
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.3)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.2, 0])
 
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.55, 0])
-        # 1: spring and damper
-        m = mid(0)
-        wall = ok(Line(m + np.array([-1.7, -1.0, 0]), m + np.array([-1.7, 1.0, 0]), color=GREY_B, stroke_width=7))
-        zz = [m + np.array([-1.7, 0.4, 0])]
-        for i in range(1, 7):
-            zz.append(m + np.array([-1.7 + 0.25 * i, 0.4 + (0.22 if i % 2 else -0.22), 0]))
-        zz.append(m + np.array([0.3, 0.4, 0]))
-        spring = polyline(zz, OUT, 5)
-        damp = VGroup(ok(Line(m + np.array([-1.7, -0.45, 0]), m + np.array([-0.8, -0.45, 0]), color=DMP, stroke_width=5)),
-                      ok(polyline([m + np.array([-1.0, -0.75, 0]), m + np.array([-0.2, -0.75, 0]),
-                                   m + np.array([-0.2, -0.15, 0]), m + np.array([-1.0, -0.15, 0])], DMP, 5)),
-                      ok(Line(m + np.array([-0.2, -0.45, 0]), m + np.array([0.3, -0.45, 0]), color=DMP, stroke_width=5)))
-        mass = ok(Square(side_length=1.3, color=WHITE, stroke_width=5, fill_color="#2a3f5f", fill_opacity=1)
-                  .move_to(m + np.array([0.95, 0, 0])))
-        out.append(VGroup(VGroup(wall, spring, damp, mass),
-                          cap(0, MathTex(r"-k_p\,\delta\mathbf q_v - k_d\,\boldsymbol\omega", font_size=MS))))
-        # 2: short way on a dial
-        m = mid(1)
-        R = 1.2
-        circ = ok(Circle(radius=R, color=RC, stroke_width=4).move_to(m))
-        tick = ok(Line(m + (R - 0.2) * RIGHT, m + (R + 0.2) * RIGHT, color=TGT, stroke_width=8))
-        longw = arc_path(m, R + 0.3, 300, 0, CRIT, 6)
-        short = ok(Arc(radius=R - 0.3, start_angle=300 * D2R, angle=55 * D2R, arc_center=m, color=TGT,
-                       stroke_width=7).add_tip(tip_length=0.2))
-        ptr = ok(arrow2(m, m + (R - 0.05) * np.array([np.cos(300 * D2R), np.sin(300 * D2R), 0]), BODY, 6, 0.22))
-        out.append(VGroup(VGroup(circ, tick, longw, short, ptr),
-                          cap(1, MathTex(r"\mathrm{sign}(\delta q_4)", font_size=MS))))
-        # 3: torque limit box, commanded torque outside it
-        m = mid(2)
-        box = ok(Square(side_length=1.9, color=CRIT, stroke_width=5).move_to(m))
-        cmd = ok(arrow2(m, m + np.array([1.55, 0.55, 0]), GREY_B, 5, 0.2))
-        lim = Text("rate limit?", font_size=TS, color=OUT)
-        out.append(VGroup(VGroup(box, cmd), cap(2, MathTex(r"|\tau_i| \le \tau_{max}", font_size=MS)),
-                          lim.move_to([CX0 + cw * 2 + cw / 2, -2.85, 0])))
-        return out
+    def got(self, v, x0=1.2, dx=1.4, y0=-1.7, h=2.6, colors=None):
+        """What is left of the four wishes (1 = all)."""
+        g = VGroup()
+        for j, (n, q) in enumerate(zip(("thrust", "roll", "pitch", "yaw"), v)):
+            c = (colors or [GREEN if q > .99 else RED] * 4)[j] if colors else (GREEN if q > .99 else RED)
+            g.add(DashedVMobject(Rectangle(width=.95, height=h, color=GREY_B, stroke_width=4).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN), 26), Rectangle(width=.95, height=max(.03, h * q), stroke_width=0, fill_color=c, fill_opacity=.9).move_to([x0 + j * dx, y0, 0], aligned_edge=DOWN), T(n, x0 + j * dx, y0 - .4, 34))
+        g.audit_ok = True
+        return g
 
-    # ==================================================================
-    # 1 · Two loops, one inside the other
-    # ==================================================================
-    def cascade_parts(self, y0=0.9):
-        p = {}
-        p["ref"] = MathTex(r"\theta_{ref}", font_size=MS, color=WHITE).move_to(P3(-5.95, y0 + 0.55))
-        p["a0"] = wire([P3(-6.4, y0), P3(-5.6, y0)], WHITE)
-        p["s1"] = sumnode(P3(-5.35, y0), OUT)
-        p["a1"] = wire([P3(-5.11, y0), P3(-4.65, y0)], OUT)
-        p["k"] = block(r"k_{att}", P3(-4.05, y0), 1.2, color=OUT)
-        p["a2"] = wire([P3(-3.45, y0), P3(-2.69, y0)], OUT)
-        p["wcmd"] = MathTex(r"\omega_{cmd}", font_size=MS, color=OUT).move_to(P3(-3.05, y0 + 0.78))
-        p["s2"] = sumnode(P3(-2.45, y0), BODY)
-        p["a3"] = wire([P3(-2.21, y0), P3(-1.75, y0)], BODY)
-        p["pi"] = block(r"k_p + \frac{k_i}{s}", P3(-0.65, y0), 2.2, h=1.15, color=BODY)
-        p["a4"] = wire([P3(0.45, y0), P3(1.05, y0)], BODY)
-        p["tau"] = MathTex(r"\tau", font_size=MS, color=BODY).move_to(P3(0.75, y0 + 0.5))
-        p["plant"] = block(r"\frac{1}{Js}", P3(1.8, y0), 1.5, h=1.15, color=WHITE)
-        p["a5"] = wire([P3(2.55, y0), P3(3.45, y0)], WHITE)
-        p["w"] = MathTex(r"\omega", font_size=MS, color=WHITE).move_to(P3(3.2, y0 + 0.45))
-        p["int"] = block(r"\frac{1}{s}", P3(3.9, y0), 0.9, h=1.15, color=WHITE)
-        p["a6"] = wire([P3(4.35, y0), P3(5.25, y0)], WHITE)
-        p["th"] = MathTex(r"\theta", font_size=MS, color=WHITE).move_to(P3(5.55, y0))
-        p["fin"] = wire([P3(3.0, y0), P3(3.0, y0 - 1.1), P3(-2.45, y0 - 1.1), P3(-2.45, y0 - 0.24)], BODY)
-        p["gyro"] = Text("gyro", font_size=TS, color=BODY).move_to(P3(0.3, y0 - 1.45))
-        p["fout"] = wire([P3(4.85, y0), P3(4.85, y0 - 2.05), P3(-5.35, y0 - 2.05), P3(-5.35, y0 - 0.24)], OUT)
-        p["est"] = Text("attitude estimate", font_size=TS, color=OUT).move_to(P3(0.3, y0 - 2.4))
-        p["m1"] = minus_at(P3(-5.75, y0 - 0.42))
-        p["m2"] = minus_at(P3(-2.85, y0 - 0.42))
-        return p
+    # ============================================================ opening
+    def p_open_1(self, t):
+        g = self.drone((-3.6, -.6), 0, 1.0)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("fly to the window", FadeIn(self.window(4.4, -.2)))
+        t.at("three metres", FadeIn(DashedLine([-1.6, -.6, 0], [3.3, -.6, 0], color=EST, stroke_width=7)), FadeIn(T("3 m", .8, -1.2, 50, EST)))
 
-    def ch_two_loops(self):
-        hd = self.heading("1 · Two loops, one inside the other")
-        dr = ValueTracker(0.0)
-        cdr = P3(-3.2, -0.6)
-        drone = always_redraw(lambda: drone_side(cdr, dr.get_value(), 1.05))
-        gust = ok(arrow2(P3(-1.25, -2.4), P3(-1.25, -1.0), CRIT, 7, 0.28))
-        gl = Text("gust", font_size=TS, color=CRIT).move_to(P3(-0.45, -2.1))
-        one = VGroup(block(r"\delta q", P3(1.9, 1.4), 1.3, color=WHITE),
-                     block(r"\mathrm{PD}", P3(4.0, 1.4), 1.3, color=OUT),
-                     block(r"\tau", P3(6.0, 1.4), 1.0, color=WHITE))
-        one.add(wire([P3(2.55, 1.4), P3(3.35, 1.4)], WHITE), wire([P3(4.65, 1.4), P3(5.5, 1.4)], OUT))
-        onel = Text("lesson 4: one law", font_size=TS, color=GREY_B).move_to(P3(4.0, 0.35))
-        txt = ("Picture your drone in a gust. One arm gets pushed up, and the drone starts to tilt. In lesson four, "
-               "one PD law went straight from attitude error to torque. Now you split that law in two.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(drone)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(gust), FadeIn(gl), run_time=0.9)
-            self.play(dr.animate.set_value(14.0), run_time=1.6, rate_func=smooth)
-            self.at(t, T[2][0])
-            self.play(FadeIn(one), FadeIn(onel), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(one[1], color=OUT, scale_factor=1.15), run_time=1.2)
-        drone.clear_updaters()
+    def p_open_2(self, t):
+        self.show([FadeIn(self.drone((-1.5, -1.0), 0, 1.5))], rt=.4)
+        t.at("push in the same direction", FadeIn(self.drone((-1.5, -1.0), 0, 1.5, (.9, .9))))
+        t.at("pushes to the right", FadeIn(arrow2([2.2, -.7, 0], [4.4, -.7, 0], GREY_B, sw=12, tip=.36)), FadeIn(T("nothing pushes here", 4.0, -1.7, 38, RED)), FadeIn(self.x_(np.array([3.3, -.7, 0]), RED, .4, 11)))
 
-        p = self.cascade_parts()
-        outer = [p[k] for k in ("ref", "a0", "s1", "a1", "k", "a2", "wcmd", "fout", "est", "m1")]
-        inner = [p[k] for k in ("s2", "a3", "pi", "a4", "tau", "fin", "gyro", "m2")]
-        plant = [p[k] for k in ("plant", "a5", "w", "int", "a6", "th")]
-        lo = Text("outer: attitude → rate command", font_size=TS, color=OUT).move_to(P3(0, -2.05))
-        li = Text("inner: rate error → torque", font_size=TS, color=BODY).move_to(P3(0, -2.65))
-        txt = ("Here is the split. The outer loop compares the attitude with its reference, and turns the error "
-               "into a rate command. The inner loop compares that command with the measured rate. It turns the rate "
-               "error into a torque.")
-        with self.S(txt, cite="FBS §1.5, pp. 1-16–1-17, Fig. 1.13; lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(VGroup(*plant))], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[FadeIn(m) for m in outer], lag_ratio=0.15), run_time=2.0)
-            self.play(FadeIn(lo), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(LaggedStart(*[FadeIn(m) for m in inner], lag_ratio=0.15), run_time=2.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(li), run_time=0.8)
+    def p_open_3(self, t):
+        g = self.drone((-3.4, -1.0), 0, 1.3, (.9, .9))
+        self.show([FadeIn(g), FadeIn(self.window(5.2, -.2, .9))], rt=.4)
+        t.at("It has to lean", self.go(g, lambda a: self.drone((-3.4, -1.0), 25 * smooth(a), 1.3, (.9, .9))), rt=1.3)
+        o = np.array([-.6, -1.2, 0])
+        q = o + 2.9 * np.array([np.sin(25 * D), np.cos(25 * D), 0])
+        t.at("the push leans too", FadeIn(arrow2(o, q, ORDER, sw=13, tip=.38)))
+        t.at("a part of it", FadeIn(arrow2(o, [q[0], o[1], 0], EST, sw=13, tip=.36)), FadeIn(DashedLine([q[0], o[1], 0], q, color=GREY_B, stroke_width=5)), FadeIn(T("to the window", 1.6, -1.8, 42, EST)))
 
-        # why 1: the gyro measures the rate; differencing amplifies noise
-        pl = Plot(-5.6, 1.6, -2.3, 1.7, 0, 2.0, -60, 60)
-        fr = VGroup(pl.frame(), pl.hline(0))
-        idx = np.arange(0, len(W1D))
-        noisy = pl.curve(T1S[1:][idx], W1D[idx], CRIT, 4)
-        true = pl.curve(T1S, W1, TGT, 7)
-        lt = Text("true rate", font_size=TS, color=TGT).move_to(P3(3.9, 1.2))
-        ld = Text("differenced attitude", font_size=TS, color=CRIT).move_to(P3(3.9, 0.45))
-        yl = Text("rate (°/s)", font_size=TS, color=GREY_B).move_to(P3(-4.6, 2.3))
-        tl = MathTex(r"2\ \mathrm s", font_size=MS, color=GREY_B).move_to(P3(pl.box[1], pl.box[2] - 0.45))
-        txt = ("Why use two loops? First, a gyro measures the rate directly. You could also difference the attitude, but "
-               "that amplifies noise.")
-        with self.S(txt, cite="M&C §12.2.1.1, p. 440") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(fr), FadeIn(yl), FadeIn(tl)], keep=[hd], rt=1.0)
-            self.play(Create(true), FadeIn(lt), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(noisy), FadeIn(ld), run_time=2.0)
-            self.bring_to_front(true)
-        noise = VGroup(MathTex(r"\sigma_\theta = 0.05^\circ,\ \ 200\ \mathrm{Hz}", font_size=MS, color=WHITE),
-                       MathTex(rf"\to\ \sigma_\omega \approx {NOISE1_TH:.0f}^\circ/\mathrm s", font_size=MS, color=CRIT),
-                       MathTex(rf"\text{{true peak}}\ {W1.max():.0f}^\circ/\mathrm s", font_size=MS, color=TGT)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(P3(4.2, -1.3))
-        self.fitw(noise, 4.6)
-        txt = ("Let's compute it. The attitude has only zero point zero five degrees of noise, sampled two hundred "
-               "times a second. The rate from those differences gets about fourteen degrees per second of noise. The "
-               "true rate peaks at sixteen.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(noise[0]), run_time=0.9)
-            self.at(t, T[2][0])
-            self.play(FadeIn(noise[1]), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(FadeIn(noise[2]), run_time=0.9)
+    def p_open_4(self, t):
+        d = self.drone((0, -2.2), 0, 1.1, (.8, .8))
+        self.show([FadeIn(d)], rt=.1)
+        g, a = self.steps_((("move", WHITE), ("lean", WHITE), ("turn", WHITE), ("torque", WHITE)), 1.2)
+        t.at("But to lean", FadeIn(g[0]), FadeIn(a[0]), FadeIn(g[1]))
+        t.at("it has to turn", FadeIn(a[1]), FadeIn(g[2]))
+        t.at("it needs a torque", FadeIn(a[2]), FadeIn(g[3]))
+        t.at("push harder than the others", self.go(d, lambda a: self.drone((0, -2.2), 8 * smooth(a), 1.1, (.8 + .3 * a, .8 - .3 * a))))
 
-        txt = ("In plain words, a difference boosts fast jitter. The faster the wiggle, the bigger the rate it "
-               "fakes. A gyro skips that step, so the inner loop gets a rate without that boost.")
-        with self.S(txt, cite="M&C §12.2.1.1, p. 440", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Indicate(noisy, color=CRIT, scale_factor=1.03), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Indicate(true, color=TGT, scale_factor=1.03), run_time=1.2)
+    def p_open_5(self, t):
+        self.show([FadeIn(self.window(-5.0, .3, .8))], rt=.4)
+        t.at("go to the window", FadeIn(T("one wish", -5.0, -1.3, 44)))
+        t.at("is four numbers", FadeIn(VGroup(*[tex(rf"T_{j + 1}", size=70, color=ORDER).move_to([5.0, 1.8 - 1.1 * j, 0]) for j in range(4)])))
+        t.at("get from the one", FadeIn(arrow2([-3.6, .2, 0], [-1.6, .2, 0], WHITE, sw=9, tip=.3)), FadeIn(self.block("?", (0, .2), EST, 2.6, 2.0, 100)), FadeIn(arrow2([1.6, .2, 0], [3.8, .2, 0], WHITE, sw=9, tip=.3)))
 
-        # why 2: the outer loop sees an almost ideal rate actuator and one integrator
-        p = self.cascade_parts()
-        allp = VGroup(*[p[k] for k in p])
-        inner_g = VGroup(*[p[k] for k in ("s2", "a3", "pi", "a4", "tau", "plant", "fin", "gyro", "m2", "a5")])
-        ideal = block(r"\approx 1", P3(0.3, 0.9), 2.6, h=1.15, color=BODY)
-        ideal_w = wire([P3(-3.45, 0.9), P3(-1.0, 0.9)], OUT)
-        ideal_w2 = wire([P3(1.6, 0.9), P3(3.45, 0.9)], WHITE)
-        txt = ("Second, a well designed inner loop simply follows its command. The outer loop then sees an almost "
-               "ideal rate actuator, followed by one integrator. Feedback Systems makes the same point for the motor "
-               "drive.")
-        with self.S(txt, cite="FBS §1.5, p. 1-17") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(allp)], keep=[hd], rt=1.2)
-            self.play(Indicate(inner_g, color=BODY, scale_factor=1.03), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeOut(inner_g), FadeOut(p["a2"]), FadeIn(ideal), FadeIn(ideal_w), FadeIn(ideal_w2),
-                      run_time=1.6)
-            self.play(Indicate(p["int"], color=OUT, scale_factor=1.15), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Indicate(ideal, color=BODY, scale_factor=1.08), run_time=1.2)
+    def p_open_6(self, t):
+        self.goals(t, ["One hard job, a chain of easy ones", "How far apart in speed", "How four propellers share the work", "What to give up when a motor is full"],
+                   ["split one hard job", "how far apart in speed", "how four propellers share", "what to give up"], "After this lecture", 44, .6)
 
-        stand = Text("rate mode on the test stand", font_size=TS, color=BODY).move_to(P3(0.3, -0.5))
-        order = VGroup(Text("1 · tune the inner loop", font_size=TS, color=BODY),
-                       Text("2 · then the outer loop", font_size=TS, color=OUT)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(P3(0.3, -2.3))
-        txt = ("Third, you can tune the loops one at a time, starting with the inner loop. On the test stand, that is "
-               "rate mode.")
-        with self.S(txt, cite="FBS §1.5, p. 1-17") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(p["fout"]), FadeOut(p["est"]), FadeIn(order[0]), run_time=1.0)
-            self.play(FadeIn(order[1]), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(stand), run_time=0.9)
+    # ============================================================ 1 - chain
+    def p_chain_1(self, t):
+        self.show([FadeIn(self.person((-4.4, -.8), "#223a5e", True, 1.2))], rt=.4)
+        t.at("looks at the map", FadeIn(self.card(["map"], (-1.4, -.6, 0), 2.2, 50, EST)))
+        t.at("steer north west", FadeIn(T("“steer north west”", 3.4, 1.2, 50, ORDER)))
+        t.at("doesn't touch the wheel", FadeIn(self.helm((3.4, -1.1), .85)), FadeIn(self.x_(np.array([3.4, -1.1, 0]), RED, .7, 11)))
 
-        q = MathTex(r"\text{outer} \to \text{inner}:\ \ ?", font_size=60, color=OUT).move_to(P3(0, 0.3))
-        with self.S("Time for a quick check. What does the outer loop send to the inner loop?", tone="question") as t:
-            self.swap([FadeIn(q)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
+    def p_chain_2(self, t):
+        h = self.helm((-1.7, -.9), .9)
+        self.show([FadeIn(self.person((-4.3, -.8), "#3b6ea5", False, 1.2)), FadeIn(h)], rt=.4)
+        t.at("only the compass", FadeIn(Circle(.75, color=GREY_B, stroke_width=8).move_to([1.6, -.9, 0])), FadeIn(arrow2([1.6, -1.4, 0], [1.2, -.4, 0], RED, sw=9, tip=.26)), FadeIn(T("compass", 1.6, -2.1, 36)))
+        t.at("and the order", FadeIn(T("order", 1.6, 1.0, 44, ORDER)))
+        s = self.ship((4.9, -.4), 90, .95)
+        t.at("A wave pushes", FadeIn(s), FadeIn(arrow2([6.5, .4, 0], [5.5, .4, 0], INNER, sw=11, tip=.3)))
+        t.at("corrects it at once", self.go(s, lambda a: self.ship((4.9, -.4), 90 + 22 * np.sin(PI * a), .95)), self.go(h, lambda a: self.helm((-1.7, -.9), .9, -1.2 * np.sin(PI * a))), rt=1.8)
 
-        p = self.cascade_parts()
-        allp = VGroup(*[p[k] for k in p])
-        txt = "It sends a rate command, omega command. The outer loop never sets the torque itself."
-        with self.S(txt, cite="lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(allp)], keep=[hd], rt=1.0)
-            self.play(Indicate(p["wcmd"], color=OUT, scale_factor=1.4), run_time=1.4)
-            self.at(t, T[1][0])
-            self.play(Indicate(p["tau"], color=BODY, scale_factor=1.4), run_time=1.2)
+    def p_chain_3(self, t):
+        self.show([FadeIn(self.person((-4.8, -.6), "#223a5e", True)), FadeIn(self.person((4.8, -.6), "#3b6ea5"))], rt=.4)
+        t.at("The captain thinks slowly", FadeIn(T("slow, far ahead", -4.4, -2.0, 40, OUTER)))
+        t.at("The helmsman is quick", FadeIn(T("fast, just now", 4.4, -2.0, 40, INNER)))
+        t.at("is an order", FadeIn(arrow2([-3.2, .2, 0], [3.2, .2, 0], ORDER, sw=13, tip=.4)), FadeIn(T("order", 0, .8, 54, ORDER)))
+        t.at("that should be reached", FadeIn(T("a number to reach", 0, -.5, 42)))
 
-        key = VGroup(Text("inner: rate, fast", font_size=TX, color=BODY),
-                     Text("outer: attitude, slower", font_size=TX, color=OUT)).arrange(RIGHT, buff=1.0).move_to(P3(0, -2.4))
-        self.fitw(key, 12.4)
-        txt = "The inner loop holds the rate, and it is fast. The outer loop holds the attitude, and it is slower."
-        with self.S(txt, cite="lesson L5; FBS §12.6, p. 12-27", tone="key") as t:
-            self.play(FadeIn(key), run_time=1.0)
+    def p_chain_4(self, t):
+        g = self.nest((("position", OUTER), ("speed", "#8fb8ff"), ("current", INNER)))
+        self.show([], rt=.2)
+        t.at("a cascade", FadeIn(T("cascade", 0, 2.45, 44, EST)))
+        t.at("cares for the position", FadeIn(g[0]))
+        t.at("the loop for the speed", FadeIn(g[1]))
+        t.at("the loop for the current", FadeIn(g[2]))
 
-    # ==================================================================
-    # 2 · Bandwidth separation
-    # ==================================================================
-    def bode(self):
-        pb = Plot(-5.9, 0.3, -2.3, 1.9, -1, 3, -2, 2, logx=True, logy=True)
-        ws = np.logspace(-1, 3, 200)
-        cT = pb.curve(ws, tin_mag(ws, WI2), BODY, 7)
-        wl = np.logspace(-1, 2, 160)
-        cL = pb.curve(wl, lout_mag(wl, K2, WI2), OUT, 7)
-        fr = VGroup(pb.frame(), pb.hline(1.0))
-        ticks = VGroup(*[MathTex(s, font_size=MS, color=GREY_B).move_to(P3(pb.X(v), pb.box[2] - 0.42))
-                         for s, v in (("1", 1.0), ("10", 10.0), ("100", 100.0))])
-        one = MathTex("1", font_size=MS, color=GREY_B).next_to(P3(pb.box[0], pb.Y(1.0)), LEFT, buff=0.15)
-        wlab = MathTex(r"\omega", font_size=MS, color=GREY_B).move_to(P3(pb.box[1] + 0.05, pb.box[2] - 0.42))
-        return pb, cT, cL, VGroup(fr, ticks, one, wlab)
+    def p_chain_5(self, t):
+        g = self.nest(self.CHAIN)
+        self.show([FadeIn(T("PX4", 0, 2.45, 44, EST))], rt=.4)
+        for j, s in enumerate(("Position, velocity", "velocity, attitude", "attitude, and rate", "and rate.")):
+            t.at(s, FadeIn(g[j]), rt=.5)
 
-    def ch_bandwidth(self):
-        hd = self.heading("2 · Bandwidth separation")
-        pb, cT, cL, fr = self.bode()
-        lT = MathTex(r"|T_{in}|", font_size=MS, color=BODY).move_to(P3(pb.X(0.4), pb.Y(1.0) - 0.45))
-        f1 = MathTex(r"T_{in} = \frac{L_{in}}{1 + L_{in}}", font_size=MT, color=BODY).move_to(P3(3.6, 1.9))
-        txt = ("How much faster must the inner loop be? Start with the closed inner loop. Its rate follows the command "
-               "through the closed loop. That is the loop gain, over one plus the loop gain.")
-        with self.S(txt, cite="FBS §12.1, p. 12-3, Eq. (12.2)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(fr)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(f1), run_time=1.5)
+    def p_chain_6(self, t):
+        g, a = self.steps_((("go right", WHITE), ("lean 10°", OUTER), ("turn 30°/s", "#8fb8ff"), ("torque", INNER)), .5, 2.55, 34)
+        self.show([FadeIn(self.drone((-4.6, -1.9), 0, .7))], rt=.4)
+        t.at("fly to the right", FadeIn(g[0]))
+        t.at("lean by ten degrees", FadeIn(a[0]), FadeIn(g[1]))
+        t.at("thirty degrees per second", FadeIn(a[1]), FadeIn(g[2]))
+        t.at("give me this torque", FadeIn(a[2]), FadeIn(g[3]))
 
-        f2 = MathTex(r"|L_{in}| \gg 1:\ \ T_{in} \approx 1", font_size=MT, color=BODY).move_to(P3(3.6, 0.5))
-        vwi = VGroup(dashed(P3(pb.X(WI2), pb.box[2]), P3(pb.X(WI2), pb.box[3]), BODY, 4),
-                     MathTex(r"\omega_i", font_size=MS, color=BODY).move_to(P3(pb.X(WI2) + 0.4, pb.box[3] - 0.3)))
-        txt = ("When the loop gain is large, the closed inner loop is almost exactly one. The inner loop tracks its "
-               "command. Above its crossover, it falls away.")
-        with self.S(txt, cite="FBS §12.1, p. 12-4; §12.3, p. 12-13, Fig. 12.8") as t:
-            T = self.sent_times(t, txt)
-            self.play(Write(f2), run_time=1.4)
-            self.at(t, T[1][0])
-            self.play(Create(cT), FadeIn(lT), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(vwi), run_time=1.0)
+    def p_chain_7(self, t):
+        self.show([], rt=.2)
+        t.at("one rule did all", FadeIn(self.block("attitude error, rate", (-3.9, 1.0), WHITE, 5.0, 1.2, 40)), FadeIn(arrow2([-1.3, 1.0, 0], [.4, 1.0, 0], WHITE)), FadeIn(self.block("one rule", (2.1, 1.0), EST, 3.0, 1.2, 44)), FadeIn(arrow2([3.7, 1.0, 0], [4.5, 1.0, 0], WHITE)), FadeIn(T("torque", 5.5, 1.0, 40, ORDER)))
+        t.at("cut it in two", FadeIn(DashedLine([2.1, 2.1, 0], [2.1, -.2, 0], color=RED, stroke_width=9)), FadeIn(T("why cut it?", 0, -1.4, 64, RED)))
 
-        f3 = MathTex(r"L_{out} \approx \frac{k}{s}:\ \ \omega_c = k", font_size=MT, color=OUT).move_to(P3(3.6, -0.85))
-        lL = MathTex(r"|L_{out}|", font_size=MS, color=OUT).move_to(P3(pb.X(0.33) + 0.85, pb.Y(lout_mag(0.33, K2, WI2))))
-        dot = Dot(P3(pb.X(WC2), pb.Y(1.0)), radius=0.12, color=OUT)
-        f4 = MathTex(rf"k = {K2:.0f},\ \omega_i = {WI2:.0f}:\ \ \omega_c = {WC2:.2f}", font_size=MS, color=OUT
-                     ).move_to(P3(3.6, -2.2))
-        self.fitw(f4, 5.8)
-        txt = ("Now close the outer loop with a gain k. If the inner loop were perfect, the outer loop would see the "
-               "gain k times an integrator. Its loop gain falls to one at omega equals k, which is the outer crossover.")
-        with self.S(txt, cite="lesson L5; FBS §1.5, p. 1-17") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(Write(f3), run_time=1.4)
-            self.at(t, T[2][0])
-            self.play(Create(cL), FadeIn(lL), run_time=1.6)
-            self.play(FadeIn(dot, scale=0.5), run_time=0.6)
+    def p_chain_8(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("a chain of loops", "a chain of loops", EST), ("The outer loop is slow", "outer: slow, gives orders", OUTER), ("The inner loop is fast", "inner: fast, carries them out", INNER)], 0, 1.2, 1.4, 54)
 
-        txt = ("Let's compute it with the real lag. Take k equal to four, and the inner loop at forty. The crossover "
-               "is three point nine eight, almost exactly k.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(f4), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Indicate(dot, color=OUT, scale_factor=1.8), run_time=1.2)
+    # ============================================================ 2 - split
+    def p_split_1(self, t):
+        g = self.loops()
+        self.show([FadeIn(g[0][2])], rt=.4)
+        t.at("The outer loop looks", FadeIn(g[0][0]), FadeIn(g[1][0]), FadeIn(g[4]))
+        t.at("orders a rate", FadeIn(g[1][1]), FadeIn(g[2][0]))
+        t.at("The inner loop compares", FadeIn(g[0][1]), FadeIn(g[3]))
+        t.at("orders the torque", FadeIn(g[1][2]), FadeIn(g[2][1]))
 
-        txt = ("Put simply, a fast inner loop leaves the outer design with one gain on an integrator. The outer "
-               "speed is simply k. That picture only holds while k stays well below omega i.")
-        with self.S(txt, cite="lesson L5", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Indicate(f3, color=OUT, scale_factor=1.06), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Indicate(vwi, color=BODY, scale_factor=1.06), run_time=1.2)
+    def p_split_2(self, t):
+        self.show([FadeIn(T("1 · the sensor", 0, 2.2, 50, EST))], rt=.4)
+        t.at("There's a gyro", FadeIn(self.block("gyro", (-3.6, .3), GREEN, 3.0, 1.6, 56)))
+        t.at("the rate.", FadeIn(arrow2([-2.0, .3, 0], [.4, .3, 0], INNER, sw=12, tip=.38)), FadeIn(self.block("inner loop", (2.6, .3), INNER, 4.0, 1.6, 50)))
+        t.at("It measures it directly", FadeIn(T("directly, hundreds of times per second", 0, -1.7, 44)))
 
-        q = MathTex(r"\omega_i \to k\ \ ?", font_size=60, color=CRIT).move_to(P3(0, 0.3))
-        with self.S("Before I show it. What happens when the inner loop is barely faster?", tone="question") as t:
-            self.swap([FadeIn(q)], keep=[hd], rt=1.0)
-        self.wait(PAUSE)
+    def p_split_3(self, t):
+        self.show([], rt=.2)
+        t.at("Take two attitudes", FadeIn(Line([-4.6, -.6, 0], [4.6, -.6, 0], color=GREY_B, stroke_width=5)), FadeIn(Dot([-1.2, .2, 0], radius=.16, color=EST)), FadeIn(Dot([1.2, .9, 0], radius=.16, color=EST)))
+        t.at("divide the difference", FadeIn(tex(r"\frac{\text{difference}}{\text{time}}", size=84).move_to([-4.6, 1.2, 0])), FadeIn(Line([-1.2, .2, 0], [1.2, .9, 0], color=EST, stroke_width=7)))
+        t.at("makes the noise bigger", FadeIn(Line([-1.2, -.15, 0], [1.2, 1.25, 0], color=RED, stroke_width=6)), FadeIn(Line([-1.2, .55, 0], [1.2, .55, 0], color=RED, stroke_width=6)), FadeIn(T("a little noise,", 4.5, 1.6, 40, RED)), FadeIn(T("a wrong slope", 4.5, 1.0, 40, RED)))
+        t.at("the shorter the time", FadeIn(T("shorter time: worse", 0, -1.7, 50, RED)))
 
-        ps = Plot(-5.8, 1.0, -2.2, 1.9, 0, T2, 0, 1.3)
-        frs = VGroup(ps.frame(), ps.hline(1.0))
-        cols = {10: TGT, 2: OUT, 1: CRIT}
-        idx = np.r_[np.arange(0, STEPS[10].shape[0], 20), STEPS[10].shape[0] - 1]
-        cs = {r: ps.curve(STEPS[r][idx, 0], STEPS[r][idx, 1], cols[r], 7) for r in RATIOS}
-        names = {10: r"\omega_i = 10\,k", 2: r"\omega_i = 2\,k", 1: r"\omega_i = k"}
-        leg = VGroup(*[MathTex(names[r], font_size=MT, color=cols[r]) for r in RATIOS]
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to(P3(4.0, 0.6))
-        yl = Text("attitude", font_size=TS, color=GREY_B).move_to(P3(-4.7, 2.35))
-        xl = MathTex(rf"t,\ {T2:.0f}\ \mathrm s", font_size=MS, color=GREY_B).move_to(P3(ps.box[1] - 0.2, ps.box[2] - 0.45))
-        mdl = MathTex(r"T_{in} \approx \frac{\omega_i}{s + \omega_i}", font_size=MS, color=BODY).move_to(P3(4.0, -1.2))
-        txt = ("Let's simulate it, with the inner loop as a first order lag. At ten times faster, the attitude settles "
-               "smoothly. At twice as fast, it overshoots a little. At equal speed, it overshoots clearly.")
-        with self.S(txt, cite="lesson L5 (inner-loop model)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(frs), FadeIn(yl), FadeIn(xl), FadeIn(mdl)], keep=[hd], rt=1.0)
-            for i, r in enumerate(RATIOS):
-                self.at(t, T[i + 1][0])
-                self.play(Create(cs[r]), FadeIn(leg[i]), run_time=1.6)
+    def p_split_4(self, t):
+        g, P = self.graph((0, 2), (-62, 62), (-30, 0, 30), xname="time (s)", yname="rate (degrees per second)", o=(-5.2, -2.4), w=7.2, h=4.2)
+        g[-2].move_to([1.5, -2.7, 0])
+        self.show([FadeIn(g)], rt=.4)
+        t.at("zero point zero five", FadeIn(T("noise 0.05°", 4.6, 1.6, 42)))
+        t.at("two hundred times", FadeIn(T("200 per second", 4.6, .9, 38)))
+        t.at("the noise in the rate", FadeIn(self.curve(P, TN[:-1], np.clip(RATE, -60, 60), RED, 4)), FadeIn(T("14°/s of noise", 4.6, -.3, 42, RED)))
+        t.at("The real motion", FadeIn(self.curve(P, TN[:-1], TRUE, GREEN, 8)), FadeIn(T("real motion", 4.6, -1.3, 42, GREEN)))
 
-        d8 = Text("damping: derivation D8", font_size=TS, color=GREY_B).move_to(P3(4.1, -2.05))
-        self.fitw(d8, 5.2)
-        txt = ("The two loops start to fight. The damping falls as k comes close to omega i. Derivation D eight asks "
-               "you for the damping ratio.")
-        with self.S(txt, cite="lesson L5 (D8)") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(cs[1], color=CRIT, scale_factor=1.03), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d8), run_time=0.8)
+    def p_split_5(self, t):
+        g = self.drone((-3.4, -.8), 0, 1.3)
+        self.show([FadeIn(T("2 · disturbances", 0, 2.2, 50, EST)), FadeIn(g)], rt=.4)
+        t.at("A gust of wind", FadeIn(arrow2([-1.6, 1.4, 0], [-1.6, .2, 0], INNER, sw=13, tip=.38)), FadeIn(T("gust", -.6, .9, 42, INNER)), self.go(g, lambda a: self.drone((-3.4, -.8), 9 * np.sin(PI * a), 1.3)), rt=1.6)
+        t.at("The rate changes first", FadeIn(T("first: the rate", 3.6, .4, 46, INNER)))
+        t.at("long before the attitude", FadeIn(T("later: the attitude", 3.6, -.5, 46, OUTER)))
+        t.at("corrects it right there", FadeIn(T("caught at once", 3.6, -1.8, 48, GREEN)))
 
-        fbs = VGroup(Text("book example: inner loop", font_size=TS, color=GREY_B),
-                     Text("10 × outer bandwidth", font_size=TX, color=TGT)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        self.fitw(fbs, 5.3)
-        fbs.move_to(P3(3.95, -1.3))
-        txt = ("In one design example, Feedback Systems gives the inner loop ten times the bandwidth of the outer loop. "
-               "And it treats "
-               "the split as valid only when the inner loop is fast compared to the outer one.")
-        with self.S(txt, cite="FBS §12.6, pp. 12-27–12-28") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(mdl), FadeOut(d8), FadeIn(fbs), run_time=1.0)
-            self.play(Indicate(VGroup(cs[10], leg[0]), color=TGT, scale_factor=1.04), run_time=1.2)
+    def p_split_6(self, t):
+        self.show([FadeIn(T("3 · one after the other", 0, 2.2, 50, EST))], rt=.4)
+        g = self.nest((("attitude", OUTER), ("rate", INNER)), (-2.6, -.6), 6.4, 3.4)
+        g[1].set_z_index(5)
+        t.at("start with the inner loop", FadeIn(g[1]), FadeIn(T("first", 3.4, .7, 50, INNER)))
+        t.at("close the next one", FadeIn(g[0]), FadeIn(T("then", 3.4, -.3, 50, OUTER)))
+        t.at("change the motors", FadeIn(T("new motors?", 3.6, -1.5, 42)), FadeIn(T("only the inner one", 3.6, -2.1, 42, INNER)))
 
-        txt = "Keep the outer loop well below the inner one. The book's example uses a factor of ten."
-        with self.S(txt, cite="FBS §12.6, pp. 12-27–12-28", tone="key") as t:
-            self.play(Indicate(fbs[1], color=TGT, scale_factor=1.08), run_time=1.2)
+    def satplot(self, second):
+        g, P = self.graph((0, 120), (-75, 160), (150,), xname="time (s)", yname="to go (degrees)", o=(-5.4, -2.5), w=7.2, h=4.4)
+        g[1].set_color(GREEN)
+        g[-2].move_to([1.4, P(0, 0)[1] - .35, 0])
+        m = slice(0, 6001, 50)
+        return g, P, self.curve(P, TS[m], ONE[m], RED, 7), self.curve(P, TS[m], TWO[m], GREEN, 9)
 
-    # ==================================================================
-    # 3 · The mixer
-    # ==================================================================
-    def ch_mixer(self):
-        hd = self.heading("3 · The mixer")
-        ins = VGroup(*[MathTex(f"T_{i + 1}", font_size=MT, color=BODY if MOTOR_CCW[i] else DMP) for i in range(4)]
-                     ).arrange(DOWN, buff=0.4).move_to(P3(-4.6, -0.2))
-        outs = VGroup(MathTex("T", font_size=MT, color=WHITE), MathTex(r"\tau_x", font_size=MT, color=WHITE),
-                      MathTex(r"\tau_y", font_size=MT, color=WHITE), MathTex(r"\tau_z", font_size=MT, color=DMP)
-                      ).arrange(DOWN, buff=0.35).move_to(P3(4.6, -0.2))
-        box = block(r"M", P3(0, -0.2), 2.2, h=3.2, color=OUT, fs=60)
-        lab = Text("mixer: a linear map", font_size=TX, color=OUT).move_to(P3(0, 2.0))
-        wl = VGroup(*[wire([P3(-4.1, m.get_center()[1]), P3(-1.2, -0.2 + (m.get_center()[1] + 0.2) * 0.6)], GREY_B, 4)
-                      for m in ins])
-        wr = VGroup(*[wire([P3(1.2, -0.2 + (m.get_center()[1] + 0.2) * 0.6), P3(4.05, m.get_center()[1])], GREY_B, 4)
-                      for m in outs])
-        txt = ("Now for the output side. Your controllers ask for a total thrust and three body torques. The drone "
-               "has four motor thrusts. The mixer is the linear map that connects them.")
-        with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1); lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd)], rt=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(outs), FadeIn(wr), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(ins), FadeIn(wl), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(box), FadeIn(lab), run_time=1.0)
+    def p_split_7(self, t):
+        g, P, a, b = self.satplot(False)
+        self.show([FadeIn(T("4 · a speed limit", 4.4, 2.2, 42, EST))], rt=.4)
+        t.at("you can limit an order", FadeIn(self.block("never faster", (-2.6, .4), ORDER, 5.0, 1.6, 54)))
+        t.go("Do you remember")
+        self.show([FadeIn(T("4 · a speed limit", 4.4, 2.2, 42, EST)), FadeIn(g)], rt=.5)
+        t.at("sixty degrees past", Create(a, rate_func=linear), FadeIn(T("before: one rule", 4.65, -1.4, 36, RED)), rt=1.4)
 
-        c = P3(-3.2, -0.35)
-        quad = quad_top(c)
-        ax = VGroup(ok(arrow2(c + 0.3 * UP, c + 1.0 * UP, WHITE, 5, 0.2)), ok(arrow2(c + 0.3 * RIGHT, c + 1.0 * RIGHT, WHITE, 5, 0.2)))
-        axl = VGroup(MathTex("x", font_size=MS, color=WHITE).move_to(c + np.array([0, 1.3, 0])),
-                     MathTex("y", font_size=MS, color=WHITE).move_to(c + np.array([1.3, 0.05, 0])))
-        frd = VGroup(Text("x forward, y right, z down", font_size=TS, color=WHITE),
-                     Text("(seen from above)", font_size=TS, color=GREY_B)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to(P3(3.0, 2.1))
-        geo = VGroup(MathTex(r"\text{motors at } (\pm d,\ \pm d)", font_size=MS, color=WHITE),
-                     MathTex(r"d = l/\sqrt{2}", font_size=MS, color=WHITE)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to(P3(3.0, 0.55))
-        txt = ("Here is the workspace layout, seen from above. The x axis points forward, y to the right, and z down. The "
-               "motors sit on the diagonals, at plus or minus d, with d equal to l over root two.")
-        with self.S(txt, cite="lesson L5 (workspace geometry)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(quad)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ax), FadeIn(axl), FadeIn(frd), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(geo), run_time=1.0)
+    def p_split_8(self, t):
+        g, P, a, b = self.satplot(True)
+        self.show([FadeIn(g), FadeIn(a)], rt=.4)
+        t.at("now it has two loops", FadeIn(T("two loops,", 4.5, 1.7, 42, GREEN)))
+        t.at("four degrees per second", FadeIn(T("limit 4°/s", 4.5, 1.1, 42, GREEN)))
+        t.at("slows down in time", Create(b, rate_func=linear), rt=1.6)
+        t.at("after one minute", FadeIn(T("1 min", 4.5, -.2, 52, GREEN)))
+        t.at("it took nearly two", FadeIn(T("before: nearly 2", 4.5, -1.6, 40, RED)))
 
-        spin = VGroup(Text("1, 2: counter-clockwise", font_size=TS, color=BODY),
-                      Text("3, 4: clockwise", font_size=TS, color=DMP)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(P3(3.0, -1.0))
-        txt = ("Diagonal motors spin the same way. One pair turns counter clockwise, and the other pair clockwise.")
-        with self.S(txt, cite="lesson L5; Lee et al. §I, p. 1; §II, p. 2") as t:
-            T = self.sent_times(t, txt)
-            self.play(Create(quad.arcs[0]), Create(quad.arcs[1]), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Create(quad.arcs[2]), Create(quad.arcs[3]), FadeIn(spin), run_time=1.2)
+    def p_split_9(self, t):
+        self.show([], rt=.2)
+        t.at("a speed limit", FadeIn(self.block("speed limit", (-3.4, .8), GREEN, 4.6, 1.5, 54)))
+        t.at("it arrives earlier", FadeIn(arrow2([-1.0, .8, 0], [.8, .8, 0], WHITE, sw=11, tip=.36)), FadeIn(self.block("earlier", (3.2, .8), EST, 4.2, 1.5, 56)))
+        t.at("If you can stop", FadeIn(T("can stop = no way back", 0, -1.2, 54)))
 
-        p1 = motor_pos(c, 0)
-        thr = out_of_page(p1 + np.array([1.35, -0.35, 0]), TGT)
-        thl = MathTex("T_1", font_size=MS, color=TGT).move_to(p1 + np.array([1.4, 0.3, 0]))
-        lever = ok(DashedLine(c, p1 - 0.52 * np.array([1, 1, 0]) / np.sqrt(2), color=TGT, stroke_width=6,
-                              dash_length=0.15))
-        f_tau = MathTex(r"\boldsymbol\tau_i = \mathbf r_i \times (0,\,0,\,-T_i)", font_size=MT, color=TGT
-                        ).move_to(P3(3.0, -2.4))
-        self.fitw(f_tau, 6.6)
-        txt = ("Each thrust pushes up, along minus z. It acts at the end of an arm, so it also makes a torque, the arm "
-               "vector crossed with the thrust. That gives roll and pitch. Expand this product yourself.")
-        with self.S(txt, cite="Lee et al. §II, p. 2; lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(thr), FadeIn(thl), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(lever), run_time=1.0)
-            self.play(Write(f_tau), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Indicate(f_tau, color=TGT, scale_factor=1.06), run_time=1.2)
+    def p_split_10(self, t):
+        self.show([FadeIn(T("the order is a rate", 0, 2.1, 54, ORDER))], rt=.4)
+        self.rows(t, [("The gyro measures it", "measured directly", WHITE), ("caught early", "disturbances caught early", WHITE), ("one loop after the other", "one loop after the other", WHITE), ("a speed limit", "a speed limit", GREEN)], 0, .9, 1.0, 46)
 
-        # yaw from rotor drag (generic rotor, no frame: the sign in FRD is the learner's job). Neutral colours
-        # (not the layout's spin colours) and a two-headed arc: the sketch shows the axis, not the direction (D7).
-        rc = P3(-3.2, 0.2)
-        rotor = VGroup(ok(Circle(radius=1.3, color=GREY_B, stroke_width=5, fill_color="#13253d", fill_opacity=1).move_to(rc)),
-                       ok(Line(rc + 1.1 * LEFT, rc + 1.1 * RIGHT, color=WHITE, stroke_width=8)))
-        re_ = ok(Arc(radius=1.65, start_angle=160 * D2R, angle=-120 * D2R, arc_center=rc, color=WHITE, stroke_width=7
-                     ).add_tip(tip_length=0.24).add_tip(tip_length=0.24, at_start=True))
-        lre = Text("drag torque", font_size=TS, color=WHITE).move_to(rc + np.array([0, 2.15, 0]))
-        f_yaw = MathTex(r"|\tau_{z,i}| = k_{yaw}\,T_i", font_size=MT, color=DMP).move_to(P3(3.0, 1.4))
-        txt = ("Yaw comes from rotor drag. Each rotor makes a drag torque about its axis. Its size is k yaw times "
-               "the thrust.")
-        with self.S(txt, cite="Demirbilek §II, p. 2; Lee et al. §II, p. 2; lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(rotor)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Create(re_), FadeIn(lre), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Write(f_yaw), run_time=1.4)
+    # ============================================================ 3 - inner
+    def p_inner_1(self, t):
+        g = self.loops()
+        self.show([FadeIn(g[0][1])], rt=.4)
+        t.at("gets an order", FadeIn(g[1][1]), FadeIn(g[2][0]))
+        t.at("measures the real rate", FadeIn(g[0][2]), FadeIn(g[1][2]), FadeIn(g[2][1]), FadeIn(g[3]))
+        t.at("a P I controller", FadeIn(T("P + I", -.4, 2.0, 50, INNER)))
 
-        sq = VGroup(Text("thrust ∝ speed²", font_size=TX, color=WHITE),
-                    Text("drag torque ∝ speed²", font_size=TX, color=WHITE)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(P3(3.0, -0.15))
-        d7 = Text("sign in FRD: yours to find (D7)", font_size=TS, color=GREY_B).move_to(P3(3.0, -1.9))
-        self.fitw(d7, 6.4)
-        txt = ("Why a fixed ratio? Thrust and drag torque both grow with the square of the rotor speed. Find the sign "
-               "for each spin yourself. Derivation D seven needs it.")
-        with self.S(txt, cite="Demirbilek §II, pp. 1–2; Lee et al. §II, p. 2") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(sq), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d7), run_time=0.9)
+    def bodeplot(self, wi=40.0, name="loop gain"):
+        g, P = self.chart((-5.8, -2.0), 7.4, 3.8, (0, 3), (-1.5, 1.5), None, name, 34)
+        g.add(T("slow", -4.9, -2.45, 36, GREY_B), T("fast orders", .4, -2.45, 36, GREY_B), txt("1", 36, GREY_B).move_to(P(0, 0) + .35 * LEFT))
+        x = np.linspace(0, 3, 120)
+        L = wi / 10 ** x
+        return g, P, x, L
 
-        c = P3(-3.2, -0.35)
-        quad = quad_top(c, spins=True)
-        q = MathTex(r"T_1 = T_2 = T_3 = T_4:\ \ \tau_z = \ ?", font_size=MS, color=DMP).move_to(P3(3.0, 1.0))
-        self.fitw(q, 6.4)
-        with self.S("Time for a quick check. All four motors give the same thrust. Is there any yaw torque?",
-                    tone="question") as t:
-            self.swap([FadeIn(quad), FadeIn(q)], keep=[hd], rt=1.2)
-        self.wait(QPAUSE)
+    def p_inner_2(self, t):
+        g, P, x, L = self.bodeplot()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Draw the open loop", FadeIn(self.curve(P, x, np.clip(np.log10(L), -1.5, 1.5), INNER, 9)))
+        c = np.log10(40)
+        t.at("that's the crossover", FadeIn(Dot(P(c, 0), radius=.16, color=EST)), FadeIn(T("crossover", 4.3, .9, 50, EST)))
+        t.at("the speed of the loop", FadeIn(T("= its speed", 4.3, .1, 50, EST)))
 
-        ans = VGroup(Text("counter-clockwise pair", font_size=TS, color=BODY),
-                     Text("cancels the clockwise pair", font_size=TS, color=DMP),
-                     MathTex(r"\tau_z = 0", font_size=MT, color=WHITE)).arrange(DOWN, buff=0.25).move_to(P3(3.0, -1.0))
-        txt = ("There is no yaw torque. The two pairs spin in opposite ways, so their drag torques cancel. That is why two "
-               "rotors spin each way.")
-        with self.S(txt, cite="lesson L5; Lee et al. §II, p. 2") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(VGroup(quad.arcs[0], quad.arcs[1]), color=BODY, scale_factor=1.1), run_time=1.0)
-            self.play(Indicate(VGroup(quad.arcs[2], quad.arcs[3]), color=DMP, scale_factor=1.1), run_time=1.0)
-            self.play(FadeIn(ans), run_time=1.0)
+    def closed(self, wi=40.0):
+        g, P = self.chart((-5.8, -1.7), 7.4, 3.6, (0, 3), (0, 1.15), None, "what comes out", 34)
+        g.add(T("slow", -4.9, -2.15, 36, GREY_B), T("fast orders", .4, -2.15, 36, GREY_B), txt("1", 36, GREY_B).move_to(P(0, 1) + .35 * LEFT))
+        x = np.linspace(0, 3, 120)
+        return g, P, x, wi / np.hypot(wi, 10 ** x)
 
-        key = Text("four thrusts ↔ thrust and three torques", font_size=TX, color=OUT).move_to(P3(0, -2.75))
-        self.fitw(key, 12.4)
-        txt = "Four thrusts go in. Total thrust and three torques come out. One linear mapping links them."
-        with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)", tone="key") as t:
-            self.play(FadeOut(ans), FadeOut(q), FadeIn(key), run_time=1.0)
+    def p_inner_3(self, t):
+        g, P, x, y = self.closed()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("almost exactly one", FadeIn(self.curve(P, x[:50], y[:50], INNER, 10)), FadeIn(tex(r"\approx 1", size=100, color=GREEN).move_to([4.4, 1.3, 0])))
+        t.at("You order ten degrees", FadeIn(T("order: 10°/s", 4.3, -.2, 42, ORDER)))
+        t.at("you get ten degrees", FadeIn(T("get: 10°/s", 4.3, -.9, 42, GREEN)))
 
-    # ==================================================================
-    # 4 · Yaw: the weak axis
-    # ==================================================================
-    def ch_yaw(self):
-        hd = self.heading("4 · Yaw: the weak axis")
-        icons = VGroup(Text("roll", font_size=40, color=WHITE), Text("pitch", font_size=40, color=WHITE),
-                       Text("yaw", font_size=40, color=DMP)).arrange(RIGHT, buff=1.6).move_to(P3(0, 1.0))
-        q = MathTex(r"\text{least authority?}", font_size=60, color=OUT).move_to(P3(0, -0.6))
-        with self.S("Here is a question for you. Which axis has the least authority?", tone="question") as t:
-            self.swap([FadeIn(hd), FadeIn(icons), FadeIn(q)], rt=1.0)
-        self.wait(PAUSE)
+    def p_inner_4(self, t):
+        g, P, x, y = self.closed()
+        self.show([FadeIn(g), FadeIn(self.curve(P, x[:50], y[:50], INNER, 10))], rt=.4)
+        t.at("nearly nothing comes out", Create(self.curve(P, x[49:], y[49:], INNER, 10)), rt=1.2)
+        t.at("nobody follows", FadeIn(T("nobody follows", 4.4, .9, 42, RED)))
+        c = np.log10(40)
+        t.at("The limit between", FadeIn(DashedLine(P(c, 0), P(c, 1.1), color=EST, stroke_width=6)), FadeIn(T("crossover", 4.4, -.5, 44, EST)))
 
-        x0, y0 = -5.6, 0.6
-        sc = 11.0 / D_LEE * 0.9
-        bd = ok(Rectangle(width=D_LEE * sc, height=0.5, stroke_width=0, fill_color=BODY, fill_opacity=1)
-                .move_to(P3(x0 + D_LEE * sc / 2, y0)))
-        bc = ok(Rectangle(width=max(C_LEE * sc, 0.08), height=0.5, stroke_width=0, fill_color=DMP, fill_opacity=1)
-                .move_to(P3(x0 + C_LEE * sc / 2, y0 - 1.2)))
-        ld = MathTex(rf"\text{{arm }} l = {D_LEE:.3f}\ \mathrm m", font_size=MS, color=BODY).move_to(P3(x0 + 1.6, y0 + 0.65))
-        ld.align_to(P3(x0 + 0.3, 0), LEFT)
-        lc = MathTex(rf"k_{{yaw}} = {C_LEE * 1e3:.0f}\ \mathrm{{mm}}", font_size=MS, color=DMP).move_to(P3(x0 + 2.1, y0 - 1.85))
-        src = Text("Lee et al.: a plus-layout quadrotor, drawn to scale", font_size=TS, color=GREY_B).move_to(P3(0, 2.3))
-        txt = ("The answer is yaw. Let's check it on one real design. A paper by Lee and colleagues gives a quadrotor whose rotors sit zero point "
-               "three one five meters from the center. Its yaw coefficient is only eight millimeters.")
-        with self.S(txt, cite="Lee et al. §VII, p. 7") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(src)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(GrowFromEdge(bd, LEFT), FadeIn(ld), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(bc), FadeIn(lc), run_time=1.0)
+    def p_inner_5(self, t):
+        self.show([FadeIn(self.person((-4.4, -.7), "#223a5e", True, 1.2))], rt=.4)
+        t.at("as your orders are slow", FadeIn(arrow2([-3.2, .1, 0], [-1.2, .1, 0], ORDER, sw=12, tip=.36)), FadeIn(T("slow orders", -2.2, .8, 38, ORDER)))
+        t.at("what do you notice", FadeIn(self.block("helm, waves, motors", (2.4, .1), INNER, 6.0, 1.7, 42)), FadeIn(T("what do you notice?", 1.6, -1.6, 50, EST)))
 
-        rt = MathTex(rf"\frac{{l}}{{k_{{yaw}}}} = \frac{{{D_LEE:.3f}}}{{{C_LEE:.3f}}} \approx {RATIO4:.0f}",
-                     font_size=MT, color=WHITE).move_to(P3(2.6, -1.6))
-        txt = ("For the same change in thrust on this plus layout, roll and pitch scale with the whole arm, l. Yaw "
-               "scales with k yaw. Let's "
-               "compute the ratio. It is about thirty nine.")
-        with self.S(txt, cite="Lee et al. §II, p. 2, Eq. (1)") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(bd, color=BODY, scale_factor=1.04), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Indicate(bc, color=DMP, scale_factor=2.0), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Write(rt), run_time=1.5)
+    def p_inner_6(self, t):
+        self.show([FadeIn(self.block("outer", (-4.9, .8), OUTER, 2.4, 1.4, 46))], rt=.4)
+        t.at("You say a rate", FadeIn(arrow2([-3.6, .8, 0], [-2.2, .8, 0], ORDER, sw=10, tip=.32)), FadeIn(T("rate", -2.9, 1.35, 36, ORDER)))
+        t.at("there's a one", FadeIn(self.block("$1", (-.8, .8), GREEN, 2.4, 1.6, 90)), FadeIn(T("the inner loop", -.8, -.5, 38, INNER)))
+        t.at("A rate becomes an angle", FadeIn(arrow2([.5, .8, 0], [1.8, .8, 0], WHITE)), FadeIn(self.block(r"$1/s", (3.2, .8), WHITE, 2.4, 1.6, 84)), FadeIn(arrow2([4.5, .8, 0], [5.5, .8, 0], WHITE)), FadeIn(T("angle", 6.0, 1.4, 34)))
+        t.at("that's an integrator", FadeIn(T("an integrator", 3.2, -.5, 40)))
 
-        key = Text("yaw has the least authority", font_size=TX, color=DMP).move_to(P3(-2.6, -2.75))
-        txt = ("Yaw has the least authority, by far. The same change in one motor's thrust gives about thirty nine "
-               "times less yaw torque than roll torque.")
-        with self.S(txt, cite="lesson L5; Lee et al. §VII, p. 7", tone="key") as t:
-            self.play(FadeIn(key), run_time=1.0)
+    def p_inner_7(self, t):
+        self.show([], rt=.2)
+        t.at("A single gain", FadeIn(tex(r"\text{rate} = k \cdot \text{error}", size=110, color=OUTER).move_to([0, 1.3, 0])))
+        t.at("k degrees per second", FadeIn(T("1° wrong: order k degrees per second", 0, .1, 46)))
+        t.at("Its crossover is simply k", FadeIn(tex(r"\text{crossover} = k", size=100, color=EST).move_to([0, -1.5, 0])))
 
-    # ==================================================================
-    # 5 · Allocation at the limits
-    # ==================================================================
-    def ch_alloc(self):
-        hd = self.heading("5 · Allocation at the limits")
-        B = Bars()
-        axes = B.axes()
-        lab = Text("motor thrusts, sorted", font_size=TS, color=GREY_B).move_to(P3(B.xc(1.5), 2.5))
-        txt = ("In the workspace model, each motor only pushes, and only up to a maximum. So every thrust must stay inside a box, between a "
-               "minimum and a maximum thrust.")
-        with self.S(txt, cite="lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(axes[0]), FadeIn(lab)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(axes[1]), FadeIn(axes[3]), run_time=1.0)
-            self.play(Create(axes[2]), FadeIn(axes[4]), run_time=1.0)
+    def p_inner_8(self, t):
+        self.show([], rt=.2)
+        t.at("forty radians per second", FadeIn(self.block("inner: 40 rad/s", (-3.4, 1.6), INNER, 5.6, 1.2, 46)))
+        t.at("k is four", FadeIn(self.block("k = 4", (3.4, 1.6), OUTER, 4.0, 1.2, 50)))
+        t.at("would be at four", FadeIn(T("with a real 1:", -2.6, -.2, 46)), FadeIn(T("4", 2.4, -.2, 60, GREEN)))
+        t.at("three point nine eight", FadeIn(T("with the inner loop:", -2.6, -1.5, 46)), FadeIn(T("3.98", 2.4, -1.5, 60, GREEN)))
 
-        a = ValueTracker(1.0)
-        g = ValueTracker(0.0)
-        bars = always_redraw(lambda: B.bars(g.get_value() * (BASE5 + a.get_value() * DYAW5)))
-        cmd = VGroup(MathTex(rf"T = {CMD5[0]:.0f}\ \mathrm N,\ \ |\tau_z| = {abs(CMD5[3]):.2f}\ \mathrm{{N\,m}}",
-                             font_size=MS, color=WHITE),
-                     MathTex(rf"\tau_x = {CMD5[1]:.2f},\ \tau_y = {CMD5[2]:.2f}\ \mathrm{{N\,m}}",
-                             font_size=MS, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        self.fitw(cmd, 5.4)
-        cmd.move_to(P3(3.75, 2.15))
-        over = Text("one motor over the limit", font_size=TS, color=CRIT).move_to(P3(3.75, 0.6))
-        txt = ("Let's take the notebook drone. Ask for eighteen newtons, some roll and pitch, and a strong yaw. One "
-               "motor would need more than its maximum.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.add(bars)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cmd), run_time=1.0)
-            self.play(g.animate.set_value(1.0), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(over), run_time=0.9)
+    def p_inner_9(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("a closed loop is almost a one", "inside its speed: a closed loop is almost 1", INNER), ("the inner loop disappears", "the inner loop disappears", GREEN), ("only an integrator is left", tex(r"\text{outer loop: } k \cdot \tfrac1s", size=90, color=OUTER), OUTER)], 0, 1.2, 1.5, 48)
 
-        q = MathTex(r"\text{give up: } T,\ \tau_x,\ \tau_y,\ \tau_z\ ?", font_size=MS, color=OUT).move_to(P3(3.75, -0.7))
-        self.fitw(q, 5.4)
-        with self.S("Before I show it. Which command do you give up?", tone="question") as t:
-            self.play(FadeIn(q), run_time=1.0)
-        self.wait(PAUSE)
+    # ============================================================ 4 - apart
+    def p_apart_1(self, t):
+        self.show([FadeIn(self.person((-4.0, -.7), "#223a5e", True, 1.3)), FadeIn(T("“slow orders”", 2.4, 1.2, 60, GREEN))], rt=.4)
+        t.at("gets impatient", FadeIn(T("and when they're fast?", 2.4, -.6, 50, RED)))
 
-        cd = P3(4.3, -1.6)
-        side0 = drone_side(cd, 0.0, 0.7)
-        side1 = drone_side(cd, 22.0, 0.7)
-        yaw = ok(Arc(radius=0.55, start_angle=-20 * D2R, angle=300 * D2R, arc_center=cd + 1.45 * UP, color=DMP,
-                     stroke_width=6).add_tip(tip_length=0.2))
-        yaw.stretch(0.35, 1).move_to(cd + 1.3 * UP)
-        txt = ("Give up the yaw first. The thrust points along the body's z axis. Roll and pitch tilt it, and that steers the drone. Yaw "
-               "only turns the body about that axis, so the thrust direction stays the same.")
-        with self.S(txt, cite="Lee et al. §II, pp. 1–2; lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(over), FadeOut(q), FadeIn(side0), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Transform(side0, side1), run_time=1.5)
-            self.play(Transform(side0, drone_side(cd, 0.0, 0.7)), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Create(yaw), run_time=1.2)
+    def p_apart_2(self, t):
+        s = self.ship((3.4, -.5), 90, 1.1)
+        self.show([FadeIn(self.person((-5.0, -.8), "#223a5e", True, 1.1)), FadeIn(s)], rt=.2)
+        sh = lambda a, b: self.go(s, lambda u: self.ship((3.4, -.5), a + (b - a) * smooth(u), 1.1))  # noqa: E731
+        t.at("The captain shouts, left", FadeIn(T("left!", -2.6, 1.6, 52, ORDER)), rt=.4)
+        t.at("The ship starts", sh(90, 98), rt=.5)
+        t.at("more left", FadeIn(T("more left!", -1.9, .6, 56, ORDER)), rt=.5)
+        t.at("turns quickly", sh(98, 150), rt=1.2)
+        t.at("Right, right", FadeIn(T("right, right!", -1.8, -.5, 60, RED)))
+        t.at("from one side to the other", sh(150, 40), rt=1.4)
 
-        al = MathTex(r"\tau_z \to \alpha\,\tau_z,\ \ \alpha \in [0, 1]", font_size=MS, color=DMP).move_to(P3(3.75, 0.55))
-        self.fitw(al, 5.4)
-        txt = ("Keep the thrust, the roll and the pitch. Scale only the yaw, by the largest factor alpha that fits. "
-               "Every motor thrust is linear in alpha, so the limit is the smallest of four.")
-        with self.S(txt, cite="lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(side0), FadeOut(yaw), FadeIn(al), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(a.animate.set_value(ALPHA5), run_time=2.5, rate_func=smooth)
-        bars.clear_updaters()
+    def p_apart_3(self, t):
+        self.show([FadeIn(self.ship((0, -1.9), 40, .8))], rt=.3)
+        t.at("Every order was carried out", FadeIn(self.card(["at the wheel:", "no mistake"], (-3.3, .9, 0), 5.4, 50, GREEN)))
+        t.at("changed faster than the ship", FadeIn(self.card(["orders faster", "than the ship"], (3.3, .9, 0), 5.4, 50, RED)))
 
-        kept = VGroup(MathTex(r"T,\ \tau_x,\ \tau_y:\ \text{exact}", font_size=MS, color=TGT),
-                      MathTex(r"\tau_z:\ \text{about half}", font_size=MS, color=DMP)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to(P3(3.75, -1.2))
-        txt = "In this example, about half of the yaw survives. Total thrust, roll and pitch stay exactly as commanded."
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(kept[1]), run_time=0.9)
-            self.at(t, T[1][0])
-            self.play(FadeIn(kept[0]), run_time=0.9)
+    COLS = {10: GREEN, 2: EST, 1: IN_, .5: RED}
+    NAMES = {10: "10 × faster", 2: "2 × faster", 1: "same speed", .5: "half as fast"}
 
-        txt = ("In plain words, the drone still goes where you steer it. Only its heading turns more slowly for a "
-               "moment.")
-        with self.S(txt, cite="lesson L5", tone="plain") as t:
-            self.play(Indicate(kept[0], color=TGT, scale_factor=1.06), run_time=1.0)
-            self.play(Indicate(kept[1], color=DMP, scale_factor=1.06), run_time=1.0)
+    def stepplot(self, T_=4.0):
+        g, P = self.graph((0, T_), (0, 1.45), (), xname="time (s)", yname="angle", o=(-5.6, -2.3), w=7.0, h=4.3)
+        g.add(DashedLine(P(0, 1), P(T_, 1), color=GREY_B, stroke_width=5))
+        m = TC <= T_
+        c = {n: self.curve(P, TC[m][::20], y[m][::20], self.COLS[n], 9) for n, y in ST.items()}
+        return g, P, c
 
-        q = MathTex(r"\tau_z = 0\ \text{does not fit?}", font_size=60, color=OUT).move_to(P3(0, 0.3))
-        with self.S("Time for a quick check. Even zero yaw does not fit. What goes next?", tone="question") as t:
-            self.swap([FadeIn(q)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
+    def lab(self, n, j):
+        return T(self.NAMES[n], 4.4, 1.6 - .9 * j, 44, self.COLS[n])
 
-        steps = VGroup(Text("1 · clip the total thrust", font_size=TX, color=WHITE),
-                       Text("2 · full command fits? use it", font_size=TX, color=WHITE),
-                       Text("3 · else scale yaw (α)", font_size=TX, color=DMP),
-                       Text("4 · else scale roll and pitch together (β)", font_size=TX, color=OUT)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        self.fitw(steps, 12.0)
-        steps.move_to(center_of(CBOX))
-        txt = ("Roll and pitch, scaled down together by one factor. Here is the whole order of the workspace "
-               "allocator.")
-        with self.S(txt, cite="lesson L5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(steps[3])], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(steps[0]), run_time=0.7)
-            self.play(FadeIn(steps[1]), run_time=0.7)
-            self.play(FadeIn(steps[2]), run_time=0.7)
+    def p_apart_4(self, t):
+        g, P, c = self.stepplot()
+        self.show([FadeIn(g), FadeIn(T("k = 4", 4.4, 2.35, 38, OUTER))], rt=.4)
+        t.at("ten times faster", FadeIn(self.lab(10, 0)))
+        t.at("goes to its target", Create(c[10], rate_func=linear), rt=1.5)
 
-        txt = "The yaw gives way first. Roll and pitch give way together, and only when they must."
-        with self.S(txt, cite="lesson L5", tone="key") as t:
-            self.play(Indicate(steps[2], color=DMP, scale_factor=1.05), run_time=1.0)
-            self.play(Indicate(steps[3], color=OUT, scale_factor=1.05), run_time=1.0)
+    def p_apart_5(self, t):
+        g, P, c = self.stepplot()
+        self.show([FadeIn(g), FadeIn(c[10]), FadeIn(self.lab(10, 0))], rt=.4)
+        t.at("only two times faster", FadeIn(self.lab(2, 1)), Create(c[2], rate_func=linear), rt=1.4)
+        t.at("both have the same speed", FadeIn(self.lab(1, 2)), Create(c[1], rate_func=linear), rt=1.6)
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
+    def p_apart_6(self, t):
+        g, P, c = self.stepplot(6.0 - .001)
+        self.show([FadeIn(g), FadeIn(c[10]), FadeIn(c[1]), FadeIn(self.lab(10, 0)), FadeIn(self.lab(1, 1))], rt=.4)
+        t.at("they fight", FadeIn(self.lab(.5, 2)))
+        t.at("The angle swings", Create(c[.5], rate_func=linear), rt=2.2)
+        t.at("didn't touch the outer loop", FadeIn(T("k is still 4", 4.4, -1.5, 44, OUTER)))
 
-        def cell(i, row):
-            cx = CX0 + cw * i + cw / 2 if row == 0 else (-2.6 if i == 0 else 2.6)
-            return np.array([cx, 1.65 if row == 0 else -1.35, 0])
+    def p_apart_7(self, t):
+        self.show([FadeIn(self.bar(-2.4, -1.9, .4, OUTER, "outer", None, 1.6, 44)), FadeIn(self.bar(2.4, -1.9, 3.6, INNER, "inner", None, 1.6, 44))], rt=.4)
+        t.at("how far apart", FadeIn(DoubleArrow([0, -1.45, 0], [0, 1.65, 0], color=EST, stroke_width=9, buff=0)), FadeIn(T("× ?", .8, .2, 64, EST)))
 
-        def cap(m, text, color=WHITE, w=None):
-            t = Text(text, font_size=TS, color=color)
-            self.fitw(t, w or (cw - 0.3))
-            return t.move_to(m + np.array([0, -1.2, 0]))
-        # 1 nested loops
-        m = cell(0, 0)
-        g = VGroup(ok(RoundedRectangle(width=3.4, height=1.6, corner_radius=0.2, stroke_color=OUT, stroke_width=5).move_to(m + 0.1 * UP)),
-                   ok(RoundedRectangle(width=1.9, height=0.75, corner_radius=0.15, stroke_color=BODY, stroke_width=5).move_to(m)))
-        out.append(VGroup(g, cap(m, "rate inside attitude")))
-        # 2 step responses
-        m = cell(1, 0)
-        ps = Plot(m[0] - 1.6, m[0] + 1.6, m[1] - 0.75, m[1] + 0.85, 0, T2, 0, 1.3)
-        idx = np.r_[np.arange(0, STEPS[10].shape[0], 40), STEPS[10].shape[0] - 1]
-        g = VGroup(ps.frame(), ps.curve(STEPS[10][idx, 0], STEPS[10][idx, 1], TGT, 5),
-                   ps.curve(STEPS[1][idx, 0], STEPS[1][idx, 1], CRIT, 5))
-        out.append(VGroup(g, cap(m, "inner much faster")))
-        # 3 mixer
-        m = cell(2, 0)
-        q = quad_top(m + 0.1 * UP, a=0.55, r=0.24, nums=False, sw=6)
-        out.append(VGroup(q, cap(m, "mixer: a linear map")))
-        # 4 yaw is weak
-        m = cell(0, 1)
-        g = VGroup(ok(Rectangle(width=3.2, height=0.35, stroke_width=0, fill_color=BODY, fill_opacity=1).move_to(m + np.array([0, 0.3, 0]))),
-                   ok(Rectangle(width=0.1, height=0.35, stroke_width=0, fill_color=DMP, fill_opacity=1).move_to(m + np.array([-1.55, -0.3, 0]))))
-        out.append(VGroup(g, cap(m, "yaw: least authority", DMP, 4.9)))
-        # 5 bars, yaw scaled
-        m = cell(1, 1)
-        B = Bars(x0=m[0] - 2.0, y0=m[1] - 0.75, y1=m[1] + 0.9, w=0.4, gap=0.65)
-        g = VGroup(B.bars(GOT5), dashed([m[0] - 2.0, B.Y(TMAX5), 0], [m[0] - 2.0 + 0.75 + 3 * 0.65 + 0.4, B.Y(TMAX5), 0], CRIT, 4))
-        out.append(VGroup(g, cap(m, "at the limit: yaw first", w=4.9)))
-        return out
+    def p_apart_8(self, t):
+        self.show([], rt=.2)
+        t.at("For the position", FadeIn(self.block("position: 1 rad/s", (-3.4, 1.4), OUTER, 5.6, 1.3, 46)))
+        t.at("they take ten", FadeIn(self.block("roll: 10 rad/s", (3.4, 1.4), INNER, 5.2, 1.3, 46)))
+        t.at("A factor of ten", FadeIn(T("factor 10", 0, -.3, 70, EST)))
+        t.at("you have to check it", FadeIn(T("an assumption: check it at the end", 0, -1.8, 46, RED)))
 
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def p_apart_9(self, t):
+        self.show([], rt=.2)
+        t.at("you lose damping", FadeIn(T("smaller factor: less damping", 0, 1.7, 52, RED)))
+        t.at("your derivation", FadeIn(self.card(["derivation D8", "how much damping is left?"], (0, -.6, 0), 8.0, 52, EST)))
 
-        txt = ("The inner loop holds the rate from the gyro, and the outer loop turns attitude error into a rate "
-               "command. Keep the inner loop much faster, ten times in the book's example, or the damping drops. The mixer maps four "
-               "thrusts to thrust and three torques. Yaw is its weakest axis. And at the limits, yaw gives way first.")
-        with self.S(txt, cite="FBS §1.5, p. 1-17; §12.6, p. 12-28; M&C p. 440; Lee et al. §II, §VII; lesson L5",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=OUT, scale_factor=1.06), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+    def p_apart_10(self, t):
+        g, P = self.graph((0, 6), (0, 1.15), (), xname="time", yname="speed of a propeller", o=(-5.6, -2.0), w=6.6, h=3.7)
+        x = np.linspace(0, 6, 200)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Because of the motors", FadeIn(VMobject(color=ORDER, stroke_width=7).set_points_as_corners([P(0, 0), P(1, 0), P(1, 1), P(6, 1)])), FadeIn(T("order", 3.6, 1.6, 44, ORDER)))
+        t.at("needs some time", FadeIn(self.curve(P, x, np.where(x < 1, 0, 1 - np.exp(-(x - 1) / .9)), WHITE, 9)), FadeIn(T("motor", 3.6, .8, 44)))
+        t.at("costs phase", FadeIn(T("lag costs phase", 4.0, -.4, 44, RED)))
+        t.at("sets the limit", FadeIn(T("limit of the", 4.0, -1.4, 42, INNER)), FadeIn(T("inner loop", 4.0, -2.0, 42, INNER)))
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=OUT),
-                     Text("cascade_tfs, tune_cascade, mixer_matrix, allocate", font_size=TX, color=GREY_B),
-                     Text("gnclab check m07.L5  ·  on paper: D7, D8", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
-        self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        with self.S("Next, open the lesson notebook. Build the cascade, its tuning, the mixer and the allocator, and "
-                    "run the lesson check. Then derive D seven and D eight on paper.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def p_apart_11(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("First the rate loop", "1 · the rate loop, with margin", INNER), ("what the closed loop really does", "2 · look at the closed loop", WHITE), ("you choose k", "3 · k, well below", OUTER), ("test the two together", "4 · test both together", GREEN)], 0, 1.5, 1.15, 50)
+
+    def p_apart_12(self, t):
+        g, a = self.steps_((("motor", GREY_A), ("rate", INNER), ("attitude", "#8fb8ff"), ("position", OUTER)), .6, 2.5, 42)
+        self.show([FadeIn(g[0]), FadeIn(T("fast", -4.9, -.7, 42)), FadeIn(T("slow", 4.9, -.7, 42))], rt=.4)
+        t.at("the rate loop can be", FadeIn(a[0]), FadeIn(g[1]))
+        t.at("the attitude loop can be", FadeIn(a[1]), FadeIn(g[2]))
+        t.at("you get to the window", FadeIn(a[2]), FadeIn(g[3]))
+
+    def p_apart_13(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("clearly slower", "outer loop: clearly slower", OUTER), ("A factor of ten", "a factor of 10 is comfortable", GREEN), ("start to swing", "too close: they swing", RED)], 0, 1.2, 1.4, 54)
+
+    # ============================================================ 5 - props
+    def p_props_1(self, t):
+        self.show([], rt=.2)
+        t.at("ends with a torque", FadeIn(self.block("thrust + torque", (-3.7, .8), INNER, 5.2, 1.4, 48)))
+        t.at("push this hard", FadeIn(T("“push this hard”", 3.4, .8, 50, ORDER)))
+        t.at("from above", FadeIn(self.quad((0, -1.7), .5)))
+
+    def p_props_2(self, t):
+        self.show([FadeIn(self.quad((-2.9, -.35), 1.0))], rt=.4)
+        t.at("The front is at the top", FadeIn(T("front", -2.9, 2.25, 40, EST)))
+        t.at("two motors in front", FadeIn(T("2 in front, 2 at the back", 3.2, .8, 44)))
+        t.at("two on the left", FadeIn(T("2 left, 2 right", 3.2, -.3, 44)))
+
+    def p_props_3(self, t):
+        g = self.drone((-3.0, -1.2), 0, 1.4, (.9, .9))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("the total thrust", FadeIn(T("total thrust = sum", 3.4, 1.2, 46, ORDER)))
+        t.at("however the drone leans", self.go(g, lambda a: self.drone((-3.0, -1.2), 28 * np.sin(2 * PI * a), 1.4, (.9, .9))), FadeIn(T("always the same axis", 3.4, 0, 44)), FadeIn(T("of the body", 3.4, -.6, 44)), rt=2.6)
+
+    def p_props_4(self, t):
+        g = self.drone((-3.2, -1.0), 0, 1.4, (.9, .9))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("like a child on a seesaw", FadeIn(T("a lever", 3.2, 1.9, 46)))
+        t.at("push harder than the two", self.go(g, lambda a: self.drone((-3.2, -1.0), 0, 1.4, (.9 + .6 * a, .9 - .6 * a))), rt=.8)
+        t.at("tips over", self.go(g, lambda a: self.drone((-3.2, -1.0), 22 * smooth(a), 1.4, (1.5, .3))), rt=1.4)
+        t.at("That's roll", FadeIn(T("left and right: roll", 3.4, .6, 46, ORDER)))
+        t.at("it's pitch", FadeIn(T("front and back: pitch", 3.4, -.5, 46, ORDER)))
+
+    def p_props_5(self, t):
+        g = self.quad((-3.4, -.35), .95)
+        o = np.array([-3.4, -.35, 0])
+        self.show([FadeIn(g)], rt=.4)
+        t.at("the arm, cross the force", FadeIn(tex(r"\boldsymbol\tau_i = \mathbf r_i \times \mathbf F_i", size=110, color=ORDER).move_to([3.2, 1.2, 0])))
+        t.at("from the middle to the motor", FadeIn(arrow2(o, o + [1.35, 1.35, 0], EST, sw=11, tip=.34)), FadeIn(tex(r"\mathbf r_i", size=70, color=EST).move_to(o + [.25, .95, 0])))
+        t.at("In the notebook", FadeIn(T("for all four: your notebook", 3.2, -.7, 40, GREY_A)))
+
+    def p_props_6(self, t):
+        g = self.quad((-2.9, -.35), .95)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("turn on the spot", self.go(g, lambda a: self.quad((-2.9, -.35), .95, turn=.9 * smooth(a))), rt=1.8)
+        t.at("Where should this torque", FadeIn(T("where does this", 3.4, .7, 48, EST)), FadeIn(T("torque come from?", 3.4, 0, 48, EST)))
+
+    def p_props_7(self, t):
+        o = np.array([-3.4, -.3, 0])
+        bl = lambda a: VGroup(Line(o + 1.9 * np.array([np.cos(a), np.sin(a), 0]), o - 1.9 * np.array([np.cos(a), np.sin(a), 0]), color=GREY_A, stroke_width=22), Dot(o, radius=.2))  # noqa: E731
+        g = bl(0)
+        self.show([FadeIn(Circle(2.1, color=GREY_D, stroke_width=4).move_to(o)), FadeIn(g)], rt=.1)
+        t.at("It comes from the air", self.go(g, lambda a: bl(5 * a)), FadeIn(T("the air", 3.4, 1.8, 50, INNER)), rt=2.0)
+        t.at("That's drag", FadeIn(T("drag", 3.4, .9, 56, RED)))
+        t.at("More speed gives more thrust", FadeIn(T("thrust grows with speed²", 3.3, -.4, 38, ORDER)))
+        t.at("it gives more drag", FadeIn(T("drag grows with speed²", 3.3, -1.2, 38, RED)))
+
+    def p_props_8(self, t):
+        self.show([FadeIn(self.quad((-3.2, -.35), .95, spin=True))], rt=.4)
+        t.at("twists the drone", FadeIn(T("each one twists", 3.4, 1.7, 48)))
+        t.at("proportional to its thrust", FadeIn(tex(r"\lvert\tau_z\rvert = k_{\text{yaw}}\,T", size=100, color=ORDER).move_to([3.4, .3, 0])))
+        t.at("The direction depends", FadeIn(T("direction: the spin", 3.4, -1.3, 44, EST)))
+
+    def p_props_9(self, t):
+        g = self.quad((-3.2, -.35), .95, spin=True)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("two of them spin one way", FadeIn(T("2 one way", 3.4, 1.7, 48, SPIN1)))
+        t.at("two spin the other way", FadeIn(T("2 the other way", 3.4, .9, 48, SPIN2)))
+        t.at("the twists cancel", FadeIn(T("equal push: no turn", 3.4, -.4, 48, GREEN)))
+        t.at("like a carousel", FadeIn(T("all the same: carousel", 3.4, -1.6, 42, RED)))
+
+    def p_props_10(self, t):
+        g = self.quad((-3.2, -.35), .95, spin=True, push=True, f=(.4, .4, .4, .4))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("one pair a bit faster", FadeIn(T("one pair up", 3.4, 1.7, 46)), FadeIn(T("the other down", 3.4, 1.1, 46)))
+        t.at("The total thrust stays", FadeIn(T("same thrust, no tipping", 3.5, -.1, 40, GREEN)))
+        t.at("Which pair is it", FadeIn(T("which pair?", 3.4, -1.5, 58, EST)))
+
+    def p_props_11(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("Differences between left", "left and right: roll", ORDER), ("Differences between front", "front and back: pitch", ORDER), ("the two directions of spin", "the two spins: yaw", EST)], 0, 1.2, 1.4, 58)
+
+    # ============================================================ 6 - mixer
+    def four(self, x, names, color, size=48):
+        return VGroup(*[self.block(n, (x, 1.75 - 1.2 * j), color, 2.7, .95, size) for j, n in enumerate(names)])
+
+    WANT = ("thrust", "roll", "pitch", "yaw")
+
+    def p_mixer_1(self, t):
+        a, b = self.four(-4.4, [f"motor {j}" for j in (1, 2, 3, 4)], ORDER, 40), self.four(4.4, self.WANT, INNER, 40)
+        self.show([], rt=.2)
+        t.at("We have four motors", FadeIn(a), FadeIn(T("we choose", -1.4, .0, 40, ORDER)))
+        t.at("what we want", FadeIn(b), FadeIn(T("we want", 1.6, .0, 40, INNER)))
+
+    def p_mixer_2(self, t):
+        a, b = self.four(-5.0, [f"motor {j}" for j in (1, 2, 3, 4)], ORDER, 40), self.four(5.0, self.WANT, INNER, 40)
+        ln = VGroup(*[Line(p.get_right() + .08 * RIGHT, q.get_left() + .08 * LEFT, color=GREY_B, stroke_width=4) for p in a for q in b])
+        self.show([FadeIn(a), FadeIn(b)], rt=.4)
+        t.at("a simple sum", FadeIn(ln))
+        t.at("a matrix, four by four", FadeIn(self.block("4 × 4", (0, .5), EST, 3.0, 1.5, 60)))
+        t.at("called the mixer", FadeIn(T("the mixer", 0, -2.4, 46, EST)))
+
+    def p_mixer_3(self, t):
+        o = np.array([-3.4, .5, 0])
+        g = VGroup(Line(o + [-1.6, 0, 0], o + [1.6, 0, 0], color=GREY_B, stroke_width=24), Line(o + [0, 0, 0], o + [0, -1.1, 0], color=GREY_B, stroke_width=24), Circle(.45, color=RED, fill_color=RED, fill_opacity=1).move_to(o + [-1.6, .45, 0]), Circle(.45, color=INNER, fill_color=INNER, fill_opacity=1).move_to(o + [1.6, .45, 0]), Line(o + [0, -1.2, 0], o + [0, -2.7, 0], color="#9fd3ff", stroke_width=14))
+        g.audit_ok = True
+        self.show([FadeIn(g)], rt=.4)
+        t.at("one handle for hot", FadeIn(T("hot", -5.0, 2.0, 42, RED)))
+        t.at("one for cold", FadeIn(T("cold", -1.8, 2.0, 42, INNER)))
+        t.at("You want warm", FadeIn(T("warm, and a lot", 3.0, 1.0, 50)))
+        t.at("translate your wish", FadeIn(T("wish into handles", 3.0, -.4, 50, EST)))
+
+    def p_mixer_4(self, t):
+        a, b = self.block("motors", (-4.6, .4), ORDER, 3.2, 1.6, 50), self.block("wishes", (4.6, .4), INNER, 3.2, 1.6, 50)
+        self.show([FadeIn(a), FadeIn(b)], rt=.4)
+        t.at("goes from the motors", FadeIn(arrow2([-2.8, .8, 0], [2.8, .8, 0], WHITE, sw=11, tip=.36)), FadeIn(T("mixer", 0, 1.35, 46)))
+        t.at("the other direction", FadeIn(arrow2([2.8, 0, 0], [-2.8, 0, 0], GREEN, sw=11, tip=.36)))
+        t.at("we need the inverse", FadeIn(T("its inverse", 0, -.6, 50, GREEN)))
+
+    def p_mixer_5(self, t):
+        self.show([FadeIn(tex(r"M^{-1}", size=190, color=GREEN).move_to([-3.4, .3, 0]))], rt=.4)
+        t.at("there is an inverse", FadeIn(T("always there?", 3.0, 1.0, 58, EST)))
+        t.at("What would have to go wrong", FadeIn(T("what could go wrong?", 3.0, -.5, 48, RED)))
+
+    def p_mixer_6(self, t):
+        self.show([], rt=.2)
+        t.at("If k yaw were zero", FadeIn(tex(r"k_{\text{yaw}} = 0", size=84, color=RED).move_to([-3.6, 1.4, 0])), FadeIn(T("no way to turn", -3.6, .4, 44, RED)))
+        g = VGroup(Line([1.2, 1.2, 0], [6.0, 1.2, 0], color=GREY_B, stroke_width=12), *[Circle(.5, color=GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=1).move_to([x, 1.2, 0]) for x in (1.5, 2.9, 4.3, 5.7)])
+        g.audit_ok = True
+        t.at("sat on one line", FadeIn(g), FadeIn(T("tips one way only", 3.6, .2, 44, RED)))
+        t.at("With an X", FadeIn(self.quad((-1.6, -1.65), .45)), FadeIn(T("all four possible", 2.4, -1.65, 50, GREEN)))
+
+    def p_mixer_7(self, t):
+        h, x = 1.7, (-5.0, -3.6, -2.2, -.8)
+        f = lambda r: VGroup(*[Rectangle(width=1.0, height=h + q * r, stroke_width=0, fill_color=ORDER, fill_opacity=.9).move_to([x[j], -1.8, 0], aligned_edge=DOWN) for j, q in enumerate((1, 1, -1, -1))])  # noqa: E731
+        g = f(0)
+        self.show([FadeIn(g), FadeIn(T("the motors", -2.9, -2.3, 40))], rt=.4)
+        t.at("If you ask for more roll", self.go(g, lambda a: f(.7 * smooth(a))), FadeIn(T("more roll", 3.4, 1.4, 50, ORDER)), rt=1.4)
+        t.at("The total thrust stays", FadeIn(T("same thrust", 3.4, .1, 46, GREEN)))
+        t.at("so do pitch and yaw", FadeIn(T("same pitch and yaw", 3.4, -.8, 46, GREEN)))
+
+    def p_mixer_8(self, t):
+        self.show([], rt=.2)
+        t.at("your derivation", FadeIn(self.card(["derivation D7", "the X, and its inverse"], (-2.6, .9, 0), 6.6, 48, EST)))
+        o = np.array([4.2, .1, 0])
+        t.at("points down", FadeIn(arrow2(o, o + [0, -2.0, 0], WHITE, sw=11, tip=.34)), FadeIn(T("z", 4.75, -1.6, 54)))
+        t.at("the thrust points up", FadeIn(arrow2(o, o + [0, 1.8, 0], ORDER, sw=11, tip=.34)), FadeIn(T("thrust", 5.4, 1.5, 44, ORDER)))
+        t.at("most mistakes", FadeIn(T("check the signs!", -2.6, -1.5, 52, RED)))
+
+    def p_mixer_9(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("The mixer is one matrix", "one matrix: the mixer", EST), ("translates four motors", "motors to thrust and torques", WHITE), ("Its inverse translates", "inverse: wishes to motors", GREEN)], 0, 1.2, 1.4, 54)
+
+    # ============================================================ 7 - weak
+    def p_weak_1(self, t):
+        self.show([FadeIn(self.got((1, 1, 1, 1), -5.2, 1.4))], rt=.4)
+        t.at("aren't equally easy", FadeIn(T("equally easy?", 3.4, -.2, 46, RED)))
+
+    def plusdrone(self, k=1.0, o=(-3.0, -.2)):
+        """The drone of the paper: a plus. One metre is 7 units."""
+        o = pic(o)
+        L = .315 * 7 * k
+        g = VGroup(Line(o + L * LEFT, o + L * RIGHT, color=GREY_B, stroke_width=12), Line(o + L * UP, o + L * DOWN, color=GREY_B, stroke_width=12), Circle(.3, stroke_width=0, fill_color=GREY_B, fill_opacity=1).move_to(o),
+                   *[Circle(.55, color=GREY_A, stroke_width=5, fill_color="#10141b", fill_opacity=.8).move_to(o + L * u) for u in (UP, DOWN, LEFT, RIGHT)])
+        g.audit_ok = True
+        return g, o, L
+
+    def p_weak_2(self, t):
+        g, o, L = self.plusdrone()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("thirty one and a half centimetres", FadeIn(Line(o, o + L * RIGHT, color=GREEN, stroke_width=14)), FadeIn(T("roll, pitch: 31.5 cm", 3.6, 1.0, 46, GREEN)))
+        t.at("eight millimetres", FadeIn(Rectangle(width=7 * .008, height=.7, stroke_width=0, fill_color=RED, fill_opacity=1).move_to(o + .028 * RIGHT)), FadeIn(T("yaw: 8 mm", 3.6, -.4, 46, RED)))
+
+    def p_weak_3(self, t):
+        self.show([FadeIn(Line([-5.6, 1.2, 0], [5.6, 1.2, 0], color=GREEN, stroke_width=22)), FadeIn(T("31.5 cm", 0, 1.9, 48, GREEN))], rt=.4)
+        t.at("we can compare them", FadeIn(Rectangle(width=11.2 / 39.36, height=.22, stroke_width=0, fill_color=RED, fill_opacity=1).move_to([-5.6 + 11.2 / 78.7, -.4, 0])), FadeIn(T("8 mm", -4.4, -.4, 48, RED)))
+        t.at("What do these two numbers", FadeIn(T("so what?", 1.6, -1.2, 64, EST)))
+
+    def p_weak_4(self, t):
+        self.show([], rt=.2)
+        t.at("push a little harder", FadeIn(T("one motor: a little more push", 0, 2.0, 46, ORDER)))
+        t.at("The torque that tips", FadeIn(self.bar(-3.4, -2.0, 2.7, GREEN, "tips", "× 31.5 cm", 1.8, 44)))
+        t.at("The torque that turns", FadeIn(self.bar(.4, -2.0, 2.7 / 39.36, RED, "turns", "× 8 mm", 1.8, 44)))
+        t.at("thirty nine times less", FadeIn(T("39 × less", 4.4, -.2, 58, RED)))
+
+    def p_weak_5(self, t):
+        o = np.array([-4.6, .4, 0])
+        self.show([FadeIn(Line(o + 1.3 * LEFT, o, color=GREY_B, stroke_width=26)), FadeIn(Line(o, o + 5.4 * RIGHT, color="#b9783f", stroke_width=22)), FadeIn(Dot(o, radius=.15))], rt=.4)
+        t.at("push at the handle", FadeIn(arrow2(o + [5.1, 1.5, 0], o + [5.1, .25, 0], GREEN, sw=13, tip=.38)), FadeIn(T("roll, pitch", 3.0, 1.6, 46, GREEN)))
+        t.at("right next to the hinge", FadeIn(arrow2(o + [.25, 1.5, 0], o + [.25, .25, 0], RED, sw=13, tip=.38)), FadeIn(T("yaw", -3.3, 1.6, 46, RED)))
+
+    def p_weak_6(self, t):
+        f = lambda r: VGroup(*[Rectangle(width=1.1, height=1.7 + q * r, stroke_width=0, fill_color=c, fill_opacity=.9).move_to([-5.0 + 1.5 * j, -1.9, 0], aligned_edge=DOWN) for j, (q, c) in enumerate(((1, SPIN1), (1, SPIN1), (-1, SPIN2), (-1, SPIN2)))])  # noqa: E731
+        g = f(0)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("One pair goes far up", self.go(g, lambda a: f(1.45 * smooth(a))), FadeIn(T("a little yaw,", 3.6, 1.2, 46, RED)), FadeIn(T("a lot of work", 3.6, .5, 46)), rt=1.6)
+        t.at("can't go up forever", FadeIn(DashedLine([-5.8, 1.5, 0], [.2, 1.5, 0], color=GREEN, stroke_width=7)), FadeIn(T("the limit", 3.6, -1.0, 48, GREEN)))
+
+    def p_weak_7(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("Yaw is weak", "yaw is weak: a lever of millimetres", RED), ("A small yaw torque", "small yaw torque, large differences", ORDER)], 0, .8, 1.6, 50)
+
+    # ============================================================ 8 - full
+    def p_full_1(self, t):
+        self.show([FadeIn(self.drone((-3.4, -.9), 0, 1.3, (.9, .9)))], rt=.4)
+        t.at("only push", FadeIn(T("only push", 3.4, 1.7, 48, ORDER)))
+        t.at("zero point three newtons", FadeIn(T("at least 0.3 N", 3.4, .3, 48)))
+        t.at("not more than six", FadeIn(T("at most 6 N", 3.4, -.7, 48, GREEN)))
+
+    def p_full_2(self, t):
+        self.show([FadeIn(T("the order", 4.4, 2.3, 34, GREY_A))], rt=.2)
+        t.at("A lot of thrust", FadeIn(VGroup(*[T(s, 4.4, 1.5 - .8 * j, 44, INNER) for j, s in enumerate(("much thrust", "some roll", "some pitch", "some yaw"))])))
+        t.at("it gives us four numbers", FadeIn(self.bars4(FULL)), FadeIn(T("limit 6 N", .85, 1.75, 38, GREEN)))
+        t.at("six point eight", FadeIn(T("6.8 N", -5.0, 2.15, 46, RED)))
+
+    def p_full_3(self, t):
+        g = self.bars4(FULL)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("give this motor its six", FadeOut(g), FadeIn(self.bars4(np.minimum(FULL, TMAX))), FadeIn(T("just cut it?", 3.6, 1.0, 56, EST)))
+        t.at("wrong with that", FadeIn(T("what's wrong?", 3.6, -.4, 56, RED)))
+
+    def p_full_4(self, t):
+        self.show([FadeIn(self.bars4(np.minimum(FULL, TMAX), -5.6, 1.1))], rt=.4)
+        t.at("all of them are wrong", FadeIn(T("one motor, four wishes", 3.2, 2.1, 42, RED)))
+        t.at("about half of the roll", FadeIn(self.got(np.r_[CUT[:3], CUT[3]], 1.2, 1.4)))
+        t.at("in a different direction", FadeIn(T("a different direction", 3.2, -2.75, 40, RED)))
+
+    def p_full_5(self, t):
+        self.show([], rt=.2)
+        t.at("nobody has decided that", FadeIn(self.card(["it just", "happened"], (-3.3, .3, 0), 5.0, 54, RED)))
+        t.at("we choose what we give up", FadeIn(self.card(["we", "choose"], (3.3, .3, 0), 5.0, 54, GREEN)))
+
+    def p_full_6(self, t):
+        self.show([], rt=.2)
+        t.at("You have thrust", FadeIn(VGroup(*[self.block(s, (-4.8 + 3.2 * j, .8), INNER, 2.8, 1.3, 46) for j, s in enumerate(self.WANT)])))
+        t.at("need most", FadeIn(T("what is important?", 0, -.8, 52)))
+        t.at("what can wait", FadeIn(T("what can wait?", 0, -1.8, 52, EST)))
+
+    def p_full_7(self, t):
+        g = self.drone((-4.0, -1.1), 0, 1.0, (.9, .9))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Roll and pitch tilt", self.go(g, lambda a: self.drone((-4.0, -1.1), 24 * smooth(a), 1.0, (.9, .9))), FadeIn(T("roll, pitch:", -3.6, 1.9, 44, GREEN)), rt=1.2)
+        t.at("where the drone flies", FadeIn(T("where it flies", -3.6, 1.3, 44, GREEN)))
+        q = self.quad((3.6, -.9), .7)
+        t.at("Yaw only turns", FadeIn(q), FadeIn(T("yaw: only the nose", 3.6, 1.6, 44, EST)))
+        t.at("still points in the same", self.go(q, lambda a: self.quad((3.6, -.9), .7, turn=1.2 * smooth(a))), rt=1.8)
+
+    def p_full_8(self, t):
+        self.show([FadeIn(self.quad((-4.2, -.3), .75)), FadeIn(self.window(-.8, .2, .9))], rt=.4)
+        t.at("yaw can wait", FadeIn(T("yaw can wait", 4.0, 1.5, 52, EST)))
+        t.at("isn't critical for hovering", FadeIn(T("PX4: not critical", 4.0, .2, 42)))
+        t.at("it's weak anyway", FadeIn(T("and weak", 4.0, -.6, 42)))
+        t.at("a lower priority", FadeIn(T("lower priority", 4.0, -1.8, 48, GREEN)))
+
+    def p_full_9(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("the total thrust is possible", "1 · a possible thrust", WHITE), ("try the whole order", "2 · the whole order", WHITE), ("If it fits, take it", "fits? take it", GREEN), ("turn the yaw down", "3 · keep the rest, turn down the yaw", EST)], 0, 1.5, 1.15, 48)
+
+    def p_full_10(self, t):
+        g = self.bars4(FULL, -5.6, 1.1)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("about half of the yaw", FadeOut(g), FadeIn(self.bars4(FIT, -5.6, 1.1)), FadeIn(self.got((1, 1, 1, YAW), 1.2, 1.4, colors=[GREEN, GREEN, GREEN, EST])))
+        t.at("exactly at its limit", FadeIn(T("at the limit", -4.6, 2.05, 40, GREEN)))
+        t.at("exactly what we ordered", FadeIn(T("exact", 2.6, 1.6, 48, GREEN)))
+
+    def p_full_11(self, t):
+        self.show([FadeIn(Line([-5.4, -1.8, 0], [.2, -1.8, 0], color=GREY_B, stroke_width=5)), FadeIn(Line([-5.4, -1.8, 0], [-5.4, 2.0, 0], color=GREY_B, stroke_width=5)), FadeIn(T("roll", -.2, -2.25, 38)), FadeIn(T("pitch", -4.7, 2.2, 38))], rt=.4)
+        o, q = np.array([-5.4, -1.8, 0]), np.array([4.6, 3.2, 0])
+        t.at("have to shrink too", FadeIn(arrow2(o, o + q, GREY_B, sw=10, tip=.36)))
+        t.at("by the same factor", FadeIn(arrow2(o, o + .55 * q, GREEN, sw=14, tip=.4)), FadeIn(T("both × the same", 3.6, 1.0, 48, GREEN)))
+        t.at("in the right direction", FadeIn(T("slower,", 3.6, -.3, 46)), FadeIn(T("same direction", 3.6, -1.0, 46, GREEN)))
+
+    def p_full_12(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("choose what you give up", "a full motor: choose", RED), ("Yaw goes first", "yaw goes first", EST), ("Roll and pitch come last", "roll and pitch last, and together", GREEN)], 0, 1.2, 1.4, 54)
+
+    # ============================================================ 9 - empty
+    def pair(self, base, r, x0=-4.6, s=1.0, color=ORDER, boost=0.0):
+        """Two sides of the drone: base thrust plus and minus r."""
+        g = VGroup(Line([x0 - 1.0, -.9, 0], [x0 + 3.4, -.9, 0], color=WHITE, stroke_width=6))
+        for x, v in ((x0, base + boost + r), (x0 + 2.4, base + boost - r)):
+            c = color if v >= 0 else RED
+            g.add(Rectangle(width=1.3, height=max(.04, abs(v) * s), stroke_width=0, fill_color=c, fill_opacity=.9).move_to([x, -.9, 0], aligned_edge=DOWN if v >= 0 else UP))
+        g.audit_ok = True
+        return g
+
+    def p_empty_1(self, t):
+        g = self.drone((-3.0, .8), 0, 1.2)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("comes down quickly", self.go(g, lambda a: self.drone((-3.0, .8 - 1.6 * smooth(a)), 0, 1.2)), FadeIn(arrow2([.2, 1.0, 0], [.2, -1.0, 0], GREY_B, sw=11, tip=.36)), rt=1.4)
+        t.at("nearly off", FadeIn(T("motors nearly off", 3.6, 1.2, 46)))
+        t.at("a gust tips it", self.go(g, lambda a: self.drone((-3.0, -.8), 28 * smooth(a), 1.2)), FadeIn(T("a gust!", 3.6, -.4, 56, RED)), rt=1.0)
+
+    def p_empty_2(self, t):
+        g = self.pair(.7, 0)
+        self.show([FadeIn(g), FadeIn(T("one side", -4.75, 2.2, 34)), FadeIn(T("other side", -2.1, 2.2, 34))], rt=.4)
+        t.at("one side has to push more", self.go(g, lambda a: self.pair(.7, 1.6 * smooth(a))), rt=1.4)
+        t.at("Less than nothing", FadeIn(T("less than zero?", 3.4, .8, 50, RED)))
+        t.at("can't pull", FadeIn(T("a propeller can't pull", 3.4, -.4, 44, RED)))
+
+    def p_empty_3(self, t):
+        self.show([FadeIn(self.pair(.7, 1.6))], rt=.4)
+        t.at("You have two choices", FadeIn(T("two choices", 3.4, .9, 56, EST)))
+        t.at("both have a price", FadeIn(T("two prices", 3.4, -.5, 56, RED)))
+
+    def p_empty_4(self, t):
+        g = self.pair(.7, 1.6)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("keep the thrust", self.go(g, lambda a: self.pair(.7, 1.6 - .9 * smooth(a))), FadeIn(T("1 · correct less", 3.4, 1.6, 50, EST)), rt=1.2)
+        t.at("tipped for longer", FadeIn(T("tipped for longer", 3.4, .2, 44, RED)))
+        t.at("with no thrust at all", FadeIn(T("no thrust: no correction", 3.4, -1.0, 42, RED)))
+
+    def p_empty_5(self, t):
+        g = self.pair(.7, 1.6)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("raise all motors", self.go(g, lambda a: self.pair(.7, 1.6, boost=.9 * smooth(a))), FadeIn(T("2 · raise all", 3.4, 1.6, 50, EST)), rt=1.2)
+        t.at("the full correction", FadeIn(T("full correction", 3.4, .5, 44, GREEN)))
+        t.at("more thrust than you ordered", FadeIn(T("too much thrust", 3.4, -.4, 44, RED)))
+        t.at("calls this air mode", FadeIn(T("PX4: Airmode", 3.4, -1.7, 48)))
+
+    def p_empty_6(self, t):
+        g = self.drone((-3.0, -1.6), 0, 1.1)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("swings all the time", self.go(g, lambda a: self.drone((-3.0, -1.6 + 1.0 * a), 14 * np.sin(8 * PI * a), 1.1)), FadeIn(T("badly tuned: it swings", 3.5, 1.4, 42, RED)), rt=3.0)
+        t.at("the drone climbs", self.go(g, lambda a: self.drone((-3.0, -.6 + 1.8 * a), 14 * np.sin(8 * PI * a), 1.1)), FadeIn(T("so it climbs", 3.5, 0, 52, RED)), rt=2.4)
+
+    def p_empty_7(self, t):
+        self.show([], rt=.2)
+        t.at("only a decision", FadeIn(T("a decision", 0, 1.7, 64, EST)))
+        t.at("written down", FadeIn(self.card(["written down"], (-3.2, -.4, 0), 5.0, 50, WHITE)))
+        t.at("and tested", FadeIn(self.card(["tested"], (3.2, -.4, 0), 5.0, 50, GREEN)))
+        t.at("In the project", FadeIn(T("your project: compare the two", 0, -2.2, 44, GREY_A)))
+
+    def p_empty_8(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("correct less", "correct less", EST), ("raise the thrust", "or raise the thrust to make room", EST), ("decide it on purpose", "decide it on purpose", GREEN)], 0, 1.2, 1.4, 54)
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        g, a = self.steps_((("position", OUTER), ("attitude", "#8fb8ff"), ("rate", INNER), ("motors", ORDER)), .4, 2.5, 42)
+        self.show([FadeIn(self.window(-4.9, 1.9, .5))], rt=.4)
+        t.at("a chain of loops", FadeIn(g[0]), FadeIn(a[0]), FadeIn(g[1]))
+        t.at("gave an order", FadeIn(a[1]), FadeIn(g[2]))
+        t.at("down to the motors", FadeIn(a[2]), FadeIn(g[3]))
+
+    def p_recap_2(self, t):
+        self.show([FadeIn(self.nest((("attitude", OUTER), ("1", GREEN)), (-3.4, -.2), 5.6, 3.4))], rt=.4)
+        t.at("keeps its distance", FadeIn(T("keep the distance", 3.2, 1.0, 50, OUTER)))
+        t.at("makes the ship swing", FadeIn(T("or they swing", 3.2, -.4, 50, RED)))
+
+    def p_recap_3(self, t):
+        self.show([FadeIn(self.quad((-4.0, -.3), .85))], rt=.4)
+        t.at("one matrix", FadeIn(T("4 motors, 4 wishes, 1 matrix", 2.7, 1.3, 42)))
+        t.at("Yaw is the weak one", FadeIn(T("yaw is weak", 2.7, .1, 50, RED)))
+        t.at("has to wait", FadeIn(T("yaw waits", 2.7, -1.1, 50, EST)))
+
+    def p_recap_4(self, t):
+        self.show([FadeIn(T("Module 7", 0, 2.0, 60, GREEN))], rt=.4)
+        self.rows(t, [("a system with a matrix", "1 · a system as a matrix", WHITE), ("shape a loop", "2 · shape a loop", WHITE), ("a whole state", "3 · feed back a state", WHITE), ("point a satellite", "4 · point a satellite", WHITE), ("a hard job into easy ones", "5 · split a hard job", WHITE)], 0, 1.0, .85, 44)
+
+    def p_recap_5(self, t):
+        self.show([], rt=.2)
+        t.at("In the notebook", FadeIn(self.card(["notebook", "two loops, mixer,", "full motors"], (-4.35, .1, 0), 4.2, 36, EST)))
+        t.at("there's the project", FadeIn(self.card(["project", "the whole", "controller"], (.25, .1, 0), 3.6, 40, WHITE)))
+        t.at("a real drone", FadeIn(self.card(["test stand", "a real", "drone"], (4.3, .1, 0), 3.6, 40, GREEN)))
+
+    def p_recap_6(self, t):
+        self.show([FadeIn(self.globe((-3.6, -.4), 1.3))], rt=.4)
+        t.at("how to point a spacecraft", FadeIn(sat([-1.55, -.4, 0], 1.2)))
+        t.at("somewhere else", FadeIn(DashedVMobject(Circle(2.55, color=EST, stroke_width=6).move_to([-3.6, -.4, 0]), 50)))
+        t.at("How much fuel", FadeIn(T("how much fuel?", 3.6, .8, 50, EST)))
+        t.at("which way is the cheapest", FadeIn(T("the cheapest way?", 3.6, -.5, 46, GREEN)))
