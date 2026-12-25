@@ -118,6 +118,44 @@ class ControlPictures:
             g.add(txt("1", 36).move_to(P(1) + np.array([.22, -.3, 0])))
         return g, P
 
+    def nyq(self, o=(-2.2, .75), k=2.25, x=(-1.75, 1.15), y=(-1.6, .6)):
+        """The plane of a loop transfer function: (picture, P). k: screen units for one."""
+        o = pic(o)
+
+        def P(z):
+            z = complex(z)
+            return o + k * np.array([z.real, z.imag, 0])
+        g = VGroup(Line(P(x[0]), P(x[1]), color=GREY_B, stroke_width=4), Line(P(1j * y[0]), P(1j * y[1]), color=GREY_B, stroke_width=4))
+        g.audit_ok = True
+        return g, P
+
+    @staticmethod
+    def dot1(P, r=.15, off=(-.42, .42)):
+        """The dangerous point."""
+        return VGroup(Dot(P(-1), radius=r, color=RED), tex("-1", size=60, color=RED).move_to(P(-1) + np.array([*off, 0])))
+
+    @staticmethod
+    def zcurve(P, z, color, lim, sw=8, step=1):
+        """The longest piece of the curve z inside lim = (x0, x1, y0, y1)."""
+        z = np.asarray(z)
+        ok = (z.real > lim[0]) & (z.real < lim[1]) & (z.imag > lim[2]) & (z.imag < lim[3])
+        e = np.flatnonzero(np.diff(np.r_[0, ok, 0]))
+        a, b = max(zip(e[::2], e[1::2]), key=lambda q: q[1] - q[0])
+        return VMobject(color=color, stroke_width=sw).set_points_as_corners([P(q) for q in z[a:b:step]])
+
+    def ride(self, th, p, tmax, at, k, scale, floor=None):
+        """A hand with a broom that follows th(t) (degrees) and p(t) (metres). Returns (picture, draw(alpha))."""
+        def pose(a):
+            x = pic((at[0] + scale * p(a * tmax), at[1]))
+            return VGroup(self.hand(x, k), self.broom(x, th(a * tmax), k))
+        g = pose(0)
+        g.audit_ok = True
+
+        def draw(m, a):
+            m.become(pose(a))
+            m.audit_ok = True
+        return g, draw
+
     @staticmethod
     def x_(p, color=EST, r=.17, sw=9):
         """A cross on the map."""

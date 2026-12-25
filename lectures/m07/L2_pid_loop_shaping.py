@@ -148,27 +148,6 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t = np.linspace(0, tmax, 500)
         return t, 1 - (np.cos(t) if kd == 0 else np.exp(-kd / 2 * t) * (np.cos(np.sqrt(1 - kd * kd / 4) * t) + kd / 2 / np.sqrt(1 - kd * kd / 4) * np.sin(np.sqrt(1 - kd * kd / 4) * t)))
 
-    def nyq(self, o=(-2.2, .75), k=2.25, x=(-1.75, 1.15), y=(-1.6, .6), circle=False):
-        """The plane of the loop transfer function: (picture, P)."""
-        o = pic(o)
-
-        def P(z):
-            z = complex(z)
-            return o + k * np.array([z.real, z.imag, 0])
-        g = VGroup(Line(P(x[0]), P(x[1]), color=GREY_B, stroke_width=4), Line(P(1j * y[0]), P(1j * y[1]), color=GREY_B, stroke_width=4))
-        if circle:
-            a = np.linspace(0, TAU, 200)
-            z = np.exp(1j * a)
-            z = z[z.imag > y[0]]
-            z = z[(z.imag < y[1])]
-            z = z[np.argsort((np.angle(z) - np.arcsin(min(1, y[1]))) % TAU)]
-            g.add(VMobject(color=GREY_C, stroke_width=4).set_points_as_corners([P(q) for q in z if np.angle(q) < np.arcsin(y[1]) or np.angle(q) > PI - np.arcsin(y[1])]) if y[1] < 1 else Circle(k, color=GREY_C, stroke_width=4).move_to(o))
-        g.audit_ok = True
-        return g, P
-
-    def dot1(self, P, r=.15):
-        return VGroup(Dot(P(-1), radius=r, color=RED), tex("-1", size=60, color=RED).move_to(P(-1) + np.array([-.42, .42, 0])))
-
     def ny(self, P, k=1.0, color=EST, f=None, lim=(-1.75, -1.6), sw=8, wmax=2.0):
         w = np.logspace(-2, wmax, 6000)
         z = Lj(w, k) if f is None else f(w)
@@ -649,8 +628,8 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("called the Nyquist plot", FadeIn(T("Nyquist plot", 4.1, 1.6, 52, EST)))
         t.at("to minus one", FadeIn(self.dot1(P)), FadeIn(T("How close to −1?", 4.1, 0, 44, RED)))
 
-    def base(self, k=1.0, circle=False):
-        g, P = self.nyq(circle=circle)
+    def base(self, k=1.0):
+        g, P = self.nyq()
         return g, P, VGroup(self.ny(P, k), self.dot1(P))
 
     def p_minus_7(self, t):
