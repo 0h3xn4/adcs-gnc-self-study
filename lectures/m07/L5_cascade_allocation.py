@@ -99,12 +99,6 @@ assert round(.315 / .008004) == 39
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
     # ============================================================ shared pictures
-    def go(self, m, f):
-        def draw(q, a):
-            q.become(f(a))
-            q.audit_ok = True
-        return UpdateFromAlphaFunc(m, draw, rate_func=linear)
-
     def window(self, x, y=.2, k=1.0):
         g = VGroup(Rectangle(width=1.5 * k, height=2.0 * k, color="#b9783f", fill_color="#9fd3ff", fill_opacity=.6, stroke_width=12), Line([0, -k, 0], [0, k, 0], color="#b9783f", stroke_width=7), Line([-.75 * k, 0, 0], [.75 * k, 0, 0], color="#b9783f", stroke_width=7)).move_to([x, y, 0])
         g.audit_ok = True

@@ -166,6 +166,13 @@ class ControlPictures:
         g.audit_ok = True
         return g
 
+    def go(self, m, f):
+        """Redraw m as f(alpha)."""
+        def draw(q, a):
+            q.become(f(a))
+            q.audit_ok = True
+        return UpdateFromAlphaFunc(m, draw, rate_func=linear)
+
     @staticmethod
     def x_(p, color=EST, r=.17, sw=9):
         """A cross on the map."""

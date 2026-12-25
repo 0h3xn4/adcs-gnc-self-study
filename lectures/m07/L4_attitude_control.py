@@ -158,13 +158,6 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         g.audit_ok = True
         return g
 
-    def go(self, m, f):
-        """Redraw m as f(alpha)."""
-        def draw(q, a):
-            q.become(f(a))
-            q.audit_ok = True
-        return UpdateFromAlphaFunc(m, draw, rate_func=linear)
-
     def eye(self, o, L, deg, color=WHITE, sw=6):
         """A dashed line of sight."""
         return DashedLine(pic(o), flat(pic(o), L, deg * D), color=color, stroke_width=sw, dash_length=.18)
