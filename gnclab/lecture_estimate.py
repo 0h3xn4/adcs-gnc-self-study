@@ -106,5 +106,37 @@ class EstimatePictures:
         s = r" \\ ".join(" & ".join(x if isinstance(x, str) else f"{x:.{d}f}" for x in r) for r in A)
         return tex(pre + r"\begin{bmatrix}" + s + r"\end{bmatrix}" + post, size=size, color=color).move_to(pic(at))
 
+    def specks(self, pts, color=CLOUD, r=.03, op=.75):
+        """Many small dots in one object (fast)."""
+        m = VMobject(color=color, stroke_width=0, fill_color=color, fill_opacity=op)
+        for c in pts:
+            m.start_new_path(c + r * RIGHT)
+            for d in (UP, LEFT, DOWN, RIGHT):
+                m.add_line_to(c + r * d)
+        m.audit_ok = True
+        return m
+
+    def graph(self, xr, yr, yt=(), xname="time", o=(-5.6, -2.4), w=8.0, h=4.4, yname=None):
+        """A chart with a few numbers on the upright axis: (axes, P)."""
+        g, P = self.chart(o, w, h, xr, yr)
+        for v in yt:
+            g.add(txt(str(v), 30, GREY_B).move_to(P(xr[0], v) + .4 * LEFT))
+        g.add(txt(xname, 30, GREY_B).move_to([o[0] + w - .5, o[1] - .35, 0]))
+        if yname:
+            g.add(txt(yname, 32, GREY_B).move_to([o[0], o[1] + h + .35, 0], aligned_edge=LEFT))
+        return g, P
+
+    def zone(self, P, x0, x1, lo, hi, color=GREEN, op=.28):
+        return Polygon(P(x0, lo), P(x1, lo), P(x1, hi), P(x0, hi), stroke_width=0, fill_color=color, fill_opacity=op)
+
+    def area(self, P, xs, lo, hi, color, op=.3):
+        m = Polygon(*[P(x, y) for x, y in zip(xs, hi)], *[P(x, y) for x, y in zip(xs[::-1], np.asarray(lo)[::-1])], stroke_width=0, fill_color=color, fill_opacity=op)
+        m.audit_ok = True
+        return m
+
+    def car(self, x, y=-.6, color=EST):
+        """A small car from above."""
+        return VGroup(RoundedRectangle(width=1.0, height=.5, corner_radius=.15, color=color, fill_color=color, fill_opacity=1), Rectangle(width=.4, height=.36, stroke_width=0, fill_color="#223", fill_opacity=1)).move_to([x, y, 0])
+
 
 __all__ = ["MONO", "CLOUD", "TRUTH", "MEAS", "EST", "cov2", "draws", "pic", "EstimatePictures"]

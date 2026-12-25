@@ -141,33 +141,6 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def gusts(self, x, y, k=1.0, n=3):
         return VGroup(*[arrow2([x, y - .4 * i, 0], [x + .9 * k, y - .4 * i, 0], BAD, sw=6) for i in range(n)])
 
-    def specks(self, pts, color=CLOUD, r=.03, op=.75):
-        """Many small dots in one object (fast)."""
-        m = VMobject(color=color, stroke_width=0, fill_color=color, fill_opacity=op)
-        for c in pts:
-            m.start_new_path(c + r * RIGHT)
-            for d in (UP, LEFT, DOWN, RIGHT):
-                m.add_line_to(c + r * d)
-        m.audit_ok = True
-        return m
-
-    def graph(self, xr, yr, yt=(), xname="time", o=(-5.6, -2.4), w=8.0, h=4.4, yname=None):
-        g, P = self.chart(o, w, h, xr, yr)
-        for v in yt:
-            g.add(txt(str(v), 30, GREY_B).move_to(P(xr[0], v) + .4 * LEFT))
-        g.add(txt(xname, 30, GREY_B).move_to([o[0] + w - .5, o[1] - .35, 0]))
-        if yname:
-            g.add(txt(yname, 32, GREY_B).move_to([o[0], o[1] + h + .35, 0], aligned_edge=LEFT))
-        return g, P
-
-    def zone(self, P, x0, x1, lo, hi, color=OK_, op=.28):
-        return Polygon(P(x0, lo), P(x1, lo), P(x1, hi), P(x0, hi), stroke_width=0, fill_color=color, fill_opacity=op)
-
-    def area(self, P, xs, lo, hi, color, op=.3):
-        m = Polygon(*[P(x, y) for x, y in zip(xs, hi)], *[P(x, y) for x, y in zip(xs[::-1], np.asarray(lo)[::-1])], stroke_width=0, fill_color=color, fill_opacity=op)
-        m.audit_ok = True
-        return m
-
     def shuttle(self, at, k=1.0, deg=0.0):
         """A small winged spacecraft from the side."""
         b = VMobject(color=WHITE, fill_color=GREY_B, fill_opacity=1, stroke_width=4).set_points_as_corners([[-1.4, -.3, 0], [.9, -.3, 0], [1.5, -.12, 0], [1.2, .12, 0], [.8, .32, 0], [-1.0, .34, 0], [-1.5, 1.0, 0], [-1.75, 1.0, 0], [-1.4, -.3, 0]])
@@ -915,18 +888,15 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("the gain has to change", FadeIn(T("if not: the gain keeps changing", 0, -1.4, 46, RED)))
 
     # ============================================================ 9 - going back
-    def road(self, y=-.6):
-        g = VGroup(Rectangle(width=13.2, height=1.1, stroke_width=0, fill_color=GREY_D, fill_opacity=1).move_to([0, y, 0]), DashedLine([-6.6, y, 0], [6.6, y, 0], color=WHITE, stroke_width=5, dash_length=.3))
-        h = Polygon([-2.6, y - .75, 0], [-1.9, y + 1.6, 0], [1.9, y + 1.6, 0], [2.6, y - .75, 0], color=GREY_B, fill_color="#3a3f46", fill_opacity=1, stroke_width=5)
-        return g, h
-
-    def car(self, x, y=-.6, color=EST):
-        return VGroup(RoundedRectangle(width=1.0, height=.5, corner_radius=.15, color=color, fill_color=color, fill_opacity=1), Rectangle(width=.4, height=.36, stroke_width=0, fill_color="#223", fill_opacity=1)).move_to([x, y, 0])
-
     def p_back_1(self, t):
         self.show([], rt=.2)
         t.at("One promise", FadeIn(T("one open promise", 0, 1.4, 46, GREY_A)))
         t.at("go back once more", FadeIn(T("go back once more", 0, .2, 58, FUT)), FadeIn(arrow2([3.5, -1.3, 0], [-3.5, -1.3, 0], FUT, sw=10)))
+
+    def road(self, y=-.6):
+        g = VGroup(Rectangle(width=13.2, height=1.1, stroke_width=0, fill_color=GREY_D, fill_opacity=1).move_to([0, y, 0]), DashedLine([-6.6, y, 0], [6.6, y, 0], color=WHITE, stroke_width=5, dash_length=.3))
+        h = Polygon([-2.6, y - .75, 0], [-1.9, y + 1.6, 0], [1.9, y + 1.6, 0], [2.6, y - .75, 0], color=GREY_B, fill_color="#3a3f46", fill_opacity=1, stroke_width=5)
+        return g, h
 
     def p_back_2(self, t):
         r, h = self.road()

@@ -53,7 +53,8 @@ LEVEL = -21.0                                     # speech level of every senten
 SYMBOLS = 0.92                                    # pace of a sentence with symbols
 BREAK = 0.2                                       # s; longest break inside a symbol
 TRIES = ((1.0, 0.0), (1.0, 0.013), (0.93, 0.0), (1.04, 0.013), (0.96, 0.027), (0.9, 0.013))   # (pace, s of silence in front)
-SOUNDS = 0.95                                     # cost of wrong sounds in a sentence that leads to another try
+SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another try: this cost and this share of all sounds
+CHUNK = 8                                         # passages spoken in one go: fewer runs of the big models
 BATCH = 45.0                                      # s of speech in one run of the decoder
 SILENCE = 4299                                    # speech token of a silence
 TOKENS_MAX = 9.6                                  # s; the speech encoder reads at most 10 s at a time
@@ -345,13 +346,14 @@ class Studio:
         self.cache.mkdir(parents=True, exist_ok=True)
 
     def _file(self, s: str, tone: str) -> Path:
-        key = hashlib.sha1(f"n2|{self.tag}|{BASE_VOICE}|{SPEED[tone]}|{COMMA}|{LEVEL}|{SYMBOLS}|{BREAK}|{TRIES}|{SOUNDS}|"
+        key = hashlib.sha1(f"n3|{self.tag}|{BASE_VOICE}|{SPEED[tone]}|{COMMA}|{LEVEL}|{SYMBOLS}|{BREAK}|{TRIES}|{SOUNDS}|"
                            f"{self.speaker.spoken(s)}".encode()).hexdigest()[:16]
         return self.cache / f"{key}.npz"
 
-    def clips(self, sents: list[str], tone: str, how=TRIES[0]) -> list[np.ndarray]:
+    def clips(self, sents: list[tuple[str, str]], how=TRIES[0]) -> list[np.ndarray]:
+        """The spoken sentences. ``sents``: (sentence, tone)."""
         first = np.zeros(int(how[1] * SR), np.float32)       # moves the grid of the speech encoder a little
-        out = [np.concatenate([first, widen_commas(trim(self.speaker.say(s, tone, how[0])), s)]) for s in sents]
+        out = [np.concatenate([first, widen_commas(trim(self.speaker.say(s, tone, how[0])), s)]) for s, tone in sents]
         if self.narrator:
             groups, left = [[]], BATCH
             for a in out:
@@ -363,35 +365,54 @@ class Studio:
             out = [trim(b) for g in groups for b in self.narrator.convert(g)]
         return [level(a) for a in out]
 
-    def judge(self, s: str, a: np.ndarray, heard) -> tuple[float, list[str]]:
-        """(cost, problems) of a spoken sentence: wrong words and wrong sounds."""
-        words = self.listener.problems(s, a, heard)
+    def hear(self, clips: list[np.ndarray]) -> list[list]:
+        """The words in every clip with their times. One run for all clips: the recogniser takes as
+        long for one second as for thirty, and the context prevents false alarms."""
+        gap, at, parts, t = np.zeros(int(0.7 * SR), np.float32), [], [], 0.0
+        for a in clips:
+            at.append(t)
+            parts += [a, gap]
+            t += (len(a) + len(gap)) / SR
+        words = self.listener.hear(np.concatenate(parts)) if parts else []
+        return [[(w, max(0.0, p - x), max(0.0, q - x)) for w, p, q in words
+                 if x - 0.3 < (p + q) / 2 < x + len(a) / SR + 0.3] for a, x in zip(clips, at)]
+
+    def sounds(self, s: str, a: np.ndarray) -> tuple[float, list[str]]:
+        """(cost, problems) of the sounds of a spoken sentence."""
         want = phones.wanted(self.speaker.phonemes(spoken_text(s), mark=True))
         cost, errors = phones.compare(want, self.ear.hear(to16k(a)))
-        return cost + len(words), words + ([f"sounds {cost:.1f}: " + " ".join(errors)] if cost > SOUNDS and errors else [])
+        wrong = cost > SOUNDS and (cost > SHARE * len(want) or any("*" in e for e in errors))
+        return cost, [f"sounds {cost:.1f}: " + " ".join(errors)] if wrong else []
 
-    def retry(self, sents: list[str], tone: str, best: list) -> list:
-        """Other takes of the sentences that have a problem. Keeps the best one of each."""
-        for how in TRIES[1:]:
-            todo = [k for k, b in enumerate(best) if b[2]]
+    def speak(self, sents: list[tuple[str, str]]) -> None:
+        """Speak the sentences that are not in the cache, check them, and speak those with a
+        problem again. The best take of each goes to the cache."""
+        new = {self._file(*x): x for x in sents}
+        new = {f: x for f, x in new.items() if not f.exists()}
+        best = {}                                            # file: (cost, audio, words, problems)
+        for how in TRIES:
+            todo = [f for f in new if f not in best or best[f][3]]
             if not todo:
                 break
-            for k, a in zip(todo, self.clips([sents[k] for k in todo], tone, how)):
-                heard = self.listener.hear(a)
-                cost, probs = self.judge(sents[k], a, heard)
-                if cost < best[k][3]:
-                    best[k] = (a, heard, probs, cost)
-        return best
+            takes = []
+            for f, a in zip(todo, self.clips([new[f] for f in todo], how)):
+                cost, probs = self.sounds(new[f][0], a)
+                if f not in best or cost < best[f][0]:       # else the words can not make it the best take
+                    takes.append((f, a, cost, probs))
+            for (f, a, cost, probs), heard in zip(takes, self.hear([t[1] for t in takes])):
+                words = self.listener.problems(new[f][0], a, heard)
+                if cost <= SOUNDS and not probs:             # every sound is right: the recogniser guessed another word
+                    words = [w for w in words if not re.match(r"(replace|insert|delete)\b", w)]
+                if f not in best or cost + len(words) < best[f][0]:
+                    best[f] = (cost + len(words), a, heard, words + probs)
+        for f, (_, a, heard, probs) in best.items():
+            np.savez(f, a=a.astype(np.float32), heard=json.dumps(heard), problems=json.dumps(probs))
 
     def passage(self, text: str, tone: str):
         """(audio, word times, problems) of one passage. Sentences are cached."""
         sents = split_sentences(text)
-        files = [self._file(s, tone) for s in sents]
-        new = [k for k, f in enumerate(files) if not f.exists()]
-        if new:
-            for k, a in zip(new, self.clips([sents[k] for k in new], tone)):
-                np.savez(files[k], a=a.astype(np.float32), heard="", problems="[]")
-        got = [np.load(f, allow_pickle=False) for f in files]
+        self.speak([(s, tone) for s in sents])
+        got = [np.load(self._file(s, tone), allow_pickle=False) for s in sents]
         parts, at, t = [], [], 0.0
         for k, (s, d) in enumerate(zip(sents, got)):
             at.append(t)
@@ -399,18 +420,6 @@ class Studio:
             if k < len(sents) - 1:
                 parts.append(np.zeros(int(PAUSE[s.rstrip("'\"")[-1]] * SR), np.float32))
             t = sum(map(len, parts)) / SR
-        if new:                       # listen to the whole passage: one run, and the context prevents false alarms
-            words = self.listener.hear(np.concatenate(parts))
-            best = []
-            for k in new:
-                a, x = got[k]["a"], at[k]
-                y = x + len(a) / SR
-                heard = [(w, max(0.0, p - x), max(0.0, q - x)) for w, p, q in words if x - 0.3 < (p + q) / 2 < y + 0.3]
-                cost, probs = self.judge(sents[k], a, heard)
-                best.append((a, heard, probs, cost))
-            for k, (a, heard, probs, _) in zip(new, self.retry([sents[k] for k in new], tone, best)):
-                np.savez(files[k], a=a.astype(np.float32), heard=json.dumps(heard), problems=json.dumps(probs))
-            return self.passage(text, tone)
         times, probs = [], []
         for s, d, x in zip(sents, got, at):
             probs += [f"{s} :: {p}" for p in json.loads(str(d["problems"]))]
@@ -424,9 +433,10 @@ def write_pack(script_path: Path, only: list[str], voice_file: Path | None) -> i
     pack = narration.Narration(script, draft=False)
     pack.folder.mkdir(parents=True, exist_ok=True)
     studio, report, spoken, t0 = Studio(voice_file), [], 0.0, time.time()
-    for b in script.blocks:
-        if only and not any(b.id == o or b.id.split(".")[0] == o for o in only):
-            continue
+    blocks = [b for b in script.blocks if not only or any(b.id == o or b.id.split(".")[0] == o for o in only)]
+    for k, b in enumerate(blocks):
+        if k % CHUNK == 0:
+            studio.speak([(s, c.tone) for c in blocks[k:k + CHUNK] for s in split_sentences(c.text)])
         a, words, probs = studio.passage(b.text, b.tone)
         f = pack.folder / f"{b.id}.ogg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",

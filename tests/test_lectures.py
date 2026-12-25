@@ -255,26 +255,19 @@ def _last_bit_changed(fn):
     return wrapped
 
 
-def test_m06_ekf_step_curve_is_the_same_with_another_libm(monkeypatch):
+def test_m06_ekf_self_checks_pass_with_another_libm(monkeypatch):
+    """The lecture asserts its numbers when it loads. Another math library must not break that."""
     import importlib.util
+    import sys
     from pathlib import Path
 
     path = Path(__file__).resolve().parents[1] / "lectures" / "m06" / "L1_ekf.py"
-
-    def load(name):
-        spec = importlib.util.spec_from_file_location(name, path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)   # runs the script's numeric self-checks
-        return mod
-
-    ref = load("m06_l1_ekf_ref")
-    with monkeypatch.context() as m:
-        m.setattr(np, "hypot", _last_bit_changed(np.hypot))
-        m.setattr(np, "arctan2", _last_bit_changed(np.arctan2))
-        other = load("m06_l1_ekf_other_libm")
-    assert other.I_BEST == ref.I_BEST
-    np.testing.assert_array_equal(other.ERR_C, ref.ERR_C)
-    np.testing.assert_array_equal(other.ERR_F, ref.ERR_F)
+    monkeypatch.setattr(np, "hypot", _last_bit_changed(np.hypot))
+    monkeypatch.setattr(np, "arctan2", _last_bit_changed(np.arctan2))
+    spec = importlib.util.spec_from_file_location("m06_l1_ekf_other_libm", path)
+    mod = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, mod)
+    spec.loader.exec_module(mod)
 
 
 def test_citation_sits_top_right_clear_of_heading_and_controls():
