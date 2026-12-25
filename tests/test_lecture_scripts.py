@@ -14,6 +14,8 @@ from gnclab.paths import repo_root
 
 SCRIPTS = sorted((repo_root() / "lectures").glob("m[0-9][0-9]/L*.script.md"))
 ids = [f"{p.parent.name}.{p.name.split('_')[0]}" for p in SCRIPTS]
+DRAFTS = sorted((repo_root() / "lectures" / "drafts").glob("*.script.md"))     # scripts without scenes yet
+all_ids = ids + [p.name.split("_")[0] + " draft" for p in DRAFTS]
 
 
 def _scene_methods(py):
@@ -51,7 +53,7 @@ def test_every_passage_has_a_scene_and_every_cue_is_spoken(path):
     assert not unspoken, f"cue phrases that the script does not say: {unspoken}"
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=ids)
+@pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
 def test_script_is_a_full_lesson(path):
     """The owner's standard: long enough to explain, context first, a goal, questions, a summary."""
     script = load_script(path)
@@ -64,7 +66,7 @@ def test_script_is_a_full_lesson(path):
         assert c.blocks[-1].tone in ("key", "plain"), f"chapter {c.id} has no closing summary"
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=ids)
+@pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)
 def test_script_is_plain_speech(path):
     """The narration is spoken: words instead of digits and symbols, no notes in brackets."""
     bad = [(b.id, w) for b in load_script(path).blocks for w in b.text.split()
