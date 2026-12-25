@@ -207,7 +207,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_open_5(self, t):
         self.show([FadeIn(T("where do we need it?", 0, 2.4, 44, GREY_B))], rt=.4)
-        t.at("a space station", FadeIn(self.block("to a space station", (-3.4, 1.2), START, 5.4, 1.4, 46)))
+        t.at("a space station", FadeIn(self.block("to a space station", (-3.4, 1.2), START, 5.8, 1.4, 46)))
         t.at("A flight to Mars", FadeIn(self.block("to Mars", (3.4, 1.2), RED, 5.4, 1.4, 46)))
         t.at("every point on this map", FadeIn(T("each point of a launch map:", 0, -.8, 46)), FadeIn(T("one Lambert problem", 0, -1.7, 50, EST)))
 
@@ -704,7 +704,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
     def p_check_3(self, t):
         self.show([FadeIn(self.scene(False))], rt=.2)
         m, fly = self.fly_along(PATHS[40])
-        t.at("Take the start", FadeIn(m))
+        t.at("the place where you start", FadeIn(m))
         t.at("wait for forty minutes", fly, FadeIn(self.path(PATHS[40], WAY, 6)), rt=2.4)
         t.at("three millimetres", FadeIn(T("missed by 3 mm", 3.7, .5, 50, GREEN)))
 

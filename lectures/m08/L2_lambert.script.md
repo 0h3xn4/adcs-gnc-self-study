@@ -6,7 +6,7 @@
 Two satellites fly around the Earth. The first one is yours. The second one needs help. And the message says, meet it at this point, in exactly forty minutes.
 
 [open.2 | normal | -]
-Last time, we could take the cheapest way, and the way decided how long it takes. Now it's the other way around. The time is fixed. The start is fixed, because that's where you are. The end is fixed, because that's where the other one will be.
+Last time, we could take the cheapest way, and the way decided how long it takes. Now it's the other way around. First, the time is fixed. The start is fixed, because that's where you are. The end is fixed, because that's where the other one will be.
 
 [open.3 | question | -]
 So you know two points and a time. What you don't know is the orbit between them. In which direction, and how fast, do you have to leave?
@@ -238,7 +238,7 @@ Now we have a velocity. Eight point nine kilometres per second, and a bit outwar
 How would you check it, without looking at the formulas once more? You already have everything that you need.
 
 [check.3 | normal | -]
-Fly it. Take the start, take the velocity, put them into our first machine, and wait for forty minutes. If you arrive at the meeting point, it's right. In our example, we miss it by three millimetres.
+Fly it. Take the place where you start, take the velocity, put them into our first machine, and wait for forty minutes. If you arrive at the meeting point, it's right. In our example, we miss it by three millimetres.
 
 [check.4 | normal | -]
 That's a very strong test. The machine that flies knows nothing about Lambert. It doesn't know where it should arrive. If both agree, it's very unlikely that both are wrong.
