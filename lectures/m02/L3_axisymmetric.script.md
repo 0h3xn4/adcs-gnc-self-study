@@ -73,7 +73,7 @@ So the first two gyros show two waves. When one is at its peak, the other one go
 This wobble is called nutation. And the speed of the clock hand is the body nutation rate. We write it as lambda. It depends on the two moments and on the spin rate, and on nothing else. The size of the wobble doesn't matter. You'll find the formula yourself, in derivation D five. It takes only a few lines.
 
 [body.7 | question | M&C §3.3.4.1, p. 91]
-Here is something to think about first. What if all three moments are equal, like in a ball? What does the clock hand do then?
+Here is something to think about first. What if all three moments are equal? A perfect ball is like that. What does the clock hand do then?
 
 [body.8 | normal | M&C §3.3.4.1, p. 91]
 It stands still. In a ball, every axis is a principal axis. H and omega are always parallel, whichever way it turns, so there's nothing that could wobble. When you have your formula for lambda, try it with equal moments. If the result isn't zero, look for the mistake.

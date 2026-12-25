@@ -194,7 +194,7 @@ Now our simulator works, and we give it its first real torque. It comes from gra
 Because it doesn't pull on every part with the same strength. Gravity gets weaker with distance. The side of the satellite that's closer to the Earth is pulled a little more strongly than the far side. The difference is tiny, but it's always there.
 
 [gravity.3 | normal | -]
-How small is it? Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres. The extra pull on this mass is about sixty millionths of a newton. That is what six milligrams weigh on the ground. A few grains of sand.
+How small is it? Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres. The extra force on this mass is about sixty millionths of a newton. That is what six milligrams weigh on the ground. A few grains of sand.
 
 [gravity.4 | normal | -]
 Now picture two such masses, at both ends of a long rod. If the rod points straight down, the lower mass is pulled a bit more. But the pull is along the rod, so it doesn't turn anything. If the rod is horizontal, both masses are at the same distance from the Earth. Nothing turns either.

@@ -719,7 +719,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         self.show([FadeIn(self.earth())], rt=.5)
         t.at("Take a boom", FadeIn(self.longsat(o, 0, 1.15, False, True)), FadeIn(T("5 kg", -4.6, -.45, 36)), FadeIn(T("5 m", -2.6, .5, 36)))
         t.at("at an altitude of five hundred", FadeIn(T("altitude 500 km", 3.4, 1.8, 38)))
-        t.at("The extra pull on this mass", FadeIn(tex(r"61\times 10^{-6}\ \mathrm{N}", size=76, color=TC).move_to([3.4, .5, 0])))
+        t.at("The extra force on this mass", FadeIn(tex(r"61\times 10^{-6}\ \mathrm{N}", size=76, color=TC).move_to([3.4, .5, 0])))
         t.at("what six milligrams weigh", FadeIn(T("the weight of 6 milligrams", 3.4, -.7, 36)))
         t.at("A few grains of sand", FadeIn(T("a few grains of sand", 3.4, -1.4, 36, VEC)))
 

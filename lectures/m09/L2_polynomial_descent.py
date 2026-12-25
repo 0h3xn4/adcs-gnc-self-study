@@ -133,6 +133,7 @@ def W(p, o=O0, k=K0):
 
 class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     LEADS = {
+        "fly.1": "two ways to use the law",
         "open.7": "two things from before",
         "open.6": "now everything counts",
         "model.6": "where is the mass?",
