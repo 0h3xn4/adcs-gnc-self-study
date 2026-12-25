@@ -917,8 +917,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("looked just as good", FadeIn(T("and it looked good", 3.4, .2, 38)))
 
     def p_recap_2(self, t):
-        self.show([], rt=.3)
-        t.do(FadeIn(T("one state: 7 numbers", 0, 1.8, 42, VEC)), rt=.8)
+        self.show([FadeIn(T("one state: 7 numbers", 0, 1.8, 42, VEC))], rt=.8)
         t.at("Every stage of the method", FadeIn(T("every stage: own time, state and torque", 0, .5, 40)))
         t.at("The fastest motion sets", FadeIn(T("the fastest motion sets the step", 0, -.8, 40, C2)))
 
@@ -948,7 +947,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
 
     def p_recap_6(self, t):
         g, ar = self.flow([("the project", "of Module 2"), ("the exam",)], y=.3, colors=[C2, VEC], w=4.0, size=40)
-        self.show([], rt=.3)
+        self.show([HD("what comes next")], rt=.6)
         t.at("for the project of this module", FadeIn(g[0]))
         t.at("After that comes the exam", FadeIn(ar), FadeIn(g[1]))
 
