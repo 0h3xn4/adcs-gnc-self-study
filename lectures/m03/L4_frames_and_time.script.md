@@ -339,7 +339,7 @@ And the third one completes the set. It's C cross R. It lies in the plane of the
 I said more or less. Why isn't I exactly the direction of the velocity?
 
 [local.7 | normal | Vallado §3.3.3, p. 156]
-The arrow I always stands at a right angle to R. The velocity doesn't have to. On a long orbit, the satellite also climbs or falls, and then the velocity leans up or down. Only on a circle, and at the lowest and the highest point, the two are the same.
+The I arrow always stands at a right angle to R. The velocity doesn't have to. On a long orbit, the satellite also climbs or falls, and then the velocity leans up or down. Only on a circle, and at the lowest and the highest point, the two are the same.
 
 [local.8 | normal | Vallado §3.3.3, pp. 156–157, Fig. 3-15]
 And here the names become dangerous. The book by Vallado calls this same frame R S W. And it uses the word in track for something else, for the direction of the velocity itself. So the same word means two different axes, in two different books.
