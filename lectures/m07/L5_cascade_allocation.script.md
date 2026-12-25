@@ -41,7 +41,7 @@ And drones work like this too. In P X four, a flight software that everybody can
 Let's follow our wish down the chain. You're too far to the left, so fly to the right. For that, lean by ten degrees. For that, turn, with thirty degrees per second. And for that, give me this torque.
 
 [chain.7 | question | -]
-In the last lecture, one rule did all of this in a single step. It took the attitude error, and the rate, and gave us the torque. That worked. So why should we cut it in two?
+In the last lecture, one rule did all of this in a single step. It took the attitude error and the turning speed, and gave us the torque. That worked. So why should we cut it in two?
 
 [chain.8 | key | -]
 A cascade is a chain of loops. The outer loop is slow and gives orders. The inner loop is fast and carries them out.
@@ -294,7 +294,7 @@ The second one is to raise all motors together, until the weakest one is just at
 And that has a price too. If the attitude loop is badly tuned, and swings all the time, it asks for corrections all the time. Then the thrust is raised all the time. And the drone climbs, although you've told it to come down.
 
 [empty.7 | plain | -]
-So there's no perfect answer, only a decision. And decisions like that belong into your design, written down, and tested. In the project, you'll compare the two.
+So there's no perfect answer, only a decision. And decisions like that belong in your design, written down, and tested. In the project, you'll compare the two.
 
 [empty.8 | key | -]
 At the lower end, you can correct less, or you can raise the thrust to make room. Both have a price. So decide it on purpose.
