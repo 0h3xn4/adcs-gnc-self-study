@@ -176,6 +176,7 @@ class ControlPictures:
     @staticmethod
     def x_(p, color=EST, r=.17, sw=9):
         """A cross on the map."""
+        p = np.array([p[0], p[1], 0.0])
         return VGroup(Line(p + r * (UL), p + r * (DR), color=color, stroke_width=sw), Line(p + r * (UR), p + r * (DL), color=color, stroke_width=sw))
 
     def block(self, s, at, color=WHITE, w=2.4, h=1.3, size=40):

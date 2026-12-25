@@ -139,7 +139,7 @@ We never said that the step has to be small. If the rate really is constant, you
 There is another advantage. The quaternion of the step has the length one, because it is a real turn. The old attitude has the length one too. And the product of two such quaternions again has the length one. So this method stays on the circle all by itself.
 
 [exact.6 | question | -]
-There is one case where this recipe breaks in your computer, and it is the most harmless motion you can think of. Can you find it?
+There is one case where this recipe breaks in your computer, and that's the most harmless motion you can think of. Can you find it?
 
 [exact.7 | normal | M&C §2.7, p. 39, Eq. (2.90)]
 It is no motion at all. If omega is zero, its length is zero, and to find the axis you divide zero by zero. The result is not a number. It spreads into the attitude, and from there into everything else. The right answer would have been so simple. No turn, so the step is the identity quaternion. Your function has to notice this case, and the grader will ask for it.

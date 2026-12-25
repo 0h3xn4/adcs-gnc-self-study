@@ -217,7 +217,7 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
     def p_open_7(self, t):
         self.show([HD("from before")], rt=.6)
-        self.lines(t, (("The matrix for a turn", VGroup(tex(r"R_3(\theta)", size=60, color=THC).move_to([-3.6, 1.2, 0]), txt("a turn about z", 38).move_to([.6, 1.2, 0], aligned_edge=LEFT))),
+        self.lines(t, (("The matrix for turning", VGroup(tex(r"R_3(\theta)", size=60, color=THC).move_to([-3.6, 1.2, 0]), txt("a turn about z", 38).move_to([.6, 1.2, 0], aligned_edge=LEFT))),
                        ("The rule for the velocity", VGroup(tex(r"\boldsymbol\omega\times\mathbf r", size=60, color=VC).move_to([-3.6, -.1, 0]), txt("a turning frame", 38).move_to([.6, -.1, 0], aligned_edge=LEFT))),
                        ("the frame that stands still", VGroup(txt("ECI", 48, VEC).move_to([-3.6, -1.4, 0]), txt("x to the vernal equinox", 38).move_to([.6, -1.4, 0], aligned_edge=LEFT)))))
 

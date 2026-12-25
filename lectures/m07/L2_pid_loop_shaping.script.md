@@ -284,7 +284,7 @@ A computer always answers a bit late. That costs phase margin. So check the marg
 ## recap | What stays
 
 [recap.1 | normal | -]
-Let's go once around the loop again. You measure, you compare, and you push. P does it for now, I for the past, and D for the future.
+Let's go once around the loop again. You measure, you compare, and you push. P does it for now. The I part does it for the past. And D does it for the future.
 
 [recap.2 | normal | -]
 You know three traps. D makes noise louder, so it gets a filter. D kicks when the target jumps, so it only looks at the measurement. And I keeps adding at the limit, so somebody must stop it.

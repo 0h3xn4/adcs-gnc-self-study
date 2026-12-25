@@ -21,7 +21,7 @@ And the satellite itself moves by almost eight kilometres in every second. So if
 So this lecture is about two things that belong together. Time, and the frames that turn with it. We start with a date on a calendar. And at the end, we have a latitude, a longitude and a height above the ground.
 
 [open.7 | normal | -]
-You need three things from before. The matrix for a turn about the z axis, from Module one. The rule for the velocity in a turning frame, from Module two. And the frame that stands still, with its x axis toward the vernal equinox, from lecture two of this module.
+You need three things from before. The matrix for turning about the z axis, from Module one. The rule for the velocity in a turning frame, from Module two. And the frame that stands still, with its x axis toward the vernal equinox, from lecture two of this module.
 
 [open.8 | key | -]
 By the end, you will be able to do three things. Turn a date into the angle of the Earth. Go from the stars to the ground, and say what this simple way leaves out. And describe a place relative to the Earth, or relative to a satellite.
@@ -339,7 +339,7 @@ And the third one completes the set. It's C cross R. It lies in the plane of the
 I said more or less. Why isn't I exactly the direction of the velocity?
 
 [local.7 | normal | Vallado §3.3.3, p. 156]
-Because I always stands at a right angle to R. The velocity doesn't have to. On a long orbit, the satellite also climbs or falls, and then the velocity leans up or down. Only on a circle, and at the lowest and the highest point, the two are the same.
+The arrow I always stands at a right angle to R. The velocity doesn't have to. On a long orbit, the satellite also climbs or falls, and then the velocity leans up or down. Only on a circle, and at the lowest and the highest point, the two are the same.
 
 [local.8 | normal | Vallado §3.3.3, pp. 156–157, Fig. 3-15]
 And here the names become dangerous. The book by Vallado calls this same frame R S W. And it uses the word in track for something else, for the direction of the velocity itself. So the same word means two different axes, in two different books.

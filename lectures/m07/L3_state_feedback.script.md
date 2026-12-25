@@ -29,7 +29,7 @@ First, let's collect the numbers. What do you need to know about the broom to pr
 Now the idea. Give each of these four numbers its own gain. Multiply, add everything up, and that's your push. The four gains stand in one row, and we call this row K. So the push u is minus K times x.
 
 [all.3 | normal | -]
-Look at it with the eyes of the last lecture. The gain on the angle is a P. The gain on the angle's speed is a D. And the hand has a P and a D as well. So it's like two PD controllers, added together. They don't fight, because somebody chooses all four gains at once.
+Look at it with the eyes of the last lecture. The gain on the angle is a P. The gain on the speed of the angle is a D. And the hand has a P and a D as well. So it's like two PD controllers, added together. They don't fight, because somebody chooses all four gains at once.
 
 [all.4 | plain | FBS §7.2, p. 7-10]
 The minus sign is only a habit. It reminds us that we push against the error. Some papers write a plus, and hide the minus in the gain. So when you copy a K from somewhere, always check the sign first.
@@ -244,7 +244,7 @@ Add the summed error to the state, and constant pushes disappear. The only condi
 Until now, we cheated a little. We said, multiply every number of the state with its gain. But do you have every number? Often, there's a sensor for the angle, but none for how fast it changes.
 
 [guess.2 | normal | -]
-You could take differences. But you know what that does to noise. There's a better way, and you've already met it in the last two modules. We let the computer make a good guess.
+You could take differences. But you know what that does to noise. There's a better way, and you know it from the last two modules. We let the computer make a good guess.
 
 [guess.3 | normal | FBS §8.2, p. 8-7, Eq. (8.8)]
 Build a second broom, inside the computer. It has the same A and the same B, and it gets the same push. So it should do the same thing as the real one. This copy is called an observer. And its state is x hat, our guess.
