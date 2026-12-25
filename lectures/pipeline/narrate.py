@@ -20,7 +20,8 @@ difference is tried again at other speeds; what remains is listed in
 ``report.txt`` next to the pack, for a person to check.
 
 Environment: GNCLAB_KOKORO, GNCLAB_CHATTERBOX, GNCLAB_WHISPER, GNCLAB_PHONES (model folders),
-GNCLAB_NARRATOR (voice file), GNCLAB_VOICE_DIR (packs).
+GNCLAB_NARRATOR (voice file), GNCLAB_VOICE_DIR (packs), GNCLAB_TAKES (sentences spoken before by ``--prepare``,
+which does step 1 alone and needs no voice file).
 """
 
 from __future__ import annotations
@@ -45,6 +46,7 @@ from gnclab.paths import repo_root  # noqa: E402
 
 SR = 24000
 BUILD = repo_root() / "lectures" / "build"
+TAKES = Path(os.environ.get("GNCLAB_TAKES", BUILD / "takes"))      # sentences spoken by --prepare
 BASE_VOICE = "am_michael"
 SPEED = {"normal": 0.95, "plain": 0.95, "key": 0.89, "question": 0.91}
 PAUSE = {".": 0.65, "?": 1.0, "!": 0.65}          # after a sentence, inside a passage (measured in the owner's reading)
@@ -53,8 +55,9 @@ LEVEL = -21.0                                     # speech level of every senten
 SYMBOLS = 0.92                                    # pace of a sentence with symbols
 BREAK = 0.2                                       # s; longest break inside a symbol
 TRIES = ((1.0, 0.0), (1.0, 0.013), (0.93, 0.0), (1.04, 0.013), (0.96, 0.027), (0.9, 0.013))   # (pace, s of silence in front)
+PREPARE = (1.0, 0.93, 1.04)                        # paces that --prepare speaks: those of the first tries
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another try: this cost and this share of all sounds
-CHUNK = 8                                         # passages spoken in one go: fewer runs of the big models
+CHUNK = 16                                        # passages spoken in one go: fewer runs of the big models
 BATCH = 45.0                                      # s of speech in one run of the decoder
 SILENCE = 4299                                    # speech token of a silence
 TOKENS_MAX = 9.6                                  # s; the speech encoder reads at most 10 s at a time
@@ -200,11 +203,23 @@ class Speaker:
             ipa = ipa.replace(a, b)
         return ipa
 
+    def speech(self, ph: str, speed: float, keep: bool = False) -> np.ndarray:
+        """Kokoro's speech, from a prepared file if there is one (--prepare)."""
+        import soundfile
+        f = TAKES / f"{hashlib.sha1(f'{BASE_VOICE}|{speed:.4f}|{ph}'.encode()).hexdigest()[:16]}.flac"
+        if f.exists():
+            return 2.0 * soundfile.read(f, dtype="float32")[0]
+        a, sr = self.k.create(ph, self.style, speed=speed, is_phonemes=True)
+        assert sr == SR
+        if keep:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            soundfile.write(f, a / 2.0, SR)
+        return a
+
     def say(self, sentence: str, tone: str, factor: float) -> np.ndarray:
         ph, text = self.spoken(sentence), spoken_text(sentence)
         slow = SYMBOLS if re.search(r"\bltr", text) else 1.0
-        a, sr = self.k.create(ph, self.style, speed=SPEED[tone] * factor * slow, is_phonemes=True)
-        assert sr == SR
+        a = self.speech(ph, SPEED[tone] * factor * slow)
         a = a if self._nasal(ph) else self._tighten(a)
         if "~" in symbol_breaks(text) and "," not in sentence:
             for p, q in quiet_runs(a)[::-1]:          # a break inside a symbol is short
@@ -230,6 +245,8 @@ MORE_WORDS: dict[str, str] = {
     "use": "jˈuːz", "uses": "jˈuːzᵻz", "usage_": "jˈuːs", "lives": "lˈɪvz",
     "nasa": "nˈæsə", "Es": "ˈiːz",                           # "T L Es"
     "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
+    "close the loop": "klˈoʊz ðə lˈuːp", "close the outer": "klˈoʊz ðɪ ˈaʊɾɚ", "costates": "kˈoʊstˌeɪts", "costate": "kˈoʊstˌeɪt", "Zurich": "zˈʊɹɪk",
+    "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
 }
 
 
@@ -457,6 +474,18 @@ def write_pack(script_path: Path, only: list[str], voice_file: Path | None) -> i
     return 0
 
 
+def prepare(script_path: Path) -> None:
+    """Step 1 for every sentence of a lecture. It needs no voice file, so it can run on a public computer."""
+    speaker, start = Speaker(), time.time()
+    sents = [(s, b.tone) for b in load_script(script_path).blocks for s in split_sentences(b.text)]
+    speech = speaker.speech
+    speaker.speech = lambda ph, speed: speech(ph, speed, keep=True)
+    for k, pace in enumerate(PREPARE):
+        for s, tone in sents:
+            speaker.say(s, tone, pace)
+        print(f"{script_path.name}: pace {k + 1} of {len(PREPARE)}, {len(sents)} sentences, {time.time() - start:.0f} s", flush=True)
+
+
 def enroll(sources: list[Path], out: Path) -> None:
     """Make the narrator's voice file from a clean recording (the first 10 s of it are the model)."""
     a = np.concatenate([decode(s) for s in sources])
@@ -470,9 +499,14 @@ def main(argv=None) -> int:
     p.add_argument("files", nargs="+", type=Path, help="script file, or recordings with --enroll")
     p.add_argument("--only", nargs="*", default=[], help="passage or chapter ids")
     p.add_argument("--enroll", type=Path, metavar="VOICE.npz", help="make a voice file from recordings")
+    p.add_argument("--prepare", action="store_true", help="only step 1: the sentences in the stock voice (GNCLAB_TAKES)")
     a = p.parse_args(argv)
     if a.enroll:
         enroll(a.files, a.enroll)
+        return 0
+    if a.prepare:
+        for f in a.files:
+            prepare(f)
         return 0
     v = os.environ.get("GNCLAB_NARRATOR")
     for f in a.files:
