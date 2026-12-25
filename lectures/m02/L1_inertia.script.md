@@ -245,7 +245,7 @@ Axis one is the same in both frames, so the ten stays. The other two get mixed. 
 [frame.7 | question | -]
 How can you check a result like this, without doing the calculation again?
 
-[frame.8 | normal | M&C §2.1, p. 20, Eqs. (2.10) and (2.11c)]
+[frame.8 | normal | M&C §2.1, pp. 19–20, Eqs. (2.10) and (2.11c)]
 Add up the diagonal. Ten and twenty and thirty makes sixty. Ten, and twenty two point five, and twenty seven point five makes sixty again. This sum is called the trace, and it is the same in every frame. If your two sums differ, you've made a mistake.
 
 [frame.9 | normal | -]

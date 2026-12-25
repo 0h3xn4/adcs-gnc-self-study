@@ -28,7 +28,7 @@ def _cues(method):
     """(phrase, nth, line) of every t.at("...") and t.go("...") with a literal phrase."""
     for c in ast.walk(method):
         if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("at", "go")
-                and c.args and isinstance(c.args[0], ast.Constant)):
+                and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
             yield c.args[0].value, nth, c.lineno
 
