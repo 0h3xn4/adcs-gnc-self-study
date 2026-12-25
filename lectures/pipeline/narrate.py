@@ -147,7 +147,7 @@ class Speaker:
 
 # Words that Kokoro's phonemizer gets wrong in the new scripts (IPA).
 MORE_WORDS: dict[str, str] = {
-    "yaw": "jˈɑː",                                          # "yaw first" was heard as "your first"
+    "yaw": "jˈɔː",                                          # the recogniser hears "your" at times: the same sound
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
     "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
 }
