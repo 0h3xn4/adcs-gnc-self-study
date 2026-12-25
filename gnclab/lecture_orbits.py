@@ -100,6 +100,34 @@ class On:
         return Polygon(self.o, *[self.at(x) for x in q], color=color, fill_color=color, fill_opacity=op, stroke_width=2)
 
 
+class InSpace:
+    """An orbit in space: a Conic with the node at O, the inclination i and periapsis at w (degrees). Lengths in Earth radii."""
+
+    def __init__(self, orb, i, O, w=0.0):
+        self.orb = orb
+        i, O, w = np.radians([i, O, w])
+        self.N = np.array([np.cos(O), np.sin(O), 0.0])                             # to the ascending node
+        self.E = np.array([-np.sin(O), np.cos(O), 0.0])                            # 90 degrees further in the equator
+        self.M = np.cos(i) * self.E + np.sin(i) * np.array([0, 0, 1.0])            # 90 degrees further in the orbit
+        self.H = np.cross(self.N, self.M)
+        self.P, self.Q = self.dir(w), self.dir(w + PI / 2)
+
+    def dir(self, u):
+        """Unit vector at the angle u (radians) from the node, in the orbit."""
+        return np.cos(u) * self.N + np.sin(u) * self.M
+
+    def at(self, nu):
+        x = self.orb.pos(nu) / RE
+        return x[0] * self.P + x[1] * self.Q
+
+    def vel(self, nu):
+        v = self.orb.vel(nu)
+        return v[0] * self.P + v[1] * self.Q
+
+    def curve(self, nu0=0.0, nu1=TAU, n=181):
+        return np.stack([self.at(q) for q in np.linspace(nu0, nu1, n)])
+
+
 def sat(at, k=1.0, turn=0.0):
     """A small satellite: a golden box with two solar panels."""
     g = VGroup(*[Rectangle(width=.3, height=.17, color=PANEL, fill_color=PANEL, fill_opacity=1, stroke_width=1.5).move_to([s * .3, 0, 0]) for s in (-1, 1)],
@@ -168,6 +196,18 @@ class OrbitPictures:
             runs.append(run)
         return VGroup(*[VMobject(color=color, stroke_width=sw).set_points_as_corners(r) for r in runs])
 
+    def fan3(self, v, a, b, ang, r, color, sw=7):
+        """An arc of radius r: from the unit vector a, over the angle ang (radians), towards b (at a right angle to a)."""
+        q = np.linspace(0, ang, max(3, int(abs(ang) * 25)))
+        return self.space_path(v, [r * (np.cos(x) * a + np.sin(x) * b) for x in q], color, sw)
+
+    def ray(self, v, d, r0, r1, color, sw=6):
+        """A straight line along the direction d; the part behind or inside the Earth is left out."""
+        d = unit(d)
+        P = [x * d for x in np.linspace(r0, r1, 60) if abs(x) >= 1.0]
+        runs = [[p for p in P if p @ d < 0], [p for p in P if p @ d > 0]]
+        return VGroup(*[self.space_path(v, r, color, sw) for r in runs if len(r) > 1])
+
     def fly(self, on, f, k=1.0, extra=None):
         """A satellite that moves along the orbit ``on``. f: tracker, fraction of the period since periapsis."""
         def make():
@@ -199,4 +239,4 @@ class OrbitPictures:
         return g
 
 
-__all__ = ["MU", "RE", "RC", "VC", "EARTH", "LAND", "T", "HD", "Conic", "On", "sat", "OrbitPictures"]
+__all__ = ["MU", "RE", "RC", "VC", "EARTH", "LAND", "T", "HD", "Conic", "On", "InSpace", "sat", "OrbitPictures"]
