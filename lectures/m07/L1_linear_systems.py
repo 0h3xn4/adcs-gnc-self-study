@@ -82,6 +82,9 @@ DOT = r"\dot{\mathbf x}"
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "nudge.7": "two problems at once",
+    }
 
     # ============================================================ shared pictures
     def held(self, x=0.0, deg=0.0, y=-1.9, k=1.0):
@@ -189,7 +192,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.rows(t, [("Does it calm down", "Does it calm down?", GREEN), ("fall over", "Does it fall over?", RED), ("And how fast", "How fast?", WHITE)], 2.0, 1.4, 1.2, 50)
 
     def p_open_5(self, t):
-        self.show([], rt=.2)
+        self.show([FadeIn(T("yes, you can", 0, 2.55, 38, GREY_B))], rt=.2)
         t.at("A few numbers", FadeIn(T("a few numbers = the whole story", 0, 1.9, 52, EST)))
         t.at("a broom, a car", FadeIn(self.held(-5.2, 0, -2.1, .72)), FadeIn(self.side_car((-1.9, -2.2), .85)), FadeIn(self.rocket((1.7, -1.5), 0, .62)), FadeIn(self.dial((4.9, -1.2), .2, .85)))
 
@@ -340,7 +343,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([FadeIn(g), FadeIn(l)], rt=.4)
         t.at("It's right here", FadeIn(self.zone(P, 14, 26, 0, 1000, GREEN)), FadeIn(T("right here", 4.5, .9, 48, GREEN)))
         t.at("wrong over there", FadeIn(self.zone(P, 34, 44, 0, 1000, RED)), FadeIn(T("wrong there", 4.5, 0, 48, RED)))
-        t.at("ask for the place", FadeIn(T("ask for the place", 4.6, -1.2, 38)))
+        t.at("ask for the place", FadeIn(T("ask for the place", 4.4, -1.2, 36)))
 
     def p_zoom_10(self, t):
         self.show([], rt=.2)
@@ -520,7 +523,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         g, d = self.slope(1.3, True)
         self.show([FadeIn(g), FadeIn(d[3])], rt=.4)
         t.at("one step ahead, and one", FadeIn(d[1]), FadeIn(d[2]), FadeIn(d[4]), FadeIn(d[5]))
-        t.at("divide by two h", FadeIn(d[0]), FadeIn(tex(r"\frac{f(x+h) - f(x-h)}{2h}", size=58, color=LINE_).move_to([4.0, 1.4, 0])))
+        t.at("divide by two h", FadeIn(d[0]), FadeIn(tex(r"\frac{f(x+h) - f(x-h)}{2h}", size=52, color=LINE_).move_to([4.0, 1.4, 0])))
         t.at("shrinks with the square", FadeIn(tex(r"\text{truncation} \sim h^2", size=66, color=AIR).move_to([4.0, -.3, 0])))
         t.at("ten times smaller", FadeIn(T("10 times smaller: 1/100", 3.9, -1.5, 36)))
 

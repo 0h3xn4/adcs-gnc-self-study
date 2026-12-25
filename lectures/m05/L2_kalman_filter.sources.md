@@ -6,7 +6,7 @@ v7 (December 2026) is a complete rewrite: longer, context first, every term expl
 **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
 **Vallado** = Vallado, *Fundamentals of Astrodynamics and Applications*.
 **NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
-**Åström and Murray** = K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., chapter 8 (free edition of 24 July 2020). They write A, C, L for F, H, K.
+**Åström and Murray** ("FBS" on the screen) = K. J. Åström, R. M. Murray, *Feedback Systems*, 2nd ed., chapter 8 (free edition of 24 July 2020). They write A, C, L for F, H, K.
 **Chen et al. 2018** = Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", arXiv:1807.08855. They define the innovation with the opposite sign.
 Pages are printed page numbers. 
 
@@ -79,10 +79,10 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | same.8 | Differential correction finds one state at one epoch, the filter finds a state at each observation time. | Vallado §10.6, p. 778, Fig. 10-7 |
 | same.9 | Smoothing uses all data, also later data, for each past state. | M&C §12.3.7.3, p. 468 |
 | same.10 | The same identity. The tolerances are those of the lesson. | M&C §12.3.7.1, p. 464 |
-| white.3 | The residuals of the Kalman filter are white, with covariance S. 95 % within ±2σ is the Gaussian value (95.45 %). | Åström and Murray §8.4, p. 8-18; Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15) |
-| white.5 | "There is no remaining dynamic information content in the error." | Åström and Murray §8.4, p. 8-18 |
+| white.3 | The residuals of the Kalman filter are white, with covariance S. 95 % within ±2σ is the Gaussian value (95.45 %). | FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15) |
+| white.5 | "There is no remaining dynamic information content in the error." | FBS §8.4, p. 8-18 |
 | white.8 | Measurement time tags are not equal to the filter time in general. The delay must be accounted for. | NFBP §3.1, p. 29 |
-| white.10 | Repeats white.3 and white.5. | Åström and Murray §8.4, p. 8-18 |
+| white.10 | Repeats white.3 and white.5. | FBS §8.4, p. 8-18 |
 | recap.1 | Repeats old.4 and old.6. | M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86) |
 | recap.2 | Repeats predict.9. | M&C §12.3.7.1, pp. 465–466, Eqs. (12.129), (12.131) |
 | recap.3 | Repeats gain.3. | M&C §12.3.7.1, p. 464, Eq. (12.122) |

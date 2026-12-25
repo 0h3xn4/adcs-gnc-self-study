@@ -143,6 +143,16 @@ def run_of(P, ok):
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "open.5": "Where is it? Where does it point?",
+        "noise.8": "only the noise, no bias",
+        "solve.7": "one form for every problem",
+        "make.1": "test before you trust",
+        "make.4": "a square root of P?",
+        "digits.13": "Q and R₁: your job",
+        "recap.6": "think about this until next time",
+        "recap.7": "the old answer carries the past",
+    }
 
     # ============================================================ shared pictures
     def pts(self, P, y=YM, color=MEAS, r=.11):

@@ -82,6 +82,8 @@ repository `gnclab-sources`, never into this one.
   still talks about it.
 - Something moves or changes at least every 10 to 12 seconds. The picture shows what the
   sentence says, and labels repeat the words of the narration.
+- Never talk over an empty screen. If the first picture comes later than about 6 seconds, give the
+  passage a key phrase in `LEADS` (three to six words). It disappears when the picture comes.
 - Content area x −6.6 to 6.6, y −3.1 to 2.8. Text at least size 30, formulas at least 44.
   Frame N is grey. Frame B is red, green and blue. The vector of interest is yellow.
 - Nothing overlaps, touches or leaves the area. Solids hide what is behind them.

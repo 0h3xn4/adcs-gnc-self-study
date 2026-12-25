@@ -97,6 +97,13 @@ assert VG[-1] - VG[-40] < 1e-3 * VG[-1] and VR[-1] ** .5 > 4 * VG[-1] ** .5
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "grow.6": "what is an e function?",
+        "grow.11": "let's do it with the cart",
+        "trick.6": "a longer column",
+        "rain.7": "the number of the wind",
+        "leash.1": "noise inside of the sensor",
+    }
 
     # ============================================================ shared pictures
     def cart(self, x, y=-1.2, k=1.0, color=WHITE):

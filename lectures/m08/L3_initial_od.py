@@ -72,6 +72,12 @@ def ok(m):
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "look.2": "a direction in the sky",
+        "plane.9": "old friends: f and g",
+        "first.2": "one line for the middle look",
+        "first.7": "one equation for one number",
+    }
 
     # ============================================================ shared pictures
     O, K = np.array([-3.3, -.45, 0]), 2.55e-4

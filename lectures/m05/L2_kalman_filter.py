@@ -125,6 +125,14 @@ assert .93 <= np.mean(abs(GOOD[:, 0]) < 2 * GOOD[:, 1]) <= .97 and abs(lag1(GOOD
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "old.11": "a second way to write it",
+        "predict.6": "you already know this step",
+        "surprise.5": "why is a surprise never zero?",
+        "gain.13": "What does best mean?",
+        "break.1": "How do you get the new P?",
+        "same.3": "the same points, one after the other",
+    }
 
     # ============================================================ shared pictures
     def coach(self, x, y=0.0, k=1.0, color=WHITE):
@@ -193,7 +201,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_open_4(self, t):
         a, r = self.beat()
-        self.show([], rt=.2)
+        self.show([FadeIn(T("a method that never waits", 0, -2.4, 40, GREY_B))], rt=.2)
         t.at("one good guess", FadeIn(T("one good", 0, .55, 38, EST)), FadeIn(T("guess", 0, .02, 38, EST)))
         t.at("forward with physics", FadeIn(a[0]), FadeIn(T("physics", -4.6, -1.0, 38, PRED)))
         t.at("with each new number", FadeIn(r[0]), FadeIn(a[1]), FadeIn(T("a new number", 4.7, -1.0, 38, MEAS)))
@@ -665,7 +673,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(self.plane()), FadeIn(self.el(XM, PM, PRED)), FadeIn(self.cl(XM, PM, PRED, op=.35))], rt=.4)
         t.at("goes up to two point three", FadeIn(T("speed: 2.0 → 2.3 m/s", 2.6, 2.2, 44, EST)))
         t.at("The boat is further", FadeIn(T("further …", 4.95, .9, 34)))
-        t.at("probably faster too", FadeIn(T("… so also faster", 4.95, .3, 34)))
+        t.at("probably faster too", FadeIn(T("so also faster", 4.95, .3, 34)))
 
     def cut(self):
         a = self.at2((2, 2))[0], self.at2((6, 2))[0]

@@ -7,7 +7,7 @@ v7 (December 2026) is a complete rewrite: longer, context first, every term expl
 **NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
 **Chen et al. 2018** = Z. Chen, C. Heckman, S. Julier, N. Ahmed, "Weak in the NEES?: Auto-tuning Kalman Filters with Bayesian Optimization", FUSION 2018, arXiv:1807.08855.
 **Chen et al. 2023** = Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman, "Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization", arXiv:2306.07225v1, 2023.
-**Åström and Murray** = K. J. Åström, R. M. Murray, "Feedback Systems", chapter 8 (output feedback). Second edition, version v3.1.5 (2020-07-24), fbsbook.org.
+**Åström and Murray** ("FBS" on the screen) = K. J. Åström, R. M. Murray, "Feedback Systems", chapter 8 (output feedback). Second edition, version v3.1.5 (2020-07-24), fbsbook.org.
 Pages are printed page numbers. 
 
 A passage without a row explains, asks or computes. Its numbers are listed below the table.
@@ -51,11 +51,11 @@ A passage without a row explains, asks or computes. Its numbers are listed below
 | blind.3 | One vector observation: the rotation about this vector is not observable. | M&C §5.6.1, p. 213, Eq. (5.140) |
 | blind.4 | Eigenvalues of the Fisher information matrix for one vector: 0, σ⁻², σ⁻². The eigenvector of the zero is the vector itself. | M&C §5.6.1, p. 213, Eq. (5.140) |
 | blind.6 | A constant without process noise keeps its variance if no measurement sees it. With process noise (random walk), the variance grows. | NFBP §5.1.1, pp. 41–42; NFBP §5.2.1, pp. 43–44 |
-| blind.8 | Outputs at the following steps: H x, H F x, H F² x, … (Åström and Murray derive it in continuous time with A). | Åström and Murray §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25) |
+| blind.8 | Outputs at the following steps: H x, H F x, H F² x, … (Åström and Murray derive it in continuous time with A). | FBS §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25) |
 | blind.9 | Observability matrix. | NFBP §1.1.3, p. 4, Eq. (1.25) |
-| blind.10 | Observable if the observability matrix has full rank. | Åström and Murray §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25) |
+| blind.10 | Observable if the observability matrix has full rank. | FBS §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25) |
 | blind.12 | Two vectors that aren't parallel: no zero eigenvalue, fully observable. | M&C §5.6.1, p. 213, Eq. (5.141) |
-| blind.13 | Repeats blind.9 and blind.10. | NFBP §1.1.3, p. 4, Eq. (1.25); Åström and Murray §8.1, p. 8-3 |
+| blind.13 | Repeats blind.9 and blind.10. | NFBP §1.1.3, p. 4, Eq. (1.25); FBS §8.1, p. 8-3 |
 | settle.1 | Autonomous system: the covariance reaches a steady state (algebraic Riccati equation). | M&C §12.3.7.1, p. 466 |
 | settle.5 | The gain is then constant. NFBP: a steady state is reached if the system is detectable. | M&C §12.3.7.1, p. 466; NFBP §1.1.3, p. 4 |
 | settle.7 | The conditions of the steady state: time-invariant and detectable. | NFBP §1.1.3, p. 4 |

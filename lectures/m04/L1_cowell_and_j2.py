@@ -410,7 +410,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         Y = lambda y: -1.9 + 3.6 * (y - .479) / .021
 
         def mark(y, s, c):
-            return VGroup(Line([2.75, Y(y), 0], [3.25, Y(y), 0], color=c, stroke_width=8), txt(s, 36, c).move_to([3.4, Y(y), 0], aligned_edge=LEFT))
+            return VGroup(Line([2.75, Y(y), 0], [3.25, Y(y), 0], color=c, stroke_width=8), txt(s, 34, c).move_to([3.4, Y(y), 0], aligned_edge=LEFT))
         return VGroup(ax, txt("at 0.5 s, enlarged", 32, GREY_A).move_to([4.2, 2.55, 0])), mark
 
     def p_steps_2(self, t):

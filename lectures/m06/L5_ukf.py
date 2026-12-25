@@ -90,6 +90,12 @@ assert round(np.cos(np.radians(50)), 2) == .64 and f"{np.cos(np.radians(25)):.2f
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "pizza.4": "30 squared = 900?",
+        "more.4": "you know this from Module 5",
+        "filter.1": "put the scouts to work",
+        "limits.6": "does it help?",
+    }
 
     # ============================================================ shared pictures
     def pizza(self, at, d, k=.062, name=True):

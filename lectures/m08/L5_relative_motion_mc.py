@@ -77,6 +77,16 @@ def ok(m):
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "ride.8": "it moves, and it stands still",
+        "push.4": "the second hand",
+        "dance.1": "a solution on paper",
+        "dance.12": "as long as the equations are true",
+        "miss.1": "a real engine is never exact",
+        "runs.1": "are 2,000 runs enough?",
+        "runs.9": "zero failures",
+        "runs.10": "the dice of a computer",
+    }
 
     # ============================================================ shared pictures
     def ric(self, o, k):

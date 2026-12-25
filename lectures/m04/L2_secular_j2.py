@@ -154,11 +154,14 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
             e, f = np.array([np.cos(node), np.sin(node), 0]), np.array([-np.sin(node), np.cos(node), 0])
             P = lambda x: o + size * R * (np.cos(x) * e - face * np.sin(x) * f)
             hide = np.arccos(1 / size)                                        # below the equator, the Earth covers the orbit
-            g.add(VMobject(color=VC, stroke_width=6).set_points_as_corners([P(x) for x in np.linspace(-hide, PI + hide, 120)]))
+            path = VMobject(color=VC, stroke_width=6).set_points_as_corners([P(x) for x in np.linspace(-hide, PI + hide, 120)])
+            path.audit_ok = True                                              # the hours cover the line where they meet
+            g.add(path)
             g.add(Dot(o + size * R * e, radius=.14, color=VEC))
         if times:
             for a, s in ((0, "12"), (90, "18"), (180, "0"), (-90, "6")):
-                g.add(txt(s, 34, GREY_A).move_to(o + (R + .32) * np.array([np.cos(a * D + sun), np.sin(a * D + sun), 0])))
+                q = o + (R + .32) * np.array([np.cos(a * D + sun), np.sin(a * D + sun), 0])
+                g.add(Circle(.24, stroke_width=0, fill_color="#0b1a2e", fill_opacity=1).move_to(q), txt(s, 34, GREY_A).move_to(q))  # readable on the orbit
         return g
 
     def year(self, follow, o=(-2.6, -.2), R=2.15, f=1.0, n=4):

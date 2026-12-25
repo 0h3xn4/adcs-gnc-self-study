@@ -132,6 +132,12 @@ def W(p, o=O0, k=K0):
 
 
 class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "open.6": "now everything counts",
+        "model.6": "where is the mass?",
+        "miss.7": "the same for the speed",
+        "push.6": "do both end at the same place?",
+    }
 
     # ============================================================ shared pictures
     def way(self, Y, color=BEST, sw=7, o=O0, k=K0, a=1.0):

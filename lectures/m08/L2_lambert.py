@@ -104,6 +104,11 @@ def ok(m):
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "fly.1": "the first tool",
+        "knob.4": "one single number",
+        "recap.5": "from the telescope to the orbit",
+    }
 
     O, K = np.array([-3.0, -1.55, 0]), 2.75 / 12000
 

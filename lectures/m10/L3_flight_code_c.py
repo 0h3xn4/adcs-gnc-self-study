@@ -116,6 +116,18 @@ assert f"{D_ORDER:.0e}" == "1e-16" and f"{D_FLOAT:.0e}" == "2e-07" and D_FLOAT /
 
 
 class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "open.7": "from the large computer to the chip",
+        "move.5": "two ways to get there",
+        "move.7": "the header: a contract",
+        "rules.2": "rule one: memory",
+        "guard.4": "is a limiter enough?",
+        "guard.12": "one more trap",
+        "limit.10": "a more careful contract",
+        "digits.16": "the length of the quaternion",
+        "twin.12": "the compiler",
+        "recap.6": "the largest question",
+    }
 
     # ============================================================ shared pictures
     def chip(self, at, k=1.0, color=EST, s=""):

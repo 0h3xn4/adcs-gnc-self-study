@@ -82,6 +82,9 @@ EUL = [r"I\,\dot{\boldsymbol\omega}", "=", r"-\,\boldsymbol\omega\times I\boldsy
 
 
 class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "observers.8": "a rule for every arrow",
+    }
 
     # ============================================================ small shared pictures
     def f(self, parts, cols=(), size=80, at=(0, 0, 0)):
@@ -907,7 +910,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("Around the major axis", g3.animate.set_stroke(width=7), FadeIn(txt("major axis: loops", 36, "#7fc4ff").move_to([3.3, -0.3, 0])))
 
     def p_sphere_7(self, t):
-        v = self.mv(az=74)
+        v = self.mv((-3.1, -0.6), az=74)
         ball, g1, g3, sep, ax = self.smap(v, minor=(.06, .16, .28, .41, .46), major=(.012, .04, .08, .127, .15))
         self.show([FadeIn(ball), FadeIn(g1), FadeIn(g3), FadeIn(ax)], rt=.7)
         t.do(Create(Circle(.62, color=VEC, stroke_width=6).move_to(v.p([0, .98, 0]))), rt=.7)
@@ -916,7 +919,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("a mountain pass", FadeIn(txt("axis 2: a mountain pass", 36, VEC).move_to([3.3, -0.4, 0])))
 
     def p_sphere_8(self, t):
-        v = self.mv(az=74)
+        v = self.mv((-3.1, -0.6), az=74)
         ball, g1, g3, sep, ax = self.smap(v)
         self.show([FadeIn(ball), FadeIn(g1.set_stroke(opacity=.55)), FadeIn(g3.set_stroke(opacity=.55)), FadeIn(ax)], rt=.5)
         t.do(Create(sep), rt=1.8)
@@ -1221,7 +1224,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         a, b, p, v = self.expl((-2.8, 0.0), 1.8, .4)
         self.show([FadeIn(p)])
         self.add(p)
-        t.do(b.animate(rate_func=linear).set_value(-2 * PI), rt=4.5)
+        t.do(b.animate(rate_func=linear).set_value(-2 * PI), rt=3.5)
         self.stop(p)
         t.at("its four wire antennas", FadeIn(txt("four flexible wires", 40, C1).move_to([3.9, 0.8, 0])))
         t.at("that was enough", FadeIn(txt("that was enough", 40).move_to([3.9, -0.2, 0])))

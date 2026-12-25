@@ -207,8 +207,8 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     def p_open_5(self, t):
         v = self.view()
         self.show([FadeIn(self.sky(v, equator=False, plane=False))], rt=.7)
-        t.at("The vector h", FadeIn(self.sky(v, equator=False, h=True)), FadeIn(self.lab3(v, 2.15 * EX3.H, H_, HC)), FadeIn(VGroup(tex(H_, size=60, color=HC).move_to([1.6, 1.4, 0]), txt("the plane", 40).move_to([2.4, 1.4, 0], aligned_edge=LEFT))))
-        t.at("The eccentricity vector", FadeIn(arrow2(v.p(EX3.P), v.p(EX3.at(0)), VEC, 9, .24)), FadeIn(VGroup(tex(E_, size=60, color=VEC).move_to([1.6, .3, 0]), txt("the lowest point", 40).move_to([2.4, .3, 0], aligned_edge=LEFT))))
+        t.at("The vector h", FadeIn(self.sky(v, equator=False, h=True)), FadeIn(self.lab3(v, 2.75 * EX3.H, H_, HC)), FadeIn(VGroup(tex(H_, size=60, color=HC).move_to([1.6, 1.4, 0]), txt("the plane", 40).move_to([2.4, 1.4, 0], aligned_edge=LEFT))))
+        t.at("The eccentricity vector", FadeIn(arrow2(v.p(EX3.P), v.p(EX3.at(0)), VEC, 9, .24)), FadeIn(VGroup(tex(E_, size=60, color=VEC).move_to([1.6, .3, 0]), txt("the lowest point", 38).move_to([2.4, .3, 0], aligned_edge=LEFT))))
         t.at("And the energy", FadeIn(VGroup(tex(r"\varepsilon", size=60, color=RC).move_to([1.6, -.8, 0]), txt("the size", 40).move_to([2.4, -.8, 0], aligned_edge=LEFT))))
 
     def six_boxes(self, y=0.3, w=1.45):
@@ -360,7 +360,7 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("the line to Greenwich", FadeIn(T("Greenwich", 3.4, 1.2, 40, TC)))
         t.at("turns with the Earth", FadeIn(T("turns once per day", 3.4, .4, 38, TC)), a.animate(rate_func=linear).set_value(140 * D), rt=2)
         t.at("The orbit doesn't", a.animate(rate_func=linear).set_value(300 * D), rt=2)
-        t.at("that stands still", FadeIn(T("we need one that stands still", 3.5, -1.2, 34, VEC)))
+        t.at("that stands still", FadeIn(T("we need one that stands still", 3.4, -1.2, 32, VEC)))
         self.stop(g)
 
     def p_frame_5(self, t):
@@ -699,8 +699,8 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
         self.show([FadeIn(self.sky(v))], rt=.7)
 
         def ar(d, L, s, c, w, y, l2):
-            return [FadeIn(arrow2(v.p(d), v.p(L * d), c, 10, .28)), FadeIn(self.lab3(v, l2 * d, s, c, 56)), FadeIn(VGroup(tex(s, size=64, color=c).move_to([1.8, y, 0]), txt(w, 40).move_to([2.5, y, 0], aligned_edge=LEFT)))]
-        t.at("H knows the plane", *ar(EX3.H, 2.1, H_, HC, "the plane", 1.3, 2.35))
+            return [FadeIn(arrow2(v.p(d), v.p(L * d), c, 10, .28)), FadeIn(self.lab3(v, l2 * d, s, c, 56)), FadeIn(VGroup(tex(s, size=64, color=c).move_to([1.8, y, 0]), txt(w, 38).move_to([2.4, y, 0], aligned_edge=LEFT)))]
+        t.at("H knows the plane", *ar(EX3.H, 2.1, H_, HC, "the plane", 1.3, 2.8))
         t.at("N knows the node", *ar(EX3.N, 2.1, N_, NC, "the node", .2, 2.35))
         t.at("And e knows", *ar(EX3.P, 2.0, E_, VEC, "the lowest point", -.9, 2.3))
 
@@ -750,8 +750,8 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     def p_back_9(self, t):
         self.show([], rt=.4)
         r = VGroup(*[tex(s, size=80, color=c) for s, c in ((H_, HC), (N_, NC), (E_, VEC))]).arrange(RIGHT, buff=.8).move_to([-4.5, .7, 0])
-        t.at("First the three helper vectors", FadeIn(r), FadeIn(T("three helper vectors", -4.3, -.5, 38)))
-        t.at("Then the energy", FadeIn(self.six_boxes(0).scale(.62).move_to([2.95, .7, 0])), FadeIn(T("then the six elements", 2.95, -.5, 38)), GrowArrow(arrow2([-2.6, .7, 0], [-.9, .7, 0], WHITE, 9, .3)))
+        t.at("First the three helper vectors", FadeIn(r), FadeIn(T("three helper vectors", -4.2, -.5, 34)))
+        t.at("Then the energy", FadeIn(self.six_boxes(0).scale(.62).move_to([2.95, .7, 0])), FadeIn(T("then the six elements", 2.95, -.5, 34)), GrowArrow(arrow2([-2.6, .7, 0], [-.9, .7, 0], WHITE, 9, .3)))
         t.at("Each angle is a dot product", FadeIn(T("each angle: a dot product", 0, -1.9, 42, VEC)))
 
     # ============================================================ 6 the trap

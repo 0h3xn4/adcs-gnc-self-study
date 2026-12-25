@@ -168,6 +168,9 @@ assert round(np.count_nonzero(DE > 0) / 3) == 70 and round(np.count_nonzero(DE >
 
 
 class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "time.10": "where does B* come from?",
+    }
 
     # ============================================================ shared pictures
     def tle(self, marks=(), y=(1.45, .8), both=True):
@@ -801,7 +804,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         g = always_redraw(lambda: self.globe(v.o, v.s, v, a.get_value(), land=True))
         self.show([FadeIn(g)], rt=.5)
         self.add(g)
-        t.at("T E M E", FadeIn(T("TEME", 3.4, 1.0, 80, VEC)))
+        t.at("You can read it here", FadeIn(T("TEME", 3.4, 1.0, 80, VEC)))
         t.at("in the centre of the Earth", FadeIn(self.axes3(v)))
         t.at("it doesn't turn with the Earth", a.animate(rate_func=linear).set_value(1.6), FadeIn(T("does not turn", 3.4, -.3, 44)), rt=2.2)
         t.at("a cousin of our still frame", FadeIn(T("a cousin of ECI", 3.4, -1.3, 44)))

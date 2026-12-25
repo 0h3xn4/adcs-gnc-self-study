@@ -104,6 +104,16 @@ def ok(m):
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "car.6": "even the last number helps",
+        "tiny.5": "a tool for small changes",
+        "tiny.10": "where does the matrix come from?",
+        "vote.11": "150 measurements",
+        "again.5": "one number for the whole fit",
+        "again.10": "and if the guess isn't good?",
+        "trust.10": "the second check: a simulation",
+        "recap.6": "and two satellites?",
+    }
 
     # ============================================================ shared pictures
     G0, GR = np.array([-3.0, -6.6, 0]), 4.7

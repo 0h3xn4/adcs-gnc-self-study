@@ -29,7 +29,7 @@ Before you can correct an error, you have to write it down. For the broom, the e
 But you know something from the first module. However wrong the attitude is, one single turn around one single axis puts it right. So the error is one axis, and one angle. That's all.
 
 [error.3 | normal | M&C §7.2, p. 289, Eq. (7.2)]
-And we have a tool that carries both. The error quaternion. Take the attitude that you have, and multiply it by the inverse of the attitude that you want. We call the result delta q.
+And we have a tool that carries both. It's called the error quaternion. Take the attitude that you have, and multiply it by the inverse of the attitude that you want. We call the result delta q.
 
 [error.4 | normal | M&C §2.9.3, p. 45, Eq. (2.124)]
 Let's look inside. The first three numbers of delta q are an arrow. It points along the axis of the error. And its length is the sine of half the angle.

@@ -103,6 +103,11 @@ def ok(m):
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "law.1": "look at the tangent",
+        "aim.1": "which numbers hit the target?",
+        "aim.10": "three traps",
+    }
 
     # ============================================================ shared pictures
     def ship(self, at, deg=0.0, k=1.0, fire=True, color="#d8dce6"):

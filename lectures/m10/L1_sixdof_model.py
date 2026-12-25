@@ -85,6 +85,14 @@ assert _t1[0] < 0 < _t1[1] and _t1[2] == 0
 
 
 class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "push.1": "the easy half",
+        "turn.3": "the arrows of the body turn",
+        "turn.5": "one piece is missing",
+        "turn.6": "four lines, thirteen numbers",
+        "mixer.1": "three wishes, four propellers",
+        "step.1": "from the change to the motion",
+    }
 
     # ============================================================ shared pictures
     def state_(self, y=1.6, dy=1.15, x=-3.6, words=True, on=4):

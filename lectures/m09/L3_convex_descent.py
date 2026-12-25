@@ -181,6 +181,11 @@ def W(p, o=O0, k=K0):
 
 
 class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "valley.5": "the allowed area must be convex, too",
+        "trick.12": "a proof has conditions",
+        "steps.8": "you need no solver of your own",
+    }
 
     # ============================================================ shared pictures
     def way(self, Y, color=BEST, sw=7, o=O0, k=K0, a=1.0):

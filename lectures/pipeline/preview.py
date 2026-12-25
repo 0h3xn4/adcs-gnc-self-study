@@ -71,6 +71,11 @@ def main(argv=None) -> int:
                     self.shot(bid)
             return run()
 
+        def show(self, *args, **kw):
+            super().show(*args, **kw)
+            if self._lead is not None:                  # a key phrase is gone again at the end of the passage
+                self.shot(self.narration[-1]["id"], " (key phrase)")
+
         def swap(self, new, keep=(), rt=1.0):          # also a still before a picture change inside a passage
             if shots and self.renderer.time > getattr(self, "_t_shot", 0) + 4:
                 self.shot(self.narration[-1]["id"] if self.narration else "-", " (before)")

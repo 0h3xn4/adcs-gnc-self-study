@@ -71,6 +71,11 @@ def flat(o, L, a):
 
 
 class Lecture(ScriptedLecture):
+    LEADS = {
+        "frames.3": "the order of the arrows",
+        "chain.4": "does the order matter?",
+        "back.11": "back to the angle",
+    }
 
     # ============================================================ small shared pictures
     def stars(self, n=34, avoid=(), seed=7):

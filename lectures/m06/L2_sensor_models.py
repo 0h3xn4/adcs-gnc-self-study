@@ -60,6 +60,11 @@ assert round(ROLL) == 14 and .015 < 4000 * np.radians(1 / 3600) < .025
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "paper.2": "the datasheet",
+        "sample.7": "how often do you ask?",
+        "north.2": "a magnetometer measures everything",
+    }
 
     # ============================================================ shared pictures
     def plane(self, at, k=1.0, deg=0.0, color=WHITE):
@@ -131,7 +136,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("one nautical mile per hour", FadeIn(T("10 hours: 1 nautical mile per hour", 0, -2.6, 46)))
 
     def p_open_5(self, t):
-        self.show([], rt=.2)
+        self.show([FadeIn(T("the last lecture", 0, 2.6, 40, GREY_B))], rt=.2)
         t.at("sigma is five metres", FadeIn(T("sigma = 5 m", 0, 1.6, 60, EST)))
         t.at("nobody asked why", FadeIn(T("why?", 0, .3, 52)))
         t.at("a fairy tale", FadeIn(T("wrong number in, wrong and proud out", 0, -1.5, 46, RED)))
@@ -716,8 +721,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ 8 - north
     def p_north_1(self, t):
-        self.show([FadeIn(self.globe((-3.4, -.1), 1.9, land=True))], rt=.4)
-        ln = VGroup(*[Arc(radius=r, start_angle=a, angle=b, arc_center=[-3.4 + s * c, -.1, 0], color=IRON, stroke_width=5) for s in (1, -1) for r, c, a, b in ((2.0, 1.5, -2.2 if s > 0 else PI - 2.2, 4.4), (1.35, 1.45, -1.9 if s > 0 else PI - 1.9, 3.8))])
+        self.show([FadeIn(self.globe((-3.2, -.1), 1.9, land=True))], rt=.4)
+        ln = VGroup(*[Arc(radius=r, start_angle=a, angle=b, arc_center=[-3.2 + s * c, -.1, 0], color=IRON, stroke_width=5) for s in (1, -1) for r, c, a, b in ((1.9, 1.4, -2.2 if s > 0 else PI - 2.2, 4.4), (1.3, 1.35, -1.9 if s > 0 else PI - 1.9, 3.8))])
         ln.audit_ok = True
         t.at("The magnetic field", FadeIn(ln))
         t.at("A magnetometer", FadeIn(T("magnetometer", 3.4, .9, 50, IRON)))

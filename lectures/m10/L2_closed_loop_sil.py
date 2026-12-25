@@ -94,6 +94,15 @@ assert f"{.88 / .8 - 1:.0%}" == "10%"
 
 
 class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "wall.3": "NASA does that, too",
+        "chain.3": "each step: its own controller",
+        "point.2": "Newton answers both",
+        "point.7": "a small trap",
+        "feel.1": "who measures the attitude?",
+        "rules.3": "a sentence with a number in it",
+        "rules.6": "two good habits",
+    }
 
     # ============================================================ shared pictures
     def heli(self, at, deg=0, k=1.0):

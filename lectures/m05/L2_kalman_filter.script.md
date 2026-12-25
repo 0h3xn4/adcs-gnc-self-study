@@ -347,13 +347,13 @@ One question is left. Your filter runs. It gives you nice numbers. How do you kn
 [white.2 | normal | -]
 You don't know the truth. But you do know the surprises. In each second, the filter says what it expects, and then it hears the answer. So let's draw all these surprises over time. And around them, plus and minus two times the square root of S.
 
-[white.3 | normal | Åström and Murray §8.4, p. 8-18; Chen et al. 2018, §II.A, p. 2, Eqs. (13)–(15)]
+[white.3 | normal | FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15)]
 In a healthy filter, about ninety five out of a hundred are inside this band. And they jump around like rain on a roof. There's no pattern. One surprise says nothing about the next one. We say that the innovations are white.
 
 [white.4 | question | -]
 Why must it be like that? Imagine that you see five positive surprises in a row, and then five negative ones, and then five positive ones again. What would you do?
 
-[white.5 | normal | Åström and Murray §8.4, p. 8-18]
+[white.5 | normal | FBS §8.4, p. 8-18]
 You'd say, wait a minute. I can guess the next one. But if you can guess it, then the filter could have done that too, and it didn't. It left something on the table. A good filter takes all that can be known out of the past, and only the really new part is left. That's why it's called innovation.
 
 [white.6 | normal | -]
@@ -368,7 +368,7 @@ And there's one more thing that goes wrong all the time, and it has nothing to d
 [white.9 | normal | -]
 So in our course, there's a rule. The number zero is the start, and there's no measurement yet. And then, for each step, you first predict, and then you update with the measurement of this step. It's written in the lesson. Read it before you write the first line of code.
 
-[white.10 | plain | Åström and Murray §8.4, p. 8-18]
+[white.10 | plain | FBS §8.4, p. 8-18]
 A filter talks to you all the time. Its surprises should sound like noise. If you hear a melody, look for the mistake.
 
 ## recap | What stays

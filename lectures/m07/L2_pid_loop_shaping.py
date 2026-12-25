@@ -90,6 +90,11 @@ assert 1.027 ** 2 < 4 * .96 * .275 and (trap(WW).imag < 0).all() and margins(1, 
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "windup.8": "a second, simpler way",
+        "shape.5": "and the noise of the sensor?",
+        "price.2": "a jet with four engines",
+    }
 
     # ============================================================ shared pictures
     def shower(self, at, color=None):

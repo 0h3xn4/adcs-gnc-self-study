@@ -105,6 +105,10 @@ SUMF = [r"I =", r"\sum m_i\big(", r"\lVert\boldsymbol\rho_i\rVert^2\,\mathbf 1",
 
 
 class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "matrix.6": "the reason for everything strange",
+        "build.1": "a spacecraft has hundreds of parts",
+    }
 
     # ============================================================ small shared pictures
     def holders(self, y=-2.4):
@@ -424,7 +428,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         o, s = np.array([-3.0, -0.3, 0]), 2.0
         ax = screen_axes(o, 2.2)
         p = s * RHO
-        self.show([FadeIn(txt("the simplest body that shows it", 40, GREY_B).move_to([0, 2.45, 0]))], rt=0.6)
+        self.show([FadeIn(txt("the simplest body that shows it", 40, GREY_B).move_to([2.6, 2.45, 0]))], rt=0.6)
         rod = VGroup(Line(o - p, o + p, color=GREY_B, stroke_width=9), weight(o - p), weight(o + p))
         t.at("Two small weights", FadeIn(rod))
         t.at("The body axes are", FadeIn(ax))
@@ -1197,7 +1201,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
                      cylinder_faces(2, 0.75, 0.75, -0.4, 0.4, ["#c9a24a", "#c9a24a", "#2f5fb3", "#2f5fb3"], 20))
         self.show([FadeIn(drum)])
         self.add(drum)
-        t.at("A spacecraft that spins about", a.animate(rate_func=linear).set_value(6 * PI), FadeIn(txt("on the axis: steady", 38, C2).move_to([RX, 1.2, 0])), rt=5.0)
+        t.at("A spacecraft that spins about", a.animate(rate_func=linear).set_value(6 * PI), FadeIn(txt("on the axis: steady", 38, C2).move_to([RX, 1.2, 0])), rt=4.0)
         self.stop(drum)
         w = ValueTracker(0)
         drum2 = Solid(v, lambda: R1(0.22) @ R3(w.get_value()), cylinder_faces(2, 0.75, 0.75, -0.4, 0.4, ["#c9a24a", "#c9a24a", "#2f5fb3", "#2f5fb3"], 20))

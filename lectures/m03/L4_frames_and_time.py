@@ -89,6 +89,9 @@ def pol(o, r, a):
 
 
 class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "local.11": "the matrix: you know it already",
+    }
 
     # ============================================================ shared pictures
     def world(self, o, R, view=None, turn=0.0, step=30):

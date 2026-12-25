@@ -231,7 +231,7 @@ So S G P four is a formula, and it's fast. It's good to about one kilometre at t
 S G P four gives you three numbers for the position, in kilometres, and three for the velocity. And by now, you know what your first question has to be. In which frame?
 
 [frame.2 | normal | Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction]
-It's a frame with a funny name, and it's only four letters. T, E, M, E. It has its origin in the centre of the Earth, and it doesn't turn with the Earth. So it's a cousin of our still frame, E C I.
+It's a frame with a funny name. You can read it here, it's only four letters. It has its origin in the centre of the Earth, and it doesn't turn with the Earth. So it's a cousin of our still frame, E C I.
 
 [frame.3 | normal | Vallado §3.7.4, p. 231]
 The letters stand for true equator, mean equinox. You know the two words from Module three. The axis of the Earth goes around in a slow circle, and it also nods a little. If you take both, you say true. If you take only the slow circle, you say mean.

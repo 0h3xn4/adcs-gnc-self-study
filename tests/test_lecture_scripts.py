@@ -25,14 +25,14 @@ def _scene_methods(py):
 
 
 def _cues(method):
-    """(phrase, nth, line) of every t.at("..."), t.go("...") and self.rows(...) with a literal phrase."""
+    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...) and self.lines(...) with a literal phrase."""
     for c in ast.walk(method):
         if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("at", "go")
                 and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
             yield c.args[0].value, nth, c.lineno
         # self.rows(t, [("cue", words, colour), ...]): one cue per line of text
-        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "rows" and len(c.args) > 1:
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("rows", "lines") and len(c.args) > 1:
             for x in getattr(c.args[1], "elts", []):
                 if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
                     yield x.elts[0].value, 1, x.lineno
@@ -56,6 +56,42 @@ def test_every_passage_has_a_scene_and_every_cue_is_spoken(path):
                 unspoken.append((b.id, line, phrase))
     assert not missing, f"passages without a scene method: {missing}"
     assert not unspoken, f"cue phrases that the script does not say: {unspoken}"
+
+
+def _leads(path):
+    """The passage ids with a key phrase (the class attribute LEADS)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "LEADS":
+            return {k.value for k in n.value.keys}
+    return set()
+
+
+@pytest.mark.parametrize("path", SCRIPTS, ids=ids)
+def test_no_long_narration_over_an_empty_screen(path):
+    """A passage that clears the screen shows its first picture within 18 words (about 7 s), or a key phrase."""
+    scene = path.with_name(path.name.replace(".script.md", ".py"))
+    methods, leads, late = _scene_methods(scene), _leads(scene), []
+    for b in load_script(path).blocks:
+        m = methods["p_" + b.id.replace(".", "_")]
+        first = next((c for c in ast.walk(m) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+                      and c.func.attr in ("show", "do")), None)
+        if first is None or first.func.attr != "show" or b.id in leads:
+            continue
+        if not (first.args and isinstance(first.args[0], ast.List) and not first.args[0].elts):
+            continue
+        calls = [c for c in ast.walk(m) if isinstance(c, ast.Call)]
+        if any(getattr(c.func, "attr", "") == "do" for c in calls) or any(      # a loop over cues: not checked here
+                getattr(c.func, "attr", "") == "at" and not isinstance(c.args[0], ast.Constant) for c in calls):
+            continue
+        words = [narration.norm(w) for w in b.text.split()]
+        at = []
+        for phrase, _, _ in _cues(m):
+            want = [narration.norm(w) for w in phrase.split()]
+            at += [i for i in range(len(words)) if words[i:i + len(want)] == want][:1]
+        if at and min(at) > 18:
+            late.append((b.id, min(at)))
+    assert not late, f"(passage, words before the first picture): {late}; add a key phrase to LEADS"
 
 
 @pytest.mark.parametrize("path", SCRIPTS + DRAFTS, ids=all_ids)

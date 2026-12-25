@@ -253,13 +253,13 @@ It stays as it was in the beginning. That's the best case. And if there's some Q
 [blind.7 | normal | -]
 In this case, you could see it with a pencil. But what if your state has fifteen numbers? Then you need a test.
 
-[blind.8 | normal | Åström and Murray §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25)]
+[blind.8 | normal | FBS §8.1, p. 8-3; NFBP §1.1.3, p. 4, Eq. (1.25)]
 Here's the idea. You don't look only once. You look now, and you see H times the state. One step later, the state has gone through F. So you see H times F times the state. Then H, F, F. And so on. Each look can show you something new, because the system has moved.
 
 [blind.9 | normal | NFBP §1.1.3, p. 4, Eq. (1.25)]
 Write all these rows below each other, as many as you have states. This is the observability matrix. And then you ask, how many of its rows are really different? That's its rank.
 
-[blind.10 | normal | Åström and Murray §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25)]
+[blind.10 | normal | FBS §8.1, p. 8-3, Theorem 8.1; NFBP §1.1.3, p. 4, Eq. (1.25)]
 If the rank is equal to the number of states, then you can find each of them, if you wait long enough. The system is called observable. If the rank is smaller, then there's at least one direction that never shows up. Not now, and not later.
 
 [blind.11 | question | -]
@@ -268,7 +268,7 @@ And if you have such a direction, what do you do? More measurements? A better se
 [blind.12 | normal | M&C §5.6.1, p. 213, Eq. (5.141)]
 Neither of them. You need a different look. For our satellite, take a second direction, for example the magnetic field, or a star. If it doesn't point along the first one, all three angles are visible.
 
-[blind.13 | plain | NFBP §1.1.3, p. 4, Eq. (1.25); Åström and Murray §8.1, p. 8-3]
+[blind.13 | plain | NFBP §1.1.3, p. 4, Eq. (1.25); FBS §8.1, p. 8-3]
 So check the rank before you write the filter. In a direction that you can't see, there's nothing to tune.
 
 ## settle | 8 · When the filter settles down

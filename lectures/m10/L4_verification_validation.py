@@ -101,6 +101,11 @@ assert int(_n[(1 - .0027) ** _n <= .1][0]) == 852 and int(_n[stats.binom.cdf(1, 
 
 
 class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "links.1": "many requirements, many tests",
+        "spread.7": "what should you improve?",
+        "recap.7": "how sure are you?",
+    }
 
     # ============================================================ shared pictures
     def man_(self, at, k=1.0, c=GREY_B):

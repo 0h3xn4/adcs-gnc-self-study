@@ -141,6 +141,16 @@ assert _q[SEEN, 1].mean() > .6
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "add.1": "the obvious thing first",
+        "split.3": "cut the attitude into two parts",
+        "split.8": "what does the filter estimate?",
+        "split.9": "a gift on top",
+        "look.6": "3 numbers: how much do they tell?",
+        "reset.5": "watch the side",
+        "reset.8": "two arrows at the same time?",
+        "trial.4": "the longer it runs, the better",
+    }
 
     # ============================================================ shared pictures
     def room(self, y=0.0, h=3.6):
@@ -235,7 +245,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.rows(t, [("the gyro", "closed eyes = the gyro", GYRO), ("the arrows to the sun", "short looks = the arrows", SEE), ("the bias of the gyro", "the pull to the left = the bias", BIAS)], 0, 1.3, 1.3, 52)
 
     def p_open_5(self, t):
-        self.show([], rt=.2)
+        self.show([FadeIn(T("the filter of this lecture", 0, 2.55, 40, GREY_B))], rt=.2)
         t.at("The multiplicative extended", FadeIn(T("multiplicative extended Kalman filter", 0, 1.7, 46)))
         t.at("M E K F", FadeIn(T("MEKF", 0, .3, 100, SEE)))
         t.at("nineteen sixty nine", FadeIn(T("since 1969", 0, -1.3, 50)))

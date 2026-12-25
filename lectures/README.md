@@ -3,12 +3,10 @@
 One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene. The
 standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.
 
-The lectures are being rebuilt to this standard, one after the other. A rebuilt
-lecture has a script file and is built on `gnclab/lecture_kit.py`. An older one
-has its narration inside the scene file and is built on `gnclab/lecture_anim.py`.
-Next to each scene:
+Every lecture has a script file and is built on `gnclab/lecture_kit.py`, which
+uses `gnclab/lecture_anim.py`. Next to each scene:
 
-- `LN_<slug>.script.md` (rebuilt lectures): the narration, passage by passage,
+- `LN_<slug>.script.md`: the narration, passage by passage,
   with the source of each claim. Format: `gnclab/lecture_script.py`.
 - `LN_<slug>.sources.md`: every technical claim with its source.
 - `LN_<slug>.verification.md`: the independent check of those claims.
@@ -44,9 +42,9 @@ Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.11.
 pip install -e ".[lectures]"
 ```
 
-### Rebuilt lectures: narration pack
+### Narration pack
 
-The renderer of a rebuilt lecture runs no voice model. It reads a narration
+The renderer runs no voice model. It reads a narration
 pack: one audio file per passage and the time of every word
 (`gnclab/narration.py`). `lectures/pipeline/narrate.py` makes the pack:
 
@@ -69,7 +67,10 @@ Preview without sound, in a few minutes (contact sheets and findings):
 python lectures/pipeline/preview.py lectures/m01/L1_frames_and_dcms.py /tmp/preview --only open turn.3
 ```
 
-### Older lectures: voice model in the renderer
+### Voice model in the renderer (not used by the current lectures)
+
+Lectures before December 2026 were spoken during the render. The code is
+still there for a scene without a script file.
 
 Voice (default, `GNCLAB_TTS=phonon`): Phonon 31M by Gradium (Apache-2.0),
 voice "Preston" (US English). It runs through the `ptts` command-line tool in
@@ -150,12 +151,9 @@ means a problem. Fix the script wording or the lexicon in
 
 ## Credits
 
-Rebuilt lectures: Kokoro-82M by hexgrad (Apache-2.0), Chatterbox Turbo by
-Resemble AI (MIT), ONNX export by onnx-community. Older lectures:
-
-Narration voice: Phonon 31M (gradium/phonon-31m-en) by Gradium, Apache-2.0,
-voice "Preston" from gradium/phonon-voices, run with `ptts`. Earlier backends:
+Narration: Kokoro-82M by hexgrad (Apache-2.0) and Chatterbox Turbo by
+Resemble AI (MIT), ONNX exports. Earlier backends: Phonon 31M
+(gradium/phonon-31m-en) by Gradium (Apache-2.0), voice "Preston";
 Qwen3-TTS-12Hz-1.7B-CustomVoice by the Qwen team, Alibaba Cloud (Apache-2.0).
-Fallback voice: Kokoro-82M by hexgrad (Apache-2.0), ONNX
-export by onnx-community. Speech check: faster-whisper with Whisper small.en
+Speech check: faster-whisper with Whisper small.en
 (MIT).

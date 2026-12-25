@@ -385,6 +385,9 @@ class Beat:
             self.scene.late.append({"passage": self.passage.block.id, "phrase": phrase, "late": round(-dt, 1)})
 
     def do(self, *anims, rt=1.0):
+        lead, self.scene._lead = self.scene._lead, None
+        if lead is not None and lead in self.scene.mobjects:         # the key phrase makes room for the picture
+            anims = (FadeOut(lead), *anims)
         self.scene.play(*anims, run_time=min(rt, max(0.25, self.remaining - 0.05)))
 
     def at(self, phrase, *anims, rt=1.0, nth=1, lead=0.15, end=False):
@@ -399,6 +402,7 @@ class ScriptedLecture(LectureTools, LectureScene):
     script = None
     _headings: list = []
     _small: set = set()
+    LEADS: dict = {}                     # passage id -> a key phrase, shown until the first picture comes
     STILL_MAX = 13.0                     # s; a picture that stays longer without a change is reported
 
     def __init_subclass__(cls, **kw):
@@ -414,12 +418,16 @@ class ScriptedLecture(LectureTools, LectureScene):
         extra = [n for n in dir(cls) if re.fullmatch(r"p_\w+_\d+", n) and n not in ids]
         if extra:
             raise AttributeError(f"methods without a passage in the script: {extra}")
+        wrong = [k for k in cls.LEADS if "p_" + k.replace(".", "_") not in ids]
+        if wrong:
+            raise AttributeError(f"key phrases without a passage in the script: {wrong}")
 
     def setup(self):
         super().setup()
         self.late, self.stills = [], []
         self._last_change, self.head, self._new_head = 0.0, None, None
         self.narr = Narration(self.script)
+        self._lead, self._lead_text = None, ""
 
     def hold(self, dt):
         """Wait with a still picture (much faster than a wait that runs the updaters)."""
@@ -444,6 +452,7 @@ class ScriptedLecture(LectureTools, LectureScene):
                 self._new_head = self._make_heading(ch.title)
             for b in ch.blocks:
                 with self.passage(b.id) as t:
+                    self._lead_text = self.LEADS.get(b.id, "")
                     f = getattr(self, "p_" + b.id.replace(".", "_"), None)
                     if f:
                         f(t)
@@ -487,6 +496,10 @@ class ScriptedLecture(LectureTools, LectureScene):
             new.append(FadeIn(self.head))
         elif self.head is not None:
             keep.append(self.head)
+        self._lead = None
+        if self._lead_text:
+            self._lead, self._lead_text = txt(self._lead_text, 46, GREY_B).move_to([0, 0.6, 0]), ""
+            new.append(FadeIn(self._lead))
         self.swap(new, keep=keep, rt=rt)
 
 

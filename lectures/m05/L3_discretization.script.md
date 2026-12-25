@@ -178,7 +178,7 @@ Try it with our cart. What goes wrong? Look at the matrix A. Its second row is z
 A has no inverse. Its determinant is zero, so the formula divides by zero. And that isn't bad luck. Each time that something just adds up, a place from a speed, or an angle from a rate, you get such a zero. So in our work, that's nearly always.
 
 [trick.4 | normal | -]
-But gamma itself has no problem at all. We've just added it up with our ten slices. So only this formula is bad, and we need another way.
+Gamma itself has no problem at all. We've just added it up with our ten slices. So only this formula is bad, and we need another way.
 
 [trick.5 | normal | M&C §12.1.3, p. 435]
 Here's the trick. During the step, u is constant. So the change of u is zero. And that's a differential equation too, the most boring one in the world.
@@ -298,7 +298,7 @@ It's the same idea as with the command. Build a bigger matrix, and take the expo
 Then you take e to the power of this matrix, and you get four blocks. The lower left one is still zero. And in the others, there's everything that you need. One of them is phi transpose. And one of them is phi inverse, times Q d.
 
 [loan.4 | normal | -]
-Which one is which? I won't tell you, because you can find it out in ten minutes. Take the cart, and do it by hand. The matrix has so many zeros that the sum stops after a few terms. And then you compare it with your own integral.
+Which one is which? I won't tell you, because you can find it out in ten minutes. Take the cart, and do it by hand. Most of the matrix is zero, so the sum stops after a few terms. And then you compare it with your own integral.
 
 [loan.5 | normal | -]
 That integral is your derivation D five. It asks for the variance of the place, after one step. You have the formula, and you have the picture with the kicks. Before you start, guess how it grows with the time step. Like delta t? Or faster?

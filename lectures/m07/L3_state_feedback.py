@@ -136,6 +136,10 @@ assert np.abs(OB[TT > .95, 5]).max() < .02 * np.abs(OB[:, 1]).max()
 
 
 class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "reach.5": "follow the push",
+        "wind.3": "the medicine: a memory",
+    }
 
     # ============================================================ shared pictures
     def held(self, at=(-3.8, -1.9), deg=0.0, k=.95):
@@ -572,7 +576,9 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_walk_6(self, t):
         self.show([], rt=.2)
-        t.at("nobody told the computer", FadeIn(self.card(["if start:", "go left first"], (-3.4, .7, 0), 5.0, 48, GREY_B)), FadeIn(Line([-5.8, -.4, 0], [-1.0, 1.8, 0], color=RED, stroke_width=9)))
+        cross = Line([-5.8, -.4, 0], [-1.0, 1.8, 0], color=RED, stroke_width=9)
+        cross.audit_ok = True                                                 # it runs through the text on purpose
+        t.at("nobody told the computer", FadeIn(self.card(["if start:", "go left first"], (-3.4, .7, 0), 5.0, 48, GREY_B)), FadeIn(cross))
         t.at("only four gains", FadeIn(self.card(["4 gains", "1 target"], (3.4, .7, 0), 5.0, 54, GREEN)))
 
     def p_walk_7(self, t):

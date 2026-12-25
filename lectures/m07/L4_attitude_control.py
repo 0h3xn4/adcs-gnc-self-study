@@ -313,7 +313,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_error_3(self, t):
         self.show([], rt=.2)
-        t.at("The error quaternion", FadeIn(T("the error quaternion", 0, 2.0, 52, GREY_A)))
+        t.at("called the error quaternion", FadeIn(T("the error quaternion", 0, 2.0, 52, GREY_A)))
         t.at("the attitude that you have", FadeIn(tex(r"\delta q = q \otimes q_{\text{ref}}^{-1}", size=140, color=ARR).move_to([0, .5, 0])), FadeIn(arrow2([-.6, -1.7, 0], [-.35, -.3, 0], WHITE)), FadeIn(T("you have", -1.5, -2.1, 44)))
         t.at("the attitude that you want", FadeIn(arrow2([2.9, -1.7, 0], [2.6, -.3, 0], GREEN)), FadeIn(T("you want, undone", 3.5, -2.1, 44, GREEN)))
 

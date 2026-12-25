@@ -133,6 +133,11 @@ def teeth(p0, q, n):
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "sure.9": "how to tune",
+        "flight.9": "a second test: rain or melody?",
+        "back.13": "why not all the time?",
+    }
 
     # ============================================================ shared pictures
     def river(self, y=-1.2):
@@ -159,7 +164,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     # ============================================================ opening
     def p_open_1(self, t):
-        self.show([], rt=.2)
+        self.show([FadeIn(T("the early 1970s", 0, 2.4, 46, GREY_B))], rt=.2)
         t.at("Space Shuttle", FadeIn(s := self.shuttle((-1.2, .2), 1.7)))
         t.at("very good sensors", FadeIn(T("very good sensors", 0, -1.9, 46, GREEN)))
         t.at("a strange way", FadeIn(T("a strange filter", 0, -2.6, 46, RED)))

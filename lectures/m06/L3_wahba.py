@@ -107,6 +107,17 @@ assert 360 * 180 * 360 > 2e7
 
 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "pairs.3": "what connects the two lists?",
+        "first.8": "the good answer: 1.1°",
+        "wish.1": "how do we find the rotation?",
+        "wish.4": "the second trick: a small table",
+        "wish.5": "what does the table mean?",
+        "peak.6": "which q is the best?",
+        "peak.11": "no search any more",
+        "quest.7": "are your lines right?",
+        "good.6": "two star cameras: how to mount them?",
+    }
 
     # ============================================================ shared pictures
     def church(self, x, y, k=1.0):
@@ -179,8 +190,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         return g
 
     def loss_plot(self, o=(-5.4, -2.2), w=7.4, h=4.3):
-        g, P = self.graph((20, 42), (0, 330), (), xname="guess in degrees", o=o, w=w, h=h, yname="loss")
-        g[2].move_to(P(31, 0) + .95 * DOWN)
+        g, P = self.graph((20, 42), (0, 330), (), xname="guess (°)", o=o, w=w, h=h, yname="loss")
+        g[2].move_to(P(31, 0) + .82 * DOWN)
         for v in (20, 31, 40):
             g.add(txt(str(v), 34, GREY_B).move_to(P(v, 0) + .38 * DOWN))
         x = np.linspace(20.7, 41.4, 80)
@@ -469,7 +480,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         o = (-1.6, -2.3)
         self.show([FadeIn(self.you(o))], rt=.4)
         for j, cue in enumerate(("A church", "a lake", "and a tower")):
-            t.at(cue, FadeIn(self.marks(31, 4.3, o, .85, (j,))), FadeIn(self.rays(o, 3.2, 31, SEEN, only=(j,))))
+            t.at(cue, FadeIn(self.marks(31, 4.3, o, .85, (j,))), FadeIn(self.rays(o, 3.2, 31, SEEN, only=(j,))), rt=.5)
         t.at("in which direction", FadeIn(T("Where am I", 4.6, 1.2, 44, EST)), FadeIn(T("looking?", 4.6, .5, 44, EST)))
 
     def says(self, y=.4, hide=None):

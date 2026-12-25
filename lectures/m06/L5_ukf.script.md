@@ -204,7 +204,7 @@ If you have several numbers, the square looks like this. x transposed M x. And t
 And the spread of a square? That's only exact for some settings of the knobs. I won't tell you which ones. But you know now where you can find out. It's the derivation of this lesson.
 
 [exact.7 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
-And third, everything else. A sine, a cosine, or a square root. There, the scouts are usually very good, but not exact. With the banana, we had forty nine metres and not forty eight. The wilder the curve, the larger the gap.
+And third, everything else. All the curves that you meet in navigation. There, the scouts are usually very good, but not exact. With the banana, we had forty nine metres and not forty eight. The wilder the curve, the larger the gap.
 
 [exact.8 | key | Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
 For a straight line, everything is exact. For a square, the average is exact. For everything else, it's a good approximation.
