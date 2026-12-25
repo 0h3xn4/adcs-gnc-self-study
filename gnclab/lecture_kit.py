@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 from manim import (BLUE, DEGREES, DOWN, GREEN, GREY_B, LEFT, ORIGIN, RED, RIGHT, UP, WHITE, YELLOW, Arrow, Create,
-                   DashedLine, FadeIn, FadeOut, Line, MathTex, Mobject, Polygon, Text, VGroup, VMobject)
+                   Cross, DashedLine, FadeIn, FadeOut, Line, MathTex, Mobject, Polygon, Text, VGroup, VMobject)
 
 from gnclab.lecture_anim import LectureScene, LectureTools, _LectureMixin
 from gnclab.lecture_script import load_script
@@ -189,6 +189,14 @@ def arrow2(a, b, color, sw=SW, tip=0.24):
         b = a + 0.05 * RIGHT
     return Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
                  max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
+
+
+def strike(mob, color=RED, sw=7):
+    """A cross over something wrong. It runs through the text on purpose, so the visual audit accepts it."""
+    c = Cross(mob, stroke_color=color, stroke_width=sw)
+    for m in c.get_family():
+        m.audit_ok = True
+    return c
 
 
 def place_label(lab, tip, d, gap=0.1):

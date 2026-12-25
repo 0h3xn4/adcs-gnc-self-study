@@ -278,8 +278,8 @@ class Lecture(ScriptedLecture):
         ones = VGroup(*[tex("1", size=MS, color=VEC).move_to(v.p(0.55 * np.eye(3)[i]) + np.array(o))
                         for i, o in enumerate(((0.05, 0.38, 0), (0.0, 0.38, 0), (0.32, 0, 0)))])
         ra = VGroup(*[right_angle3(v, np.eye(3)[i], np.eye(3)[j], 0.16, VEC) for i, j in ((0, 1), (1, 2), (0, 2))])
-        self.show([], rt=0.5)
-        t.at("three arrows", *[GrowArrow(a.arrow) for a in ax], rt=1.4)
+        t.go("three arrows")
+        self.show([GrowArrow(a.arrow) for a in ax], rt=1.4)
         t.do(*[FadeIn(a.lab) for a in ax], rt=0.5)
         t.at("length one", FadeIn(ones))
         t.at("perpendicular", Create(ra))
@@ -318,7 +318,7 @@ class Lecture(ScriptedLecture):
         g = VGroup(ax, o)
         self.show([FadeIn(ax)])
         t.at("an origin", FadeIn(o, scale=2), FadeIn(ol))
-        orb = Ellipse(width=2.6, height=1.5, color=GREY_B, stroke_width=4).move_to([4.6, 1.6, 0])
+        orb = Ellipse(width=2.6, height=1.5, color=GREY_B, stroke_width=4).move_to([4.2, 1.6, 0])
         earth = Dot(orb.get_center() + 0.5 * LEFT, radius=0.25, color=BLUE)
         ob = VGroup(orb, earth, txt("orbits: position matters", TS, GREY_B).next_to(orb, DOWN, buff=0.25))
         t.at("For orbits", FadeIn(ob))
@@ -327,7 +327,7 @@ class Lecture(ScriptedLecture):
         ghost = ax.copy().set_opacity(0.3)
         self.add(ghost)
         t.at("slide a frame", FadeOut(ol), g.animate.shift([3.4, 1.7, 0]), rt=1.4)
-        t.do(g.animate.shift([1.7, -1.9, 0]), rt=1.2)
+        t.do(g.animate.shift([1.0, -0.9, 0]), rt=1.2)
 
     def _turning(self):
         a = ValueTracker(0)
@@ -371,6 +371,11 @@ class Lecture(ScriptedLecture):
 
     def p_frames_7(self, t):
         a, (v, N, B, craft) = self._turning()
+        a.set_value(18)
+        for m in B:
+            m.refresh()
+        craft.refresh()
+        N[2].lab.shift(0.7 * LEFT)
         k1 = txt("N: grey, never moves", TX, GREYN).move_to([RX, 1.5, 0])
         k2 = txt("B: turns with the spacecraft", TX).move_to([RX, 0.6, 0])
         k2[0].set_color(C1), k2[1].set_color(C2)
@@ -381,7 +386,7 @@ class Lecture(ScriptedLecture):
         t.at("B is in colour", FadeIn(craft), FadeIn(B), FadeIn(k2))
         t.at("it turns with", a.animate.set_value(38), rt=2.0)
         t.at("The attitude is", FadeIn(k3))
-        t.at("How is the coloured", a.animate.set_value(5), rt=2.0)
+        t.at("How is the coloured", a.animate.set_value(16), rt=2.0)
         t.do(a.animate.set_value(30), rt=1.6)
 
     # ============================================================ 2 one arrow, two sets of numbers
@@ -508,7 +513,7 @@ class Lecture(ScriptedLecture):
         L = 2.1
         a = ValueTracker(0)
         out = []
-        for o, frame_turns in ((np.array([-5.0, -1.7, 0]), True), (np.array([1.8, -1.7, 0]), False)):
+        for o, frame_turns in ((np.array([-4.0, -1.7, 0]), True), (np.array([2.5, -1.7, 0]), False)):
             fixed = VGroup(arrow2(o, o + L * RIGHT, GREYN, 6), arrow2(o, o + L * UP, GREYN, 6))
             va = 55 * DEGREES if frame_turns else 25 * DEGREES
             if frame_turns:
@@ -521,8 +526,8 @@ class Lecture(ScriptedLecture):
             out.append((fixed, mov, vec))
         h1, h2 = txt("passive view", 36, VEC).move_to([-3.5, 2.2, 0]), txt("active view", 36).move_to([3.5, 2.2, 0])
         c1, c2 = txt("the frame turns", TX).move_to([-3.5, -2.5, 0]), txt("the arrow turns", TX).move_to([3.5, -2.5, 0])
-        self.show([], rt=0.4)
-        t.at("the passive view", FadeIn(h1), FadeIn(VGroup(*out[0])), FadeIn(c1))
+        t.go("the passive view")
+        self.show([FadeIn(h1), FadeIn(VGroup(*out[0])), FadeIn(c1)])
         self.add(*out[0], *out[1])
         self.remove(*out[1])
         t.at("describe it in", a.animate.set_value(30 * DEGREES), rt=1.8)
@@ -541,7 +546,8 @@ class Lecture(ScriptedLecture):
         for m in self.B:
             m.refresh()
             m.lab.set_opacity(0)
-        w = txt("one arrow, many sets of numbers", TS, VEC).move_to([RX, -1.6, 0])
+            m.add_updater(lambda m: m.refresh())        # the last picture change removed it
+        w = column(txt("one arrow,", TX, VEC), txt("many sets of numbers", TX, VEC), buff=0.2).move_to([RX, -1.8, 0])
         self.show([FadeIn(self.N), FadeIn(self.B), FadeIn(self.r)])
         self.add(self.B, self.r)
         t.at("One arrow", FadeIn(w), FadeIn(n))
@@ -554,7 +560,7 @@ class Lecture(ScriptedLecture):
         self._arrow_picture(30)
         v = self.v
         rng = np.random.default_rng(4)
-        dirs = [d for d in (unit(x) for x in rng.normal(size=(40, 3))) if d @ v.toward > -0.3 and d[2] > 0][:9]
+        dirs = [d for d in (unit(x) for x in rng.normal(size=(40, 3))) if d @ v.toward > -0.3 and d[2] > 0 and v.p(1.2 * d)[0] > CX0][:9]
         many = VGroup(*[arrow2(v.p([0, 0, 0]), v.p(1.15 * d), VEC, 5, 0.2).set_opacity(0.75) for d in dirs])
         box = VGroup(RoundedRectangle(width=2.1, height=1.2, corner_radius=0.15, color=VEC, stroke_width=5),
                      txt("recipe?", TX, VEC)).move_to([RX, 0.4, 0])
@@ -641,6 +647,7 @@ class Lecture(ScriptedLecture):
         v, N, B, r = self.frames_picture(lambda: A30, r=R_N)
         sh = shadow(v, R_N, A30[0], C1)
         B.clear_updaters(), [b.clear_updaters() for b in B]
+        N[2].lab.set_opacity(0)
         big = tex("0.92", size=80, color=C3).move_to([RX, 1.0, 0])
         w = column(txt("the same number,", TX), txt("without the picture", TX, VEC), buff=0.2).move_to([RX, -0.6, 0])
         self.show([FadeIn(N), FadeIn(B), FadeIn(r), FadeIn(sh), FadeIn(big)])
@@ -671,8 +678,8 @@ class Lecture(ScriptedLecture):
     def p_build_6(self, t):
         rows = VGroup(*[tex(rf"\mathbf b_{i + 1}\cdot\mathbf r = {R_B[i]:.2f}", size=56, color=AXES[i]) for i in range(3)])
         rows.arrange(DOWN, buff=0.55).move_to([0, 0.1, 0])
-        self.show([], rt=0.4)
-        t.at("three dot products", LaggedStart(*[FadeIn(r, shift=0.2 * RIGHT) for r in rows], lag_ratio=0.4), rt=1.8)
+        t.go("three dot products")
+        self.show([LaggedStart(*[FadeIn(r, shift=0.2 * RIGHT) for r in rows], lag_ratio=0.4)], rt=1.8)
         t.at("a different body axis", LaggedStart(*[Indicate(r, color=WHITE) for r in rows], lag_ratio=0.4), rt=1.8)
         A = Grid(A30, size=52)
         for i in range(3):
@@ -683,7 +690,7 @@ class Lecture(ScriptedLecture):
         self.show([FadeIn(A.br), LaggedStart(*[FadeIn(A.row(i), shift=0.5 * LEFT) for i in range(3)], lag_ratio=0.4)], rt=2.0)
         t.at("one single matrix product", FadeIn(rn), FadeIn(eq[2]), FadeIn(rb.br), rt=0.8)
         for i in range(3):
-            t.do(Indicate(A.row(i), color=WHITE, scale_factor=1.08), FadeIn(rb.e[i][0], scale=1.4), rt=0.7)
+            t.do(Indicate(A.row(i), color=WHITE, scale_factor=1.08), FadeIn(rb.e[i][0], scale=1.4), rt=0.5)
         self.eq6 = eq
 
     def p_build_7(self, t):
@@ -709,9 +716,9 @@ class Lecture(ScriptedLecture):
         G = Grid([[rf"\cos {d}^\circ" for d in r] for r in deg], size=48, dx=2.0, dy=0.95).move_to([-2.9, -0.4, 0])
         top = VGroup(*[tex(NLAB[j], color=GREYN).move_to([G.e[0][j].get_x(), 1.55, 0]) for j in range(3)])
         side = VGroup(*[tex(BLAB[i], color=AXES[i]).move_to([G.br.get_left()[0] - 0.45, G.e[i][0].get_y(), 0]) for i in range(3)])
-        name = column(txt("direction cosine", 34, VEC), txt("matrix, DCM", 34, VEC), buff=0.2).move_to([4.6, 1.7, 0])
-        f = tex(r"A_{ij} = \mathbf b_i\cdot\mathbf n_j", size=52).move_to([4.6, 0.1, 0])
-        w = column(txt("= cosine of the", TX), txt("angle between them", TX), buff=0.18).move_to([4.6, -1.2, 0])
+        name = column(txt("direction cosine", 34, VEC), txt("matrix, DCM", 34, VEC), buff=0.2).move_to([4.3, 1.7, 0])
+        f = tex(r"A_{ij} = \mathbf b_i\cdot\mathbf n_j", size=52).move_to([4.3, 0.1, 0])
+        w = column(txt("= cosine of the", TX), txt("angle between them", TX), buff=0.18).move_to([4.3, -1.2, 0])
         self.show([FadeIn(G.br), FadeIn(top), FadeIn(side)])
         t.at("direction cosine matrix", FadeIn(name))
         t.at("Every entry", FadeIn(f), FadeIn(G.e[0][0]), Indicate(top[0]), Indicate(side[0]))
@@ -766,8 +773,8 @@ class Lecture(ScriptedLecture):
         self.G = Grid(A30, size=52).move_to([RX, 0.1, 0])
         lab = tex(r"A_{BN}", size=52, color=VEC).next_to(self.G, UP, buff=0.35)
         self.Glab = lab
-        self.show([], rt=0.4)
-        t.at("Somebody sends", FadeIn(env))
+        self.show([FadeIn(env)], rt=0.8)
+        t.at("Somebody sends", Indicate(env, color=VEC, scale_factor=1.1), rt=0.9)
         t.do(FadeIn(self.G, shift=1.5 * RIGHT), FadeIn(lab), rt=1.2)
         q = txt("What does it tell you?", TX, VEC).move_to([RX, -2.0, 0])
         t.at("what it is telling you", FadeIn(q))
@@ -811,7 +818,7 @@ class Lecture(ScriptedLecture):
                        txt("not up or down", TS), buff=0.25).move_to([RX, -2.0, 0])
         for j, w in enumerate(("mostly along", "partly along", "not up or down")):
             t.at(w, FadeIn(notes[j]), Indicate(N[j], color=WHITE, scale_factor=1.1), rt=0.8)
-        t.at("thirty degree turn", FadeIn(tex(r"30^\circ", color=VEC).move_to(v.p(0.95 * slerp([1, 0, 0], A30[0], .5)) + .55 * DOWN)),
+        t.at("thirty degree turn", FadeIn(tex(r"30^\circ", color=VEC).move_to(v.p(1.12 * slerp([1, 0, 0], A30[0], .5)))),
              Create(arc3(v, [1, 0, 0], A30[0], 0.8, VEC)))
 
     def p_read_4(self, t):
@@ -838,7 +845,7 @@ class Lecture(ScriptedLecture):
         t.at("row two is b two", Create(box))
         for j, w in enumerate(("minus one half", "zero point eight seven", "zero")):
             t.at(w, Indicate(self.G.e[1][j], color=VEC, scale_factor=1.35), rt=0.6, nth=1 if j < 2 else 2)
-        n = column(txt("mostly along grey axis 2", TS), txt("partly backwards along grey axis 1", TS), buff=0.25)
+        n = column(txt("mostly along grey axis 2", TS), txt("partly back along grey axis 1", TS), buff=0.25)
         n.move_to([RX, -1.9, 0])
         t.at("mostly along n two", FadeIn(n[0]), rt=0.8)
         t.at("partly backwards", FadeIn(n[1]), rt=0.8)
@@ -933,8 +940,8 @@ class Lecture(ScriptedLecture):
                       tex("-\\,3", r"\text{ right angles}", size=56), tex("=\\,3", r"\text{ degrees of freedom}", size=56), buff=0.5)
         rows.move_to([2.4, 0.2, 0])
         rows[3].set_color(VEC)
-        self.show([], rt=0.4)
-        t.at("There are nine numbers", FadeIn(dots), FadeIn(rows[0]))
+        t.go("There are nine numbers")
+        self.show([FadeIn(dots), FadeIn(rows[0])])
         t.at("Three conditions", FadeIn(rows[1]), dots[:3].animate.set_opacity(0.18))
         t.at("three more", FadeIn(rows[2]), dots[3:6].animate.set_opacity(0.18))
         t.at("nine minus six", FadeIn(rows[3]), dots[6:].animate.set_color(VEC))
@@ -1004,8 +1011,13 @@ class Lecture(ScriptedLecture):
             f = frame3(v, lambda: np.eye(3), ["1", "2", "3"], [GREYN] * 3, live=False)
             f[k].arrow.set_color(VEC), f[k].lab.set_color(VEC)
             ts.add(VGroup(f, turn_arrow(v, np.eye(3)[k], 0.25, 0.72), tex(f"R_{k + 1}(a)", size=52, color=VEC).move_to([x, 2.2, 0])))
-        self.show([], rt=0.4)
-        t.at("any angle a", LaggedStart(*[FadeIn(g) for g in ts], lag_ratio=0.5), rt=2.4)
+        g3 = ts[2]
+        x0 = g3.get_x()
+        g3.set_x(0)
+        ex = tex(r"30^\circ", size=52, color=VEC).move_to([0, 2.2, 0])
+        self.show([FadeIn(g3[0]), FadeIn(g3[1]), FadeIn(ex)], rt=0.8)
+        t.at("any angle a", FadeOut(ex), FadeIn(g3[2]), rt=0.7)
+        t.at("each of the three axes", g3.animate.set_x(x0), FadeIn(ts[0]), FadeIn(ts[1]), rt=1.6)
         t.at("the building blocks", LaggedStart(*[Indicate(g[2], color=WHITE) for g in ts], lag_ratio=0.3), rt=1.6)
         w = txt("rebuild them from a small sketch", TX).move_to([0, -2.7, 0])
         t.at("rebuild them", FadeIn(w))
@@ -1020,10 +1032,10 @@ class Lecture(ScriptedLecture):
         b1 = always_redraw(lambda: arrow2(o, flat(o, L, self.qa.get_value()), C1, 9, 0.3))
         b2 = always_redraw(lambda: arrow2(o, flat(o, L, self.qa.get_value() + Q), C2, 9, 0.3))
         arc = always_redraw(lambda: Arc(0.85, 0, self.qa.get_value(), arc_center=o, color=VEC, stroke_width=5))
-        s1 = txt("axis 3 points at you", TX, GREY_B).move_to([RX + 0.6, 1.9, 0])
-        s2 = txt("counterclockwise: positive", TX, VEC).move_to([RX + 0.6, 0.9, 0])
+        s1 = txt("axis 3 points at you", TX, GREY_B).move_to([RX + 0.2, 1.9, 0])
+        s2 = txt("counterclockwise: positive", TX, VEC).move_to([RX + 0.2, 0.9, 0])
         pl = column(txt("plan:", TX, GREY_B), txt("1  find the shadows", TX), txt("2  write them as rows", TX), buff=0.3)
-        pl.move_to([RX + 0.6, -1.2, 0])
+        pl.move_to([RX + 0.2, -1.2, 0])
         self.show([FadeIn(self.tv)])
         t.at("out of the screen", FadeIn(s1), Indicate(self.tv[3], color=VEC, scale_factor=1.8), rt=1.2)
         self.add(b1, b2, arc)
@@ -1048,7 +1060,7 @@ class Lecture(ScriptedLecture):
         self.show([FadeIn(l1), FadeIn(g.br)], keep=self.kp)
         t.at("the angle a with", Indicate(self.kp[4], color=WHITE, scale_factor=1.5))
         c = tex(r"\cos a", size=MS, color=C1).next_to(sx[1], DOWN, buff=0.18)
-        s = tex(r"\sin a", size=MS, color=C1).next_to(sy[1], LEFT, buff=0.15)
+        s = tex(r"\sin a", size=MS, color=C1).next_to(sx[0], RIGHT, buff=0.15)
         t.at("along n one is", Create(sx), FadeIn(c))
         t.at("along n two is", Create(sy), FadeIn(s))
         t.at("the last entry", FadeIn(g.e[0][2]), rt=0.7)
@@ -1058,7 +1070,7 @@ class Lecture(ScriptedLecture):
 
     def p_turn_4(self, t):
         g, o, L = self.g3, self.o, self.L
-        l2 = tex(r"\mathbf b_2", color=C2).next_to(flat(o, L, self.AL + Q), UP, buff=0.08)
+        l2 = tex(r"\mathbf b_2", color=C2).next_to(flat(o, L, self.AL + Q), UL, buff=0.05)
         sx, sy = self.shadows2(o, L, self.AL + Q, C2)
         ext = DashedLine(o, o + 2.1 * LEFT, color=GREY_D, stroke_width=4)
         self.show([FadeIn(l2), FadeIn(ext)], keep=self.kp)
@@ -1110,7 +1122,7 @@ class Lecture(ScriptedLecture):
         P = {k: ctr + 0.72 * np.array([np.cos(q), np.sin(q), 0]) for k, q in ((1, Q), (2, Q - TAU / 3), (3, Q - 2 * TAU / 3))}
         num = VGroup(*[tex(str(k), size=52, color=VEC).move_to(P[k] * np.array([1, .75, 0]) + np.array([0, -.55, 0])) for k in P])
         self_c = num.get_center()
-        num.shift(np.array([0, -2.15, 0]) - self_c)
+        num.shift(np.array([0, -2.5, 0]) - self_c)
         ars = VGroup(*[arrow2(num[i].get_center() + .3 * unit(num[j].get_center() - num[i].get_center()),
                               num[j].get_center() - .3 * unit(num[j].get_center() - num[i].get_center()), WHITE, 5, 0.18)
                        for i, j in ((0, 1), (1, 2), (2, 0))])
@@ -1161,8 +1173,9 @@ class Lecture(ScriptedLecture):
     def p_turn_9(self, t):
         s = column(txt("1   draw the axes", 38), txt("2   find the shadows", 38), txt("3   write them as rows", 38),
                    txt("4   check with 90°", 38, VEC), buff=0.55).move_to([0, -0.1, 0])
-        self.show([], rt=0.4)
-        for r, w in zip(s, ("draw the axes", "find the shadows", "write them as rows", "check the result")):
+        t.go("draw the axes")
+        self.show([FadeIn(s[0], shift=0.3 * RIGHT)], rt=0.7)
+        for r, w in zip(s[1:], ("find the shadows", "write them as rows", "check the result")):
             t.at(w, FadeIn(r, shift=0.3 * RIGHT), rt=0.7)
 
     # ============================================================ 7 combining turns
@@ -1197,15 +1210,15 @@ class Lecture(ScriptedLecture):
         self.l1, self.l2 = self._link(self.bx[0], self.bx[1], "A_{GF}"), self._link(self.bx[1], self.bx[2], "A_{HG}")
         e = [tex(r"\mathbf r_G", "=", r"A_{GF}", r"\,\mathbf r_F", size=56), tex(r"\mathbf r_H", "=", r"A_{HG}", r"\,\mathbf r_G", size=56),
              tex(r"\mathbf r_H", "=", r"A_{HG}", r"A_{GF}", r"\,\mathbf r_F", size=64)]
-        e[0].move_to([-3.2, -0.5, 0]), e[1].move_to([3.2, -0.5, 0]), e[2].move_to([0, -1.9, 0])
-        self.show([], rt=0.4)
-        t.at("three frames", LaggedStart(*[FadeIn(b, scale=1.3) for b in self.bx], lag_ratio=0.3), rt=1.4)
+        e[0].move_to([-3.2, -0.5, 0]), e[1].move_to([3.2, -0.5, 0]), e[2].move_to([0, -1.75, 0])
+        t.go("three frames")
+        self.show([LaggedStart(*[FadeIn(b, scale=1.3) for b in self.bx], lag_ratio=0.3)], rt=1.4)
         t.at("The first matrix", FadeIn(self.l1), FadeIn(e[0]))
         t.at("The second matrix", FadeIn(self.l2), FadeIn(e[1]))
         t.at("So you multiply", FadeIn(e[2][3:]), rt=0.8)
         t.at("and then you multiply", FadeIn(e[2][:3]), rt=0.8)
         br = Brace(e[2][2:4], DOWN, color=VEC, buff=0.12)
-        lab = tex("A_{HF}", size=56, color=VEC).next_to(br, RIGHT, buff=0.3)
+        lab = tex("A_{HF}", size=56, color=VEC).next_to(br, DOWN, buff=0.1)
         t.at("make a single matrix", FadeIn(br), FadeIn(lab))
         t.at("directly from F to H", Indicate(self.bx[0], color=VEC), Indicate(self.bx[2], color=VEC), rt=1.2)
 
@@ -1223,7 +1236,7 @@ class Lecture(ScriptedLecture):
         ul = VGroup(*[Line(m.get_corner(DL) + .12 * DOWN, m.get_corner(DR) + .12 * DOWN, color=RED, stroke_width=5) for m in (g[6], g[8])])
         t.at("here G and G", Create(ul))
         bad = MathTex(r"A_{GF}\,A_{HG}", font_size=64, color=GREY_B).move_to([0, -2.5, 0])
-        bc = Cross(bad, stroke_color=RED, stroke_width=6)
+        bc = strike(bad)
         t.at("they don't match", FadeIn(bad), Create(bc))
 
     def _book(self, box, getR, axes=True):
@@ -1247,8 +1260,8 @@ class Lecture(ScriptedLecture):
     def p_chain_4(self, t):
         self._two_turns()
         try_ = txt("Try it with a book", 38, VEC).move_to([RX + 0.6, 2.1, 0])
-        s = column(txt("cover up, spine on your left", TX), txt("axis 1: right", TX, C1), txt("axis 2: away from you", TX, C2),
-                   txt("axis 3: up", TX, C3), buff=0.4).move_to([RX + 0.4, -0.3, 0])
+        s = column(txt("cover up, spine on the left", TX), txt("axis 1: right", TX, C1), txt("axis 2: away from you", TX, C2),
+                   txt("axis 3: up", TX, C3), buff=0.4).move_to([RX + 0.15, -0.3, 0])
         self.show([], rt=0.4)
         t.at("you can try that", FadeIn(try_))
         t.at("Take a book", FadeIn(self.bk))
@@ -1258,11 +1271,11 @@ class Lecture(ScriptedLecture):
         self.add(self.bax)
 
     def _steps(self, a, b):
-        return column(txt(a, TX), txt(b, TX), buff=0.5).move_to([RX + 0.5, 0.9, 0])
+        return column(txt(a, TX), txt(b, TX), buff=0.5).move_to([RX + 0.1, 0.9, 0])
 
     def p_chain_5(self, t):
         s = self._steps("1.  90° about axis 1", "2.  90° about its own axis 3")
-        s[0][-6:].set_color(C1), s[1][-6:].set_color(C3)
+        s[0][-5:].set_color(C1), s[1][-5:].set_color(C3)
         self.show([], keep=[self.bk, self.bax], rt=0.4)
         t.at("ninety degrees about axis one", FadeIn(s[0]), Indicate(self.bax[0].arrow, color=C1), rt=0.8)
         t.at("the cover comes up", self.k1.animate.set_value(1), rt=2.0)
@@ -1275,7 +1288,7 @@ class Lecture(ScriptedLecture):
         self.show([self.k1.animate.set_value(0), self.k3.animate.set_value(0)], keep=[self.bk, self.bax], rt=1.4)
         self.order = "31"
         s = self._steps("1.  90° about axis 3", "2.  90° about its own axis 1")
-        s[0][-6:].set_color(C3), s[1][-6:].set_color(C1)
+        s[0][-5:].set_color(C3), s[1][-5:].set_color(C1)
         t.at("First ninety degrees", FadeIn(s[0]), rt=0.6)
         t.at("counterclockwise on the table", self.k3.animate.set_value(1), rt=2.0)
         t.at("about its own axis one", FadeIn(s[1]), Indicate(self.bax[0].arrow, color=C1), rt=0.8)
@@ -1388,17 +1401,17 @@ class Lecture(ScriptedLecture):
         v, bk, bax = self._book((-6.4, 0.6, -3.0, 2.8), getR)
         ev = VGroup(DashedLine(v.p(-0.9 * E_BOOK), v.p(1.15 * E_BOOK), color=VEC, stroke_width=6))
         le = tex(r"\mathbf e", color=VEC, size=52).next_to(v.p(1.15 * E_BOOK), RIGHT, buff=0.1)
-        X = RX + 0.55
+        X = RX + 0.4
         e = tex(r"\mathbf e = \tfrac{1}{\sqrt 3}\,(1,\,-1,\,1)", size=52, color=VEC).move_to([X, 2.2, 0])
         ang = tex(r"\varphi = 120^\circ", size=52, color=VEC).move_to([X, 1.25, 0])
         self.show([FadeIn(bk), FadeIn(self.ghost)])
         self.add(bk)
         t.at("the axis one", FadeIn(e), Create(ev), FadeIn(le))
         t.at("The angle is", FadeIn(ang))
-        M = Grid(A_13, size=MS, d=0, dx=0.85, dy=0.68)
+        M = Grid(A_13, size=MS, d=0, dx=0.78, dy=0.68)
         i = Grid([["1"], ["-1"], ["1"]], size=MS, color=VEC, dy=0.68)
         o = Grid([["1"], ["-1"], ["1"]], size=MS, color=VEC, dy=0.68)
-        eq = VGroup(M, i, tex("="), o).arrange(RIGHT, buff=0.25).move_to([X, -0.7, 0])
+        eq = VGroup(M, i, tex("="), o).arrange(RIGHT, buff=0.18).move_to([X, -0.7, 0])
         t.at("check the axis by hand", FadeIn(M), FadeIn(i))
         for k, w in enumerate(("the third number", "then minus the first", "then minus the second")):
             t.at(w, Indicate(M.row(k), color=WHITE, scale_factor=1.1), Indicate(i.e[(2, 0, 1)[k]][0], color=WHITE, scale_factor=1.4), rt=0.8)
@@ -1433,7 +1446,7 @@ class Lecture(ScriptedLecture):
         w[0].move_to([RX, 0.1, 0]), w[1].move_to([RX, -1.7, 0]).align_to(w[0], LEFT)
         t.at("One part lies", GrowArrow(par), FadeIn(w[0]))
         t.at("The other part", GrowArrow(per), FadeIn(w[1]))
-        self.sp = [ax, le, par]
+        self.sp = [ax, le, par, x, lx, per]
 
     def p_euler_7(self, t):
         """Looking down the axis: the across part on its circle, with its two new pieces."""
@@ -1444,7 +1457,7 @@ class Lecture(ScriptedLecture):
         xp = arrow2(o, flat(o, R, 0), GREEN, 8, 0.28)
         ex = arrow2(o, flat(o, R, Q), GREY_B, 6, 0.26)
         lx = tex(r"\mathbf x_\perp", color=GREEN).next_to(flat(o, R, 0), DOWN, buff=0.22).shift(0.35 * LEFT)
-        lex = tex(r"\mathbf e\times\mathbf x_\perp", color=GREY_B).next_to(flat(o, R, Q), UP, buff=0.08).shift(1.25 * RIGHT + .2 * DOWN)
+        lex = tex(r"\mathbf e\times\mathbf x_\perp", color=GREY_B).next_to(flat(o, 0.72 * R, Q), LEFT, buff=0.15)
         new = arrow2(o, flat(o, R, -ph), WHITE, 9, 0.3)
         px, py = o + R * np.cos(ph) * RIGHT, o + R * np.sin(ph) * DOWN
         c_ = Line(o, px, color=GREEN, stroke_width=14).set_opacity(.8)
@@ -1454,7 +1467,8 @@ class Lecture(ScriptedLecture):
                    txt("across the axis:", TX), tex(r"\cos\varphi\ \mathbf x_\perp", size=56, color=GREEN),
                    tex(r"-\,\sin\varphi\ (\mathbf e\times\mathbf x_\perp)", size=56, color=RED), buff=0.35).move_to([RX, 0, 0])
         cap = txt("seen along the axis", TS, GREY_B).move_to([-3.5, -2.9, 0])
-        t.at("doesn't change at all", FadeIn(w[:2]), rt=0.9)
+        t.go("doesn't change at all")
+        self.show([FadeIn(w[:2])], keep=self.sp, rt=0.9)
         t.go("The perpendicular part")
         self.show([FadeIn(circ), FadeIn(dot), FadeIn(xp), FadeIn(lx), FadeIn(cap), FadeIn(w[2])], keep=[w[0], w[1]])
         t.at("After a turn by", GrowArrow(new), rt=1.0)
@@ -1477,8 +1491,8 @@ class Lecture(ScriptedLecture):
         g2 = always_redraw(lambda: ride(o2, 0, -a.get_value()))
         l1, l2 = txt("seen from outside", TX).move_to([-3.4, 2.5, 0]), txt("seen from the ride", TX, VEC).move_to([3.4, 2.5, 0])
         w = txt("the frame turns forwards, the world turns backwards", TX).move_to([0, -2.85, 0])
-        self.show([], rt=0.4)
-        t.at("we use the passive view", FadeIn(g1), FadeIn(l1))
+        t.go("we use the passive view")
+        self.show([FadeIn(g1), FadeIn(l1)])
         t.at("The frame turns forwards", a.animate(rate_func=linear).set_value(1.2), rt=1.8)
         t.at("when you sit in that", FadeIn(g2), FadeIn(l2), rt=0.8)
         t.at("everything outside", a.animate(rate_func=linear).set_value(2.4), rt=1.8)
@@ -1546,8 +1560,8 @@ class Lecture(ScriptedLecture):
         is_ = frame3(v, lambda: 1.1 * M, [None] * 3, AXES, live=False)
         w1, w2 = txt("where it should be", TX, GREYN).move_to([RX, 1.8, 0]), txt("where it is", TX).move_to([RX, 1.0, 0])
         w2.set_color_by_gradient(C1, C2, C3)
-        self.show([], rt=0.4)
-        t.at("where the spacecraft is", FadeIn(is_), FadeIn(w2))
+        self.show([FadeIn(is_)], rt=0.8)
+        t.at("where the spacecraft is", FadeIn(w2), is_.animate(rate_func=there_and_back).scale(1.05), rt=1.0)
         t.at("where it should be", FadeIn(want), FadeIn(w1))
         q = VGroup(txt("How big is the error?", 36, VEC), txt("one number: the angle", TX)).arrange(DOWN, buff=0.35).move_to([RX, -1.0, 0])
         t.at("how big that error", FadeIn(q[0]))
@@ -1708,13 +1722,13 @@ class Lecture(ScriptedLecture):
                   axis_config={"color": GREY_B, "stroke_width": 4, "include_ticks": False}).move_to([-1.6, 0.9, 0])
         c = ax.plot(np.sin, x_range=[0, PI], color=GREEN, stroke_width=8)
         lab = tex(r"\sin\varphi", color=GREEN, size=52).move_to(ax.c2p(PI / 2, 0.72))
-        l0, l1 = tex("0^\\circ", size=MS).next_to(ax.c2p(0, 0), DOWN, buff=0.2), tex("180^\\circ", size=MS).next_to(ax.c2p(PI, 0), DOWN, buff=0.2)
+        l0, l1 = tex("0^\\circ", size=MS).next_to(ax.c2p(0, 0), DOWN, buff=0.2), tex("180^\\circ", size=MS).next_to(ax.c2p(PI, 0), DOWN, buff=0.45)
         self.show([FadeIn(ax), FadeIn(l0), FadeIn(l1), Create(c), FadeIn(lab)], rt=1.4)
         z = Circle(0.35, color=RED, stroke_width=6).move_to(ax.c2p(PI, 0))
         t.at("one hundred and eighty", Create(z))
         w = txt("the axis disappears from the difference", TX, RED).move_to([0, -1.7, 0])
         t.at("the axis disappears", FadeIn(w))
-        w2 = txt("the lesson and the grader cover both cases", TX).move_to([0, -2.6, 0])
+        w2 = txt("the lesson text shows both cases", TX).move_to([0, -2.6, 0])
         t.at("The lesson text", FadeIn(w2))
 
     def p_back_11(self, t):
@@ -1722,7 +1736,7 @@ class Lecture(ScriptedLecture):
         b = tex(r"\varphi = \arccos(\cdots)", size=60, color=GREY_B).move_to([0, -1.4, 0])
         self.show([], rt=0.4)
         t.at("use the sine", FadeIn(f))
-        t.at("never the inverse cosine", FadeIn(b), Create(Cross(b, stroke_color=RED, stroke_width=7)), rt=1.2)
+        t.at("never the inverse cosine", FadeIn(b), Create(strike(b)), rt=1.2)
 
     # ============================================================ recap
     def p_recap_1(self, t):

@@ -1,1295 +1,1321 @@
-"""m01.L2 - Euler angles and gimbal lock (animated lecture).
+"""m01.L2 - Euler angles and gimbal lock: the pictures.
 
-Built on the approved L1 lecture (same layout grid, helpers and colours):
-
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
-
-Rules kept by the code (as in L1):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the
-  narration uses (asserted below);
-- after every animation a layout check reports content outside the grid,
-  text below the phone minimum sizes and lines thinner than 4.
+The words are in L2_euler_angles.script.md. Each method ``p_<chapter>_<n>``
+draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
 
 Examiner rule: this lecture does not show the multiplied-out 3-2-1 matrix
 (derivation D2), the inverse rate map (derivation D3) or which elements give
-the angles back (drills). It points to them instead. Reference matrices are
-checked against scipy here, not written out.
+the angles back (drills). Angles are read back with scipy, not written out.
 
-Course conventions (M&C): passive attitude matrix, r_B = A_BN r_N,
-A_BN = R1(phi) R2(theta) R3(psi) with yaw psi, pitch theta, roll phi.
-Every cited narration block is listed in L2_euler_angles.sources.md.
+Conventions (M&C): passive attitude matrix, r_B = A_BN r_N, with
+A_BN = R1(phi) R2(theta) R3(psi): yaw psi, pitch theta, roll phi. Axis 1 is the
+nose of the paper plane, axis 2 the right wing, axis 3 points down.
+Sources: L2_euler_angles.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
 from scipy.spatial.transform import Rotation as _Rot
 
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 col_vector, course_map, matrix_tex)
+from gnclab.lecture_anim import course_map
+from gnclab.lecture_kit import *
 
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
+# ---------------------------------------------------------------------------- numbers
+D = DEGREES
 
 
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
+def A321(y, p, r):
+    """A_BN from yaw, pitch, roll in radians: the first turn stands on the right (M&C Eq. 2.164, renamed)."""
+    return R1(r) @ R2(p) @ R3(y)
 
 
-GREYN = GREY_B                    # reference frame N
-C1, C2, C3 = RED, GREEN, BLUE     # axes 1, 2, 3 (roll, pitch, yaw)
-VEC = YELLOW                      # vectors, highlights
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-
-
-# ----------------------------------------------------------------------------
-# math (numpy only)
-# ----------------------------------------------------------------------------
-
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
-
-
-def skew(e):
-    return np.array([[0, -e[2], e[1]], [e[2], 0, -e[0]], [-e[1], e[0], 0]], float)
-
-
-def A_ax(e, th):
-    """M&C Eq. (2.108)."""
-    e = unit(e)
-    return np.cos(th) * np.eye(3) - np.sin(th) * skew(e) + (1 - np.cos(th)) * np.outer(e, e)
-
-
-def R1(a):
-    return A_ax([1, 0, 0], a)
-
-
-def R2(a):
-    return A_ax([0, 1, 0], a)
-
-
-def R3(a):
-    return A_ax([0, 0, 1], a)
-
-
-def A321(psi, th, ph):
-    """A_BN = R1(roll) R2(pitch) R3(yaw), first turn on the right (M&C Eq. 2.164, renamed)."""
-    return R1(ph) @ R2(th) @ R3(psi)
-
-
-# M&C Eq. (2.164), middle line: the three elementary factors
-assert np.allclose(R3(0.3), [[np.cos(0.3), np.sin(0.3), 0], [-np.sin(0.3), np.cos(0.3), 0], [0, 0, 1]])
-assert np.allclose(R2(0.3), [[np.cos(0.3), 0, -np.sin(0.3)], [0, 1, 0], [np.sin(0.3), 0, np.cos(0.3)]])
-assert np.allclose(R1(0.3), [[1, 0, 0], [0, np.cos(0.3), np.sin(0.3)], [0, -np.sin(0.3), np.cos(0.3)]])
-# the same 3-2-1 attitude from an independent library (passive matrix = transpose of scipy's active one)
-for _a in [(40, 30, 20), (-120, 70, 150), (10, -80, -30)]:
+for _a in [(40, 30, 20), (-120, 70, 150), (10, -80, -30)]:      # an independent library (scipy is active: transpose)
     assert np.allclose(A321(*np.radians(_a)), _Rot.from_euler("ZYX", _a, degrees=True).as_matrix().T)
 
 
-def r2(x, nd=2):
-    return float(np.round(x, nd)) + 0.0
+def angles(A):
+    """Yaw, pitch, roll in degrees."""
+    return _Rot.from_matrix(np.asarray(A).T).as_euler("ZYX", degrees=True)
 
 
-# chapter 1: yaw 40, pitch 30, roll 20 (deg); r_N from lesson 1
-PSI, TH, PH = 40 * DEGREES, 30 * DEGREES, 20 * DEGREES
+PSI, TH, PH = 40 * D, 30 * D, 20 * D
 A_EX = A321(PSI, TH, PH)
 R_N = np.array([0.60, 0.80, 0.90])
-R_1 = R3(PSI) @ R_N
-R_2 = R2(TH) @ R_1
-R_B = R1(PH) @ R_2
-assert np.allclose(R_B, A_EX @ R_N)
-assert np.allclose(np.round(R_1, 2), [0.97, 0.23, 0.90])
-assert np.allclose(np.round(R_2, 2), [0.39, 0.23, 1.27])
-assert np.allclose(np.round(R_B, 2), [0.39, 0.65, 1.11])
-A_123 = R3(PSI) @ R2(TH) @ R1(PH)             # roll first, yaw last (the 1-2-3 sequence)
-assert np.linalg.norm(A_123[0] - A_EX[0]) > 0.3  # b1 clearly elsewhere
-
-# chapter 2: atan2 versus arctan(y/x)
-Y1, X1 = np.sin(150 * DEGREES), np.cos(150 * DEGREES)
-assert (r2(Y1), r2(X1)) == (0.5, -0.87)
-assert round(np.degrees(np.arctan(Y1 / X1))) == -30 and round(np.degrees(np.arctan2(Y1, X1))) == 150
-Y2, X2 = np.sin(-150 * DEGREES), np.cos(-150 * DEGREES)
-assert (r2(Y2), r2(X2)) == (-0.5, -0.87)
-assert round(np.degrees(np.arctan(Y2 / X2))) == 30 and round(np.degrees(np.arctan2(Y2, X2))) == -150
+STEPS = [R_N, R3(PSI) @ R_N]
+STEPS.append(R2(TH) @ STEPS[1])
+STEPS.append(R1(PH) @ STEPS[2])
+assert np.allclose(STEPS[3], A_EX @ R_N)
+assert np.allclose(np.round(STEPS, 2), [[.60, .80, .90], [.97, .23, .90], [.39, .23, 1.27], [.39, .65, 1.11]])
+A_123 = R3(PSI) @ R2(TH) @ R1(PH)                                # the same angles, roll first and yaw last
+assert np.linalg.norm(A_123[0] - A_EX[0]) > 0.3
+# atan2 against the inverse tangent
+for _q, _t in ((150, -30), (-150, 30)):
+    _y, _x = np.sin(_q * D), np.cos(_q * D)
+    assert round(np.degrees(np.arctan(_y / _x))) == _t and round(np.degrees(np.arctan2(_y, _x))) == _q
 
 
-# chapter 3: the rate map omega = M [psi_dot, theta_dot, phi_dot]^T (lesson / M&C Eq. 3.34, renamed)
 def M_rates(th, ph):
+    """omega_B = M [yaw rate, pitch rate, roll rate] (M&C Eq. 3.34, renamed)."""
     e = np.eye(3)
     return np.column_stack([R1(ph) @ R2(th) @ e[2], R1(ph) @ e[1], e[0]])
 
 
-YAW_B = M_rates(TH, PH) @ [1.0, 0, 0]              # pure yaw rate, 1 deg/s
-assert np.allclose(YAW_B, A_EX[:, 2])               # = third column of A_BN = n3 in B
-assert np.allclose(np.round(YAW_B, 2), [-0.50, 0.30, 0.81])
+YAW_B = M_rates(TH, PH) @ [1.0, 0, 0]                            # only yaw changes, 1 deg/s
+assert np.allclose(np.round(YAW_B, 2), [-0.50, 0.30, 0.81]) and abs(YAW_B @ YAW_B - 1) < 1e-12
+assert np.allclose(YAW_B, A_EX @ [0, 0, 1])                      # it is n3, seen from the body
 for _t in np.radians([0, 30, 60, 80, 89]):
-    assert abs(abs(np.linalg.det(M_rates(_t, PH))) - abs(np.cos(_t))) < 1e-12   # |det M| = |cos theta|
-
-# chapter 4: fixed body rate, pitch rising (deg/s); computed by solving M x = omega
-W_FIX = np.array([0.3, 0.4, 0.5])
+    assert abs(abs(np.linalg.det(M_rates(_t, PH))) - np.cos(_t)) < 1e-12
+W_FIX = np.array([0.3, 0.4, 0.5])                                # a small constant body rate, deg/s
 
 
 def yaw_rate(th_deg):
     return np.linalg.solve(M_rates(np.radians(th_deg), PH), W_FIX)[0]
 
 
-RATE_PTS = {60: yaw_rate(60), 80: yaw_rate(80), 89: yaw_rate(89)}
-assert (r2(RATE_PTS[60], 1), r2(RATE_PTS[80], 1), round(RATE_PTS[89])) == (1.2, 3.5, 35)
-assert abs(yaw_rate(0)) < 1.0                        # "under one degree per second" at zero pitch
-assert abs(yaw_rate(89.0) * np.cos(np.radians(89.0)) - yaw_rate(60) * np.cos(np.radians(60))) < 1e-9  # ~ 1/cos
-# lock: at pitch 90 the roll axis b1 lies on the yaw axis line (n3)
-assert np.allclose(A321(PSI, PI / 2, PH)[0], [0, 0, -1])
+assert (r2(yaw_rate(60), 1), r2(yaw_rate(80), 1), round(yaw_rate(89))) == (1.2, 3.5, 35)
+assert np.allclose(A321(PSI, PI / 2, PH)[0], [0, 0, -1])         # at 90 deg of pitch the nose is on the yaw axis
+SEQ = [f"{a}{b}{c}" for a in "123" for b in "123" for c in "123" if a != b and b != c]
+assert len(SEQ) == 12 and sum(len(set(s)) == 3 for s in SEQ) == 6
+
+NAMES = ["yaw", "pitch", "roll"]
+GRK = [r"\psi", r"\theta", r"\varphi"]
+YPR = [C3, C2, C1]                                               # yaw is about axis 3, pitch 2, roll 1
 
 
-# ----------------------------------------------------------------------------
-# number formats
-# ----------------------------------------------------------------------------
-
-def fnum(x, d=2):
-    x = r2(x, d)
-    return ("-" if x < 0 else r"\phantom{-}") + f"{abs(x):.{d}f}"
+def flat(o, L, a):
+    return np.asarray(o) + L * np.array([np.cos(a), np.sin(a), 0])
 
 
-def colv(vals, d=2, **kw):
-    body = r" \\ ".join(fnum(v, d) for v in vals)
-    return MathTex(r"\left[\,\begin{array}{r}" + body + r"\end{array}\,\right]", **kw)
+# ---------------------------------------------------------------------------- the paper plane
+_W = np.diag([1.0, -1.0, -1.0])
 
 
-# ----------------------------------------------------------------------------
-# orthographic 3-D projection (as in L1)
-# ----------------------------------------------------------------------------
+class DView(View):
+    """A camera for frames whose third axis points down."""
 
-class View:
-    def __init__(self, az=40, el=20):
-        self.az, self.el = az * DEGREES, el * DEGREES
-        self.s, self.o = 1.0, np.zeros(3)
+    @property
+    def toward(self):
+        return super().toward @ _W
 
     def raw(self, v):
-        ca, sa, ce, se = np.cos(self.az), np.sin(self.az), np.cos(self.el), np.sin(self.el)
-        v = np.asarray(v, float)
-        return np.array([-sa * v[0] + ca * v[1], -se * ca * v[0] - se * sa * v[1] + ce * v[2], 0.0])
-
-    def p(self, v):
-        return self.o + self.s * self.raw(v)
-
-    def fit(self, pts, box, pad=0.6, smax=3.0):
-        P = np.array([self.raw(v) for v in pts])
-        w, h = np.ptp(P[:, 0]), np.ptp(P[:, 1])
-        bw, bh = box[1] - box[0] - 2 * pad, box[3] - box[2] - 2 * pad
-        self.s = min(bw / max(w, 1e-6), bh / max(h, 1e-6), smax)
-        c = (P.min(0) + P.max(0)) / 2
-        self.o = center_of(box) - self.s * c
-        return self
+        return super().raw(np.asarray(v, float) @ _W)
 
 
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
+class DSolid(Solid):
+    LIGHT = unit([0.4, -0.3, -0.9])
 
 
-def place_label(lab, tip, d, gap=0.1):
-    n = np.linalg.norm(d[:2])
-    d = d / n if n > 1e-3 else UP
-    r = 0.5 * (lab.width * abs(d[0]) + lab.height * abs(d[1]))
-    lab.move_to(tip + d * (gap + r))
+def paper_plane(view, getA, k=1.0, live=True):
+    nose, kl, kr = [1.0, 0, 0], [-0.75, -0.07, 0], [-0.75, 0.07, 0]
+    lw, rw, keel = [-0.75, -0.72, -0.08], [-0.75, 0.72, -0.08], [-0.75, 0, 0.3]
+    f = []
+    for tri, col in (((nose, kl, lw), "#eef1f5"), ((nose, rw, kr), "#eef1f5"), ((nose, keel, kl), "#b9c3d0"),
+                     ((nose, kr, keel), "#b9c3d0")):
+        p = np.array(tri, float)
+        n = unit(np.cross(p[1] - p[0], p[2] - p[0]))
+        f += [(p, n, col), (p, -n, col)]
+    return DSolid(view, getA, f, k, live)
 
 
-class Vec3(VGroup):
-    def __init__(self, view, getv, color, label=None, size=MS, sw=SW, tip=0.24, opacity=1.0,
-                 loff=(0, 0, 0), base=None, live=True, text=False):
-        super().__init__()
-        self.view, self.getv, self.col, self.sw, self.tip, self.op = view, getv, color, sw, tip, opacity
-        self.base = base or (lambda: np.zeros(3))
-        self.loff = np.array(loff, float)
-        self.arrow = arrow2(ORIGIN, RIGHT, color, opacity=opacity)
-        self.add(self.arrow)
-        if label:
-            self.lab = Text(label, font_size=TS, color=color) if text else MathTex(label, font_size=size, color=color)
-            self.add(self.lab)
-        else:
-            self.lab = None
-        self.refresh()
-        if live:
-            self.add_updater(lambda m: m.refresh())
-
-    def refresh(self):
-        b0 = np.asarray(self.base(), float)
-        v = np.asarray(self.getv(), float)
-        a, b = self.view.p(b0), self.view.p(b0 + v)
-        op = float(self.arrow.get_stroke_opacity())
-        self.arrow.become(arrow2(a, b, self.col, self.sw, self.tip))
-        self.arrow.set_opacity(op)
-        if self.lab is not None:
-            place_label(self.lab, b, b - a)
-            self.lab.shift(self.loff)
-        return self
-
-
-def frame3(view, getR, labels, colors, length=1.0, sw=SW, opacity=1.0, loffs=None, live=True, size=MS):
-    loffs = loffs or [(0, 0, 0)] * 3
-    return VGroup(*[Vec3(view, (lambda i=i: length * np.asarray(getR())[i]), colors[i], labels[i] or None,
-                         size=size, sw=sw, opacity=opacity, loff=loffs[i], live=live) for i in range(3)])
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def sphere_pts(r=1.0, n=14):
-    out = []
-    for a in np.linspace(0, TAU, n, endpoint=False):
-        for b in np.linspace(-PI / 2, PI / 2, 7):
-            out.append(r * np.array([np.cos(b) * np.cos(a), np.cos(b) * np.sin(a), np.sin(b)]))
-    return out
-
-
-def ring3(view, u, v, r, color, sw=6):
-    pts = [view.p(r * (np.cos(t) * np.asarray(u) + np.sin(t) * np.asarray(v))) for t in np.linspace(0, TAU, 73)]
-    return VMobject(color=color, stroke_width=sw).set_points_smoothly(pts)
-
-
-def gimbal(view, getang, radii=(2.0, 1.55, 1.1), sw=6):
-    """Three nested gimbal rings: outer turns about n3 (yaw), middle about its axis 2
-    (pitch), inner about its axis 1 (roll); a small body frame on the platform."""
-    r0, r1, r2_ = radii
-
-    def build():
-        psi, th, ph = getang()
-        F1 = R3(psi)
-        F2 = R2(th) @ F1
-        F3 = R1(ph) @ F2
-        n3 = np.array([0, 0, 1.0])
-        g = VGroup()
-        g.add(Line(view.p(-(r0 + 0.45) * n3), view.p(-r0 * n3), color=GREY_B, stroke_width=6),
-              Line(view.p(r0 * n3), view.p((r0 + 0.45) * n3), color=GREY_B, stroke_width=6))
-        g.add(ring3(view, F1[1], F1[2], r0, C3, sw))
+def rings(v, y, p, r, k=1.0, platform=True):
+    """A platform in three rings. The platform stays; the outer ring is fixed to the spacecraft."""
+    F1 = R3(y)
+    F2 = R2(p) @ F1
+    F3 = R1(r) @ F2
+    back, front = VGroup(), VGroup()
+    for (u, w), rad, col in (((F1[2], F1[1]), 1.0, C3), ((F2[1], F2[0]), 1.36, C2), ((F3[0], F3[2]), 1.72, C1)):
+        q0 = np.arctan2(w @ v.toward, u @ v.toward)
+        for g, a0, op in ((front, q0 - PI / 2, 1.0), (back, q0 + PI / 2, 0.45)):
+            pts = [v.p(k * rad * (np.cos(q) * u + np.sin(q) * w)) for q in np.linspace(a0, a0 + PI, 28)]
+            g.add(VMobject(color=col, stroke_width=11).set_points_smoothly(pts).set_stroke(opacity=op))
+    for ax, a, b, col in ((F1[2], 0.3, 1.0, C3), (F1[1], 1.0, 1.36, C2), (F2[0], 1.36, 1.72, C1)):
         for s in (1, -1):
-            g.add(Line(view.p(s * r1 * F1[1]), view.p(s * r0 * F1[1]), color=C2, stroke_width=6))
-        g.add(ring3(view, F2[0], F2[1], r1, C2, sw))
-        for s in (1, -1):
-            g.add(Line(view.p(s * r2_ * F2[0]), view.p(s * r1 * F2[0]), color=C1, stroke_width=6))
-        g.add(ring3(view, F3[0], F3[2], r2_, C1, sw))
-        for i, c in enumerate((C1, C2, C3)):
-            g.add(arrow2(view.p([0, 0, 0]), view.p(0.75 * F3[i]), c, 5, 0.16))
-        return g
-    return always_redraw(build)
+            (front if s * ax @ v.toward > 0 else back).add(
+                Line(v.p(k * a * s * ax), v.p(k * b * s * ax), color=col, stroke_width=7))
+    out = VGroup(back)
+    if platform:
+        out.add(DSolid(v, lambda: np.eye(3), box_faces((0, 0, 0), (0.6, 0.6, 0.6), "#d9dee6"), k, live=False))
+    return out.add(front)
 
 
-# ----------------------------------------------------------------------------
-# the lecture
-# ----------------------------------------------------------------------------
+def globe(c, R, az=-60, el=25, step=30, color=GREY_B):
+    """Longitude and latitude lines of a sphere (the side we see)."""
+    v = View(az, el).at(c, R)
+    g = VGroup(Circle(R, color=BLUE_D, stroke_width=4, fill_color="#12304f", fill_opacity=1).move_to([c[0], c[1], 0]))
 
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m01.L2"
-    title = "Euler angles and gimbal lock"
-
-    # -- checks (as in L1) ---------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def _layout_check(self):
-        from gnclab.visual_audit import TEXT_TYPES, _label, _visible
-        for top in self.mobjects:
-            if top is self._cite_mob or not _visible(top):
-                continue
-            head = getattr(top, "is_heading", False) or any(getattr(x, "is_heading", False) for x in self._headings
-                                                             if top in x.get_family())
-
-            def walk(m, small_ok=False):
-                small_ok = small_ok or getattr(m, "small_ok", False) or m in self._small
-                if not _visible(m):
-                    return
-                if isinstance(m, TEXT_TYPES):
-                    l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
-                    if head:
-                        if b < HEAD_Y0 - 0.02 or t > HEAD_Y1 + 0.02:
-                            self._find(f"layout: heading '{_label(m)}' leaves the heading band")
-                    elif l < CX0 - 0.02 or r > CX1 + 0.02 or b < CY0 - 0.02 or t > CY1 + 0.02:
-                        self._find(f"layout: '{_label(m)}' leaves the content area")
-                    fs = m.font_size
-                    lim = 30 if isinstance(m, (Text, MarkupText)) else 44
-                    if fs < lim - 0.6 and not small_ok and not head:
-                        self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
-                    return
-                if not m.submobjects and isinstance(m, VMobject) and len(m.points):
-                    if not head:
-                        P = m.points
-                        if P[:, 0].min() < CX0 - 0.05 or P[:, 0].max() > CX1 + 0.05 or \
-                                P[:, 1].min() < CY0 - 0.05 or P[:, 1].max() > CY1 + 0.05:
-                            self._find(f"layout: a {type(m).__name__} leaves the content area "
-                                       f"(x {P[:, 0].min():.2f}..{P[:, 0].max():.2f}, y {P[:, 1].min():.2f}..{P[:, 1].max():.2f})")
-                    if m.get_stroke_width() > 0 and float(np.max(m.get_stroke_opacities())) > 0.05 \
-                            and m.get_stroke_width() < 3.9 and float(np.max(m.get_fill_opacities())) < 0.05:
-                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < 4")
-                for s in m.submobjects:
-                    walk(s, small_ok)
-            walk(top)
-
-    # -- timing helpers (as in L1) -------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_turns()
-        self.ch_back()
-        self.ch_rates()
-        self.ch_lock()
-        self.ch_noescape()
-        self.ch_recap()
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 1 · about 9 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.move_to([0, 0, 0]).align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
-        ang = [ValueTracker(0), ValueTracker(0), ValueTracker(0)]
-        get = lambda: (ang[0].get_value() * DEGREES, ang[1].get_value() * DEGREES, ang[2].get_value() * DEGREES)
-        vg = View(55, 22)
-        vg.fit(sphere_pts(2.45), (1.2, CX1, CY0, 0.9), pad=0.05)
-        gim = gimbal(vg, get)
-        cap = VGroup(Text("gimbal platform (sketch)", font_size=TX),
-                     Text("three gimbals", font_size=TX, color=VEC)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        cap.move_to([-3.6, -1.6, 0]).align_to([CX0 + 0.4, 0, 0], LEFT)
-        txt = ("Welcome to lesson two. Apollo's guidance platform hung inside three gimbals. Its designers knew "
-               "that such a platform can run into gimbal lock. Their plan was to avoid it with "
-               "operational procedures, and with a warning of approaching trouble.")
-        with self.S(txt, cite="NASA TN D-8227 (Holley et al. 1976), p. 5") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(gim), FadeIn(cap[0]), run_time=1.5)
-            self.play(FadeIn(cap[1]), ang[0].animate(rate_func=smooth).set_value(35), run_time=1.6)
-            self.at(t, T[2][0])
-            self.play(ang[1].animate(rate_func=smooth).set_value(25), run_time=1.8)
-            self.play(ang[2].animate(rate_func=smooth).set_value(30), run_time=max(1.5, min(3.0, t.remaining - 0.6)))
-
-        opts = VGroup(VGroup(Text("4 gimbals", font_size=TX, color=GREY_B), Text("no lock", font_size=TX, color=GREY_B)
-                             ).arrange(DOWN, aligned_edge=LEFT, buff=0.15),
-                      VGroup(Text("3 gimbals", font_size=TX, color=WHITE),
-                             Text("simpler, lighter, cheaper", font_size=TX, color=VEC)
-                             ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)).arrange(DOWN, aligned_edge=LEFT, buff=0.7)
-        opts.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.4, 0], UP)
-        near = Text("pitch near 90°: almost locked", font_size=TX, color=RED)
-        near.align_to([CX0 + 0.3, 0, 0], LEFT).move_to([near.get_center()[0], -1.9, 0])
-        txt = ("Four gimbals would have avoided the problem. Apollo used three, because three were simpler, "
-               "lighter and cheaper. In this lecture, you find out where the lock comes from.")
-        with self.S(txt, cite="NASA TN D-8227 (Holley et al. 1976), p. 5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(opts[0])], keep=[gim], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(opts[1]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(ang[1].animate(rate_func=smooth).set_value(82), FadeIn(near), run_time=2.0)
-
-        # where we are ------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is where you are. Module one, lesson two. Lesson one gave you the attitude matrix. "
-               "Quaternions come next, and in Module six they carry the attitude filter.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[1], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Indicate(lessons[0], color=WHITE, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[2], color=WHITE, scale_factor=1.08), run_time=1.4)
-            self.play(Circumscribe(mods[5], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.6)
-
-        # recap of lesson 1 -----------------------------------------------------
-        h_back = band_title("From lesson 1")
-        th = self.l1_thumbs()
-        txt = ("A quick look back at lesson one. r in B equals A B N times r in N. Each row of A B N is one body "
-               "axis, written in N. And chains read right to left, so the newest turn stands on the left.")
-        with self.S(txt, cite="M&C §2.8, p. 40, Eq. (2.99); §2.4, pp. 26–27, Eqs. (2.45), (2.47)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
-
-        # goals -----------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ build $A_{BN}$ from yaw, pitch and roll", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ read the angles back, quadrant included", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ explain why the angle rates blow up at $90^\circ$ pitch", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. Build the attitude matrix from yaw, pitch and roll. Read the "
-               "angles back, without losing the quadrant. And explain why the angle rates blow up at ninety "
-               "degrees of pitch.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The route")
-        route = agenda(["Three turns in a row", "Reading the angles back", "How the angles move",
-                        "Gimbal lock", "No way around it", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l1_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def box(i):
-            x0 = CX0 + cw * i
-            return (x0 + 0.4, x0 + cw - 0.4, -1.4, CY1 - 0.2)
-
-        def cap(i, mob):
-            x0 = CX0 + cw * i
-            assert mob.width < cw - 0.1, mob.width
-            return mob.move_to([x0 + cw / 2, -2.3, 0])
-
-        A30 = R3(30 * DEGREES)
-        v = View(40, 20).fit([np.zeros(3), R_N] + [np.eye(3)[k] for k in range(3)] + [A30[k] for k in range(3)],
-                             box(0), pad=0.1)
-        g = VGroup(frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, sw=5, live=False),
-                   frame3(v, lambda: A30, [None] * 3, [C1, C2, C3], sw=6, live=False),
-                   Vec3(v, lambda: R_N, VEC, None, sw=8, live=False))
-        out.append(VGroup(g, cap(0, MathTex(r"\mathbf r_B = A_{BN}\,\mathbf r_N", font_size=MS))))
-        v = View(60, 40).fit([np.zeros(3)] + [np.eye(3)[k] for k in range(3)] + [A30[k] for k in range(3)],
-                             box(1), pad=0.1)
-        g = VGroup(frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, sw=5, live=False),
-                   frame3(v, lambda: A30, [None] * 3, [C1, C2, C3], sw=6, live=False))
-        out.append(VGroup(g, cap(1, MathTex(r"\text{row } i = \mathbf b_i \text{ in } N", font_size=MS))))
-        x0 = CX0 + 2 * cw
-        g = VGroup()
-        for k, a in enumerate([0, 45, 90]):
-            vv = View(40, 20)
-            R = A_ax(unit([0.2, 0.3, 1]), a * DEGREES)
-            xc = x0 + cw / 2 + (k - 1) * 1.35
-            vv.fit([np.zeros(3)] + [R[j] for j in range(3)], (xc - 0.55, xc + 0.55, -0.6, 1.6), pad=0.0)
-            g.add(frame3(vv, lambda R=R: R, [None] * 3, [C1, C2, C3], sw=5, live=False))
-        out.append(VGroup(g, cap(2, MathTex(r"A_{HF} = A_{HG}\,A_{GF}", font_size=MS))))
-        return out
-
-    # ==================================================================
-    # 1 · Three turns in a row
-    # ==================================================================
-    def turn_view(self, box, pad=0.5):
-        v = View(35, 20)
-        pts = [np.zeros(3)] + [1.25 * np.eye(3)[i] for i in range(3)]
-        for s in np.linspace(0, 1, 6):
-            for M in (R3(s * PSI), R2(s * TH) @ R3(PSI), A321(PSI, TH, s * PH), R1(s * PH),
-                      R2(s * TH) @ R1(PH), A_123 if s == 1 else R3(s * PSI) @ R2(TH) @ R1(PH)):
-                pts += [M[i] for i in range(3)]
-        return v.fit(pts, box, pad=pad)
-
-    def ch_turns(self):
-        h = self.heading("1 · Three turns in a row")
-        ty, tp, tr = ValueTracker(0), ValueTracker(0), ValueTracker(0)
-        getR = lambda: R1(tr.get_value() * PH) @ R2(tp.get_value() * TH) @ R3(ty.get_value() * PSI)
-        v = self.turn_view(LBOX)
-        LN = 1.25
-        N = frame3(v, lambda: np.eye(3), [r"\mathbf n_1", r"\mathbf n_2", r"\mathbf n_3"], [GREYN] * 3,
-                   length=LN, sw=5)
-        B = frame3(v, getR, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3])
-        for vec in B:
-            vec.lab.set_opacity(0)
-        steps = VGroup(Tex(r"yaw $\psi$: axis 3", font_size=MS, color=C3),
-                       Tex(r"pitch $\theta$: new axis 2", font_size=MS, color=C2),
-                       Tex(r"roll $\phi$: newest axis 1", font_size=MS, color=C1)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        steps.move_to([RX, 1.6, 0])
-        txt = ("Picture a spacecraft that points at the Earth. Its attitude is often described by three angles, "
-               "one turn after another. Each turn is about an axis of the frame you have just reached, not "
-               "of the original frame.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 52, 55, Eq. (2.152)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(N)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(B), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Indicate(B, color=WHITE, scale_factor=1.0), run_time=1.5)
-
-        txt = ("Watch the three two one sequence. First yaw, about axis three. Then pitch, about the new axis two. "
-               "Finally roll, about the newest axis one.")
-        with self.S(txt, cite="M&C §2.9.6, p. 55") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(steps[0]), Indicate(B[2].arrow, color=C3, scale_factor=1.1), run_time=0.9)
-            self.play(ty.animate(rate_func=smooth).set_value(1), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(steps[1]), Indicate(B[1].arrow, color=C2, scale_factor=1.1), run_time=0.9)
-            self.play(tp.animate(rate_func=smooth).set_value(1), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(steps[2]), Indicate(B[0].arrow, color=C1, scale_factor=1.1), run_time=0.9)
-            self.play(tr.animate(rate_func=smooth).set_value(1), *[vec.lab.animate.set_opacity(1) for vec in B],
-                      run_time=max(1.0, min(1.5, t.remaining - 0.7)))
-
-        boxes = VGroup(*[Square(0.8, color=c, stroke_width=5) for c in (C1, C2, C3)]).arrange(RIGHT, buff=0.2)
-        qs = VGroup(*[MathTex("?", font_size=MS, color=VEC).move_to(b) for b in boxes])
-        lhs = MathTex(r"A_{BN} =", font_size=MT)
-        form0 = VGroup(lhs, boxes).arrange(RIGHT, buff=0.25).move_to([RX, -0.7, 0])
-        qs.become(VGroup(*[MathTex("?", font_size=MS, color=VEC).move_to(b) for b in boxes]))
-        with self.S("Before I write the matrix, here is a question. Which turn stands on the right?",
-                    tone="question") as t:
-            self.seq(t, [([FadeIn(form0), FadeIn(qs)], 1.2)])
-        self.wait(PAUSE)
-
-        form = MathTex(r"A_{BN}", "=", r"R_1(\phi)", r"\,R_2(\theta)", r"\,R_3(\psi)", font_size=MT)
-        form[2].set_color(C1)
-        form[3].set_color(C2)
-        form[4].set_color(C3)
-        form.move_to([RX, -0.7, 0])
-        rl = CurvedArrow(form[4].get_bottom() + 0.15 * DOWN, form[2].get_bottom() + 0.15 * DOWN, angle=-0.9,
-                         color=VEC, stroke_width=5, tip_length=0.22)
-        rlt = Text("first turn on the right", font_size=TS, color=VEC).next_to(rl, DOWN, buff=0.15)
-        txt = ("The yaw turn does, because it comes first. A B N equals R one of roll, times R two of pitch, times "
-               "R three of yaw. It is the chain rule from lesson one.")
-        with self.S(txt, cite="M&C §2.9.6, p. 55, Eq. (2.164); §2.4, p. 27, Eq. (2.47)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(qs[2]), ReplacementTransform(boxes[2], form[4]), Indicate(steps[0], color=C3),
-                      run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeOut(qs[:2]), ReplacementTransform(lhs, VGroup(form[0], form[1])),
-                      ReplacementTransform(boxes[1], form[3]), ReplacementTransform(boxes[0], form[2]), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(Create(rl), FadeIn(rlt), run_time=1.5)
-
-        vecf = MathTex(r"\mathbf r_B", "=", r"R_1", r"\,R_2", r"\,R_3", r"\,\mathbf r_N", font_size=MT)
-        vecf[2].set_color(C1)
-        vecf[3].set_color(C2)
-        vecf[4].set_color(C3)
-        vecf.move_to([RX, -2.6, 0])
-        with self.S("In plain words, the first turn acts first on the vector. So it stands next to the vector, on "
-                    "the right.", cite="M&C §2.4, p. 27, Eq. (2.47)", tone="plain") as t:
-            self.seq(t, [(FadeIn(vecf), 1.2), (Indicate(VGroup(vecf[4], vecf[5]), color=VEC, scale_factor=1.25), 1.6)])
-
-        # worked example (full width)
-        xs = [-5.3, -1.77, 1.77, 5.3]
-        cols = [colv(x, font_size=MS) for x in (R_N, R_1, R_2, R_B)]
-        for c, x in zip(cols, xs):
-            c.move_to([x, 0.1, 0])
-        cols[0].set_color(GREYN)
-        cols[3].set_color(C3)
-        tops = VGroup(MathTex(r"\mathbf r_N", font_size=MT, color=GREYN).move_to([xs[0], 1.5, 0]),
-                      MathTex(r"\mathbf r_B", font_size=MT, color=C3).move_to([xs[3], 1.5, 0]))
-        arrs, alabs, names = [], [], []
-        for k, (nm, deg, c) in enumerate([("R_3", 40, C3), ("R_2", 30, C2), ("R_1", 20, C1)]):
-            a = arrow2(cols[k].get_right() + 0.15 * RIGHT, cols[k + 1].get_left() + 0.15 * LEFT, c, 6, 0.22)
-            arrs.append(a)
-            alabs.append(MathTex(rf"{nm}({deg}^\circ)", font_size=MS, color=c).move_to([a.get_center()[0], 1.5, 0]))
-            names.append(Text(["yaw", "pitch", "roll"][k], font_size=TS, color=c).next_to(a, DOWN, buff=0.3))
-        title = Text("yaw 40°, pitch 30°, roll 20°", font_size=TX, color=WHITE).move_to([0, 2.3, 0])
-        txt = ("Let's push a vector through, with yaw forty, pitch thirty, and roll twenty degrees. Start with "
-               "r in N. Yaw gives the first new set of numbers. Pitch gives the second. Roll gives r in B.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(title)], keep=[h], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cols[0]), FadeIn(tops[0]), run_time=1.0)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 2][0] - 0.2))
-                self.play(GrowArrow(arrs[k]), FadeIn(alabs[k]), FadeIn(names[k]), run_time=0.6)
-                self.play(FadeIn(cols[k + 1], shift=0.2 * RIGHT), *( [FadeIn(tops[1])] if k == 2 else []),
-                          run_time=0.7)
-
-        # notation trap
-        hdr = VGroup(Text("this course", font_size=TX, color=WHITE), Text("M&C", font_size=TX, color=WHITE))
-        rows_ = [("yaw, axis 3", r"\psi", r"\phi", C3), ("pitch, axis 2", r"\theta", r"\theta", C2),
-                 ("roll, axis 1", r"\phi", r"\psi", C1)]
-        tab = VGroup()
-        for i, (nm, a, b, c) in enumerate(rows_):
-            y = 1.0 - 1.0 * i
-            tab.add(VGroup(Text(nm, font_size=TX, color=c).move_to([-3.6, y, 0]),
-                           MathTex(a, font_size=56, color=c).move_to([0.6, y, 0]),
-                           MathTex(b, font_size=56, color=c).move_to([3.8, y, 0])))
-        hdr[0].move_to([0.6, 2.1, 0])
-        hdr[1].move_to([3.8, 2.1, 0])
-        swapm = VGroup(SurroundingRectangle(VGroup(tab[0][2], tab[2][2]), color=RED, buff=0.15, stroke_width=5))
-        mc = MathTex(r"A_{321}(\phi,\theta,\psi) = A(\mathbf e_1,\psi)\,A(\mathbf e_2,\theta)\,A(\mathbf e_3,\phi)",
-                     font_size=MS, color=GREY_B).move_to([0, -2.2, 0])
-        txt = ("Here is a trap for when you open the book. Markley and Crassidis name the angles by their order in "
-               "the sequence. So the book's first angle, phi, is our yaw, and its last angle is our roll. Always check which convention "
-               "a source uses.")
-        with self.S(txt, cite="M&C §2.9.6, p. 55, Eqs. (2.161), (2.164)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hdr), FadeIn(VGroup(*[r_[0] for r_ in tab])), FadeIn(VGroup(*[r_[1] for r_ in tab]))],
-                      keep=[h], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(VGroup(*[r_[2] for r_ in tab])), FadeIn(mc), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(swapm), run_time=1.2)
-            self.play(Indicate(VGroup(tab[0], tab[2]), color=RED, scale_factor=1.05), run_time=1.4)
-
-        # twelve sequences
-        asym = ["1-2-3", "1-3-2", "2-3-1", "2-1-3", "3-1-2", "3-2-1"]
-        symm = ["1-2-1", "1-3-1", "2-3-2", "2-1-2", "3-1-3", "3-2-3"]
-        chips = self.chips(asym, symm)
-        l1 = Text("all three axes differ: Tait-Bryan", font_size=TX, color=WHITE).move_to([0, 2.2, 0])
-        l2 = Text("first axis = last axis", font_size=TX, color=WHITE).move_to([0, -0.2, 0])
-        b321 = SurroundingRectangle(chips[0][5], color=VEC, buff=0.12, stroke_width=5)
-        b313 = SurroundingRectangle(chips[1][4], color=VEC, buff=0.12, stroke_width=5)
-        txt = ("Three, two, one is one of twelve valid sequences. In six of them, all three axes differ. "
-               "In the other six, the first and last axes are the same, as in three, one, three.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 54–55") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(chips[0][5]), Create(b321)], keep=[h], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(l1), FadeIn(VGroup(*chips[0][:5])), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(l2), FadeIn(chips[1]), run_time=1.5)
-            self.play(Create(b313), run_time=1.0)
-
-        # quick check: roll first, yaw last
-        vL = self.turn_view((CX0, -0.3, -1.3, 2.0), pad=0.3)
-        vR = self.turn_view((0.3, CX1, -1.3, 2.0), pad=0.3)
-        qa, qb, qc = ValueTracker(0), ValueTracker(0), ValueTracker(0)
-        getQ = lambda: R3(qc.get_value() * PSI) @ R2(qb.get_value() * TH) @ R1(qa.get_value() * PH)
-        NL = frame3(vL, lambda: np.eye(3), [None] * 3, [GREY_C] * 3, length=LN, sw=5)
-        NR = frame3(vR, lambda: np.eye(3), [None] * 3, [GREY_C] * 3, length=LN, sw=5)
-        BL = frame3(vL, lambda: A_EX, [r"\mathbf b_1", None, None], [C1, C2, C3])
-        BR = frame3(vR, getQ, [r"\mathbf b_1", None, None], [C1, C2, C3])
-        tl = Text("yaw, pitch, roll", font_size=TX).move_to([(CX0 - 0.3) / 2, 2.45, 0])
-        tr_ = Text("roll, pitch, yaw", font_size=TX).move_to([(0.3 + CX1) / 2, 2.45, 0])
-        with self.S("Time for a quick check. Keep the same three angles, but do roll first and yaw last. Is it the "
-                    "same attitude?", tone="question") as t:
-            self.swap([FadeIn(NL), FadeIn(BL), FadeIn(tl), FadeIn(NR), FadeIn(BR), FadeIn(tr_)], keep=[h], rt=1.2)
-        self.wait(QPAUSE)
-
-        n123 = Text("the 1-2-3 sequence", font_size=TX, color=VEC).move_to([(0.3 + CX1) / 2, -1.7, 0])
-        with self.S("No. That is the one two three sequence, and it lands somewhere else. Look at b one.",
-                    cite="M&C §2.9.6, p. 54") as t:
-            self.seq(t, [(qa.animate(rate_func=smooth).set_value(1), 1.3),
-                         (qb.animate(rate_func=smooth).set_value(1), 1.3),
-                         (qc.animate(rate_func=smooth).set_value(1), 1.3),
-                         ([FadeIn(n123), Indicate(VGroup(BL[0], BR[0]), color=C1, scale_factor=1.1)], 1.4)])
-            keyf = MathTex(r"A_{BN}", "=", r"R_1(\phi)", r"\,R_2(\theta)", r"\,R_3(\psi)", font_size=56)
-            keyf[2].set_color(C1)
-            keyf[3].set_color(C2)
-            keyf[4].set_color(C3)
-            keyf.move_to([0, -2.45, 0])
-            with self.key_after(t, "A B N is R one, times R two, times R three. The first turn stands on the right.",
-                                cite="M&C §2.9.6, p. 55, Eq. (2.164)") as t2:
-                self.swap([FadeIn(keyf)], keep=[h, NL, NR, BL, BR, tl, tr_], rt=1.2)
-                self.seq(t2, [(Circumscribe(keyf, color=VEC, stroke_width=5, buff=0.2), 2.0)])
-
-    def chips(self, asym, symm):
-        def row(names, y):
-            g = VGroup(*[Text(s, font_size=36, color=WHITE) for s in names]).arrange(RIGHT, buff=0.75)
-            return g.move_to([0, y, 0])
-        return VGroup(row(asym, 1.3), row(symm, -1.1))
-
-    # ==================================================================
-    # 2 · Reading the angles back
-    # ==================================================================
-    def ch_back(self):
-        h = self.heading("2 · Reading the angles back")
-        cells = VGroup(*[Square(1.0, color=WHITE, stroke_width=4) for _ in range(9)]).arrange_in_grid(3, 3, buff=0.12)
-        lab = MathTex(r"A_{BN}", font_size=MT)
-        grid = VGroup(lab, cells).arrange(DOWN, buff=0.3).move_to([LX, 0.0, 0])
-        q = MathTex(r"\psi,\ \theta,\ \phi\ =\ ?", font_size=56, color=VEC).move_to([RX, 0.6, 0])
-        with self.S("Now go backwards. Someone hands you A B N. How do you get the three angles back?",
-                    tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(grid)], rt=1.0)
-            self.seq(t, [(FadeIn(q), 1.0)])
-
-        simple = VGroup(*[cells[k] for k in (0, 1, 2, 5, 8)])
-        d2 = Text("multiply it out: derivation D2", font_size=TS, color=VEC).move_to([RX, 2.2, 0])
-        info = VGroup(VGroup(Tex(r"pitch $\theta$", font_size=MS, color=C2),
-                             Tex(r"$\sin^{-1}$ of one element", font_size=MS)).arrange(DOWN, aligned_edge=LEFT, buff=0.15),
-                      VGroup(Tex(r"yaw $\psi$, roll $\phi$", font_size=MS, color=VEC),
-                             Tex(r"atan2 of two elements", font_size=MS)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.6).move_to([RX, -0.6, 0])
-        txt = ("Multiply the product out once, on paper. That is derivation D two. You will find that the first "
-               "row and the third column are simple. Pitch comes from one element, with an arc sine. For yaw and "
-               "roll, you use atan2 on two elements each.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 55, 57, Eqs. (2.164), (2.171)–(2.172)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(d2)], keep=[h, grid], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(*[c.animate.set_fill(VEC, opacity=0.35) for c in simple], run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(info[0]), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(info[1]), run_time=1.2)
-
-        # ranges
-        cl, cr = np.array([-3.4, -0.6, 0]), np.array([3.3, -0.6, 0])
-        R_ = 1.7
-        half = Arc(R_, -PI / 2, PI, arc_center=cl, color=C2, stroke_width=10)
-        full = Circle(R_, color=VEC, stroke_width=10).move_to(cr)
-        hl = Tex(r"pitch $\theta$", font_size=MS, color=C2).move_to([cl[0], 2.1, 0])
-        fl = Tex(r"yaw $\psi$, roll $\phi$", font_size=MS, color=VEC).move_to([cr[0], 2.1, 0])
-        p90 = MathTex(r"+90^\circ", font_size=MS, color=C2).next_to(cl + R_ * UP, LEFT, buff=0.25)
-        m90 = MathTex(r"-90^\circ", font_size=MS, color=C2).next_to(cl + R_ * DOWN, LEFT, buff=0.25)
-        dots = VGroup(Dot(cl + R_ * UP, radius=0.1, color=C2), Dot(cl + R_ * DOWN, radius=0.1, color=C2))
-        txt = ("Pitch is the principal value of the arc sine. So it stays between minus ninety and plus ninety "
-               "degrees. Yaw and roll cover the full circle.")
-        with self.S(txt, cite="M&C §2.9.6, p. 57") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hl)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(half), FadeIn(dots), FadeIn(p90), FadeIn(m90), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(fl), Create(full), run_time=1.8)
-
-        # atan2 on the unit circle
-        c0, Rc = np.array([-3.4, -0.35, 0]), 2.1
-        axes_ = VGroup(Line(c0 + (Rc + 0.4) * LEFT, c0 + (Rc + 0.4) * RIGHT, color=GREY_B, stroke_width=4),
-                       Line(c0 + (Rc + 0.4) * DOWN, c0 + (Rc + 0.4) * UP, color=GREY_B, stroke_width=4))
-        circ = Circle(Rc, color=GREY_B, stroke_width=4).move_to(c0)
-        xl = MathTex("x", font_size=MS, color=GREY_B).next_to(axes_[0].get_end(), DOWN, buff=0.15)
-        yl = MathTex("y", font_size=MS, color=GREY_B).next_to(axes_[1].get_end(), RIGHT, buff=0.15)
-        pic = VGroup(axes_, circ, xl, yl)
-        ang = ValueTracker(150 * DEGREES)
-        P = lambda: c0 + Rc * np.array([np.cos(ang.get_value()), np.sin(ang.get_value()), 0])
-        pt = always_redraw(lambda: Dot(P(), radius=0.14, color=VEC))
-        rad = always_redraw(lambda: Line(c0, P(), color=VEC, stroke_width=5))
-        prx = always_redraw(lambda: DashedLine(P(), [P()[0], c0[1], 0], color=VEC, stroke_width=4, dash_length=0.1))
-        pry = always_redraw(lambda: DashedLine(P(), [c0[0], P()[1], 0], color=VEC, stroke_width=4, dash_length=0.1))
-
-        def vals(y, x):
-            g = VGroup(MathTex(rf"y = {fnum(y)}", font_size=MT), MathTex(rf"x = {fnum(x)}", font_size=MT))
-            g.arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX - 0.6, 1.7, 0])
-            return g
-
-        v1 = vals(Y1, X1)
-        with self.S("Here is a question. Why use atan2, and not the ordinary arc tangent of y over x?", tone="question") as t:
-            self.swap([FadeIn(pic), FadeIn(rad), FadeIn(pt)], keep=[h], rt=1.2)
-        self.wait(PAUSE)
-
-        wrong = -30 * DEGREES
-        wr = VGroup(DashedLine(c0, c0 + Rc * np.array([np.cos(wrong), np.sin(wrong), 0]), color=RED, stroke_width=5),
-                    Dot(c0 + Rc * np.array([np.cos(wrong), np.sin(wrong), 0]), radius=0.14, color=RED))
-        r_at = MathTex(r"\tan^{-1}(y/x) = -30^\circ", font_size=MT, color=RED).move_to([RX, -0.2, 0])
-        r_bad = Text("wrong half of the circle", font_size=TX, color=RED).next_to(r_at, DOWN, buff=0.3)
-        txt = ("Let's compute it. Take a yaw of one hundred fifty degrees. Its two numbers are y, zero point five, "
-               "and x, minus zero point eight seven. The arc tangent of y over x gives minus thirty degrees. That is "
-               "the wrong half of the circle.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(pt, color=VEC, scale_factor=1.6), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(pry), FadeIn(v1[0]), run_time=1.0)
-            self.play(Create(prx), FadeIn(v1[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(r_at), Create(wr), run_time=1.5)
-            self.at(t, T[4][0])
-            self.play(FadeIn(r_bad), run_time=1.0)
-
-        good = always_redraw(lambda: Arc(0.7, 0, ang.get_value() if ang.get_value() < PI else ang.get_value() - TAU,
-                                         arc_center=c0, color=GREEN, stroke_width=8))
-        r_ok = MathTex(r"\mathrm{atan2}(y, x) = 150^\circ", font_size=MT, color=GREEN).move_to([RX, -2.3, 0])
-        with self.S("atan2 looks at both signs. It gives the angle of the point x, y. So it returns one hundred "
-                    "fifty degrees.", cite="M&C §2.9.6, p. 56") as t:
-            self.seq(t, [(Create(good), 1.5), (FadeIn(r_ok), 1.2), (Indicate(pt, color=GREEN, scale_factor=1.6), 1.0)])
-
-        v2 = vals(Y2, X2)
-        q2 = MathTex(r"\mathrm{atan2}(y, x) = \;?", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
-        with self.S("Time for a quick check. Now both numbers are negative. What does atan2 return?",
-                    tone="question") as t:
-            self.swap([FadeIn(v2), FadeIn(q2), ang.animate(rate_func=smooth).set_value(210 * DEGREES)],
-                      keep=[h, pic, pt, rad, prx, pry, good], rt=2.0)
-        self.wait(QPAUSE)
-
-        wrong2 = 30 * DEGREES
-        wr2 = VGroup(DashedLine(c0, c0 + Rc * np.array([np.cos(wrong2), np.sin(wrong2), 0]), color=RED, stroke_width=5),
-                     Dot(c0 + Rc * np.array([np.cos(wrong2), np.sin(wrong2), 0]), radius=0.14, color=RED))
-        a2 = MathTex(r"\mathrm{atan2}(y, x) = -150^\circ", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
-        b2 = MathTex(r"\tan^{-1}(y/x) = +30^\circ", font_size=MT, color=RED).move_to([RX, -2.0, 0])
-        with self.S("Minus one hundred fifty degrees, in the third quadrant. The ordinary arc tangent would say plus "
-                    "thirty degrees, on the other side of the circle.") as t:
-            T = self.sent_times(t, "Minus one hundred fifty degrees, in the third quadrant. The ordinary arc tangent "
-                                   "would say plus thirty degrees, on the other side of the circle.")
-            self.play(ReplacementTransform(q2, a2), Indicate(pt, color=GREEN, scale_factor=1.6), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(b2), Create(wr2), run_time=1.5)
-            with self.key_after(t, "Read the full-circle angles with atan2, because it keeps the quadrant.",
-                                cite="M&C §2.9.6, pp. 56–57, Eq. (2.172)") as t2:
-                self.seq(t2, [(Circumscribe(a2, color=VEC, stroke_width=5, buff=0.2), 2.0)])
-
-    # ==================================================================
-    # 3 · How the angles move
-    # ==================================================================
-    def rate_view(self, box, pad=0.6):
-        v = View(30, 18)
-        pts = [np.zeros(3)] + [1.3 * np.eye(3)[i] for i in range(3)] + [-1.4 * np.eye(3)[2]]
-        for th in np.radians(np.linspace(30, 90, 7)):
-            pts += [1.5 * A321(PSI, th, PH)[0], 1.5 * R3(PSI)[1]]
-        pts += [1.5 * np.array([0, 0, 1.0])]
-        return v.fit(pts, box, pad=pad)
-
-    def rate_axes(self, v, getth):
-        """Physical axes of the three angle rates, in N: roll = b1, pitch = axis 2 after yaw, yaw = n3."""
-        L = 1.5
-        roll = Vec3(v, lambda: L * A321(PSI, getth(), PH)[0], C1, "roll", sw=10, tip=0.3, text=True)
-        pitch = Vec3(v, lambda: L * R3(PSI)[1], C2, "pitch", sw=10, tip=0.3, text=True)
-        yaw = Vec3(v, lambda: L * np.array([0, 0, 1.0]), C3, "yaw", sw=10, tip=0.3, text=True)
-        return VGroup(roll, pitch, yaw)
-
-    def ch_rates(self):
-        h = self.heading("3 · How the angles move")
-        v = self.rate_view(LBOX)
-        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, length=1.3, sw=5)
-        B = frame3(v, lambda: A_EX, [r"\mathbf b_1", r"\mathbf b_2", r"\mathbf b_3"], [C1, C2, C3], sw=6,
-                   live=False)
-        gy = VGroup(Text("gyros fixed to the body", font_size=TX),
-                    MathTex(r"\to\ \boldsymbol\omega \text{ in } B", font_size=MT, color=VEC)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, 1.3, 0])
-        with self.S("Spacecraft gyros are almost always fixed to the body. So they give you the body rate, omega, "
-                    "in B components.", cite="M&C §4.7, p. 140; §3.2.6, p. 77") as t:
-            self.swap([FadeIn(h), FadeIn(N), FadeIn(B)], rt=1.0)
-            self.seq(t, [(FadeIn(gy[0]), 1.2), (FadeIn(gy[1]), 1.2)])
-
-        q = MathTex(r"\dot\psi,\ \dot\theta,\ \dot\phi = \;?", font_size=56, color=VEC).move_to([RX, -1.0, 0])
-        with self.S("How fast do the three angles change?", tone="question") as t:
-            self.seq(t, [(FadeIn(q), 1.0)])
-        self.wait(PAUSE)
-
-        ax = self.rate_axes(v, lambda: TH)
-        rates = np.array([0.7, 0.6, 0.75])           # roll, pitch, yaw (picture only)
-        dirs = [A_EX[0], R3(PSI)[1], np.array([0, 0, 1.0])]
-        p0 = np.zeros(3)
-        chain = VGroup()
-        for k in range(3):
-            p1 = p0 + rates[k] * 1.5 * dirs[k]
-            chain.add(arrow2(v.p(p0), v.p(p1), [C1, C2, C3][k], 6, 0.2))
-            p0 = p1
-        OM = p0
-        om = Vec3(v, lambda: OM, VEC, r"\boldsymbol\omega", sw=9, tip=0.3, live=False)
-        summ = MathTex(r"\boldsymbol\omega = \text{sum of three rates}", font_size=MS, color=VEC).move_to([RX, -1.0, 0])
-        txt = ("Each angle turns about its own axis. Roll turns about b one. Pitch turns about the middle axis, "
-               "the second axis after yaw. Yaw turns about n three. The body rate is the sum of the three rates, "
-               "each along its own axis.")
-        with self.S(txt, cite="M&C §3.2.5, p. 74, Eq. (3.34)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([], keep=[h, N, gy], rt=1.0)
-            for k, i in enumerate((0, 1, 2)):
-                self.at(t, T[k + 1][0])
-                self.play(GrowArrow(ax[i].arrow), FadeIn(ax[i].lab), run_time=1.0)
-            self.add(ax)
-            self.at(t, T[4][0])
-            self.play(FadeOut(q), LaggedStart(*[Create(c) for c in chain], lag_ratio=0.8), run_time=2.0)
-            self.play(GrowArrow(om.arrow), FadeIn(om.lab), FadeIn(summ), run_time=1.2)
-
-        f = MathTex(r"\boldsymbol\omega", "=", r"\begin{bmatrix}\dot\phi\\0\\0\end{bmatrix}", "+",
-                    r"R_1(\phi)", r"\begin{bmatrix}0\\\dot\theta\\0\end{bmatrix}", "+", r"R_1(\phi)\,R_2(\theta)",
-                    r"\begin{bmatrix}0\\0\\\dot\psi\end{bmatrix}", font_size=MT)
-        f.move_to([0, 0.9, 0])
-        f[2].set_color(C1)
-        f[5].set_color(C2)
-        f[8].set_color(C3)
-        under = VGroup(Text("roll", font_size=TX, color=C1).next_to(f[2], DOWN, buff=0.35),
-                       Text("pitch", font_size=TX, color=C2).next_to(VGroup(f[4], f[5]), DOWN, buff=0.35),
-                       Text("yaw", font_size=TX, color=C3).next_to(VGroup(f[7], f[8]), DOWN, buff=0.35))
-        under.align_to(under[0], DOWN)
-        txt = ("In B components, it reads like this. Each rate is rotated into B by the turns that come after it. "
-               "Roll needs no turn. Pitch needs R one. Yaw needs R one and R two.")
-        with self.S(txt, cite="M&C §3.2.5, pp. 74–75, Eqs. (3.34), (3.43)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(f)], keep=[h], rt=2.0)
-            self.play(FadeIn(under), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Indicate(f[2], color=C1, scale_factor=1.15), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(f[4], color=C2, scale_factor=1.2), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(Indicate(f[7], color=C3, scale_factor=1.15), run_time=1.2)
-
-        mf = MathTex(r"\boldsymbol\omega = M\,[\,\dot\psi,\ \dot\theta,\ \dot\phi\,]^T", font_size=MT).move_to([0, -1.5, 0])
-        d3 = Text("the inverse of M: derivation D3", font_size=TX, color=VEC).move_to([0, -2.6, 0])
-        txt = ("So omega is a matrix M, times the three angle rates. To move the angles forward in time, you need "
-               "the inverse of M. Derive it yourself. It is derivation D three.")
-        with self.S(txt, cite="M&C §3.2.5, p. 74, Eqs. (3.35), (3.38)") as t:
-            T = self.sent_times(t, txt)
-            self.play(Write(mf), run_time=1.8)
-            self.at(t, T[1][0])
-            self.play(Indicate(mf, color=VEC, scale_factor=1.05), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d3), run_time=1.2)
-
-        # quick check: pure yaw rate
-        dim = [f[2], f[3], f[4], f[5], f[6]]
-        qq = Text("only yaw turns: 1 °/s", font_size=TX, color=C3).move_to([0, -1.5, 0])
-        with self.S("Time for a quick check. Only yaw is turning, at one degree per second. Where does omega point?",
-                    tone="question") as t:
-            self.swap([FadeIn(qq), *[m.animate.set_opacity(0.25) for m in dim + list(under[:2])]],
-                      keep=[h, f, under], rt=1.2)
-        self.wait(QPAUSE)
-
-        calc = VGroup(MathTex(r"R_1(20^\circ)\,R_2(30^\circ)", font_size=MS, color=C3),
-                      col_vector([0, 0, 1], decimals=0, font_size=MS, color=C3),
-                      MathTex("=", font_size=MT), colv(YAW_B, font_size=MS, color=VEC),
-                      MathTex(r"^\circ\!/\mathrm s", font_size=MS, color=VEC)).arrange(RIGHT, buff=0.25)
-        calc.move_to([0, -1.7, 0])
-        n3B = MathTex(r"=\ 1^\circ\!/\mathrm s\cdot\mathbf n_3 \text{ in } B", font_size=MS, color=VEC).next_to(calc, RIGHT, buff=0.3)
-        grp = VGroup(calc, n3B)
-        if grp.width > CX1 - CX0 - 0.4:
-            grp.scale_to_fit_width(CX1 - CX0 - 0.4)
-        grp.move_to([0, -1.75, 0])
-        txt = ("Along n three. Let's compute it. With roll twenty and pitch thirty degrees, omega in B is minus zero "
-               "point five, zero point three, and zero point eight one. That is one degree per second along n three, written in B.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(calc[:3])], keep=[h, f, under], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(calc[3:]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(n3B), run_time=1.2)
-            with self.key_after(t, "The body rate is the sum of the three angle rates, each along its own axis.",
-                                cite="M&C §3.2.5, p. 74, Eq. (3.34)") as t2:
-                self.swap([*[m.animate.set_opacity(1) for m in dim + list(under[:2])]],
-                          keep=[h, f, under, calc, n3B], rt=1.2)
-                self.seq(t2, [(Circumscribe(f, color=VEC, stroke_width=5, buff=0.2), 2.0)])
-
-    # ==================================================================
-    # 4 · Gimbal lock
-    # ==================================================================
-    def ch_lock(self):
-        h = self.heading("4 · Gimbal lock")
-        th = ValueTracker(30)
-        getth = lambda: th.get_value() * DEGREES
-        v = self.rate_view(LBOX, pad=0.55)
-        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, length=1.3, sw=5)
-        line = DashedLine(v.p([0, 0, -1.55]), v.p([0, 0, 1.55]), color=C3, stroke_width=4, dash_length=0.12)
-        ax = self.rate_axes(v, getth)
-        rd = always_redraw(lambda: MathTex(rf"\theta = {int(round(th.get_value())):d}^\circ", font_size=60, color=C2)
-                           .move_to([RX, 1.8, 0]))
-        with self.S("Before I tilt the pitch, here is a question. Where does the roll axis go at ninety degrees?",
-                    tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(N), FadeIn(line), FadeIn(ax), FadeIn(rd)], rt=1.2)
-        self.wait(PAUSE)
-
-        same = VGroup(Text("roll axis and yaw axis:", font_size=TX), Text("one line", font_size=TX, color=VEC)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([RX, 0.55, 0])
-        txt = ("Watch. The roll axis swings down, onto the line of the yaw axis. At ninety degrees, the two lie on "
-               "one line.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 57–58") as t:
-            T = self.sent_times(t, txt)
-            self.play(th.animate(rate_func=smooth).set_value(90), run_time=4.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(same), Indicate(line, color=VEC, scale_factor=1.0), run_time=1.5)
-
-        # spin demo at lock: yaw and roll move the body about the same line
-        sy, sr = ValueTracker(0), ValueTracker(0)
-        getL = lambda: A321(PSI + sy.get_value() * DEGREES, PI / 2, PH + sr.get_value() * DEGREES)
-        Bl = frame3(v, getL, [None] * 3, [C1, C2, C3], length=1.0, sw=6)
-        lockt = Text("gimbal lock", font_size=44, color=VEC, weight="BOLD").move_to([RX, -2.4, 0])
-        sumd = VGroup(Text("only their sum or", font_size=TX), Text("difference is known", font_size=TX)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([RX, -1.0, 0])
-        txt = ("Now yaw and roll turn the body about the same line. The matrix only tells you their sum or their "
-               "difference, not each one. One degree of freedom is gone from the description. This is gimbal lock.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 57–58, Eq. (2.173)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(Bl)], keep=[h, N, line, ax, rd, same], rt=1.0)
-            self.play(sy.animate(rate_func=there_and_back).set_value(60), run_time=2.0)
-            self.play(sr.animate(rate_func=there_and_back).set_value(60), run_time=2.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(sumd), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(lockt, scale=1.2), run_time=1.2)
-
-        plane_pts = [v.p(s1 * 1.55 * np.array([0, 0, 1.0]) + s2 * 1.55 * R3(PSI)[1]) for s1, s2 in
-                     ((-1, -1), (-1, 1), (1, 1), (1, -1))]
-        plane = Polygon(*plane_pts, stroke_width=0, fill_color=VEC, fill_opacity=0.15)
-        plane.audit_ok = True
-        dm = MathTex(r"|\det M| = |\cos\theta|", font_size=60).move_to([RX, 0.4, 0])
-        d0 = MathTex(r"\theta = 90^\circ:\ \det M = 0", font_size=MT, color=RED).move_to([RX, -0.9, 0])
-        ni = Text("M has no inverse", font_size=TX, color=RED).move_to([RX, -2.0, 0])
-        txt = ("The rate map shows the same thing. The determinant of M has the size of the cosine of pitch. At "
-               "ninety degrees it is zero, so M has no inverse.")
-        with self.S(txt, cite="M&C §3.2.5, p. 74, Eqs. (3.36)–(3.37)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(plane)], keep=[h, N, line, ax, rd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(dm), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d0), run_time=1.2)
-            self.play(FadeIn(ni), run_time=1.0)
-
-        # the rate blow-up, computed
-        axp = Axes(x_range=[0, 90, 10], y_range=[0, 40, 10], x_length=9.0, y_length=4.3,
-                   axis_config={"color": GREY_B, "stroke_width": 4, "include_tip": False}, tips=False)
-        axp.move_to([0.6, 0.35, 0])
-        xt = VGroup(*[MathTex(f"{k}", font_size=MS).next_to(axp.c2p(k, 0), DOWN, buff=0.2) for k in (0, 30, 60, 90)])
-        yt = VGroup(*[MathTex(f"{k}", font_size=MS).next_to(axp.c2p(0, k), LEFT, buff=0.2) for k in (0, 20, 40)])
-        xl = Text("pitch θ (deg)", font_size=TS, color=GREY_B).next_to(xt, DOWN, buff=0.15)
-        yl = Text("yaw rate (°/s)", font_size=TS, color=GREY_B).rotate(PI / 2).next_to(yt, LEFT, buff=0.2)
-        ticks = VGroup(*[Line(axp.c2p(k, 0), axp.c2p(k, 0) + 0.12 * DOWN, color=GREY_B, stroke_width=4)
-                         for k in (0, 30, 60, 90)],
-                       *[Line(axp.c2p(0, k), axp.c2p(0, k) + 0.12 * LEFT, color=GREY_B, stroke_width=4)
-                         for k in (0, 20, 40)])
-        deco = VGroup(xt, yt, xl, yl, ticks)
-        with self.S("So what happens to the yaw rate near ninety degrees?", tone="question") as t:
-            self.swap([Create(axp), FadeIn(deco)], keep=[h], rt=1.5)
-        self.wait(PAUSE)
-
-        ths = np.linspace(0, 89, 179)
-        curve = axp.plot_line_graph(ths, [yaw_rate(x) for x in ths], line_color=VEC, add_vertex_dots=False,
-                                    stroke_width=6)
-        vline = DashedLine(axp.c2p(90, 0), axp.c2p(90, 40), color=RED, stroke_width=4, dash_length=0.12)
-        marks = VGroup()
-        for k, (deg, txt_) in enumerate([(60, f"{RATE_PTS[60]:.1f}"), (80, f"{RATE_PTS[80]:.1f}"),
-                                         (89, f"{RATE_PTS[89]:.0f}")]):
-            d = Dot(axp.c2p(deg, RATE_PTS[deg]), radius=0.11, color=VEC)
-            lab = MathTex(txt_, font_size=MS, color=VEC)
-            if deg == 89:
-                lab.next_to(d, LEFT, buff=0.2)
+    def curve(f, qs):
+        run = []
+        for q in qs:
+            x = f(q)
+            if x @ v.toward > 0.0:
+                run.append(v.p(x))
+            elif len(run) > 2:
+                g.add(VMobject(color=color, stroke_width=4).set_points_smoothly(run).set_opacity(0.55))
+                run = []
             else:
-                lab.next_to(d, UP, buff=0.25)
-            marks.add(VGroup(d, lab))
-        assert np.isclose(np.degrees(PH), 20.0)        # the roll angle on screen and in the narration (SRC-V01-05)
-        wtxt = VGroup(MathTex(r"\boldsymbol\omega_B = (0.3,\ 0.4,\ 0.5)\ ^\circ\!/\mathrm s", font_size=MS, color=GREY_B),
-                      MathTex(r"\text{roll } \phi = " + f"{np.degrees(PH):.0f}" + r"^\circ", font_size=MS, color=GREY_B)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        wtxt.move_to(axp.c2p(32, 31))
-        txt = ("Let's compute it. Keep a small, fixed body rate, hold the roll at twenty degrees, and raise the pitch. "
-               "At sixty degrees, the yaw rate "
-               "is one point two degrees per second. At eighty degrees, it is three point five. At eighty nine degrees, about thirty "
-               "five. It grows like one over the cosine of pitch, without bound.")
-        with self.S(txt, cite="M&C §3.2.5, p. 75") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(wtxt), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(curve, rate_func=linear), run_time=max(2.0, T[2][0] - T[1][0] - 0.2))
-            for k in range(3):
-                self.at(t, T[k + 2][0])
-                self.play(FadeIn(marks[k], scale=1.5), run_time=0.9)
-            self.at(t, T[5][0])
-            self.play(Create(vline), run_time=1.2)
+                run = []
+        if len(run) > 2:
+            g.add(VMobject(color=color, stroke_width=4).set_points_smoothly(run).set_opacity(0.55))
+    for lo in range(0, 360, step):
+        curve(lambda q, lo=lo: on_sphere(q, lo * D), np.linspace(-PI / 2, PI / 2, 60))
+    for la in (-60, -30, 0, 30, 60):
+        curve(lambda q, la=la: on_sphere(la * D, q + (az + 180) * D), np.linspace(0, TAU, 90))
+    for m in g[1:]:
+        m.set_fill(opacity=0)
+    return v, g
 
-        # quick check: strapdown spacecraft
-        vg = View(55, 22)
-        vg.fit(sphere_pts(2.45), (0.4, CX1, CY0, CY1), pad=0.1)
-        ga = [ValueTracker(40), ValueTracker(60), ValueTracker(20)]
-        gim = gimbal(vg, lambda: tuple(x.get_value() * DEGREES for x in ga))
-        sd = VGroup(Text("strapdown spacecraft:", font_size=TX), Text("pitch through 90°", font_size=TX)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        sd.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.2, 0], UP)
-        qm = Text("anything physical breaks?", font_size=TX, color=VEC).next_to(sd, DOWN, buff=0.4, aligned_edge=LEFT)
-        with self.S("Time for a quick check. A strapdown spacecraft pitches through ninety degrees. Does anything "
-                    "physical break?", tone="question") as t:
-            self.swap([FadeIn(sd), FadeIn(qm)], keep=[h], rt=1.2)
-        self.wait(QPAUSE)
 
-        ans = VGroup(Text("strapdown: no.", font_size=TX, color=GREEN),
-                     Text("only the numbers break", font_size=TX, color=GREEN),
-                     Text("gimbal platform:", font_size=TX, color=RED),
-                     Text("the lock is physical", font_size=TX, color=RED)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        ans[2].shift(0.35 * DOWN)
-        ans[3].shift(0.35 * DOWN)
-        ans.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.2, 0], UP)
-        txt = ("No. Only the three numbers that describe the attitude break down. On a gimbal platform, like "
-               "Apollo's, the angles are real gimbal angles, and the lock is physical.")
-        with self.S(txt, cite="M&C §3.2.5, p. 75; NASA TN D-8227, p. 5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ans[:2])], keep=[h], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(gim), FadeIn(ans[2:]), run_time=1.5)
-            self.play(ga[1].animate(rate_func=smooth).set_value(90), run_time=max(1.5, min(3.0, t.remaining - 0.4)))
-            with self.key_after(t, "For a strapdown spacecraft, the lock lives only in the description. At ninety "
-                                   "degrees of pitch, yaw and roll "
-                                   "share one axis.", cite="M&C §2.9.6, pp. 56–58; §3.2.5, p. 75") as t2:
-                self.seq(t2, [(Circumscribe(ans[:2], color=VEC, stroke_width=5, buff=0.15), 2.0)])
+def on_sphere(lat, lon):
+    return np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
 
-    # ==================================================================
-    # 5 · No way around it
-    # ==================================================================
-    def ch_noescape(self):
-        h = self.heading("5 · No way around it")
-        asym = ["1-2-3", "1-3-2", "2-3-1", "2-1-3", "3-1-2", "3-2-1"]
-        symm = ["1-2-1", "1-3-1", "2-3-2", "2-1-2", "3-1-3", "3-2-3"]
-        chips = self.chips(asym, symm)
-        with self.S("Could a smarter choice of three angles avoid the lock?", tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(chips)], rt=1.2)
-        self.wait(PAUSE)
 
-        locks = VGroup(*[Text("all six lock", font_size=TS, color=RED).next_to(r, DOWN, buff=0.3) for r in chips])
-        three = VGroup(Text("any 3 numbers", font_size=TX, color=WHITE),
-                       MathTex(r"\to", font_size=MT),
-                       Text("a singular point somewhere", font_size=TX, color=RED)).arrange(RIGHT, buff=0.3)
-        three.move_to([0, -2.6, 0])
-        txt = ("No. Symmetric sequences lock too, just at other angles. And there is a deeper reason. No set of "
-               "three numbers describes every attitude without a singular point somewhere.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 56–57; §2.9.2, p. 45") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(locks[0]), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(locks[1]), Indicate(chips[1], color=RED, scale_factor=1.05), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(three), run_time=1.5)
+class Lecture(ScriptedLecture):
 
-        four = VGroup(Text("4 numbers: the quaternion", font_size=TX, color=WHITE),
-                      Text("no singularity · lesson 3", font_size=TX, color=GREEN)).arrange(DOWN, buff=0.3)
-        four.move_to([0, 0.3, 0])
-        txt = ("That is why the book calls the quaternion the parameterization of choice for estimation and "
-               "control. It avoids these singularities. You meet it in lesson three.")
-        with self.S(txt, cite="M&C §7.6, p. 313") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(four[0]), three.animate.move_to([0, 2.0, 0])], keep=[h, three], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(four[1]), run_time=1.2)
+    # ============================================================ small shared pictures
+    def attitude(self, y=0, p=0, r=0):
+        """Three trackers in degrees and the matrix they give."""
+        T = [ValueTracker(x) for x in (y, p, r)]
+        return T, lambda: A321(*[t.get_value() * D for t in T])
 
-        # Earth-pointing picture
-        ec = np.array([-3.4, -1.7, 0])
-        earth = Circle(1.3, color=BLUE, fill_color=BLUE_E, fill_opacity=1, stroke_width=4).move_to(ec)
-        orbit = Arc(2.9, 60 * DEGREES, 60 * DEGREES, arc_center=ec, color=GREY_B, stroke_width=4)
-        scp = ec + 2.9 * UP
-        sc = Square(0.45, color=WHITE, fill_color=GREY_C, fill_opacity=1, stroke_width=4).move_to(scp)
-        roll = arrow2(scp + 0.3 * RIGHT, scp + 1.6 * RIGHT, C1, 8, 0.28)
-        yaw = arrow2(scp + 0.3 * DOWN, scp + 1.25 * DOWN, C3, 8, 0.28)
-        lr = Text("roll: close to the motion", font_size=TS, color=C1).next_to(roll, RIGHT, buff=0.2)
-        ly = Text("yaw: close to Earth-pointing", font_size=TS, color=C3).move_to([0.3, 0.35, 0]).align_to(lr, LEFT)
-        use = VGroup(Text("3-2-1: common for", font_size=TX), Text("Earth-pointing spacecraft", font_size=TX),
-                     Text("small angles: simple forms", font_size=TX, color=VEC)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        use.align_to(lr, LEFT).align_to([0, -0.6, 0], UP)
-        txt = ("Euler angles stay useful, though. Three, two, one is common for Earth-pointing spacecraft, with roll "
-               "close to the direction of motion and yaw close to the direction of the Earth. And sequences like three, two, one have handy small-angle forms.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 55–56") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(earth), FadeIn(orbit), FadeIn(sc)], keep=[h], rt=1.2)
-            self.play(FadeIn(use[:2]), run_time=1.0)
-            self.play(GrowArrow(roll), FadeIn(lr), run_time=1.0)
-            self.play(GrowArrow(yaw), FadeIn(ly), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(use[2]), run_time=1.0)
+    def plane_pic(self, getA, c=(-3.5, -0.1), s=1.95, az=-66, el=22, L=1.2, nlab=False, blab=True, k=0.95):
+        v = DView(az, el).at(c, s)
+        N = frame3(v, lambda: L * np.eye(3), NLAB if nlab else [None] * 3, [GREYN] * 3, live=False, sw=6)
+        B = frame3(v, lambda: L * np.asarray(getA()), BLAB if blab else [None] * 3, AXES)
+        return v, N, B, paper_plane(v, getA, k)
 
-        k3 = VGroup(Text("any 3 numbers: a lock somewhere", font_size=TX, color=RED),
-                    Text("estimation and control: the quaternion", font_size=TX, color=GREEN)
-                    ).arrange(DOWN, buff=0.5).move_to(center_of(CBOX))
-        with self.S("Any three numbers lock somewhere. That is why estimation and control use the quaternion.",
-                    cite="M&C §2.9.2, p. 45; §7.6, p. 313", tone="key") as t:
-            self.swap([FadeIn(k3)], keep=[h], rt=1.2)
-            self.seq(t, [(Circumscribe(k3, color=VEC, stroke_width=5, buff=0.25), 2.0)])
+    def product(self, size=72):
+        """A_BN = R1(roll) R2(pitch) R3(yaw)."""
+        f = tex("A_{BN}", "=", r"R_1(\varphi)", r"\,R_2(\theta)", r"\,R_3(\psi)", size=size)
+        f[2].set_color(C1), f[3].set_color(C2), f[4].set_color(C3)
+        return f
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
-
-        def pic_box(i):
-            x0, y0 = cells[i]
-            return (x0 + 0.35, x0 + cw - 0.35, y0 + 0.85, y0 + ch - 0.15)
-
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            if mob.width > cw - 0.15:
-                mob.scale_to_fit_width(cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.45, 0])
-
-        # 1: three turns
-        v = View(35, 20).fit([np.zeros(3)] + [np.eye(3)[k] for k in range(3)] + [A_EX[k] for k in range(3)],
-                             pic_box(0), pad=0.1)
-        g = VGroup(frame3(v, lambda: np.eye(3), [None] * 3, [GREY_D] * 3, sw=5, live=False),
-                   frame3(v, lambda: A_EX, [None] * 3, [C1, C2, C3], sw=6, live=False))
-        f1 = MathTex(r"A_{BN}=R_1R_2R_3", font_size=MS)
-        out.append(VGroup(g, cap(0, f1)))
-        # 2: atan2
-        x0, y0 = cells[1]
-        cc = np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
-        rr = (ch - 1.1) / 2
-        a = 150 * DEGREES
-        g = VGroup(Circle(rr, color=GREY_B, stroke_width=4).move_to(cc),
-                   Arc(0.4, 0, a, arc_center=cc, color=GREEN, stroke_width=6),
-                   Line(cc, cc + rr * np.array([np.cos(a), np.sin(a), 0]), color=VEC, stroke_width=5),
-                   Dot(cc + rr * np.array([np.cos(a), np.sin(a), 0]), radius=0.1, color=VEC))
-        out.append(VGroup(g, cap(1, MathTex(r"\mathrm{atan2}(y,x)", font_size=MS))))
-        # 3: rate axes
-        v = View(30, 18)
-        L = 1.0
-        dirs = [A_EX[0], R3(PSI)[1], np.array([0, 0, 1.0])]
-        v.fit([np.zeros(3)] + [L * d for d in dirs], pic_box(2), pad=0.1)
-        g = VGroup(*[arrow2(v.p([0, 0, 0]), v.p(L * d), c, 7, 0.22) for d, c in zip(dirs, (C1, C2, C3))])
-        out.append(VGroup(g, cap(2, MathTex(r"\boldsymbol\omega = \text{sum of 3 rates}", font_size=MS))))
-        # 4: lock
-        v = View(30, 18)
-        dirs = [A321(PSI, PI / 2, PH)[0], R3(PSI)[1], np.array([0, 0, 1.0])]
-        v.fit([np.zeros(3)] + [L * d for d in dirs], pic_box(3), pad=0.1)
-        g = VGroup(DashedLine(v.p([0, 0, -1.0]), v.p([0, 0, 1.0]), color=C3, stroke_width=4),
-                   *[arrow2(v.p([0, 0, 0]), v.p(L * d), c, 7, 0.22) for d, c in zip(dirs, (C1, C2, C3))])
-        out.append(VGroup(g, cap(3, MathTex(r"\theta = 90^\circ:\ \text{lock}", font_size=MS))))
-        # 5: quaternion
-        x0, y0 = cells[4]
-        g = VGroup(Text("3 numbers: lock", font_size=TS, color=RED), Text("4 numbers: none", font_size=TS, color=GREEN)
-                   ).arrange(DOWN, buff=0.35).move_to([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
-        out.append(VGroup(g, cap(4, Text("quaternion next", font_size=TS))))
+    def readout(self, T, at, size=40, names=True, d=0):
+        """Yaw, pitch and roll as numbers that follow the trackers (or functions)."""
+        out = VGroup()
+        for i, t in enumerate(T):
+            get = t.get_value if isinstance(t, ValueTracker) else t
+            lab = txt(NAMES[i], TX, YPR[i])
+            num = DecimalNumber(get(), d, font_size=size, unit=r"^\circ", color=YPR[i])
+            row = VGroup(lab, num)
+            lab.move_to([at[0], at[1] - 0.75 * i, 0], aligned_edge=LEFT)
+            num.move_to([at[0] + 3.0, at[1] - 0.75 * i, 0], aligned_edge=RIGHT)
+            num.add_updater(lambda m, get=get, i=i: m.set_value(get() + 0.0)
+                            .move_to([at[0] + 3.0, at[1] - 0.75 * i, 0], aligned_edge=RIGHT))
+            out.add(row)
         return out
 
-    def ch_recap(self):
-        h = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(h)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def axis_line(self, v, d, color, L=1.75, sw=5):
+        d = unit(d)
+        return DashedLine(v.p(-L * d), v.p(L * d), color=color, stroke_width=sw, dash_length=0.14)
 
-        txt = ("A B N is R one, times R two, times R three, with the first turn on the right. Read yaw and roll back "
-               "with atan2. The body rate is the sum of three angle rates, each on its own axis. At ninety degrees of "
-               "pitch, yaw and roll share one axis. And no three numbers avoid a lock everywhere.")
-        with self.S(txt, cite="M&C §2.9.6, pp. 55–58; §3.2.5, pp. 74–75; §2.9.2, p. 45", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][1], color=VEC, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+    # ============================================================ opening
+    def p_open_1(self, t):
+        earth = VGroup(Circle(1.0, color=BLUE_D, fill_color=BLUE_E, fill_opacity=1, stroke_width=4)).move_to([-5.0, -1.3, 0])
+        moon = Circle(0.45, color=GREY_B, fill_color=GREY_D, fill_opacity=1, stroke_width=4).move_to([5.3, 1.5, 0])
+        way = CubicBezier([-3.9, -1.0, 0], [-0.5, -2.4, 0], [2.0, 2.6, 0], [4.75, 1.5, 0], color=GREY_B, stroke_width=4)
+        s = ValueTracker(0.02)
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=VEC),
-                     Text("euler_explorer()  ·  gnclab check m01.L2", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
-        with self.S("Next, open the lesson notebook. In the Euler explorer, set the pitch to ninety, and move yaw "
-                    "and roll. Then run the lesson check. See you in lesson three.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+        def capsule():
+            q = s.get_value()
+            a = way.point_from_proportion(q)
+            b = way.point_from_proportion(min(1, q + 0.01))
+            c = VGroup(Rectangle(width=0.5, height=0.34, color=WHITE, fill_color=GREY_C, fill_opacity=1, stroke_width=4),
+                       Polygon([0.25, 0.17, 0], [0.62, 0.05, 0], [0.62, -0.05, 0], [0.25, -0.17, 0], color=WHITE,
+                               fill_color=GREY_B, fill_opacity=1, stroke_width=4))
+            return c.rotate(angle_of_vector(b - a), about_point=ORIGIN).shift(a)
+        cap = always_redraw(capsule)
+        self.show([FadeIn(earth), FadeIn(moon), Create(way)], rt=1.2)
+        self.add(cap)
+        t.at("the Apollo spacecraft", s.animate(rate_func=linear).set_value(0.6), rt=3.2)
+        # the platform in its three rings
+        self.T, _ = self.attitude()
+        v = DView(-62, 24).at((0, -0.2), 1.62)
+        g = always_redraw(lambda: rings(v, *[x.get_value() * D for x in self.T]))
+        t.go("a small platform")
+        self.show([FadeIn(g)], rt=1.0)
+        self.add(g)
+        lab = txt("platform", TX).move_to([-5.0, 1.4, 0])
+        r3_ = column(*[txt(x, TX, c) for x, c in (("ring 1", C3), ("ring 2", C2), ("ring 3", C1))], buff=0.3).move_to([5.0, 0.6, 0])
+        t.at("three rings", LaggedStart(*[FadeIn(x) for x in r3_], lag_ratio=0.4), rt=1.2)
+        t.at("could turn around it", self.T[2].animate.set_value(35), self.T[1].animate.set_value(28), self.T[0].animate.set_value(40), rt=2.4)
+        t.at("kept its direction", FadeIn(lab), self.T[1].animate.set_value(-20), self.T[2].animate.set_value(-25), rt=1.8)
+
+    def p_open_2(self, t):
+        T, _ = self.attitude(40, -20, -25)
+        v = DView(-62, 24).at((-3.4, -0.2), 1.62)
+        g = always_redraw(lambda: rings(v, *[x.get_value() * D for x in T]))
+        self.show([FadeIn(g)])
+        self.add(g)
+        t.at("the rings line up", *[x.animate.set_value(q) for x, q in zip(T, (0, 90, 0))], rt=2.6)
+        n = txt("gimbal lock", 46, RED, weight="BOLD").move_to([RX, 1.8, 0])
+        t.at("This is called gimbal lock", FadeIn(n, scale=1.2))
+        rows = column(txt("a 4th ring: no lock", TX), txt("3 rings: simpler, lighter, cheaper", TX, VEC),
+                      txt("procedures and a warning", TX), buff=0.55).move_to([RX, -0.9, 0])
+        t.at("A fourth ring", FadeIn(rows[0]))
+        t.at("three rings were simpler", FadeIn(rows[1]))
+        t.at("operating procedures", FadeIn(rows[2]))
+
+    def p_open_3(self, t):
+        v = DView(-62, 24).at((-3.4, -0.2), 1.62)
+        g = rings(v, 0, PI / 2, 0)
+        w = column(txt("a machine of the 1960s", TX, GREY_B), txt("or something in your software?", TX), buff=0.35).move_to([RX, 1.6, 0])
+        self.show([FadeIn(g), FadeIn(w[0])], rt=0.8)
+        t.at("modern software", FadeIn(w[1]))
+        sym = VGroup(*[tex(GRK[i], size=88, color=YPR[i]) for i in range(3)]).arrange(RIGHT, buff=1.0).move_to([RX, -1.0, 0])
+        t.at("with three angles", LaggedStart(*[FadeIn(s, scale=1.4) for s in sym], lag_ratio=0.4), rt=1.4)
+        c = txt("three rings made of numbers", TX, VEC).move_to([RX, -2.4, 0])
+        t.at("three rings out of numbers", FadeIn(c))
+        t.at("the same lock", Indicate(sym, color=RED, scale_factor=1.12), rt=1.4)
+
+    def p_open_4(self, t):
+        rows = column(txt("1   use the three angles", 36), txt("2   find the lock", 36), txt("where it comes from", TX, GREY_B),
+                      txt("what it does to your numbers", TX, GREY_B), txt("why no trick removes it", TX, GREY_B), buff=0.45)
+        rows[2:].shift(0.8 * RIGHT)
+        rows.move_to([0, -0.1, 0])
+        self.show([FadeIn(rows[0])])
+        for r, w in zip(rows[1:], ("looking for the lock", "where it comes from", "what it does to", "no clever trick")):
+            t.at(w, FadeIn(r, shift=0.3 * RIGHT), rt=0.7)
+
+    def p_open_5(self, t):
+        m = course_map(self.lecture_id)
+        self.mark_small(m)
+        m.scale_to_fit_height(min(m.height, 5.5)).move_to([0, -0.15, 0])
+        self.show([FadeIn(m)])
+        t.at("lesson two", Indicate(m[2][1], color=YELLOW, scale_factor=1.1))
+        t.go("We had a grey frame")
+        v = View(55, 26).at((-3.4, -0.6), 2.1)
+        N = frame3(v, lambda: 1.2 * np.eye(3), NLAB, [GREYN] * 3, live=False)
+        A = R3(30 * D)
+        B = frame3(v, lambda: 1.2 * A, [BLAB[0], BLAB[1], None], AXES, live=False)
+        sc = spacecraft(v, lambda: A, 0.8, live=False)
+        f = tex(r"\mathbf r_B", "=", "A_{BN}", r"\,\mathbf r_N", size=84).move_to([RX, 0.2, 0])
+        f[0].set_color(C3), f[2].set_color(VEC), f[3].set_color(GREYN)
+        self.show([FadeIn(N)])
+        t.at("a coloured frame B", FadeIn(sc), FadeIn(B))
+        t.at("The attitude matrix", FadeIn(f[2], scale=1.3))
+        t.at("the numbers of a vector", FadeIn(f[3]))
+        t.at("returns its numbers", FadeIn(f[:2]))
+
+    def p_open_6(self, t):
+        val = [[["1", "0", "0"], ["0", "c", "s"], ["0", "-s", "c"]], [["c", "0", "-s"], ["0", "1", "0"], ["s", "0", "c"]],
+               [["c", "s", "0"], ["-s", "c", "0"], ["0", "0", "1"]]]
+        num = {"c": np.cos(.3), "s": np.sin(.3), "-s": -np.sin(.3), "0": 0, "1": 1}
+        assert all(np.allclose([[num[x] for x in r] for r in M], F(.3)) for M, F in zip(val, (R1, R2, R3)))
+        gs = VGroup(*[Grid(M, size=48, dx=0.9, dy=0.75) for M in val]).arrange(RIGHT, buff=0.9).move_to([0, 0.6, 0])
+        nm = VGroup(*[tex(f"R_{k + 1}(a)", size=52, color=AXES[k]).next_to(g, UP, buff=0.3) for k, g in enumerate(gs)])
+        self.show([LaggedStart(*[AnimationGroup(FadeIn(g), FadeIn(n)) for g, n in zip(gs, nm)], lag_ratio=0.3)], rt=2.0)
+        f = tex("A", "=", r"R_{\text{next}}", r"\;R_{\text{first}}", size=76).move_to([0, -1.9, 0])
+        f[3].set_color(VEC)
+        t.at("You multiply the matrices", FadeIn(f[:2]))
+        t.at("the first turn stands", FadeIn(f[3], shift=0.4 * LEFT))
+        t.at("each new turn", FadeIn(f[2], shift=0.4 * RIGHT))
+
+    def p_open_7(self, t):
+        nine = VGroup(*[Dot(radius=0.2) for _ in range(9)]).arrange_in_grid(3, 3, buff=0.45).move_to([-3.8, 0.4, 0])
+        three = VGroup(*[tex(g, size=84, color=c) for g, c in zip(GRK, YPR)]).arrange(DOWN, buff=0.45).move_to([3.8, 0.4, 0])
+        l1, l2 = txt("9 numbers", TX).next_to(nine, DOWN, buff=0.5), txt("3 angles?", TX, VEC).next_to(three, DOWN, buff=0.5)
+        ar = arrow2([-1.8, 0.4, 0], [2.0, 0.4, 0], WHITE)
+        self.show([FadeIn(nine), FadeIn(l1)])
+        t.at("only three degrees of freedom", nine[3:].animate.set_opacity(0.2), rt=1.0)
+        t.at("read nine numbers", nine.animate.set_opacity(1), rt=0.6)
+        t.at("if three will do", GrowArrow(ar), FadeIn(three), FadeIn(l2), rt=1.0)
+
+    def p_open_8(self, t):
+        head = txt("After this lecture you can", 38, weight="BOLD").move_to([0, 2.3, 0])
+        rows = column(*[txt(f"{k}   {s}", 34) for k, s in enumerate(
+            ("build the matrix from yaw, pitch and roll", "get the angles back, in the right quadrant",
+             "connect angle speeds and rotation rate", "explain gimbal lock to somebody else"), 1)], buff=0.6)
+        rows.move_to([0, -0.5, 0])
+        for r in rows:
+            r[0].set_color(VEC)
+        self.show([FadeIn(head)], rt=0.8)
+        for r, w in zip(rows, ("Build the attitude", "Get the three angles", "Connect the speed", "And explain gimbal")):
+            t.at(w, FadeIn(r, shift=0.3 * RIGHT), rt=0.8)
+
+    # ============================================================ 1 three turns
+    def p_three_1(self, t):
+        self.T, getA = self.attitude()
+        v, N, B, pl = self.plane_pic(getA)
+        rows = column(txt("axis 1: the nose", 34, C1), txt("axis 2: the right wing", 34, C2), txt("axis 3: down", 34, C3),
+                      buff=0.6).move_to([RX, 0.5, 0])
+        self.show([FadeIn(pl)])
+        for i, w in enumerate(("The nose is", "The right wing is", "axis three points down")):
+            t.at(w, GrowArrow(B[i].arrow), FadeIn(B[i].lab), FadeIn(rows[i]))
+        self.add(B)
+        ok = txt("right-handed", 34, GREEN).move_to([RX, -1.7, 0])
+        t.at("a proper right-handed", FadeIn(ok))
+
+    def p_three_2(self, t):
+        self.show([], rt=0.5)
+        for i, (x, w, name, swing) in enumerate(((-4.4, "about axis three", "yaw", 32), (0, "about axis two", "pitch", 32),
+                                                 (4.4, "about axis one", "roll", 38))):
+            T, getA = self.attitude()
+            v, N, B, pl = self.plane_pic(getA, (x, 0.3), 1.35, blab=False)
+            k = 2 - i
+            ax = self.axis_line(v, np.eye(3)[k], YPR[i], 1.35)
+            lab = VGroup(txt(name, 40, YPR[i], weight="BOLD"), txt(f"axis {k + 1}", TX, GREY_B)).arrange(DOWN, buff=0.2).move_to([x, -2.3, 0])
+            t.at(w, FadeIn(pl), FadeIn(ax), rt=0.7)
+            self.add(pl)
+            t.do(T[i].animate.set_value(swing), rt=0.9)
+            t.do(T[i].animate.set_value(-swing if i != 1 else -swing / 2), rt=1.2)
+            t.at(f"That is {name}", FadeIn(lab), T[i].animate.set_value(0), rt=0.8)
+        t.at("The words come from", Indicate(self.mobjects[-1], color=WHITE, scale_factor=1.05), rt=0.8)
+
+    def p_three_3(self, t):
+        c = np.array([0, -9.4, 0])
+        earth = Circle(7.2, color=BLUE_D, fill_color=BLUE_E, fill_opacity=1, stroke_width=4).move_to(c)
+        orb = Arc(10.0, 60 * D, 60 * D, arc_center=c, color=GREY_B, stroke_width=4)
+        p = c + 10.0 * UP
+        e = VGroup(Intersection(earth, Rectangle(width=13.2, height=2.6).move_to([0, -1.8, 0]), color=BLUE_D, fill_color=BLUE_E,
+                                fill_opacity=1, stroke_width=4), txt("Earth", TX).move_to([0, -2.7, 0]))
+        sc = VGroup(Rectangle(width=0.7, height=0.5, color="#c9a24a", fill_color="#c9a24a", fill_opacity=1),
+                    Rectangle(width=0.16, height=1.5, color="#2f5fb3", fill_color="#2f5fb3", fill_opacity=1)).move_to(p)
+        r = arrow2(p, p + 2.4 * RIGHT, C1, 9, 0.3)
+        y = arrow2(p, p + 1.9 * DOWN, C3, 9, 0.3)
+        pt = VGroup(Circle(0.24, color=C2, fill_color="#0b1a2e", fill_opacity=1, stroke_width=6), Dot(radius=0.09, color=C2)).move_to(p)
+        assert np.allclose(np.cross([0, -1, 0], [1, 0, 0]), [0, 0, 1])          # axis 2 = axis 3 x axis 1: towards you
+        self.show([FadeIn(e), Create(orb), FadeIn(sc)])
+        t.at("The roll axis", GrowArrow(r), FadeIn(txt("roll: along the flight", TX, C1).next_to(r, UP, buff=0.25).shift(0.9 * RIGHT)))
+        t.at("The yaw axis", GrowArrow(y), FadeIn(txt("yaw: down", TX, C3).next_to(y, RIGHT, buff=0.25).shift(0.2 * DOWN)))
+        t.at("the pitch axis is", FadeIn(pt, scale=1.6), FadeIn(txt("pitch: towards you", TX, C2).next_to(p, LEFT, buff=0.75).shift(0.35 * UP)))
+
+    def p_three_4(self, t):
+        self.T, getA = self.attitude()
+        v, N, B, pl = self.plane_pic(getA)
+        self.show([FadeIn(N), FadeIn(pl), FadeIn(B)])
+        self.add(pl, B)
+        h = txt("three turns, one after the other", TS, VEC).move_to([RX, 1.6, 0])
+        t.at("three of these turns", FadeIn(h))
+        t.at("about an axis of", self.T[0].animate.set_value(45), rt=1.6)
+        now = self.axis_line(v, R3(45 * D)[1], C2)
+        old = self.axis_line(v, np.eye(3)[1], GREY_B, 1.5, 4)
+        g = txt("the axis as it is now", TX, C2).move_to([RX, 0.1, 0])
+        b = txt("not where it was", TX, GREY_B).move_to([RX, -0.8, 0])
+        t.at("as it is now", FadeIn(now), FadeIn(g))
+        t.at("where it was at the start", FadeIn(old), FadeIn(b))
+
+    def p_three_5(self, t):
+        self.T, getA = self.attitude()
+        self.pp = v, N, B, pl = self.plane_pic(getA)
+        rows = VGroup(*[tex(rf"\text{{{k}. {n}}}\quad {g} = {d}^\circ", size=52, color=c) for k, n, g, d, c in
+                        ((1, "yaw", r"\psi", 40, C3), (2, "pitch", r"\theta", 30, C2), (3, "roll", r"\varphi", 20, C1))])
+        rows.arrange(DOWN, buff=0.6, aligned_edge=LEFT).move_to([RX, 0.7, 0])
+        self.show([FadeIn(N), FadeIn(pl), FadeIn(B)])
+        self.add(pl, B)
+        ax = lambda A, i, c: self.axis_line(v, A[i], c)  # noqa: E731
+        l1 = ax(np.eye(3), 2, C3)
+        t.at("First we yaw", FadeIn(rows[0]), FadeIn(l1), rt=0.6)
+        t.do(self.T[0].animate.set_value(40), rt=2.0)
+        l2 = ax(R3(PSI), 1, C2)
+        t.at("Now we pitch", FadeOut(l1), FadeIn(rows[1]), FadeIn(l2), rt=0.7)
+        t.at("The nose goes up", self.T[1].animate.set_value(30), rt=1.6, lead=1.0)
+        l3 = ax(A321(PSI, TH, 0), 0, C1)
+        t.at("And finally we roll", FadeOut(l2), FadeIn(rows[2]), FadeIn(l3), rt=0.7)
+        t.do(self.T[2].animate.set_value(20), rt=1.8)
+        s = txt("3-2-1 sequence", 42, VEC, weight="BOLD").move_to([RX, -1.7, 0])
+        t.at("the three two one", FadeOut(l3), FadeIn(s, scale=1.2))
+        t.at("axis three, then two", *[Indicate(r, color=WHITE) for r in rows], rt=1.4)
+
+    def p_three_6(self, t):
+        cards = VGroup(*[VGroup(RoundedRectangle(width=2.6, height=1.7, corner_radius=0.15, color=YPR[i], stroke_width=5),
+                                tex(rf"R_{3 - i}({GRK[i]})", size=60, color=YPR[i]).shift(0.25 * UP), txt(NAMES[i], TX).shift(0.5 * DOWN))
+                         for i in range(3)]).arrange(RIGHT, buff=0.6).move_to([0, 1.2, 0])
+        q = tex("A_{BN}", "=", r"\Box", r"\ \Box", r"\ \Box", size=92).move_to([0, -1.5, 0])
+        q[4].set_color(VEC)
+        self.show([LaggedStart(*[FadeIn(c) for c in cards], lag_ratio=0.3)], rt=1.4)
+        t.at("how to combine them", FadeIn(q))
+        t.at("on the right", Indicate(q[4], color=VEC, scale_factor=1.4), rt=1.2)
+
+    def p_three_7(self, t):
+        f = self.product(80).move_to([-0.6, 0.9, 0])
+        r = tex(r"\;\mathbf r_N", size=80, color=GREYN).next_to(f, RIGHT, buff=0.15)
+        self.show([FadeIn(f[4], scale=1.3)])
+        t.at("A B N equals", FadeIn(f[:2]), FadeIn(f[2]))
+        t.at("times R two", FadeIn(f[3]))
+        t.at("times R three", Indicate(f[4], color=C3))
+        t.at("the vector standing", FadeIn(r))
+        for k, w, n in ((4, "It meets yaw", "1st: yaw"), (3, "then pitch", "2nd: pitch"), (2, "then roll", "3rd: roll")):
+            i = 4 - k
+            t.at("and then roll" if k == 2 else w, FadeIn(txt(n, TX, YPR[i]).next_to(f[k], DOWN, buff=0.55 if k != 3 else 1.25)),
+                 Indicate(f[k], color=WHITE), rt=0.8)
+
+    def _pipe(self):
+        xs = (-5.5, -1.85, 1.85, 5.5)
+        cols = [colv(s, size=52, color=WHITE).move_to([x, 0.3, 0]) for s, x in zip(STEPS, xs)]
+        links = []
+        for i, (F, g, d) in enumerate((("R_3", r"\psi", 40), ("R_2", r"\theta", 30), ("R_1", r"\varphi", 20))):
+            a = arrow2([xs[i] + 0.95, 0.3, 0], [xs[i + 1] - 0.95, 0.3, 0], YPR[i])
+            links.append(VGroup(a, tex(rf"{F}({d}^\circ)", size=MS, color=YPR[i]).next_to(a, UP, buff=0.2),
+                                txt(NAMES[i], TS, YPR[i]).next_to(a, DOWN, buff=0.25)))
+        heads = [tex(r"\mathbf r_N", size=52, color=GREYN).next_to(cols[0], UP, buff=0.35),
+                 tex(r"\mathbf r_B", size=52, color=C3).next_to(cols[3], UP, buff=0.35)]
+        return cols, links, heads
+
+    def p_three_8(self, t):
+        self.pipe = cols, links, heads = self._pipe()
+        cols[0].set_color(VEC)
+        t.go("Take the arrow", lead=0.6)
+        self.show([FadeIn(cols[0]), FadeIn(heads[0])])
+        t.at("Yaw by forty", FadeIn(links[0]))
+        t.at("leaves the third one", Indicate(cols[0].e[2][0], color=C3, scale_factor=1.4))
+        t.at("We get", FadeIn(cols[1].br), rt=0.5)
+        for i, w in enumerate(("zero point nine seven", "zero point two three", "still zero point nine")):
+            t.at(w, FadeIn(cols[1].e[i][0], scale=1.4), rt=0.6)
+        box = SurroundingRectangle(VGroup(cols[1].e[2][0]), color=C3, buff=0.1, stroke_width=5)
+        t.do(Create(box), rt=0.6)
+        self.boxes = [box]
+
+    def p_three_9(self, t):
+        cols, links, heads = self.pipe
+        self.show([], keep=[cols[0], cols[1], links[0], heads[0], *self.boxes], rt=0.3)
+        for k, (w1, w2, ws, i) in enumerate((("Pitch by thirty", "That gives", ("zero point three nine", "zero point two three", "one point two seven"), 1),
+                                             ("And roll by twenty", "The result is", ("zero point three nine", "zero point six five", "one point one one"), 0))):
+            c = cols[k + 2]
+            t.at(w1, FadeIn(links[k + 1]))
+            t.at(w2, FadeIn(c.br), rt=0.4)
+            for j, w in enumerate(ws):
+                t.at(w, FadeIn(c.e[j][0], scale=1.4), rt=0.6, nth=2 if k and j == 0 else 1)
+            b = SurroundingRectangle(VGroup(c.e[i][0]), color=YPR[k + 1], buff=0.1, stroke_width=5)
+            t.do(Create(b), rt=0.5)
+            self.boxes.append(b)
+        t.at("seen from the body", FadeIn(heads[1]))
+        w = txt("each turn leaves one number alone: its own axis", TX, VEC).move_to([0, -2.4, 0])
+        t.at("Each turn leaves", FadeIn(w), *[Indicate(b, color=WHITE, scale_factor=1.15) for b in self.boxes], rt=1.4)
+
+    def p_three_10(self, t):
+        s = VGroup(*[txt(x, 40, c, weight="BOLD") for x, c in (("yaw", C3), ("then", GREY_B), ("pitch", C2), ("then", GREY_B), ("roll", C1))])
+        s.arrange(RIGHT, buff=0.4).move_to([0, 1.7, 0])
+        f = self.product(80).move_to([0, -0.4, 0])
+        self.show([FadeIn(s[0])], rt=0.8)
+        t.at("then pitch", FadeIn(s[1:3]), rt=0.7)
+        t.at("then roll", FadeIn(s[3:]), rt=0.7)
+        t.at("In the matrix product", FadeIn(f))
+        w = txt("first turn", TX, C3).next_to(f[4], DOWN, buff=0.5)
+        t.at("the first turn stands", FadeIn(w), Indicate(f[4], color=VEC, scale_factor=1.2))
+
+    # ============================================================ 2 names
+    def _message(self, lines, w=6.4, h=2.2):
+        box = RoundedRectangle(width=w, height=h, corner_radius=0.3, color=GREY_B, stroke_width=4, fill_color="#16263d", fill_opacity=1)
+        tail = Polygon([-w / 2 + 0.5, -h / 2 + 0.03, 0], [-w / 2 + 1.2, -h / 2 + 0.03, 0], [-w / 2 + 0.35, -h / 2 - 0.45, 0], color="#16263d",
+                       fill_color="#16263d", fill_opacity=1, stroke_width=0)
+        return VGroup(tail, box, column(*lines, buff=0.3).move_to(box))
+
+    def p_names_1(self, t):
+        m = self._message([txt("The attitude is", TX, GREY_B), txt("10, 20, 30 degrees", 42)]).move_to([-3.0, 0.9, 0])
+        self.show([FadeIn(m, shift=0.3 * UP)])
+        G = Grid([["?"] * 3] * 3, size=56, dx=0.95, color=VEC).move_to([4.2, 0.9, 0])
+        t.at("Could you build", FadeIn(G))
+        w = txt("not enough to build the matrix", 34, RED).move_to([0, -1.9, 0])
+        t.at("You couldn't", FadeIn(w), G.animate.set_color(RED))
+
+    def p_names_2(self, t):
+        self.show([], rt=0.4)
+        lab, trk = [], []
+        for x in (-3.4, 3.4):
+            T = [ValueTracker(0) for _ in range(3)]
+            if x < 0:
+                getA = lambda T=T: R1(T[2].get_value() * D) @ R2(T[1].get_value() * D) @ R3(T[0].get_value() * D)  # noqa: E731
+            else:
+                getA = lambda T=T: R3(T[0].get_value() * D) @ R2(T[1].get_value() * D) @ R1(T[2].get_value() * D)  # noqa: E731
+            v, N, B, pl = self.plane_pic(getA, (x, 0.2), 1.7, blab=False)
+            trk.append((T, N, B, pl))
+        w = txt("same three angles: 40°, 30°, 20°", TX, VEC).move_to([0, 2.45, 0])
+        l1, l2 = txt("yaw, pitch, roll", TX).move_to([-3.4, -2.6, 0]), txt("roll, pitch, yaw", TX).move_to([3.4, -2.6, 0])
+        t.at("The first problem", FadeIn(txt("problem 1: the order", 36).move_to([0, 2.45, 0])), rt=0.8)
+        t.go("With three turns")
+        self.show([FadeIn(w), *[FadeIn(m) for g in trk for m in g[1:]]])
+        for g in trk:
+            self.add(g[3], g[2])
+        T = trk[0][0]
+        t.at("Here is the plane", FadeIn(l1), T[0].animate.set_value(40), rt=0.9)
+        t.do(T[1].animate.set_value(30), rt=0.8)
+        t.do(T[2].animate.set_value(20), rt=0.8)
+        T = trk[1][0]
+        t.at("And here it is", FadeIn(l2), rt=0.5)
+        t.do(T[2].animate.set_value(20), rt=0.9)
+        t.do(T[1].animate.set_value(30), rt=0.9)
+        t.do(T[0].animate.set_value(40), rt=0.9)
+        t.at("a different place", *[Indicate(g[2][0].arrow, color=C1, scale_factor=1.15) for g in trk], rt=1.2)
+
+    def p_names_3(self, t):
+        X1 = {a: x for a, x in zip("123", (-4.4, 0, 4.4))}
+        n1, n2, n3, e2, e3 = VGroup(), VGroup(), VGroup(), VGroup(), VGroup()
+        col = dict(zip("123", AXES))
+        node = lambda s, p, z: tex(s, size=z, color=col[s]).move_to(p)  # noqa: E731
+        i = 0
+        for a in "123":
+            pa = np.array([X1[a], 2.1, 0])
+            n1.add(node(a, pa, 64))
+            for m, b in enumerate([x for x in "123" if x != a]):
+                pb = np.array([X1[a] + (-1.1, 1.1)[m], 0.6, 0])
+                n2.add(node(b, pb, 56))
+                e2.add(Line(pa + 0.35 * unit(pb - pa), pb - 0.35 * unit(pb - pa), color=GREY_B, stroke_width=4))
+                for q, c in enumerate([x for x in "123" if x != b]):
+                    pc = np.array([pb[0] + (-0.52, 0.52)[q], -0.8, 0])
+                    n3.add(node(c, pc, 52))
+                    e3.add(Line(pb + 0.35 * unit(pc - pb), pc - 0.33 * unit(pc - pb), color=GREY_B, stroke_width=4))
+                    assert SEQ[i] == a + b + c
+                    i += 1
+        codes = VGroup(*[tex(s, size=MS).move_to([n3[k].get_x(), -1.65, 0]) for k, s in enumerate(SEQ)])
+        self.show([], rt=0.4)
+        t.at("any of three axes", LaggedStart(*[FadeIn(m, scale=1.4) for m in n1], lag_ratio=0.3), rt=1.0)
+        t.at("a different axis", LaggedStart(*[FadeIn(VGroup(a, b)) for a, b in zip(e2, n2)], lag_ratio=0.15), rt=1.4)
+        eq = tex("3", r"\times 2", r"\times 2", "= 12", size=64).move_to([0, -2.6, 0])
+        t.at("again two choices", LaggedStart(*[FadeIn(VGroup(a, b)) for a, b in zip(e3, n3)], lag_ratio=0.08), rt=1.4)
+        t.at("Three times two", FadeIn(eq[:3]))
+        t.at("makes twelve", FadeIn(eq[3], scale=1.3), rt=0.7)
+        t.at("twelve different sequences", LaggedStart(*[FadeIn(c) for c in codes], lag_ratio=0.08), rt=1.4)
+
+    def _chips(self, names, y, color=WHITE, size=52):
+        g = VGroup(*[VGroup(RoundedRectangle(width=1.6, height=0.9, corner_radius=0.15, color=color, stroke_width=4),
+                            tex(n, size=size, color=color)) for n in names]).arrange(RIGHT, buff=0.35).move_to([0, y, 0])
+        return g
+
+    def p_names_4(self, t):
+        asym, symm = [s for s in SEQ if len(set(s)) == 3], [s for s in SEQ if len(set(s)) == 2]
+        a, b = self._chips(asym, 1.35), self._chips(symm, -1.35)
+        la, lb = txt("three different axes", TX, GREY_B).next_to(a, UP, buff=0.3), txt("the last axis is the first again", TX, GREY_B).next_to(b, UP, buff=0.3)
+        self.show([], rt=0.3)
+        t.at("In six of them", FadeIn(a), FadeIn(la))
+        i, j = asym.index("321"), symm.index("313")
+        t.at("three two one", a[i].animate.set_color(VEC), rt=0.7)
+        t.at("In the other six", FadeIn(b), FadeIn(lb))
+        t.at("three one three", b[j].animate.set_color(VEC), rt=0.7)
+        w = txt("spinning spacecraft, and orbits (Module 3)", TX, VEC).move_to([0, -2.6, 0])
+        t.at("spinning spacecraft", FadeIn(w))
+        t.at("Module three", Indicate(b[j], color=VEC, scale_factor=1.2))
+
+    def p_names_5(self, t):
+        xs, ys = (-4.0, 0.0, 4.2), (1.0, 0.0, -1.0)
+        head = VGroup(txt("this course", 34).move_to([xs[1], 2.0, 0]), txt("Markley & Crassidis", 34).move_to([xs[2], 2.0, 0]))
+        rows = VGroup(*[txt(n, 36, c).move_to([xs[0], y, 0]) for n, c, y in zip(NAMES, YPR, ys)])
+        ours = VGroup(*[tex(g, size=68).move_to([xs[1], y, 0]) for g, y in zip(GRK, ys)])
+        mc = VGroup(*[tex(g, size=68).move_to([xs[2], y, 0]) for g, y in zip((r"\varphi", r"\theta", r"\psi"), ys)])
+        line = Line([-5.8, 1.5, 0], [6.4, 1.5, 0], color=GREY_B, stroke_width=4)
+        self.show([FadeIn(txt("problem 2: the names", 36).move_to([0, 0.2, 0]))], rt=0.8)
+        t.go("In this course")
+        self.show([FadeIn(head[0]), FadeIn(line), FadeIn(rows)], rt=0.7)
+        for w, k in (("phi is roll", 2), ("theta is pitch", 1), ("psi is yaw", 0)):
+            t.at(w, FadeIn(ours[k], scale=1.4), rt=0.6)
+        t.at("our main book", FadeIn(head[1]))
+        t.at("always the first angle", FadeIn(mc), rt=1.0)
+        w = txt("3-2-1 sequence", TS, GREY_B).move_to([xs[0], 2.0, 0])
+        t.at("In a three two one", FadeIn(w), rt=0.6)
+        bx = VGroup(*[SurroundingRectangle(m, color=VEC, buff=0.15, stroke_width=5) for m in (ours[0], mc[0])])
+        t.at("their phi is our psi", Create(bx))
+        k = txt("neither is wrong: know which one you read", TX, VEC).move_to([0, -2.4, 0])
+        t.at("Neither of them is wrong", FadeIn(k))
+
+    def p_names_6(self, t):
+        m = self._message([txt("sequence 3-2-1", 36), txt("yaw 10°, pitch 20°, roll 30°", 36), txt("from frame N to frame B", 36)], 8.2, 3.2)
+        m.move_to([0, 0.5, 0])
+        self.show([FadeIn(m[:2])])
+        t.at("Send the sequence", FadeIn(m[2][0], shift=0.2 * RIGHT), rt=0.7)
+        t.at("the name of each angle", FadeIn(m[2][1], shift=0.2 * RIGHT), rt=0.7)
+        t.at("which frame you start", FadeIn(m[2][2], shift=0.2 * RIGHT), rt=0.7)
+        ok = tex(r"\checkmark", size=96, color=GREEN).move_to([5.2, 0.5, 0])
+        t.at("all the guessing", FadeIn(ok, scale=1.5))
+
+    def p_names_7(self, t):
+        r = VGroup(txt("three numbers", 36), tex("+", size=64), txt("the sequence", 36, VEC), tex("+", size=64), txt("the names", 36, VEC))
+        r.arrange(RIGHT, buff=0.35).move_to([0, 1.0, 0])
+        e = VGroup(tex("=", size=64), txt("an attitude", 44, GREEN, weight="BOLD")).arrange(RIGHT, buff=0.35).move_to([0, -0.8, 0])
+        self.show([FadeIn(r[0])], rt=0.8)
+        t.at("the sequence and", FadeIn(r[1:3]), rt=0.7)
+        t.at("the names", FadeIn(r[3:]), FadeIn(e), rt=0.9)
+
+    # ============================================================ 3 back to the angles
+    def p_backwards_1(self, t):
+        G = Grid(A_EX, size=52).move_to([-3.6, 0.3, 0])
+        la = tex("A_{BN}", size=52, color=VEC).next_to(G, UP, buff=0.35)
+        ar = arrow2([-0.7, 0.3, 0], [1.5, 0.3, 0], VEC, 9, 0.3)
+        scr = VGroup(RoundedRectangle(width=4.2, height=3.0, corner_radius=0.15, color=GREY_B, stroke_width=5),
+                     column(txt("yaw    ?", 36, C3), txt("pitch  ?", 36, C2), txt("roll    ?", 36, C1), buff=0.4)).move_to([4.2, 0.3, 0])
+        self.show([], rt=0.3)
+        t.at("gives you a matrix", FadeIn(G), FadeIn(la))
+        t.at("wants to see", FadeIn(scr))
+        t.at("how do you get", GrowArrow(ar), FadeIn(tex("?", size=80, color=VEC).next_to(ar, UP, buff=0.2)))
+
+    def p_backwards_2(self, t):
+        f = self.product(56).move_to([0, 2.1, 0])
+        self.show([FadeIn(f)])
+        cell = VGroup()
+        for i in range(3):
+            for j in range(3):
+                short = i == 0 or j == 2
+                b = VGroup(*[RoundedRectangle(width=w, height=0.16, corner_radius=0.07, stroke_width=0, fill_opacity=1,
+                                              fill_color=VEC if short else GREY_D) for w in ((0.9,) if short else (1.5, 1.2))])
+                b.arrange(DOWN, buff=0.12).move_to([(j - 1) * 2.1 - 1.6, 0.2 - i * 0.95 + 0.1, 0])
+                b.short = short
+                cell.add(b)
+        br = VGroup(*[VMobject(stroke_width=4).set_points_as_corners([[x + s * 0.18, 0.95, 0], [x, 0.95, 0], [x, -2.35, 0], [x + s * 0.18, -2.35, 0]])
+                      for x, s in ((-4.8, 1), (1.6, -1))])
+        card = VGroup(RoundedRectangle(width=4.2, height=1.7, corner_radius=0.15, color=GREEN, stroke_width=5),
+                      VGroup(txt("Derivation D2", 36, GREEN, weight="BOLD"), txt("on paper, by you", TX)).arrange(DOWN, buff=0.2))
+        card[1].move_to(card[0])
+        card.move_to([4.4, -0.7, 0])
+        t.at("derivation D two", FadeIn(card, scale=1.1))
+        t.at("nine expressions", FadeIn(br), LaggedStart(*[FadeIn(c) for c in cell], lag_ratio=0.1), rt=1.4)
+        t.at("Most of them are long", *[Indicate(c, color=WHITE, scale_factor=1.1) for c in cell if not c.short], rt=1.0)
+        t.at("the first row and", *[Indicate(c, color=VEC, scale_factor=1.35) for c in cell if c.short], rt=1.4)
+
+    def p_backwards_3(self, t):
+        rows = []
+        for y, n, c, parts in ((1.8, "pitch", C2, [r"\pm\sin\theta"]), (0.0, "yaw", C3, [r"k\,\sin\psi", r"k\,\cos\psi"]),
+                               (-1.8, "roll", C1, [r"k\,\sin\varphi", r"k\,\cos\varphi"])):
+            cs = VGroup(*[VGroup(RoundedRectangle(width=2.3, height=1.0, corner_radius=0.12, color=c, stroke_width=4), tex(p, size=48))
+                          for p in parts]).arrange(RIGHT, buff=0.4)
+            cs.move_to([-3.4, y, 0])
+            a = arrow2([-0.5, y, 0], [1.2, y, 0], c)
+            rows.append(VGroup(cs, a, txt(n, 40, c, weight="BOLD").move_to([2.4, y, 0]), txt("1 entry" if len(parts) == 1 else "2 entries", TX, GREY_B)
+                               .move_to([5.0, y, 0])))
+        self.show([], rt=0.3)
+        t.at("the pitch angle stands", FadeIn(rows[0][0]))
+        t.at("from a single entry", FadeIn(rows[0][1:]))
+        t.at("In two other places", FadeIn(rows[1][0]))
+        t.at("the same factor", *[Indicate(rows[1][0][k][1][0][0], color=VEC, scale_factor=1.6) for k in range(2)])
+        t.at("that factor drops out", FadeIn(rows[1][1:]))
+        t.at("For roll it works", FadeIn(rows[2]))
+
+    def circle_pic(self, o=(-3.4, -0.3, 0), R=2.3):
+        o = np.array(o, float)
+        ax = VGroup(Line(o + (R + .5) * LEFT, o + (R + .5) * RIGHT, color=GREY_B, stroke_width=4),
+                    Line(o + (R + .4) * DOWN, o + (R + .4) * UP, color=GREY_B, stroke_width=4))
+        return o, R, VGroup(ax, Circle(R, color=GREY_B, stroke_width=4).move_to(o))
+
+    def point_on(self, o, R, deg, color=VEC, coords=True):
+        p = flat(o, R, deg * D)
+        g = VGroup(Line(o, p, color=color, stroke_width=7), Dot(p, radius=0.13, color=color))
+        if coords:
+            g.add(DashedLine(p, [p[0], o[1], 0], color=C2, stroke_width=5), DashedLine(p, [o[0], p[1], 0], color=C1, stroke_width=5))
+        return g
+
+    def p_backwards_4(self, t):
+        f = tex(r"\tan^{-1}\!\left(\frac{\sin}{\cos}\right)", size=88).move_to([0, 0.8, 0])
+        self.show([FadeIn(txt("sine and cosine", 38).move_to([-2.6, 0.4, 0])), FadeIn(txt("angle?", 38, VEC).move_to([3.0, 0.4, 0])),
+                   FadeIn(arrow2([0, 0.4, 0], [1.6, 0.4, 0], WHITE))])
+        t.go("divide the first")
+        self.show([FadeIn(f)])
+        a, b = txt("on paper: fine", TX, GREEN).move_to([-2.6, -1.6, 0]), txt("with real numbers: look", TX, RED).move_to([2.6, -1.6, 0])
+        t.at("It works on paper", FadeIn(a))
+        t.at("with real numbers", FadeIn(b))
+
+    def p_backwards_5(self, t):
+        self.cp = o, R, base = self.circle_pic()
+        P = self.point_on(o, R, 150)
+        self.show([FadeIn(base)])
+        arc = Arc(0.7, 0, 150 * D, arc_center=o, color=VEC, stroke_width=5)
+        la = tex(r"150^\circ", color=VEC).move_to(o + np.array([0.75, 0.95, 0]))
+        t.at("the true yaw angle", FadeIn(P[:2]), Create(arc), FadeIn(la))
+        c = column(tex(r"\sin = +0.50", size=52, color=C2), tex(r"\cos = -0.87", size=52, color=C1), buff=0.3).move_to([RX, 1.7, 0])
+        t.at("Its sine is", FadeIn(c[0]), Create(P[2]))
+        t.at("its cosine is", FadeIn(c[1]), Create(P[3]))
+        q = tex(r"\tan^{-1}\!\frac{+0.50}{-0.87} = -30^\circ", size=52).move_to([RX, -0.3, 0])
+        t.at("you get minus thirty", FadeIn(q))
+        W = self.point_on(o, R, -30, RED, False)
+        t.at("the opposite direction", FadeIn(W), rt=0.9)
+        w = txt("the screen shows the opposite way", TX, RED).move_to([RX, -2.1, 0])
+        t.at("your screen says", FadeIn(w))
+        self.PW = VGroup(P, W)
+
+    def p_backwards_6(self, t):
+        o, R, base = self.cp
+        P, W = self.point_on(o, R, 150, VEC, False), self.point_on(o, R, -30, RED, False)
+        s1 = tex(r"\frac{+}{-} = -", size=76).move_to([RX - 1.4, 1.0, 0])
+        s2 = tex(r"\frac{-}{+} = -", size=76).move_to([RX + 1.4, 1.0, 0])
+        self.show([FadeIn(base), FadeIn(P), FadeIn(W)])
+        t.at("Plus divided by minus", FadeIn(s1), Indicate(P[1], color=VEC, scale_factor=1.8))
+        t.at("minus divided by plus", FadeIn(s2), Indicate(W[1], color=RED, scale_factor=1.8))
+        w = txt("after the division: the same", TX, RED).move_to([RX, -0.9, 0])
+        t.at("nobody can tell", FadeIn(w))
+        t.at("opposite sides", Create(DashedLine(P[1].get_center(), W[1].get_center(), color=WHITE, stroke_width=5)), rt=0.8)
+
+    def p_backwards_7(self, t):
+        o, R, base = self.cp
+        P = self.point_on(o, R, 150)
+        f = tex(r"\mathrm{atan2}(\,", r"\sin", r",\ ", r"\cos", r"\,)", size=72).move_to([RX, 1.7, 0])
+        f[1].set_color(C2), f[3].set_color(C1)
+        self.show([FadeIn(base)], keep=[], rt=0.6)
+        t.at("The function atan2", FadeIn(f))
+        t.at("the coordinates of a point", FadeIn(P[:2]))
+        t.at("how far to go to the right", Create(P[3]), FadeIn(txt("cosine: right or left", TX, C1).move_to([RX, 0.5, 0])))
+        t.at("how far to go up", Create(P[2]), FadeIn(txt("sine: up or down", TX, C2).move_to([RX, -0.3, 0])))
+        arc = Arc(0.7, 0, 150 * D, arc_center=o, color=VEC, stroke_width=6)
+        t.at("all the way around", Create(arc), rt=1.2)
+        g = tex(r"\mathrm{atan2}(+0.50,\,-0.87) = 150^\circ", size=48, color=VEC).move_to([RX, -1.7, 0])
+        t.at("one hundred and fifty", FadeIn(g))
+
+    def p_backwards_8(self, t):
+        o, R, base = self.cp
+        q = VGroup(*[tex(str(k + 1), size=60, color=GREY_B).move_to(flat(o, 1.25, (45 + 90 * k) * D)) for k in range(4)])
+        c = column(tex(r"\sin = -0.50", size=56, color=C2), tex(r"\cos = -0.87", size=56, color=C1), buff=0.35).move_to([RX, 1.3, 0])
+        self.show([FadeIn(base)], rt=0.5)
+        t.at("The sine is", FadeIn(c[0]))
+        t.at("the cosine is", FadeIn(c[1]))
+        t.at("In which quarter", FadeIn(q))
+        t.at("what does atan2", FadeIn(tex(r"\mathrm{atan2} = \,?", size=64, color=VEC).move_to([RX, -0.8, 0])))
+        self.q8 = (q, c)
+
+    def p_backwards_9(self, t):
+        o, R, base = self.cp
+        q, c = self.q8
+        P = self.point_on(o, R, -150)
+        self.show([], keep=[base, q, c], rt=0.4)
+        t.at("go left and down", Create(P[3]), Create(P[2]), rt=1.0)
+        t.at("the third quarter", FadeIn(P[:2]), q[2].animate.set_color(VEC))
+        arc = Arc(0.7, 0, -150 * D, arc_center=o, color=VEC, stroke_width=6)
+        t.at("minus one hundred", Create(arc), FadeIn(tex(r"\mathrm{atan2} = -150^\circ", size=56, color=VEC).move_to([RX, -0.6, 0])), rt=1.2)
+        W = self.point_on(o, R, 30, RED, False)
+        t.at("The ordinary inverse", FadeIn(W), FadeIn(tex(r"\tan^{-1} \text{ says } +30^\circ", size=56, color=RED).move_to([RX, -1.9, 0])))
+
+    def p_backwards_10(self, t):
+        o, R, base = self.circle_pic()
+        half = VGroup(Arc(R, -PI / 2, PI, arc_center=o, color=C2, stroke_width=11))
+        self.show([FadeIn(base)])
+        t.at("we only have the sine", FadeIn(tex(r"\sin\theta", size=60, color=C2).move_to([RX, 1.8, 0])))
+        l = VGroup(tex(r"+90^\circ", size=MS).next_to(o + R * UP, UR, buff=0.12), tex(r"-90^\circ", size=MS).next_to(o + R * DOWN, DR, buff=0.12))
+        t.at("between minus ninety", Create(half), FadeIn(l), rt=1.4)
+        th = ValueTracker(35)
+        p = always_redraw(lambda: VGroup(DashedLine([o[0] - R - .3, flat(o, R, th.get_value() * D)[1], 0], flat(o, R, th.get_value() * D),
+                                                    color=VEC, stroke_width=5), Dot(flat(o, R, th.get_value() * D), radius=0.14, color=VEC)))
+        t.at("every sine belongs", FadeIn(p), FadeIn(txt("one sine, one angle", TX, VEC).move_to([RX, 0.4, 0])))
+        self.add(p)
+        t.do(th.animate.set_value(-55), rt=1.6)
+        t.at("yaw and roll can still", FadeIn(column(txt("yaw and roll:", TX), txt("all the way around", TX), buff=0.2).move_to([RX, -1.4, 0])))
+
+    def p_backwards_11(self, t):
+        rows = VGroup(*[VGroup(txt(n, 42, c, weight="BOLD"), tex(f, size=60)) for n, c, f in
+                        (("pitch", C2, r"\sin^{-1}(\text{1 entry})"), ("yaw", C3, r"\mathrm{atan2}(\text{2 entries})"),
+                         ("roll", C1, r"\mathrm{atan2}(\text{2 entries})"))])
+        for k, r in enumerate(rows):
+            r[0].move_to([-3.4, 1.5 - 1.5 * k, 0])
+            r[1].move_to([2.0, 1.5 - 1.5 * k, 0])
+        self.show([FadeIn(rows[0])], rt=0.8)
+        t.at("Yaw and roll come", FadeIn(rows[1:]))
+        t.at("keeps the quadrant", *[Indicate(r[1], color=VEC) for r in rows[1:]])
+
+    # ============================================================ 4 rates
+    def p_rates_1(self, t):
+        w = 0.9 * unit([0.55, 0.45, -0.75])
+        q = ValueTracker(0)
+        v = DView(-66, 22).at((-3.5, -0.1), 1.95)
+        getA = lambda: A_ax(w, q.get_value()) @ A321(0.2, 0.15, 0)  # noqa: E731
+        sc = spacecraft(View(-66, 22).at((-3.5, -0.1), 1.95), lambda: getA() @ _W, 0.95)
+        B = frame3(v, lambda: 1.2 * getA(), BLAB, AXES)
+        self.show([FadeIn(sc)])
+        t.at("a spacecraft moves", q.animate(rate_func=linear).set_value(0.7), rt=2.4)
+        t.at("fixed to the body", FadeIn(B), rt=0.8)
+        self.add(B)
+        g = VGroup(*[tex(rf"\omega_{i + 1}", size=68, color=AXES[i]) for i in range(3)]).arrange(DOWN, buff=0.45).move_to([RX + 0.8, 0.4, 0])
+        l = VGroup(*[txt(f"gyro {i + 1}", TX, AXES[i]).next_to(g[i], LEFT, buff=0.8) for i in range(3)])
+        t.at("three numbers", FadeIn(l), rt=0.7)
+        for i, s in enumerate(("about b one", "about b two", "about b three")):
+            t.at(s, FadeIn(g[i], scale=1.4), Indicate(B[i].arrow, color=AXES[i]), rt=0.7)
+        o = tex(r"\boldsymbol\omega", size=84, color=VEC).move_to([RX, -2.0, 0])
+        t.at("We call this vector", FadeIn(o), q.animate(rate_func=linear).set_value(1.2), rt=1.8)
+
+    def p_rates_2(self, t):
+        a = Grid([[rf"\omega_{i}"] for i in (1, 2, 3)], size=68, color=VEC, dy=1.0)
+        b = Grid([[r"\dot\varphi"], [r"\dot\theta"], [r"\dot\psi"]], size=68, dy=1.0)
+        for i in range(3):
+            b.e[i][0].set_color(AXES[i])
+        e = VGroup(a, tex("=", size=72), b).arrange(RIGHT, buff=0.5).move_to([-0.6, 0.3, 0])
+        n = VGroup(*[txt(x, TX, AXES[i]).next_to(b.e[i][0], RIGHT, buff=0.8) for i, x in enumerate(("speed of roll", "speed of pitch", "speed of yaw"))])
+        self.show([FadeIn(a)])
+        t.at("simply the speeds", FadeIn(b), FadeIn(n), FadeIn(e[1]))
+        t.at("Are they", FadeIn(tex("?", size=96, color=VEC).next_to(e[1], UP, buff=0.2)))
+
+    def tilted(self, c=(-3.5, -0.1), s=1.95, blab=True):
+        """The plane at yaw 40, pitch 30, roll 20, and the three axes of its turns."""
+        v, N, B, pl = self.plane_pic(lambda: A_EX, c, s, blab=blab)
+        for m in (*B, pl):
+            m.clear_updaters()
+        e = [np.array([0, 0, 1.0]), R3(PSI)[1], A_EX[0]]                # yaw, pitch, roll axis
+        assert np.allclose(e[1], (R2(TH) @ R3(PSI))[1]) and np.allclose(e[2], (R2(TH) @ R3(PSI))[0])
+        return v, N, B, pl, e
+
+    def p_rates_3(self, t):
+        v, N, B, pl, e = self.tilted(blab=False)
+        T, getA = self.attitude()
+        pl = paper_plane(v, getA, 0.95)
+        self.show([FadeIn(pl)])
+        ls = [self.axis_line(v, x, c, 1.45) for x, c in zip(e, YPR)]
+        rows = [VGroup(txt(n, 36, YPR[i], weight="BOLD"), txt(s, TX)).arrange(RIGHT, buff=0.35) for i, (n, s) in enumerate(
+            (("yaw", "axis 3 at the start"), ("pitch", "axis 2 before the roll"), ("roll", "axis 1 of the body")))]
+        for k, r in enumerate(rows):
+            r.move_to([0.6, (-1.0, 0.3, 1.6)[k], 0], aligned_edge=LEFT)
+        t.at("how the three turns", T[0].animate.set_value(40), rt=0.8)
+        t.do(T[1].animate.set_value(30), rt=0.7)
+        t.do(T[2].animate.set_value(20), rt=0.7)
+        t.at("the roll, was made", Create(ls[2]), FadeIn(rows[2]))
+        t.at("The pitch was made", Create(ls[1]), FadeIn(rows[1]))
+        t.at("And the yaw was", Create(ls[0]), FadeIn(rows[0]))
+        w = txt("three axes, three different frames", TX, VEC).move_to([RX, -2.3, 0])
+        t.at("three axes that belong", FadeIn(w))
+        self.r3 = (v, pl, ls, e)
+
+    def p_rates_4(self, t):
+        v, pl, ls, e = self.r3
+        pl.clear_updaters()
+        rate = [0.75, 0.6, 0.8]                                          # yaw, pitch, roll speeds of the sketch
+        ar, start = [], np.zeros(3)
+        for i in (2, 1, 0):
+            ar.append(Vec3(v, lambda i=i: rate[i] * e[i], YPR[i], base=lambda s=start.copy(): s, sw=10, tip=0.3, live=False))
+            start = start + rate[i] * e[i]
+        tot = Vec3(v, lambda: start, VEC, r"\boldsymbol\omega", sw=10, tip=0.32, live=False)
+        s = VGroup(*[tex(x, size=60, color=c) for x, c in ((r"\boldsymbol\omega", VEC), ("=", WHITE), (r"\dot\varphi\,\mathbf e_{\text{roll}}", C1),
+                                                           ("+", WHITE), (r"\dot\theta\,\mathbf e_{\text{pitch}}", C2), ("+", WHITE), (r"\dot\psi\,\mathbf e_{\text{yaw}}", C3))])
+        s.arrange(RIGHT, buff=0.2)
+        s.scale_to_fit_width(min(s.width, 6.0)).move_to([RX, 1.2, 0])
+        self.show([], keep=[pl, *ls], rt=0.4)
+        t.at("the sum of three arrows", FadeIn(s[:2]))
+        for w, i, k in (("along the roll axis", 0, 2), ("along the pitch axis", 1, 4), ("along the yaw axis", 2, 6)):
+            t.at(w, GrowArrow(ar[i].arrow), FadeIn(s[k]), *([FadeIn(s[k - 1])] if k > 2 else []), rt=0.9)
+        t.at("as long as its angle", GrowArrow(tot.arrow), FadeIn(tot.lab), rt=1.0)
+        w = column(txt("express all three", TX, VEC), txt("in body numbers", TX, VEC), buff=0.2).move_to([RX, -1.2, 0])
+        t.at("in body numbers", FadeIn(w))
+
+    def p_rates_5(self, t):
+        vec = lambda k, s: Grid([[s if i == k else "0"] for i in range(3)], size=52, color=AXES[k], dy=0.78)  # noqa: E731
+        g1, g2, g3 = vec(0, r"\dot\varphi"), vec(1, r"\dot\theta"), vec(2, r"\dot\psi")
+        r1, r1b, r2_ = (tex(x, size=52, color=c) for x, c in ((r"R_1(\varphi)", C1), (r"R_1(\varphi)", C1), (r"R_2(\theta)", C2)))
+        f = VGroup(tex(r"\boldsymbol\omega_B =", size=60, color=VEC), g1, tex("+", size=60), r1, g2, tex("+", size=60), r1b, r2_, g3)
+        f.arrange(RIGHT, buff=0.25)
+        f.scale_to_fit_width(min(f.width, 12.6)).move_to([0, 0.7, 0])
+        x = np.array([.3, .4, .5])                                       # roll, pitch, yaw speeds: the same as the matrix M
+        assert np.allclose(M_rates(TH, PH) @ x[::-1], [x[0], 0, 0] + R1(PH) @ [0, x[1], 0] + R1(PH) @ R2(TH) @ [0, 0, x[2]])
+        n = [txt("nothing to do", TS, C1).next_to(g1, DOWN, buff=0.5), txt("through the roll", TS, C2).next_to(VGroup(r1, g2), DOWN, buff=0.5),
+             txt("through pitch and roll", TS, C3).next_to(VGroup(r1b, g3), DOWN, buff=0.5)]
+        self.show([FadeIn(f[0])], rt=0.7)
+        t.at("The roll arrow already", FadeIn(g1))
+        t.at("nothing has to be done", FadeIn(n[0]), rt=0.6)
+        t.at("The pitch arrow was", FadeIn(f[2]), FadeIn(g2))
+        t.at("through the roll matrix", FadeIn(r1, shift=0.3 * RIGHT), FadeIn(n[1]))
+        t.at("The yaw arrow was", FadeIn(f[5]), FadeIn(g3))
+        t.at("it goes through both", FadeIn(r1b, shift=0.3 * RIGHT), FadeIn(r2_, shift=0.3 * RIGHT), FadeIn(n[2]))
+        w = txt("every arrow goes through the turns that came after it", TX, VEC).move_to([0, -2.5, 0])
+        t.at("Every arrow goes", FadeIn(w))
+
+    def p_rates_6(self, t):
+        s = column(tex(r"\theta = 30^\circ,\quad \varphi = 20^\circ", size=52), tex(r"\dot\psi = 1^\circ/\mathrm{s}", size=52, color=C3), buff=0.4)
+        s.move_to([-3.6, 1.5, 0])
+        self.show([FadeIn(s[0])])
+        t.at("only the yaw angle", FadeIn(s[1]))
+        a, b = colv([0, 0, 1], d=0, size=60, color=GREY_B).move_to([1.4, 0.4, 0]), colv(YAW_B, size=60, color=VEC).move_to([4.8, 0.4, 0])
+        la, lb = txt("expected", TX, GREY_B).next_to(a, UP, buff=0.35), txt("the gyros show", TX, VEC).next_to(b, UP, buff=0.35)
+        t.at("the gyros to show", FadeIn(a), FadeIn(la))
+        t.at("What they really show", FadeIn(b.br), FadeIn(lb), FadeIn(strike(a)))
+        for i, w in enumerate(("minus zero point five", "zero point three", "zero point eight one")):
+            t.at(w, FadeIn(b.e[i][0], scale=1.4), rt=0.7)
+        self.g6 = VGroup(b, lb)
+
+    def p_rates_7(self, t):
+        v, N, B, pl, e = self.tilted((-3.5, 0.1), 2.0)
+        n3 = np.array([0, 0, 1.0])
+        ax = VGroup(self.axis_line(v, n3, C3, 1.3), Vec3(v, lambda: n3, VEC, None, sw=10, tip=0.32, live=False),
+                    tex(r"\mathbf n_3", color=GREYN).move_to(v.p(1.15 * n3) + 0.45 * RIGHT))
+        b = colv(YAW_B, size=60, color=VEC).move_to([4.8, 1.2, 0])
+        lb = txt("gyros", TX, VEC).next_to(b, LEFT, buff=0.6)
+        self.show([FadeIn(pl), FadeIn(b), FadeIn(lb)])
+        t.at("about n three", FadeIn(ax))
+        t.at("the body is tilted", FadeIn(B), rt=0.8)
+        sh = VGroup(*[shadow(v, n3, A_EX[i], AXES[i]) for i in range(3)])
+        t.at("each of the three gyros", LaggedStart(*[Create(s) for s in sh], lag_ratio=0.4),
+             LaggedStart(*[Indicate(b.e[i][0], color=AXES[i]) for i in range(3)], lag_ratio=0.4), rt=2.0)
+        f = tex(r"0.50^2 + 0.30^2 + 0.81^2 = 1", size=MS).move_to([RX, -1.2, 0])
+        assert round(float(np.sum(np.round(YAW_B, 2) ** 2)), 1) == 1.0
+        t.at("If you square", FadeIn(f[0][:-2]))
+        t.at("you get one", FadeIn(f[0][-2:]), rt=0.7)
+        w = txt("still 1°/s, spread over 3 gyros", TX, VEC).move_to([RX, -2.3, 0])
+        t.at("still one degree per second", FadeIn(w))
+
+    def p_rates_8(self, t):
+        col = lambda: Grid([[r"\dot\psi"], [r"\dot\theta"], [r"\dot\varphi"]], size=56, dy=0.8)  # noqa: E731
+        c1, c2 = col(), col()
+        for c in (c1, c2):
+            for i in range(3):
+                c.e[i][0].set_color(YPR[i])
+        f = VGroup(tex(r"\boldsymbol\omega", size=80, color=VEC), tex("=", size=72), tex("M", size=80), c1).arrange(RIGHT, buff=0.35).move_to([-3.6, 0.9, 0])
+        g = VGroup(c2, tex("=", size=72), tex("M^{-1}", size=80, color=RED), tex(r"\boldsymbol\omega", size=80, color=VEC)).arrange(RIGHT, buff=0.35)
+        g.move_to([3.4, 0.9, 0])
+        t.go("The gyros give us", lead=0.5)
+        self.show([FadeIn(f[0])])
+        t.at("how fast the three angles", FadeIn(c2))
+        t.at("as one matrix M", FadeIn(f[1:]))
+        t.at("the inverse of M", FadeIn(g[1:]))
+        card = VGroup(RoundedRectangle(width=5.6, height=1.7, corner_radius=0.15, color=GREEN, stroke_width=5),
+                      VGroup(txt("Derivation D3", 36, GREEN, weight="BOLD"), txt("find the inverse yourself", TX)).arrange(DOWN, buff=0.2))
+        card[1].move_to(card[0])
+        card.move_to([0, -1.9, 0])
+        t.at("find that inverse yourself", FadeIn(card, scale=1.1))
+
+    def p_rates_9(self, t):
+        v, N, B, pl, e = self.tilted(blab=False)
+        rate, ar, start = [0.75, 0.6, 0.8], VGroup(), np.zeros(3)
+        for i in (2, 1, 0):
+            ar.add(Vec3(v, lambda i=i: rate[i] * e[i], YPR[i], base=lambda s=start.copy(): s, sw=10, tip=0.3, live=False))
+            start = start + rate[i] * e[i]
+        tot = Vec3(v, lambda: start, VEC, r"\boldsymbol\omega", sw=10, tip=0.32, live=False)
+        self.show([FadeIn(pl), FadeIn(ar)])
+        t.at("the sum of three arrows", FadeIn(tot), FadeIn(txt("body rate = three arrows", TX, VEC).move_to([RX, 1.2, 0])))
+        t.at("you need the inverse", FadeIn(txt("angle speeds: the inverse", TX).move_to([RX, 0.0, 0])))
+        t.at("where the trouble starts", FadeIn(txt("here the trouble starts", 34, RED, weight="BOLD").move_to([RX, -1.4, 0])))
+
+    # ============================================================ 5 the lock
+    def lock_pic(self, T, getA, c=(-3.4, -0.1), s=1.9):
+        """The plane with its yaw axis (vertical, first turn) and its roll axis (along the nose)."""
+        v = DView(-66, 18).at(c, s)
+        pl = paper_plane(v, getA, 0.95)
+        yaw = self.axis_line(v, [0, 0, 1], C3, 1.4, 7)
+        roll = always_redraw(lambda: self.axis_line(v, getA()[0], C1, 1.25, 7))
+        return v, pl, yaw, roll
+
+    def p_lock_1(self, t):
+        self.L = T, getA = self.attitude()
+        self.lp = v, pl, yaw, roll = self.lock_pic(T, getA)
+        ly, lr = txt("yaw axis: always vertical", TX, C3).move_to([RX, 1.6, 0]), txt("roll axis: along the nose", TX, C1).move_to([RX, 0.6, 0])
+        self.show([FadeIn(pl)])
+        self.add(pl)
+        t.at("The yaw axis is", Create(yaw), FadeIn(ly))
+        t.at("The roll axis runs", FadeIn(roll), FadeIn(lr))
+        self.add(roll)
+        ra = right_angle3(v, [0, 0, -1], [1, 0, 0], 0.22, WHITE)
+        t.at("the two are perpendicular", Create(ra), FadeIn(txt("90° apart", TX).move_to([RX, -0.6, 0])))
+
+    def p_lock_2(self, t):
+        T, getA = self.L
+        v, pl, yaw, roll = self.lp
+        num = DecimalNumber(0, 0, font_size=88, unit=r"^\circ", color=C2)
+        num.add_updater(lambda m: m.set_value(T[1].get_value()).move_to([RX + 0.6, 0.6, 0]))
+        lab = txt("pitch", 40, C2, weight="BOLD").move_to([RX - 1.5, 0.6, 0])
+        self.show([FadeIn(lab), FadeIn(num)], keep=[pl, yaw, roll], rt=0.7)
+        self.add(num)
+        for w, q in (("Thirty degrees", 30), ("sixty degrees", 60), ("eighty degrees", 80)):
+            t.at(w, T[1].animate.set_value(q), rt=0.9)
+        t.at("closer and closer", Indicate(yaw, color=C3, scale_factor=1.03), rt=1.0)
+        t.at("At ninety degrees", T[1].animate.set_value(90), rt=1.2)
+        self.ln = (lab, num)
+
+    def p_lock_3(self, t):
+        T, getA = self.L
+        v, pl, yaw, roll = self.lp
+        self.show([], keep=[pl, yaw, roll, *self.ln], rt=0.3)
+        a, b = txt("turn about the yaw axis", TX, C3).move_to([RX, -0.9, 0]), txt("turn about the roll axis", TX, C1).move_to([RX, -1.7, 0])
+        t.at("about its yaw axis", FadeIn(a), T[0].animate(rate_func=there_and_back).set_value(70), rt=2.0)
+        t.at("about its roll axis", FadeIn(b), T[2].animate(rate_func=there_and_back).set_value(70), rt=2.0)
+        q = txt("What is the difference?", 36, VEC).move_to([RX, -2.7, 0])
+        t.at("What is the difference", FadeIn(q))
+        t.at("the two", T[0].animate(rate_func=there_and_back).set_value(-60), rt=1.8, end=True, lead=0)
+        t.do(T[2].animate(rate_func=there_and_back).set_value(-60), rt=1.3)
+
+    def p_lock_4(self, t):
+        T, getA = self.L
+        v, pl, yaw, roll = self.lp
+        self.show([FadeIn(txt("none", 44, VEC, weight="BOLD").move_to([RX, 1.9, 0]))], keep=[pl, yaw, roll])
+        t.at("the same vertical line", Indicate(yaw, color=VEC, scale_factor=1.02), T[0].animate(rate_func=there_and_back).set_value(90), rt=2.2)
+        t.at("the same job", FadeIn(txt("yaw and roll: the same job", TX).move_to([RX, 0.8, 0])))
+        t.at("how much of it was yaw", FadeIn(txt("how much of each? unknown", TX, GREY_B).move_to([RX, -0.1, 0])))
+        t.at("Only one combination", FadeIn(txt("only one combination counts", TX).move_to([RX, -1.0, 0])))
+        t.at("That is gimbal lock", FadeIn(txt("gimbal lock", 48, RED, weight="BOLD").move_to([RX, -2.3, 0]), scale=1.2))
+
+    def p_lock_5(self, t):
+        v = self.lp[0]
+        T, base = self.attitude(0, 90, 0)
+        tip = ValueTracker(0)
+        getA = lambda: R3(tip.get_value() * D) @ base()  # noqa: E731
+        assert np.allclose(base()[2], [1, 0, 0])                          # b3, the axis that no angle turns about
+        pl = paper_plane(v, getA, 0.95)
+        yaw, roll = self.axis_line(v, [0, 0, 1], C3, 1.4, 7), self.axis_line(v, [0, 0, 1], C1, 1.25, 7)
+        lost = self.axis_line(v, [1, 0, 0], VEC, 1.3, 7)
+        rows = [txt("pitch: moves the nose the other way", TS, C2), txt("yaw and roll: only spin the plane", TS)]
+        for r, y in zip(rows, (0.9, 0.0)):
+            r.move_to([RX, y, 0])
+        self.show([FadeIn(pl), FadeIn(yaw), FadeIn(roll)])
+        self.add(pl)
+        t.at("tip the plane over", FadeIn(txt("tip it over sideways?", 34, VEC).move_to([RX, 2.0, 0])), Create(lost))
+        t.at("Pitch can't do it", FadeIn(rows[0]), T[1].animate(rate_func=there_and_back).set_value(65), rt=1.8)
+        t.at("Yaw and roll can't", FadeIn(rows[1]), T[0].animate(rate_func=there_and_back).set_value(45), rt=2.0)
+        t.at("make that move easily", tip.animate.set_value(38), rt=1.4)
+        w = VGroup(txt("possible for the plane,", TX, GREEN), txt("impossible for small angle changes", TS, RED)).arrange(DOWN, buff=0.25).move_to([RX, -1.6, 0])
+        t.at("no small change", FadeIn(w), rt=0.9)
+
+    def p_lock_6(self, t):
+        ax = Axes(x_range=[0, 98, 30], y_range=[0, 1.15, 1], x_length=5.4, y_length=3.8, tips=False,
+                  axis_config={"color": GREY_B, "stroke_width": 4, "include_ticks": True}).move_to([-3.2, 0.1, 0])
+        c = ax.plot(lambda x: np.cos(x * D), x_range=[0, 90], color=VEC, stroke_width=8)
+        tx = VGroup(*[tex(rf"{q}^\circ", size=MS).next_to(ax.c2p(q, 0), DOWN, buff=0.2) for q in (0, 30, 60, 90)], tex("1", size=MS).next_to(ax.c2p(0, 1), LEFT, buff=0.2))
+        cap = txt("pitch", TX, C2).next_to(ax, DOWN, buff=0.75)
+        f = tex(r"|\det M| = |\cos\theta|", size=60).move_to([RX, 1.6, 0])
+        self.show([FadeIn(tex("M", size=96).move_to([RX, 0.2, 0]))], rt=0.7)
+        t.go("Its determinant has")
+        self.show([FadeIn(ax), FadeIn(tx), FadeIn(cap), FadeIn(f)])
+        t.do(Create(c), rt=1.6)
+        d0, d1 = Dot(ax.c2p(0, 1), radius=0.14, color=GREEN), Dot(ax.c2p(90, 0), radius=0.14, color=RED)
+        t.at("At zero pitch", FadeIn(d0, scale=2), FadeIn(txt("pitch 0°: fine", TX, GREEN).move_to([RX, 0.3, 0])))
+        t.at("At ninety degrees", FadeIn(d1, scale=2), FadeIn(txt("pitch 90°: zero", TX, RED).move_to([RX, -0.6, 0])))
+        t.at("M has no inverse", FadeIn(tex(r"M^{-1}\ \text{does not exist}", size=52, color=RED).move_to([RX, -1.8, 0])))
+
+    def p_lock_7(self, t):
+        v, g = globe((-3.4, -0.2), 2.75, az=-60, el=38)
+        d = ValueTracker(0)
+        la1, la2, l0 = 0.0, 84 * D, -75 * D
+
+        def walker(lat, col):
+            lo = l0 + d.get_value() / np.cos(lat)
+            pts = [on_sphere(lat, q) for q in np.linspace(l0, lo, 40)]
+            return VGroup(VMobject(color=col, stroke_width=8).set_points_as_corners([v.p(x) for x in pts]), Dot(v.p(pts[-1]), radius=0.13, color=col))
+        w1, w2 = always_redraw(lambda: walker(la1, GREEN)), always_redraw(lambda: walker(la2, RED))
+        self.show([FadeIn(txt("not exactly 90°, but close?", 36).move_to([0, 0.3, 0]))], rt=0.8)
+        t.go("Picture the Earth")
+        self.show([FadeIn(g)])
+        rd = VGroup()
+        for y, lat, col, nm in ((1.3, la1, GREEN, "at the equator"), (-0.6, la2, RED, "near the pole")):
+            n = DecimalNumber(0, 0, font_size=56, unit=r"^\circ", color=col)
+            n.add_updater(lambda m, y=y, lat=lat: m.set_value(np.degrees(d.get_value() / np.cos(lat))).move_to([RX + 1.8, y - 0.65, 0], aligned_edge=RIGHT))
+            rd.add(VGroup(txt(nm, TX, col).move_to([RX, y, 0]), txt("longitude", TX, GREY_B).move_to([RX - 1.0, y - 0.65, 0]), n))
+        t.at("you walk east", FadeIn(w1), rt=0.6)
+        self.add(w1)
+        t.at("At the equator", FadeIn(rd[0]), rt=0.6)
+        self.add(rd[0])
+        t.at("Close to the North Pole", FadeIn(w2), FadeIn(rd[1]), rt=0.8)
+        self.add(w2, rd[1])
+        t.at("you walk through all", d.animate(rate_func=linear).set_value(2 * PI * np.cos(la2)), rt=4.0)
+        t.at("your longitude is racing", FadeIn(txt("same speed, racing number", TX, VEC).move_to([RX, -2.5, 0])))
+
+    def p_lock_8(self, t):
+        o, R = np.array([-3.4, -0.2, 0]), 2.6
+        disc = VGroup(Circle(R, color=BLUE_D, stroke_width=4, fill_color="#12304f", fill_opacity=1).move_to(o),
+                      *[Circle(R * k, color=GREY_B, stroke_width=4).set_stroke(opacity=0.55).move_to(o) for k in (0.33, 0.66)],
+                      *[Line(o, flat(o, R, q * PI / 6), color=GREY_B, stroke_width=4).set_stroke(opacity=0.55) for q in range(12)])
+        s = ValueTracker(-1)
+        pos = lambda: o + np.array([s.get_value() * R * 0.92, 0.16, 0])  # noqa: E731
+        walk = always_redraw(lambda: VGroup(Line(o + np.array([-R * 0.92, 0.16, 0]), pos() + 0.01 * RIGHT, color=VEC, stroke_width=8), Dot(pos(), radius=0.14, color=VEC)))
+        self.show([FadeIn(disc), FadeIn(txt("the pole from above", TX, GREY_B).move_to([RX, 2.2, 0]))])
+        t.at("You can walk across", FadeIn(walk), rt=0.4)
+        self.add(walk)
+        t.do(s.animate(rate_func=linear).set_value(1), rt=2.6)
+        rows = VGroup(VGroup(txt("pitch", 38, C2, weight="BOLD"), txt("latitude", 38)), VGroup(txt("yaw", 38, C3, weight="BOLD"), txt("longitude", 38)))
+        for k, r in enumerate(rows):
+            r[0].move_to([1.7, 0.4 - 1.1 * k, 0])
+            r[1].move_to([5.3, 0.4 - 1.1 * k, 0])
+            r.add(DoubleArrow([2.7, 0.4 - 1.1 * k, 0], [4.0, 0.4 - 1.1 * k, 0], buff=0, color=GREY_B, stroke_width=5, tip_length=0.2))
+        t.at("The problem belongs", FadeIn(txt("a problem of the number, not of the ground", TS, VEC).move_to([RX - 0.1, 1.4, 0])))
+        t.at("Pitch plays the role", FadeIn(rows[0]))
+        t.at("yaw plays the role", FadeIn(rows[1]))
+
+    def p_lock_9(self, t):
+        ax = Axes(x_range=[0, 95, 30], y_range=[0, 40, 10], x_length=6.6, y_length=4.4, tips=False,
+                  axis_config={"color": GREY_B, "stroke_width": 4}).move_to([-2.4, 0.25, 0])
+        c = ax.plot(yaw_rate, x_range=[0, 89, 0.5], color=C3, stroke_width=8)
+        tx = VGroup(*[tex(rf"{q}^\circ", size=MS).next_to(ax.c2p(q, 0), DOWN, buff=0.2) for q in (0, 30, 60, 90)],
+                    *[tex(str(q), size=MS).next_to(ax.c2p(0, q), LEFT, buff=0.2) for q in (20, 40)])
+        ly = txt("yaw speed (°/s)", TX, C3).next_to(ax, UP, buff=0.1).align_to(ax, LEFT).shift(0.3 * RIGHT)
+        lx = txt("pitch", TX, C2).move_to([ax.c2p(45, 0)[0], -2.9, 0])
+        p = column(txt("constant body rate", TX), txt("roll 20°", TX, C1), buff=0.3).move_to([4.6, 1.9, 0])
+        self.show([FadeIn(ax), FadeIn(tx), FadeIn(ly), FadeIn(lx)])
+        t.at("constant rotation rate", FadeIn(p[0]), rt=0.7)
+        t.at("the roll angle at twenty", FadeIn(p[1]), rt=0.7)
+        t.at("for different values", Create(c), rt=2.0)
+        for k, (w, q, s) in enumerate((("At sixty degrees", 60, "1.2"), ("At eighty degrees", 80, "3.5"), ("At eighty nine", 89, r"\approx 35"))):
+            r = tex(rf"{q}^\circ:\ {s}\,^\circ/\mathrm s", size=52, color=(WHITE, WHITE, RED)[k]).move_to([2.9, 0.3 - 0.95 * k, 0], aligned_edge=LEFT)
+            t.at(w, FadeIn(r), FadeIn(Dot(ax.c2p(q, yaw_rate(q)), radius=0.13, color=VEC), scale=2))
+        t.at("Only the angle is racing", Indicate(c, color=RED, scale_factor=1.0), rt=1.2)
+
+    def _flyby(self):
+        """A gentle, constant turn that passes close to 90 degrees of pitch: the angles from the true attitude."""
+        A0 = A321(0, 50 * D, 4 * D)
+        w = np.array([0, 1.0, 0])
+        s = ValueTracker(0)
+        getA = lambda: A_ax(w, s.get_value() * D) @ A0  # noqa: E731
+        return s, getA, lambda k: float(angles(getA())[k])
+
+    def p_lock_10(self, t):
+        s, getA, ang = self._flyby()
+        v = DView(-66, 18).at((-3.5, 0.0), 1.9)
+        pl = paper_plane(v, getA, 0.95)
+        rd = self.readout([lambda k=k: ang(k) for k in range(3)], (1.0, 1.7), 48)
+        self.show([FadeIn(pl), FadeIn(rd), FadeIn(txt("a gentle turn", TX, GREEN).move_to([-3.5, -2.7, 0]))])
+        self.add(pl, rd)
+        t.at("Imagine what that does", s.animate(rate_func=linear).set_value(30), rt=2.0)
+        t.at("a huge yaw rate", FadeIn(txt("controller: tries to stop it", TX, RED).move_to([RX, -1.2, 0])), s.animate(rate_func=linear).set_value(39), rt=2.0)
+        t.at("adds up the angles", FadeIn(txt("small time steps: growing errors", TS, RED).move_to([RX, -2.1, 0])), s.animate(rate_func=linear).set_value(46), rt=2.0)
+        t.at("the real spacecraft turns", s.animate(rate_func=linear).set_value(80), rt=2.6)
+        for m in (*[r[1] for r in rd], pl):
+            m.clear_updaters()
+
+    def p_lock_11(self, t):
+        v = DView(-66, 18).at((-3.4, -0.1), 1.9)
+        T, getA = self.attitude()
+        pl = paper_plane(v, getA, 0.95)
+        self.show([FadeIn(pl)])
+        self.add(pl)
+        t.at("pitches through ninety", T[1].animate(rate_func=linear).set_value(130), rt=2.6)
+        t.at("Does anything break", FadeIn(txt("Does anything break?", 40, VEC).move_to([RX, 0.4, 0])))
+        t.do(T[1].animate.set_value(0), rt=1.6)
+        t.do(T[1].animate.set_value(130), rt=1.2)
+        pl.clear_updaters()
+
+    def p_lock_12(self, t):
+        v = DView(-66, 18).at((-3.6, 0.5), 1.35)
+        T, getA = self.attitude(0, 60, 0)
+        pl = paper_plane(v, getA, 0.95)
+        l = VGroup(txt("fixed to the body", 34).move_to([-3.6, 2.4, 0]), txt("the spacecraft is fine", TX, GREEN).move_to([-3.6, -1.7, 0]),
+                   txt("only three numbers break", TX, RED).move_to([-3.6, -2.5, 0]))
+        self.show([FadeIn(pl), FadeIn(l[0])])
+        self.add(pl)
+        t.at("Only its description breaks", FadeIn(l[1]),
+             T[1].animate(rate_func=linear).set_value(125), rt=1.6)
+        t.at("in the software", FadeIn(l[2]), rt=0.7)
+        u = DView(-62, 24).at((3.5, 0.45), 0.98)
+        q = ValueTracker(20)
+        g = always_redraw(lambda: rings(u, 0, q.get_value() * D, 0))
+        r = VGroup(txt("a platform in real rings", 34).move_to([3.5, 2.4, 0]), txt("a ring would have to turn", TX, RED).move_to([3.5, -1.7, 0]),
+                   txt("infinitely fast", TX, RED).move_to([3.5, -2.5, 0]))
+        t.at("a platform in real rings", FadeIn(g), FadeIn(r[0]))
+        self.add(g)
+        t.at("real moving parts", q.animate.set_value(90), rt=2.0)
+        t.at("to turn infinitely fast", FadeIn(r[1:]))
+        t.at("a physical fact", Circumscribe(r[1:], color=RED, stroke_width=5), rt=1.4)
+        g.clear_updaters(), pl.clear_updaters()
+
+    def p_lock_13(self, t):
+        T, getA = self.attitude(0, 90, 0)
+        v, pl, yaw, roll = self.lock_pic(T, getA)
+        rows = [txt("yaw and roll: one line", 34), txt("one direction is lost", 34), txt("angle speeds without limit", 34, RED),
+                txt("only in the description", 34, GREEN)]
+        for k, r in enumerate(rows):
+            r.move_to([RX, 1.7 - 1.15 * k, 0])
+        self.show([FadeIn(pl), FadeIn(yaw), FadeIn(roll)])
+        t.at("yaw and roll turn", FadeIn(rows[0]), rt=0.8)
+        t.at("One direction is lost", FadeIn(rows[1]), rt=0.8)
+        t.at("the angle rates grow", FadeIn(rows[2]), rt=0.8)
+        t.at("On a spacecraft without", FadeIn(rows[3]), rt=0.8)
+
+    # ============================================================ 6 can we avoid it
+    def p_escape_1(self, t):
+        a, b = self._chips([s for s in SEQ if len(set(s)) == 3], 0.9), self._chips([s for s in SEQ if len(set(s)) == 2], -0.6)
+        self.chips = VGroup(a, b)
+        self.show([FadeIn(txt("another sequence?", 40, VEC).move_to([0, 2.3, 0]))], rt=0.8)
+        t.at("There are twelve", LaggedStart(*[FadeIn(c, scale=1.3) for c in (*a, *b)], lag_ratio=0.1), rt=1.8)
+        t.at("Maybe one of them", LaggedStart(*[Indicate(c, color=GREEN) for c in (*a, *b)], lag_ratio=0.1), rt=1.8)
+
+    def p_escape_2(self, t):
+        a, b = self.chips
+        self.show([], keep=[a, b], rt=0.4)
+        t.at("all of them have one", LaggedStart(*[c.animate.set_color(RED) for c in (*a, *b)], lag_ratio=0.08), rt=1.4)
+        w = txt("the middle turn can bring the first and the last axis together", TS).move_to([0, 2.2, 0])
+        t.at("the middle turn can", FadeIn(w), *[Indicate(c[1][0][1], color=WHITE, scale_factor=1.6) for c in (*a, *b)], rt=1.4)
+        k = txt("you can move the lock, not remove it", 34, VEC).move_to([0, -2.2, 0])
+        t.at("you can move the lock", FadeIn(k))
+
+    def p_escape_3(self, t):
+        v, g = globe((-3.4, -0.2), 2.5, az=-60, el=38)
+        pole = Dot(v.p([0, 0, 1]), radius=0.15, color=RED)
+        q = column(txt("any three numbers:", 36), txt("a bad point somewhere", 36, RED), buff=0.3).move_to([RX, 1.2, 0])
+        self.show([FadeIn(txt("other numbers, not angles?", 38, VEC).move_to([0, 0.4, 0]))], rt=0.8)
+        t.go("It has been proved")
+        self.show([FadeIn(q[0])], rt=0.7)
+        t.at("a bad point somewhere", FadeIn(q[1]), rt=0.8)
+        t.at("on the globe", FadeIn(g))
+        t.at("there is always a pole", FadeIn(pole, scale=3), FadeIn(txt("latitude and longitude: a pole", TS).move_to([RX, -1.0, 0])))
+
+    def p_escape_4(self, t):
+        cols = VGroup()
+        for x, n, name, note, c in ((-4.4, 3, "angles", "a bad point", RED), (0, 4, "quaternion", "no bad point", GREEN), (4.4, 9, "matrix", "no bad point", GREEN)):
+            d = VGroup(*[Dot(radius=0.17, color=c) for _ in range(n)]).arrange_in_grid(cols=3 if n == 9 else 1, buff=0.26).move_to([x, 0.1, 0])
+            cols.add(VGroup(txt(str(n), 60, weight="BOLD").move_to([x, 2.2, 0]), d, txt(name, 36).move_to([x, -1.7, 0]), txt(note, TX, c).move_to([x, -2.4, 0])))
+        self.show([], rt=0.3)
+        t.at("With three numbers", FadeIn(cols[0]))
+        t.at("The nine numbers", FadeIn(cols[2]))
+        t.at("something much better", FadeIn(cols[1][0]), FadeIn(cols[1][1]))
+        t.at("the quaternion", FadeIn(cols[1][2]))
+        t.at("it has no bad point", FadeIn(cols[1][3]), rt=0.7)
+        t.at("what our book recommends", Create(SurroundingRectangle(cols[1], color=VEC, buff=0.2, stroke_width=5)))
+
+    def p_escape_5(self, t):
+        man = VGroup(Circle(0.32, color=WHITE, stroke_width=5), Arc(0.75, 0, PI, color=WHITE, stroke_width=5).shift(1.2 * DOWN)).move_to([-4.3, 1.3, 0])
+        pc = VGroup(RoundedRectangle(width=1.9, height=1.2, corner_radius=0.1, color=WHITE, stroke_width=5), Line([-0.5, -0.85, 0], [0.5, -0.85, 0], stroke_width=5))
+        pc.move_to([4.3, 1.3, 0])
+        a = tex(r"\psi,\ \theta,\ \varphi", size=72, color=VEC).move_to([-4.3, -0.4, 0])
+        q = tex(r"q", size=84, color=VEC).move_to([4.3, -0.4, 0])
+        self.show([FadeIn(txt("Euler angles: useless?", 38).move_to([0, 0.3, 0]))], rt=0.8)
+        t.go("For a person")
+        self.show([FadeIn(man), FadeIn(a)])
+        t.at("look at the Earth", FadeIn(txt("Earth-pointing", TX).move_to([-4.3, -1.6, 0])), rt=0.7)
+        t.at("when the angles are small", FadeIn(txt("small angles", TX).move_to([-4.3, -2.3, 0])), rt=0.7)
+        t.at("Let the software work", FadeIn(pc), FadeIn(q), FadeIn(txt("software works with it", TX).move_to([4.3, -1.6, 0])))
+        t.at("show the angles to people", GrowArrow(arrow2([2.6, 1.3, 0], [-2.9, 1.3, 0], VEC, 9, 0.3)), rt=1.2)
+
+    def p_escape_6(self, t):
+        r = VGroup(txt("three numbers: always a bad point", 38, RED), txt("Euler angles: good for people", 38), txt("quaternions: good for computers", 38, GREEN))
+        r.arrange(DOWN, buff=0.8).move_to([0, 0, 0])
+        self.show([FadeIn(r[0])], rt=0.8)
+        t.at("Euler angles are good", FadeIn(r[1]), rt=0.8)
+        t.at("quaternions are good", FadeIn(r[2]), rt=0.8)
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        T, getA = self.attitude()
+        v, N, B, pl = self.plane_pic(getA, blab=False)
+        rows = VGroup(*[tex(rf"\text{{{n}}}\ {g}", size=64, color=c) for n, g, c in zip(NAMES, GRK, YPR)]).arrange(DOWN, buff=0.6, aligned_edge=LEFT)
+        rows.move_to([RX, 0, 0])
+        self.show([FadeIn(N), FadeIn(pl), FadeIn(B)])
+        self.add(pl, B)
+        t.at("With yaw", LaggedStart(*[FadeIn(r) for r in rows], lag_ratio=0.4), rt=1.4)
+        t.at("Three turns", T[0].animate.set_value(40), rt=0.9)
+        t.do(T[1].animate.set_value(30), rt=0.9)
+        t.do(T[2].animate.set_value(20), rt=0.9)
+        for m in (*B, pl):
+            m.clear_updaters()
+
+    def p_recap_2(self, t):
+        f = self.product(72).move_to([0, 1.8, 0])
+        g = VGroup(tex(r"\text{pitch: }\sin^{-1}", size=56, color=C2), tex(r"\text{yaw, roll: }\mathrm{atan2}", size=56, color=VEC)).arrange(RIGHT, buff=1.4)
+        g.move_to([0, -0.1, 0])
+        w = txt("always say which sequence: 3-2-1", 36).move_to([0, -2.0, 0])
+        self.show([FadeIn(f)])
+        t.at("the first turn on the right", Indicate(f[4], color=VEC, scale_factor=1.2))
+        t.at("you take pitch", FadeIn(g[0]))
+        t.at("yaw and roll from two", FadeIn(g[1]))
+        t.at("you always write down", FadeIn(w))
+
+    def p_recap_3(self, t):
+        v, N, B, pl, e = self.tilted((-3.5, -0.1), 1.8, blab=False)
+        ls = VGroup(*[self.axis_line(v, x, c, 1.45, 7) for x, c in zip(e, YPR)])
+        self.show([FadeIn(pl)])
+        t.at("the angle speeds are not", FadeIn(tex(r"\boldsymbol\omega \neq (\dot\varphi,\ \dot\theta,\ \dot\psi)", size=60).move_to([RX, 1.7, 0])))
+        t.at("about its own axis", LaggedStart(*[Create(x) for x in ls], lag_ratio=0.3), rt=1.4)
+        T, getA = self.attitude(0, 90, 0)
+        t.go("At ninety degrees")
+        v2, p2, yaw, roll = self.lock_pic(T, getA)
+        w = txt("90° of pitch: two axes on one line", TS, RED).move_to([RX, 0.4, 0])
+        self.show([FadeIn(p2), FadeIn(yaw), FadeIn(roll), FadeIn(w)])
+        t.at("the longitude at the", FadeIn(txt("like longitude at the pole", TX).move_to([RX, -0.8, 0])))
+
+    def p_recap_4(self, t):
+        r = column(*[txt(f"{k}   {s}", 36) for k, s in enumerate(
+            ("Euler explorer: pitch 90°, move yaw and roll", "find what leaves the plane where it is",
+             "derivations D2 and D3 on paper", "write the three functions"), 1)], buff=0.6).move_to([0, -0.1, 0])
+        for m in r:
+            m[0].set_color(VEC)
+        self.show([], rt=0.3)
+        for m, w in zip(r, ("Open the Euler explorer", "Find out which", "Then do the two", "write the three functions")):
+            t.at(w, FadeIn(m, shift=0.3 * RIGHT), rt=0.7)
+
+    def p_recap_5(self, t):
+        q = VGroup(*[tex(f"q_{k}", size=84, color=VEC) for k in range(1, 5)]).arrange(RIGHT, buff=0.7).move_to([-3.2, 1.0, 0])
+        self.show([FadeIn(q)])
+        v = View(25, 22).at((3.6, -0.4), 1.7)
+        e = unit([0.5, 0.3, 1.0])
+        a = ValueTracker(0)
+        N = frame3(v, lambda: np.eye(3), [None] * 3, [GREYN] * 3, live=False, sw=6)
+        B = frame3(v, lambda: A_ax(e, a.get_value()), [None] * 3, AXES)
+        ev = Vec3(v, lambda: 1.35 * e, VEC, r"\mathbf e", sw=9, tip=0.3, live=False)
+        t.at("Every attitude is one turn", FadeIn(N), FadeIn(B), FadeIn(ev), rt=0.7)
+        self.add(B)
+        t.do(a.animate.set_value(1.5), rt=2.2)
+        t.at("that axis and that angle", FadeIn(tex(r"\mathbf e,\ \varphi\ \longrightarrow\ q", size=72).move_to([-3.2, -0.8, 0])))
+        t.at("See you in lesson three", FadeIn(txt("Lesson 3: Quaternions", 44, weight="BOLD").move_to([0, -2.6, 0])))
+        for m in B:
+            m.clear_updaters()
