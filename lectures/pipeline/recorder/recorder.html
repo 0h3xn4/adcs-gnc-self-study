@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lecture recording booth</title>
+<meta name="claude:search" content="A teleprompter and voice recorder for the narration of the ADCS and GNC video lectures. The reader sees one passage at a time in large type, records it with the microphone, listens back, repeats it if needed, and saves all takes of a chapter as one file. Black or white page with a red record button. Also: recording studio, autocue, voice-over booth.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101010);--ink:light-dark(#141414,#f5f5f5);--dim:light-dark(#616161,#a3a3a3);--line:light-dark(#d9d9d9,#3a3a3a);--field:light-dark(#f1f1f1,#1d1d1d);--red:light-dark(#c8102e,#ff4d5a);--on:light-dark(#fff,#190305)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;line-height:1.2}
+select,button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#bar{height:6px;background:var(--field);margin:12px 20px 0;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--red)}
+#count{color:var(--dim);font-size:15px}
+main{flex:1;min-height:260px;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column}
+#stage{max-width:900px;width:100%;margin:auto}
+#text{font-size:clamp(23px,3.3vw,36px);line-height:1.42;margin:0}
+#text.q{font-style:italic}
+#next{color:var(--dim);font-size:17px;margin:26px 0 0;max-width:70ch}
+#hint{color:var(--dim);margin:0 0 14px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;max-width:900px;margin:auto}
+#rec{background:var(--red);color:var(--on);border:0;font-weight:700;font-size:19px;min-height:60px;padding:0 30px;border-radius:30px;min-width:230px}
+#rec.on{background:var(--ink);color:var(--bg)}
+#meter{width:120px;height:10px;background:var(--field);border-radius:5px;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--ink)}
+#msg{min-height:24px;text-align:center;margin:10px auto 0;max-width:80ch;font-size:15px}
+#msg.bad{color:var(--red);font-weight:700}
+details{max-width:900px;margin:8px auto 0;font-size:15px}summary{cursor:pointer;min-height:32px}
+details li{margin:4px 0}
+@media(max-width:560px){h1{font-size:16px}#text{font-size:21px;line-height:1.36}#next{display:none}main{padding-top:10px;padding-bottom:10px}#hint{margin-bottom:6px}#count{font-size:13px}header{gap:4px 12px}footer{padding-top:10px}#msg{margin-top:6px}#rec{order:-1;width:100%}#meter{flex:1}header,main,footer{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Lecture recording booth</h1>
+  <select id="chap" aria-label="Chapter"></select>
+  <span id="count"></span>
+</header>
+<div id="bar"><i></i></div>
+<main><div id="stage">
+  <p id="hint"></p>
+  <p id="text" aria-live="polite"></p>
+  <p id="next"></p>
+</div></main>
+<footer>
+  <div class="row">
+    <button id="prev" aria-label="Previous passage">Back</button>
+    <button id="rec">Record</button>
+    <button id="play" disabled>Listen</button>
+    <button id="skip" aria-label="Next passage">Next</button>
+    <div id="meter" title="Microphone level"><i></i></div>
+  </div>
+  <p id="msg" role="status"></p>
+  <details>
+    <summary>Save the recording · How it works · How to say the symbols</summary>
+    <p class="row"><button id="save">Save this chapter</button> <button id="saveall">Save all chapters</button></p>
+    <ul>
+      <li>Press Record or the space bar, read the passage, press again. The take is kept and the next passage comes up.</li>
+      <li>If you slip, press Esc to throw the take away and start the passage again. Going back and recording again replaces the old take.</li>
+      <li>You may change the wording if a sentence feels unnatural in your mouth. The subtitles will follow what you say.</li>
+      <li>Takes stay in this browser until you save them. When a chapter is finished, press "Save this chapter" above and attach the file in the project thread.</li>
+      <li>Leave about one second of silence before and after each passage. A quiet room with curtains or carpet and a headset, or the phone about 20 cm away, is good enough.</li>
+      <li id="say"></li>
+    </ul>
+  </details>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const all = DATA.lectures.flatMap(l => l.chapters.map(c => ({...c, lec: l.id, lecTitle: l.title})));
+let ci = 0, pi = 0, takes = new Map(), rec = null, stream = null, ctx = null, chunks = [], t0 = 0, drop = false, dbh = null, audio = null, starting = false;
+const key = (c, p) => c.lec + "/" + p.id;
+const words = s => s.split(/\s+/).length;
+
+// --- storage (this browser only) ---
+const openDb = () => new Promise(res => { try {
+  const r = indexedDB.open("lecture-booth", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("takes");
+  r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+} catch { res(null); } });
+const put = (k, v) => new Promise((ok, no) => { if (!dbh) return ok();
+  const t = dbh.transaction("takes", "readwrite"); t.objectStore("takes").put(v, k); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+const loadAll = () => new Promise(res => { if (!dbh) return res();
+  const c = dbh.transaction("takes").objectStore("takes").openCursor();
+  c.onsuccess = () => { const x = c.result; if (x) { takes.set(x.key, x.value); x.continue(); } else res(); }; c.onerror = () => res(); });
+
+const msg = (t, bad) => { $("msg").textContent = t; $("msg").className = bad ? "bad" : ""; };
+
+function draw() {
+  const c = all[ci], p = c.passages[pi], tk = takes.get(key(c, p));
+  $("text").textContent = p.text; $("text").className = p.tone === "question" ? "q" : "";
+  $("hint").textContent = `Passage ${pi + 1} of ${c.passages.length}` +
+    (p.tone === "question" ? " · a question to the viewer" : p.tone === "key" ? " · the point to remember, a little slower" : "") +
+    (tk ? ` · recorded, ${tk.sec.toFixed(0)} s` : "");
+  const n = c.passages[pi + 1]; $("next").textContent = n ? "Then: " + n.text.split(" ").slice(0, 16).join(" ") + " …" : "";
+  $("play").disabled = !tk || !!rec; $("prev").disabled = !!rec || (ci === 0 && pi === 0);
+  $("skip").disabled = !!rec || (ci === all.length - 1 && pi === c.passages.length - 1);
+  $("chap").disabled = $("save").disabled = $("saveall").disabled = !!rec;
+  $("rec").textContent = rec ? "Stop and keep" : tk ? "Record again" : "Record"; $("rec").className = rec ? "on" : "";
+  const L = all.filter(x => x.lec === c.lec), tot = L.flatMap(x => x.passages.map(q => key(x, q))), got = tot.filter(k => takes.has(k));
+  const sec = got.reduce((s, k) => s + takes.get(k).sec, 0);
+  $("count").textContent = `${got.length} of ${tot.length} passages, ${Math.floor(sec / 60)} min ${Math.round(sec % 60)} s`;
+  $("bar").firstElementChild.style.width = 100 * got.length / tot.length + "%";
+  [...$("chap").options].forEach((o, i) => { const x = all[i], g = x.passages.filter(q => takes.has(key(x, q))).length;
+    o.textContent = `${x.title} (${g}/${x.passages.length})`; });
+  $("chap").value = ci; $("title").textContent = c.lecTitle; document.querySelector("main").scrollTop = 0;
+  try { localStorage.setItem("booth-pos", JSON.stringify([c.lec, c.id, p.id])); } catch {}
+}
+function go(d) { if (rec) return; stopPlay(); pi += d;
+  if (pi < 0) { if (ci > 0) { ci--; pi = all[ci].passages.length - 1; } else pi = 0; }
+  else if (pi >= all[ci].passages.length) { if (ci < all.length - 1) { ci++; pi = 0; } else pi--; }
+  draw(); }
+function stopPlay() { if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); audio = null; $("play").textContent = "Listen"; } }
+
+function meter() {
+  if (!stream) return; const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+  const b = new Float32Array(1024); const bar = $("meter").firstElementChild;
+  setInterval(() => { an.getFloatTimeDomainData(b); let m = 0; for (const x of b) m = Math.max(m, Math.abs(x));
+    if (rec) rec.peak = Math.max(rec.peak, m); bar.style.width = Math.min(100, Math.max(0, 100 + 1.7 * 20 * Math.log10(m + 1e-6))) + "%";
+    bar.style.background = m > .97 ? "var(--red)" : "var(--ink)"; }, 60);
+}
+async function mic() {
+  if (stream && stream.active) return true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); meter(); return true;
+  } catch (e) {
+    msg(e && e.name === "NotFoundError" ? "No microphone was found on this device." :
+      "The microphone is not available here. If you just allowed it, press Record again. In the Claude phone app it never works: open this page in Chrome or Safari, or read the text from here and record with your phone's voice recorder.", true);
+    return false;
+  }
+}
+async function start() {
+  if (starting || rec) return; starting = true; stopPlay();
+  const ok = await mic(); starting = false; if (!ok) return;
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const mr = new MediaRecorder(stream, {...(type && {mimeType: type}), audioBitsPerSecond: 128000});
+  const c = all[ci], p = c.passages[pi]; chunks = []; drop = false; t0 = performance.now(); rec = {mr, peak: 0};
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = async () => {
+    const sec = (performance.now() - t0) / 1000, peak = rec.peak, blob = new Blob(chunks, {type: mr.mimeType}); rec = null;
+    if (drop) { msg("Take thrown away. Press Record to read the passage again."); draw(); return; }
+    if (sec < 1) { msg("That was shorter than one second, so it was not kept."); draw(); return; }
+    const v = {blob, sec, text: p.text, at: new Date().toISOString()}; takes.set(key(c, p), v);
+    try { await put(key(c, p), v); } catch { msg("This browser could not store the take. Save the chapter before you close the page.", true); go(1); return; }
+    const last = pi === c.passages.length - 1;
+    const slow = words(p.text) / sec * 60;
+    msg(peak > .98 ? "Kept, but it was too loud in places. Move back a little." : peak < .05 ? "Kept, but it was very quiet. Move closer to the microphone." :
+      slow > 190 ? "Kept. That was quite fast, take your time." : "Kept.", peak > .98 || peak < .05);
+    if (last) { document.querySelector("details").open = true; draw(); msg("That was the last passage of this chapter. Save the chapter below, or go on with Next."); } else go(1);
+  };
+  mr.start(); msg("Recording. Press again to stop, Esc to throw it away."); draw();
+}
+const stop = d => { if (!rec || rec.mr.state !== "recording") return; drop = d; rec.mr.stop(); };
+const toggle = () => rec ? stop(false) : start();
+
+async function save(chaps, name) {
+  const list = chaps.flatMap(c => c.passages.map(p => ({c, p, t: takes.get(key(c, p))}))).filter(x => x.t);
+  if (!list.length) return msg("Nothing is recorded here yet.");
+  const dl = window.claude && await claude.use("downloads");
+  if (!dl) return msg("Saving is not available in this view. Open the page in a browser while signed in to Claude.", true);
+  const z = new JSZip(), man = [];
+  for (const {c, p, t} of list) { const ext = /mp4/.test(t.blob.type) ? "m4a" : /ogg/.test(t.blob.type) ? "ogg" : "webm", f = `${c.lec}_${p.id}.${ext}`;
+    z.file(f, t.blob); man.push({lecture: c.lec, id: p.id, file: f, seconds: t.sec, text: t.text, recorded: t.at}); }
+  z.file("manifest.json", JSON.stringify(man, null, 1));
+  msg("Packing the file …");
+  try { await dl.save({filename: name + ".zip", data: await z.generateAsync({type: "blob", compression: "STORE"})});
+    const miss = chaps.reduce((s, c) => s + c.passages.length, 0) - list.length;
+    msg(`Saved ${list.length} takes${miss ? ` (${miss} passages are not recorded yet)` : ""}. Now attach ${name}.zip in the project thread.`);
+  } catch (e) { msg(e && e.code === "declined" ? "Not saved. Your takes are still here." : "Saving failed. Your takes are still here. " + ((e && e.message) || ""), true); }
+}
+$("rec").onclick = e => { toggle(); e.currentTarget.blur(); };
+$("prev").onclick = () => go(-1); $("skip").onclick = () => go(1);
+$("play").onclick = () => { if (audio) return stopPlay(); const t = takes.get(key(all[ci], all[ci].passages[pi])); if (!t) return;
+  audio = new Audio(URL.createObjectURL(t.blob)); audio.onended = stopPlay; audio.play().catch(() => msg("The browser refused to play the take.", true)); $("play").textContent = "Stop"; };
+$("chap").onchange = e => { stopPlay(); ci = +e.target.value; pi = Math.max(0, all[ci].passages.findIndex(p => !takes.has(key(all[ci], p)))); draw(); e.target.blur(); };
+$("save").onclick = () => save([all[ci]], `${all[ci].lec}_${all[ci].id}`.replace(/\./g, "-"));
+$("saveall").onclick = () => save(all.filter(c => c.lec === all[ci].lec), all[ci].lec.replace(/\./g, "-") + "_all");
+addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || /SELECT|SUMMARY/.test(e.target.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) toggle(); }
+  else if (e.key === "Escape") stop(true);
+  else if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); });
+addEventListener("beforeunload", e => { if (rec) e.preventDefault(); });
+
+all.forEach((c, i) => $("chap").append(new Option(c.title, i)));
+$("say").textContent = DATA.say;
+(async () => { dbh = await openDb(); await loadAll();
+  try { const [l, c, p] = JSON.parse(localStorage.getItem("booth-pos")); const i = all.findIndex(x => x.lec === l && x.id === c);
+    if (i >= 0) { ci = i; pi = Math.max(0, all[i].passages.findIndex(x => x.id === p)); } } catch {}
+  draw(); msg("Press Record or the space bar to start."); })();
+}
+</script>
+</body>
+</html>
