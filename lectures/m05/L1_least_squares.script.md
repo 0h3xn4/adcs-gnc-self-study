@@ -70,7 +70,7 @@ At nine, the curve says sixty nine. At ten, it says four hundred and twenty seve
 What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the marble.
 
 [marble.7 | normal | Vallado §10.2, p. 734; p. 735]
-The better way begins with physics. A marble that nobody touches rolls in a straight line. So the model is a line. Y is a plus b times x. Only two unknown numbers, a and b, and eight measurements for them.
+The better way begins with physics. A marble that nobody touches rolls in a straight line. So the model is a line. Y is a plus b times x. The two numbers a and b are unknown, and we have eight measurements for them.
 
 [marble.8 | normal | Vallado §10.2, p. 735]
 Now, no line goes through all eight points. That's fine, we don't want that anymore. But which line is the best one? We need a number that says how bad a line is.
@@ -91,7 +91,7 @@ And squares do something else. A residual of two costs four. A residual of three
 Let's try it. The flat line at three has J equal to twenty. A line with slope one half through zero has seven. And if I lift this one by one, I get three. We're getting closer.
 
 [marble.14 | normal | Vallado §10.2, p. 736]
-You could go on like this all day. But draw J over all possible a and b, and you see something nice. It's a bowl. It has one lowest point, and only one. And this point is the best line.
+You could go on like this all day. But draw J for all the lines that you can think of, and you see something nice. It's a bowl. It has one lowest point, and only one. And this point is the best line.
 
 [marble.15 | key | M&C §12.3.2, p. 452; Vallado §10.2, p. 735]
 This is the method of least squares. You choose the model first. And then you take the numbers that make the sum of the squared residuals as small as possible.
@@ -117,7 +117,7 @@ Multiply the first one by four and a half. Then both begin with thirty six a, an
 There's our line. It starts at zero and climbs by two thirds with each step. It doesn't hit most of the points. J is one point three three, less than half of our best try before. And at place ten, it says six point seven. That's where a marble could really be.
 
 [solve.7 | normal | Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)]
-Now let's write it in a way that works for every problem. All measurements go into one tall column, y. The unknown numbers go into a short column, x. For the marble, that's a and b.
+Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For the marble, those are the two numbers a and b.
 
 [solve.8 | normal | M&C §12.3.2, pp. 451–452, Eq. (12.78)]
 Between them, there's a matrix H. It answers one question. If I knew x, what would I measure? Each row belongs to one measurement. Here, the row is one, and then the place. So the line is simply H times x. And the noise v comes on top.
@@ -181,7 +181,7 @@ We decide what the truth is. A is zero and b is two thirds. Then we make eight m
 We do this four hundred times. Before you see it, make a guess. What shape will this cloud of points have? Round?
 
 [cloud.4 | normal | Vallado §10.3, p. 752]
-It's long, and it's tilted. If a is too large, b is almost always too small. The two errors hold hands.
+It's long, and it's tilted. If the line starts too high, its slope is almost always too small. The two errors hold hands.
 
 [cloud.5 | normal | -]
 And you can see why. The line has to pass close to the middle of the points. If it starts too high on the left, it must climb less, or it would miss them. It works like a seesaw.
@@ -354,7 +354,7 @@ So the trouble comes from multiplying H by itself. Can we solve the problem with
 We can. Every H can be split into two matrices, Q and R one. The columns of Q are perpendicular to each other, and each has the length one. And R one is a triangle, with zeros below its diagonal. This is called the Q R decomposition.
 
 [digits.11 | normal | Ipsen 2025, §1, p. 1]
-A matrix like Q is harmless. It only turns things, and turning doesn't make errors larger. All the difficulty is now in the little triangle, and it's there only once, and not squared.
+A matrix like Q is harmless. It only turns things, and that can't make any error larger. All the difficulty is now in the little triangle, and it's there only once, and not squared.
 
 [digits.12 | normal | -]
 Let's give our marble to Q R, with the same clock. It says zero point six six seven. The same computer, the same sixteen digits, but the right answer.

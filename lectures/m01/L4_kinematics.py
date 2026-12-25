@@ -585,7 +585,7 @@ class Lecture(AttitudePictures, ScriptedLecture):
         t.at("a free test", FadeIn(txt("a free test for software", 36, VEC).move_to([RX, 0.0, 0])))
         bad = Dot(flat(o, R * 1.22, 115 * D), radius=0.14, color=RED)
         t.at("your numbers leave the circle", FadeIn(bad, scale=2))
-        t.at("the way you compute it", FadeIn(txt("off the circle: numerical error", 34, RED).move_to([RX, -1.2, 0])))
+        t.at("the way you compute it", FadeIn(txt("off the circle: numerical error", 32, RED).move_to([RX, -1.2, 0])))
 
     def p_circle_6(self, t):
         a = tex(r"\lVert q\rVert = 1", size=110, color=VEC).move_to([0, 1.0, 0])

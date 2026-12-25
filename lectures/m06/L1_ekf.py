@@ -161,6 +161,7 @@ assert 1e-3 < WRONG[0] < 1e-2 and 1e-7 < WRONG[4] < 1e-6 and 1e-11 < WRONG[8] < 
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     LEADS = {
         "radar.1": "back to the harbour",
+        "open.5": "try this",
         "clock.1": "a trap with angles",
         "sure.4": "8 m of error from a 1 m sensor?",
         "sure.9": "a good sensor can hurt you twice",

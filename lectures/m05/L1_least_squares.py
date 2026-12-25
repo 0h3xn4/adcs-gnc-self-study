@@ -248,7 +248,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_open_6(self, t):
         self.goals(t, ["Find the best answer from wrong measurements", "Describe its error with a covariance matrix", "Compute it and keep your digits"],
-                   ["Find the best answer", "Describe the error", "without losing your digits"], "After this lecture, you can", 40, .7)
+                   ["Find the best answer", "Describe the error", "without losing your digits"], "After this lecture, you can", 38, .7)
 
     # ============================================================ 1 - noise
     def axis1(self, y=-1.4, w=6.0):
@@ -381,7 +381,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(m)], rt=.4)
         t.at("in a straight line", FadeIn(self.ln(P, .2, .62, GREY_B)))
         t.at("Y is a plus b", FadeIn(tex("y = a + b\\,x", size=70, color=EST).move_to([4.6, 1.6, 0])))
-        t.at("two unknown numbers", FadeIn(T("2 unknowns", 4.6, .2, 42, EST)))
+        t.at("The two numbers", FadeIn(T("2 unknowns", 4.6, .2, 42, EST)))
         t.at("eight measurements", FadeIn(T("8 measurements", 4.6, -.6, 34, MEAS)))
 
     def p_marble_8(self, t):
@@ -437,7 +437,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_marble_14(self, t):
         g, p = self.bowl()
         self.show([], rt=.2)
-        t.at("over all possible a and b", FadeIn(VGroup(arrow2([-5.6, -2.7, 0], [.9, -2.7, 0], GREY_B, sw=5), T("a, b", 1.5, -2.7, 40, GREY_B), arrow2([-5.6, -2.7, 0], [-5.6, 2.4, 0], GREY_B, sw=5), T("J", -6.0, 2.3, 44, GREY_B))))
+        t.at("for all the lines", FadeIn(VGroup(arrow2([-5.6, -2.7, 0], [.9, -2.7, 0], GREY_B, sw=5), T("a, b", 1.5, -2.7, 40, GREY_B), arrow2([-5.6, -2.7, 0], [-5.6, 2.4, 0], GREY_B, sw=5), T("J", -6.0, 2.3, 44, GREY_B))))
         t.at("It's a bowl", FadeIn(g))
         t.at("one lowest point", FadeIn(Dot(p(0, 0), radius=.17, color=EST)))
         t.at("the best line", FadeIn(T("the best line", 4.3, -1.9, 46, EST)), FadeIn(arrow2([2.2, -1.95, 0], p(0, 0) + .3 * RIGHT, EST, sw=5)))
@@ -499,7 +499,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_solve_7(self, t):
         self.show([], rt=.2)
         y = tex(r"\mathbf y = \begin{bmatrix} 1\\1\\2\\3\\3\\4\\4\\6 \end{bmatrix}", size=52, color=MEAS).move_to([-3.4, -.3, 0])
-        t.at("one tall column", FadeIn(y))
+        t.at("one long list", FadeIn(y))
         t.at("The unknown numbers", FadeIn(tex(r"\mathbf x = \begin{bmatrix} a\\b \end{bmatrix}", size=72, color=EST).move_to([3.0, .6, 0])))
 
     def big_eq(self, noise=True):
@@ -689,8 +689,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(g)], rt=.3)
         c = self.ab_cloud(P)
         self.play(LaggedStart(*[FadeIn(d) for d in c], lag_ratio=.005), run_time=1.8)
-        t.at("a is too large", FadeIn(T("a too large", 4.0, 1.4, 48, RED)))
-        t.at("b is almost always", FadeIn(T("b too small", 4.0, .5, 48, RED)))
+        t.at("starts too high", FadeIn(T("a too large", 4.0, 1.4, 48, RED)))
+        t.at("its slope is almost", FadeIn(T("b too small", 4.0, .5, 48, RED)))
         t.at("hold hands", FadeIn(Ellipse(width=2.6, height=1.2, color=EST, stroke_width=6).rotate(-.72).move_to(P(.62, .55))))
 
     def p_cloud_5(self, t):
@@ -760,7 +760,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         c = lab = None
         for cue, r, s, col in (("At zero", 0, ("one error says nothing", "about the other"), CLOUD), ("zero point nine five", .95, ("one error almost", "gives you the other"), EST), ("with a minus", -.6, ("leans to", "the other side"), GREEN)):
             n = self.cloud(self.OC, self.KC, [q for q in draws(cov2(2, 1, r), 260) if abs(q[0]) < 4.6 and abs(q[1]) < 3.5], col)
-            m = VGroup(tex(rf"\rho = {r}", size=80, color=col), txt(s[0], 34), txt(s[1], 34)).arrange(DOWN, buff=.35).move_to([4.2, .4, 0])
+            m = VGroup(tex(rf"\rho = {r}", size=80, color=col), txt(s[0], 34), txt(s[1], 34)).arrange(DOWN, buff=.35).move_to([4.0, .4, 0])
             t.at(cue, FadeIn(n), FadeIn(m), *([FadeOut(c), FadeOut(lab)] if c else []))
             c, lab = n, m
 
@@ -1070,7 +1070,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_digits_2(self, t):
         m, P = self.marble()
         self.show([FadeIn(m)], rt=.4)
-        t.at("We take them as seconds", FadeIn(T("x: seconds on a clock", 4.6, 2.2, 30)))
+        t.at("We take them as seconds", FadeIn(T("x: seconds on a clock", 4.5, 2.2, 30)))
         t.at("It shows", LaggedStart(*[FadeIn(self.mono(f"100 000 00{k}", 4.7, 1.2 - .75 * (k - 1), 36, MEAS)) for k in (1, 2, 3)], lag_ratio=.9), rt=3.4)
         t.do(FadeIn(self.mono("…", 4.7, -1.1, 36, MEAS)), rt=.3)
 

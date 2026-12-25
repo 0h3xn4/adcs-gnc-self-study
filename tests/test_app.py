@@ -500,11 +500,12 @@ def test_cancel_stops_a_job_and_its_children(tmp_path):
     proc, cancelled = result["r"]
     assert cancelled
     child = int(proc.stdout.split()[0])
-    for _ in range(50):
+    for _ in range(150):                   # a loaded CI machine needed more than 5 s once
         if not _alive(child):
             break
         time.sleep(0.1)
-    assert not _alive(child)
+    stat = Path(f"/proc/{child}/stat")
+    assert not _alive(child), stat.read_text() if stat.exists() else f"process {child} still runs"
     assert not server.cancel("check")      # nothing runs now
 
 

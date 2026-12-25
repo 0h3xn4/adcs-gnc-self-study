@@ -174,8 +174,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_open_2(self, t):
         g, c = self.growth()
-        self.show([], rt=.2)
-        t.at("Then you let both", FadeIn(g))
+        self.show([FadeIn(g)], rt=.4)
         t.at("The first one says", Create(c[0]), rt=1.4)
         t.at("about nine metres", FadeIn(T("1 per second", 4.4, -.8, 36, EST)), FadeIn(T("9 m", 4.4, -1.45, 46, EST)))
         t.at("The second one says", Create(c[1]), rt=1.4)
@@ -430,7 +429,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("the place to the right", FadeIn(g[0]))
         d = always_redraw(lambda: Dot(self.wp((np.cos(q.get_value()), -np.sin(q.get_value()))), radius=.13, color=EST))
         t.at("you get a circle", FadeIn(d), FadeIn(g[1]))
-        t.at("Round and round", q.animate(rate_func=linear).set_value(TAU), rt=4)
+        t.at("Round and round", q.animate(rate_func=linear).set_value(TAU), rt=3)
         t.at("No energy comes in", FadeIn(T("always the same size", 3.8, -1.4, 38, GREEN)))
         self.stop(s, d)
 
@@ -1072,8 +1071,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_three_4(self, t):
         a, b = self.held(1.2, 6, 11, .75), self.held(-1.3, 60, 12, .75)
         self.show([FadeIn(a), FadeIn(T("1 step per second", 3.6, 2.45, 36))], rt=.4)
-        t.at("from one step per second", FadeIn(b), FadeIn(T("10 steps per second", 3.6, .1, 36)))
         t.at("What do you think", FadeIn(T("more uncertain, or less?", 0, -2.8, 42, EST)))
+        t.at("from one step per second", FadeIn(b), FadeIn(T("10 steps per second", 3.6, .1, 36)))
         self.stop()
 
     def three_bars(self, d):
@@ -1267,7 +1266,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("The wind has a density", FadeIn(self.drops(-6.3, -3.3, .4, 2.4, 14)), FadeIn(tex(r"\mathbf Q_c", size=80, color=WIND).move_to([-2.4, 1.5, 0])))
         t.at("the bucket", FadeIn(self.bucket(-4.8, -2.3, .6)))
-        o = (3.0, -.2)
+        o = (2.8, -.2)
         t.at("after one step is Q d", FadeIn(self.plane(o, (2.6, 2.4))), FadeIn(self.specks(CARTS, o, .72)), FadeIn(tex(r"\mathbf Q_d", size=80, color=EST).move_to([1.0, 1.5, 0])))
         t.at("It leans", FadeIn(self.el(QD, EST, o, .72)))
 
