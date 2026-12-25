@@ -133,6 +133,7 @@ def W(p, o=O0, k=K0):
 
 class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     LEADS = {
+        "open.7": "two things from before",
         "open.6": "now everything counts",
         "model.6": "where is the mass?",
         "miss.7": "the same for the speed",
@@ -215,7 +216,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
 
     def p_open_7(self, t):
         self.show([], rt=.1)
-        t.at("half of the acceleration", FadeIn(tex(r"\tfrac12\, a\, t^2", size=120).move_to([-3.2, .5, 0])), FadeIn(T("how a thing falls", -3.2, -1.0, 44)))
+        t.at("half of the acceleration", FadeIn(tex(r"\tfrac12\, a\, t^2", size=120).move_to([-3.2, .5, 0])), FadeIn(T("how things fall", -3.2, -1.0, 44)))
         t.at("delta v, the measure", FadeIn(tex(r"\Delta v", size=120, color=PUSH).move_to([3.2, .5, 0])), FadeIn(T("the fuel (Module 8)", 3.2, -1.0, 44, PUSH)))
 
     def p_open_8(self, t):
@@ -254,7 +255,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         f = MathTex(r"\ddot{\mathbf r}", "=", r"\mathbf a", "+", r"\mathbf g", font_size=130).move_to([-2.6, .9, 0])
         f[2].set_color(PUSH), f[4].set_color(PULL)
         self.show([], rt=.1)
-        t.at("only the push of the engine", FadeIn(f[2]))
+        t.at("we only mean the push", FadeIn(f[2]))
         t.at("The push, plus gravity", FadeIn(f[:2]), FadeIn(f[3:]))
         t.at("hangs still", FadeIn(self.land_(-2.4, 1.6, 6.4, False)), FadeIn(self.lm((4.0, .2), 0, 1.0, .75)), FadeIn(self.vec((5.6, .2), 90, 1.4, PUSH, 12)), FadeIn(self.vec((5.6, .2), -90, 1.4, PULL, 12)))
         t.at("this sum is zero", FadeIn(T("hanging still: a = −g", -2.6, -1.2, 48)))
@@ -457,7 +458,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         a, b = self.three(-5.15, (1, 5, 3), y0=-1.0, k=.5), self.three(1.85, (2, 3, 4), BEST, y0=-1.0, k=.5)
         w = VGroup(*[T(s, x + 1.15 * i, -1.45, 40, EST) for x in (-5.15, 1.85) for i, s in enumerate(("·2", "·1", "·0"))])
         self.show([FadeIn(a), FadeIn(b)], rt=.3)
-        t.at("The first push has two", FadeIn(w[0]), FadeIn(w[3]), rt=.4)
+        t.at("The first one still has two", FadeIn(w[0]), FadeIn(w[3]), rt=.4)
         t.at("the second one has one", FadeIn(w[1]), FadeIn(w[4]), rt=.4)
         t.at("the third one has none", FadeIn(w[2]), FadeIn(w[5]), rt=.4)
         t.at("Two times one, plus five", FadeIn(T("2·1 + 5 = 7", -4.0, -2.4, 50)))

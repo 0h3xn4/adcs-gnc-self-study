@@ -21,7 +21,7 @@ And a lander has it harder than a bike. It moves in all directions, gravity pull
 For the ascent, we didn't care where exactly we arrived over the ground. Now we care about everything. The place, the speed, and the time. The nice thing is that for this problem, there's an answer that fits in one line.
 
 [open.7 | normal | -]
-You need only two things from before. How a thing falls, so half of the acceleration, times the time squared. And from Module eight, delta v, the measure for the fuel. Everything else, we build together.
+You need only two things from before. How things fall, so half of the acceleration, times the time squared. And from Module eight, delta v, the measure for the fuel. Everything else, we build together.
 
 [open.8 | key | -]
 By the end of this lecture, you'll be able to say how much you'd miss the target without the engine. You'll know the push that corrects this miss with the least effort, and why it keeps working when something goes wrong. You'll know what Apollo changed. And you'll know how to choose the time for the landing.
@@ -41,7 +41,7 @@ The second player is the engine. It gives the lander an acceleration, and we cal
 Now a small trap. Somebody gives you a number, and calls it the acceleration of the lander. Do they mean the engine alone, or the engine and gravity together?
 
 [model.5 | normal | Malyuta Survey §3.1, Eq. (59b), p. 31]
-You always have to ask. In this lecture, a is only the push of the engine. The real change of the speed is the sum. The push, plus gravity. If the lander hangs still above the ground, this sum is zero, but the push isn't.
+You always have to ask. With the letter a, we only mean the push of the engine. The real change of the speed is the sum. The push, plus gravity. If the lander hangs still above the ground, this sum is zero, but the push isn't.
 
 [model.6 | normal | -]
 You may miss the mass here. Doesn't a lander get lighter while it burns fuel? Yes. But we first ask which acceleration we want. Then we multiply it by the mass that we have at this moment, and that's the thrust. The mass comes in at the very end.
@@ -111,7 +111,7 @@ Both have a sum of nine. So both change the speed by the same amount. But look a
 And do both plans end at the same place? For that, we need one more idea. An early push is worth more than a late one, because the speed that it gives has more time to work. You know that from the ascent.
 
 [push.7 | normal | -]
-So let's count. After the last moment, we stop. The first push has two steps left to work, the second one has one step, and the third one has none. First plan. Two times one, plus five. That's seven. Second plan. Two times two, plus three. Also seven. The same speed and the same place, but calmer.
+So let's count. After the last moment, we stop. The first one still has two steps to work. The second one has one step. The third one has none. First plan. Two times one, plus five. That's seven. Second plan. Two times two, plus three. Also seven. The same speed and the same place, but calmer.
 
 [push.8 | normal | -]
 How did we get from the first plan to the second one? We took two away from the middle, and we gave one to each neighbour. Such a swap never changes the place, and it never changes the speed. It's free. So we may do it wherever we like, and as often as we like.
