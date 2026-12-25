@@ -144,7 +144,10 @@ class Speaker:
 
 
 # Words that Kokoro's phonemizer gets wrong in the new scripts (IPA).
-MORE_WORDS: dict[str, str] = {}
+MORE_WORDS: dict[str, str] = {
+    "yaw": "jˈɑː",                                          # "yaw first" was heard as "your first"
+    "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
+}
 
 
 class Narrator:
@@ -198,7 +201,8 @@ class Listener:
         from gnclab.audio_audit import clip_signal_checks, compare
         pad = np.zeros(int(0.3 * SR), np.float32)
         out = list(clip_signal_checks(np.concatenate([pad, a, pad]), SR))
-        c = compare(reference(sentence), " ".join(w for w, _, _ in heard))
+        said = re.sub(r"(?<=\d) -(?=\d)", " ", " ".join(w for w, _, _ in heard))      # "3 -2 -1" is "three two one"
+        c = compare(reference(sentence), said)
         return out + (c["diffs"] if c else [])
 
 

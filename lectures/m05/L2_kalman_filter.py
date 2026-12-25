@@ -1,1336 +1,1153 @@
-"""m05.L2 - Recursive least squares and the Kalman filter (animated lecture).
+"""m05.L2 - Recursive least squares and the Kalman filter: the pictures.
 
-Built on the approved M01 lectures and M05 L1 (same layout grid, helpers and colours):
+The words are in L2_kalman_filter.script.md. Each method ``p_<chapter>_<n>`` draws
+one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+The train is Example 10-6 of Vallado, the marble is Example 10-1.
 
-Rules kept by the code (as in M01-M05):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the narration uses
-  (asserted below): the lesson-one measurements processed recursively and in another order, the
-  predicted cloud and covariance, the innovation and its covariance, the corrected estimate, the
-  Monte Carlo cloud of a filter with a wrong gain, the single-precision update, and the Kalman
-  filter versus batch least squares on a random constant;
-- after every animation a layout check reports content outside the grid, text below the phone
-  minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m05.py, lesson m05 L2): the lecture never shows or says a formula
-for the Kalman gain, scalar or matrix (derivation D3, drills g_scalar_gain, g_scalar_update), the
-Joseph form as a formula or the true variance for an arbitrary gain (derivation D4, drill
-g_joseph_scalar), an element-wise formula of F P F^T (drill g_cv_predict), or the posterior
-variance of a random constant after n measurements (drill g_random_constant). No numeric gain is
-shown. It does not show the process-noise matrix of the constant-velocity model (Lesson 3, D5)
-or write e+ in terms of e- and v (step 1 of the lesson's derivation). It does not answer the
-"Check yourself" questions (no list of three reasons, nothing on what Q = 0 does to the gain or to
-a manoeuvring target, nothing on sensors slower than the filter) or the notebook question on the
-gain with Q = 0. It names D3, D4, the notebook and "gnclab check m05.L2" instead.
-
-Course conventions (lesson m05 L2): x_(k+1) = F x_k + w_k, w ~ N(0, Q); z_k = H x_k + v_k,
-v ~ N(0, R); minus = before the measurement, plus = after; nu = z - H x^-, S = H P^- H^T + R;
-x^+ = x^- + K nu. M&C write Phi for F and y for z (Table 12.2). Every cited narration block is
-listed in L2_kalman_filter.sources.md.
+Examiner rule: this lecture does not show a formula or a number for the Kalman gain
+(derivation D3), not the Joseph form or the true variance for any gain (D4), not the
+updated error in terms of the old one, no element-wise F P F^T + Q, no process noise
+matrix of the constant velocity model (lecture 3), no variance formula for a random
+constant, and it does not answer the questions of "Check yourself".
+Sources: L2_kalman_filter.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
-from scipy.linalg import solve_triangular
-
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map, matrix_tex)
-
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-RW = RBOX[1] - RBOX[0]
-
-
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-# colours (one meaning each, the whole lecture)
-DOT_C = WHITE                     # samples, estimates
-EC = YELLOW                       # covariance ellipse, highlights, the Kalman filter
-NC = GREY_B                       # axes
-BC = "#58c4dd"                    # measurements (strips), batch least squares
-BAD = RED                         # the short form where it fails
-OKC = GREEN                       # Joseph form
-EARTH = "#1f4e79"
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-OVL = 0.3
-D2R = np.pi / 180
-
-# ----------------------------------------------------------------------------
-# numbers (numpy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-
-
-def sqrt_cov(P):
-    """A matrix S with S S^T = P (eigen form). Drawing only."""
-    w, V = np.linalg.eigh(P)
-    return V @ np.diag(np.sqrt(np.clip(w, 0, None)))
-
-
-def info_update(xm, Pm, H, R, z):
-    """Recursive least squares in information form (lesson; M&C Eqs. 12.84-12.86):
-    (P+)^-1 = (P-)^-1 + H^T R^-1 H,  (P+)^-1 x+ = (P-)^-1 x- + H^T R^-1 z."""
-    Ri = np.linalg.inv(R)
-    Ip = np.linalg.inv(Pm) + H.T @ Ri @ H
-    Pp = np.linalg.inv(Ip)
-    xp = Pp @ (np.linalg.inv(Pm) @ xm + H.T @ Ri @ z)
-    return xp, Pp
-
-
-def wls(H, R, y):
-    """Batch weighted least squares, W = R^-1, solved with QR on the whitened problem (lesson 1)."""
-    Lw = np.linalg.cholesky(np.linalg.inv(R))
-    q, r = np.linalg.qr(Lw.T @ H)
-    x = solve_triangular(r, q.T @ (Lw.T @ y))
-    P = np.linalg.inv(H.T @ np.linalg.inv(R) @ H)
-    return x, P
-
-
-def u2(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R)])
-
-
-# chapter 1: the three measurements of lesson one (same directions, sigmas and noise seed as M05 L1)
-DIRS = [0.0, 75.0, 130.0]
-SIGS = [0.5, 1.0, 2.0]
-H3 = np.array([u2(d) for d in DIRS])
-R3 = np.diag(np.array(SIGS) ** 2)
-V_NOISE = np.random.default_rng(2).normal(size=3) * np.array(SIGS)
-Y3 = H3 @ np.zeros(2) + V_NOISE
-XH2, PH2 = wls(H3[:2], R3[:2, :2], Y3[:2])                          # estimate from the first two
-XH3, PH3 = wls(H3, R3, Y3)                                          # batch, all three (lesson one)
-XR, PR = info_update(XH2, PH2, H3[2:3], R3[2:3, 2:3], Y3[2:3])        # recursive: prior + the third
-assert np.allclose(XR, XH3, atol=1e-12) and np.allclose(PR, PH3, atol=1e-12)
-X31, P31 = wls(H3[[2, 0]], np.diag([SIGS[2] ** 2, SIGS[0] ** 2]), Y3[[2, 0]])   # other order: 3, 1 ...
-XO, PO = info_update(X31, P31, H3[1:2], R3[1:2, 1:2], Y3[1:2])        # ... then 2
-assert np.allclose(XO, XH3, atol=1e-12) and np.allclose(PO, PH3, atol=1e-12)
-assert f"{XH3[0]:.2f}" == "0.11" and f"{XH3[1]:.2f}" == "-0.63"      # lesson one's numbers
-
-# chapters 2-3: a drone on a straight corridor, state [position m, velocity m/s], step 1 s
-DT = 1.0
-F = np.array([[1.0, DT], [0.0, 1.0]])
-X_PLUS = np.array([0.0, 2.0])
-P_PLUS = np.diag([4.0, 1.0])
-Q = np.diag([0.25, 0.25])
-FPF = F @ P_PLUS @ F.T
-P_MINUS = FPF + Q
-X_MINUS = F @ X_PLUS
-assert np.allclose(FPF, [[5.0, 1.0], [1.0, 1.0]]) and abs(np.linalg.det(F) - 1.0) < 1e-12
-assert abs(np.linalg.det(FPF) - np.linalg.det(P_PLUS)) < 1e-12                 # "its area stays the same"
-assert np.linalg.det(P_MINUS) > np.linalg.det(P_PLUS)                            # "and it grows"
-assert np.allclose(P_MINUS, [[5.25, 1.0], [1.0, 1.25]]) and np.allclose(X_MINUS, [2.0, 2.0])
-H = np.array([[1.0, 0.0]])
-R = np.array([[1.0]])                                                            # sigma 1 m
-Z = np.array([4.0])
-NU = Z - H @ X_MINUS
-S = H @ P_MINUS @ H.T + R
-assert np.allclose(NU, [2.0]) and np.allclose(S, [[6.25]])
-assert abs(NU[0]) < np.sqrt(S[0, 0])                                             # "well within one sigma"
-X_UPD, P_UPD = info_update(X_MINUS, P_MINUS, H, R, Z)
-assert X_MINUS[0] < X_UPD[0] < Z[0]                                              # "only part of the way"
-assert f"{X_UPD[1]:.2f}" == "2.32" and X_UPD[1] > X_MINUS[1]                     # the velocity changes too
-_xd, _ = info_update(X_MINUS, np.diag(np.diag(P_MINUS)), H, R, Z)
-assert abs(_xd[1] - X_MINUS[1]) < 1e-12                                          # no tilt: velocity would stay
-WIDE = 2.0                                                                       # a very uncertain prediction
-X_WIDE, P_WIDE = info_update(X_MINUS, WIDE * P_MINUS, H, R, Z)
-assert X_UPD[0] < X_WIDE[0] < Z[0] and Z[0] - X_WIDE[0] < 0.2                   # "almost all the way to the line"
-# the gain the filter actually uses (internal; never shown): it minimises the trace of P+
-_K = P_MINUS @ H.T @ np.linalg.inv(S)
-_I2 = np.eye(2)
-
-
-def joseph(K, Pm, H, R):
-    """M&C Eq. (12.124); internal only, the formula is never shown (derivation D4)."""
-    A = _I2 - K @ H
-    return A @ Pm @ A.T + K @ R @ K.T
-
-
-assert np.allclose(joseph(_K, P_MINUS, H, R), P_UPD) and np.allclose(P_MINUS - _K @ H @ P_MINUS, P_UPD)
-assert np.allclose(_K[:, 0] * NU[0] + X_MINUS, X_UPD)                             # x+ = x- + K nu
-for _dk in ([0.05, 0.0], [0.0, 0.05], [-0.05, 0.02]):                            # K minimises tr P+
-    assert np.trace(joseph(_K + np.array(_dk)[:, None], P_MINUS, H, R)) > np.trace(P_UPD)
-
-# chapter 4: a gain that is off; ten thousand simulated errors
-K_OFF = np.array([[0.5], [0.5]])
-P_J = joseph(K_OFF, P_MINUS, H, R)
-P_SHORT = (_I2 - K_OFF @ H) @ P_MINUS
-assert abs(P_SHORT[0, 1] - P_SHORT[1, 0]) > 1.0                                  # "not even symmetric"
-assert np.allclose(P_J, P_J.T)
-_rng = np.random.default_rng(3)
-N_MC = 10000
-_em = _rng.standard_normal((N_MC, 2)) @ np.linalg.cholesky(P_MINUS).T
-_v = _rng.standard_normal(N_MC) * np.sqrt(R[0, 0])
-E_PLUS = _em - (K_OFF @ (H @ _em.T + _v[None, :])).T                            # true error after the update
-P_MC = np.cov(E_PLUS.T)
-assert np.allclose(P_MC, P_J, atol=0.1)                                          # "fits the cloud"
-assert f"{P_SHORT[0, 1]:.2f}" == "0.50" and f"{P_SHORT[1, 0]:.2f}" == "-1.62"
-# single precision: prior sigma 100 m (and 1 m/s, rho 0.9), sensor sigma 1 cm
-P32 = np.array([[1.0e4, 90.0], [90.0, 1.0]])
-R32 = np.array([[1.0e-4]])
-
-
-def update32(P, R_):
-    f = np.float32
-    P_, H_, R_ = P.astype(f), H.astype(f), R_.astype(f)
-    S_ = H_ @ P_ @ H_.T + R_
-    K_ = P_ @ H_.T @ np.linalg.inv(S_)
-    A_ = np.eye(2, dtype=f) - K_ @ H_
-    return A_ @ P_, A_ @ P_ @ A_.T + K_ @ R_ @ K_.T
-
-
-PS32, PJ32 = update32(P32, R32)
-_, PEX = info_update(np.zeros(2), P32, H, R32, np.zeros(1))                      # double precision
-assert PS32[0, 0] == 0.0                                                          # "the position variance is zero"
-assert abs(PJ32[0, 0] - PEX[0, 0]) / PEX[0, 0] < 1e-3 and f"{PEX[0, 0]:.1e}" == "1.0e-04"
-assert np.min(np.linalg.eigvalsh(PJ32.astype(float))) > 0
-
-# chapter 4, third reason: scalar example (h = 1), true variance against the gain (internal formulas only)
-PS_, RS_ = 4.0, 1.0
-_kk = np.linspace(0.0, 1.4, 1401)
-_jv = (1 - _kk) ** 2 * PS_ + _kk ** 2 * RS_          # true variance (Joseph), never shown as a formula
-_sv = (1 - _kk) * PS_                                # short form
-KS_ = _kk[np.argmin(_jv)]
-assert abs(np.interp(KS_, _kk, _jv) - np.interp(KS_, _kk, _sv)) < 1e-6           # they meet at the best gain
-assert np.all(_jv >= _jv.min()) and np.all(_sv[_kk > 1.0] < 0) and np.all(_jv > 0)  # short form below zero beyond one
-_d = 0.05
-assert (np.interp(KS_ + _d, _kk, _jv) - _jv.min()) < 0.1 * abs(np.interp(KS_ + _d, _kk, _sv) - np.interp(KS_, _kk, _sv))
-
-# chapter 5: a random constant (F = 1, Q = 0, H = 1), the Kalman filter versus batch least squares
-N5 = 25
-X0_HAT, P0_5, R5 = 0.0, 4.0, 1.0
-X_TRUE5 = 1.2
-Z5 = X_TRUE5 + np.random.default_rng(7).standard_normal(N5) * np.sqrt(R5)
-
-
-def kf_scalar(zs):
-    x, P = X0_HAT, P0_5
-    xs, nus, Ss = [x], [], []
-    for z in zs:
-        Sk = P + R5                                   # predict is the identity (F = 1, Q = 0)
-        nu = z - x
-        Kk = P / Sk                                   # internal only
-        x, P = x + Kk * nu, (1 - Kk) * P
-        xs.append(x)
-        nus.append(nu)
-        Ss.append(Sk)
-    return np.array(xs), np.array(nus), np.array(Ss)
-
-
-KF5, NU5, S5 = kf_scalar(Z5)
-BATCH5 = [X0_HAT]
-for _k in range(1, N5 + 1):
-    _Hb = np.ones((_k + 1, 1))
-    _Rb = np.diag([P0_5] + [R5] * _k)
-    BATCH5.append(wls(_Hb, _Rb, np.r_[X0_HAT, Z5[:_k]])[0][0])
-BATCH5 = np.array(BATCH5)
-DIFF5 = np.max(np.abs(BATCH5 - KF5))
-assert DIFF5 < 1e-14                                  # "about ten to the minus fifteen": round-off
-assert DIFF5 > 0
-DIFF_TEX = r"%d\times 10^{%d}" % (round(DIFF5 / 10.0 ** np.floor(np.log10(DIFF5))), np.floor(np.log10(DIFF5)))
-assert DIFF_TEX == r"7\times 10^{-16}"
-IN_BAND = np.mean(np.abs(NU5) < 2 * np.sqrt(S5))
-assert IN_BAND >= 0.9
-
-
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M05 L1)
-# ----------------------------------------------------------------------------
-def dirv(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R), 0.0])
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def ok(*mobs):
-    for m in mobs:
-        m.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def dashed(a, b, color, sw=4):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=0.12)
-    d.audit_ok = True
-    return d
-
-
-def earth_disc(c, r, edge=BC):
-    d = Circle(radius=r, color=edge, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
-    d.audit_ok = True
-    return d
-
-
-def chip(text, color, w=2.2, h=0.95, fs=TX):
-    box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
-                           fill_color="#13253d", fill_opacity=1)
-    box.audit_ok = True
-    return VGroup(box, Text(text, font_size=fs, color=color).move_to(box))
-
-
-def to3(p):
-    return np.array([p[0], p[1], 0.0])
-
-
-def cloud(O, pts, k, r=0.045, color=DOT_C, opacity=0.8):
-    g = VGroup(*[Dot(O + k * to3(p), radius=r, color=color, fill_opacity=opacity) for p in pts])
-    for d in g:
-        d.audit_ok = True
-    g.audit_ok = True
-    return g
-
-
-def clip_poly(poly, box):
-    """Sutherland-Hodgman: clip a convex polygon (2-D points) to an axis-aligned box."""
-    x0, x1, y0, y1 = box
-    edges = [(lambda p: p[0] >= x0, lambda a, b: a + (b - a) * (x0 - a[0]) / (b[0] - a[0])),
-             (lambda p: p[0] <= x1, lambda a, b: a + (b - a) * (x1 - a[0]) / (b[0] - a[0])),
-             (lambda p: p[1] >= y0, lambda a, b: a + (b - a) * (y0 - a[1]) / (b[1] - a[1])),
-             (lambda p: p[1] <= y1, lambda a, b: a + (b - a) * (y1 - a[1]) / (b[1] - a[1]))]
-    out = [np.asarray(p, float) for p in poly]
-    for inside, cut in edges:
-        src, out = out, []
-        for i, cur in enumerate(src):
-            prev = src[i - 1]
-            if inside(cur):
-                if not inside(prev):
-                    out.append(cut(prev, cur))
-                out.append(cur)
-            elif inside(prev):
-                out.append(cut(prev, cur))
-    return out
-
-
-def ellipse(O, m, P, k, n_sig=2.0, color=EC, sw=6, box=None, Sq=None):
-    """The n_sig contour of N(m, P): x^T P^-1 x = n_sig^2; clipped to a scene box if given.
-    Sq (with Sq Sq^T = P) fixes the parametrisation, so that a Transform between two ellipses is smooth."""
-    if Sq is None:
-        Sq = sqrt_cov(P)
-    assert np.allclose(Sq @ Sq.T, P)
-    ts = np.linspace(0, 2 * np.pi, 121)
-    pts = [O + k * to3(m + n_sig * Sq @ np.array([np.cos(t), np.sin(t)])) for t in ts]
-    if box is not None:
-        pts = [to3(p) for p in clip_poly([p[:2] for p in pts[:-1]], box)]
-        pts.append(pts[0])
-    return polyline(pts, color, sw)
-
-
-def strip(O, k, u, y, sig, box, color=BC):
-    """All points x with |u.x - y| <= sig: a band, clipped to the picture box (scene coords)."""
-    uu = np.asarray(u, float)
-    t = np.array([-uu[1], uu[0]])
-    L = 40.0
-    c = uu * y
-    corners = [c + uu * sig + t * L, c - uu * sig + t * L, c - uu * sig - t * L, c + uu * sig - t * L]
-    sc = [np.array([O[0], O[1]]) + k * p for p in corners]
-    pts = clip_poly(sc, box)
-    band = Polygon(*[to3(p) for p in pts], stroke_width=0, fill_color=color, fill_opacity=0.22)
-    a = [np.array([O[0], O[1]]) + k * (c + t * L), np.array([O[0], O[1]]) + k * (c - t * L)]
-    seg = clip_poly([a[0], a[1], a[1] + 1e-9, a[0] + 1e-9], box)
-    xs = np.array(seg)
-    i0, i1 = np.argmin(xs @ t), np.argmax(xs @ t)
-    line = Line(to3(xs[i0]), to3(xs[i1]), color=color, stroke_width=5)
-    band.audit_ok = True
-    line.audit_ok = True
-    return VGroup(band, line)
-
-
-# the phase plane of chapters 2-4: position (m) to the right, velocity (m/s) up
-KP = 0.40
-PBOX = (LBOX[0] + 0.1, LBOX[1] - 0.1, CY0 + 0.1, CY1 - 0.1)
-PL, VAX = -4.8, -1.3                                   # the frame: left axis at p = PL, position axis at v = VAX
-P_ORG = np.array([PBOX[0] + 0.55 - KP * PL, -0.1, 0.0])   # scene point of (0, 0); v = 5.3 stays below the labels
-YAX = P_ORG[1] + KP * VAX                              # scene height of the position axis
-
-
-def pp(p, v):
-    return P_ORG + KP * np.array([p, v, 0.0])
-
-
-def phase_axes():
-    # an L-shaped frame below and left of every ellipse, so no ellipse crosses a tick label
-    xl = pp(PL, 0)[0]
-    ax = VGroup(ok(arrow2([xl, YAX, 0], [PBOX[1] - 0.1, YAX, 0], NC, 4, 0.18)),
-                ok(arrow2([xl, YAX, 0], [xl, PBOX[3] - 0.15, 0], NC, 4, 0.18)))
-    lab = VGroup(Text("position (m)", font_size=TS, color=NC), Text("velocity (m/s)", font_size=TS, color=NC))
-    lab[1].next_to([xl, PBOX[3] - 0.15, 0], RIGHT, buff=0.15).shift(0.2 * DOWN)
-    ticks = VGroup()
-    for p in (0, 2, 4, 6, 8):
-        ticks.add(ok(Line(pp(p, VAX) + 0.1 * DOWN, pp(p, VAX) + 0.1 * UP, color=NC, stroke_width=4)))
-        ticks.add(MathTex(str(p), font_size=MS, color=NC).next_to(pp(p, VAX), DOWN, buff=0.15))
-    last = ticks[-1]
-    for v in (0, 2, 4):
-        ticks.add(ok(Line([xl - 0.1, pp(0, v)[1], 0], [xl + 0.1, pp(0, v)[1], 0], color=NC, stroke_width=4)))
-        ticks.add(MathTex(str(v), font_size=MS, color=NC).next_to([xl, pp(0, v)[1], 0], LEFT, buff=0.15))
-    lab[0].next_to(last, DOWN, buff=0.12).align_to([PBOX[1] - 0.1, 0, 0], RIGHT)
-    return ax, lab, ticks
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m05.L2"
-    title = "Recursive least squares and the Kalman filter"
-
-    # -- checks (as in M01-M05) -------------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            k = w / mob.width
-            for x in mob.get_family():
-                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
-                if fs is not None:
-                    lim = 44 if isinstance(x, MathTex) else 30
-                    if fs * k < lim - 0.6:
-                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    # -- timing helpers (as in M01-M05) -----------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_recursive()
-        self.ch_predict()
-        self.ch_update()
-        self.ch_joseph()
-        self.ch_batch()
-        self.ch_recap()
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 5 · about 8 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(card, CX1 - CX0 - 0.6)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
-
-        # sketch: Earth, an orbit arc, a spacecraft whose uncertainty ellipse shrinks at a measurement
-        ec = np.array([-4.3, -1.7, 0])
-        earth = earth_disc(ec, 1.0)
-        orbit = ok(Arc(radius=2.3, start_angle=-10 * D2R, angle=120 * D2R, arc_center=ec, color=GREY_B,
-                       stroke_width=4))
-        sc = ec + 2.3 * dirv(55)
-        craft = Dot(sc, radius=0.11, color=WHITE)
-        unc = ok(Ellipse(width=1.5, height=0.7, color=EC, stroke_width=6).rotate(-35 * D2R).move_to(sc))
-        unc2 = ok(Ellipse(width=0.7, height=0.4, color=EC, stroke_width=6).rotate(-35 * D2R).move_to(sc))
-        sk = Text("sketch, not to scale", font_size=TS, color=GREY_B).move_to([LX, -2.85, 0])
-        facts = VGroup(Text("Space Shuttle navigation:", font_size=TX, color=WHITE),
-                       Text("covariance update, one", font_size=TS, color=GREY_B),
-                       Text("measurement at a time", font_size=TS, color=GREY_B),
-                       Text("successful flight heritage", font_size=TS, color=GREY_B),
-                       Text("but no guarantee that P", font_size=TS, color=EC),
-                       Text("stays positive definite", font_size=TS, color=EC)).arrange(DOWN, aligned_edge=LEFT,
-                                                                                         buff=0.22)
-        facts[4].shift(0.25 * DOWN)
-        facts[5].shift(0.25 * DOWN)
-        self.fitw(facts, RW - 0.3)
-        facts.move_to([RX + 0.1, 0.35, 0])
-        src = Text("source: NFBP, NASA 2018", font_size=TS, color=GREY_B).move_to([RX, -2.85, 0])
-        txt = ("Welcome to lesson two of Module five. The Space Shuttle's navigation filter updated its covariance one "
-               "measurement at a time. That form had a successful flight record. Yet NASA's best practice report warns "
-               "that it cannot guarantee a positive definite covariance.")
-        with self.S(txt, cite="NFBP §2.3.1, p. 26") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeOut(card), FadeIn(earth), Create(orbit), FadeIn(craft), Create(unc), FadeIn(sk),
-                      FadeIn(facts[0]), FadeIn(src), run_time=1.2)
-            self.play(FadeIn(facts[1]), FadeIn(facts[2]), Transform(unc, unc2), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(facts[3]), run_time=0.8)
-            self.at(t, T[3][0])
-            self.play(FadeIn(facts[4]), FadeIn(facts[5]), run_time=1.0)
-
-        txt = "Today you build a Kalman filter. And you will see why the form of one single line matters."
-        with self.S(txt) as t:
-            self.play(Indicate(facts[4:], color=EC, scale_factor=1.06), run_time=1.5)
-
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module five, lesson two. Lesson one gave you covariance and least squares. Now they become the "
-               "Kalman filter. Lesson three turns continuous models into discrete ones. And Module six makes the filter "
-               "nonlinear, for attitude.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[1], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[0], color=GREY_B, scale_factor=1.06), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[2], color=GREY_B, scale_factor=1.06), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(Circumscribe(mods[5], color=GREY_B, stroke_width=5, buff=0.1), run_time=1.5)
-
-        # recap of M05 L1 -------------------------------------------------------
-        h_back = band_title("From lesson 1")
-        th = self.l1_thumbs()
-        txt = ("First, a short look back. The covariance is the shape of the error cloud. A linear map turns P into A, "
-               "times P, times A transpose. And in least squares, the information of independent measurements adds.")
-        with self.S(txt, cite="NFBP App. A, p. 105; M&C Example 12.4, p. 460; §12.3.3, p. 453, Eq. (12.86)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
-
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Text("1 · write the prediction and update steps from memory", font_size=TX),
-            Text("2 · use the Joseph form, and say when the short form is wrong", font_size=TX),
-            Text("3 · show: no process noise = batch least squares", font_size=TX),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, you write the prediction and update steps from memory. Second, "
-               "you use the Joseph form, and say when the short form is wrong. Third, you show that a filter without "
-               "process noise is least squares on the whole batch.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The plan")
-        route = agenda(["From batch to recursive", "Predict: the cloud moves", "Update: the surprise corrects",
-                        "The Joseph form", "Kalman filter = least squares", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l1_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.25)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.3, 0])
-
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.45, 0])
-        P0 = np.array([[4.0, 1.2], [1.2, 1.0]])
-        pts = np.random.default_rng(4).standard_normal((140, 2)) @ np.linalg.cholesky(P0).T
-        pts = pts[(np.abs(pts[:, 0]) < 5.5) & (np.abs(pts[:, 1]) < 3.0)][:110]
-        kt = 0.33
-        # 1: cloud and ellipse
-        c = mid(0)
-        out.append(VGroup(VGroup(cloud(c, pts, kt, r=0.04), ellipse(c, np.zeros(2), P0, kt, sw=5)),
-                          cap(0, Text("P: cloud shape", font_size=TS))))
-        # 2: the turned cloud
-        c = mid(1)
-        th = 30 * D2R
-        A = np.array([[np.cos(th), np.sin(th)], [-np.sin(th), np.cos(th)]])
-        out.append(VGroup(VGroup(cloud(c, pts @ A.T, kt, r=0.04), ellipse(c, np.zeros(2), A @ P0 @ A.T, kt, sw=5)),
-                          cap(1, MathTex(r"P_y = A\,P\,A^T", font_size=MS))))
-        # 3: strips and the ellipse
-        c = mid(2)
-        bx = (c[0] - 1.9, c[0] + 1.9, c[1] - 1.4, c[1] + 1.4)
-        g = VGroup(*[strip(c, 0.55, H3[i], Y3[i], SIGS[i], bx) for i in range(3)], ellipse(c, XH3, PH3, 0.55, sw=5))
-        out.append(VGroup(g, cap(2, Text("information adds", font_size=TS))))
-        return out
-
-    # ==================================================================
-    # 1 · From batch to recursive
-    # ==================================================================
-    def ch_recursive(self):
-        hd = self.heading("1 · From batch to recursive")
-        pbox = (CX0 + 0.1, -1.5, CY0 + 0.1, CY1 - 0.1)
-        O = np.array([(pbox[0] + pbox[1]) / 2, -0.15, 0])
-        k4 = 0.72
-        RX, RW = (-1.2 + CX1) / 2, CX1 + 1.2
-        frame = ok(Rectangle(width=pbox[1] - pbox[0], height=pbox[3] - pbox[2], color=GREY_D, stroke_width=4)
-                   .move_to([(pbox[0] + pbox[1]) / 2, (pbox[2] + pbox[3]) / 2, 0]))
-        st = [strip(O, k4, H3[i], Y3[i], SIGS[i], pbox) for i in range(3)]
-        e2 = ellipse(O, XH2, PH2, k4)
-        x2 = Dot(O + k4 * to3(XH2), radius=0.12, color=WHITE)
-        # batch versus recursive bookkeeping
-        rows = VGroup(*[ok(Rectangle(width=2.2, height=0.32, color=BC, stroke_width=4, fill_color=BC,
-                                     fill_opacity=0.35)) for _ in range(5)]).arrange(DOWN, buff=0.08)
-        bl = Text("batch: H grows", font_size=TS, color=BC)
-        bgrp = VGroup(bl, rows).arrange(DOWN, buff=0.25)
-        rec = chip("recursive: keep x̂ and P", EC, w=RW - 0.4, h=0.9, fs=TS)
-        side = VGroup(bgrp, rec).arrange(DOWN, buff=0.5).move_to([RX, 0.15, 0])
-        txt = ("In lesson one, the least squares fit used all three measurements at once. But on a flight computer, "
-               "measurements arrive one after another. You do not want to solve a growing problem at every step.")
-        with self.S(txt, cite="M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(frame), FadeIn(st[0]), FadeIn(st[1]), FadeIn(st[2])], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(bl), run_time=0.6)
-            self.play(LaggedStart(*[FadeIn(r, shift=0.2 * DOWN) for r in rows], lag_ratio=0.4), run_time=2.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rec), run_time=1.0)
-
-        pl = MathTex(r"\hat{\mathbf x}^-,\ P^-", font_size=MS, color=EC)
-        pl.move_to(O + k4 * to3(XH2) + np.array([-1.6, 1.35, 0]))
-        lab2 = VGroup(Text("prior =", font_size=TS, color=EC), Text("one more measurement", font_size=TS, color=EC)
-                      ).arrange(RIGHT, buff=0.2)
-        self.fitw(lab2, RW - 0.2)
-        lab2.move_to([RX, 2.3, 0])
-        txt = ("Here is the trick. Your current estimate is itself a measurement of x, with covariance P minus. So start "
-               "from it, and add each new measurement with least squares.")
-        with self.S(txt, cite="M&C §12.3.3, p. 453") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(st[0]), FadeIn(st[1]), FadeIn(x2), Create(e2), FadeIn(pl), FadeIn(lab2)],
-                      keep=[hd, frame], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(st[2]), run_time=1.2)
-
-        eqs = VGroup(MathTex(r"(P^+)^{-1} = (P^-)^{-1} + H^T R^{-1} H", font_size=MS, color=EC),
-                     MathTex(r"(P^+)^{-1}\hat{\mathbf x}^+ = (P^-)^{-1}\hat{\mathbf x}^- + H^T R^{-1}\mathbf z",
-                             font_size=MS)).arrange(DOWN, buff=0.45)
-        self.fitw(eqs, RW - 0.15)
-        eqs.move_to([RX, 0.4, 0])
-        rls = Text("recursive least squares", font_size=TX, color=GREY_B).move_to([RX, -1.4, 0])
-        e3 = ellipse(O, XH3, PH3, k4)
-        x3 = Dot(O + k4 * to3(XH3), radius=0.12, color=WHITE)
-        txt = ("Information adds. The new inverse covariance is the old one, plus H transpose, times R inverse, times H. "
-               "The estimate is weighted in the same way. This is recursive least squares.")
-        with self.S(txt, cite="M&C §12.3.3, p. 453, Eqs. (12.84)–(12.86)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(eqs[0]), run_time=1.0)
-            self.play(Transform(e2, e3), Transform(x2, x3), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(eqs[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(rls), run_time=0.8)
-
-        txt = ("In plain words, the old ellipse and the new strip are two pieces of information. Least squares merges "
-               "them. You never need the older measurements again.")
-        with self.S(txt, cite="M&C §12.3.6, p. 462", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Indicate(e2, color=WHITE, scale_factor=1.04), run_time=1.2)
-            self.play(Indicate(st[2], color=BC, scale_factor=1.03), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Indicate(eqs[0], color=EC, scale_factor=1.05), run_time=1.2)
-
-        q = Text("does the order matter?", font_size=TX, color=EC).move_to([RX, -2.4, 0])
-        with self.S("Before I show it. Does the order of the measurements matter?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
-        self.wait(PAUSE)
-
-        e31 = ellipse(O, X31, P31, k4, color=BC, box=pbox)
-        e_o = ellipse(O, XO, PO, k4, color=BC)
-        lo = Text("order 3, 1, 2: the same", font_size=TS, color=BC)
-        lb = Text("= batch of lesson 1", font_size=TS, color=BC)
-        grp = VGroup(lo, lb).arrange(DOWN, buff=0.2)
-        self.fitw(grp, RW - 0.2)
-        grp.move_to([RX, -2.2, 0])
-        txt = ("Let's compute it. Now the third one comes first. The final ellipse is the same, and so is the batch "
-               "answer of lesson one. A sum does not care about the order.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeOut(rls), FadeOut(pl), Create(e31), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Transform(e31, e_o), FadeIn(lo), run_time=1.8)
-            self.play(Indicate(e2, color=WHITE, scale_factor=1.05), FadeIn(lb), run_time=1.2)
-
-        mil = VGroup(Text("matrix inversion lemma:", font_size=TS, color=GREY_B),
-                     VGroup(Text("invert only a matrix", font_size=TS, color=EC),
-                            Text("of the measurement's size", font_size=TS, color=EC)).arrange(DOWN, buff=0.15)
-                     ).arrange(DOWN, buff=0.2)
-        self.fitw(mil, RW - 0.2)
-        mil.move_to([RX, -1.75, 0])
-        txt = ("One more step gives the form that a filter uses. The matrix inversion lemma rewrites the update, so that "
-               "you invert only a matrix of the measurement's size.")
-        with self.S(txt, cite="M&C §12.3.3, p. 453, Eqs. (12.87)–(12.90)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(grp), FadeIn(mil[0]), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(mil[1]), run_time=1.0)
-
-        with self.S("Your old estimate is one more measurement. Information adds, one measurement at a time.",
-                    cite="M&C §12.3.3, p. 453, Eq. (12.86)", tone="key") as t:
-            self.play(Indicate(eqs[0], color=EC, scale_factor=1.06), run_time=1.5)
-
-    # ==================================================================
-    # 2 · Predict: the cloud moves
-    # ==================================================================
-    def predict_cloud(self):
-        zz = np.random.default_rng(5).standard_normal((400, 2))
-        ww = np.random.default_rng(6).standard_normal((400, 2))
-        a = X_PLUS + zz @ np.linalg.cholesky(P_PLUS).T
-        b = a @ F.T
-        c = b + ww @ np.linalg.cholesky(Q).T
-        keep = np.ones(len(a), bool)
-        for s in (a, b, c):
-            keep &= (s[:, 0] > PL + 0.3) & (s[:, 0] < 8.4) & (s[:, 1] > VAX + 0.15) & (s[:, 1] < 5.3)
-        keep &= np.cumsum(keep) <= 220
-        return a[keep], b[keep], c[keep]
-
-    def ch_predict(self):
-        hd = self.heading("2 · Predict: the cloud moves")
-        ax, axl, ticks = phase_axes()
-        ca, cb, cc = self.predict_cloud()
-        assert len(ca) == 220
-        dots = cloud(P_ORG, ca, KP)
-        e0 = ellipse(P_ORG, X_PLUS, P_PLUS, KP)
-        xd = Dot(pp(*X_PLUS), radius=0.12, color=EC)
-        st0 = VGroup(VGroup(MathTex(r"\hat{\mathbf x}^+ =", font_size=MS), matrix_tex([[0.0], [2.0]], decimals=0,
-                                                                                         font_size=MS)).arrange(RIGHT, buff=0.15),
-                     VGroup(MathTex(r"P^+ =", font_size=MS), matrix_tex(P_PLUS, decimals=0, font_size=MS)).arrange(
-                         RIGHT, buff=0.15)).arrange(RIGHT, buff=0.5)
-        self.fitw(st0, RW - 0.2)
-        st0.move_to([RX, -2.2, 0])
-        txt = ("Now the state moves. Picture a drone, flying along a straight corridor. Its state holds position and "
-               "velocity. Here is its estimate, with a cloud of possible errors.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(ax), FadeIn(axl), FadeIn(ticks)], rt=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(xd), LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.01), Create(e0), FadeIn(st0),
-                      run_time=2.0)
-
-        model = VGroup(MathTex(r"\mathbf x_{k+1} = F\,\mathbf x_k + \mathbf w_k", font_size=MS),
-                       MathTex(r"\mathbf w_k \sim N(\mathbf 0, Q)", font_size=MS, color=GREY_B),
-                       MathTex(r"\mathbf z_k = H\,\mathbf x_k + \mathbf v_k", font_size=MS),
-                       MathTex(r"\mathbf v_k \sim N(\mathbf 0, R)", font_size=MS, color=GREY_B),
-                       Text("white, uncorrelated", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.28)
-        self.fitw(model, RW - 0.2)
-        model.move_to([RX, 0.55, 0])
-        assert model.get_bottom()[1] > st0.get_top()[1] + 0.1
-        txt = ("The model has two lines. The next state is F times x, plus a process noise w. Its covariance is Q. The "
-               "measurement z is H times x, plus a noise v, with covariance R. Both noises are white, and they are "
-               "uncorrelated.")
-        with self.S(txt, cite="M&C Table 12.2, p. 467; pp. 464–465, Eq. (12.128); NFBP §1.1, pp. 2–3, Eqs. (1.5), (1.8), (1.9), (1.13)–(1.16)") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(model[0]), FadeIn(model[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(model[2]), FadeIn(model[3]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(model[4]), run_time=0.8)
-
-        fm = VGroup(VGroup(MathTex(r"F =", font_size=MS), matrix_tex(F, decimals=0, font_size=MS)).arrange(RIGHT, buff=0.15),
-                    MathTex(r"\Delta t = 1\ \mathrm s", font_size=MS, color=GREY_B)).arrange(RIGHT, buff=0.5)
-        self.fitw(fm, RW - 0.2)
-        fm.move_to([RX, 1.6, 0])
-        q = VGroup(Text("no measurement:", font_size=TX, color=EC), Text("what happens?", font_size=TX, color=EC)
-                   ).arrange(DOWN, buff=0.15)
-        self.fitw(q, RW - 0.2)
-        q.move_to([RX, 0.0, 0])
-        with self.S("Before I show it. With no measurement, what does the ellipse do?", tone="question") as t:
-            self.swap([FadeIn(fm), FadeIn(q)], keep=[hd, ax, axl, ticks, dots, e0, xd, st0], rt=1.0)
-        self.wait(PAUSE)
-
-        # same parametrisation: e0's points mapped through F (the in-between maps I + t(F - I) have det 1,
-        # so the area stays the same during the Transform), then the square root of P- closest to F Sq0
-        Sq1 = F @ sqrt_cov(P_PLUS)
-        A = sqrt_cov(P_MINUS)
-        W_, _, Vt_ = np.linalg.svd(np.linalg.solve(A, Sq1))
-        Sq2 = A @ (W_ @ Vt_)
-        assert all(abs(np.linalg.det(np.eye(2) + t_ * (F - np.eye(2))) - 1) < 1e-12 for t_ in np.linspace(0, 1, 11))
-        e1 = ellipse(P_ORG, X_MINUS, FPF, KP, Sq=Sq1)
-        e2 = ellipse(P_ORG, X_MINUS, P_MINUS, KP, Sq=Sq2)
-        d1 = cloud(P_ORG, cb, KP)
-        d2 = cloud(P_ORG, cc, KP)
-        lf = Text("F: tilts, same area", font_size=TS, color=EC)
-        lq = Text("Q: it grows", font_size=TS, color=EC)
-        lg = VGroup(lf, lq).arrange(DOWN, buff=0.25)
-        self.fitw(lg, RW - 0.2)
-        lg.move_to([RX, 0.0, 0])
-        txt = ("Watch. F moves each position by its velocity, times one second. The ellipse tilts, but its area stays "
-               "the same. Then Q adds new uncertainty, and the ellipse grows.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), Transform(dots, d1), Transform(e0, e1), xd.animate.move_to(pp(*X_MINUS)),
-                      run_time=2.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(lf), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Transform(dots, d2), Transform(e0, e2), FadeIn(lq), run_time=1.8)
-
-        pred = VGroup(MathTex(r"\hat{\mathbf x}^-_{k+1} = F\,\hat{\mathbf x}^+_k", font_size=MT, color=EC),
-                      MathTex(r"P^-_{k+1} = F\,P^+_k\,F^T + Q", font_size=MT, color=EC),
-                      VGroup(Text("minus: prior, before z", font_size=TS, color=GREY_B),
-                             Text("plus: posterior, after z", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
-                      ).arrange(DOWN, buff=0.4)
-        for m_ in pred:
-            self.fitw(m_, RW - 0.2)
-        pred.move_to([RX, 0.9, 0])
-        txt = ("That is the linear map rule of lesson one, plus Q. The predicted estimate is F times x hat plus. Its "
-               "covariance is F, times P plus, times F transpose, plus Q. Minus marks values before the measurement, "
-               "plus marks values after it.")
-        with self.S(txt, cite="M&C §12.3.7.1, pp. 464–466, Eqs. (12.122), (12.129), (12.131)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pred[0])], keep=[hd, ax, axl, ticks, dots, e0, xd, st0], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(pred[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(pred[2]), run_time=0.8)
-
-        pm = VGroup(MathTex(r"P^- =", font_size=MS), matrix_tex(P_MINUS, decimals=2, font_size=MS)).arrange(RIGHT, buff=0.15)
-        self.fitw(pm, RW - 0.2)
-        pm.move_to([RX, -2.1, 0])
-        txt = ("Let's compute it. The position variance grows from four to five point two five. And the corner terms "
-               "become one. Position and velocity errors are now correlated.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(st0), FadeIn(pm), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(Indicate(pm[1], color=EC, scale_factor=1.06), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Indicate(e0, color=WHITE, scale_factor=1.04), run_time=1.2)
-
-        with self.S("The prediction step pushes the cloud through F, and Q adds new uncertainty.",
-                    cite="M&C Eqs. (12.129), (12.131), pp. 465–466", tone="key") as t:
-            self.play(Indicate(pred[1], color=EC, scale_factor=1.06), run_time=1.5)
-
-    # ==================================================================
-    # 3 · Update: the surprise corrects
-    # ==================================================================
-    def ch_update(self):
-        hd = self.heading("3 · Update: the surprise corrects")
-        ax, axl, ticks = phase_axes()
-        e_m = ellipse(P_ORG, X_MINUS, P_MINUS, KP)
-        xm = Dot(pp(*X_MINUS), radius=0.12, color=EC)
-        sbox = (PBOX[0], PBOX[1], YAX + 0.03, PBOX[3] - 0.55)    # above the axis, below the z label
-        stp = strip(P_ORG, KP, [1.0, 0.0], Z[0], 1.0, sbox)
-        zl = MathTex(r"z = 4\ \mathrm m", font_size=MS, color=BC).next_to(axl[1], RIGHT, buff=0.45)
-        assert zl.get_right()[0] < PBOX[1] and zl.get_left()[0] < pp(Z[0], 0)[0] < zl.get_right()[0]
-        # the innovation along the position axis
-        ya = YAX - 1.2
-        nu_ar = ok(arrow2([pp(X_MINUS[0], 0)[0], ya, 0], [pp(Z[0], 0)[0], ya, 0], WHITE, 6, 0.2))
-        nu_l = MathTex(r"\nu", font_size=MT, color=WHITE).next_to(nu_ar, LEFT, buff=0.15)
-        nu_eq = VGroup(MathTex(r"\nu = \mathbf z - H\hat{\mathbf x}^-", font_size=MS),
-                       MathTex(r"= 4 - 2 = 2\ \mathrm m", font_size=MS)).arrange(RIGHT, buff=0.2)
-        hrow = VGroup(MathTex(r"H =", font_size=MS), matrix_tex(H, decimals=0, font_size=MS),
-                      MathTex(r"R = 1\ \mathrm{m^2}", font_size=MS, color=GREY_B)).arrange(RIGHT, buff=0.2)
-        hrow[2].shift(0.3 * RIGHT)
-        top = VGroup(hrow, nu_eq).arrange(DOWN, buff=0.35)
-        self.fitw(top, RW - 0.2)
-        top.move_to([RX, 2.0, 0])
-        txt = ("Now a measurement arrives. The position sensor reads four meters, with a sigma of one meter. You "
-               "predicted two. The difference is the innovation, nu. It is your surprise.")
-        with self.S(txt, cite="M&C §12.3.7.1, p. 464, Eq. (12.122); NFBP §1.1.5, p. 5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(ax), FadeIn(axl), FadeIn(ticks), FadeIn(e_m), FadeIn(xm)], rt=1.0)
-            self.play(FadeIn(stp), FadeIn(zl), FadeIn(hrow), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(GrowArrow(nu_ar), FadeIn(nu_l), FadeIn(nu_eq), run_time=1.2)
-
-        s_eq = VGroup(MathTex(r"S = H\,P^-H^T + R", font_size=MT, color=EC),
-                      MathTex(r"= 5.25 + 1 = 6.25\ \mathrm{m^2}", font_size=MS)).arrange(DOWN, buff=0.25)
-        self.fitw(s_eq, RW - 0.2)
-        s_eq.move_to([RX, 0.2, 0])
-        sq = np.sqrt(S[0, 0])
-        sbar = ok(Line([pp(X_MINUS[0] - sq, 0)[0], ya - 0.5, 0], [pp(X_MINUS[0] + sq, 0)[0], ya - 0.5, 0],
-                       color=EC, stroke_width=8))
-        sbl = MathTex(r"\pm\sqrt S", font_size=MS, color=EC).next_to(sbar, LEFT, buff=0.15)
-        txt = ("The covariance of nu is S. That is H, times P minus, times H transpose, plus R. It tells you how big a "
-               "surprise should be. Here S is six point two five, so a surprise of two is well within one sigma.")
-        with self.S(txt, cite="Chen et al. 2018, §II.A, Eqs. (9), (13); M&C Eq. (12.126), p. 464") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(s_eq[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(sbar), FadeIn(sbl), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(s_eq[1]), run_time=1.0)
-
-        upd = VGroup(MathTex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + K\,\nu", font_size=MT, color=EC),
-                     Text("K: the smallest trace of P⁺", font_size=TS, color=GREY_B),
-                     Text("derive it yourself: D3, D4", font_size=TS, color=EC)).arrange(DOWN, buff=0.3)
-        self.fitw(upd, RW - 0.2)
-        upd.move_to([RX, 0.1, 0])
-        txt = ("Then you correct the prediction. The new estimate is x hat minus, plus a gain K, times nu. The Kalman "
-               "gain is the K that makes the trace of P plus smallest. You derive it yourself, in D three and D four.")
-        with self.S(txt, cite="M&C §12.3.7.1, pp. 463–464, Eqs. (12.122), (12.125)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(upd[0])], keep=[hd, ax, axl, ticks, e_m, xm, stp, zl, top, nu_ar, nu_l], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(upd[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(upd[2]), run_time=1.0)
-
-        e_p = ellipse(P_ORG, X_UPD, P_UPD, KP, color=WHITE)
-        xp = Dot(pp(*X_UPD), radius=0.12, color=WHITE)
-        mv = ok(arrow2(pp(*X_MINUS), pp(*X_UPD), WHITE, 6, 0.2))
-        vel = VGroup(Text("velocity:", font_size=TS, color=GREY_B),
-                     MathTex(rf"{X_MINUS[1]:.2f} \to {X_UPD[1]:.2f}\ \mathrm{{m/s}}", font_size=MS)).arrange(RIGHT, buff=0.2)
-        self.fitw(vel, RW - 0.2)
-        vel.move_to([RX, -2.2, 0])
-        txt = ("Let's see what it does. The estimate moves toward the measurement, but only part of the way. And look. "
-               "The velocity changes too, although you measured only position. The tilted ellipse links the two.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(GrowArrow(mv), xm.animate.set_opacity(0.4), run_time=1.5)
-            self.play(FadeIn(xp), Create(e_p), e_m.animate.set_stroke(opacity=0.4), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(vel), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(Indicate(e_m, color=EC, scale_factor=1.04), run_time=1.2)
-
-        txt = ("In plain words, the filter moves from its prediction toward the measurement. The gain decides how far, "
-               "for every part of the state.")
-        with self.S(txt, tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Indicate(mv, color=WHITE, scale_factor=1.1), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(vel, color=EC, scale_factor=1.06), run_time=1.2)
-
-        q = Text("a very uncertain prediction?", font_size=TX, color=EC)
-        self.fitw(q, RW - 0.2)
-        q.move_to(vel)
-        with self.S("Before I show it. Your prediction is very uncertain. Who gets more weight?", tone="question") as t:
-            self.swap([FadeIn(q)], keep=[hd, ax, axl, ticks, e_m, xm, stp, zl, top, nu_ar, nu_l, upd, e_p, xp, mv],
-                      rt=0.8)
-        self.wait(PAUSE)
-
-        e_w = ellipse(P_ORG, X_MINUS, WIDE * P_MINUS, KP, Sq=np.sqrt(WIDE) * sqrt_cov(P_MINUS))
-        e_wp = ellipse(P_ORG, X_WIDE, P_WIDE, KP, color=WHITE)
-        xw = Dot(pp(*X_WIDE), radius=0.12, color=WHITE)
-        mvw = ok(arrow2(pp(*X_MINUS), pp(*X_WIDE), WHITE, 6, 0.2))
-        ans = Text("the measurement", font_size=TX, color=BC)
-        self.fitw(ans, RW - 0.2)
-        ans.move_to(q)
-        txt = ("The measurement. With a wide ellipse, the estimate jumps almost all the way to the measurement line. A large covariance puts "
-               "more weight on the residual. A small one trusts the old estimate more.")
-        with self.S(txt, cite="M&C §12.3.3, pp. 453–454") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeIn(ans), FadeOut(e_p), FadeOut(xp), FadeOut(mv), Transform(e_m, e_w), run_time=1.5)
-            self.play(GrowArrow(mvw), FadeIn(xw), Create(e_wp), run_time=1.5)
-
-        with self.S("The update adds K times the surprise. The more uncertain the prediction, the more the measurement "
-                    "counts.", cite="M&C §12.3.3, pp. 453–454; Eq. (12.122), p. 464", tone="key") as t:
-            self.play(Indicate(upd[0], color=EC, scale_factor=1.06), run_time=1.5)
-
-    # ==================================================================
-    # 4 · The Joseph form
-    # ==================================================================
-    def ch_joseph(self):
-        hd = self.heading("4 · The Joseph form")
-        jbox = VGroup(Text("Joseph form", font_size=40, color=OKC),
-                      Text("P⁺ for any gain K", font_size=TX, color=WHITE),
-                      Text("derive it yourself: D4", font_size=TS, color=EC)).arrange(DOWN, buff=0.3)
-        frame_j = ok(SurroundingRectangle(jbox, color=OKC, buff=0.3, stroke_width=5))
-        jg = VGroup(frame_j, jbox).move_to([0, 1.45, 0])
-        txt = ("Now the covariance after the update. Write the new error with the old error and the noise, and take its "
-               "covariance. That gives the Joseph form. It holds for any gain.")
-        with self.S(txt, cite="M&C §12.3.7.1, p. 464, Eq. (12.124); NFBP §1.1.5, p. 6, Eqs. (1.39)–(1.41)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd)], rt=0.8)
-            self.at(t, T[2][0])
-            self.play(Create(frame_j), FadeIn(jbox[0]), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(jbox[1]), FadeIn(jbox[2]), run_time=1.0)
-
-        sf = VGroup(Text("short form", font_size=40, color=WHITE),
-                    MathTex(r"P^+ = (I - K H)\,P^-", font_size=MT),
-                    Text("equal to Joseph only for the optimal K", font_size=TS, color=EC)).arrange(DOWN, buff=0.3)
-        self.fitw(sf, CX1 - CX0 - 0.6)
-        sf.move_to([0, -1.75, 0])
-        txt = ("Put in the optimal gain, and simplify. You get the short form, I minus K times H, all times P minus. The "
-               "two agree only for the optimal gain.")
-        with self.S(txt, cite="M&C Eq. (12.127), p. 465; NFBP §1.1.5, p. 6; §2.3.1, p. 26") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(sf[0]), FadeIn(sf[1]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(sf[2]), run_time=1.0)
-
-        ekf = Text("Module 6, EKF: the gain is never exactly optimal", font_size=TS, color=GREY_B)
-        self.fitw(ekf, CX1 - CX0 - 0.6)
-        q = Text("gain off: trust the short form?", font_size=TX, color=EC)
-        qq = VGroup(ekf, q).arrange(DOWN, buff=0.35).move_to([0, -0.75, 0])
-        assert qq.get_top()[1] < jg.get_bottom()[1] - 0.25 and jg.get_top()[1] < CY1
-        txt = ("This matters. In the extended filter of Module six, the gain cannot be exactly optimal.")
-        with self.S(txt, cite="NFBP §1.1.5, p. 6") as t:
-            self.swap([FadeIn(ekf), sf[1].animate.move_to([0, -2.4, 0])], keep=[hd, jg, sf[1]], rt=1.0)
-        with self.S("Before I show it. Your gain is off. Can you still trust the short form?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
-        self.wait(PAUSE)
-
-        # Monte Carlo: errors after an update with a gain that is off
-        k6 = 0.55
-        O = np.array([LX + 0.15, 0.05, 0])
-        bl = O + np.array([-2.6, -2.45, 0])                                        # corner of the L-shaped frame
-        axe = VGroup(ok(arrow2(bl, bl + 5.3 * RIGHT, NC, 4, 0.18)), ok(arrow2(bl, bl + 4.95 * UP, NC, 4, 0.18)))
-        zt = VGroup(ok(Line(O + (bl[1] - O[1] - 0.1) * UP, O + (bl[1] - O[1] + 0.1) * UP, color=NC, stroke_width=4)),
-                    ok(Line([bl[0] - 0.1, O[1], 0], [bl[0] + 0.1, O[1], 0], color=NC, stroke_width=4)))
-        axl = VGroup(Text("position error", font_size=TS, color=NC).next_to(bl + 2.65 * RIGHT, DOWN, buff=0.12),
-                     Text("velocity error", font_size=TS, color=NC).next_to(bl + 4.95 * UP, RIGHT, buff=0.15)
-                     .shift(0.2 * DOWN), zt)
-        sub = E_PLUS[:400]
-        sub = sub[(np.abs(sub[:, 0]) < 4.4) & (np.abs(sub[:, 1]) < 3.8)][:300]
-        assert len(sub) == 300
-        dots = cloud(O, sub, k6, r=0.04)
-        ej = ellipse(O, np.zeros(2), P_J, k6, color=OKC)
-        mc = Text("10 000 simulated errors", font_size=TS, color=GREY_B)
-        lj = Text("Joseph: fits the cloud", font_size=TS, color=OKC)
-        ps = VGroup(MathTex(r"(I - K H)\,P^- =", font_size=MS, color=BAD),
-                    matrix_tex(P_SHORT, decimals=2, font_size=MS)).arrange(DOWN, buff=0.25)
-        ns = Text("not symmetric", font_size=TX, color=BAD)
-        right = VGroup(mc, lj, ps, ns).arrange(DOWN, buff=0.35)
-        self.fitw(right, RW - 0.2)
-        right.move_to([RX, 0.0, 0])
-        # boxes around the two off-diagonal entries, found from the glyph positions
-        mw, mcn = ps[1].width, ps[1].get_center()
-        inner = [g for g in ps[1][0] if abs(g.get_center()[0] - mcn[0]) < 0.4 * mw]
-        tr = VGroup(*[g for g in inner if g.get_center()[0] > mcn[0] and g.get_center()[1] > mcn[1]])
-        bl_ = VGroup(*[g for g in inner if g.get_center()[0] < mcn[0] and g.get_center()[1] < mcn[1]])
-        assert len(tr) == 4 and len(bl_) == 5                                      # "0.50" and "-1.62"
-        corner = VGroup(*[SurroundingRectangle(e, color=BAD, buff=0.1, stroke_width=5, corner_radius=0.1)
-                          for e in (tr, bl_)])
-        ok(corner, *corner)
-        txt = ("Let's compute it with a gain that is off, and simulate ten thousand errors. The Joseph covariance fits "
-               "the cloud. The short form is not even symmetric.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axe), FadeIn(axl), FadeIn(mc)], keep=[hd], rt=1.0)
-            self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.01), run_time=1.6)
-            self.at(t, T[1][0])
-            self.play(Create(ej), FadeIn(lj), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(ps), FadeIn(ns), run_time=1.0)
-            self.play(Create(corner), run_time=0.8)
-
-        r2 = VGroup(Text("round-off:", font_size=TX, color=WHITE),
-                    Text("Joseph is a sum of symmetric terms", font_size=TS, color=OKC),
-                    Text("a P that is not positive definite:", font_size=TS, color=GREY_B),
-                    Text("much less likely, not impossible", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.3)
-        self.fitw(r2, CX1 - CX0 - 0.6)
-        r2.move_to([0, 1.2, 0])
-        txt = ("Round-off is the second reason. Joseph's form is a sum of symmetric terms. A covariance that is not "
-               "positive definite becomes much less likely, though not impossible.")
-        with self.S(txt, cite="NFBP §1.1.5, p. 6; M&C §12.3.7.4, p. 468") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(r2[0])], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(r2[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(r2[2]), FadeIn(r2[3]), run_time=1.0)
-
-        sp = VGroup(Text("single precision", font_size=TX, color=WHITE),
-                    Text("prior 100 m, sensor 1 cm", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.2)
-        res = VGroup(VGroup(Text("short form:", font_size=TX, color=BAD),
-                            MathTex(r"\sigma_p^2 = 0", font_size=MT, color=BAD)).arrange(RIGHT, buff=0.3),
-                     VGroup(Text("Joseph:", font_size=TX, color=OKC),
-                            MathTex(r"\sigma_p^2 = 1.0\times 10^{-4}\ \mathrm{m^2}", font_size=MT, color=OKC)
-                            ).arrange(RIGHT, buff=0.3),
-                     VGroup(Text("exact:", font_size=TX, color=GREY_B),
-                            MathTex(r"\sigma_p^2 = 1.0\times 10^{-4}\ \mathrm{m^2}", font_size=MT, color=GREY_B)
-                            ).arrange(RIGHT, buff=0.3)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        grp = VGroup(sp, res).arrange(DOWN, buff=0.45)
-        self.fitw(grp, CX1 - CX0 - 0.6)
-        grp.move_to([0, -0.2, 0])
-        txt = ("Let's compute it in single precision. The prior sigma is a hundred meters. The sensor sigma is one "
-               "centimeter. The short form says the position variance is zero. Joseph gets it right.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(sp)], keep=[hd], rt=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(res[0]), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(res[1]), FadeIn(res[2]), run_time=1.0)
-
-        cj = self.joseph_plot()
-
-        with self.S("The Joseph form is right for any gain, and safer with round-off. It costs a few more matrix "
-                    "products.", cite="M&C §12.3.3, p. 453, Eq. (12.91); §12.3.7.1, p. 464; NFBP §1.1.5, p. 6",
-                    tone="key") as t:
-            self.play(Indicate(cj, color=OKC, scale_factor=1.03), run_time=1.5)
-
-    def joseph_plot(self):
-        hd = self._headings[-1]
-        x0, x1, y0, y1 = -5.6, 2.2, -2.5, 2.4
-        vmin, vmax, kmax = -2.0, 4.4, 1.4
-
-        def Pt(k, v):
-            return np.array([x0 + (x1 - x0) * k / kmax, y0 + (y1 - y0) * (v - vmin) / (vmax - vmin), 0])
-        ks = np.linspace(0.0, kmax, 71)
-        jv = (1 - ks) ** 2 * PS_ + ks ** 2 * RS_
-        sv = (1 - ks) * PS_
-        axes = VGroup(ok(arrow2(Pt(0, 0), [x1 + 0.4, Pt(0, 0)[1], 0], GREY_B, 5, 0.2)),
-                      ok(arrow2(Pt(0, vmin), [x0, y1 + 0.35, 0], GREY_B, 5, 0.2)))
-        gl = MathTex("K", font_size=MS, color=GREY_B).next_to([x1 + 0.4, Pt(0, 0)[1], 0], DOWN, buff=0.15)
-        one = VGroup(ok(Line(Pt(1, 0) + 0.12 * DOWN, Pt(1, 0) + 0.12 * UP, color=GREY_B, stroke_width=4)),
-                     MathTex("1", font_size=MS, color=GREY_B).next_to(Pt(1, 0), UP, buff=0.2))
-        cj = polyline([Pt(k, v) for k, v in zip(ks, jv)], OKC, 7)
-        cs = polyline([Pt(k, v) for k, v in zip(ks, sv)], BAD, 7)
-        kd = dashed(Pt(KS_, vmin), Pt(KS_, vmax - 0.6), EC, 4)
-        kl = MathTex(r"K^*", font_size=MS, color=EC).next_to(Pt(KS_, vmax - 0.6), UP, buff=0.1)
-        leg = VGroup(Text("true variance", font_size=TS, color=OKC), Text("(Joseph)", font_size=TS, color=OKC),
-                     Text("short form", font_size=TS, color=BAD), Text("scalar example", font_size=TS, color=GREY_B)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.22)
-        leg[2].shift(0.2 * DOWN)
-        leg[3].shift(0.4 * DOWN)
-        self.fitw(leg, CX1 - x1 - 0.9)
-        leg.move_to([(x1 + 0.6 + CX1) / 2, 0.6, 0])
-        txt = ("There is a third reason. Here is the true variance against the gain, in a scalar example. Near the best "
-               "gain the curve is flat, so a small gain error costs little. The short form is a straight line through "
-               "that point. It is wrong at first order, and beyond a gain of one it even drops below zero.")
-        with self.S(txt, cite="Åström and Murray §8.4, p. 8-19 (completed square)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(gl), FadeIn(one)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(cj), FadeIn(leg[0]), FadeIn(leg[1]), FadeIn(leg[3]), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(Create(kd), FadeIn(kl), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(Create(cs), FadeIn(leg[2]), run_time=1.8)
-            self.at(t, T[4][0] - 0.2)
-            self.play(Indicate(cs, color=BAD, scale_factor=1.03), run_time=1.2)
-        return cj
-
-    # ==================================================================
-    # 5 · Kalman filter = least squares
-    # ==================================================================
-    def ch_batch(self):
-        hd = self.heading("5 · Kalman filter = least squares")
-        lines = VGroup(MathTex(r"Q = 0", font_size=MT, color=EC),
-                       MathTex(r"\mathbf x_k = F^k\,\mathbf x_0", font_size=MT),
-                       MathTex(r"\mathbf z_k = H F^k\,\mathbf x_0 + \mathbf v_k", font_size=MT),
-                       Text("batch least squares for x₀, prior = one more measurement", font_size=TS, color=GREY_B)
-                       ).arrange(DOWN, buff=0.45)
-        self.fitw(lines, CX1 - CX0 - 0.6)
-        lines.move_to(center_of(CBOX))
-        txt = ("Last idea. Set Q to zero. Then every state is F to the k, times x zero. So every measurement is a "
-               "measurement of x zero, and batch least squares can solve for it, with the prior as one more measurement.")
-        with self.S(txt, cite="M&C §12.3.3, p. 453; §12.3.7.1, p. 464") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(lines[0])], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(lines[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(lines[2]), run_time=1.0)
-            self.play(FadeIn(lines[3]), run_time=1.0)
-
-        # the plot: a random constant, 25 measurements
-        x0, x1, y0, y1 = -5.6, 2.8, -2.15, 2.3
-        LGX = (x1 + 0.5 + CX1) / 2
-        LGW = CX1 - x1 - 0.7
-        vmin, vmax = -1.0, 3.5
-
-        def Pt(k, v):
-            return np.array([x0 + (x1 - x0) * k / N5, y0 + (y1 - y0) * (v - vmin) / (vmax - vmin), 0])
-        axes = VGroup(ok(arrow2(Pt(0, vmin), [x1 + 0.4, Pt(0, vmin)[1], 0], GREY_B, 5, 0.2)),
-                      ok(arrow2(Pt(0, vmin), [x0, y1 + 0.35, 0], GREY_B, 5, 0.2)))
-        ticks = VGroup()
-        for k in (0, 10, 20):
-            p = Pt(k, vmin)
-            ticks.add(ok(Line(p + 0.12 * DOWN, p + 0.12 * UP, color=GREY_B, stroke_width=4)))
-            ticks.add(MathTex(str(k), font_size=MS, color=GREY_B).move_to(p + 0.45 * DOWN))
-        for v in (0, 1, 2, 3):
-            p = Pt(0, v)
-            ticks.add(ok(Line(p + 0.12 * LEFT, p + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
-            ticks.add(MathTex(str(v), font_size=MS, color=GREY_B).next_to(p, LEFT, buff=0.38))
-        xl = Text("step k", font_size=TS, color=GREY_B).move_to(Pt(15, vmin) + 0.45 * DOWN)
-        zd = VGroup(*[ok(Dot(Pt(k + 1, Z5[k]), radius=0.07, color=GREY_B)) for k in range(N5)])
-        kfl = polyline([Pt(k, KF5[k]) for k in range(N5 + 1)], EC, 7)
-        rings = VGroup(*[ok(Circle(radius=0.13, color=BC, stroke_width=5).move_to(Pt(k, BATCH5[k]))) for k in range(N5 + 1)])
-        leg = VGroup(Text("measurements", font_size=TS, color=GREY_B), Text("Kalman filter", font_size=TS, color=EC),
-                     Text("batch", font_size=TS, color=BC)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        leg.move_to([LGX, 1.7, 0])
-        self.fitw(leg, LGW)
-        txt = ("Let's compute it. A constant, measured twenty five times with noise. The yellow line is the Kalman filter.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(ticks), FadeIn(xl)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[FadeIn(d) for d in zd], lag_ratio=0.05), FadeIn(leg[0]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(kfl), FadeIn(leg[1]), run_time=1.8)
-
-        q = VGroup(Text("batch:", font_size=TS, color=EC), Text("how far off?", font_size=TS, color=EC)).arrange(DOWN, buff=0.12)
-        self.fitw(q, LGW)
-        q.move_to([LGX, -0.4, 0])
-        with self.S("Before I show it. How far from this line is batch least squares?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
-        self.wait(PAUSE)
-
-        dlab = VGroup(Text("largest gap:", font_size=TS, color=BC),
-                      MathTex(DIFF_TEX, font_size=MS, color=BC)).arrange(DOWN, buff=0.15)
-        self.fitw(dlab, LGW)
-        dlab.move_to(q)
-        txt = ("Nowhere. The rings sit on the line. The largest gap is round-off. The Kalman gain is the gain of "
-               "sequential least squares.")
-        with self.S(txt, cite="M&C §12.3.7.1, p. 464; §12.3.3, p. 453") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), LaggedStart(*[Create(r) for r in rings], lag_ratio=0.08), FadeIn(leg[2]), run_time=2.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(dlab), run_time=1.0)
-
-        txt = ("In plain words, the filter does not beat least squares. It finds the same answer, without storing the "
-               "old data.")
-        with self.S(txt, cite="M&C §12.3.6, p. 462; Åström and Murray §8.4, p. 8-18", tone="plain") as t:
-            self.play(Indicate(kfl, color=EC, scale_factor=1.03), run_time=1.5)
-
-        # the innovations of the same run
-        wmin, wmax = -4.6, 4.6
-
-        def Pn(k, v):
-            return np.array([x0 + (x1 - x0) * k / N5, (y0 + y1) / 2 + (y1 - y0) * v / (wmax - wmin), 0])
-        axn = VGroup(ok(arrow2(Pn(0, 0), [x1 + 0.4, Pn(0, 0)[1], 0], GREY_B, 5, 0.2)),
-                     ok(arrow2(Pn(0, wmin), [x0, y1 + 0.35, 0], GREY_B, 5, 0.2)))
-        up = polyline([Pn(k + 1, 2 * np.sqrt(S5[k])) for k in range(N5)], EC, 5)
-        lo = polyline([Pn(k + 1, -2 * np.sqrt(S5[k])) for k in range(N5)], EC, 5)
-        nd = VGroup(*[ok(Dot(Pn(k + 1, NU5[k]), radius=0.08, color=WHITE)) for k in range(N5)])
-        nl = VGroup(MathTex(r"\nu_k", font_size=MS, color=WHITE), MathTex(r"\pm 2\sqrt{S_k}", font_size=MS, color=EC)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(nl, LGW)
-        nl.move_to([LGX, 1.5, 0])
-        wl = VGroup(Text("white:", font_size=TS, color=GREY_B), Text("no pattern", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.12)
-        self.fitw(wl, LGW)
-        wl.move_to([LGX, -0.6, 0])
-        assert all(abs(NU5[k]) < wmax for k in range(N5)) and 2 * np.sqrt(S5[0]) < wmax
-        txt = ("The same run shows the surprises, with a band of two square roots of S. For a correct filter, nu has zero "
-               "mean and covariance S, and it is white. Lesson four turns this into a test.")
-        with self.S(txt, cite="Chen et al. 2018, §II.A, Eqs. (13)–(15); Åström and Murray §8.4, p. 8-18") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axn), FadeIn(nl[0])], keep=[hd, xl], rt=1.0)
-            self.play(LaggedStart(*[FadeIn(d) for d in nd], lag_ratio=0.05), run_time=1.5)
-            self.play(Create(up), Create(lo), FadeIn(nl[1]), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(wl), run_time=1.0)
-
-        with self.S("With Q equal to zero, the Kalman filter is batch least squares, one measurement at a time.",
-                    cite="M&C §12.3.7.1, p. 464; §12.3.3, p. 453", tone="key") as t:
-            self.play(Indicate(nd, color=EC, scale_factor=1.05), run_time=1.5)
-
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
-
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
-
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            self.fitw(mob, cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
-        # 1: prior plus a strip
-        c = mid(0)
-        bx = (c[0] - 1.9, c[0] + 1.9, c[1] - 0.8, c[1] + 0.8)
-        g = VGroup(strip(c, 0.38, H3[2], Y3[2], SIGS[2], bx), ellipse(c, XH2, PH2, 0.38, sw=5, color=GREY_B),
-                   ellipse(c, XH3, PH3, 0.38, sw=5))
-        out.append(VGroup(g, cap(0, Text("information adds", font_size=TS))))
-        # 2: predict: tilt and grow
-        c = mid(1) + 0.3 * DOWN
-        kt = 0.2
-        g = VGroup(ellipse(c, np.array([-1.0, -1.0]), P_PLUS, kt, sw=5, color=GREY_B),
-                   ellipse(c, np.array([1.0, -1.0]), P_MINUS, kt, sw=5))
-        out.append(VGroup(g, cap(1, MathTex(r"P^- = F P^+ F^T + Q", font_size=MS))))
-        # 3: update: strip and posterior
-        c = mid(2) + 0.3 * DOWN
-        bx = (c[0] - 1.9, c[0] + 1.9, c[1] - 0.8, c[1] + 0.8)
-        off = -np.array([3.0, 2.0])
-        g = VGroup(strip(c, kt, [1.0, 0.0], Z[0] + off[0], 1.0, bx), ellipse(c, X_MINUS + off, P_MINUS, kt, sw=5),
-                   ellipse(c, X_UPD + off, P_UPD, kt, sw=5, color=WHITE))
-        out.append(VGroup(g, cap(2, MathTex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + K\nu", font_size=MS))))
-        # 4: Joseph: cloud and ellipse
-        c = mid(3)
-        e4 = E_PLUS[:200]
-        e4 = e4[(np.abs(e4[:, 0]) < 2.6) & (np.abs(e4[:, 1]) < 2.6)][:150]
-        g = VGroup(cloud(c, e4, 0.25, r=0.03), ellipse(c, np.zeros(2), P_J, 0.25, sw=5, color=OKC))
-        out.append(VGroup(g, cap(3, Text("Joseph: any gain", font_size=TS))))
-        # 5: KF = batch
-        c = mid(4)
-        sx, sy = 3.0 / N5, 1.4 / 3.0
-        org = c + np.array([-1.5, -0.75, 0])
-        g = VGroup(polyline([org + np.array([sx * k, sy * (KF5[k] + 0.5), 0]) for k in range(N5 + 1)], EC, 5),
-                   *[ok(Circle(radius=0.07, color=BC, stroke_width=4).move_to(org + np.array([sx * k, sy * (BATCH5[k] + 0.5), 0])))
-                     for k in range(0, N5 + 1, 3)])
-        out.append(VGroup(g, cap(4, Text("Q = 0: least squares", font_size=TS))))
-        return out
-
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
-
-        txt = ("Information adds, so your old estimate is one more measurement. The prediction step pushes the cloud through "
-               "F, and adds Q. And the update adds K times the surprise. The Joseph form holds for any gain. And without "
-               "process noise, the filter is least squares.")
-        with self.S(txt, cite="M&C Eqs. (12.86), (12.122), (12.124), (12.129), (12.131); NFBP §1.1.5, p. 6",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            assert len(T) == 5
-            self.play(Indicate(th[0][0], color=EC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EC),
-                     Text("four functions  ·  gnclab check m05.L2", font_size=TX, color=GREY_B),
-                     Text("mind the indexing convention  ·  D3, D4", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
-        self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        self.fitw(nxt[2], CX1 - CX0 - 0.3)
-        txt = ("Next, open the lesson notebook. Write the four functions, and run the lesson check. Read the indexing "
-               "convention first. And derive D three and D four on paper.")
-        with self.S(txt) as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_estimate import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
+
+PRED, WIND = "#d59bff", "#ff8a80"                                              # the prediction, the process noise
+
+
+def update(x, P, H, r, z):
+    """One scalar measurement. Returns the new estimate, its covariance, the innovation and its variance."""
+    S = H @ P @ H + r
+    K = P @ H / S
+    J = np.eye(len(x)) - np.outer(K, H)
+    return x + K * (z - H @ x), J @ P @ J.T + r * np.outer(K, K), z - H @ x, S
+
+
+# ---------------------------------------------------------------------------- the boat: place (m) and speed (m/s), one step = 1 s
+F2, H2 = np.array([[1, 1], [0, 1.0]]), np.array([1, 0.0])
+X0, P0, Q0, R0, Z1 = np.array([0, 2.0]), np.diag([4, 1.0]), np.diag([.25, .25]), 1.0, 4.0
+XM, PF = F2 @ X0, F2 @ P0 @ F2.T
+PM = PF + Q0
+XP, PP, NU, S1 = update(XM, PM, H2, R0, Z1)
+assert XM.tolist() == [2, 2] and PF.tolist() == [[5, 1], [1, 1]] and PM.tolist() == [[5.25, 1], [1, 1.25]]
+assert NU == 2 and S1 == 6.25 and np.allclose(XP, [3.68, 2.32])
+assert round(PM[0, 0] ** .5, 1) == 2.3 and round(PP[0, 0] ** .5, 1) == .9 and PP[1, 1] < PM[1, 1] and round((40 - 2) / S1 ** .5) == 15
+VAGUE, SHARP = (update(XM, PM * s * s / PM[0, 0], H2, R0, Z1)[0][0] for s in (10, .1))
+assert (round(VAGUE, 2), round(SHARP, 2)) == (3.98, 2.02)
+COAST = [P0]
+for _ in range(60):
+    COAST.append(F2 @ COAST[-1] @ F2.T + Q0)
+SC = [P[0, 0] ** .5 for P in COAST]
+assert round(SC[1], 1) == 2.3 and round(SC[10]) == 13 and 140 < SC[60] < 150
+
+# ---------------------------------------------------------------------------- the train of Vallado, Example 10-6
+F3 = np.array([[1, 5, 12.5], [0, 1, 5], [0, 0, 1.0]])
+Q3, H3, R3T, ZT = np.diag([1, .01, .01]), np.array([1, 0, 0.0]), 25.0, (385, 234, 85, 2)
+_x, _P = np.array([600, -45, 1.5]), np.diag([225, 25, 1.0])
+TRAIN = [(None, None, _x, _P, None, None)]                                     # predicted x, P; updated x, P; innovation, S
+for _z in ZT:
+    _m, _M = F3 @ _x, F3 @ _P @ F3.T + Q3
+    _x, _P, _n, _s = update(_m, _M, H3, R3T, _z)
+    TRAIN.append((_m, _M, _x, _P, _n, _s))
+SG = [np.sqrt(np.diag(a[3])) for a in TRAIN]
+assert [round(a[4], 1) for a in TRAIN[1:]] == [-8.8, 26.8, -46.8, 24.3] and round(TRAIN[3][5] ** .5) == 20
+assert round(TRAIN[1][0][0]) == 394 and round(TRAIN[1][1][0, 0] ** .5) == 32 and round(SG[1][0], 1) == 4.9 and round(TRAIN[1][0][1], 1) == -37.5
+assert round(TRAIN[1][2][1]) == -39 and round(SG[4][1], 1) == 1.3 and round(SG[4][2], 1) == .2 and round(TRAIN[4][2][1]) == -15 and round(45 * 3.6) == 162
+
+# ---------------------------------------------------------------------------- a covariance that breaks
+KB = np.array([.5, .5])
+SHORT = (np.eye(2) - np.outer(KB, H2)) @ PM
+TRUEB = (np.eye(2) - np.outer(KB, H2)) @ PM @ (np.eye(2) - np.outer(KB, H2)).T + R0 * np.outer(KB, KB)
+assert np.allclose(SHORT, [[2.625, .5], [-1.625, .75]])
+_e = draws(np.diag([1, 1.0]), 400, 8)
+_w = np.random.default_rng(12).normal(size=400)
+_w = (_w - _w.mean()) - _e @ (_e.T @ _w) / 399
+_w /= _w.std(ddof=1)
+EB = (_e @ np.linalg.cholesky(PM).T) @ (np.eye(2) - np.outer(KB, H2)).T - np.outer(_w, KB)
+assert np.allclose(np.cov(EB.T), TRUEB, atol=1e-6)
+f4 = np.float32
+P4, R4 = np.array([[1e4, 90], [90, 1]], f4), f4(1e-4)
+K4 = P4[:, 0] / f4(P4[0, 0] + R4)
+J4 = np.eye(2, dtype=f4) - np.outer(K4, f4([1, 0]))
+S4, G4 = J4 @ P4, J4 @ P4 @ J4.T + R4 * np.outer(K4, K4)
+assert S4[0, 0] == 0 and S4[0, 1] == 0 and 0 < S4[1, 0] < 1e-5 and np.linalg.eigvalsh((S4 + S4.T).astype(float) / 2)[0] < 0
+assert round(float(G4[0, 0]) ** .5, 4) == .01
+
+# ---------------------------------------------------------------------------- the marble, one point after the other
+YM = [1, 1, 2, 3, 3, 4, 4, 6.0]
+_x, _P = np.zeros(2), np.eye(2) * 1e8
+MAR = []
+for _k, _z in enumerate(YM):
+    if _k:
+        _x, _P = F2 @ _x, F2 @ _P @ F2.T
+    _x, _P, _n, _s = update(_x, _P, H2, 1.0, _z)
+    MAR.append(_x)
+MAR = np.array(MAR)
+for _k in range(1, 8):                                                          # the same as least squares with all points until then
+    _b, _a = np.polyfit(np.arange(1, _k + 2), YM[:_k + 1], 1)
+    assert np.allclose(MAR[_k], [_a + _b * (_k + 1), _b], atol=1e-6)
+assert [round(b, 1) for b in MAR[1:5, 1]] == [0, .5, .7, .6] and round(MAR[7, 1], 3) == .667 and round(MAR[7, 0], 2) == 5.33
+
+
+# ---------------------------------------------------------------------------- healthy and sick
+def run(n, seed, wave=0.0):
+    """Innovations and their sigma. wave: amplitude (m) of a motion that the filter doesn't know."""
+    rng = np.random.default_rng(seed)
+    Q, r = np.diag([.01, .04]), 9.0
+    x, xh, P, out = np.array([0, 2.0]), np.array([0, 2.0]), np.diag([25, 4.0]), []
+    for k in range(1, n + 1):
+        x = F2 @ x + np.sqrt(np.diag(Q)) * rng.normal(size=2)
+        d = wave * np.sin(TAU * k / 14)
+        xh, P, nu, S = update(F2 @ xh, F2 @ P @ F2.T + Q, H2, r, x[0] + d + 3 * rng.normal())
+        out.append((nu, S ** .5, x[0] + d, xh[0]))
+    return np.array(out)
+
+
+GOOD, SICK = run(60, 19), run(60, 17, 7.0)
+
+
+def lag1(a):
+    return float((a[1:, 0] * a[:-1, 0]).sum() / (a[:, 0] ** 2).sum())
+
+
+assert .93 <= np.mean(abs(GOOD[:, 0]) < 2 * GOOD[:, 1]) <= .97 and abs(lag1(GOOD)) < .1 and lag1(SICK) > .5
+
+
+class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ shared pictures
+    def coach(self, x, y=0.0, k=1.0, color=WHITE):
+        """A fast train that goes to the right. x: its nose."""
+        b = VMobject(color=color, fill_color=GREY_D, fill_opacity=1, stroke_width=4).set_points_as_corners([[-3, 0, 0], [-3, .7, 0], [-.9, .7, 0], [-.15, .3, 0], [0, 0, 0], [-3, 0, 0]])
+        w = VGroup(*[Rectangle(width=.32, height=.22, stroke_width=0, fill_color=CLOUD, fill_opacity=.9).move_to([-2.6 + .48 * i, .42, 0]) for i in range(4)])
+        return VGroup(b, w).scale(k, about_point=ORIGIN).shift([x, y, 0])
+
+    def rails(self, y=-1.2, platform=5.0):
+        return VGroup(Line([-6.6, y, 0], [6.6, y, 0], color=GREY_B, stroke_width=5), Rectangle(width=1.5, height=.45, color=GREY_A, fill_color=GREY_D, fill_opacity=1).move_to([platform + .75, y + .24, 0]))
+
+    def beat(self, on=0, y=.3, size=44):
+        """Predict and update, a circle with two stations."""
+        c = [PRED if on in (0, 1) else GREY_B, MEAS if on in (0, 2) else GREY_B]
+        a = VGroup(*[VGroup(RoundedRectangle(width=3.6, height=1.5, corner_radius=.25, color=q, stroke_width=6), txt(s, size, q)).move_to([x, y, 0]) for s, x, q in (("predict", -3.0, c[0]), ("update", 3.0, c[1]))])
+        up = CurvedArrow(np.array([-2.4, y + .95, 0]), np.array([2.4, y + .95, 0]), angle=-1.0, color=WHITE, stroke_width=6)
+        dn = CurvedArrow(np.array([2.4, y - .95, 0]), np.array([-2.4, y - .95, 0]), angle=-1.0, color=WHITE, stroke_width=6)
+        return a, VGroup(up, dn)
+
+    KP, OP = .8, (-2.3, -.6)                                                 # the plane place-speed: scale, and the point (0 m, 2 m/s)
+
+    def at2(self, x):
+        return np.array([self.OP[0] + self.KP * x[0], self.OP[1] + self.KP * (x[1] - 2), 0])
+
+    def plane(self):
+        y0 = self.OP[1] - 2.0
+        g = VGroup(arrow2([-6.5, y0, 0], [6.5, y0, 0], GREY_B, sw=4), arrow2([-6.3, y0 - .2, 0], [-6.3, 1.9, 0], GREY_B, sw=4),
+                   txt("place (m)", 30, GREY_B).move_to([5.6, y0 + .32, 0]), txt("speed (m/s)", 30, GREY_B).move_to([-5.3, 2.15, 0]))
+        for x in (0, 2, 4, 6, 8):
+            q = self.at2((x, 2))[0]
+            g.add(Line([q, y0 - .1, 0], [q, y0 + .1, 0], color=GREY_B, stroke_width=4), txt(str(x), 30, GREY_B).move_to([q, y0 - .29, 0]))
+        q = self.at2((0, 2))[1]
+        g.add(Line([-6.4, q, 0], [-6.2, q, 0], color=GREY_B, stroke_width=4), txt("2", 30, GREY_B).move_to([-6.0, q, 0]))
+        return g
+
+    def cl(self, x, P, color=CLOUD, seed=4, n=260, op=.55):
+        X = draws(P, n, seed)
+        return self.cloud(self.at2(x), self.KP, X[np.einsum("ij,jk,ik->i", X, np.linalg.inv(P), X) < 2.5 ** 2], color, op=op)
+
+    def el(self, x, P, color=EST, n=2.0, **kw):
+        return VGroup(self.ell(self.at2(x), self.KP, P, color, n, **kw), Dot(self.at2(x), radius=.1, color=color))
+
+    def m2(self, A, x, y, name, color=WHITE, d=0, size=60):
+        return self.mat2(A, (x, y), size=size, d=d, color=color, pre=name + " = ")
+
+    # ============================================================ opening
+    def p_open_1(self, t):
+        self.show([FadeIn(self.rails())], rt=.4)
+        c = self.coach(-6.8, -1.2)
+        t.at("a very fast one", c.animate.shift(4.2 * RIGHT), rt=1.6)
+        t.at("six hundred metres away", FadeIn(self.span([-2.5, -.1, 0], [5.0, -.1, 0], VEC)), FadeIn(T("600 m", 1.3, .4, 50, VEC)))
+        t.at("forty five metres per second", FadeIn(T("45 m/s", -4.2, 1.6, 50)))
+        t.at("a hundred and sixty kilometres", FadeIn(T("= 160 km/h", -.9, 1.6, 50, GREY_A)))
+
+    def p_open_2(self, t):
+        self.show([FadeIn(self.rails()), FadeIn(self.coach(-2.6, -1.2))], rt=.4)
+        t.at("no speedometer", FadeIn(s := T("speed: ?", -4.2, 1.7, 48, RED)))
+        t.at("There's only a radar", FadeIn(Dot([-2.5, -.9, 0], radius=.14, color=MEAS)), FadeIn(DashedLine([-2.4, -.9, 0], [4.9, -.9, 0], color=MEAS, stroke_width=6)), FadeIn(T("radar", 1.3, -.45, 40, MEAS)))
+        t.at("every five seconds", FadeIn(T("one number every 5 s", 2.6, 1.7, 44, MEAS)))
+        t.at("wrong by about five metres", FadeIn(T("± 5 m", 2.6, .9, 48, MEAS)))
+
+    def p_open_3(self, t):
+        self.show([FadeIn(self.rails(platform=0)), FadeIn(c := self.coach(-3.2, -1.2))], rt=.4)
+        t.at("is your speed", FadeIn(T("How fast am I now?", 0, 1.6, 56, EST)))
+        t.at("through the station", c.animate.shift(9.4 * RIGHT), rt=1.6)
+
+    def p_open_4(self, t):
+        a, r = self.beat()
+        self.show([], rt=.2)
+        t.at("one good guess", FadeIn(T("one good", 0, .55, 38, EST)), FadeIn(T("guess", 0, .02, 38, EST)))
+        t.at("forward with physics", FadeIn(a[0]), FadeIn(T("physics", -4.6, -1.0, 38, PRED)))
+        t.at("with each new number", FadeIn(r[0]), FadeIn(a[1]), FadeIn(T("a new number", 4.7, -1.0, 38, MEAS)))
+        t.at("Kalman filter", FadeIn(r[1]), FadeIn(T("the Kalman filter", 0, 2.4, 54, EST)))
+
+    def p_open_5(self, t):
+        self.show([FadeIn(arrow2([-6.3, -.4, 0], [6.3, -.4, 0], GREY_B, sw=5))], rt=.4)
+
+        def mark(x, y, s, c):
+            return VGroup(Line([x, -.7, 0], [x, -.1, 0], color=c, stroke_width=8), txt(y, 42, c).move_to([x, .35, 0]), txt(s, 40, c).move_to([x, -1.2, 0]))
+        t.at("Rudolf Kalman", FadeIn(mark(4.4, "1960", "Kalman", EST)))
+        t.at("Peter Swerling", FadeIn(mark(.6, "1958", "Swerling", MEAS)))
+        t.at("But the name stayed", FadeIn(T("The “Kalman” filter", 2.6, 1.7, 48, EST)))
+        t.at("Gauss and Legendre", FadeIn(mark(-4.4, "around 1800", "Gauss, Legendre", GREY_A)))
+
+    def moon(self, at, r):
+        o = pic(at)
+        g = VGroup(Circle(r, color=GREY_A, fill_color=GREY_C, fill_opacity=1, stroke_width=3).move_to(o))
+        for x, y, q in ((-.3, .35, .2), (.4, .1, .14), (-.1, -.35, .16), (.25, -.6, .1), (-.6, -.15, .1), (.35, .6, .09)):
+            g.add(Circle(r * q, stroke_width=0, fill_color=GREY_D, fill_opacity=.8).move_to(o + r * np.array([x, y, 0])))
+        return g
+
+    def p_open_6(self, t):
+        self.show([FadeIn(self.globe((-5.0, -1.2, 0), 1.1, View(20, 20), 0, land=True))], rt=.4)
+        P = [np.array([-3.8 + 7.4 * s, -1.0 + 1.5 * s + 1.4 * np.sin(PI * s), 0]) for s in np.linspace(0, 1, 60)]
+        t.at("flew to the Moon", FadeIn(self.moon((4.8, .8), .9)), Create(VMobject(color=EST, stroke_width=6).set_points_as_corners(P)), rt=1.6)
+        t.at("computers on board of Apollo", FadeIn(T("Apollo: capsule and lander", -2.3, 2.3, 44, EST)))
+        t.at("the Space Shuttle", FadeIn(T("Space Shuttle: more than 100 missions", 1.6, -1.6, 38)))
+        t.at("no failure", FadeIn(T("no failure ever blamed on the filter", 1.6, -2.4, 38, GREEN)))
+
+    def p_open_7(self, t):
+        self.goals(t, ["Tell the two steps, predict and update", "Read the covariance before and after", "See when a filter believes nonsense"],
+                   ["Say in your own words", "Read the covariance", "believe nonsense"], "After this lecture, you can", 42, .7)
+
+    # ============================================================ 1 - the old answer
+    def stack(self, n, x=-3.4, y0=-2.3, color=MEAS, w=3.4, dy=.2):
+        g = VGroup(*[Rectangle(width=w, height=dy * .7, stroke_width=0, fill_color=color, fill_opacity=.9).move_to([x, y0 + dy * k, 0]) for k in range(n)])
+        g.audit_ok = True
+        return g
+
+    def p_old_1(self, t):
+        self.show([], rt=.2)
+        s = self.stack(12, -4.2, -1.6)
+        t.at("All the measurements", FadeIn(s), FadeIn(T("all measurements", -4.2, -2.2, 36, MEAS)))
+        t.at("then you solve", FadeIn(arrow2([-2.1, -.4, 0], [.4, -.4, 0], WHITE)), FadeIn(T("solve", -.85, .1, 40)), FadeIn(self.card([tex(r"\hat{\mathbf x},\ \mathbf P", size=64, color=EST)], np.array([2.6, -.4, 0]), w=3)))
+        t.at("called a batch", FadeIn(T("batch", 0, 2.2, 60)))
+
+    def p_old_2(self, t):
+        s = self.stack(24, -4.2)
+        self.show([], rt=.2)
+        t.at("one measurement per second", LaggedStart(*[FadeIn(r) for r in s], lag_ratio=.1), rt=2.4)
+        t.at("After an hour", FadeIn(T("1 hour:  3,600 rows", 2.6, 1.4, 44, MEAS)))
+        t.at("After a day", FadeIn(T("1 day:  86,400 rows", 2.6, .4, 44, MEAS)))
+        t.at("do it all again", FadeIn(T("all again, every second?", 2.6, -1.0, 44, RED)))
+
+    def p_old_3(self, t):
+        self.show([], rt=.2)
+        t.at("Your answer from one second", FadeIn(self.card([tex(r"\hat{\mathbf x},\ \mathbf P", size=72, color=EST), "from one second ago"], np.array([-3.0, .2, 0]), w=4)))
+        t.at("use it again", FadeIn(arrow2([-.5, .2, 0], [2.2, .2, 0], WHITE)), FadeIn(T("use it again?", 4.3, .2, 46, RED)))
+
+    def p_old_4(self, t):
+        self.show([], rt=.2)
+        t.at("as if it were a measurement", FadeIn(T("the old estimate = one more measurement", 0, 2.1, 46, EST)))
+        t.at("It has a value", FadeIn(tex(r"\hat{\mathbf x}", size=120, color=EST).move_to([-3, .2, 0])), FadeIn(T("its value", -3, -1.1, 42)))
+        t.at("it has an uncertainty", FadeIn(tex(r"\mathbf P", size=120, color=EST).move_to([3, .2, 0])), FadeIn(T("its uncertainty", 3, -1.1, 42)))
+
+    OS, KS = (-2.4, -.4), 1.15
+
+    def p_old_5(self, t):
+        A = cov2(1.25, .8, .5)
+        o = np.array(self.OS)
+        z = np.array([.9, 0])
+        k = A[:, 0] / (A[0, 0] + .16)
+        n, N = k * z[0], A - np.outer(k, A[0])
+        self.show([], rt=.2)
+        t.at("the old estimate, an ellipse", FadeIn(self.ell(o, self.KS, A, CLOUD, 2, fill=.18)), FadeIn(T("old estimate", 3.9, 1.7, 42, CLOUD)))
+        t.at("a new strip", FadeIn(self.strip(o + self.KS * z, 0, .8, 2.5, MEAS, .3, self.KS)), FadeIn(T("new measurement", 3.9, .9, 42, MEAS)))
+        t.at("there's the new estimate", FadeIn(self.ell(o + self.KS * n, self.KS, N, EST, 2, fill=.35)), FadeIn(self.boat(o + self.KS * n, .45, 20)), FadeIn(T("new estimate", 3.9, .1, 42, EST)))
+        t.at("Smaller than both", FadeIn(T("smaller than both", 3.9, -1.2, 42)))
+
+    def p_old_6(self, t):
+        self.show([], rt=.2)
+        t.at("information can be added", FadeIn(T("information adds up", 0, 2.1, 50, GREEN)))
+        t.at("the inverse of P", FadeIn(T("information", -4.0, -1.3, 36, GREY_A)))
+        t.at("the new information", FadeIn(a := tex(r"(\mathbf P^+)^{-1}", size=76, color=EST).move_to([-4.0, 0, 0])))
+        t.at("the old information", FadeIn(tex("=", size=76).move_to([-2.0, 0, 0])), FadeIn(tex(r"(\mathbf P^-)^{-1}", size=76, color=CLOUD).move_to([-.1, 0, 0])), FadeIn(T("old", -.1, -1.3, 40, CLOUD)))
+        t.at("what the new measurement", FadeIn(tex("+", size=76).move_to([1.8, 0, 0])), FadeIn(T("measurement", 4.0, -1.3, 40, MEAS)))
+        t.at("H transpose, times", FadeIn(tex(r"\mathbf H^T\mathbf R^{-1}\mathbf H", size=76, color=MEAS).move_to([4.0, 0, 0])))
+
+    def p_old_7(self, t):
+        e = tex(r"(\mathbf P^+)^{-1}\hat{\mathbf x}^+", "=", r"(\mathbf P^-)^{-1}\hat{\mathbf x}^-", "+", r"\mathbf H^T\mathbf R^{-1}\mathbf z", size=74).move_to([0, 1.0, 0])
+        e[0].set_color(EST)
+        e[2].set_color(CLOUD)
+        e[4].set_color(MEAS)
+        self.show([FadeIn(e[:2])], rt=.4)
+        t.at("Each side is weighted", FadeIn(e[2]), FadeIn(e[4]))
+        t.at("then you add them", FadeIn(e[3]))
+        t.at("a sharp old estimate", FadeIn(self.ell((-3.4, -1.3), 1, np.diag([.05, .03]), CLOUD, 2, fill=.6)), FadeIn(T("sharp: loud", -3.4, -2.4, 42)))
+        t.at("A vague one", FadeIn(self.ell((3.4, -1.3), 1, np.diag([.7, .12]), CLOUD, 2, fill=.15)), FadeIn(T("vague: quiet", 3.4, -2.4, 42)))
+
+    def p_old_8(self, t):
+        s = self.stack(16, -4.2, -1.8)
+        self.show([FadeIn(s)], rt=.4)
+        t.at("threw away all", FadeIn(strike(s)))
+        t.at("we kept only x hat", FadeIn(self.card([tex(r"\hat{\mathbf x},\ \mathbf P", size=80, color=EST)], np.array([.4, -.2, 0]), w=3.2)))
+        t.at("lose something", FadeIn(T("lost?", 4.4, -.2, 60, RED)))
+
+    def p_old_9(self, t):
+        self.show([], rt=.2)
+        t.at("the same answer", FadeIn(T("all rows at once", -3.7, 1.2, 46, MEAS)), FadeIn(T("one after the other", 3.7, 1.2, 46, EST)))
+        t.at("Not almost the same", FadeIn(tex("=", size=130).move_to([0, 1.15, 0])))
+        t.at("All that the old rows", FadeIn(tex(r"\hat{\mathbf x},\ \mathbf P", size=96, color=EST).move_to([0, -.7, 0])), FadeIn(T("everything the old rows had to say", 0, -1.8, 42)))
+
+    def p_old_10(self, t):
+        self.show([], rt=.2)
+        t.at("you keep six numbers", FadeIn(VGroup(*[Square(.38, color=EST, fill_color=EST, fill_opacity=.6, stroke_width=2).move_to([-4.6, 1.15 - .42 * i, 0]) for i in range(6)])), FadeIn(tex(r"\hat{\mathbf x}", size=64, color=EST).move_to([-4.6, 1.95, 0])))
+        t.at("a matrix of six by six", FadeIn(VGroup(*[Square(.38, color=EST, fill_color=EST, fill_opacity=.35, stroke_width=2).move_to([-2.9 + .42 * j, 1.15 - .42 * i, 0]) for i in range(6) for j in range(6)])), FadeIn(tex(r"\mathbf P", size=64, color=EST).move_to([-1.85, 1.95, 0])))
+        t.at("After one minute", FadeIn(T("after 1 minute", 3.6, 1.0, 44)))
+        t.at("after one year", FadeIn(T("after 1 year", 3.6, .1, 44)))
+        t.at("always the same size", FadeIn(T("the same size", 3.6, -1.1, 48, GREEN)))
+
+    def p_old_11(self, t):
+        def sq(n, x, c, s):
+            return VGroup(*[Square(.42, color=c, fill_color=c, fill_opacity=.35, stroke_width=2).move_to([x + .46 * (j - (n - 1) / 2), .3 - .46 * (i - (n - 1) / 2), 0]) for i in range(n) for j in range(n)], txt(s, 40, c).move_to([x, -1.8, 0]))
+        self.show([], rt=.2)
+        t.at("as large as the state", FadeIn(sq(6, -3.8, CLOUD, "invert 6 × 6")))
+        t.at("the matrix inversion lemma", FadeIn(arrow2([-1.6, .3, 0], [1.9, .3, 0], WHITE)), FadeIn(T("matrix inversion lemma", .1, 2.3, 42)))
+        t.at("as large as the measurement", FadeIn(sq(1, 3.6, MEAS, "invert 1 × 1")))
+
+    def p_old_12(self, t):
+        self.show([], rt=.2)
+        t.at("one number", FadeIn(T("one number from the radar", 0, 1.6, 48, MEAS)))
+        t.at("one by one", FadeIn(tex(r"1\times 1", size=110, color=MEAS).move_to([-2.8, -.3, 0])))
+        t.at("just divide by a number", FadeIn(arrow2([-1.0, -.3, 0], [1.0, -.3, 0], WHITE)), FadeIn(T("just a division", 3.6, -.3, 48, GREEN)))
+
+    def p_old_13(self, t):
+        b, a = self.flow((("$\\hat{\\mathbf x},\\ \\mathbf P", "the past"), ("$+\\ \\mathbf z", "a new row"), ("$\\hat{\\mathbf x},\\ \\mathbf P", "now")), y=.2, colors=[CLOUD, MEAS, EST], w=3.1, size=36)
+        self.show([], rt=.2)
+        t.at("The past fits", FadeIn(b[0]))
+        t.at("a new measurement", FadeIn(a[0]), FadeIn(b[1]))
+        t.at("added on top", FadeIn(a[1]), FadeIn(b[2]))
+        t.at("recursive least squares", FadeIn(T("recursive least squares", 0, 2.1, 54, EST)))
+
+    # ============================================================ 2 - the model
+    def river(self, y=-1.2):
+        return VGroup(Rectangle(width=13, height=1.3, stroke_width=0, fill_color="#1c4e80", fill_opacity=.55).move_to([0, y, 0]), arrow2([-6.4, y - 1.05, 0], [6.4, y - 1.05, 0], GREY_B, sw=4))
+
+    def p_model_1(self, t):
+        b = self.boat((-4.0, -1.2), 1.1)
+        self.show([FadeIn(self.river()), FadeIn(b)], rt=.5)
+        t.at("a boat that lies still", FadeIn(T("so far: it lies still", 0, 1.8, 46, GREY_A)))
+        g = b.copy().set_opacity(.35)
+        t.at("has moved", FadeIn(g), b.animate.shift(6.5 * RIGHT), rt=1.8)
+
+    def p_model_2(self, t):
+        b = self.boat((-1.5, -1.2), 1.1)
+        self.show([FadeIn(self.river()), FadeIn(b)], rt=.5)
+        t.at("Where is it", FadeIn(DashedLine([-1.5, -.6, 0], [-1.5, -2.25, 0], color=EST, stroke_width=5)), FadeIn(T("place", -1.5, -2.65, 38, EST)))
+        t.at("how fast is it", FadeIn(arrow2([-.6, -1.2, 0], [1.8, -1.2, 0], VEC, sw=8)), FadeIn(T("speed", 2.7, -1.2, 38, VEC)))
+        t.at("the state", FadeIn(tex(r"\mathbf x = \begin{bmatrix}\text{place}\\ \text{speed}\end{bmatrix}", size=72).move_to([0, 1.4, 0])))
+
+    def p_model_3(self, t):
+        self.show([FadeIn(tex(r"\mathbf x = \begin{bmatrix}\text{place}\\ \text{speed}\end{bmatrix}", size=84).move_to([-2.4, .3, 0]))], rt=.5)
+        t.at("The radar only gives", FadeIn(T("measured", 2.6, .75, 44, MEAS)), FadeIn(T("not measured", 2.6, -.2, 44, RED)))
+
+    def p_model_4(self, t):
+        self.show([FadeIn(self.river()), FadeIn(self.boat((-3.5, -1.2), 1.1))], rt=.5)
+        g = VGroup(*[self.boat((x, -1.2), 1.1).set_opacity(.35) for x in (-1.2, 1.3, 3.8)])
+        t.at("where the boat will be", FadeIn(g), FadeIn(T("? ? ?", 1.3, -.15, 46, RED)))
+        t.at("everything that you need", FadeIn(T("state: all you need now", 0, 2.1, 46, EST)))
+        t.at("to say what comes next", FadeIn(T("to say what comes next", 0, 1.3, 46, EST)))
+
+    def p_model_5(self, t):
+        e = VGroup(tex(r"\text{place} + 1\,\text{s}\cdot\text{speed}", size=60), tex(r"\text{speed}", size=60)).arrange(DOWN, buff=.4).move_to([-3.5, .9, 0])
+        self.show([], rt=.2)
+        t.at("The new place", FadeIn(e[0]))
+        t.at("the new speed", FadeIn(e[1]))
+        t.at("as a matrix", FadeIn(self.m2(F2, 3.5, .9, r"\mathbf F", EST, size=72)))
+        t.at("one step later", FadeIn(tex(r"\mathbf x_{k+1} = \mathbf F\,\mathbf x_k", size=88).move_to([0, -1.5, 0])))
+
+    def p_model_6(self, t):
+        b = self.boat((-2.0, -1.2), 1.1)
+        self.show([FadeIn(self.river()), FadeIn(b)], rt=.5)
+        w = VGroup(*[arrow2([x, .3, 0], [x + .5, -.5, 0], WIND, sw=6) for x in (-2.6, -1.9, -1.2)])
+        t.at("There's wind", FadeIn(w), FadeIn(T("wind, current", 1.6, -.1, 40, WIND)))
+        t.at("a small random push", FadeIn(e := tex(r"\mathbf x_{k+1} = \mathbf F\,\mathbf x_k", r"+\ \mathbf w_k", size=80).move_to([-1.6, 1.8, 0])), e[1].animate.set_color(WIND))
+        t.at("the process noise", FadeIn(T("process noise", 4.4, 2.05, 36, WIND)))
+        t.at("covariance is called Q", FadeIn(tex(r"\mathbf w\sim N(0,\mathbf Q)", size=50, color=WIND).move_to([4.4, 1.35, 0])))
+
+    def p_model_7(self, t):
+        self.show([FadeIn(tex(r"\mathbf Q", size=170, color=WIND).move_to([-4.4, .5, 0]))], rt=.5)
+        t.at("my model isn't perfect", FadeIn(T("“My model isn't perfect,", 1.6, 1.0, 46)))
+        t.at("how wrong it is", FadeIn(T("and it's about this wrong.”", 1.6, .2, 46)))
+        t.at("For a satellite", FadeIn(sat(np.array([.2, -1.6, 0]), 1.0)), FadeIn(T("more air than expected", 3.6, -1.6, 36, GREY_A)))
+
+    def p_model_8(self, t):
+        self.show([], rt=.2)
+        t.at("H times the state", FadeIn(tex(r"\mathbf z_k = \mathbf H\,\mathbf x_k", r"+\ \mathbf v_k", size=88, color=MEAS).move_to([0, 1.3, 0])))
+        t.at("the covariance of v", FadeIn(tex(r"\mathbf v\sim N(0,\mathbf R)", size=64, color=MEAS).move_to([-3.2, -.7, 0])))
+        t.at("just one, and zero", FadeIn(tex(r"\mathbf H = \begin{bmatrix}1 & 0\end{bmatrix}", size=72, color=MEAS).move_to([3.2, -.7, 0])))
+
+    def p_model_9(self, t):
+        g, P = self.chart((-6.2, -1.6), 7.4, 3.2, (0, 40), (-3, 3))
+        z = np.random.default_rng(3).normal(size=40)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Its mean is zero", FadeIn(VGroup(*[Dot(P(k + .5, v), radius=.08, color=WIND) for k, v in enumerate(z)])), FadeIn(T("mean zero", 4.2, 1.5, 44)))
+        t.at("It's white", FadeIn(T("white", 4.2, .5, 48)))
+        t.at("doesn't remember", FadeIn(T("(no memory)", 4.2, -.1, 38, GREY_A)))
+        t.at("are independent", FadeIn(T("w, v independent", 4.2, -1.2, 40)))
+
+    def four(self, on=False):
+        g = VGroup(*[tex(rf"\mathbf {s}", size=130, color=c if on else WHITE).move_to([x, .8, 0]) for s, x, c in (("F", -4.8, PRED), ("Q", -1.9, PRED), ("H", 1.9, MEAS), ("R", 4.8, MEAS))])
+        return g
+
+    def p_model_10(self, t):
+        self.show([], rt=.2)
+        t.at("F, Q, H and R", FadeIn(self.four()))
+        t.at("describe the world", FadeIn(T("the world?", -3.35, -1.0, 46, PRED)))
+        t.at("describe your sensor", FadeIn(T("the sensor?", 3.35, -1.0, 46, MEAS)))
+
+    def p_model_11(self, t):
+        f = self.four()
+        self.show([FadeIn(f)], rt=.4)
+        t.at("F and Q are the world", f[0].animate.set_color(PRED), f[1].animate.set_color(PRED), FadeIn(T("the world", -3.35, 2.2, 46, PRED)))
+        t.at("How it moves", FadeIn(T("how it moves", -5.0, -.7, 32)))
+        t.at("how much it shakes", FadeIn(T("how it shakes", -1.7, -.7, 32)))
+        t.at("H and R are the sensor", f[2].animate.set_color(MEAS), f[3].animate.set_color(MEAS), FadeIn(T("the sensor", 3.35, 2.2, 46, MEAS)))
+        t.at("What it sees", FadeIn(T("what it sees", 1.9, -.7, 34)))
+        t.at("how well", FadeIn(T("how well", 4.8, -.7, 34)))
+
+    def p_model_12(self, t):
+        self.show([FadeIn(arrow2([-6, -.6, 0], [6, -.6, 0], GREY_B, sw=5)), FadeIn(Line([0, -1.1, 0], [0, -.1, 0], color=MEAS, stroke_width=9)), FadeIn(T("measurement", 0, -1.6, 42, MEAS))], rt=.4)
+        t.at("gets a little minus", FadeIn(tex(r"\hat{\mathbf x}^-,\ \mathbf P^-", size=80, color=PRED).move_to([-3, .8, 0])), FadeIn(T("just before", -3, 1.9, 44, PRED)))
+        t.at("it gets a plus", FadeIn(tex(r"\hat{\mathbf x}^+,\ \mathbf P^+", size=80, color=EST).move_to([3, .8, 0])), FadeIn(T("just after", 3, 1.9, 44, EST)))
+
+    def p_model_13(self, t):
+        a, r = self.beat()
+        self.show([], rt=.2)
+        t.at("Predict, update", FadeIn(a), Create(r[0]), Create(r[1]), rt=1.2)
+        t.at("you think", FadeIn(T("you think", -4.6, -1.0, 42, PRED)))
+        t.at("you look", FadeIn(T("you look", 4.6, -1.0, 42, MEAS)))
+
+    # ============================================================ 3 - predict
+    def p_predict_1(self, t):
+        self.show([], rt=.2)
+        e = self.mat2([["0"], ["2"]], (-3.2, .6), size=90, color=EST, pre=r"\hat{\mathbf x} = ")
+        t.at("the boat is at zero", FadeIn(e), FadeIn(T("place: 0 m", 1.9, 1.2, 44)))
+        t.at("two metres per second", FadeIn(T("speed: 2 m/s", 1.9, .1, 44)))
+        t.at("Our sigma is two", FadeIn(T("± 2 m", 5.1, 1.2, 44, CLOUD)))
+        t.at("one metre per second", FadeIn(T("± 1 m/s", 5.1, .1, 44, CLOUD)))
+
+    def p_predict_2(self, t):
+        self.show([FadeIn(self.plane())], rt=.5)
+        t.at("a four and a one", FadeIn(self.m2(P0, 3.6, 1.8, r"\mathbf P", CLOUD)))
+        t.at("Let's draw this cloud", FadeIn(self.cl(X0, P0)), FadeIn(self.el(X0, P0, CLOUD)))
+
+    def p_predict_3(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.cl(X0, P0)), FadeIn(self.el(X0, P0, CLOUD))], rt=.4)
+        t.at("it's at two metres", FadeIn(Dot(self.at2(XM), radius=.16, color=PRED)))
+        t.at("what happens to the cloud", FadeIn(T("and the cloud?", 3.6, 1.8, 50, RED)))
+
+    def p_predict_4(self, t):
+        X = draws(P0, 260, 4)
+        X = X[X[:, 0] ** 2 / 4 + X[:, 1] ** 2 < 2.5 ** 2]
+        s = ValueTracker(0)
+        dots = VGroup(*[Dot(radius=.045, color=RED if v > 1.1 else GREEN if v < -1.1 else CLOUD, fill_opacity=.8) for _, v in X])
+
+        def move(g):
+            q = s.get_value()
+            for d, (x, v) in zip(g, X):
+                d.move_to(self.at2((x + q * (2 + v), 2 + v)))
+        move(dots)
+        dots.audit_ok = True
+        dots.add_updater(move)
+        self.show([FadeIn(self.plane()), FadeIn(dots)], rt=.4)
+        t.at("faster than we think", FadeIn(T("fast: it goes further", 3.4, 2.4, 40, RED)))
+        t.at("is slower", FadeIn(T("slow: it stays behind", 3.4, 1.8, 40, GREEN)))
+        t.at("The top moves to the right", s.animate.set_value(1), rt=2.6)
+        dots.clear_updaters()
+
+    def p_predict_5(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.cl(X0 + [2, 0], PF)), FadeIn(self.ell(self.at2(X0), self.KP, P0, GREY_B, 2, dashed=True))], rt=.4)
+        t.at("the cloud leans over", FadeIn(self.el(XM, PF, PRED)))
+        t.at("further than we think", FadeIn(T("further …", 3.4, 2.4, 42)))
+        t.at("also faster than we think", FadeIn(T("… then also faster", 3.4, 1.8, 42)))
+
+    def p_predict_6(self, t):
+        self.show([], rt=.2)
+        t.at("the new covariance is", FadeIn(e := tex(r"\mathbf A\,\mathbf P\,\mathbf A^T", size=110).move_to([0, 1.3, 0])))
+        t.at("now our A is called F", FadeIn(arrow2([0, .5, 0], [0, -.4, 0], WHITE)), FadeIn(tex(r"\mathbf F\,\mathbf P\,\mathbf F^T", size=110, color=PRED).move_to([0, -1.2, 0])))
+
+    def p_predict_7(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.el(XM, PF, PRED)), FadeIn(self.ell(self.at2(X0), self.KP, P0, GREY_B, 2, dashed=True))], rt=.4)
+        m = self.m2([["4", "0"], ["0", "1"]], 3.4, 1.8, r"\mathbf P", CLOUD)
+        self.add(m)
+        t.at("from four to five", FadeOut(m), FadeIn(n := self.m2([["5", r"\cdot"], [r"\cdot", r"\cdot"]], 3.4, 1.8, r"\mathbf F\mathbf P\mathbf F^T", PRED)))
+        t.at("stays at one", FadeOut(n), FadeIn(q := self.m2([["5", r"\cdot"], [r"\cdot", "1"]], 3.4, 1.8, r"\mathbf F\mathbf P\mathbf F^T", PRED)), rt=.6)
+        t.at("in the corners", FadeOut(q), FadeIn(self.m2(PF, 3.4, 1.8, r"\mathbf F\mathbf P\mathbf F^T", PRED)), rt=.6)
+
+    def p_predict_8(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.ell(self.at2(XM), self.KP, PF, GREY_B, 2, dashed=True))], rt=.4)
+        t.at("a bit wider everywhere", FadeIn(self.el(XM, PM, PRED)))
+        t.at("That's plus Q", FadeIn(tex(r"+\ \mathbf Q", size=70, color=WIND).move_to([-1.2, 2.3, 0])))
+        t.at("we get five and a quarter", FadeIn(self.m2([["5.25", "1"], ["1", "1.25"]], 3.6, 1.9, r"\mathbf P^-", PRED)))
+
+    def p_predict_9(self, t):
+        self.show([], rt=.2)
+        t.at("The estimate goes", FadeIn(tex(r"\hat{\mathbf x}^-_{k+1} = \mathbf F\,\hat{\mathbf x}^+_k", size=96, color=PRED).move_to([0, 1.1, 0])))
+        t.at("the covariance goes through", FadeIn(e := tex(r"\mathbf P^-_{k+1} = \mathbf F\,\mathbf P^+_k\,\mathbf F^T", r"+\ \mathbf Q", size=96, color=PRED).move_to([0, -.9, 0])[0]))
+        t.at("you add Q", FadeIn(tex(r"+\ \mathbf Q", size=96, color=WIND).next_to(e, RIGHT, buff=.25)))
+
+    def p_predict_10(self, t):
+        self.show([], rt=.2)
+        t.at("again, and again", LaggedStart(*[FadeIn(T("predict", -4.8 + 3.2 * k, .3 + .0 * k, 46, PRED)) for k in range(4)], lag_ratio=.6), rt=2)
+
+    def p_predict_11(self, t):
+        o, k = (0, .1), .042
+        self.show([], rt=.2)
+        g = [self.ell(o, k, np.diag([COAST[n][0, 0], 12 ** 2 * COAST[n][1, 1] / 4]), c, 1, fill=.12) for n, c in ((1, EST), (10, PRED), (60, RED))]
+        t.at("After one second", FadeIn(g[0]), FadeIn(T("1 s:  ±2.3 m", -4.4, -1.7, 40, EST)))
+        t.at("After ten", FadeIn(g[1]), FadeIn(T("10 s:  ±13 m", 0, -1.7, 40, PRED)))
+        t.at("After a minute", FadeIn(g[2]), FadeIn(T("60 s:  ±145 m", 4.5, -1.7, 40, RED)))
+        t.at("Only P tells you", FadeIn(T("only P tells you", 0, 2.4, 46)))
+
+    def p_predict_12(self, t):
+        a, r = self.beat(1)
+        self.show([FadeIn(a), FadeIn(r)], rt=.5)
+        t.at("less certain", FadeIn(T("P grows", -4.6, -1.0, 46, PRED)))
+
+    # ============================================================ 4 - the innovation
+    def p_surprise_1(self, t):
+        self.show([FadeIn(self.river()), FadeIn(self.boat((.6, -1.2), 1.1))], rt=.5)
+        t.at("the radar has a new number", FadeIn(Dot([-6.0, -1.2, 0], radius=.16, color=MEAS)), FadeIn(DashedLine([-5.8, -1.2, 0], [0, -1.2, 0], color=MEAS, stroke_width=6)))
+        t.at("four metres", FadeIn(T("z = 4 m", -3, .4, 54, MEAS)))
+        t.at("you had expected", FadeIn(T("expected: ?", 3.4, .4, 54, PRED)))
+
+    def nline(self, y=-.6, a=-6.0, k=1.5, names=(0, 2, 4, 6)):
+        g = VGroup(arrow2([-6.4, y, 0], [6.4, y, 0], GREY_B, sw=5))
+        for x in names:
+            g.add(Line([a + 1 + k * x, y - .12, 0], [a + 1 + k * x, y + .12, 0], color=GREY_B, stroke_width=5), txt(f"{x} m", 32, GREY_B).move_to([a + 1 + k * x, y - .55, 0]))
+        return g, lambda x: np.array([a + 1 + k * x, y, 0])
+
+    def p_surprise_2(self, t):
+        g, X = self.nline()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("the boat is at two", FadeIn(Dot(X(2), radius=.17, color=PRED)))
+        t.at("a perfect radar", FadeIn(T("expected", X(2)[0], .15, 40, PRED)))
+        t.at("times the predicted state", FadeIn(tex(r"\mathbf H\,\hat{\mathbf x}^- = 2\ \text{m}", size=80, color=PRED).move_to([0, 1.6, 0])))
+
+    def p_surprise_3(self, t):
+        g, X = self.nline()
+        self.show([FadeIn(g), FadeIn(Dot(X(2), radius=.17, color=PRED)), FadeIn(Dot(X(4), radius=.17, color=MEAS)), FadeIn(T("expected", X(2)[0] - .5, .1, 40, PRED)), FadeIn(T("seen", X(4)[0] + .4, .1, 40, MEAS))], rt=.4)
+        t.at("called the innovation", FadeIn(self.span(X(2) + 1.0 * DOWN, X(4) + 1.0 * DOWN, RED)), FadeIn(T("innovation", X(3)[0], -2.05, 44, RED)))
+        t.at("the Greek letter nu", FadeIn(tex(r"\boldsymbol\nu = \mathbf z - \mathbf H\,\hat{\mathbf x}^-", size=84, color=RED).move_to([-1.4, 1.7, 0])))
+        t.at("it's two metres", FadeIn(tex(r"= 2\ \text{m}", size=84, color=RED).move_to([3.4, 1.75, 0])))
+
+    def p_surprise_4(self, t):
+        self.show([FadeIn(tex(r"\nu = 2\ \text{m}", size=120, color=RED).move_to([-2.4, .3, 0]))], rt=.4)
+        t.at("a lot", FadeIn(T("a lot?", 3.2, .3, 60)))
+
+    def p_surprise_5(self, t):
+        self.show([], rt=.2)
+        t.at("Your prediction", FadeIn(self.bell((-4.0, -.9), .69, 1.15, PRED)), FadeIn(T("prediction", -4.0, -1.5, 40, PRED)))
+        t.at("the radar is a bit wrong", FadeIn(tex("+", size=90).move_to([-1.55, -.2, 0])), FadeIn(self.bell((.5, -.9), .3, 2.65, MEAS)), FadeIn(T("radar", .5, -1.5, 40, MEAS)))
+        t.at("so their variances add up", FadeIn(tex("=", size=90).move_to([2.35, -.2, 0])), FadeIn(self.bell((4.65, -.9), .75, 1.06, RED, 1.0, 2.6)), FadeIn(T("surprise", 4.75, -1.5, 40, RED)), FadeIn(T("the variances add up", 0, 2.4, 48)))
+
+    def p_surprise_6(self, t):
+        self.show([], rt=.2)
+        e = tex(r"\mathbf S", "=", r"\mathbf H\,\mathbf P^-\,\mathbf H^T", "+", r"\mathbf R", size=110).move_to([0, .7, 0])
+        for k, c in ((0, RED), (2, PRED), (4, MEAS)):
+            e[k].set_color(c)
+        t.at("this sum S", FadeIn(e[:2]))
+        t.at("the covariance of the prediction", FadeIn(e[2]), FadeIn(T("the prediction,", e[2].get_center()[0], -.7, 40, PRED)), FadeIn(T("seen by the sensor", e[2].get_center()[0], -1.25, 40, PRED)))
+        t.at("add R", FadeIn(e[3:]), FadeIn(T("noise", e[4].get_center()[0], -.7, 40, MEAS)))
+
+    def p_surprise_7(self, t):
+        self.show([], rt=.2)
+        t.at("five and a quarter", FadeIn(tex("5.25", size=110, color=PRED).move_to([-4.2, .9, 0])), FadeIn(T("prediction", -4.2, -.1, 40, PRED)))
+        t.at("so it brings one", FadeIn(tex("+", size=110).move_to([-2.2, .9, 0])), FadeIn(tex("1", size=110, color=MEAS).move_to([-.9, .9, 0])), FadeIn(T("radar", -.9, -.1, 40, MEAS)))
+        t.at("six and a quarter", FadeIn(tex("=", size=110).move_to([.5, .9, 0])), FadeIn(tex(r"6.25", size=110, color=RED).move_to([2.8, .9, 0])), FadeIn(tex(r"= \mathbf S", size=90, color=RED).move_to([5.2, .9, 0])))
+        t.at("the square root", FadeIn(tex(r"\sqrt{\mathbf S} = 2.5\ \text{m}", size=90, color=RED).move_to([0, -1.7, 0])))
+
+    def sbell(self):
+        return VGroup(self.axis2(), self.bell((0, -1.6), 1.45, 3.0, RED, 1, 3.6), T("−2.5 m", -1.45, -2.1, 34, GREY_A), T("2.5 m", 1.45, -2.1, 34, GREY_A))
+
+    def axis2(self, y=-1.6):
+        return arrow2([-6.4, y, 0], [6.4, y, 0], GREY_B, sw=5)
+
+    def p_surprise_8(self, t):
+        self.show([FadeIn(self.sbell())], rt=.4)
+        t.at("about two and a half", FadeIn(self.bell((0, -1.6), 1.45, 3.0, RED, fill=(-1, 1))))
+        t.at("And it got two", FadeIn(Line([1.45 * .8, -1.6, 0], [1.45 * .8, 1.7, 0], color=MEAS, stroke_width=7)), FadeIn(T("2 m", 1.9, 1.9, 44, MEAS)))
+        t.at("an ordinary day", FadeIn(T("all is well", 4.6, .6, 46, GREEN)))
+
+    def p_surprise_9(self, t):
+        self.show([FadeIn(self.sbell())], rt=.4)
+        t.at("forty metres", FadeIn(arrow2([3.0, -.4, 0], [6.3, -.4, 0], MEAS, sw=8)), FadeIn(T("40 m", 4.6, .1, 48, MEAS)))
+        t.at("Fifteen sigmas", FadeIn(T("15 sigmas", 4.6, 1.1, 48, RED)))
+        t.at("something is broken", FadeIn(T("something is broken", -3.6, 2.3, 44, RED)))
+
+    def p_surprise_10(self, t):
+        self.show([], rt=.2)
+        t.at("know its estimate", FadeIn(T("A good filter knows its estimate,", 0, 1.5, 48)))
+        t.at("how much it may be surprised", FadeIn(T("and how much it may be surprised.", 0, .6, 48)))
+        t.at("Keep an eye on S", FadeIn(tex(r"\boldsymbol\nu \sim N(0,\ \mathbf S)", size=100, color=RED).move_to([0, -1.2, 0])))
+
+    # ============================================================ 5 - the gain
+    def two(self, extra=()):
+        g, X = self.nline(-.6, -5.5, 1.9, (1, 2, 3, 4))
+        m = VGroup(g, Dot(X(2), radius=.18, color=PRED), Dot(X(4), radius=.18, color=MEAS), T("you thought", X(2)[0], .1, 40, PRED), T("radar", X(4)[0], .1, 40, MEAS))
+        return m, X
+
+    def p_gain_1(self, t):
+        m, X = self.two()
+        self.show([FadeIn(m[0])], rt=.3)
+        t.at("You thought two", FadeIn(m[1]), FadeIn(m[3]))
+        t.at("The radar says four", FadeIn(m[2]), FadeIn(m[4]))
+        t.at("where's the boat", FadeIn(T("?", X(3)[0], 1.1, 90, EST)))
+
+    def p_gain_2(self, t):
+        m, X = self.two()
+        self.show([FadeIn(m)], rt=.4)
+        t.at("stay at two", FadeIn(Circle(.3, color=PRED, stroke_width=7).move_to(X(2))), FadeIn(T("stubborn", X(2)[0], 1.0, 44, PRED)))
+        t.at("jump to four", FadeIn(Circle(.3, color=MEAS, stroke_width=7).move_to(X(4))), FadeIn(T("gullible", X(4)[0], 1.0, 44, MEAS)))
+        t.at("somewhere in between", FadeIn(Line(X(2) + .4 * RIGHT, X(4) + .4 * LEFT, color=EST, stroke_width=16)), FadeIn(T("in between", X(3)[0], -2.0, 46, EST)))
+
+    def p_gain_3(self, t):
+        self.show([], rt=.2)
+        e = tex(r"\hat{\mathbf x}^+", "=", r"\hat{\mathbf x}^-", "+", r"\mathbf K", r"\boldsymbol\nu", size=130).move_to([0, .5, 0])
+        for k, c in ((0, EST), (2, PRED), (4, GREEN), (5, RED)):
+            e[k].set_color(c)
+        t.at("take the prediction", FadeIn(e[:3]))
+        t.at("a part of the surprise", FadeIn(e[3]), FadeIn(e[5]))
+        t.at("the gain, K", FadeIn(e[4]), FadeIn(T("the gain", e[4].get_center()[0], -1.0, 46, GREEN)))
+
+    def p_gain_4(self, t):
+        self.show([], rt=.2)
+        t.at("What should K", FadeIn(tex(r"\mathbf K = \;?", size=110, color=GREEN).move_to([0, 1.5, 0])))
+        t.at("two people", FadeIn(self.card(["“It's at 2.”"], np.array([-3.3, -.8, 0]), color=PRED, size=44)), FadeIn(self.card(["“It's at 4.”"], np.array([3.3, -.8, 0]), color=MEAS, size=44)))
+
+    def p_gain_5(self, t):
+        self.show([], rt=.2)
+        t.at("If your prediction is vague", FadeIn(self.bell((-3.8, .3), 1.0, 1.3, PRED, 1, 2.7)), FadeIn(self.bell((-2.9, .3), .22, 2.1, MEAS)), FadeIn(T("vague prediction", -3.4, -.3, 38, PRED)))
+        t.at("the measurement gets", FadeIn(T("the radar has the word", -3.4, -1.2, 40, MEAS)))
+        t.at("your prediction is sharp", FadeIn(self.bell((2.6, .3), .22, 2.1, PRED)), FadeIn(self.bell((3.7, .3), 1.0, 1.3, MEAS, 1, 2.7)), FadeIn(T("sharp prediction", 3.4, -.3, 38, PRED)))
+        t.at("you hardly move", FadeIn(T("you hardly move", 3.4, -1.2, 40, PRED)))
+
+    def p_gain_6(self, t):
+        m, X = self.two()
+        self.show([FadeIn(m)], rt=.4)
+        t.at("a sigma of ten metres", FadeIn(T("if σ = 10 m", X(4)[0], 2.2, 42, PRED)))
+        t.at("three point nine eight", FadeIn(a := Dot(X(VAGUE), radius=.13, color=EST)), FadeIn(arrow2(X(VAGUE) + 1.6 * UP, X(VAGUE) + 1.05 * UP, EST)), FadeIn(T(f"{VAGUE:.2f} m", X(4)[0], 1.4, 44, EST)))
+        t.at("only ten centimetres", FadeIn(T("if σ = 0.1 m", X(2)[0], 2.2, 42, PRED)))
+        t.at("two point zero two", FadeIn(Dot(X(SHARP), radius=.13, color=EST)), FadeIn(arrow2(X(SHARP) + 1.6 * UP, X(SHARP) + 1.05 * UP, EST)), FadeIn(T(f"{SHARP:.2f} m", X(2)[0], 1.4, 44, EST)))
+        t.at("Only the trust", FadeIn(T("same radar, same surprise, other trust", 0, -2.2, 42)))
+
+    def p_gain_7(self, t):
+        m, X = self.two()
+        self.show([FadeIn(m)], rt=.4)
+        t.at("three point seven metres", FadeIn(Dot(X(XP[0]), radius=.18, color=EST)), FadeIn(arrow2(X(XP[0]) + 1.7 * DOWN, X(XP[0]) + .75 * DOWN, EST)), FadeIn(T("3.7 m", X(XP[0])[0], -2.6, 48, EST)))
+        t.at("less certain than the radar", FadeIn(T("prediction ±2.3 m", -2.4, 1.6, 44, PRED)), FadeIn(T("radar ±1 m", 3.6, 1.6, 44, MEAS)))
+
+    def p_gain_8(self, t):
+        self.show([], rt=.2)
+        t.at("look at the speed", FadeIn(T("place: 2.0 m → 3.7 m", 0, 1.4, 52, EST)), FadeIn(T("speed: 2.0 m/s → ?", 0, .2, 52, RED)))
+        t.at("hasn't said a word", FadeIn(T("the radar measures only the place", 0, -1.4, 42, MEAS)))
+
+    def p_gain_9(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.el(XM, PM, PRED)), FadeIn(self.cl(XM, PM, PRED, op=.35))], rt=.4)
+        t.at("goes up to two point three", FadeIn(T("speed: 2.0 → 2.3 m/s", 2.6, 2.2, 44, EST)))
+        t.at("The boat is further", FadeIn(T("further …", 4.95, .9, 34)))
+        t.at("probably faster too", FadeIn(T("… so also faster", 4.95, .3, 34)))
+
+    def cut(self):
+        a = self.at2((2, 2))[0], self.at2((6, 2))[0]
+        m = self.at2((4, 2))[0]
+        return VGroup(Polygon([a[0], -2.7, 0], [a[1], -2.7, 0], [a[1], 1.4, 0], [a[0], 1.4, 0], stroke_width=0, fill_color=MEAS, fill_opacity=.3), Line([m, -2.7, 0], [m, 1.4, 0], color=MEAS, stroke_width=5))
+
+    def p_gain_10(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.el(XM, PM, PRED))], rt=.4)
+        t.at("cuts a strip", FadeIn(self.cut()), FadeIn(T("radar: 4 m (all at 2σ)", 2.9, 2.2, 42, MEAS)))
+        t.at("this piece of it sits higher", FadeIn(self.el(XP, PP, EST, fill=.3)))
+        t.at("further to the right", FadeIn(arrow2(self.at2(XM), self.at2(XP), WHITE, sw=7)))
+
+    def p_gain_11(self, t):
+        self.show([], rt=.2)
+        t.at("You measure one thing", FadeIn(T("measure the place,", 0, 2.1, 50, MEAS)))
+        t.at("learn about another", FadeIn(T("learn the speed", 0, 1.3, 50, EST)))
+        g = Grid([["5.25", "1"], ["1", "1.25"]], size=96, color=GREY_A).move_to([1.2, -.9, 0])
+        t.at("tied them together", FadeIn(g), FadeIn(tex(r"\mathbf P^- =", size=96, color=GREY_A).next_to(g, LEFT, buff=.3)))
+        t.at("these corners of P", *[g.e[i][1 - i].animate.set_color(EST).scale(1.25) for i in (0, 1)])
+
+    def p_gain_12(self, t):
+        self.show([FadeIn(self.plane()), FadeIn(self.ell(self.at2(XM), self.KP, PM, PRED, 2, dashed=True)), FadeIn(self.el(XP, PP, EST, fill=.3))], rt=.4)
+        t.at("two point three metres", FadeIn(T("place: ±2.3 m → ±0.9 m", 2.6, 2.2, 42, EST)))
+        t.at("better than the radar", FadeIn(T("(radar alone: ±1 m)", 2.6, 1.5, 36, MEAS)))
+
+    def p_gain_13(self, t):
+        self.show([], rt=.2)
+        t.at("want small errors", FadeIn(T("best = small errors", 0, 2.2, 48)))
+        e = tex(r"\operatorname{trace}\,\mathbf P^+", "=", r"\sigma^2_{\text{place}} + \sigma^2_{\text{speed}}", size=84, color=EST).move_to([0, .6, 0])
+        t.at("add up the variances", FadeIn(e[2]))
+        t.at("called the trace", FadeIn(e[:2]))
+        t.at("as small as possible", FadeIn(T("take the K that makes it smallest", 0, -1.2, 48, GREEN)))
+
+    def p_gain_14(self, t):
+        g, P = self.chart((-5.8, -2.3), 6.2, 4.4, (-1, 1), (0, 1.1), "gain", "trace")
+        q = np.linspace(-.95, .95, 80)
+        self.show([FadeIn(g)], rt=.3)
+        t.at("a bowl", Create(self.curve(P, q, .15 + q * q, CLOUD, 7)), rt=1.2)
+        t.at("it's flat", FadeIn(Dot(P(0, .15), radius=.16, color=EST)), FadeIn(Line(P(-.4, .15), P(.4, .15), color=EST, stroke_width=6)))
+        t.at("derivation D three", FadeIn(T("your derivation: D3", 3.7, 1.3, 42, EST)))
+        t.at("the sensor is perfect", FadeIn(T("perfect sensor: K = ?", 3.8, 0, 38, MEAS)))
+        t.at("if it's useless", FadeIn(T("useless sensor: K = ?", 3.8, -.8, 38, MEAS)))
+
+    def p_gain_15(self, t):
+        self.show([], rt=.2)
+        t.at("The new estimate is", FadeIn(tex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + \mathbf K\,(\mathbf z - \mathbf H\,\hat{\mathbf x}^-)", size=92, color=EST).move_to([0, 1.1, 0])))
+        t.at("what you thought", FadeIn(T("what you thought", -3.8, -1.2, 46, PRED)))
+        t.at("what you see", FadeIn(T("what you see", 3.3, -1.2, 46, MEAS)), FadeIn(DoubleArrow([-.9, -1.2, 0], [1.0, -1.2, 0], buff=0, color=GREEN, stroke_width=7)))
+
+    # ============================================================ 6 - the train
+    def p_train_1(self, t):
+        self.show([FadeIn(self.rails()), FadeIn(self.coach(-2.6, -1.2))], rt=.5)
+        t.at("the book by Vallado", FadeIn(T("Vallado, Example 10-6", 0, 1.6, 48)))
+
+    def table3(self, rows, y=1.4, dy=1.15, size=46):
+        """Rows of name, value, plus or minus."""
+        g = VGroup()
+        for k, (a, b, c) in enumerate(rows):
+            g.add(VGroup(T(a, -4.4, y - dy * k, size, GREY_A), T(b, .2, y - dy * k, size), T(c, 4.3, y - dy * k, size, CLOUD)))
+        return g
+
+    def p_train_2(self, t):
+        g = self.table3([("distance", "600 m", "± 15 m"), ("speed", "−45 m/s", "± 5 m/s"), ("braking", "1.5 m/s²", "± 1 m/s²")])
+        self.show([], rt=.2)
+        t.at("The distance to", *[FadeIn(r[0]) for r in g])
+        t.at("six hundred metres", FadeIn(g[0][1:]))
+        t.at("Forty five", FadeIn(g[1][1:]))
+        t.at("one and a half", FadeIn(g[2][1:]))
+
+    def track(self, y=-1.0, k=.02):
+        """The track near 390 m. Returns the picture and the map distance -> screen."""
+        def X(d):
+            return np.array([(390 - d) * .085, y, 0])
+        g = VGroup(arrow2([-6.5, y, 0], [6.5, y, 0], GREY_B, sw=5))
+        for d in (440, 420, 400, 380, 360, 340):
+            g.add(Line(X(d) + .12 * DOWN, X(d) + .12 * UP, color=GREY_B, stroke_width=5), txt(f"{d} m", 30, GREY_B).move_to(X(d) + .42 * DOWN))
+        return g, X
+
+    def bar1(self, X, d, s, c, y):
+        o = X(d) + y * UP
+        w = X(d - s)[0] - X(d)[0]
+        return VGroup(Line(o + w * LEFT, o + w * RIGHT, color=c, stroke_width=14, stroke_opacity=.6), Dot(o, radius=.15, color=c))
+
+    def p_train_3(self, t):
+        g, X = self.track()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("three hundred and ninety four", FadeIn(self.bar1(X, 394, 32, PRED, .8)[1]), FadeIn(T("prediction: 394 m", 0, 1.4, 46, PRED)))
+        t.at("It has doubled", FadeIn(self.bar1(X, 394, 32, PRED, .8)), FadeIn(T("± 15 m → ± 32 m", 0, .6, 46, PRED)))
+
+    def p_train_4(self, t):
+        g, X = self.track()
+        self.show([FadeIn(g), FadeIn(self.bar1(X, 394, 32, PRED, 1.0)), FadeIn(T("prediction: 394 ± 32 m", -2.6, 1.3, 42, PRED))], rt=.4)
+        t.at("Three hundred and eighty five", FadeIn(self.bar1(X, 385, 5, MEAS, .45)), FadeIn(T("radar: 385 ± 5 m", 3.9, 1.3, 42, MEAS)))
+        t.at("nine metres closer", FadeIn(T("surprise: −9 m", 0, 2.3, 46, RED)))
+
+    def p_train_5(self, t):
+        self.show([FadeIn(self.rails()), FadeIn(self.coach(-1.0, -1.2))], rt=.4)
+        t.at("about the speed", FadeIn(T("9 m closer than we thought", 0, 1.9, 46, RED)))
+        t.at("faster than we believed", FadeIn(T("faster or slower?", 0, .9, 50)))
+
+    def p_train_6(self, t):
+        g, X = self.track()
+        self.show([FadeIn(g), FadeIn(self.bar1(X, 394, 32, PRED, 1.3)), FadeIn(self.bar1(X, 385, 5, MEAS, .85))], rt=.4)
+        t.at("thirty seven and a half", FadeIn(T("speed: 37.5 m/s", -3.8, 2.0, 46, PRED)))
+        t.at("it's thirty nine", FadeIn(arrow2([-1.0, 2.0, 0], [.2, 2.0, 0], WHITE)), FadeIn(T("39.1 m/s", 1.8, 2.0, 46, EST)))
+        t.at("down to four point nine", FadeIn(self.bar1(X, TRAIN[1][2][0], SG[1][0], EST, .4)), FadeIn(T("place: ± 4.9 m", 0, -2.4, 46, EST)))
+
+    def saw(self):
+        ts, ss = [0], [15.0]
+        P = TRAIN[0][3]
+        for k in range(1, 5):
+            for s in np.linspace(0, 1, 13)[1:]:
+                D = 5 * s
+                F = np.array([[1, D, D * D / 2], [0, 1, D], [0, 0, 1]])
+                ts.append(5 * (k - 1 + s))
+                ss.append((F @ TRAIN[k - 1][3] @ F.T + s * Q3)[0, 0] ** .5)
+            ts.append(5 * k)
+            ss.append(SG[k][0])
+        return ts, ss
+
+    def p_train_7(self, t):
+        g, P = self.chart((-5.6, -2.3), 11.4, 4.2, (0, 21), (0, 36), None, "sigma of the place (m)", 34)
+        for x in (5, 10, 15, 20):
+            g.add(txt(f"{x} s", 32, GREY_B).move_to(P(x, 0) + .35 * DOWN))
+        for y in (10, 20, 30):
+            g.add(txt(str(y), 32, GREY_B).move_to(P(0, y) + .42 * LEFT))
+        ts, ss = self.saw()
+        self.show([FadeIn(g)], rt=.4)
+        for k in range(4):
+            i = 13 * k
+            a = self.curve(P, ts[i:i + 13], ss[i:i + 13], PRED, 7)
+            b = self.curve(P, ts[i + 12:i + 14], ss[i + 12:i + 14], MEAS, 7)
+            if k == 0:
+                t.at("the uncertainty grows", Create(a), FadeIn(T("predict", 1.9, 1.9, 40, PRED)))
+                t.at("it shrinks", Create(b), FadeIn(T("update", 4.4, 1.9, 40, MEAS)))
+            elif k == 1:
+                t.at("the teeth of a saw", Create(a), rt=.5)
+                t.do(Create(b), rt=.3)
+            else:
+                t.do(Create(a), rt=.5)
+                t.do(Create(b), rt=.3)
+
+    def p_train_8(self, t):
+        g, P = self.chart((-5.6, -2.3), 6.6, 4.2, (-.5, 4.6), (0, 6.4), None, "sigma of the speed (m/s)", 34)
+        for k in range(5):
+            g.add(txt(f"{5 * k} s", 32, GREY_B).move_to(P(k, 0) + .35 * DOWN))
+        self.show([FadeIn(g)], rt=.4)
+        b = [Rectangle(width=.75, height=P(0, SG[k][1])[1] - P(0, 0)[1], stroke_width=0, fill_color=EST, fill_opacity=.8).move_to(P(k, 0), aligned_edge=DOWN) for k in range(5)]
+        t.at("five metres per second", FadeIn(b[0]), FadeIn(T("5.0", *P(0, 5.3)[:2], 36, EST)))
+        t.at("After four radar numbers", *[FadeIn(m) for m in b[1:]], FadeIn(T("1.3", *P(4, SG[4][1] + .35)[:2], 36, EST)))
+        t.at("never measured it", FadeIn(T("never measured!", 3.9, 1.0, 44, GREEN)))
+        t.at("for the brakes", FadeIn(T("braking: 1 → 0.2 m/s²", 3.9, -.4, 38)))
+
+    def p_train_9(self, t):
+        g, P = self.chart((-5.6, -2.5), 7.2, 4.6, (.4, 4.6), (-76, 76), None, "surprise (m)", 34)
+        for k in range(1, 5):
+            s = TRAIN[k][5] ** .5
+            g.add(Rectangle(width=1.1, height=P(0, 2 * s)[1] - P(0, -2 * s)[1], stroke_width=0, fill_color=RED, fill_opacity=.22).move_to(P(k, 0)))
+        self.show([FadeIn(g)], rt=.4)
+        d = [Dot(P(k, TRAIN[k][4]), radius=.15, color=MEAS) for k in range(1, 5)]
+        t.at("aren't small", *[FadeIn(d[k]) for k in (0, 1, 3)], FadeIn(d[2]))
+        t.at("minus forty seven", FadeIn(Circle(.32, color=RED, stroke_width=6).move_to(d[2])), FadeIn(T("−47 m", 4.2, 1.0, 48, MEAS)))
+        t.at("about twenty", FadeIn(T("expected: ± 20 m", 4.2, 0, 36, RED)))
+        t.at("more than two sigmas", FadeIn(T("more than 2 sigmas", 4.2, -.8, 36)))
+
+    def p_train_10(self, t):
+        self.show([FadeIn(self.rails(platform=0)), FadeIn(c := self.coach(-1.2, -1.2))], rt=.4)
+        t.at("at the platform", c.animate.shift(1.2 * RIGHT), rt=.7)
+        t.at("fifteen metres per second", FadeIn(T("still 15 m/s", -3.0, 1.6, 50, RED)))
+        t.at("fifty kilometres per hour", FadeIn(T("= 54 km/h", 2.4, 1.6, 50, RED)))
+        t.at("didn't stop", c.animate.shift(5.4 * RIGHT), rt=1.6)
+
+    def p_train_11(self, t):
+        self.show([], rt=.2)
+        t.at("all the values of P", FadeIn(VGroup(*[tex(rf"\mathbf P^+_{k}", size=88, color=EST).move_to([-4.5 + 3 * (k - 1), .9, 0]) for k in range(1, 5)])))
+        t.at("before the train has even left", FadeIn(T("before departure?", 0, -.9, 52, RED)))
+
+    def p_train_12(self, t):
+        self.show([], rt=.2)
+        t.at("the equations for P", FadeIn(T("the equations for P", 0, 2.2, 46, EST)))
+        g = self.four(True).scale(.85).move_to([-1.6, .4, 0])
+        t.at("There's F and Q", FadeIn(g))
+        z = tex(r"\mathbf z", size=120, color=GREY_B).move_to([5.0, .4, 0])
+        t.at("But z isn't there", FadeIn(z), FadeIn(strike(z)))
+        t.at("before the flight too", FadeIn(T("P and K: computed before the flight", 0, -1.6, 46, GREEN)))
+
+    def p_train_13(self, t):
+        self.show([], rt=.2)
+        t.at("P doesn't see", FadeIn(T("P doesn't see that something went wrong.", 0, 1.2, 46, RED)))
+        t.at("if your four letters were true", FadeIn(tex(r"\mathbf F,\ \mathbf Q,\ \mathbf H,\ \mathbf R\ \ \text{true?}", size=90).move_to([0, -.6, 0])))
+
+    # ============================================================ 7 - when P goes bad
+    def p_break_1(self, t):
+        self.show([], rt=.2)
+        t.at("a very short formula", FadeIn(T("the short formula", 0, 2.0, 48, GREY_A)))
+        t.at("The unit matrix", FadeIn(tex(r"\mathbf P^+ = (\mathbf I - \mathbf K\mathbf H)\,\mathbf P^-", size=110).move_to([0, .3, 0])))
+
+    def p_break_2(self, t):
+        self.show([FadeIn(tex(r"\mathbf P^+ = (\mathbf I - \mathbf K\mathbf H)\,\mathbf P^-", size=110).move_to([0, 1.0, 0]))], rt=.4)
+        t.at("some small print", FadeIn(T("* only for the best gain", 0, -.7, 34, RED)))
+        t.at("exactly the best one", FadeIn(T("exactly the best one", 0, -1.7, 50, RED)))
+
+    def p_break_3(self, t):
+        self.show([], rt=.2)
+        t.at("take K from a table", FadeIn(self.card(["K from a table"], np.array([-3.3, 1.0, 0]), w=5.4, size=42)))
+        t.at("an approximation", FadeIn(self.card(["P is only approximate"], np.array([3.3, 1.0, 0]), w=5.4, size=42)))
+        t.at("isn't quite the best", FadeIn(T("K is not quite the best", 0, -.8, 48, RED)))
+        t.at("how good is it", FadeIn(tex(r"\mathbf P^+ = \;?", size=90).move_to([0, -2.0, 0])))
+
+    def p_break_4(self, t):
+        self.show([], rt=.2)
+        t.at("a gain that somebody just made up", FadeIn(T("a made-up gain", 0, 2.2, 46, RED)))
+        t.at("gives you this matrix", FadeIn(self.shortm()))
+        t.at("Look at the corners", FadeIn(T("What's wrong?", 0, -1.8, 50, RED)))
+
+    def shortm(self):
+        g = Grid([["2.62", "0.50"], ["-1.62", "0.75"]], size=88, dx=2.3).move_to([3.0, .3, 0])
+        return VGroup(tex(r"(\mathbf I - \mathbf K\mathbf H)\,\mathbf P^- =", size=88).next_to(g, LEFT, buff=.3), g)
+
+    def p_break_5(self, t):
+        m = self.shortm()
+        self.show([FadeIn(m)], rt=.4)
+        t.at("The two corners", *[FadeIn(SurroundingRectangle(m[1].e[i][1 - i], color=RED, buff=.12)) for i in (0, 1)])
+        t.at("they have to be the same", FadeIn(T("they must be the same", 0, -1.5, 46)))
+        t.at("the shape of any cloud", FadeIn(T("no cloud looks like this", 0, -2.4, 46, RED)))
+
+    def p_break_6(self, t):
+        self.show([], rt=.2)
+        t.at("true for any gain", FadeIn(T("true for any gain", 0, 2.0, 46, GREEN)))
+        t.at("the Joseph form", FadeIn(self.card([T("the Joseph form", 0, 0, 56, EST), tex(r"\mathbf P^+ = \;?", size=80)], np.array([0, .1, 0]), w=6.5)))
+        t.at("derivation D four", FadeIn(T("your derivation: D4", 0, -2.2, 46, EST)))
+
+    def p_break_7(self, t):
+        o, k = (-1.8, -.35), .95
+        self.show([FadeIn(self.cross_axes(o, (4.2, 2.6), ("place", "speed")))], rt=.4)
+        t.at("four hundred boats", FadeIn(self.cloud(o, k, EB[abs(EB[:, 1]) < 2.55])), FadeIn(T("400 boats,", 4.6, 1.6, 40, CLOUD)), FadeIn(T("real errors", 4.6, 1.0, 40, CLOUD)))
+        t.at("the ellipse of the Joseph", Create(self.ell(o, k, TRUEB, EST, 2, sw=8)), FadeIn(T("Joseph form", 4.6, -1.5, 40, EST)))
+        t.at("It fits", FadeIn(T("it fits", 4.6, -2.2, 46, GREEN)))
+
+    def p_break_8(self, t):
+        self.show([], rt=.2)
+        t.at("with the best gain", FadeIn(T("best gain:", 0, 1.9, 50)))
+        t.at("both are the same", FadeIn(T("short formula", -3.4, .3, 48)), FadeIn(tex("=", size=110).move_to([0, .3, 0])), FadeIn(T("Joseph form", 3.4, .3, 48, EST)), FadeIn(T("on paper", 0, -1.3, 44, GREY_A)))
+
+    def p_break_9(self, t):
+        self.show([], rt=.2)
+        t.at("about seven digits", FadeIn(self.mono("0.1234567", 0, 2.0, 60)), FadeIn(T("about 7 digits", 0, 1.2, 40, GREY_A)))
+        t.at("a hundred metres", FadeIn(T("we: ± 100 m", -3.3, -.6, 50, PRED)))
+        t.at("one centimetre", FadeIn(T("sensor: ± 1 cm", 3.3, -.6, 50, MEAS)))
+
+    def p_break_10(self, t):
+        self.show([], rt=.2)
+        t.at("should be one centimetre", FadeIn(T("place, should be:  ± 1 cm", 0, 2.1, 48, GREEN)))
+        t.at("gives us zero", FadeIn(T("short formula:  ± 0", 0, 1.2, 48, RED)))
+        m = self.mat2([["0", "0"], [r"0.0000076", "0.19"]], (0, -.7), size=84, pre=r"\mathbf P^+ = ")
+        t.at("one of the corners", FadeIn(m))
+        t.at("a bit negative", FadeIn(T("negative in one direction!", 0, -2.3, 44, RED)))
+
+    def p_break_11(self, t):
+        self.show([], rt=.2)
+        t.at("Two almost equal numbers", FadeIn(a := self.mono("10000.00", 0, 1.7, 64)), FadeIn(self.mono("− 10000.00", 0, .8, 64).align_to(a, RIGHT)), FadeIn(Line([-2.6, .3, 0], [2.0, .3, 0], color=WHITE, stroke_width=5)))
+        t.at("the digits were gone", FadeIn(self.mono("0", 0, -.2, 64, RED).align_to(a, RIGHT)))
+        t.at("Cholesky factor", FadeIn(self.mono("cholesky(P)  → error", 0, -1.7, 48, RED)))
+
+    def p_break_12(self, t):
+        self.show([], rt=.2)
+        t.at("gives us one centimetre", FadeIn(T("Joseph form:  ± 1 cm", 0, 1.9, 52, GREEN)))
+        t.at("a few more multiplications", FadeIn(T("costs a few more multiplications", 0, .8, 44, GREY_A)))
+        t.at("can't be negative", FadeIn(T("adds only things that can't be negative", 0, -.2, 44)))
+        t.at("not impossible", FadeIn(T("harder to break, but not impossible", 0, -1.4, 44, MEAS)))
+
+    def p_break_13(self, t):
+        self.show([], rt=.2)
+        t.at("a square root of it", FadeIn(tex(r"\mathbf P = \mathbf W\,\mathbf W^T", size=110, color=EST).move_to([0, 1.2, 0])), FadeIn(T("store the square root W, not P", 0, .1, 42)))
+        t.at("James Potter", FadeIn(T("Potter's filter: Apollo", 0, -1.2, 46, MEAS)))
+        t.at("the Orion capsule", FadeIn(T("the same idea today: Orion", 0, -2.1, 46, GREEN)))
+
+    def p_break_14(self, t):
+        self.show([], rt=.2)
+        t.at("The estimate can look fine", FadeIn(tex(r"\hat{\mathbf x}\ \text{looks fine}", size=80, color=GREEN).move_to([-3.2, 1.4, 0])))
+        t.at("P is already nonsense", FadeIn(tex(r"\mathbf P\ \text{is nonsense}", size=80, color=RED).move_to([3.2, 1.4, 0])))
+        t.at("the next gain is bad", FadeIn(arrow2([3.2, .8, 0], [3.2, 0, 0], RED)), FadeIn(tex(r"\text{bad}\ \mathbf K", size=80, color=RED).move_to([3.2, -.6, 0])))
+        t.at("use the Joseph form", FadeIn(T("In your filter: the Joseph form", 0, -2.1, 48, EST)))
+
+    # ============================================================ 8 - the same as least squares
+    def pts(self, P, n=8, color=MEAS):
+        return VGroup(*[Dot(P(k + 1, YM[k]), radius=.12, color=color) for k in range(n)])
+
+    def ln(self, P, k, color=EST, sw=7, x1=None):
+        """The line that the filter believes after point k (counted from 1)."""
+        h, b = MAR[k - 1]
+        x1 = k if x1 is None else x1
+        return Line(P(0, h - b * k), P(x1, h + b * (x1 - k)), color=color, stroke_width=sw)
+
+    def p_same_1(self, t):
+        self.show([], rt=.2)
+        t.at("you lose nothing", FadeIn(T("“You lose nothing.”", 0, 1.2, 60)))
+        t.at("let's test it", FadeIn(T("Really?", 0, -.5, 60, RED)))
+
+    def p_same_2(self, t):
+        g, P = self.table()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("One, one, two", LaggedStart(*[FadeIn(d) for d in self.pts(P)], lag_ratio=.4), rt=2.6)
+        t.at("we got a line", Create(self.ln(P, 8, WHITE)), FadeIn(T("least squares", 4.3, 1.4, 42)))
+        t.at("two thirds", FadeIn(tex(r"b = \tfrac{2}{3}", size=80).move_to([4.3, .2, 0])))
+
+    def p_same_3(self, t):
+        self.show([], rt=.2)
+        t.at("the height of the marble", FadeIn(tex(r"\mathbf x = \begin{bmatrix}\text{height}\\ \text{slope}\end{bmatrix}", size=76, color=EST).move_to([-3.6, .7, 0])))
+        t.at("adds the slope", FadeIn(self.m2(F2, 1.6, .7, r"\mathbf F", PRED, size=76)))
+        t.at("Q is zero", FadeIn(tex(r"\mathbf Q = 0", size=76, color=WIND).move_to([5.0, .7, 0])))
+
+    def said(self, k, y=.6, c=EST):
+        return VGroup(T(f"after point {k}", 4.3, y + .9, 38, GREY_A), T(f"slope {MAR[k - 1, 1]:.2f}", 4.3, y, 50, c))
+
+    def p_same_4(self, t):
+        g, P = self.table()
+        self.show([FadeIn(g)], rt=.4)
+        t.at("a huge P", FadeIn(q := T("P: huge", 4.3, 1.5, 44, CLOUD)))
+        t.at("After the first point", FadeIn(self.pts(P, 1)), FadeOut(q), FadeIn(w := T("slope: no idea", 4.3, .6, 42, GREY_A)))
+        t.at("After the second", FadeIn(self.pts(P, 2)[1]), Create(self.ln(P, 2, x1=8.8)), FadeOut(w), FadeIn(self.said(2)))
+
+    def p_same_5(self, t):
+        g, P = self.table()
+        old = self.ln(P, 2, GREY_C, 4, 8.8)
+        self.show([FadeIn(g), FadeIn(self.pts(P, 2)), FadeIn(old)], rt=.4)
+        prev, lab = old, None
+        for k, cue in ((3, "the slope jumps up"), (4, "Zero point seven"), (5, "Zero point six")):
+            new, s = self.ln(P, k, x1=8.8), self.said(k)
+            t.at(cue, FadeIn(self.pts(P, k)[k - 1]), *([prev.animate.set_stroke(GREY_C, 4)] if k > 3 else []), FadeIn(new), *([FadeOut(lab)] if lab else []), FadeIn(s))
+            prev, lab = new, s
+
+    def p_same_6(self, t):
+        g, P = self.table()
+        self.show([FadeIn(g), FadeIn(self.pts(P, 7)), FadeIn(self.ln(P, 7, x1=8.8)), FadeIn(s := self.said(7))], rt=.4)
+        t.at("the last one", FadeIn(self.pts(P, 8)[7]), Flash(P(8, 6), color=MEAS))
+        t.at("close to two thirds", FadeOut(s), FadeIn(T("2/3 ?", 4.3, .6, 60, RED)))
+
+    def p_same_7(self, t):
+        g, P = self.table()
+        self.show([FadeIn(g), FadeIn(self.pts(P, 8)), FadeIn(self.ln(P, 8, WHITE, 14, 8.8))], rt=.4)
+        t.at("It's two thirds", Create(self.ln(P, 8, EST, 6, 8.8)), FadeIn(T("slope 0.667", 4.4, 1.6, 46, EST)))
+        t.at("the height is", FadeIn(Circle(.25, color=EST, stroke_width=6).move_to(P(8, MAR[7, 0]))), FadeIn(T("height 5.33", 4.4, .8, 46, EST)))
+        t.at("It is the answer", FadeIn(T("= least squares", 4.4, -.5, 44)))
+
+    def p_same_8(self, t):
+        g, P = self.table()
+        self.show([FadeIn(g), FadeIn(self.pts(P, 8, GREY_B))], rt=.4)
+        t.at("one line for the whole time", Create(self.ln(P, 8, WHITE)), FadeIn(T("least squares", 4.4, 1.6, 42)))
+        t.at("an answer for each moment", LaggedStart(*[FadeIn(Dot(P(k + 1, MAR[k, 0]), radius=.13, color=EST)) for k in range(8)], lag_ratio=.3), FadeIn(T("the filter,", 4.4, .3, 42, EST)), FadeIn(T("at each moment", 4.4, -.3, 42, EST)), rt=2)
+
+    def p_same_9(self, t):
+        self.show([FadeIn(arrow2([-5.8, .6, 0], [5.8, .6, 0], EST, sw=8)), FadeIn(T("filter", -4.4, 1.3, 46, EST))], rt=.5)
+        t.at("go back once more", FadeIn(arrow2([5.8, -.6, 0], [-5.8, -.6, 0], PRED, sw=8)))
+        t.at("called smoothing", FadeIn(T("smoothing", 4.0, -1.3, 46, PRED)))
+        t.at("lecture four", FadeIn(T("lecture 4", 0, -2.3, 40, GREY_A)))
+
+    def p_same_10(self, t):
+        self.show([], rt=.2)
+        t.at("has to pass this test", FadeIn(T("your filter", -3.3, 1.2, 52, EST)), FadeIn(T("least squares", 3.3, 1.2, 52)), FadeIn(tex(r"\overset{?}{=}", size=120).move_to([0, 1.3, 0])))
+        t.at("seven or eight digits", FadeIn(T("the same 7 or 8 digits", 0, -.5, 46, GREEN)))
+        t.at("one index wrong", FadeIn(T("one wrong index, and it fails", 0, -1.6, 44, RED)))
+
+    # ============================================================ 9 - listen to the surprises
+    def innov(self, A, o=(-6.0, -2.2), w=11.8, h=4.3, m=14, name="surprise (m)"):
+        g, P = self.chart(o, w, h, (0, 61), (-m, m), None, name, 34)
+        k = np.arange(1, len(A) + 1)
+        b = Polygon(*[P(i, 2 * s) for i, s in zip(k, A[:, 1])], *[P(i, -2 * s) for i, s in zip(k[::-1], A[::-1, 1])], stroke_width=0, fill_color=RED, fill_opacity=.22)
+        return g, P, b, VGroup(*[Dot(P(i, v), radius=.09, color=MEAS) for i, v in zip(k, A[:, 0])])
+
+    def p_white_1(self, t):
+        b, a = self.flow((("measurements",), ("filter",), ("$\\hat{\\mathbf x},\\ \\mathbf P",)), y=.9, colors=[MEAS, WHITE, EST], w=3.5, size=34)
+        self.show([FadeIn(b), FadeIn(a)], rt=.5)
+        t.at("it's healthy", FadeIn(T("healthy?", 0, -.9, 54, RED)))
+        t.at("nobody tells you the truth", FadeIn(T("no truth on board", 0, -2.0, 44, GREY_A)))
+
+    def p_white_2(self, t):
+        g, P, b, d = self.innov(GOOD)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("draw all these surprises", LaggedStart(*[FadeIn(q) for q in d], lag_ratio=.08), rt=3)
+        t.at("around them", FadeIn(b), FadeIn(tex(r"\pm 2\sqrt{\mathbf S}", size=56, color=RED).move_to([4.6, 2.35, 0])))
+
+    def p_white_3(self, t):
+        g, P, b, d = self.innov(GOOD)
+        self.show([FadeIn(g), FadeIn(b), FadeIn(d)], rt=.4)
+        t.at("inside this band", FadeIn(T("about 95 of 100 inside", 3.0, 2.35, 40, RED)))
+        t.at("There's no pattern", FadeIn(T("no pattern: white", 0, -2.6, 42, GREEN)))
+
+    def p_white_4(self, t):
+        g, P = self.chart((-6.0, -1.9), 11.8, 3.4, (0, 21), (-4, 4), None, "surprise", 34)
+        v = [2, 3.1, 2.6, 2.2, 1.4, -1.6, -2.4, -3.0, -2.2, -1.3, 1.5, 2.8, 3.0, 2.3, 1.2]
+        d = [Dot(P(k + 1, x), radius=.14, color=MEAS) for k, x in enumerate(v)]
+        self.show([FadeIn(g)], rt=.4)
+        t.at("five positive surprises", *[FadeIn(q) for q in d[:5]])
+        t.at("five negative ones", *[FadeIn(q) for q in d[5:10]])
+        t.at("five positive ones again", *[FadeIn(q) for q in d[10:]])
+        t.at("What would you do", FadeIn(T("and now?", P(18, 0)[0], .9, 48, RED)))
+
+    def p_white_5(self, t):
+        self.show([], rt=.2)
+        t.at("I can guess the next one", FadeIn(T("If you can guess the next surprise,", 0, 1.9, 48)))
+        t.at("the filter could have done", FadeIn(T("the filter could have done it too.", 0, 1.1, 48)))
+        t.at("only the really new part", FadeIn(T("only the new part is left", 0, -.5, 48, GREEN)))
+        t.at("called innovation", FadeIn(T("= innovation", 0, -1.5, 56, RED)))
+
+    def p_white_6(self, t):
+        g, P = self.chart((-6.0, .2), 11.6, 2.1, (0, 61), (0, float(SICK[:, 2:].max()) + 8), None, "place", 32)
+        k = np.arange(1, 61)
+        g2, P2, b, d = self.innov(SICK, (-6.0, -2.9), 11.6, 2.4, float(abs(SICK[:, 0]).max()) + 2, "surprise")
+        self.show([FadeIn(g)], rt=.4)
+        t.at("in long waves", Create(self.curve(P, k, SICK[:, 2], TRUTH, 6)), FadeIn(T("the boat", .4, 2.55, 36, TRUTH)))
+        t.at("The estimate still looks", Create(self.curve(P, k, SICK[:, 3], EST, 4)), FadeIn(T("the estimate", 3.6, 2.55, 36, EST)))
+        t.at("look at the surprises", FadeIn(g2), FadeIn(b), FadeIn(d))
+
+    def p_white_7(self, t):
+        self.show([], rt=.2)
+        t.at("You need the surprises", FadeIn(T("no truth needed,", 0, 1.6, 50)), FadeIn(T("only the surprises, and patience", 0, .8, 50, MEAS)))
+        t.at("lecture four", FadeIn(T("lecture 4: a test with limits", 0, -1.0, 46, EST)))
+
+    def p_white_8(self, t):
+        self.show([FadeIn(arrow2([-6, -.6, 0], [6, -.6, 0], GREY_B, sw=5)), FadeIn(VGroup(*[VGroup(Line([x, -.8, 0], [x, -.4, 0], color=GREY_A, stroke_width=6), txt(f"{k} s", 36, GREY_A).move_to([x, -1.2, 0])) for k, x in enumerate((-4.5, -1.5, 1.5, 4.5))]))], rt=.4)
+        t.at("Which measurement", FadeIn(d := Dot([-1.5, 1.2, 0], radius=.18, color=MEAS)), FadeIn(T("measured at 1 s", -1.5, 1.8, 40, MEAS)))
+        t.at("may come late", FadeIn(q := Dot([4.5, .1, 0], radius=.18, color=RED)), FadeIn(CurvedArrow(np.array([-1.2, 1.2, 0]), np.array([4.4, .4, 0]), angle=-.7, color=RED, stroke_width=6)), FadeIn(T("arrives at 3 s", 4.6, 1.6, 40, RED)))
+        t.at("the wrong second", FadeIn(T("Which second does it belong to?", 0, -2.3, 44)))
+
+    def p_white_9(self, t):
+        self.show([], rt=.2)
+        g = VGroup(self.card(["k = 0", "the start"], np.array([-4.7, .5, 0]), w=2.8, size=38, color=EST))
+        t.at("The number zero", FadeIn(g))
+        c = [VGroup(self.card([f"k = {k}", T("predict", 0, 0, 38, PRED), T("update", 0, 0, 38, MEAS)], np.array([x, .5, 0]), w=2.8, size=38)) for k, x in ((1, -1.1), (2, 2.4))]
+        t.at("for each step", FadeIn(c[0]), FadeIn(c[1]), FadeIn(arrow2([-3.2, .5, 0], [-2.6, .5, 0], WHITE)), FadeIn(arrow2([.4, .5, 0], [.95, .5, 0], WHITE)), FadeIn(T("…", 4.9, .5, 60)))
+        t.at("Read it before", FadeIn(T("the indexing rule: read it first", 0, -1.8, 46)))
+
+    def p_white_10(self, t):
+        g, P, b, d = self.innov(GOOD, (-6.0, -2.0), 11.8, 3.0)
+        self.show([FadeIn(b), FadeIn(d)], rt=.4)
+        t.at("sound like noise", FadeIn(T("noise: good", -3.0, 2.0, 50, GREEN)))
+        t.at("hear a melody", FadeIn(T("a melody: look for the mistake", 2.2, -2.5, 42, RED)))
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        self.show([], rt=.2)
+        t.at("The past fits", FadeIn(tex(r"\hat{\mathbf x},\ \mathbf P", size=130, color=EST).move_to([0, 1.0, 0])))
+        t.at("just one more measurement", FadeIn(T("the old estimate = one more measurement", 0, -.9, 46)))
+
+    def p_recap_2(self, t):
+        self.show([], rt=.2)
+        t.at("First beat, predict", FadeIn(T("predict", 0, 2.3, 54, PRED)))
+        t.at("The estimate goes", FadeIn(tex(r"\hat{\mathbf x}^- = \mathbf F\,\hat{\mathbf x}^+", size=74).move_to([-3.9, .9, 0])))
+        t.at("P goes through F", FadeIn(tex(r"\mathbf P^- = \mathbf F\,\mathbf P^+\mathbf F^T + \mathbf Q", size=74).move_to([2.7, .9, 0])))
+        o, q = (-.6, -1.4), (.6, -1.4)
+        t.at("The cloud leans over", FadeIn(self.ell(o, .6, P0, GREY_B, 2, dashed=True)), FadeIn(self.ell(q, .6, PM, PRED, 2, fill=.2)))
+
+    def p_recap_3(self, t):
+        self.show([], rt=.2)
+        t.at("Second beat, update", FadeIn(T("update", 0, 2.3, 54, MEAS)))
+        t.at("A part of this surprise", FadeIn(tex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + \mathbf K\,(\mathbf z - \mathbf H\,\hat{\mathbf x}^-)", size=84).move_to([0, .9, 0])))
+        o = np.array([-.8, -1.4])
+        t.at("The cloud shrinks", FadeIn(self.ell(o, .6, PM, PRED, 2, dashed=True)), FadeIn(self.ell(o + .6 * (XP - XM), .6, PP, EST, 2, fill=.35)))
+
+    def p_recap_4(self, t):
+        self.show([], rt=.2)
+        t.at("the Joseph form", FadeIn(T("P stays a covariance: Joseph form", 0, .9, 48, EST)))
+        t.at("listen to the surprises", FadeIn(T("the surprises: noise, no melody", 0, -.5, 48, MEAS)))
+
+    def p_recap_5(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("the filter in four functions", "your filter: 4 functions", EST), ("derivation D three", "D3: the best gain", WHITE), ("In D four", "D4: the true variance for any gain", WHITE), ("run your own filter", "your own filter, with wind and without", MEAS)], y=1.9, dy=1.1, size=46)
+        t.at("Play with it", FadeIn(self.mono("gnclab check m05.L2", 0, -2.5, 40, GREEN)))
+
+    def p_recap_6(self, t):
+        self.show([], rt=.2)
+        t.at("F and Q fell", FadeIn(tex(r"\mathbf F,\ \mathbf Q", size=130).move_to([0, 1.3, 0])))
+        t.at("where do they come from", FadeIn(T("Where do they come from?", 0, -.4, 50, RED)))
+        t.at("ten times per second", FadeIn(T("10 times per second: the same Q?", 0, -1.5, 46)))
+
+    def p_recap_7(self, t):
+        g, P = self.chart((-6.0, -1.6), 5.4, 3.2, (0, 10), (0, 10))
+        x = np.linspace(0, 9.5, 80)
+        y = 1.5 + .75 * x + 1.1 * np.sin(.8 * x)
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Physics doesn't come in steps", Create(self.curve(P, x, y, EST, 7)))
+        t.at("differential equations", FadeIn(tex(r"\dot{\mathbf x} = \dots", size=90, color=EST).move_to([3.4, 1.4, 0])))
+        t.at("a clean F", FadeIn(arrow2([3.4, .6, 0], [3.4, -.3, 0], WHITE)), FadeIn(tex(r"\mathbf F,\ \mathbf Q", size=100).move_to([3.4, -1.1, 0])))
+        t.at("lecture three", FadeIn(T("lecture 3", 3.4, -2.3, 46, MEAS)))

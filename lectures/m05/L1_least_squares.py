@@ -145,15 +145,6 @@ def run_of(P, ok):
 class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
     # ============================================================ shared pictures
-    def table(self, o=(-6.0, -2.55), w=7.4, h=4.6, xr=(0, 9), yr=(0, 7), ticks=(2, 4, 6, 8), yt=(2, 4, 6)):
-        g, P = self.chart(o, w, h, xr, yr)
-        for x in ticks:
-            g.add(txt(str(x), 30, GREY_B).move_to(P(x, yr[0]) + .33 * DOWN))
-        for y in yt:
-            g.add(txt(str(y), 30, GREY_B).move_to(P(xr[0], y) + .33 * LEFT))
-        g.add(txt("x", 34, GREY_B).move_to(P(xr[1], yr[0]) + .33 * DOWN), txt("y", 34, GREY_B).move_to(P(xr[0], yr[1]) + .33 * LEFT))
-        return g, P
-
     def pts(self, P, y=YM, color=MEAS, r=.11):
         return VGroup(*[Dot(P(a, b), radius=r, color=color) for a, b in zip(XM, y)])
 
