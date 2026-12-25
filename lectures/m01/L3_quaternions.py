@@ -19,29 +19,10 @@ import numpy as np
 from scipy.spatial.transform import Rotation as _Rot
 
 from gnclab.lecture_anim import course_map
+from gnclab.lecture_attitude import *
 from gnclab.lecture_kit import *
 
 # ---------------------------------------------------------------------------- numbers
-D = DEGREES
-CS = BLUE_B                                                      # colour of the scalar part; the vector part is VEC
-
-
-def Q(e, a):
-    """Quaternion of a turn by a about e, scalar last (M&C Eq. 2.124)."""
-    return np.append(unit(e) * np.sin(a / 2), np.cos(a / 2))
-
-
-def A_q(q):
-    """Attitude matrix (M&C Eq. 2.125, first line)."""
-    v, s = q[:3], q[3]
-    return (s * s - v @ v) * np.eye(3) - 2 * s * skew(v) + 2 * np.outer(v, v)
-
-
-def then(first, second):
-    """The quaternion of two turns, from an independent library (scipy: active, Hamilton order)."""
-    return (_Rot.from_quat(first) * _Rot.from_quat(second)).as_quat()
-
-
 E_BOOK = unit([1, -1, 1])
 Q_BOOK = Q(E_BOOK, 120 * D)
 A_13 = R3(90 * D) @ R1(90 * D)                                   # first about axis 1, then about axis 3
@@ -89,99 +70,10 @@ def _settle(a, sign=False, kp=1.0, kd=2.0, dt=0.01):
 # with the opposite sign, the controller goes from the half angle 190 degrees to 360 degrees: 340 degrees of turn
 assert _settle(20) == 0 and _settle(380) == 720 and _settle(380, sign=True) == 360
 
-GH = r"\tfrac{\varphi}{2}"
 
 
-def flat(o, L, a):
-    return np.asarray(o) + L * np.array([np.cos(a), np.sin(a), 0])
+class Lecture(AttitudePictures, ScriptedLecture):
 
-
-def qcol(vals, size=MT, d=2, name=None):
-    """A quaternion as a column: vector part yellow, scalar part blue."""
-    g = Grid([[v] for v in vals], size=size, d=d)
-    for k in range(3):
-        g.e[k][0].set_color(VEC)
-    g.e[3][0].set_color(CS)
-    if name is None:
-        return g
-    return VGroup(tex(name + " =", size=size + 4), g).arrange(RIGHT, buff=0.2)
-
-
-class Lecture(ScriptedLecture):
-
-    # ============================================================ small shared pictures
-    def book_pic(self, getR, c=(-3.4, -0.3), s=1.75, labels=True, live=True):
-        v = View(-62, 30).at(c, s)
-        b = book(v, getR, 0.8, live=live)
-        ax = frame3(v, lambda: 1.15 * np.asarray(getR()), BLAB if labels else [None] * 3, AXES, live=live, sw=6)
-        return v, b, ax
-
-    def spin_pic(self, a, c=(-4.4, -0.3), s=1.5, craft=True):
-        """A frame that turns about the vertical axis by the tracker a (degrees)."""
-        v = View(25, 26).at(c, s)
-        getR = lambda: R3(a.get_value() * D)  # noqa: E731
-        N = frame3(v, lambda: 1.2 * np.eye(3), [None] * 3, [GREYN] * 3, live=False, sw=6)
-        B = frame3(v, lambda: 1.2 * getR(), [BLAB[0], BLAB[1], None], AXES)
-        sc = spacecraft(v, getR, 0.85) if craft else VGroup()
-        return v, N, B, sc
-
-    def circle_q(self, o=(1.2, -0.3, 0), R=1.9, names=True):
-        o = np.array(o, float)
-        g = VGroup(Line(o + (R + .45) * LEFT, o + (R + .45) * RIGHT, color=GREY_B, stroke_width=4),
-                   Line(o + (R + .4) * DOWN, o + (R + .4) * UP, color=GREY_B, stroke_width=4),
-                   Circle(R, color=GREY_B, stroke_width=4).move_to(o))
-        if names:
-            g.add(tex(r"q_4", color=CS, size=MS).next_to(o + (R + .45) * RIGHT, RIGHT, buff=0.12),
-                  tex(r"\mathbf q_v", color=VEC, size=MS).next_to(o + (R + .4) * UP, RIGHT, buff=0.15))
-        return o, R, g
-
-    def point(self, o, R, half_deg, color=WHITE, arms=True):
-        p = flat(o, R, half_deg * D)
-        g = VGroup()
-        if arms:
-            if abs(p[0] - o[0]) > 0.04:
-                g.add(Line(o, [p[0], o[1], 0], color=CS, stroke_width=10))
-            if abs(p[1] - o[1]) > 0.04:
-                g.add(Line([p[0], o[1], 0], p, color=VEC, stroke_width=10))
-        return g.add(Line(o, p, color=color, stroke_width=5), Dot(p, radius=0.14, color=color))
-
-    def live_q(self, a, at, size=MT, e=(0, 0, 1)):
-        return always_redraw(lambda: qcol(Q(e, a.get_value() * D), size=size).move_to(at))
-
-    def live_deg(self, a, at, size=52, pre=r"\varphi ="):
-        ref = MathTex(pre, r"0^\circ", font_size=size).move_to(at)
-        l, y = ref[0].get_left() + 0.25 * LEFT, ref[1].get_bottom()[1]
-        x = ref[1].get_left()[0] - 0.1
-
-        def make():
-            n = tex(rf"{round(a.get_value())}^\circ", size=size)
-            return VGroup(ref[0].copy().move_to(l, aligned_edge=LEFT), n.move_to([x, y, 0], aligned_edge=DL))
-        return always_redraw(make)
-
-    def bars(self, vals, x0=1.2, y0=-2.0, h=3.6, dx=1.25, colors=None, names=None, w=0.75, nums=True):
-        g = VGroup()
-        for k, x in enumerate(vals):
-            c = (colors or [VEC, VEC, VEC, CS])[k]
-            b = Rectangle(width=w, height=max(0.03, h * x), color=c, fill_color=c, fill_opacity=0.85, stroke_width=2)
-            b.move_to([x0 + k * dx, y0, 0], aligned_edge=DOWN)
-            n = tex((names or [f"q_{i}^2" for i in range(1, 5)])[k], size=MS, color=c).move_to([x0 + k * dx, y0 - 0.42, 0])
-            u = tex(f"{x:.2f}", size=MS).next_to(b, UP, buff=0.12) if nums else VGroup()
-            g.add(VGroup(b, n, u))
-        return g
-
-    def stop(self, *mobs):
-        for m in mobs:
-            for f in m.get_family():
-                f.clear_updaters()
-
-    def goals(self, t, rows, cues, head=None, size=34, buff=0.6):
-        r = column(*[txt(f"{k}   {s}", size) for k, s in enumerate(rows, 1)], buff=buff).move_to([0, -0.5 if head else -0.1, 0])
-        for m in r:
-            m[0].set_color(VEC)
-        self.show([FadeIn(txt(head, 38, weight="BOLD").move_to([0, 2.3, 0]))] if head else [], rt=0.8 if head else 0.3)
-        for m, w in zip(r, cues):
-            t.at(w, FadeIn(m, shift=0.3 * RIGHT), rt=0.7)
-        return r
 
     # ============================================================ opening
     def sky(self, n=34, seed=5, x=(-6.4, 6.4), y=(-2.9, 2.7)):
@@ -317,21 +209,6 @@ class Lecture(ScriptedLecture):
         t.at("You need the axis", FadeIn(a))
         t.at("and you need the angle", FadeIn(c))
         t.at("four numbers would be", FadeIn(txt("3 + 1 = 4", 60).move_to([RX, -1.0, 0]), scale=1.2))
-
-    def q_def(self, size=72, at=(RX, 0.2, 0)):
-        """q = [e sin(phi/2); cos(phi/2)] with reachable parts."""
-        r1 = MathTex(r"\mathbf e", r"\,\sin", GH, font_size=size)
-        r2_ = MathTex(r"\cos", GH, font_size=size)
-        r1[0].set_color(VEC), r2_[0].set_color(CS)
-        r2_.next_to(r1, DOWN, buff=0.45)
-        body = VGroup(r1, r2_)
-        w, h = body.width / 2 + 0.25, body.height / 2 + 0.22
-        c = body.get_center()
-        br = VGroup(*[VMobject(color=WHITE, stroke_width=5).set_points_as_corners(
-            [c + [s * (w - .2), h, 0], c + [s * w, h, 0], c + [s * w, -h, 0], c + [s * (w - .2), -h, 0]]) for s in (-1, 1)])
-        lhs = tex("q =", size=size).next_to(br, LEFT, buff=0.25)
-        g = VGroup(lhs, br, r1, r2_).move_to(at)
-        return g
 
     def p_half_3(self, t):
         self.qd = f = self.q_def(84, (0, 0.3, 0))
@@ -513,6 +390,7 @@ class Lecture(ScriptedLecture):
         h = [txt(s, 36, c, weight="BOLD") for s, c in (("quaternion", VEC), ("matrix", GREY_B))]
         rows = [("4 numbers", "1 condition", "4 − 1 = 3"), ("9 numbers", "6 conditions", "9 − 6 = 3")]
         cols = VGroup(*[VGroup(hh, *[txt(s, 34) for s in r]).arrange(DOWN, buff=0.5).move_to([x, 0.5, 0]) for hh, r, x in zip(h, rows, (-3.4, 3.4))])
+        self.level(*cols)
         self.show([FadeIn(cols[0][:3])])
         t.at("Four minus one", FadeIn(cols[0][3]))
         t.at("The matrix had nine", FadeIn(cols[1]))
@@ -589,12 +467,6 @@ class Lecture(ScriptedLecture):
             y = 0.75 - 1.35 * k
             t.at(w1, FadeIn(tex(a, size=56, color=c).move_to([-3.4, y, 0])), Indicate(f[k + 2], color=WHITE), rt=0.8)
             t.at(w2, GrowArrow(arrow2([-1.3, y, 0], [0.5, y, 0], WHITE, 6)), FadeIn(tex(b, size=56, color=c).move_to([3.2, y, 0])), rt=0.9)
-
-    def q_form(self, y, size=60):
-        f = MathTex("A(q)", "=", r"(q_4^2 - \lVert\mathbf q_v\rVert^2)\,I", r"\;-\;2\,q_4\,[\mathbf q_v\times]", r"\;+\;2\,\mathbf q_v\,\mathbf q_v^T", font_size=size)
-        for k, c in ((2, C1), (3, C2), (4, C3)):
-            f[k].set_color(c)
-        return f.move_to([0, y, 0])
 
     def p_matrix_5(self, t):
         f = self.q_form(1.3, 62)
@@ -770,19 +642,8 @@ class Lecture(ScriptedLecture):
         off = VGroup(*[M.e[i][j] for i in range(3) for j in range(3) if i != j])
         t.at("The entries beside", off.animate.set_color(CS), FadeIn(txt("signs", TX, CS).move_to([-3.4, -1.6, 0])))
 
-    def _flow(self, items, y=0.6, colors=None, w=3.4, size=32):
-        g = VGroup()
-        n = len(items)
-        for k, s in enumerate(items):
-            c = (colors or [WHITE] * n)[k]
-            b = RoundedRectangle(width=w, height=1.7, corner_radius=0.2, color=c, stroke_width=5)
-            lab = VGroup(*[txt(x, size, c) if not x.startswith("$") else tex(x[1:], size=52, color=c) for x in s]).arrange(DOWN, buff=0.18)
-            g.add(VGroup(b, lab).move_to([(k - (n - 1) / 2) * (w + 1.2), y, 0]))
-        ar = VGroup(*[arrow2(g[k].get_right() + 0.1 * RIGHT, g[k + 1].get_left() + 0.1 * LEFT, WHITE) for k in range(n - 1)])
-        return g, ar
-
     def p_back_3(self, t):
-        g, ar = self._flow((("from the trace:", "$q_4"), ("divide by", "$q_4"), ("the other three", "$q_1,\\,q_2,\\,q_3")))
+        g, ar = self.flow((("from the trace:", "$q_4"), ("divide by", "$q_4"), ("the other three", "$q_1,\\,q_2,\\,q_3")))
         self.show([FadeIn(txt("the shortcut", 38, VEC).move_to([0, 2.3, 0]))], rt=0.6)
         t.at("First compute q four", FadeIn(g[0]))
         t.at("Then divide", GrowArrow(ar[0]), FadeIn(g[1]))
@@ -957,20 +818,6 @@ class Lecture(ScriptedLecture):
         t.at("where they put", FadeIn(txt("scalar first or last?", 38).move_to([3.3, -1.1, 0])))
 
     # ============================================================ 7 attitude error
-    def dial(self, o=(-3.4, -0.2, 0), R=2.2):
-        """The spacecraft from above. Angles are counted from the right, counterclockwise."""
-        o = np.array(o, float)
-        return o, R, Circle(R, color=GREY_D, stroke_width=4).move_to(o)
-
-    def hand(self, o, L, deg, color, sw=9, dashed=False):
-        p = flat(o, L, deg * D)
-        return DashedLine(o, p, color=color, stroke_width=sw, dash_length=0.15) if dashed else arrow2(o, p, color, sw, 0.3)
-
-    def craft_top(self, o, deg, k=1.0):
-        b = VGroup(Rectangle(width=0.9, height=0.7, color="#c9a24a", fill_color="#c9a24a", fill_opacity=1, stroke_width=2),
-                   Rectangle(width=0.35, height=0.4, color=GREY_A, fill_color=GREY_A, fill_opacity=1, stroke_width=2).move_to([0.6, 0, 0]),
-                   *[Rectangle(width=0.34, height=0.95, color="#2f5fb3", fill_color="#2f5fb3", fill_opacity=1, stroke_width=2).move_to([0, s * 0.85, 0]) for s in (-1, 1)])
-        return b.scale(k).rotate(deg * D, about_point=ORIGIN).shift(o)
 
     def p_error_1(self, t):
         o, R, ring = self.dial()
@@ -1048,7 +895,7 @@ class Lecture(ScriptedLecture):
         t.at("The doubled vector part", FadeIn(f))
 
     def p_error_7(self, t):
-        g, ar = self._flow((("error", r"$\delta\mathbf q_v"), ("gain", r"$-\,k"), ("wheels", "torque")), y=1.0, colors=[RED, WHITE, GREEN], w=3.0)
+        g, ar = self.flow((("error", r"$\delta\mathbf q_v"), ("gain", r"$-\,k"), ("wheels", "torque")), y=1.0, colors=[RED, WHITE, GREEN], w=3.0)
         self.show([FadeIn(g[0])], rt=0.8)
         t.at("multiplies them by a gain", GrowArrow(ar[0]), FadeIn(g[1]))
         t.at("gives them to the wheels", GrowArrow(ar[1]), FadeIn(g[2]))
@@ -1127,7 +974,7 @@ class Lecture(ScriptedLecture):
         t.at("sweep across the Sun", FadeIn(txt("the Sun in the telescope", 36).move_to([RX, -1.0, 0])))
 
     def p_long_6(self, t):
-        g, ar = self._flow((("look at", r"$\delta q_4"), ("negative?",), ("change the", "sign of all four")), y=1.1, colors=[CS, WHITE, GREEN], w=3.3)
+        g, ar = self.flow((("look at", r"$\delta q_4"), ("negative?",), ("change the", "sign of all four")), y=1.1, colors=[CS, WHITE, GREEN], w=3.3)
         t.go("look at its last number")
         self.show([FadeIn(g[0])])
         t.at("If it is negative", GrowArrow(ar[0]), FadeIn(g[1]))

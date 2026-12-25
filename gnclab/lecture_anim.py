@@ -1126,9 +1126,11 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     dest = out / m
     dest.mkdir(parents=True, exist_ok=True)
     mp4 = dest / f"{les}.mp4"
-    # Re-encode for small size and fast start on phones.
+    # Re-encode for small size and fast start on phones. The long scripted lectures are speech from a
+    # 24 kHz mono pack: 64 kbit/s is enough, and 42 of them must fit into one app package (2 GiB limit).
+    rate = "64k" if getattr(cls, "script", None) else "96k"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(produced), "-c:v", "libx264", "-preset", "slow",
-                    "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
+                    "-crf", "28", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", rate, "-ac", "1",
                     "-movflags", "+faststart", str(mp4)], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2", "-i", str(mp4), "-frames:v", "1",
                     "-vf", "scale=640:360", "-q:v", "4", str(dest / f"{les}.jpg")], check=True)
