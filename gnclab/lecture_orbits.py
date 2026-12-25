@@ -13,10 +13,12 @@ from manim import (BLUE, DOWN, GREY_A, GREY_B, GREY_D, LEFT, ORIGIN, PI, RIGHT, 
 
 from gnclab.lecture_bodies import GOLD_, PANEL
 from gnclab.lecture_kit import View, arrow2, tex, txt, unit
+from gnclab.lecture_land import LAND_OUTLINES
 
 MU, RE = 398600.4418, 6378.137                    # km^3/s^2, km (Vallado, inside back cover)
 RC, VC = "#8fd0ff", "#6fe08a"
 EARTH, LAND = "#1f4f8f", "#3f78b8"
+GROUND = "#4f8a6b"                                 # the continents
 
 
 def T(s, x, y, size=36, c=WHITE, **kw):
@@ -143,8 +145,9 @@ def sat(at, k=1.0, turn=0.0):
 class OrbitPictures:
     """Methods for ScriptedLecture."""
 
-    def globe(self, o, R, view=None, turn=0.0, step=30):
-        """The Earth with its grid of parallels and meridians. Seen from the side unless a view is given."""
+    def globe(self, o, R, view=None, turn=0.0, step=30, land=False):
+        """The Earth with its grid of parallels and meridians. Seen from the side unless a view is given.
+        turn: the angle of Greenwich from the x axis. land: with the continents."""
         o = np.array([o[0], o[1], 0.0])
         v = view or View(20, 20)
         v = View(np.degrees(v.az), np.degrees(v.el)).at(o, R)
@@ -171,7 +174,29 @@ class OrbitPictures:
                     line = VMobject(color=LAND, stroke_width=2).set_points_as_corners(run)
                     line.audit_ok = True                                          # a thin background line, also behind a label
                     g.add(line)
+        if land:
+            g.submobjects[1:1] = self.land(v, turn)
         return g
+
+    def land(self, v, turn=0.0, color=GROUND):
+        """The continents on the side of the globe that can be seen."""
+        out = []
+        for P in LAND_OUTLINES:
+            P = np.radians(np.array(P, float))
+            step = np.roll(P, -1, 0) - P
+            step[:, 0] = (step[:, 0] + PI) % TAU - PI                              # the short way across the date line
+            q = np.concatenate([a + np.linspace(0, 1, max(2, int(np.hypot(*b) / .07)), endpoint=False)[:, None] * b for a, b in zip(P, step)])
+            x = np.stack([np.cos(q[:, 1]) * np.cos(q[:, 0] + turn), np.cos(q[:, 1]) * np.sin(q[:, 0] + turn), np.sin(q[:, 1])], 1)
+            d = x @ v.toward
+            if d.max() < .03:
+                continue
+            p = np.array([v.raw(y) for y in x])
+            n = np.linalg.norm(p, axis=1)
+            p = np.where((d < 0)[:, None], p / np.maximum(n, 1e-9)[:, None], p)    # the hidden part lies on the rim
+            m = Polygon(*(v.o + v.s * p), color=color, fill_color=color, fill_opacity=.9, stroke_width=0)
+            m.audit_ok = True
+            out.append(m)
+        return out
 
     def plate(self, v, normal, r0, r1, color, op=0.3, sw=0):
         """A flat ring around the centre of the view: (part behind the Earth, part in front of it)."""
@@ -244,4 +269,4 @@ class OrbitPictures:
         return g
 
 
-__all__ = ["MU", "RE", "RC", "VC", "EARTH", "LAND", "T", "HD", "Conic", "On", "InSpace", "sat", "OrbitPictures"]
+__all__ = ["MU", "RE", "RC", "VC", "EARTH", "LAND", "GROUND", "T", "HD", "Conic", "On", "InSpace", "sat", "OrbitPictures"]
