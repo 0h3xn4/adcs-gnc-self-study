@@ -674,7 +674,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
     def p_hill_6(self, t):
         self.show([HD("in metres")], rt=.3)
         t.at("eight point four metres", FadeIn(tex(r"0.0084\ \mathrm{km/s^2} = 8.4\ \mathrm{m/s^2}", size=60, color=VEC).move_to([0, 1.0, 0])))
-        t.at("exactly the pull of the Earth", FadeIn(tex(r"\frac{\mu}{r^2} = 8.4\ \mathrm{m/s^2}", size=60, color=POINT).move_to([0, -.6, 0])))
+        t.at("exactly the gravity of the Earth", FadeIn(tex(r"\frac{\mu}{r^2} = 8.4\ \mathrm{m/s^2}", size=60, color=POINT).move_to([0, -.6, 0])))
         t.at("two numbers from the map", FadeIn(T("two numbers from the map: enough", 0, -2.2, 42)))
 
     def peak(self):

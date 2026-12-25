@@ -459,7 +459,7 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
         self.show([FadeIn(g), FadeIn(sat(p, 1.6, .4)), FadeIn(arrow2(on.o, p, RC, 8, .26))], rt=.6)
         t.at("Only a torque", FadeIn(T("only a torque can change h", 3.4, 1.8, 36)))
         t.at("exactly along the arrow r", FadeIn(arrow2(p, p + 1.0 * unit(on.o - p), TC, 14, .36)))
-        t.at("has no lever arm", FadeIn(T("no lever arm: no torque", 3.4, .8, 36, TC)))
+        t.at("doesn't have a lever arm", FadeIn(T("no lever arm: no torque", 3.4, .8, 36, TC)))
         t.at("h stays as it is", FadeIn(self.num([H_, r"= \text{constant}"], {0: HC, 1: HC}, 72, (3.4, -.8))))
 
     def space(self, r=2.0, plate=False, c=(-3.2, -.45), s=1.1, front=True):

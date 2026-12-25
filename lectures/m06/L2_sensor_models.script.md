@@ -175,7 +175,7 @@ Why the half? Because a difference has two shaky ends. Both averages are uncerta
 In symbols, we call the length of a block tau. The average of a block is y bar. And sigma squared of tau is one half, times the average of the squared change. This is a function of tau. And that's the trick. We don't do it once. We do it for short blocks, and for long blocks, and for everything in between.
 
 [blocks.10 | normal | Wheeler et al. 2022, §II, p. 3, Eq. (4)]
-With long blocks, there's a small problem. In six hours, there are only six blocks of one hour. So you get five changes, and that's very little. But who says that a block has to start at the full hour? You can start at every second. Then you get more than fourteen thousand changes from the same record. That's called overlapping.
+With long blocks, there's a small problem. In six hours, there are only six blocks of one hour. So you get five changes, and that's very little. But who says that a block has to start at the full hour? You can start at every second. Then you get more than fourteen thousand changes from the same recording. That's called overlapping.
 
 [blocks.11 | normal | -]
 These fourteen thousand aren't independent, of course. They share most of their data. But they squeeze more out of your night, and you get them for free.
@@ -210,7 +210,7 @@ And now you see why this curve is so useful. The two things that were mixed up a
 And you can read off the numbers. For the noise, go to one second, on the falling line. The value there is N, and that's our sigma v. In our curve, it's one point zero. That's what we put in.
 
 [curve.9 | normal | Wheeler et al. 2022, §II, p. 4]
-For the wandering, there's a second number, and we call it K. That's our sigma u. You read it on the rising line. But not at one second. There's a special place for it, and you'll find it in your own derivation.
+For the wandering, there's a second number, and we call it K. That's our sigma u. You find it on the rising line. But not at one second. There's a special place for it, and you'll find it in your own derivation.
 
 [curve.10 | normal | Malkin 2016, §2, p. 5, Eq. (7) and Fig. 4]
 Many real curves also have a flat piece between the two slopes. This is called flicker noise. Our simple model doesn't have it. So if your measured valley is flat and wide, don't worry. It's the sensor that is richer than the model.
@@ -259,7 +259,7 @@ The accelerometer feels the floor, and not gravity. When you're calm, it gives y
 ## north | The compass and its own iron
 
 [north.1 | normal | M&C §4.5, pp. 135–136]
-So for the yaw, we need a second arrow, and it must not point straight up. The magnetic field of the earth is a good one. A magnetometer measures it, in its own three axes. If you know from a map how the field should look here, you can compare.
+So for the yaw angle, we need a second arrow, and it must not point straight up. The magnetic field of the earth is a good one. A magnetometer measures it, in its own three axes. If you know from a map how the field should look here, you can compare.
 
 [north.2 | normal | M&C §4.5, p. 136]
 But a magnetometer isn't polite. It measures every magnetic field that it can find. The field of the earth, the field of the motors, the field of a steel screw next to it. And it adds them all up.
@@ -277,7 +277,7 @@ You turn the drone around, once in a full circle, and you draw what the sensor s
 That works for iron that stays the same. But the field of a motor changes with the current. On a satellite, people sometimes put the magnetometer on a long arm, far away from everything. And inside a building, with all the steel in the walls, a compass is only a weak witness.
 
 [north.7 | key | M&C §4.5, p. 136]
-A magnetometer measures the earth and your own vehicle together. So calibrate first, and only then use it as a compass.
+A magnetometer measures the earth and your own vehicle together. So calibrate first, and only then, trust it as a compass.
 
 ## stars | A camera for the stars
 
@@ -303,7 +303,7 @@ It's like a door. If you push it far from the hinge, a small turn is a long way.
 So how do we write this error? As a small turn. The measured quaternion is a small turn delta q, after the true one. And this small turn lives in the axes of the camera, because that's where the good and the bad directions are. Its three sigmas are two small ones, and a large one.
 
 [stars.8 | normal | M&C §6.1.3, p. 239]
-If you put the small turn on the other side of the product, it's a different sensor. Then the bad direction is fixed in the sky, and not in the camera. The numbers still look fine, so you won't notice it by accident. Test it.
+If you put the small turn on the other side of the product, it's a different sensor. Then the bad direction is fixed in the sky, and not in the camera. The numbers still look fine, so you won't notice it by accident. So always test that.
 
 [stars.9 | key | M&C §4.2.3, p. 128]
 A star tracker gives you everything at once, but not everything equally well. The weak direction is the turn around its own line of sight. And it turns with the camera.

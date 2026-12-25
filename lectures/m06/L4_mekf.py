@@ -467,7 +467,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         g = self.ring3()
         self.show([], rt=.2)
         t.at("Carry, correct", FadeIn(g))
-        t.at("Let's start with carry", FadeOut(g), FadeIn(self.ring3(0)))
+        t.at("The first step is carry", FadeOut(g), FadeIn(self.ring3(0)))
 
     def p_carry_2(self, t):
         self.show([], rt=.2)
@@ -628,7 +628,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(Dot(o, radius=.12))], rt=.4)
         t.at("gives us an arrow b", FadeIn(arrow2(o, o + L * u[1], SEE, sw=11)), FadeIn(tex(r"\mathbf b", size=76, color=SEE).move_to(o + (L + .5) * u[1])))
         t.at("we turn it with", FadeIn(tex(r"\hat{\mathbf b} = \mathbf A(\hat{\mathbf q})\,\mathbf r", size=92, color=MAP_).move_to([3.0, .4, 0])))
-        t.at("That's b hat", FadeIn(arrow2(o, o + L * u[0], MAP_, sw=11)), FadeIn(tex(r"\hat{\mathbf b}", size=76, color=MAP_).move_to(o + (L + .5) * u[0])))
+        t.at("We call that b hat", FadeIn(arrow2(o, o + L * u[0], MAP_, sw=11)), FadeIn(tex(r"\hat{\mathbf b}", size=76, color=MAP_).move_to(o + (L + .5) * u[0])))
 
     def p_look_2(self, t):
         o, u, L = self.gap()

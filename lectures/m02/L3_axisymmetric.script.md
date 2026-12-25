@@ -73,10 +73,10 @@ So the first two gyros show two waves. When one is at its peak, the other one go
 This wobble is called nutation. And the speed of the clock hand is the body nutation rate. We write it as lambda. It depends on the two moments and on the spin rate, and on nothing else. The size of the wobble doesn't matter. You'll find the formula yourself, in derivation D five. It takes only a few lines.
 
 [body.7 | question | M&C §3.3.4.1, p. 91]
-Here is something to think about first. What if all three moments are equal, as for a ball? What does the clock hand do then?
+Here is something to think about first. What if all three moments are equal, like in a ball? What does the clock hand do then?
 
 [body.8 | normal | M&C §3.3.4.1, p. 91]
-It stands still. For a ball, every axis is a principal axis. H and omega are always parallel, whichever way it turns, so there's nothing that could wobble. When you have your formula for lambda, try it with equal moments. If the result isn't zero, look for the mistake.
+It stands still. In a ball, every axis is a principal axis. H and omega are always parallel, whichever way it turns, so there's nothing that could wobble. When you have your formula for lambda, try it with equal moments. If the result isn't zero, look for the mistake.
 
 [body.9 | normal | M&C §3.3.4.1, p. 91]
 Now the direction. For a coin, the clock hand turns in the same sense as the spin. For a pencil, it turns in the opposite sense. In this course, lambda is positive when the hand turns to the right about plus b three. That means, the way your fingers curl when the thumb of your right hand points along b three.
@@ -117,7 +117,7 @@ How do you compute the angle theta? You know the component of H along the axis. 
 Let's take a coin, with a transverse moment of ten, and an axial moment of eighteen. It spins with zero point five, and the transverse rate is zero point six. Then H has nine along the axis, and six across. Its length is ten point eight. Nine divided by ten point eight is zero point eight three. So theta is thirty four degrees.
 
 [space.10 | question | -]
-Now the trap. The gyros give you omega, and omega also makes an angle with the axis. Can you take that angle for the nutation angle?
+And now, be careful. The gyros give you omega, and omega also makes an angle with the axis. Can you take that angle for the nutation angle?
 
 [space.11 | normal | M&C §3.3.4.1, pp. 92–93, Eqs. (3.106) and (3.114)]
 No. It's a different angle. Here's a pencil. Transverse moment ten, axial moment four. The spin is zero point five, and the transverse rate is zero point four. Omega is thirty nine degrees away from the axis. But the angular momentum has two along the axis and four across, and that makes sixty three degrees.
@@ -268,7 +268,7 @@ For a round body, this motion is regular. On board, the spin rate is constant, a
 If you push, H follows the torque, not the force. The larger your H, the more slowly it turns. That's the whole secret of the gyroscope.
 
 [recap.4 | normal | -]
-Now it's your turn. In derivation D five you find the speed of the clock hand, and in D six the speed of the cone. Then you write the exact solution. Take your time with the order of the matrices, because the rest of the module needs it.
+Now it's your turn. In derivation D five you find the speed of the clock hand, and in D six how fast the cone goes around. Then you write the exact solution. Take your time with the order of the matrices, because the rest of the module needs it.
 
 [recap.5 | normal | -]
 In the next lesson, we let the computer do the work. We'll ask how small the time steps must be, and how you can trust a result when there's no exact solution. And we'll meet the one torque that no satellite can escape, the torque that gravity makes. See you there.

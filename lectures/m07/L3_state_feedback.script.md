@@ -32,13 +32,13 @@ Now the idea. Give each of these four numbers its own gain. Multiply, add everyt
 Look at it with the eyes of the last lecture. The gain on the angle is a P. The gain on the speed of the angle is a D. And the hand has a P and a D as well. So it's like two PD controllers, added together. They don't fight, because somebody chooses all four gains at once.
 
 [all.4 | plain | FBS §7.2, p. 7-10]
-The minus sign is only a habit. It reminds us that we push against the error. Some papers write a plus, and hide the minus in the gain. So when you copy a K from somewhere, always check the sign first.
+The minus sign is only a habit. It reminds us that we push in the opposite direction. Some papers write a plus, and hide the minus in the gain. So when you copy a K from somewhere, always check the sign first.
 
 [all.5 | normal | FBS §7.2, p. 7-10, Eq. (7.11)]
 What does this do to our equation? Without control, the change of x is A times x, plus B times u. Now put in our u. Then the change of x is A, minus B times K, all of it times x.
 
 [all.6 | normal | FBS §7.2, p. 7-11]
-Take a second to enjoy that. We have a new matrix. Nature gave you A, and the machine gave you B. But K is yours. So you can change the matrix, and with it, the eigenvalues.
+Take a second to enjoy that. We have a new matrix. The matrix A comes from nature, and B comes from the machine. But K is yours. So you can change the matrix, and with it, the eigenvalues.
 
 [all.7 | normal | -]
 Let's watch it. This is the map of the broom, without your hand. One pole sits on the right side. That's the falling. Now we slowly turn up K. The bad pole moves to the left. It crosses the line, and from there on, the broom stands.
@@ -247,13 +247,13 @@ Until now, we cheated a little. We said, multiply every number of the state with
 You could take differences. But you know what that does to noise. There's a better way, and you know it from the last two modules. We let the computer make a good guess.
 
 [guess.3 | normal | FBS §8.2, p. 8-7, Eq. (8.8)]
-Build a second broom, inside the computer. It has the same A and the same B, and it gets the same push. So it should do the same thing as the real one. This copy is called an observer. And its state is x hat, our guess.
+Build a second broom, inside the computer. It has the same A and the same B, and it gets the same push. So it should do the same thing as the real one. This copy is called an observer. Its state is called x hat. That's our guess.
 
 [guess.4 | normal | FBS §8.2, p. 8-7, Eq. (8.8)]
 Of course, the copy starts in the wrong place. So in each moment, we compare. What does the sensor say, and what would the copy say? The difference goes back into the copy, through a gain L, and pulls it towards the truth.
 
 [guess.5 | plain | -]
-Careful with the names. This L is a gain matrix. It has nothing to do with the loop L from the last lecture. The books really do that to us.
+Careful with the names. This L is a matrix of gains. It has nothing to do with the loop L from the last lecture. The books really do that to us.
 
 [guess.6 | normal | FBS §8.2, p. 8-7]
 Is that going to work? Look at the error, the truth minus the guess. Its equation is very short. The change of the error is A, minus L times C, all of it times the error. C is the matrix that says what the sensor sees.
@@ -279,7 +279,7 @@ An observer is a copy of the system in the computer. The sensor pulls it towards
 ## both | Put them together
 
 [both.1 | question | -]
-Now we have a K that needs the true state, and an observer that only gives a guess. What if we just use the guess, as if it were true? Can they disturb each other, and make the loop unstable?
+Now we have a K that works with the true state, and an observer that only gives a guess. What if we just use the guess, as if it were true? Can they disturb each other, and make the loop unstable?
 
 [both.2 | normal | FBS §8.3, p. 8-12, Eq. (8.18)]
 Let's write it down with two things, the state and the error of the guess. The error only depends on itself. It dies out, whatever you do with the hand. And the state gets a small extra kick from the error, as long as there is one.

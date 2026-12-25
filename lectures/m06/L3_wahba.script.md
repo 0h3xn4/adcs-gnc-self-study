@@ -6,7 +6,7 @@
 You're hiking, and you come over a hill. You have a map in your hands, but you don't know which way you're looking. So what do you do? You look around. There's a church over there, and a lake over there. You find both of them on the map. And then you turn the map, until everything fits.
 
 [open.2 | normal | -]
-A satellite has the same problem. The rocket lets it go, and it's dark, and it's tumbling. Its gyro can tell it how fast it turns. But a gyro only knows changes. It has no idea where the satellite is pointing at the start.
+A satellite faces the same problem. The rocket lets it go, and it's dark, and it's tumbling. Its gyro can tell it how fast it turns. But a gyro only knows changes. It has no idea where the satellite is pointing at the start.
 
 [open.3 | normal | M&C Ch. 5, p. 184]
 So the satellite does what you did. It looks around. There's the sun. There's the magnetic field of the earth. There are the stars. And on board, it has a map of all of them. Then it turns the map until everything fits.
@@ -96,7 +96,7 @@ That's Triad. Build a right corner from the two measured arrows. Build the same 
 Triad looks fair, but it isn't. Look at the recipe again. The first arrow goes into the corner as it is. The second arrow is only used to find out which way is sideways. So the two arrows don't have the same rights.
 
 [first.2 | normal | M&C §5.1, p. 185]
-Let's watch what happens when the second arrow is wrong. I push it to the side. The corner turns, but it turns only around the first arrow. The first edge doesn't move at all. So Triad fits the first arrow perfectly, and the second one only more or less.
+Let's watch what happens when the second arrow is wrong. Let's push it to the side. The corner turns, but it turns only around the first arrow. The first edge doesn't move at all. So Triad fits the first arrow perfectly, and the second one only more or less.
 
 [first.3 | normal | M&C §5.1, p. 185]
 And if the first arrow is wrong? Then the whole corner is wrong, and Triad doesn't even notice. It believes the first arrow like a holy book.
@@ -169,7 +169,7 @@ Wahba's problem says, find the rotation that makes the sum of all squared gaps a
 So how do we find this rotation? On the hill, you can simply try all the directions. There are only three hundred and sixty degrees. But in three dimensions, there are three angles. If you try every degree of every angle, that's tens of millions of tries. For one photo. We need something smarter.
 
 [wish.2 | normal | M&C §5.2, p. 186, Eq. (5.8)]
-The first trick is small, but it's very nice. Both arrows have the length one. So when is the gap between them small? When they point in the same direction. And you know a number that measures this. It's the dot product.
+The first trick is small, but it's very nice. Both arrows have the length one. So when is the gap between them small? When they point in the same direction. And you know a number that measures this. That's called the dot product.
 
 [wish.3 | normal | M&C §5.2, p. 186, Eq. (5.8)]
 If the two arrows lie on top of each other, the dot product is one, and the gap is zero. At a right angle, the dot product is zero. So instead of a small gap, we can ask for a large dot product. It's the same question. But now it's much easier, because the square is gone.

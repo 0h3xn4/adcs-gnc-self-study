@@ -514,7 +514,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("the fastest one", FadeIn(T("best: the fastest", 0, 2.0, 54, BEST)))
         f = self.flyer((-6.0, -2.1), .036, BESTWAY, lambda a: np.degrees(np.arctan(light(a * WALL[2]))), up=3.6, size=.8)
         g = f(0)
-        t.at("It starts steep", FadeIn(g), self.go(g, f), rt=2.4)
+        t.at("At the start, it's steep", FadeIn(g), self.go(g, f), rt=2.4)
 
     # ============================================================ 4 - law
     def lawq(self, at=(0, 1.3), size=110):

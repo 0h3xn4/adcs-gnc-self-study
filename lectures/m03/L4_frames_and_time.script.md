@@ -126,7 +126,7 @@ Now the Earth makes one full turn. The person points in the same direction as be
 The Earth has to turn a bit more, until the Sun is above the person again. How much more? In one year, the Earth goes once around the Sun, three hundred and sixty degrees in about three hundred and sixty five days. That's almost one degree per day.
 
 [star.6 | normal | Vallado §3.5, p. 176]
-And for one degree, the Earth needs four minutes. There they are, our missing four minutes. From noon to noon, it's twenty four hours. That's a solar day. And one full turn, measured against the stars, is a sidereal day. Sidereal only means that it has to do with the stars.
+And for one degree, the Earth needs four minutes. And there you have the missing four minutes. From noon to noon, it's twenty four hours. That's a solar day. And one full turn, measured against the stars, is a sidereal day. Sidereal only means that it has to do with the stars.
 
 [star.7 | normal | -]
 You can see this with your own eyes. Remember where a bright star stands above a roof, at ten in the evening. The next day, it stands there four minutes earlier. After one month, it's two hours earlier. That's why the sky in winter looks different from the sky in summer.
@@ -222,7 +222,7 @@ So E C I stands still, and E C E F turns with the Earth. One turn about z, by th
 Now the velocity. The obvious idea is to turn it with the same matrix. Is that enough?
 
 [speed.2 | normal | -]
-Let's test it with a special satellite. It's a television satellite, forty two thousand kilometres from the centre, above the equator. It needs exactly as long for one round as the Earth. So your dish on the roof points at it, and never has to move.
+Let's test it with a special satellite. It's a television satellite, forty two thousand kilometres from the centre, above the equator. One round takes exactly as long as one turn of the Earth. So your dish on the roof points at it, and never has to move.
 
 [speed.3 | normal | -]
 In the still frame, it's moving, with three kilometres per second. But seen from the ground, it hangs in the sky and doesn't move at all. Its velocity is zero.
@@ -269,7 +269,7 @@ How much does this cost us? Let's say that somebody gives you a position in the 
 Fifty arc seconds, times twenty five years, is about a third of a degree. At seven thousand kilometres from the centre, that's forty two kilometres. That's a lot more than the other two effects together.
 
 [honest.9 | normal | Vallado §3.7, p. 205]
-For learning, and for a line on a map, that's fine. For a radar that tracks a real satellite, it isn't. Then you take a tested library with the full chain.
+For learning, and for a curve on a map, that's fine. For a radar that tracks a real satellite, it isn't. Then you take a tested library with the full chain.
 
 [honest.10 | key | Vallado §3.7, p. 204, Eq. (3-57), and p. 206]
 So our simple way leaves out precession, nutation and polar motion. The biggest of them is precession, with about a third of a degree after twenty five years.
@@ -289,7 +289,7 @@ So we use an ellipse that turns around the short axis. That gives a slightly fla
 And now you have to choose. In the picture, the Earth is much flatter than in reality, so that you can see it. Take a place on the ground. You can draw a line from the centre of the Earth to this place. The angle of this line above the equator is the geocentric latitude.
 
 [shape.5 | normal | Vallado §3.2.2, p. 134, Fig. 3-3]
-Or you can stand at this place, and ask what is straight up. That's the line at a right angle to the ground. If you follow it down, it misses the centre of the Earth. Its angle above the equator is the geodetic latitude.
+Or you can stand at this place, and ask what is straight up. This line stands at a right angle to the ground. If you follow it down, it misses the centre of the Earth. Its angle above the equator is the geodetic latitude.
 
 [shape.6 | question | -]
 Which one is on your map, and in your phone?
@@ -374,7 +374,7 @@ Then it carries the satellite forward in time, as in the last lecture. Now it ha
 And from x, y and z, it gets the longitude, the geodetic latitude and the height. And then it knows if the satellite is above your field.
 
 [recap.5 | normal | -]
-Now it's your turn. In the lesson, you write all these functions yourself, and you derive the missing z. Test every step with a case that you know. Noon on the first day of spring. The television satellite. And the poles. After that, you've got everything for the project of this module, your own two body propagator.
+Now it's your turn. In the lesson, you write all these functions yourself, and you derive the missing z. Test every step with a case that you know. Noon on the first day of spring. The television satellite. And the poles. After that, you've got everything for the project of this module, your own propagator for two bodies.
 
 [recap.6 | normal | -]
 But there's one thing that we've taken for granted since lecture one. We've said that the Earth pulls like a single point. Now you know that it's thicker at the equator. That small belt pulls too. It slowly turns the whole orbit, by several degrees per day. And with some skill, you can even make use of it. That's Module four. See you there.

@@ -925,7 +925,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         g, a, b = self.loglog()
         self.show([FadeIn(T("don't believe it: check it", 3.6, 2.35, 34, VEC))], rt=.6)
         t.at("You compute with half", FadeIn(T("compute twice", 4.1, 1.2, 38)))
-        t.at("Its drift has to fall", FadeIn(g), FadeIn(a), FadeIn(T("drift ÷ 16", 4.1, .2, 38, C2)))
+        t.at("Its drift should fall", FadeIn(g), FadeIn(a), FadeIn(T("drift ÷ 16", 4.1, .2, 38, C2)))
         t.at("If it stays", FadeIn(b), FadeIn(T("if it stays: the model", 4.1, -.8, 36, C1)))
 
     def p_recap_4(self, t):

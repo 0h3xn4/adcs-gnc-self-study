@@ -949,7 +949,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("the fixed Q", FadeIn(T("fixed Q", 4.4, 2.1, 46, RED)))
         t.at("One step gives", FadeIn(self.el(FIXED, EST, k=k, sw=8)), FadeIn(T("1 step", 4.4, 1.1, 42, EST)))
         t.at("Ten steps give", FadeIn(self.el(FTEN[-1], RED, k=k, sw=8)), FadeIn(T("10 steps", 4.4, .3, 42, RED)))
-        t.at("isn't physics", FadeIn(T("not physics", 4.4, -1.2, 44)))
+        t.at("is not physics", FadeIn(T("not physics", 4.4, -1.2, 44)))
 
     def p_cloud_14(self, t):
         e = self.qd_formula(1.0, 84)
@@ -1020,7 +1020,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_loan_7(self, t):
         self.show([], rt=.2)
         t.at("don't change during the step", FadeIn(tex(r"\mathbf A,\ \mathbf G,\ \mathbf Q_c\ \ \text{constant in the step}", size=68, color=EST).move_to([0, 2.0, 0])))
-        t.at("For the cart", FadeIn(self.rail(-1.4, -6.0, -2.0)), FadeIn(self.cart(-4.0, -1.4)), FadeIn(T("always", -4.0, .5, 44, GREEN)))
+        t.at("For our cart", FadeIn(self.rail(-1.4, -6.0, -2.0)), FadeIn(self.cart(-4.0, -1.4)), FadeIn(T("always", -4.0, .5, 44, GREEN)))
         t.at("For a satellite that turns", FadeIn(s := sat(np.array([3.2, -.9, 0]), 1.1)))
         self.play(Rotate(s, 1.6), run_time=1.5)
         t.at("almost constant", FadeIn(T("short steps", 3.2, .5, 44, VEC)))
@@ -1035,7 +1035,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("the physics and the time step", FadeIn(self.card([tex(r"\mathbf A,\ \mathbf G,\ \mathbf Q_c", size=64), tex(r"\Delta t", size=64, color=VEC)], np.array([-4.2, .5, 0]), w=3.7)))
         t.at("you get out", FadeIn(self.card([tex(r"\boldsymbol\Phi,\ \mathbf Q_d", size=76, color=EST)], np.array([4.2, .5, 0]), w=3.6)))
-        t.at("One call", FadeIn(arrow2([-2.1, .5, 0], [2.1, .5, 0], WHITE)), FadeIn(T("one exponential", 0, 1.1, 38)))
+        t.at("A single call", FadeIn(arrow2([-2.1, .5, 0], [2.1, .5, 0], WHITE)), FadeIn(T("one exponential", 0, 1.1, 38)))
         t.at("changes the step", FadeIn(T("new step? Change one number.", 0, -1.8, 46, VEC)))
 
     # ============================================================ 9 - three programs

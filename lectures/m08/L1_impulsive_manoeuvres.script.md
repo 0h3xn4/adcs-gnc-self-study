@@ -79,7 +79,7 @@ A logarithm grows slowly. That's bad news for us here. To see it, turn the quest
 With our engine, every kilometre per second multiplies the start mass by one point four. It doesn't add something. It multiplies. Like interest on a debt.
 
 [fuel.8 | normal | -]
-Let's say that one thousand kilograms have to arrive. For one kilometre per second, you need four hundred kilograms of fuel. For two, it isn't eight hundred. It's nine hundred and seventy. And for four, it's two thousand nine hundred.
+Let's say that one thousand kilograms have to arrive. For one kilometre per second, you need four hundred kilograms of fuel. For two, it's not eight hundred, as you might think. It's nine hundred and seventy. And for four, it's two thousand nine hundred.
 
 [fuel.9 | normal | -]
 Why is that? Because the fuel for the last kick has to be carried through all the kicks before. You need fuel to carry the fuel. And you need fuel to carry that fuel.
@@ -99,7 +99,7 @@ It has an old name, vis viva. The speed squared is mu, times a bracket. In the b
 Read it like a sentence. How fast you are depends on two things only. On the place where you are, and on the size of the orbit. The shape isn't in it. The direction isn't in it.
 
 [speed.4 | normal | Vallado §6.3, p. 320]
-On a circle, it gets even simpler. There, the distance is always the same, and a equals r. So the speed on a circle is the square root of mu over r.
+On a circle, it gets even simpler. There, the distance is always the same, and that means the size a is equal to r. So the speed on a circle is the square root of mu over r.
 
 [speed.5 | normal | -]
 Let's put in our numbers. The small circle has a radius of seven thousand kilometres. The speed is seven point five five kilometres per second. The large circle has twenty one thousand kilometres. There, it's four point three six.
@@ -111,7 +111,7 @@ So far out, everything is slower. Think of water in a bath that runs into the dr
 Now the second rule. Two satellites meet at the same point. One of them is on a small orbit, the other one is on a large orbit. Which one is faster at this point? Look at the formula. The r is the same for both.
 
 [speed.8 | normal | -]
-The one on the large orbit. If a is larger, we subtract less, and the speed is higher. It must be faster, because it has to get farther out before it turns around.
+The one on the large orbit. With a larger size a, we subtract less, and the speed is higher. It must be faster, because it has to get farther out before it turns around.
 
 [speed.9 | plain | -]
 Remember these two sentences. Far out, everything is slower. And at the same place, the larger orbit is the faster one. With them, you can predict every manoeuvre in this lecture.
@@ -131,7 +131,7 @@ And it doesn't take much. A kick of one hundred metres per second is a bit more 
 Now kick so hard that the other side just touches the large circle. That's half an ellipse, from the small circle to the large one. Walter Hohmann described this way in nineteen twenty five, long before the first satellite. Today, it's called the Hohmann transfer.
 
 [two.5 | normal | Vallado §6.3.1, p. 323, Eq. (6-3)]
-How large is this ellipse? It reaches from the small circle on one side, to the large circle on the other side. So its full length is r one plus r two. And a is half of that. In our case, fourteen thousand kilometres.
+How large is this ellipse? It reaches from the small circle on one side, to the large circle on the other side. So its full length is r one plus r two. The size a is half of that. In our case, fourteen thousand kilometres.
 
 [two.6 | normal | -]
 Now we ask vis viva. At the lowest point, the speed on the ellipse is nine point two four kilometres per second. We had seven point five five. So the first kick is one point seven.
@@ -233,7 +233,7 @@ You could do it one after the other. First one kick for the speed, one point two
 Think of a football field. You're at one corner, and you want to go to the opposite corner. You can walk along one side, and then along the other. Or you go straight across the grass.
 
 [both.4 | normal | Vallado §6.3, p. 321, Eq. (6-2)]
-Kicks are arrows too. We have the arrow that we arrive with. We have the arrow that we want. Delta v is the straight line from one tip to the other. And the law of cosines gives you its length, from the two sides and the angle between them.
+A kick is an arrow, too. We have the arrow that we arrive with. We have the arrow that we want. Delta v is the straight line from one tip to the other. And the law of cosines gives you its length, from the two sides and the angle between them.
 
 [both.5 | normal | Vallado §6.5, p. 350]
 One kick, straight across, needs one point four three kilometres per second. Instead of two point zero four. The same orbit at the end, for nearly one third less.
@@ -282,7 +282,7 @@ For our trip, it has two lines. One point seven for the first kick, and one poin
 You take the first kick, and calculate the fuel for it, with the full mass at the start. Then you take the second kick, and calculate the fuel for it, again with the full mass at the start. And you add up the two. What's wrong with that?
 
 [budget.4 | normal | -]
-At the second kick, the satellite isn't full any more. The fuel of the first kick is gone, and it's much lighter. So the second kick needs less than you think.
+At the second kick, the satellite is no longer full. The fuel of the first kick is gone, and it's much lighter. So the second kick costs less than you think.
 
 [budget.5 | normal | -]
 Remember, every kick multiplies. The first one by one point seven eight. The second one by one point five four. Together, that's two point seven five. And you get the same number from the sum of the two kicks. So add up all the delta v first, and change it into fuel once, at the end.
@@ -314,4 +314,4 @@ And when you calculate a kick, subtract arrows. What I want, minus what I have.
 Now it's your turn. In the notebook, you'll write the transfer with two and with three kicks, and you'll build the kicks as arrows. A simulation then flies them, and it checks if you really arrive. On paper, you'll find the first kick of Hohmann as a formula.
 
 [recap.6 | plain | -]
-But today, we could choose the time ourselves. In real life, somebody tells you, be at this point, in exactly forty minutes. Two points and a time. Which orbit is that? It's a famous question, and it's more than two hundred years old. That's the next lecture. See you there.
+But today, we could choose the time ourselves. In real life, somebody tells you, be at this point, in exactly forty minutes. Two points, and one fixed time. Which orbit is that? It's a famous question, and it's more than two hundred years old. That's the next lecture. See you there.

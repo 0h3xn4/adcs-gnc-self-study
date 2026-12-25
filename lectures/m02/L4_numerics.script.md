@@ -38,7 +38,7 @@ In general, no. The rate changes the attitude. But the attitude can change the t
 So we put everything into one list of seven numbers. Four for the quaternion, and three for the rate. This list is called the state. If you know the state now, and you know the torque, then you know everything that will happen. You don't need to know anything about the past.
 
 [state.5 | normal | M&C §3.3.2, p. 84, Eqs. (3.79d) and (3.81)]
-Then we need one function. It takes the state, and it gives back the rate of change of every one of the seven numbers. The first four come from the equation of Module one. One half, times omega, times q. The last three come from Euler's equations. The torque, minus omega cross H, and then we solve with the inertia.
+The next thing is one function. It takes the state, and it gives back the rate of change of every one of the seven numbers. The first four come from the equation of Module one. One half, times omega, times q. The last three come from Euler's equations. The torque, minus omega cross H, and then we solve with the inertia.
 
 [state.6 | normal | -]
 Let's put in some numbers. The moments are ten, fifteen and twenty. The satellite starts lined up with the reference, and the rates are zero point four, zero point zero five, and minus zero point three. Then the first three numbers of the quaternion change with half of these rates. Zero point two, zero point zero two five, and minus zero point one five. The fourth one doesn't change at this moment.
@@ -194,7 +194,7 @@ Now our simulator works, and we give it its first real torque. It comes from gra
 Because it doesn't pull on every part with the same strength. Gravity gets weaker with distance. The side of the satellite that's closer to the Earth is pulled a little more strongly than the far side. The difference is tiny, but it's always there.
 
 [gravity.3 | normal | -]
-How tiny? Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres. The extra pull on this mass is about sixty millionths of a newton. That is what six milligrams weigh on the ground. A few grains of sand.
+How small is it? Take a boom with a mass of five kilograms at its end, five metres below the center of the satellite, at an altitude of five hundred kilometres. The extra pull on this mass is about sixty millionths of a newton. That is what six milligrams weigh on the ground. A few grains of sand.
 
 [gravity.4 | normal | -]
 Now picture two such masses, at both ends of a long rod. If the rod points straight down, the lower mass is pulled a bit more. But the pull is along the rod, so it doesn't turn anything. If the rod is horizontal, both masses are at the same distance from the Earth. Nothing turns either.
@@ -203,7 +203,7 @@ Now picture two such masses, at both ends of a long rod. If the rod points strai
 And if the rod is tilted, halfway between the two?
 
 [gravity.6 | normal | M&C §3.3.6.1, pp. 103–105]
-Then the lower mass is pulled more strongly, and it wants to go down. The upper mass is pulled less, so compared with the center, it wants to go up. Together, they turn the rod until it's upright. So gravity acts like a very weak hand that wants to put every long body on its end.
+Then the lower mass is pulled more strongly, and it wants to go down. The upper mass is pulled less, so compared with the center, it wants to go up. Together, they turn the rod until it stands upright. So gravity acts like a very weak hand that wants to put every long body on its end.
 
 [gravity.7 | normal | M&C §3.3.6.1, p. 104, Eq. (3.155)]
 For any body, you add this up over all the pieces of mass. And something nice happens. All the details of the shape disappear, and only the inertia matrix is left. The torque is three times mu, divided by the radius cubed. And that is multiplied by n cross the inertia times n.
@@ -264,7 +264,7 @@ Let's return to the two Landsat satellites. The computer printed a wrong positio
 Attitude and rate go into one state with seven numbers. Every stage of the method gets its own time, its own state and its own torque. The fastest motion sets the step.
 
 [recap.3 | normal | Vallado §8.5, p. 529; M&C §3.3.1, p. 79, Eq. (3.58)]
-And then you don't believe it, but you check it. You compute with half the step, and compare. You watch H in the inertial frame. Its drift has to fall by about sixteen, each time you cut the step in half. If it stays, the mistake is in the model.
+And then you don't believe it, but you check it. You compute with half the step, and compare. You watch H in the inertial frame. Its drift should fall by about sixteen, each time you cut the step in half. If it stays, the mistake is in the model.
 
 [recap.4 | normal | M&C §3.3.6.1, pp. 103–105]
 And gravity pulls unevenly. It turns the axis with the smallest moment towards the Earth, and it makes the satellite swing like a very slow pendulum.

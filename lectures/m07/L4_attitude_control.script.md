@@ -32,13 +32,13 @@ But you know something from the first module. However wrong the attitude is, one
 And we have a tool that carries both. It's called the error quaternion. Take the attitude that you have, and multiply it by the inverse of the attitude that you want. We call the result delta q.
 
 [error.4 | normal | M&C §2.9.3, p. 45, Eq. (2.124)]
-Let's look inside. The first three numbers of delta q are an arrow. It points along the axis of the error. And its length is the sine of half the angle.
+Let's look inside. The first three numbers of delta q are an arrow. It points along the axis of the missing turn. And its length is the sine of half the angle.
 
 [error.5 | normal | -]
 Let's try ten degrees. Half of that is five degrees, and the sine is about zero point zero nine. A short arrow for a small error.
 
 [error.6 | normal | M&C §2.9.3, p. 45, Eq. (2.124)]
-When the error grows, the arrow grows with it. At ninety degrees, its length is about zero point seven. And at one hundred and eighty degrees it's exactly one, and that's as long as it can get.
+When the error angle grows, the arrow grows with it. At ninety degrees, its length is about zero point seven. And at one hundred and eighty degrees it's exactly one, and that's as long as it can get.
 
 [error.7 | normal | M&C §2.9.3, p. 45, Eq. (2.124)]
 The fourth number, q four, is the cosine of half the angle. At the target it's one. Then it falls, and at one hundred and eighty degrees it's zero. Keep this number in mind. It becomes important later.
@@ -192,7 +192,7 @@ Start again at three hundred degrees. Now the satellite goes on, sixty degrees, 
 That looks perfect. But there's one place where this rule has a problem. Can you find it?
 
 [short.5 | normal | -]
-Imagine that you want to walk to the other side of a round lake. You stand exactly opposite. Left or right, both ways are the same. So you go left. After two steps, you think that right looks shorter, and you turn around. Two steps later, you turn around again.
+Imagine that you want to walk to the other side of a lake. You stand exactly opposite. Left or right, both ways are the same. So you go left. After two steps, you think that right looks shorter, and you turn around. Two steps later, you turn around again.
 
 [short.6 | normal | M&C §7.6, pp. 313–314]
 That's what can happen at one hundred and eighty degrees. There, q four is zero. And your measurement always has a little noise. So q four is a bit positive, and then a bit negative, and with every change the torque jumps to the other side. This is called chattering.

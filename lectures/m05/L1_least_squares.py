@@ -476,8 +476,8 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_solve_4(self, t):
         e = self.eqs((1.2, 0), 84)
         self.show([], rt=.2)
-        t.at("Eight a plus", FadeIn(e[0]))
-        t.at("thirty six a plus", FadeIn(e[1]))
+        t.at("Eight times a", FadeIn(e[0]))
+        t.at("And thirty six times a", FadeIn(e[1]))
         t.at("Stop here", FadeIn(T("pause, and solve them on paper", 0, -1.8, 46, EST)))
 
     def p_solve_5(self, t):
@@ -691,7 +691,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.play(LaggedStart(*[FadeIn(d) for d in c], lag_ratio=.005), run_time=1.8)
         t.at("starts too high", FadeIn(T("a too large", 4.0, 1.4, 48, RED)))
         t.at("its slope is almost", FadeIn(T("b too small", 4.0, .5, 48, RED)))
-        t.at("hold hands", FadeIn(Ellipse(width=2.6, height=1.2, color=EST, stroke_width=6).rotate(-.72).move_to(P(.62, .55))))
+        t.at("go hand in hand", FadeIn(Ellipse(width=2.6, height=1.2, color=EST, stroke_width=6).rotate(-.72).move_to(P(.62, .55))))
 
     def p_cloud_5(self, t):
         m, P = self.marble()

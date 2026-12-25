@@ -182,6 +182,7 @@ def W(p, o=O0, k=K0):
 
 class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
     LEADS = {
+        "open.4": "what the old law doesn't know",
         "valley.5": "the allowed area must be convex, too",
         "trick.12": "a proof has conditions",
         "steps.8": "you need no solver of your own",
@@ -946,6 +947,6 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         self.show([], rt=.1)
         t.at("you can navigate", FadeIn(self.block("navigate", (-4.4, 1.4), SPEED, 3.4, 1.1, 42)))
         t.at("you can control", FadeIn(self.block("control", (-4.4, 0), PUSH, 3.4, 1.1, 42)))
-        t.at("you can plan a way", FadeIn(self.block("guide", (-4.4, -1.4), BEST, 3.4, 1.1, 42)))
+        t.at("you can plan a path", FadeIn(self.block("guide", (-4.4, -1.4), BEST, 3.4, 1.1, 42)))
         t.at("into one vehicle", *[FadeIn(ok(arrow2([-2.5, y, 0], [.4, .3 * y, 0], WHITE, sw=6, tip=.22))) for y in (1.4, 0, -1.4)], FadeIn(self.drone_((3.2, 0), 1.4)))
         t.at("Do the pieces still work", FadeIn(T("still working?", 3.2, -1.9, 52, EST)))

@@ -9,7 +9,7 @@ You've written a filter for your boat, and it works. In your tests, it runs once
 Then you let both versions run for ten seconds, with their eyes closed. No measurement, only prediction. The first one says, I know where the boat is, to about nine metres. The second one says, to about twenty nine metres.
 
 [open.3 | question | -]
-That's more than three times worse. But the boat has done exactly the same thing. So which of the two is right? And who told the second one that there's so much wind?
+That's more than three times worse. But the boat has done exactly the same thing. So which of the two is right? And tell me, who told the second one that there's so much wind?
 
 [open.4 | normal | NFBP §2.2.3, p. 17]
 You did. In each step, you added the same Q. And now there are ten times as many steps. A report by N A S A warns about exactly this. If you choose Q without looking at the physics, then all your careful tuning is lost, as soon as somebody changes the time step.
@@ -35,7 +35,7 @@ A computer sees the world like this film. It gets numbers at fixed moments, it c
 The world itself has no pictures. A satellite doesn't jump from one second to the next. At each moment, it only knows how it's changing right now. And that's what a differential equation says. Not where you will be, only how you change.
 
 [film.4 | normal | -]
-Let's take the simplest thing that moves, a cart on a rail. It has a place, p, and a speed, v. How does the place change? With the speed. How does the speed change? If nobody pushes, not at all.
+Let's take the simplest thing that moves, a cart on a rail. We describe it with a place, p, and a speed, v. How does the place change? With the speed. How does the speed change? If nobody pushes, not at all.
 
 [film.5 | normal | NFBP §5.1.2, p. 42, Eqs. (5.4)–(5.5)]
 We put p and v into one column, the state x. Then the rule fits into one matrix, and we call it A. The first row says, the change of p is v. The second row says, the change of v is zero. So x dot is A times x.
@@ -164,7 +164,7 @@ Is this an approximation? We made slices, after all.
 No, it's exact. The slices were only there so that you can see it. As long as the motor really holds the number, the formula lands exactly where the real cart lands. For a tenth of a second, and for ten seconds.
 
 [hold.14 | key | M&C §12.1.3, pp. 435–436, Eqs. (12.47b), (12.49a)]
-So phi says what the system does by itself, and gamma says what a held command adds to it. And a kick counts by the time that it has left.
+So phi says what the system does by itself, and gamma says what a held command adds to it. And a kick counts by the time that remains.
 
 ## trick | 5 · A trap, and a very nice trick
 
@@ -240,7 +240,7 @@ And now turn it around. You don't collect the noise, you take its average. A gyr
 Quieter. In a long step, there are many small errors, left and right, and they cancel. In a short step, there are only a few. The variance of the average is the density, divided by delta t. So here, delta t is below the line.
 
 [rain.15 | key | NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 146, Eq. (4.50)]
-So Q c isn't a covariance. It's a density, the variance per second. What you collect grows with the step. What you average gets quieter with the step. If you mix these two up, your filter is wrong by a lot.
+So Q c is not a covariance. It's a density, the variance per second. What you collect grows with the step. What you average gets quieter with the step. If you mix these two up, your filter is wrong by a lot.
 
 ## cloud | 7 · What the wind leaves behind
 
@@ -281,7 +281,7 @@ How can you check if a Q is good? There's a test that needs no truth and no meas
 We have to end up with the same cloud. Predict once with a long step, or ten times with short ones, the wind was the same. Here's one long step. And here are ten short ones, each with its own Q d. They lie exactly on top of each other.
 
 [cloud.13 | normal | -]
-And now the same test with the fixed Q, the one with the two quarters. One step gives this ellipse. Ten steps give that one, and it's huge. So this Q isn't physics. It only knows the number of steps.
+And now the same test with the fixed Q, the one with the two quarters. One step gives this ellipse. Ten steps give that one, and it's huge. So this Q is not physics. It only knows the number of steps.
 
 [cloud.14 | key | NFBP §1.1.5, p. 6, Eq. (1.42)]
 So Q d is what the wind leaves behind, collected during the step, and carried to its end by phi. And you should always get the same answer, no matter how you cut the time.
@@ -307,13 +307,13 @@ That integral is your derivation D five. It asks for the variance of the place, 
 When you have it, the trick works for each linear system, small or large. But there's one condition. Look at the matrix once more. What did we assume?
 
 [loan.7 | normal | M&C §6.2.2, p. 251]
-That A, and G, and Q c don't change during the step. For the cart, that's always true. For a satellite that turns, A is changing all the time. But if the step is short, it's almost constant, and then the method is a good approximation.
+That A, and G, and Q c don't change during the step. For our cart on the rail, that's always true. For a satellite that turns, A is changing all the time. But if the step is short, it's almost constant, and then the method is a good approximation.
 
 [loan.8 | normal | -]
 And one habit from practice. At the end, take the result, add its own transpose, and divide by two. A computer rounds, and then the two corners differ in the last digit. After this, they're equal, as they should be.
 
 [loan.9 | plain | M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58)]
-So you put in the physics and the time step, and you get out phi and Q d. One call. And if somebody changes the step, you change one number, and everything else follows.
+So you put in the physics and the time step, and you get out phi and Q d. A single call. And if somebody changes the step, you change one number, and everything else follows.
 
 ## three | 9 · Three programs, one wind
 

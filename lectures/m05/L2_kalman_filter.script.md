@@ -310,7 +310,7 @@ So remember this. The estimate can look fine while P is already nonsense. And wi
 ## same | 8 · Is it really the same as least squares?
 
 [same.1 | normal | -]
-At the beginning, I claimed something. I said that you lose nothing, if you only keep x hat and P. That's a big claim. So let's test it, with an old friend.
+At the beginning, I made a claim. I said that you lose nothing, if you only keep x hat and P. That's a big claim. So let's test it, with an old friend.
 
 [same.2 | normal | Vallado §10.2.1, Example 10-1, p. 739]
 Here's the marble again. One, one, two, three, three, four, four, six. In lecture one, we had all eight points, and we got a line with a slope of two thirds.
@@ -348,7 +348,7 @@ One question is left. Your filter runs. It gives you nice numbers. How do you kn
 You don't know the truth. But you do know the surprises. In each second, the filter says what it expects, and then it hears the answer. So let's draw all these surprises over time. And around them, plus and minus two times the square root of S.
 
 [white.3 | normal | FBS §8.4, p. 8-18; Chen et al. 2018, p. 2, Eqs. (13)–(15)]
-In a healthy filter, about ninety five out of a hundred are inside this band. And they jump around like rain on a roof. There's no pattern. One surprise says nothing about the next one. We say that the innovations are white.
+In a healthy filter, about ninety five out of a hundred are inside this band. And they jump around like rain on a roof. There's no pattern. One surprise says nothing about the next one. We call such innovations white, like white noise.
 
 [white.4 | question | -]
 Why must it be like that? Imagine that you see five positive surprises in a row, and then five negative ones, and then five positive ones again. What would you do?
@@ -380,7 +380,7 @@ Let's put it together. The past fits into two things, x hat and P. An old estima
 First beat, predict. The estimate goes through F. P goes through F from both sides, plus Q. The cloud leans over and grows, and you know less than before.
 
 [recap.3 | normal | M&C §12.3.7.1, p. 464, Eq. (12.122)]
-Second beat, update. You compare what you see with what you expected. A part of this surprise goes into the estimate, and the gain says how much. The cloud shrinks. And because it was leaning, you also learn what you never measured.
+The second beat is the update. You compare what you see with what you expected. A part of this surprise goes into the estimate, and the gain says how much. The cloud shrinks. And because it was leaning, you also learn what you never measured.
 
 [recap.4 | normal | NFBP §1.1.5, p. 6; M&C §12.3.7.1, p. 464]
 P has to stay a real covariance. So you use the Joseph form. And you listen to the surprises, because they are the only witness on board.

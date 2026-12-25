@@ -1129,7 +1129,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_recap_3(self, t):
         self.show([], rt=.2)
-        t.at("Second beat, update", FadeIn(T("update", 0, 2.3, 54, MEAS)))
+        t.at("The second beat is", FadeIn(T("update", 0, 2.3, 54, MEAS)))
         t.at("A part of this surprise", FadeIn(tex(r"\hat{\mathbf x}^+ = \hat{\mathbf x}^- + \mathbf K\,(\mathbf z - \mathbf H\,\hat{\mathbf x}^-)", size=84).move_to([0, .9, 0])))
         o = np.array([-.8, -1.4])
         t.at("The cloud shrinks", FadeIn(self.ell(o, .6, PM, PRED, 2, dashed=True)), FadeIn(self.ell(o + .6 * (XP - XM), .6, PP, EST, 2, fill=.35)))

@@ -378,7 +378,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
     def p_speed_4(self, t):
         self.show([FadeIn(self.ball()), FadeIn(self.circ(R2, LARGE, 8))], rt=.4)
         o = pic(self.O)
-        t.at("a equals r", FadeIn(Line(o, o + 2.5 * np.array([np.cos(.5), np.sin(.5), 0]), color=EST, stroke_width=8)), FadeIn(tex("a = r", size=96).move_to([3.5, 1.3, 0])))
+        t.at("the size a is equal to r", FadeIn(Line(o, o + 2.5 * np.array([np.cos(.5), np.sin(.5), 0]), color=EST, stroke_width=8)), FadeIn(tex("a = r", size=96).move_to([3.5, 1.3, 0])))
         t.at("the square root", FadeIn(tex(r"v = \sqrt{\frac{\mu}{r}}", size=120, color=GREEN).move_to([3.5, -.7, 0])))
 
     def p_speed_5(self, t):
@@ -832,9 +832,9 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_budget_4(self, t):
         self.show([FadeIn(self.block("kick 1", (-4.6, 1.2), KICK, 2.8, 1.2, 46)), FadeIn(self.tank((-1.8, 1.2), .7, 1)), FadeIn(self.block("kick 2", (-4.6, -1.2), KICK, 2.8, 1.2, 46))], rt=.4)
-        t.at("isn't full any more", FadeIn(self.tank((-1.8, -1.2), .7, .31)))
+        t.at("is no longer full", FadeIn(self.tank((-1.8, -1.2), .7, .31)))
         t.at("it's much lighter", FadeIn(T("much lighter", 3.0, .4, 54, GREEN)))
-        t.at("needs less than you think", FadeIn(T("so it needs less", 3.0, -.8, 50)))
+        t.at("costs less than you think", FadeIn(T("so it needs less", 3.0, -.8, 50)))
 
     def p_budget_5(self, t):
         self.show([], rt=.1)

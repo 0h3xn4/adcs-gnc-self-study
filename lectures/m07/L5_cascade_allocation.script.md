@@ -67,10 +67,10 @@ The second reason is the wave that hits the ship. A gust of wind pushes on a pro
 The third reason is your own life. You don't have to tune everything at once. You start with the inner loop, until it's good. Then you close the next one around it. And if you change the motors later, you only repair the inner loop.
 
 [split.7 | normal | -]
-And the fourth reason. There's an order in the middle, and you can limit an order. Never faster than this. Do you remember our satellite with the weak wheels? It flew almost sixty degrees past its target, because it braked too late.
+And the fourth reason. There's an order in the middle, and you can limit an order. Never faster than this. Do you remember our satellite with the weak wheels? It flew almost sixty degrees past its target, because it started to brake too late.
 
 [split.8 | normal | -]
-We take the same satellite, with the same weak wheels. But now it has two loops, and the outer loop may never order more than four degrees per second. It turns, slows down in time, and stops. No swing past the target, and it's there after one minute. Before, it took nearly two.
+We take the same satellite, with the same weak wheels. But now it has two loops, and the outer loop may never order more than four degrees per second. The satellite turns, slows down in time, and stops. No swing past the target, and it's there after one minute. Before, it took nearly two.
 
 [split.9 | plain | -]
 That's strange, if you think about it. We gave it a speed limit, and it arrives earlier. But you know that from the bicycle. If you can stop, you don't have to come back.
@@ -224,10 +224,10 @@ Its arms are thirty one and a half centimetres long. That's the lever for roll a
 Both are lengths, so we can compare them. What do these two numbers tell you?
 
 [weak.4 | normal | -]
-Take one motor, and push a little harder. The torque that tips the drone is this little bit, times thirty one and a half centimetres. The torque that turns it is the same little bit, times eight millimetres. That's thirty nine times less.
+Take one motor, and push a little harder. The torque that tips the drone is this little bit, times thirty one and a half centimetres. The torque for the yaw turn is the same little bit, times eight millimetres. That's thirty nine times less.
 
 [weak.5 | plain | -]
-It's like opening a heavy door. For roll and pitch, you push at the handle. For yaw, you have to push right next to the hinge.
+It's like opening a heavy door. For roll and pitch, you push at the handle. But for the yaw turn, you have to push right next to the hinge.
 
 [weak.6 | normal | -]
 So for a little bit of yaw, the motors have to work hard. One pair goes far up, and the other one goes far down. And that brings us to the next problem. A motor can't go up forever.
@@ -241,7 +241,7 @@ Yaw is weak, because its lever is only a few millimetres. A small yaw torque nee
 In our model of the drone, a motor can only push, and it can't push harder than its limit. Say, not less than zero point three newtons, and not more than six.
 
 [full.2 | normal | -]
-Now we send an order. A lot of thrust, some roll, some pitch, and some yaw. We ask the inverse of the mixer, and it gives us four numbers. Three of them are fine. But one motor should push with six point eight newtons.
+Now we send an order. A lot of thrust, some roll, some pitch, and a bit of yaw. We ask the inverse of the mixer, and it gives us four numbers. Three of them are fine. But one motor should push with six point eight newtons.
 
 [full.3 | question | -]
 It can't. The simplest idea is to give this motor its six newtons, and leave the others as they are. What's wrong with that?

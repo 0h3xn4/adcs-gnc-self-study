@@ -316,7 +316,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         o = np.array([0, -.2, 0])
         self.show([FadeIn(self.leaning())], rt=.4)
         a, b = (o + np.array([*(v * np.sign(v[1])), 0]) for v in (self.EL, self.ES))
-        t.at("these two errors", FadeIn(arrow2(o, a, GREEN, sw=9)), FadeIn(arrow2(o, b, RED, sw=9)))
+        t.at("two estimation errors", FadeIn(arrow2(o, a, GREEN, sw=9)), FadeIn(arrow2(o, b, RED, sw=9)))
         t.at("The first one is normal", FadeIn(T("normal", 3.9, 1.5, 46, GREEN)))
         t.at("The second one is strange", FadeIn(T("strange", -3.6, 1.6, 46, RED)))
 
@@ -386,7 +386,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_hundred_2(self, t):
         g, P, c = self.flight1()
         self.show([FadeIn(g), FadeIn(c), FadeIn(Circle(.25, color=RED, stroke_width=6).move_to(P(49, ONE[49])))], rt=.4)
-        t.at("Is a seven bad", FadeIn(T("Is a 7 bad?", 4.6, .6, 46, RED)))
+        t.at("Is seven a bad value", FadeIn(T("Is a 7 bad?", 4.6, .6, 46, RED)))
         t.at("stop the mission", FadeIn(T("stop?", 4.6, -.3, 46)))
 
     def hist(self):

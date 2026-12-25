@@ -603,7 +603,7 @@ class Lecture(AttitudePictures, ScriptedLecture):
         P = always_redraw(lambda: self.point(o, R, h.get_value(), arms=False))
         self.show([FadeIn(base)])
         t.at("q four must never", Create(half), FadeIn(tex(r"q_4 \ge 0", size=60, color=GREEN).move_to([RX, 1.9, 0])))
-        t.at("when a spacecraft turns smoothly", FadeIn(P), rt=0.5)
+        t.at("when a spacecraft rotates smoothly", FadeIn(P), rt=0.5)
         self.add(P)
         t.do(h.animate(rate_func=linear).set_value(90), rt=2.0)
         j = DashedLine(flat(o, R, 90 * D), flat(o, R, -90 * D), color=RED, stroke_width=6)

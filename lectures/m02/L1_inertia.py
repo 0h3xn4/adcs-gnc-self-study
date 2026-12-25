@@ -1072,7 +1072,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
             t.do(*[x.g.e[i][i].animate.set_color(C2) for i in range(3)], rt=0.3)
         t.at("makes sixty", FadeIn(tex("10 + 20 + 30 = 60", size=54, color=C2).move_to([-3.6, -0.7, 0])))
         t.at("makes sixty again", FadeIn(tex("10 + 22.5 + 27.5 = 60", size=54, color=C2).move_to([3.2, -0.7, 0])))
-        t.at("This sum is called the trace", FadeIn(txt("trace: the same in every frame", 40, VEC).move_to([0, -2.1, 0])))
+        t.at("The name of this sum", FadeIn(txt("trace: the same in every frame", 40, VEC).move_to([0, -2.1, 0])))
 
     def p_frame_9(self, t):
         X = A30 @ I_N
@@ -1080,7 +1080,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         g = Grid(np.round(X, 1), size=54, d=1).next_to(f, RIGHT, buff=0.3)
         t.go("to write the attitude matrix")
         self.show([FadeIn(f), FadeIn(g)])
-        t.at("isn't even symmetric", FadeIn(txt("not symmetric", 40, C1).move_to([0, 2.5, 0])))
+        t.at("is not symmetric any more", FadeIn(txt("not symmetric", 40, C1).move_to([0, 2.5, 0])))
         t.at("would be fifteen", g.e[1][2].animate.set_color(C1), Create(SurroundingRectangle(g.e[1][2], color=C1, stroke_width=5)))
         t.at("would be minus ten", g.e[2][1].animate.set_color(C1), Create(SurroundingRectangle(g.e[2][1], color=C1, stroke_width=5)))
         t.at("look for a missing translation", FadeIn(txt("a translation is missing", 38, VEC).move_to([0, -1.9, 0])))

@@ -389,7 +389,7 @@ class Lecture(ScriptedLecture):
         self.show([], rt=0.5)
         t.at("N is grey", FadeIn(N), FadeIn(k1))
         t.at("B is in colour", FadeIn(craft), FadeIn(B), FadeIn(k2))
-        t.at("it turns with", a.animate.set_value(38), rt=2.0)
+        t.at("it rotates with", a.animate.set_value(38), rt=2.0)
         t.at("The attitude is", FadeIn(k3))
         t.at("How is the coloured", a.animate.set_value(16), rt=2.0)
         t.do(a.animate.set_value(30), rt=1.6)

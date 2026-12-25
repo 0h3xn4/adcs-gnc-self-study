@@ -675,7 +675,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
     def p_paradox_2(self, t):
         self.show([HD("look at the formula")], rt=.4)
         t.at("The speed is the square root", FadeIn(tex(r"v = \sqrt{\frac{\mu}{a}}", size=96, color=VC).move_to([-3.0, .2, 0])))
-        t.at("And a gets smaller", FadeIn(tex(r"a\ \downarrow", size=80).move_to([3.0, .9, 0])))
+        t.at("And the size a gets smaller", FadeIn(tex(r"a\ \downarrow", size=80).move_to([3.0, .9, 0])))
         t.at("the speed gets larger", FadeIn(tex(r"v\ \uparrow", size=80, color=GREEN).move_to([3.0, -.5, 0])))
 
     def p_paradox_3(self, t):

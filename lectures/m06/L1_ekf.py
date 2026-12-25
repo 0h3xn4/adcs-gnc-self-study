@@ -842,7 +842,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         b = self.boat(self.m2(X1[0], self.VO, self.VK), 1.0, -11)
         p = self.path(X1, TRUTH)
         self.add(b)
-        t.at("sails past the radar", MoveAlongPath(b, p, rate_func=linear), Create(p, rate_func=linear), rt=2.6)
+        t.at("passes the radar", MoveAlongPath(b, p, rate_func=linear), Create(p, rate_func=linear), rt=2.6)
         t.at("once per second", FadeIn(self.arcs(self.VO, 60, 4, MEAS, r0=.6, dr=.4, half=.4)))
 
     def p_voyage_2(self, t):
@@ -1092,7 +1092,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_recap_2(self, t):
         a, b = self.two()
         self.show([], rt=.2)
-        t.at("The guess takes", FadeIn(a))
+        t.at("For the guess, you take", FadeIn(a))
         t.at("The uncertainty takes", FadeIn(b))
 
     def p_recap_3(self, t):

@@ -294,7 +294,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_zoom_3(self, t):
         self.show([], rt=.2)
-        t.at("It's a ball", FadeIn(self.globe((-3.9, .1), 1.9, land=True)))
+        t.at("round like a ball", FadeIn(self.globe((-3.9, .1), 1.9, land=True)))
         t.at("the map of your town", FadeIn(self.town((3.2, .1))))
         t.at("We can do the same", FadeIn(T("same with our curve", -3.9, -2.4, 38, AIR)))
         t.at("it looks like a straight", FadeIn(T("very close: straight", 3.2, -2.2, 46, LINE_)))

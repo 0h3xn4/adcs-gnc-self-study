@@ -246,10 +246,10 @@ Axis one is the same in both frames, so the ten stays. The other two get mixed. 
 How can you check a result like this, without doing the calculation again?
 
 [frame.8 | normal | M&C §2.1, pp. 19–20, Eqs. (2.10) and (2.11c)]
-Add up the diagonal. Ten and twenty and thirty makes sixty. Ten, and twenty two point five, and twenty seven point five makes sixty again. This sum is called the trace, and it is the same in every frame. If your two sums differ, you've made a mistake.
+Add up the diagonal. Ten and twenty and thirty makes sixty. Ten, and twenty two point five, and twenty seven point five makes sixty again. The name of this sum is the trace, and it is the same in every frame. If your two sums differ, you've made a mistake.
 
 [frame.9 | normal | -]
-A very common mistake is to write the attitude matrix only on one side. Then the result isn't even symmetric. In our example, one of the two numbers would be fifteen, and its mirror image would be minus ten. So whenever you see an inertia matrix that isn't symmetric, look for a missing translation.
+A very common mistake is to write the attitude matrix only on one side. Then the result is not symmetric any more. In our example, one of the two numbers would be fifteen, and its mirror image would be minus ten. So whenever you see an inertia matrix that isn't symmetric, look for a missing translation.
 
 [frame.10 | key | M&C §3.3.2, p. 81, Eq. (3.66)]
 To see the same body in new axes, put the attitude matrix on the left, and its transpose on the right. The sum of the diagonal has to stay the same.

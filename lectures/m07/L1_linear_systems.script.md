@@ -58,7 +58,7 @@ Now let's look at the air. The force of the air grows with the square of the spe
 Here's the picture. To the right, the speed. Upwards, the force of the air. It's a curve, and it gets steeper and steeper. And curves are hard. For almost every curved model, nobody can write down a formula for what happens next.
 
 [zoom.3 | normal | -]
-But look at the earth. It's a ball. Still, the map of your town is flat, and nobody complains. The town is so small that you don't see the bend. We can do the same with our curve. We go very close to one point, and there, it looks like a straight line.
+But look at the earth. It's round like a ball. Still, the map of your town is flat, and nobody complains. The town is so small that you don't see the bend. We can do the same with our curve. We go very close to one point, and there, it looks like a straight line.
 
 [zoom.4 | normal | FBS §6.4, p. 6-30]
 Which point do we take? The equilibrium. That's the place where we want to stay anyway. So we draw the line that touches the curve at twenty metres per second. This is called linearization. We replace the curve by its line.
@@ -181,7 +181,7 @@ Now the important question. Both lambdas were negative. What happens if one of t
 Then the exponential grows. It starts very small, and you don't see it at first. Then it doubles, and doubles again. That's the broom on your hand. You put it there perfectly, and it still falls. A little bit of wind is enough, and the growing mode does the rest.
 
 [modes.9 | normal | FBS §9.2, p. 9-4, Fig. 9.2]
-And sometimes a lambda has an imaginary part. Don't be afraid of that word. It only means that the thing swings. The imaginary part says how fast it swings. And the real part still says if the swing gets smaller or larger. Think of a child on a swing, when nobody pushes.
+And sometimes, there's an imaginary part in lambda. Don't be afraid of that word. It only means that the thing swings. The imaginary part says how fast it swings. And the real part still says if the swing gets smaller or larger. Think of a child on a swing, when nobody pushes.
 
 [modes.10 | normal | FBS §5.3, p. 5-13, Theorem 5.1]
 So we can draw a map. Left and right is the real part. Up and down is the imaginary part. Each lambda is a cross on this map. If all crosses are on the left side, everything dies out. Then the system is asymptotically stable. A single cross on the right side is enough, and it falls over.
@@ -193,7 +193,7 @@ And exactly on the line in the middle? The real part is zero. It doesn't grow, a
 Not really. At best, it swings forever. And it can be worse. Think of a satellite that turns very slowly, and nothing stops it. Both of its lambdas are zero. But the angle grows and grows, a bit more every minute. After an hour, the antenna points somewhere else.
 
 [modes.13 | key | -]
-Each eigenvalue of A is one mode. A negative real part dies out, and a positive one grows. The system is only asymptotically stable if all of them are on the left side.
+Each eigenvalue of A gives you one mode of the system. A negative real part dies out, and a positive one grows. The system is only asymptotically stable if all of them are on the left side.
 
 ## clock | Time in steps
 

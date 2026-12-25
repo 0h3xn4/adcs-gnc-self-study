@@ -102,7 +102,7 @@ Here's the trick. We introduce a new number, capital gamma. Think of it as the t
 And now the important part. The fuel that you burn depends on gamma, and not on the thrust. So if you set gamma to five, you burn for five. If the engine then only pushes with two, that's allowed in our calculation. But you've paid for five. The rest is wasted.
 
 [trick.5 | normal | Malyuta Tutorial, p. 8, Fig. S1]
-Let's draw it. The thrust goes to the left and to the right, and gamma goes up. The rule that the thrust may not be larger than gamma gives us a cone. And with the two limits, we cut off the tip and the top. What's left is a solid piece, like a bucket full of sand.
+Let's draw it. The thrust goes to the left and to the right, and gamma goes up. The rule that the thrust may not be larger than gamma gives us a cone, like the one for ice cream. And with the two limits, we cut off the tip and the top. What's left is a solid piece, like a bucket full of sand.
 
 [trick.6 | question | -]
 Check it with our test. The thrust to the left, and the thrust to the right. Is the middle allowed now?
@@ -283,4 +283,4 @@ And the answer is full, weak, full. Turn, fall, and brake late. The time, you se
 In the lesson, you'll build this solver yourself. Start with ten steps, then it's fast, and you find your mistakes. On paper, there are D five and D six. And in the project, your two landing laws fly against each other.
 
 [recap.6 | normal | -]
-That was Module nine. Now you can navigate, you can control, and you can plan a way. Until now, those were separate pieces, and each one had its own small test. In Module ten, we put them all into one vehicle that really flies. With sensors that lie, and with a computer that has little time. Do the pieces still work, when they all depend on each other? See you there.
+That was Module nine. Now you can navigate, you can control, and you can plan a path. Until now, those were separate pieces, and we tested each one alone. In Module ten, we put them all into one vehicle that really flies. With sensors that lie, and with a computer that has little time. Do the pieces still work, when they all depend on each other? See you there.

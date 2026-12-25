@@ -29,7 +29,7 @@ Let's begin with the word rate. If a spacecraft turns by one degree every second
 We put both into one arrow, and we call it omega. The arrow points along the axis of the turn, in the direction that your right thumb shows when your fingers curl with the motion. And its length is the speed of the turn. A long arrow means a fast turn. No arrow means no turn at all.
 
 [rate.3 | normal | M&C §3.1.1, pp. 68–69; §3.2, p. 71]
-Like every arrow, omega gets its numbers from the axes we choose. The gyros are bolted to the spacecraft, so they measure along b one, b two and b three. In this course, omega is always the rate of the body, seen from the reference frame, and its numbers are always body numbers. Please keep that in mind. It will decide on which side we have to multiply.
+Like every arrow, omega gets its numbers from the axes we choose. The gyros are bolted to the spacecraft, so they measure along b one, b two and b three. In this course, omega is always the rate of the body, seen from the reference frame, and its numbers are always body numbers. Please keep that in mind. It will decide whether we multiply from the left or from the right.
 
 [rate.4 | normal | -]
 Here is the example that we will use today. The gyros show zero point three, zero, and zero point four. The unit is radians per second, because all the formulas need radians. How fast is the spacecraft turning? The length of the arrow is the square root of zero point zero nine plus zero point one six. That is zero point five. So it turns by half a radian per second, which is about twenty nine degrees.
@@ -177,7 +177,7 @@ The method is called Runge Kutta of fourth order. The order tells you how quickl
 For our attitude, we do exactly the same. The quantity is the quaternion, and its speed is our equation, one half times omega times q. In each of the four looks, you have to use the rate at that moment, at the start, in the middle and at the end. A common mistake is to use the rate from the start four times. The program runs, and nobody complains, but most of the accuracy is lost.
 
 [vary.9 | normal | -]
-In the lesson notebook, you will measure this yourself. You halve the step a few times, and you draw the error against the step, on axes that both count in powers of ten. Before you run it, write down which slope you expect for each method. It is a small thing, but it is how professionals find out whether an integrator is really correct.
+In the lesson notebook, you will measure this yourself. You cut the step in half a few times, and you draw the error against the step, on axes that both count in powers of ten. Before you run it, write down which slope you expect for each method. It is a small thing, but it is how professionals find out whether an integrator is really correct.
 
 [vary.10 | key | -]
 When the rate changes inside a step, look at it more than once. Runge Kutta looks four times, and with half the step, its error becomes about sixteen times smaller.

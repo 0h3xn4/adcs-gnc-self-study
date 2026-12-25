@@ -261,8 +261,8 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         q = MathTex("A", "-", "B", "K", font_size=190).move_to([0, .7, 0])
         q[3].set_color(PUSH)
         self.show([FadeIn(q)], rt=.4)
-        t.at("Nature gave you", FadeIn(T("nature", q[0].get_x(), -.8, 44)))
-        t.at("the machine gave you", FadeIn(T("machine", q[2].get_x() - .4, -.8, 44)))
+        t.at("The matrix A comes", FadeIn(T("nature", q[0].get_x(), -.8, 44)))
+        t.at("B comes from the machine", FadeIn(T("machine", q[2].get_x() - .4, -.8, 44)))
         t.at("K is yours", FadeIn(T("you", q[3].get_x() + .5, -.8, 48, PUSH)))
         t.at("the eigenvalues", FadeIn(T("new matrix, new eigenvalues", 0, -2.1, 50, GREEN)))
 
@@ -737,7 +737,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_guess_5(self, t):
         self.show([FadeIn(T("the letter L", 0, 2.0, 50, EST))], rt=.4)
-        t.at("is a gain matrix", FadeIn(self.card(["here: a gain", "for the guess"], (-3.4, 0, 0), 5.2, 48, GUESS)))
+        t.at("is a matrix of gains", FadeIn(self.card(["here: a gain", "for the guess"], (-3.4, 0, 0), 5.2, 48, GUESS)))
         t.at("the loop L", FadeIn(self.card(["last lecture:", "the loop C G"], (3.4, 0, 0), 5.2, 48, GREY_B)))
 
     def p_guess_6(self, t):
@@ -786,7 +786,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
     # ============================================================ 9 - both
     def p_both_1(self, t):
         self.show([], rt=.2)
-        t.at("a K that needs", FadeIn(self.block("K", (-3.6, 1.1), PUSH, 2.4, 1.6, 80)), FadeIn(T("wants the truth", -3.6, -.3, 42, PUSH)))
+        t.at("a K that works", FadeIn(self.block("K", (-3.6, 1.1), PUSH, 2.4, 1.6, 80)), FadeIn(T("wants the truth", -3.6, -.3, 42, PUSH)))
         t.at("an observer that only", FadeIn(self.block("L", (3.6, 1.1), GUESS, 2.4, 1.6, 80)), FadeIn(T("has a guess", 3.6, -.3, 42, GUESS)))
         t.at("just use the guess", FadeIn(tex(r"\mathbf u = -K\,\hat{\mathbf x}\ \ ?", size=100, color=EST).move_to([0, -1.7, 0])))
 

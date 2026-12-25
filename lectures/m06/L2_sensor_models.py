@@ -853,7 +853,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("on the other side", FadeIn(tex(r"\delta\mathbf q \otimes \mathbf q \;\ne\; \mathbf q \otimes \delta\mathbf q", size=100).move_to([0, 1.3, 0])))
         t.at("fixed in the sky", FadeIn(T("left: the camera's axes", -3.4, -.5, 42, GREEN)), FadeIn(T("right: the sky's axes", 3.4, -.5, 42, RED)))
-        t.at("Test it", FadeIn(T("the numbers look fine: test it", 0, -2.0, 46, EST)))
+        t.at("So always test that", FadeIn(T("the numbers look fine: test it", 0, -2.0, 46, EST)))
 
     def p_stars_9(self, t):
         c, l = self.cam()

@@ -145,7 +145,7 @@ So Kepler's equation says that M is E minus e sine E. It connects the time with 
 ## newton | 5 · The wrong way around
 
 [newton.1 | normal | Vallado §2.2.5, p. 63]
-There's only one problem. We have the equation the wrong way around. If you know E, then M is easy. You put E in, and you're done. But at the ground station, we know the time, so we know M. And we want E.
+There's only one problem. We have the equation the wrong way around. If you know E, then you find M at once. You put E in, and you're done. But at the ground station, we know the time, so we know M. And we want E.
 
 [newton.2 | normal | Vallado §2.2.5, p. 63; §2.3, p. 79]
 Try to solve it for E. E is there once by itself, and once inside the sine. You can't get it out with algebra. It doesn't matter how good you are. Mathematicians have worked on this for centuries, and there are hundreds of published methods. But a simple formula doesn't exist.
@@ -215,7 +215,7 @@ Our trick needs a partner curve, but now a circle doesn't help, because a circle
 Here, you have to be careful with the picture in your head. H is not an angle. It measures an area, between the axis and the curve. And that's why H can grow and grow, without an end.
 
 [hyper.4 | normal | Vallado §2.2.3, p. 57, Eqs. (2-38) and (2-39); p. 55, Eq. (2-33)]
-And now it's really nice. Kepler's equation looks almost the same. Sine becomes the hyperbolic sine, and the two parts change places. M is e times the hyperbolic sine of H, minus H. And the distance is a times one minus e times the hyperbolic cosine of H. Remember that a is negative here.
+And now it's really nice. Kepler's equation looks almost the same. Sine becomes the hyperbolic sine, and the two parts change places. M is e times the hyperbolic sine of H, minus H. And the distance is a times one minus e times the hyperbolic cosine of H. And remember, the size a is negative here.
 
 [hyper.5 | question | Vallado §2.2.3, p. 57, Eq. (2-39)]
 Do we have to take away full turns here as well?

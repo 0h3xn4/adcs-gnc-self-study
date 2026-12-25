@@ -12,7 +12,7 @@ A good method was already known. But it needed so much computing that it was not
 The method is called Quest, and that is short for quaternion estimator. So at the heart of it there is no matrix, and there are no yaw, pitch and roll. There is a quaternion. That is a set of four numbers, and today you will learn what these four numbers mean.
 
 [open.4 | normal | -]
-Quaternions have a bad reputation. Many people learn the rules, use a library, and never quite know what they are doing. I think that is a pity, because you already have the most important idea. You met it at the end of lesson one, and we only have to pick it up again.
+Quaternions have a bad reputation. Many people learn the rules, use a library, and never quite know what they are doing. That is a pity, because you already have the most important idea. You met it at the end of lesson one, and we only have to pick it up again.
 
 [open.5 | normal | M&C §2.8, p. 40; §2.9.2, p. 45]
 Let me remind you where we are in Module one. In lesson one we built the attitude matrix, and we found that every attitude is one single turn, by one angle, about one axis. In lesson two we tried to describe an attitude with three angles. That was easy to picture, but at one pitch angle it broke down. And we heard that no set of three numbers can avoid such a bad point.
@@ -140,7 +140,7 @@ It is always true, and you can see it in the formula. Every entry of the matrix 
 You can also see it in the turn itself. Turning by one hundred and twenty degrees about an axis is the same as turning by two hundred and forty degrees the other way round. For the book, the first way gives one half, minus one half, one half, one half. The second way gives the same numbers with the opposite signs. Two ways to turn, one result.
 
 [double.8 | normal | M&C §2.9.3, pp. 47–48]
-Could we forbid one of them? You could say that q four must never be negative. Then every attitude has only one quaternion. But when a spacecraft turns smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle. We are back at three free numbers, and with them comes the kind of trouble that all sets of three numbers have. So it is better to live with the two signs, and to know about them.
+Could we forbid one of them? You could say that q four must never be negative. Then every attitude has only one quaternion. But when a spacecraft rotates smoothly past one hundred and eighty degrees, the quaternion would suddenly jump to the other side of the circle. We are back at three free numbers, and with them comes the kind of trouble that all sets of three numbers have. So it is better to live with the two signs, and to know about them.
 
 [double.9 | key | -]
 Every attitude has two quaternions, q and minus q. They describe the same attitude. So never compare two quaternions number by number, unless you have checked the sign first.
@@ -157,7 +157,7 @@ The trace helps us again, the sum of the diagonal. We know from lesson one that 
 In many programs you will find a shortcut. First compute q four from the trace. Then divide the differences of opposite entries by q four, and you have the other three. It is short, it is fast, and for most attitudes it works perfectly.
 
 [back.4 | question | -]
-But think of the special case that I asked you to remember. For which turns does this shortcut fail?
+But there was a special case to remember. For which turns does this shortcut fail?
 
 [back.5 | normal | -]
 It fails at one hundred and eighty degrees, because there q four is zero, and you would divide by zero. And as so often, the trouble begins before you reach that point. If q four is very small, then a small error in it becomes a large error in the other three.

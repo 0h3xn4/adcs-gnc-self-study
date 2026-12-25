@@ -788,7 +788,7 @@ class Lecture(AttitudePictures, ScriptedLecture):
         lab = VGroup(txt("error", TX).rotate(PI / 2).next_to(ax, LEFT, buff=0.2), txt("step", TX).next_to(ax, DOWN, buff=0.2))
         self.show([FadeIn(ax), FadeIn(lab)])
         r = column(txt("halve the step a few times", 34), txt("axes in powers of ten", 34), txt("predict the slopes first!", 36, VEC), buff=0.6).move_to([RX, 0.4, 0])
-        t.at("You halve the step", FadeIn(r[0]))
+        t.at("You cut the step in half", FadeIn(r[0]))
         t.at("in powers of ten", FadeIn(r[1]))
         t.at("which slope you expect", FadeIn(r[2]), FadeIn(tex("?", size=150, color=VEC).move_to([-3.2, 0.1, 0])))
 

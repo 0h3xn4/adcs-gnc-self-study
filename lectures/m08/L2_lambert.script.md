@@ -212,7 +212,7 @@ Let's turn it, for our two points. On the left, z is negative. Hyperbolas, very 
 What do you notice about this curve? Is there anything that makes our life easy?
 
 [knob.8 | normal | -]
-It only goes up. No hills, no valleys. A larger z always means a longer flight. So if you're too early, you know at once in which direction to turn. You can't get lost.
+It only goes up. No hills, no valleys. A larger z always means a longer flight. So if you're too early, you know at once in which direction to turn. You never get lost.
 
 [knob.9 | normal | Vallado §7.6.4, p. 493]
 And that makes the search very simple. Take a range where the answer must be. Try the middle. Too short? Then throw away the left half. Too long? Throw away the right half. That's called bisection. It's like looking up a word in a dictionary.

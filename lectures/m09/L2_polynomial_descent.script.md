@@ -295,7 +295,7 @@ Too short, and the engine is too weak. Too long, and you pay for hanging in the 
 What stays? First ask what happens if you do nothing. ZEM and ZEV tell you how much you'd miss, in the place and in the speed. And gravity is already inside.
 
 [recap.2 | normal | -]
-The calmest push is a straight line in time. If it isn't straight, you can take something from the middle and give it to the neighbours, and it gets better.
+The gentlest push of all is a straight line in time. If it isn't straight, you can take something from the middle and give it to the neighbours, and it gets better.
 
 [recap.3 | key | -]
 And the push for now is one line. ZEM over the time to go squared, ZEV over the time to go. Calculate it again and again, and errors on the way disappear.

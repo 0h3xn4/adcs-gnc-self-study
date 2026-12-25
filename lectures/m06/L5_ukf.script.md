@@ -169,7 +169,7 @@ And then we collect them. We need the average of the scouts, and their spread ar
 So where's the new middle? Still at one thousand metres?
 
 [bend.6 | normal | -]
-No. It's at nine hundred and sixty six metres. It moved towards the radar, because the two outer scouts are closer. I also took two hundred thousand random ships. Their middle is at nine hundred and sixty six, too.
+No. It's at nine hundred and sixty six metres. It moved towards the radar, because the two outer scouts are closer. As a test, I also took two hundred thousand random ships. Their middle is at nine hundred and sixty six, too.
 
 [bend.7 | normal | -]
 And the depth of the cloud, along the line of sight? The old filter said ten metres. The scouts say forty nine. And the two hundred thousand ships say forty eight. That's really good, for five points.
@@ -218,7 +218,7 @@ Let's put the scouts to work, in a filter. It has the same two steps as always. 
 We start with the correction. We have a guess of the ship, and a covariance. A new echo comes in. The first question is always the same. What do we expect to measure?
 
 [filter.3 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eqs. (8) and (9)]
-So we put five scouts around our guess. And we ask each of them, if you were the ship, what would the radar say? Each one gives us a distance and a bearing. The weighted average of these five answers is our expected echo.
+So our guess gets five scouts around it. And we ask each of them, if you were the ship, what would the radar say? Each one gives us a distance and a bearing. The weighted average of these five answers is our expected echo.
 
 [filter.4 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Eq. (9)]
 Then we need two spreads. First, how much do the five answers differ from each other? That's the uncertainty of our expected echo. We call it P z z.
@@ -276,7 +276,7 @@ Place the scouts, ask them, collect the answers, and correct. The filter only ha
 ## limits | Traps and limits
 
 [limits.1 | normal | -]
-Of course, there are traps. The first one is an old friend. Let's say, one scout has a bearing of plus one hundred and seventy degrees. And another one has minus one hundred and seventy. They look almost in the same direction, just left and right of the line behind you.
+Of course, some things can go wrong. The first one is an old friend. Let's say, one scout has a bearing of plus one hundred and seventy degrees. And another one has minus one hundred and seventy. They look almost in the same direction, just left and right of the line behind you.
 
 [limits.2 | question | -]
 What's the average of plus one hundred and seventy, and minus one hundred and seventy?

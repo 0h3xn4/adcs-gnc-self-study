@@ -724,7 +724,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([], rt=.2)
         t.at("push a little harder", FadeIn(T("one motor: a little more push", 0, 2.0, 46, ORDER)))
         t.at("The torque that tips", FadeIn(self.bar(-3.4, -2.0, 2.7, GREEN, "tips", "× 31.5 cm", 1.8, 44)))
-        t.at("The torque that turns", FadeIn(self.bar(.4, -2.0, 2.7 / 39.36, RED, "turns", "× 8 mm", 1.8, 44)))
+        t.at("The torque for the yaw turn", FadeIn(self.bar(.4, -2.0, 2.7 / 39.36, RED, "turns", "× 8 mm", 1.8, 44)))
         t.at("thirty nine times less", FadeIn(T("39 × less", 4.4, -.2, 58, RED)))
 
     def p_weak_5(self, t):

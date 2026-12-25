@@ -331,8 +331,8 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         ax, P = self.chart((-5.6, -2.5), 7.2, 4.2, (0, 30), (-165, 12), None, "node (degrees)")
         self.show([FadeIn(ax)], rt=.4)
         t.at("The size always comes back", FadeIn(T("size: comes back", 4.4, 1.5, 38, VC)))
-        t.at("But the node never comes back", Create(Line(P(0, 0), P(30, 30 * RATE4), color=VEC, stroke_width=8)), FadeIn(T("node: never", 4.4, .8, 38, VEC)), rt=1.6)
-        t.at("After one month", FadeIn(T("one month", P(24, 0)[0], P(0, 0)[1] + .3, 32, GREY_A)), FadeIn(T("150°", 4.4, -1.2, 64, RED)))
+        t.at("But the crossing point", Create(Line(P(0, 0), P(30, 30 * RATE4), color=VEC, stroke_width=8)), FadeIn(T("node: never", 4.4, .8, 38, VEC)), rt=1.6)
+        t.at("In one month", FadeIn(T("one month", P(24, 0)[0], P(0, 0)[1] + .3, 32, GREY_A)), FadeIn(T("150°", 4.4, -1.2, 64, RED)))
 
     def p_kiss_9(self, t):
         self.show([], rt=.2)
@@ -1096,7 +1096,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         ax, P, x, f = self.three_kinds((0, 1, 2))
         self.show([FadeIn(ax)], rt=.4)
         t.at("Its elements wobble", Create(self.curve(P, x, f, BELT, 5)), FadeIn(txt("osculating", 42, BELT).move_to([-3.4, 2.0, 0])), rt=1.6)
-        t.at("The mean elements", Create(self.curve(P, x, .12 + .5 * x + .13 * np.sin(TAU * 1.6 * x), VEC, 8)), FadeIn(txt("mean", 42, VEC).move_to([-3.4, 1.3, 0])), rt=1.4)
+        t.at("The mean orbital elements", Create(self.curve(P, x, .12 + .5 * x + .13 * np.sin(TAU * 1.6 * x), VEC, 8)), FadeIn(txt("mean", 42, VEC).move_to([-3.4, 1.3, 0])), rt=1.4)
 
     def p_recap_2(self, t):
         a = ValueTracker(1.1)

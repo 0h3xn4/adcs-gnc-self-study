@@ -61,7 +61,7 @@ To get out of this, we need a translation. How does an arrow change for somebody
 You stand on the grass, and I sit on the carousel, and we both look at the tree. For you, the tree doesn't move. For me, it goes around me, in circles. And it goes around in the opposite direction, because I'm the one who's turning. We both describe the same tree, and we are both right.
 
 [observers.3 | normal | -]
-Now turn it around. I hold a stick, and I keep it pointing at the front of my wooden horse. For me, the stick doesn't move at all. But you, on the grass, see it sweep around with the carousel.
+Now turn it around. In my hand, there is a stick, and I keep it pointing at the front of my wooden horse. For me, the stick doesn't move at all. But you, on the grass, see it sweep around with the carousel.
 
 [observers.4 | question | -]
 Suppose I hold the stick still, and it's one metre long. The carousel turns with half a radian per second. How fast does the tip of the stick move for you, if we both measure from my hand?
@@ -105,7 +105,7 @@ Something does stay as it is, but it's not omega. It is H, seen from outside. H 
 Let's compute one case. The principal moments are one, two and three. The body turns with zero point three about axis one, and with zero point four about axis three. About axis two, there's nothing yet. And there's no torque.
 
 [euler.8 | normal | -]
-First, H. We multiply each rate by its moment. Zero point three times one is zero point three, and zero point four times three is one point two. So H is zero point three, zero, one point two. You see that it leans much more towards axis three than omega does.
+Let's start with H. We multiply each rate by its moment. Zero point three times one is zero point three, and zero point four times three is one point two. So H is zero point three, zero, one point two. You see that it leans much more towards axis three than omega does.
 
 [euler.9 | normal | -]
 Next, omega cross H. Both arrows lie in the plane of axes one and three, so their cross product must stand on this plane. It points along axis two, and nowhere else. The number is minus zero point two four. With the minus sign from the equation, it becomes plus zero point two four.
@@ -280,7 +280,7 @@ A rigid body can spin safely about its major axis and about its minor axis. The 
 There is one thing that doesn't fit yet. Explorer one was spinning about its long axis. That's the minor axis, and we've just said that the minor axis is safe. So why did it end up in a flat spin?
 
 [energy.2 | normal | M&C §3.3.5, p. 99; §3.3.5.2, p. 102; §3.3.3.2, p. 88]
-We've said it's safe for a rigid body. But no real spacecraft is perfectly rigid. Antennas bend, and fuel sloshes in the tanks. Whenever something bends back and forth, a bit of energy turns into heat. So the energy of the rotation goes down, very slowly.
+For a rigid body, that is safe. But no real spacecraft is perfectly rigid. Antennas bend, and fuel sloshes in the tanks. Whenever something bends back and forth, a bit of energy turns into heat. So the energy of the rotation goes down, very slowly.
 
 [energy.3 | question | -]
 And the angular momentum? Does that go down as well?
@@ -301,7 +301,7 @@ At some point, it reaches the separatrix and crosses it. Now it's on a loop arou
 That is what happened to Explorer one. The loss of energy is put down to its four wire antennas. They were flexible, they moved, and that was enough.
 
 [energy.9 | normal | -]
-How fast does it turn at the end? H is the same, and the moment is larger, so the rate is smaller. If the moment is three times as large, the body turns three times more slowly, and it has only one third of its energy left. The rest has become heat.
+How fast does it turn at the end? H is the same, and the moment is larger, so the rate is smaller. If the moment is three times as large, the body turns three times more slowly, so only one third of its energy is left. The rest has become heat.
 
 [energy.10 | question | M&C §3.3.3.2, p. 88]
 If you had to design a satellite that is stabilised by its spin, which shape would you give it?

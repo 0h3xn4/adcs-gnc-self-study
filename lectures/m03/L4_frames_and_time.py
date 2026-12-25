@@ -929,7 +929,7 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
     def p_honest_9(self, t):
         self.show([HD("is it good enough?")], rt=.5)
-        self.lines(t, (("for a line on a map", T("learning, a line on a map: yes", 0, 1.0, 44, GREEN)), ("For a radar", T("tracking a real satellite: no", 0, -.1, 44, RED)), ("Then you take a tested library", T("then: a tested library with the full chain", 0, -1.4, 40, VEC))))
+        self.lines(t, (("for a curve on a map", T("learning, a line on a map: yes", 0, 1.0, 44, GREEN)), ("For a radar", T("tracking a real satellite: no", 0, -.1, 44, RED)), ("Then you take a tested library", T("then: a tested library with the full chain", 0, -1.4, 40, VEC))))
 
     def p_honest_10(self, t):
         self.show([HD("what our simple way leaves out")], rt=.5)

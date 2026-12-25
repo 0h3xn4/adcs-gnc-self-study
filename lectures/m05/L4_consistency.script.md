@@ -61,7 +61,7 @@ So divide the error by sigma. And because plus and minus don't matter here, we s
 But our state has more than one number. There's a place and a speed. And P is an ellipse, and it leans. How do you count in sigmas now?
 
 [ruler.5 | normal | -]
-Look at these two errors. They have the same length. But one lies along the ellipse, and the other one lies across it. The first one is normal. The second one is strange, because the filter was very sure in this direction.
+Here are two estimation errors. They have the same length. But one lies along the ellipse, and the other one lies across it. The first one is normal. The second one is strange, because the filter was very sure in this direction.
 
 [ruler.6 | normal | Chen et al. 2023, §III.A, p. 6, Eqs. (9)–(10)]
 Here's the trick. We stretch and turn the picture, until the ellipse becomes a circle with a radius of one. This is called whitening. What does the job is a square root of P, turned upside down. And after that, all directions are equal.
@@ -87,7 +87,7 @@ So here's your ruler. The error, times P inverse, times the error. And for an ho
 Now let's use it. Here's one flight with an honest filter. The state has two numbers, so we expect two. And we get two, then zero point seven, then one point four. And near the end, there's even a seven.
 
 [hundred.2 | question | -]
-Is a seven bad? Would you stop the mission?
+Is seven a bad value? Would you stop the mission?
 
 [hundred.3 | normal | Chen et al. 2023, §III.A, p. 6, Eqs. (10)–(11)]
 Let's see what's normal. Here are five thousand errors of an honest filter. Most of them are small, below two. But there's a long tail. This shape has a name, chi square, and the number of states is its number of degrees of freedom.
@@ -99,7 +99,7 @@ For two states, five percent of the values lie above six. So in fifty steps, two
 So we fly a hundred times. That's called a Monte Carlo test. Same mission, but each time with new noise and a new error at the start. And then, at each moment, we take the average over all hundred flights.
 
 [hundred.6 | normal | -]
-Look at what the average does. The peaks are gone. It stays close to two, but not exactly. It still wobbles a bit, because a hundred isn't infinite.
+Look at what the average does. The peaks are gone. It stays close to two, but not exactly. It still wobbles a bit, because a hundred is not infinite.
 
 [hundred.7 | question | -]
 How much may it wobble? When would you say, no, that's not chance any more?

@@ -119,7 +119,7 @@ Pitch comes from one entry, with the inverse sine. Yaw and roll come from two en
 ## rates | 4 · How fast do the angles change?
 
 [rates.1 | normal | M&C §4.7, p. 140; §3.2.6, p. 77]
-So far the plane was standing still. But a spacecraft moves, and it carries gyros that measure how fast it turns. The gyros are nearly always fixed to the body. So they give you three numbers, the rotation rate about b one, about b two and about b three. We call this vector omega.
+So far the plane was standing still. But a spacecraft moves, and it carries gyros that measure how fast it turns. The gyros are almost always fixed to the body. So they give you three numbers, the rotation rate about b one, about b two and about b three. We call this vector omega.
 
 [rates.2 | question | -]
 It would be very convenient if those three numbers were simply the speeds of roll, pitch and yaw. Are they?

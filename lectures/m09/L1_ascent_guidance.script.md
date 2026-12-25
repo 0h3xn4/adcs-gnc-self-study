@@ -144,7 +144,7 @@ So when is a push upwards worth more? At the start of the flight, or at the end?
 At the start. An early push upwards has a lot of time to become height. A push in the last second gives you nearly none. So the best rocket begins steep, and gets flatter and flatter. Exactly how, that's derivation D two. These three facts are all that you need for it.
 
 [best.15 | key | -]
-Without air, the best way is the fastest one. It doesn't fight gravity longer than it has to. It starts steep, and it gets flat.
+Without air, the best way is the fastest one. It doesn't fight gravity longer than it has to. At the start, it's steep, and then it gets flat.
 
 ## law | A light on the wall
 
@@ -211,7 +211,7 @@ And now it's Newton's method from Module three, only with three numbers. Which t
 There are three traps, and you'll meet them in the notebook. The first one. A hundred thousand metres, and five hundred metres per second. If you just put these numbers together, the metres shout, and the speed whispers. So divide each miss by a typical size first.
 
 [aim.11 | normal | -]
-The second trap. Newton can jump too far, and then he wants a flight with a negative time. So check every step. If it makes things worse, take only half of it, and if you need to, half of that again.
+And now the second one. Newton can jump too far, and then he wants a flight with a negative time. So check every step. If it makes things worse, take only half of it, and if you need to, half of that again.
 
 [aim.12 | normal | -]
 The third trap. Your tiny turn of the knob changes the result only a tiny bit. If your simulation is sloppy, its own errors are larger than this change, and your slopes are nonsense. So simulate much more exactly than you want to aim.

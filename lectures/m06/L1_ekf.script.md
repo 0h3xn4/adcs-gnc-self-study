@@ -47,7 +47,7 @@ Now take a very bad speedometer. It also says fifty, but sigma is fifteen. So ma
 What do you see? Is this still a bell?
 
 [bend.7 | normal | M&C §12.3.7.2, p. 467]
-No. It's lopsided. On the left, it's cut short, because the braking distance can't be negative. On the right, there's a long tail. The curve has squeezed one side, and stretched the other.
+No. It's lopsided. On the left, it's cut short, because the braking distance can't be negative. On the right, there's a long tail. The curve squeezed one side, and stretched the other.
 
 [bend.8 | normal | -]
 And look at the average. It isn't twenty five metres any more. It's more than twenty seven. The fast cars push it up more than the slow cars pull it down. So the average of the curve isn't the curve of the average.
@@ -120,7 +120,7 @@ Then comes the radar. What did we expect? h of our guess. That's the curve again
 And the rest is old. S is H times P times H transpose, plus R. The gain is P times H transpose, times S inverse. And the new guess is the old guess, plus the gain times the surprise. Only here, H is a slope.
 
 [roads.10 | question | M&C §12.3.7.2, p. 467]
-Now a question to test it. What happens if f and h are straight lines from the start?
+Now a question to test it. What happens if f and h are straight lines anyway?
 
 [roads.11 | normal | M&C §12.3.7.1, p. 465, Table 12.1; M&C §12.3.7.2, p. 467]
 Then the tangent of a straight line is the line itself. The curve and the slope say the same thing. And you get back the filter of module five, down to the last digit. So it's not a new filter. It's the old one, on a tangent.
@@ -239,7 +239,7 @@ So whenever your filter subtracts two angles, wrap the difference. And test it, 
 ## voyage | Let it run
 
 [voyage.1 | normal | -]
-Now we have all the parts. So let's run it. The first ship sails past the radar for two minutes, and the radar measures once per second.
+Now we have all the parts. So let's run it. The first ship passes the radar for two minutes, and the radar measures once per second.
 
 [voyage.2 | normal | -]
 We start with a rough guess. Sigma is fifty metres for the position, in each direction, and five metres per second for the speed. That's a big circle on the map.
@@ -298,7 +298,7 @@ Second, the width. Along the line of sight, the filter says ten metres. But the 
 And notice that nobody made a mistake. The sensor is fine. The Jacobian is right. The code is right. The straight line itself is the problem. The bell was too wide for it, like our bad speedometer.
 
 [banana.10 | key | M&C §12.3.7.4, p. 469]
-So before you trust an E K F, ask how curved the world is inside your uncertainty. If the ellipse fits the cloud, go ahead. If you see a banana, you need another idea. We'll build one in lecture five.
+So before you trust an E K F, ask how curved the world is inside your uncertainty. If the ellipse fits the cloud, go ahead. If you see a banana, it's time for another idea. We'll build one in lecture five.
 
 ## sure | A good sensor makes it worse
 
@@ -344,7 +344,7 @@ So a poor guess and a sharp sensor are a dangerous pair. Start with a decent gue
 Let's collect what we have. The world is curved, and a bell doesn't survive a curve. But a small bell hardly notices it. So near the best guess, we pretend that the world is straight.
 
 [recap.2 | normal | M&C §12.3.7.2, p. 467, Table 12.3]
-The guess takes the curve, with f and h. The uncertainty takes the tangent, with F and H. And the rest is the filter that you already know.
+For the guess, you take the curve, with f and h. The uncertainty takes the tangent, with F and H. And the rest is the filter that you already know.
 
 [recap.3 | normal | Vallado §10.4.1, p. 764, Eq. (10-17)]
 The slopes live in the Jacobian. You derive it by hand, and you test it with small steps, up and down. And whenever you subtract two angles, you wrap the result.

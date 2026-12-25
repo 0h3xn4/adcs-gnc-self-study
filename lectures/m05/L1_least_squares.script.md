@@ -58,7 +58,7 @@ Now forget space for ten minutes. This example is from the book by Vallado. A st
 The places along x are one to eight. And these are the values of y. One, one, two, three, three, four, four, six. You want to know the path of the marble.
 
 [marble.3 | normal | Vallado §10.2, p. 734]
-Somebody says, that's easy. I take a curve which goes through all the points. With eight points, there is always one, a polynomial of order seven. It hits every measurement exactly. All residuals are zero.
+Somebody says, that's easy. Let's take a curve which goes through all the points. With eight points, there is always one, a polynomial of order seven. It hits every measurement exactly. All residuals are zero.
 
 [marble.4 | question | -]
 That sounds perfect, doesn't it? So let's ask this curve where the marble will be at place nine, and at place ten. What do you expect?
@@ -70,7 +70,7 @@ At nine, the curve says sixty nine. At ten, it says four hundred and twenty seve
 What went wrong? The curve believed every measurement, with all its errors. It learned the noise by heart. So a perfect fit doesn't mean that you know something about the marble.
 
 [marble.7 | normal | Vallado §10.2, p. 734; p. 735]
-The better way begins with physics. A marble that nobody touches rolls in a straight line. So the model is a line. Y is a plus b times x. The two numbers a and b are unknown, and we have eight measurements for them.
+The better way begins with physics. A marble that nobody touches rolls in a straight line. So the model is a line. Y is a plus b times x. The two numbers, a and b, are unknown, and we have eight measurements for them.
 
 [marble.8 | normal | Vallado §10.2, p. 735]
 Now, no line goes through all eight points. That's fine, we don't want that anymore. But which line is the best one? We need a number that says how bad a line is.
@@ -99,7 +99,7 @@ This is the method of least squares. You choose the model first. And then you ta
 ## solve | 3 · Down to the bottom of the bowl
 
 [solve.1 | normal | Vallado §10.2, p. 736]
-How do you find the lowest point of a bowl? You know this from school. At the bottom, it's flat, in each direction. So the slope along a is zero, and the slope along b is zero. That gives you two equations.
+How do you find the lowest point in a round bowl? You know this from school. At the bottom, it's flat, in each direction. So the slope along a is zero, and the slope along b is zero. That gives you two equations.
 
 [solve.2 | normal | Vallado §10.2, pp. 736–737]
 And these two equations have a simple meaning. The first one says, the residuals add up to zero. The second one says, the residuals times x add up to zero too. So no shift and no tilt can make the line any better.
@@ -108,16 +108,16 @@ And these two equations have a simple meaning. The first one says, the residuals
 Let's put in our eight points. We need four sums. How many points are there? Eight. The sum of all x is thirty six. The sum of all x squared is two hundred and four. The sum of all y is twenty four. And the sum of x times y is one hundred and thirty six.
 
 [solve.4 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-So here are the two equations. Eight a plus thirty six b is twenty four. And thirty six a plus two hundred and four b is one hundred and thirty six. Stop here for a moment, and solve them on paper.
+So here are the two equations. Eight times a, plus thirty six times b, is twenty four. And thirty six times a, plus two hundred and four times b, is one hundred and thirty six. Stop here for a moment, and solve them on paper.
 
 [solve.5 | normal | Vallado §10.2.1, Example 10-1, p. 739]
-Multiply the first one by four and a half. Then both begin with thirty six a, and you can subtract. What's left is forty two b equals twenty eight. So b is two thirds. And then a is zero.
+Multiply the first one by four and a half. Then both begin with thirty six a, and you can subtract. What's left is forty two b equals twenty eight. So b is two thirds. And then the number a is zero.
 
 [solve.6 | normal | Vallado §10.2.1, p. 743]
 There's our line. It starts at zero and climbs by two thirds with each step. It doesn't hit most of the points. J is one point three three, less than half of our best try before. And at place ten, it says six point seven. That's where a marble could really be.
 
 [solve.7 | normal | Vallado §10.2, pp. 737–738; M&C §12.3.2, p. 451, Eq. (12.78)]
-Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For the marble, those are the two numbers a and b.
+Now let's write it in a way that works for every problem. All measurements go into one long list, called y. The unknown numbers go into a short column, x. For the marble, those are our two numbers, a and b.
 
 [solve.8 | normal | M&C §12.3.2, pp. 451–452, Eq. (12.78)]
 Between them, there's a matrix H. It answers one question. If I knew x, what would I measure? Each row belongs to one measurement. Here, the row is one, and then the place. So the line is simply H times x. And the noise v comes on top.
@@ -126,7 +126,7 @@ Between them, there's a matrix H. It answers one question. If I knew x, what wou
 And the two equations from before? They become this. H transpose times H, times the estimate, is H transpose times y. The estimate gets a little hat, so that you don't mistake it for the truth. These are called the normal equations, and they go back to Gauss.
 
 [solve.10 | normal | Vallado §10.2, p. 738]
-Look at the sizes. H has eight rows, or eight thousand. But H transpose times H is always just two by two, because there are two unknowns. For an orbit, it's six by six. You can measure for ten days, and the system that you solve stays small.
+Look at the sizes. There are eight rows in H, or eight thousand. But H transpose times H is always just two by two, because there are two unknowns. For an orbit, it's six by six. You can measure for ten days, and the system that you solve stays small.
 
 [solve.11 | question | Vallado §10.2, p. 738]
 When does this fail? Imagine that all eight measurements are at the same place, at x equal to four. Can you still find the line?
@@ -175,13 +175,13 @@ So remember this. The measurements have a vote, and the weight says how loud it 
 We have a line. But the measurements had errors, so our a and b have errors too. How large are they? Let's do an experiment that you can only do in a computer.
 
 [cloud.2 | normal | -]
-We decide what the truth is. A is zero and b is two thirds. Then we make eight measurements with fresh noise, and fit a line. We get one a and one b. That's one point in this picture. And now again, with new noise.
+We decide what the truth is. A is zero and b is two thirds. Then we make eight measurements with fresh noise, and fit a line. We get one pair of numbers, a and b. That's one point in this picture. And now again, with new noise.
 
 [cloud.3 | question | -]
 We do this four hundred times. Before you see it, make a guess. What shape will this cloud of points have? Round?
 
 [cloud.4 | normal | Vallado §10.3, p. 752]
-It's long, and it's tilted. If the line starts too high, its slope is almost always too small. The two errors hold hands.
+It's long, and it's tilted. If the line starts too high, its slope is almost always too small. Both errors go hand in hand.
 
 [cloud.5 | normal | -]
 And you can see why. The line has to pass close to the middle of the points. If it starts too high on the left, it must climb less, or it would miss them. It works like a seesaw.
@@ -214,7 +214,7 @@ We draw P as an ellipse. It has its middle at the mean, and it shows you where t
 One warning. In one dimension, sixty eight out of a hundred points are inside one sigma. For an ellipse, this number is different. How many points are inside? There's a page in the lesson where you can count them. Make your guess first.
 
 [cloud.15 | key | NFBP App. A, p. 105]
-A covariance matrix is the shape of a cloud. How wide it is stands on the diagonal. And how the errors go together stands beside it.
+A covariance matrix is the shape of a cloud. The diagonal tells you how wide it is. And the numbers beside it tell you how the errors go together.
 
 ## turn | 6 · The cloud moves with you
 
@@ -240,7 +240,7 @@ Here are the numbers. The variance along the way is four point two nine. So sigm
 Nothing happened to the boat, and nothing happened to the cloud. But the correlation has changed its sign. So a P without the name of its frame is just as useless as a vector without one.
 
 [turn.8 | normal | Vallado §10.2.1, pp. 745–746; M&C §12.3.2, p. 452]
-The rule isn't only for turning. A can be any matrix that doesn't change, also one that stretches, or one that makes two numbers out of six. And what if you add a constant to everything? Then the middle moves. But the shape stays, so P doesn't change at all.
+The rule isn't only for turning. The matrix A can be any matrix that doesn't change, also one that stretches, or one that makes two numbers out of six. And what if you add a constant to everything? Then the middle moves. But the shape stays, so P doesn't change at all.
 
 [turn.9 | plain | M&C Example 12.4, p. 460]
 And notice what we didn't need. We never said that the cloud must be Gaussian. The rule works for every cloud, as long as the map is linear.
@@ -310,7 +310,7 @@ How do you make a tilted cigar out of a round cloud?
 You need a matrix that stretches and shears the round cloud. So you're looking for something like the square root of P. For matrices, there's a famous one. It's called the Cholesky factor, L. It has zeros above its diagonal. And L times L transpose gives you P.
 
 [make.5 | normal | -]
-Now you have z, you have L, and you have the rule from chapter six. What do you do with z, so that the cloud gets the covariance P, and its middle at m? I won't tell you. Write it down now. It's one line. And then test it, with ten thousand points.
+Now you have z, you have L, and you have the rule from chapter six. What do you do with z, so that the cloud gets the covariance P, and its middle at m? I won't tell you. Write it down now. A single line is enough. And then test it, with ten thousand points.
 
 [make.6 | normal | NFBP App. A, p. 106, Eq. (A.7)]
 There's one case where this breaks. Let rho go to exactly one. The cloud becomes a line. It has no width anymore. Such a P is called semi definite, and there, Cholesky stops with an error.

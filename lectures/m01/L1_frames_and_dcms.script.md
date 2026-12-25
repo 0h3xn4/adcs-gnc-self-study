@@ -32,7 +32,7 @@ By the end, you will be able to do four things. Explain what the attitude matrix
 ## frames | 1 · What is a reference frame?
 
 [frames.1 | normal | -]
-Let's start with a word we have already used without explaining it. I said the camera measures along the spacecraft's own axes. A set of axes like that is called a reference frame.
+Let's start with a word we have already used without explaining it. As you heard, the camera measures along the spacecraft's own axes. A set of axes like that is called a reference frame.
 
 [frames.2 | normal | M&C §2.4, p. 24]
 In three dimensions, a frame is three arrows. Each arrow has length one, and each is perpendicular to the other two. That is all it is. Picture the corner of a room, where two walls meet the floor. The three edges that run out of that corner make a frame.
@@ -50,7 +50,7 @@ We need two frames. The first one is the body frame, and we call it B. Its three
 The second one is the reference frame, and we call it N. Its axes are n one, n two and n three. In this lecture, N is fixed among the stars. You may wonder how anybody can attach axes to the sky. The standard frame is tied to the positions of several hundred radio sources, all of them far outside our galaxy.
 
 [frames.7 | plain | -]
-So keep this picture in your head. N is grey, and it never moves. B is in colour, red, green and blue, and it turns with the spacecraft. The attitude is simply the answer to one question. How is the coloured frame turned, compared with the grey one?
+So keep this picture in your head. N is grey, and it never moves. B is in colour, red, green and blue, and it rotates with the spacecraft. The attitude is simply the answer to one question. How is the coloured frame turned, compared with the grey one?
 
 ## arrow | 2 · One arrow, two sets of numbers
 
@@ -174,7 +174,7 @@ So there are two tests for a real attitude matrix. Its transpose must be its inv
 ## turn | 6 · Building rotations yourself
 
 [turn.1 | normal | -]
-So far we have used one example, a turn of thirty degrees about the vertical axis. Now we make it general. We want the matrix for a turn by any angle a, about each of the three axes. These three matrices are the building blocks for almost everything that follows, and you never have to memorise them. You can rebuild them in a minute from a small sketch.
+So far we have used one example, a turn of thirty degrees about the vertical axis. Now we make it general. We want the matrix for a rotation by any angle a, about each of the three axes. These three matrices are the building blocks for almost everything that follows, and you never have to memorise them. You can rebuild them in a minute from a small sketch.
 
 [turn.2 | normal | M&C §2.9.1, p. 42]
 We look straight down on the third axis, so it points out of the screen towards you. The frame turns by the angle a, counterclockwise. That is the positive direction. And we already have the plan. Find the shadows of each body axis, and write them as rows.
@@ -186,7 +186,7 @@ Take b one first. It has length one, and it makes the angle a with n one. So its
 Now b two. It is always ninety degrees ahead of b one, so when b one moves up, b two leans to the left, over the negative side of n one. That gives a first shadow of minus sine a. Its second shadow is cosine a. And b three did not move, so row three is zero, zero, one. That is the complete matrix, and we call it R three of a.
 
 [turn.5 | normal | M&C §2.9.6, p. 55, Eq. (2.164)]
-The other two follow in the same way. For a turn about the first axis, the first row and the first column belong to the axis that stays fixed. For a turn about the second axis, it is the second row and the second column. In all three you find two cosines, one sine with a plus and one sine with a minus.
+The other two follow in the same way. For a rotation about the first axis, the first row and the first column belong to the axis that stays fixed. For a turn about the second axis, it is the second row and the second column. In all three you find two cosines, one sine with a plus and one sine with a minus.
 
 [turn.6 | normal | M&C §2.9.6, p. 55, Eq. (2.164)]
 The only thing people get wrong is where the minus sign goes. For axes one and three, the minus is below the diagonal. For axis two, it is above. That looks like an exception, but it isn't. The axes follow each other in a circle, one, two, three and back to one. The plus sine always sits where an axis meets the next one in the circle. That is one two, two three, and three one.
@@ -203,7 +203,7 @@ To build any simple rotation, draw the axes, find the shadows and write them as 
 ## chain | 7 · Combining turns
 
 [chain.1 | normal | -]
-Often one turn isn't enough. Think back to the star tracker from the beginning. I made that story a little too simple, because I said the camera measures along the spacecraft's axes. In reality it has its own axes, and it is mounted on the spacecraft at some angle. So now there are three frames, the stars, the body and the tracker. To get from one end to the other, we need to know how to combine matrices.
+Often one turn isn't enough. Think back to the star tracker from the beginning. I made that story a little too simple, because I told you that the camera measures along the spacecraft's axes. In reality it has its own axes, and it is mounted on the spacecraft at some angle. So now there are three frames, the stars, the body and the tracker. To get from one end to the other, we need to know how to combine matrices.
 
 [chain.2 | normal | M&C §2.4, p. 27, Eqs. (2.46)–(2.47)]
 Let's call three frames F, G and H. You start with numbers in F. The first matrix, A G F, turns them into numbers in G. The second matrix, A H G, takes those and turns them into numbers in H. So you multiply by one matrix, and then you multiply the result by the other one. That means the two matrices together make a single matrix, which goes directly from F to H.

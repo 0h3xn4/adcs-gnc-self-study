@@ -111,7 +111,7 @@ We could now give the equation to the computer, and look at pictures. But there'
 The first one is an old friend, the angular momentum. For the orbit, we take the position r, and we cross it with the velocity v. The result is the vector h. It's the angular momentum for each kilogram of the satellite. That's why the mass doesn't appear.
 
 [plane.3 | normal | Vallado §1.3.2, pp. 23–24]
-What can change this vector? Only a torque. But gravity pulls straight towards the centre, exactly along the arrow r. A force that pulls along the arrow has no lever arm. So it can't produce a torque around the centre. And without a torque, h stays as it is.
+What can change this vector? Only a torque. But gravity pulls straight towards the centre, exactly along the arrow r. A force that pulls along the arrow doesn't have a lever arm. So it can't produce a torque around the centre. And without a torque, h stays as it is.
 
 [plane.4 | normal | Vallado §1.3.2, p. 24, Eq. (1-15)]
 Now remember what a cross product does. The result stands at a right angle on both vectors. So r and v always lie in the plane that is perpendicular to h. And if h never changes, this plane never changes either.

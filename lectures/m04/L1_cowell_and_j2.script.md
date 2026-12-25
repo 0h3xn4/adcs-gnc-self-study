@@ -85,7 +85,7 @@ But isn't that a waste? The pull of the point is almost everything, and we know 
 You can do that. It's called Encke's method. You let the ellipse run along as a reference, and you only add up the small difference. When people had very little computing power, this was a big advantage. Today, a computer does the whole thing so quickly that the simple way is usually the better one.
 
 [cowell.9 | normal | Vallado §8.2, pp. 519–520]
-The simple way also has a price. The result is one path, for one satellite, with one start. If you change the start by a metre, you have to compute everything again. A formula can tell you why something happens. Steps only tell you what happens. In the next lecture, we'll need the why.
+The simple way also has a price. The result is one path, for one satellite, from one starting point. If you change the start by a metre, you have to compute everything again. A formula can tell you why something happens. Steps only tell you what happens. In the next lecture, we'll need the why.
 
 [cowell.10 | key | Vallado §8.4, p. 525, Eq. (8-3)]
 So Cowell's method is one equation for everything. Take the pull of the point, add each other acceleration, and go forward step by step.
@@ -175,7 +175,7 @@ Now we need the new term itself, the pull of the belt. We could cut the belt int
 Think of a map of the mountains. For each place, the map gives you one number, the height. From this single number, you can find an arrow. It points where the ground goes up most steeply. And its length tells you how steep it is.
 
 [hill.3 | normal | Vallado §8.2, p. 522]
-This arrow is called the gradient. In space, we have three directions, so it has three parts. How much does the number change if you go a little bit along x? How much along y? How much along z?
+This arrow is called the gradient. In space, we have three directions, so it has three parts. How much does the number grow if you go a little bit along x? How much along y? How much along z?
 
 [hill.4 | normal | Vallado §8.2, pp. 522–523]
 Gravity has such a map too. For each place around the Earth, there's one number, and it's called the potential. For a point, it's as simple as it can be. It's mu divided by r. And its gradient is the acceleration.
@@ -184,7 +184,7 @@ Gravity has such a map too. For each place around the Earth, there's one number,
 Let's test that with real numbers. At a height of five hundred kilometres, mu over r is fifty seven point nine five one eight. One kilometre higher, it's fifty seven point nine four three four. So over one kilometre, it falls by zero point zero zero eight four.
 
 [hill.6 | normal | -]
-In metres, that's eight point four metres per second squared. And that's exactly the pull of the Earth at this height. We've found the acceleration, and we only used two numbers from the map.
+In metres, that's eight point four metres per second squared. And that's exactly the gravity of the Earth at this height. We've found the acceleration, and we only used two numbers from the map.
 
 [hill.7 | question | -]
 The number is larger near the Earth. So the map has a high peak, with the Earth inside. But a ball rolls down a hill. Why does the satellite fall towards the peak?
@@ -210,7 +210,7 @@ Before we look at the formula, let's guess what it has to say. Imagine that you 
 Let's replace the belt by a ring of small weights, and we compare it with the same weight in one point at the centre. First, you're above the equator, in the plane of the ring. One side of the ring is closer to you than the centre. The other side is farther away.
 
 [belt.3 | normal | -]
-You'd think that this cancels out. But gravity gets weaker with the square of the distance. So the close side wins more than the far side loses. If the ring reaches out to three tenths of your distance, it pulls seven percent harder than the point.
+You might think that this cancels out. But gravity gets weaker with the square of the distance. So the close side wins more than the far side loses. If the ring reaches out to three tenths of your distance, it pulls seven percent harder than the point.
 
 [belt.4 | normal | -]
 Now go above the pole, and look down at the ring. Every single weight is farther away from you than the centre is. And every weight also pulls a bit to the side, and these parts cancel. So the ring pulls less than the point. In our example, it's twelve percent less.
@@ -353,7 +353,7 @@ Let's say that the energy of your satellite slowly drifts away. What could be th
 There are two suspects. Either the tolerance is too loose. Then the drift gets much smaller when you make it tighter. Or there's a mistake in your new function. Then the drift stays, no matter how small the steps are. So the test even tells you where to look.
 
 [test.5 | normal | -]
-But it has a blind spot. Imagine that you've typed a wrong value for J two, and you use it everywhere, in the pull and in the energy. Then your energy is perfectly constant, and the orbit is still wrong. So a constant energy says that your program fits together. It doesn't say that your numbers are right.
+But there is a blind spot. Imagine that you've typed a wrong value for J two, and you use it everywhere, in the pull and in the energy. Then your energy is perfectly constant, and the orbit is still wrong. So a constant energy says that your program fits together. It doesn't say that your numbers are right.
 
 [test.6 | normal | -]
 For that, you need simple cases that you can check by hand. Set J two to zero, and you must get your old circle back. Go above the equator, and the new arrow must point in. Go above the pole, and it must point out, twice as long.

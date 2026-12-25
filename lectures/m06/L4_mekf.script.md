@@ -73,7 +73,7 @@ It's not stupid. Many people have done it, and often it works. But it only cover
 Think of a point on the surface of the earth. How many numbers do you need for it? Two. Latitude and longitude. But you can also use three, measured from the centre of the earth. X, y, and z. Now your point has a small error. In which directions can it move? North and south, east and west. But not up and down, because it has to stay on the ground.
 
 [add.8 | normal | -]
-So in three numbers, your cloud of errors isn't a ball. It's a pancake. It's wide, and it has almost no thickness. And the better you know your place, the thinner this pancake gets.
+So in three numbers, your cloud of errors isn't a ball. It's a pancake. It's wide, and there's almost no thickness. And the better you know your place, the thinner this pancake gets.
 
 [add.9 | normal | M&C §6.1.2, p. 238, Eq. (6.8)]
 It's the same with a quaternion. It lives on a ball in four dimensions. Three directions are free, and in the fourth one, it can't move. I tried it on the computer. With an attitude error of ten degrees, the pancake is nine times wider than it's thick. With one degree, it's more than ninety times wider. And it goes on like this.
@@ -125,7 +125,7 @@ The estimate is a full quaternion. The error is a small turn with three angles. 
 ## carry | The gyro carries
 
 [carry.1 | normal | M&C §6.2.1, p. 240]
-The filter lives in a circle of three steps. Carry, correct, and clean up. In the book, they're called propagation, update, and reset. Let's start with carry. Our eyes are closed, and we only have the gyro.
+The filter lives in a circle of three steps. Carry, correct, and clean up. In the book, they're called propagation, update, and reset. The first step is carry. Our eyes are closed, and we only have the gyro.
 
 [carry.2 | normal | M&C §6.2.4, p. 257, Table 6.3]
 The gyro says, you're turning with two point three degrees per second. But we don't believe it blindly. We think that it has a bias of zero point three. So we subtract it, and we get two point zero. That's our best guess of the true rate. In symbols, omega hat is omega measured, minus beta hat.
@@ -189,7 +189,7 @@ While we wait, an error of the bias turns into an error of the attitude. So the 
 ## look | An arrow corrects
 
 [look.1 | normal | M&C §6.2.2, p. 249, Eq. (6.51)]
-Now the second step. We open our eyes. The sun sensor gives us an arrow b. And before we look at it, we ask our own estimate. Where should the sun be? We take the arrow of the map, and we turn it with our estimated attitude. That's b hat.
+Now the second step. We open our eyes. The sun sensor gives us an arrow b. And before we look at it, we ask our own estimate. Where should the sun be? We take the arrow of the map, and we turn it with our estimated attitude. We call that b hat.
 
 [look.2 | normal | -]
 The two arrows are almost the same, but not quite. In our example, there's one degree between them. And this small gap is the surprise. Everything that we can learn from this look is in this gap.
@@ -224,7 +224,7 @@ Now we have something on our note. For example, half a degree in roll, and a bit
 So we clean up. We put the note into the address, and we start with an empty note. That's called the reset. The new estimate is the small turn, times the old estimate. The new bias is the old bias, plus its correction. And then all six numbers of the note go back to zero.
 
 [reset.3 | normal | M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)]
-In code, that's three lines. Take the three angles and divide them by two. Put a one behind them, and there's your small quaternion. Multiply it with the old one, and divide the result by its length. Here, dividing by the length is allowed, because it only cleans up a tiny rest.
+In the program, that's three lines. Take the three angles and divide them by two. Put a one behind them, and there's your small quaternion. Multiply it with the old one, and divide the result by its length. Here, dividing by the length is allowed, because it only cleans up a tiny rest.
 
 [reset.4 | normal | M&C §6.2.1.2, p. 242, Eq. (6.23)]
 And have you noticed? The reset doesn't add any new information. It only moves it, from one pocket to the other. The attitude before the reset, and the attitude after it, are the same.

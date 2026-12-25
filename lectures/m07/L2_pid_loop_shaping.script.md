@@ -6,7 +6,7 @@
 You're in a hotel, and you want to take a shower. You turn on the water, and it's cold. So you turn the tap towards hot. Nothing happens. You turn it further. Still cold. You turn it all the way. And then the hot water arrives, and you jump out of the shower.
 
 [open.2 | normal | -]
-So you turn it back to cold. A lot. And ten seconds later, you're standing in ice water. Hot, cold, hot, cold. Everybody has done this. And you've done nothing stupid. You looked at the error, and you corrected it. But the answer came too late, and you pushed too hard.
+So you turn it back to cold. Quite a lot. And ten seconds later, you're standing in ice water. Hot, cold, hot, cold. Everybody has done this. And you've done nothing stupid. You looked at the error, and you corrected it. But the answer came too late, and you pushed too hard.
 
 [open.3 | normal | -]
 In the last lecture, we only watched a system. We found out if it calms down on its own, or falls over. Now we take the tap in our hand. We measure, we compare, and we correct, again and again. That's called feedback.
@@ -93,7 +93,7 @@ And for D? It doesn't ask how large the shaking is. It asks how fast it changes.
 Much more. With a k d of five hundred, it's more than three thousand newtons, up and down, ten times in a second. That doesn't help the car at all, and it's bad for the engine. The faster the noise, the louder D shouts.
 
 [noise.5 | normal | FBS §11.5, p. 11-19]
-So we give D a pair of soft gloves. Before it looks at the signal, a small filter smooths the fast shaking. Slow changes pass, and fast ones don't get any larger from a certain point on. In our example, only two hundred and fifty newtons are left.
+So the D part gets a pair of soft gloves. Before it looks at the signal, a small filter smooths the fast shaking. Slow changes pass, and fast ones don't get any larger from a certain point on. In our example, only two hundred and fifty newtons are left.
 
 [noise.6 | normal | FBS §11.5, p. 11-19]
 The filter has a time constant, tau d. A usual choice is to take k d divided by k p, and to divide that by a number between five and twenty. A small number means more smoothing, but D also answers later. Nothing is free.
@@ -204,7 +204,7 @@ Every dot moves away from the centre, twice as far. So the curve comes closer to
 How much is enough? The book has a simple recommendation. A phase margin between thirty and sixty degrees. And a gain margin between two and five. These are reserves, for all the things that you didn't put into your model.
 
 [minus.12 | key | -]
-Half a wave late, with the same height, that's minus one. The margins tell you how far your loop is away from this point.
+A delay of half a wave, with the same height, that's minus one. The margins tell you how far your loop is away from this point.
 
 ## near | One number for both
 
@@ -238,7 +238,7 @@ So far, our controller worked all the time, without a break. A computer can't do
 So you have to turn your controller into steps. The sum is easy to imagine. You take the area under a curve, and you cut it into stripes. But how high is each stripe? There are three popular answers.
 
 [steps.3 | normal | Chen et al. §II-A, p. 2, Eq. (7)]
-You can take the height at the beginning of the stripe. That's called forward Euler. You can take the height at the end. That's backward Euler. Or you take a straight line between the two. That's the Tustin method. In the notebook, you'll find a small formula for each of them.
+You can take the height at the beginning of each stripe. That's called forward Euler. You can take the height at the end. That's backward Euler. Or you take a straight line between the two. That's the Tustin method. In the notebook, you'll find a small formula for each of them.
 
 [steps.4 | question | -]
 They look almost the same, and for small stripes, they are. So why should you care which one you take?
@@ -253,7 +253,7 @@ You remember the circle from the last lecture. In steps, the factor must be insi
 What about the other two? Look at our map. The whole left side is stable. Backward Euler puts all of it into a small disc, inside the circle. So it's always stable. Tustin fills the circle exactly. Stable stays stable, and unstable stays unstable.
 
 [steps.8 | normal | Chen et al. §II-C, p. 4, Eqs. (16) and (19)]
-So Tustin is a good friend. But it has one habit that you should know. It bends the frequencies. Slow waves are fine. But very fast ones end up in the wrong place. If one frequency is important to you, you can correct it. That's called pre-warping.
+The Tustin method is a good friend. But it has one habit that you should know. It bends the frequencies. Slow waves are fine. But very fast ones end up in the wrong place. If one frequency is important to you, you can correct it. That's called pre-warping.
 
 [steps.9 | normal | FBS §6.3, p. 6-27, Eqs. (6.27) and (6.28)]
 And for the plant, there's an exact way. Our push stays constant during each step. So nothing is unknown, and you can calculate the next state exactly, with the exponential of the matrix A. You've met it in module five. This is called the zero order hold.
@@ -293,7 +293,7 @@ You know three traps. D makes noise louder, so it gets a filter. D kicks when th
 Then you looked at the whole loop. L is large for slow things, and small for fast things. In between, stay away from minus one. And if you want only one number, take the peak of S.
 
 [recap.4 | plain | -]
-Now it's your turn. In the notebook, you write your own PID, with all of these protections. You turn it into steps, and you measure its margins. And next time you're in a hotel, you know what to do. Turn the tap a little, and wait.
+Now it's your turn. In the notebook, you write your own PID, with all of these protections. You turn it into steps, and you measure its margins. And next time you're in a hotel, you know what to do. Turn the tap just a bit, and wait.
 
 [recap.5 | plain | -]
 There's one thing that we've ignored. Our car had one number to control, and one pedal. But the broom has an angle, and a speed, and a hand that shouldn't run away. Do we need a PID for each of them? In the next lecture, we take all states at once. See you there.

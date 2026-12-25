@@ -651,7 +651,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([FadeIn(g), FadeIn(c)], rt=.2)
         t.at("It only goes up", FadeIn(T("only up", 4.2, 1.4, 56, GREEN)))
         t.at("a longer flight", FadeIn(T("larger z:", 4.2, .3, 44)), FadeIn(T("longer flight", 4.2, -.3, 44, WAY)))
-        t.at("You can't get lost", FadeIn(T("you can't get lost", 4.2, -1.6, 42)))
+        t.at("You never get lost", FadeIn(T("you can't get lost", 4.2, -1.6, 42)))
 
     def p_knob_9(self, t):
         x = lambda q: -5.4 + 10.8 * q  # noqa: E731

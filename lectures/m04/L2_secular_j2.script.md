@@ -50,7 +50,7 @@ The inclination wobbles too, but only by four hundredths of a degree. And now lo
 Which of these changes is dangerous? The one with twelve kilometres, or the one with a fraction of a degree?
 
 [kiss.8 | normal | Vallado §9.2, p. 615]
-It's the small one. The size always comes back, so its error stays the same forever. But the node never comes back. After one month, it has moved by one hundred and fifty degrees. If you forget that, your satellite is on the wrong side of the Earth.
+It's the small one. The size always comes back, so its error stays the same forever. But the crossing point, the node, never comes back. In one month, it moves by one hundred and fifty degrees. If you forget that, your satellite is on the wrong side of the Earth.
 
 [kiss.9 | key | Vallado §9.2, p. 616]
 So the osculating elements belong to the ellipse that fits right now. They're exact, but they wobble. What matters for the future is the part that doesn't come back.
@@ -265,7 +265,7 @@ So the node is very sensitive to the inclination. A small correction now and the
 Up to now, we've only talked about the plane. But the belt has a second effect. It also turns the ellipse inside its own plane. The lowest point walks along the orbit, and the highest point walks with it.
 
 [perigee.2 | normal | Vallado §9.6.1, pp. 651–652, Eq. (9-39)]
-This time, I can show you the formula. In front, there's a number that says how strong the belt is, at this height. And then comes a bracket with the inclination. Five times the cosine squared, minus one. All the interesting things happen in this bracket.
+This time, you can see the formula. In front, there's a number that says how strong the belt is, at this height. And then comes a bracket with the inclination. Five times the cosine squared, minus one. All the interesting things happen in this bracket.
 
 [perigee.3 | normal | -]
 Close to the equator, the cosine is almost one. The bracket is four, and the perigee walks forward, in the direction of flight. At four hundred kilometres, that's about sixteen degrees per day. Over the poles, the cosine is zero. The bracket is minus one, and the perigee walks backward, by about four degrees per day.
@@ -358,7 +358,7 @@ So make the angle continuous, fit a straight line over many turns, and compare t
 ## recap | The whole story in two minutes
 
 [recap.1 | normal | Vallado §9.2, pp. 614–616]
-Let's go back to the pictures at half past ten. At each moment, there's an ellipse that kisses the real path. Its elements wobble with each turn. The mean elements leave out the wobble, and they show the drift.
+Let's go back to the pictures at half past ten. At each moment, there's an ellipse that kisses the real path. Its elements wobble with each turn. The mean orbital elements leave out the wobble, and they show the drift.
 
 [recap.2 | normal | Vallado §9.6.1, pp. 656–660]
 The belt turns the plane like a spinning top. To the west for normal orbits, and to the east for retrograde ones. The size, the shape and the tilt stay the same on average.
