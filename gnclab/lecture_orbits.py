@@ -59,12 +59,17 @@ class Conic:
     def vel(self, nu):
         return MU / self.h * np.array([-np.sin(nu), self.e + np.cos(nu), 0.0])
 
-    def nu(self, f):
-        """True anomaly after the fraction f of a period since periapsis."""
+    def ecc(self, f):
+        """Eccentric anomaly after the fraction f of a period since periapsis (0..2 pi)."""
         M = TAU * (f % 1)
         E = M if self.e < 0.8 else PI
         for _ in range(50):
             E -= (E - self.e * np.sin(E) - M) / (1 - self.e * np.cos(E))
+        return E
+
+    def nu(self, f):
+        """True anomaly after the fraction f of a period since periapsis."""
+        E = self.ecc(f)
         return 2 * np.arctan2(np.sqrt(1 + self.e) * np.sin(E / 2), np.sqrt(1 - self.e) * np.cos(E / 2)) + TAU * np.floor(f)
 
     def frac(self, nu):

@@ -86,7 +86,8 @@ def main(argv=None) -> int:
             sheet.paste(im.resize((636, 358)), (x + 2, y + 22))
             d.text((x + 6, y + 4), name, fill="black")
         sheet.save(a.out / f"sheet{i // 12 + 1:02d}.jpg", quality=88)
-    rep = {"minutes": round(s.renderer.time / 60, 1), "late": s.late, "stills": s.stills, "findings": s.visual_findings}
+    rep = {"minutes": round(s.renderer.time / 60, 1), "late": s.late, "stills": s.stills, "findings": s.visual_findings,
+           "shots": [name for name, _ in shots]}
     (a.out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(f"{rep['minutes']} min, {len(shots)} stills")
     now = {n["start"]: n["id"] for n in s.narration}
