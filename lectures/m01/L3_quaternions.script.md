@@ -215,7 +215,7 @@ With the product of this course, quaternions are combined in the same order as m
 Now we use all of this for the most common job in attitude control. Your spacecraft should point at a target, but it isn't quite there. You know the attitude that it should have, and you know the attitude that it has. What is the turn between the two?
 
 [error.2 | normal | -]
-Your first idea might be to subtract the two quaternions. After all, that is what we do with positions. But the difference of two quaternions is not a turn. It doesn't even have length one. The right question is another one. Which turn takes me from where I should be to where I am?
+Your first idea might be to subtract the two quaternions. After all, that is what we do with positions. But the difference of two quaternions is not a turn. It doesn't even have length one. The right question is another one. Which turn takes me from the attitude that I should have, to the attitude that I do have?
 
 [error.3 | normal | M&C §2.7, p. 39, Eqs. (2.91) and (2.95); §2.9.3, p. 46]
 For that we need to be able to undo a turn. With matrices, we used the transpose. With quaternions it is even easier. Keep q four, and change the sign of the vector part. That turns the axis around, so it is the same angle in the opposite direction. This is the inverse of a unit quaternion.
