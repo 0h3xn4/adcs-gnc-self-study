@@ -432,7 +432,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([FadeIn(g), FadeIn(T("a", -5.6, 2.35, 48))], rt=.3)
         t.at("runs away to infinity", FadeIn(self.curve(P, x1, np.minimum(1 / (5 - x1), 5), WAY, 9)))
         t.at("from minus infinity", FadeIn(self.curve(P, x2, np.maximum(1 / (5 - x2), -5), HYP, 9)))
-        t.at("one over a just gets small", FadeIn(h), FadeIn(T("1 / a", 1.6, 2.35, 48)), FadeIn(self.curve(Q, [0, 5], [4, 0], WAY, 9)), FadeIn(self.curve(Q, [5, 10], [0, -4], HYP, 9)))
+        t.at("one divided by a just", FadeIn(h), FadeIn(T("1 / a", 1.6, 2.35, 48)), FadeIn(self.curve(Q, [0, 5], [4, 0], WAY, 9)), FadeIn(self.curve(Q, [5, 10], [0, -4], HYP, 9)))
 
     def p_chi_7(self, t):
         self.show([], rt=.1)

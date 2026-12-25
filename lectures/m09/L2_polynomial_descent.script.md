@@ -47,7 +47,7 @@ You always have to ask. With the letter a, we only mean the push of the engine. 
 You may miss the mass here. Doesn't a lander get lighter while it burns fuel? Yes. But we first ask which acceleration we want. Then we multiply it by the mass that we have at this moment, and that's the thrust. The mass comes in at the very end.
 
 [model.7 | normal | -]
-Now the clock. We decide that the landing takes a fixed time. The time that's left until touchdown has its own name. Time to go. It starts with the full time, and it counts down to zero, like the clock before a rocket launch.
+Now the clock. We decide that the landing takes a fixed time. The time that's left until the landing has its own name. Time to go. It starts with the full time, and it counts down to zero, like the clock before a rocket launch.
 
 [model.8 | normal | -]
 And here's our example. Our small lander is two kilometres to the side of the target, and one and a half kilometres high. It flies towards the target with sixty metres per second, and it sinks with forty. And we give it sixty seconds.
@@ -123,7 +123,7 @@ So when are we done? What does a plan look like, when no swap can make it better
 Two, three, four. The middle one is exactly the average of its neighbours. If it's higher, you take something away. If it's lower, you add something. And if that's true for every three moments in the flight, there's only one shape left. A straight line.
 
 [push.11 | normal | Malyuta Survey §3.1, p. 32]
-That's the great result of this chapter. The gentlest push changes like a straight line in time. For each direction, there's one line. It can start high and end low, or the other way round. But it never bends.
+That's the great result of this chapter. The push with the least effort changes like a straight line in time. For each direction, there's one line. It can start high and end low, or the other way round. But it never bends.
 
 [push.12 | normal | -]
 And now the name of this lecture. If the acceleration is a straight line, the speed is a parabola, and the place has the time to the power of three. That's a polynomial with four numbers. And we have four conditions. The place and the speed now, and the place and the speed at the end. Four for four. So there's exactly one solution.
@@ -184,7 +184,7 @@ Suppose that nothing goes wrong. The lander is exactly on the plan. Now we calcu
 Think of a trip by train. You've found the best way from Berlin to Rome, and it goes through Munich. Now you're in Munich, and you ask again. The best way from here is simply the rest of your old way. If there was a better one, you'd have taken it from the start.
 
 [fly.4 | normal | -]
-It's the same for the lander. The rest of the best way is the best way for the rest. So on the plan, both give the same push. You can see it here. The points are calculated again and again during the flight, and they lie exactly on the line. In the notebook, you'll check it with your own law.
+It's the same for the lander. The rest of the best way is the best way for the rest. So on the plan, both give the same push. You can see it here. The points are calculated again and again during the flight, and they lie exactly on the line. In the notebook, you'll check it with your own code.
 
 [fly.5 | question | -]
 So why should we calculate again, if nothing changes? Because in reality, something always changes. Let's test it. After twenty seconds, something gives our lander five metres per second to the side. It's now a bit too slow. We just play back the plan. What happens?
@@ -216,7 +216,7 @@ On the plan, the law gives the same push as the plan. Off the plan, it finds a n
 Let's look at the end of our example once more. We arrive at the right place, with the right speed. But how does the lander stand?
 
 [apollo.2 | normal | -]
-The engine sits at the bottom, and it pushes along the body. So where the push points, there the lander points, too. In our example, the last push isn't straight up. It leans by twenty six degrees. That isn't how you want to touch the ground.
+The engine sits at the bottom, and it pushes along the body. So the lander always points in the direction of the push. In our example, the last push isn't straight up. It leans by twenty six degrees. That isn't how you want to touch the ground.
 
 [apollo.3 | question | -]
 Can't we just ask for an upright landing? Think of the straight line, and of the four conditions. Is there something left that we can still choose?
@@ -237,7 +237,7 @@ Now we have five conditions. A straight line has room for four. What kind of cur
 One that can bend once. A parabola. That's why it's called quadratic guidance. The place then has the time to the power of four, and that's five numbers for five conditions. The law still fits in one line. It's derivation D four, and it's yours again.
 
 [apollo.9 | normal | Everett & Iyer 2020, p. 3]
-Here's our example with this law. At the end, we want a push that points straight up, a little stronger than gravity. Now the lander arrives upright. And it costs almost nothing. One hundred fifty three metres per second, instead of one hundred fifty.
+Here's our example with this law. At the end, the push should point straight up, a little stronger than gravity. Now the lander arrives upright. And it costs almost nothing. One hundred fifty three metres per second, instead of one hundred fifty.
 
 [apollo.10 | normal | Kraft et al. 1970, pp. 2–3]
 Apollo used the same law twice, with different targets. In the first phase, the ship brakes, and it only has to save fuel. When this phase has sixty seconds left, the computer switches to the targets of the second phase. That's the approach, and now the crew can see. The third phase is the last piece, straight down.
@@ -295,7 +295,7 @@ Too short, and the engine is too weak. Too long, and you pay for hanging in the 
 What stays? First ask what happens if you do nothing. ZEM and ZEV tell you how much you'd miss, in the place and in the speed. And gravity is already inside.
 
 [recap.2 | normal | -]
-The gentlest push of all is a straight line in time. If it isn't straight, you can take something from the middle and give it to the neighbours, and it gets better.
+The push with the least effort is a straight line in time. If it isn't straight, you can take something from the middle and give it to the neighbours, and it gets better.
 
 [recap.3 | key | -]
 And the push for now is one line. ZEM over the time to go squared, ZEV over the time to go. Calculate it again and again, and errors on the way disappear.

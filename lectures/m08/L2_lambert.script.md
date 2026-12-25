@@ -116,10 +116,10 @@ You know an old relative of it. The eccentric anomaly from Module three. On an e
 Then we need one number that says which kind of orbit it is. We take one over a, and call it alpha. For an ellipse, it's positive. For a hyperbola, it's negative. And in between, it goes smoothly through zero. Nothing explodes there.
 
 [chi.5 | question | -]
-Why do we take one over a, and not a itself? Think of an ellipse that gets longer and longer.
+Why do we take one over a, and not the size itself? Think of an ellipse that gets longer and longer.
 
 [chi.6 | normal | -]
-The size a runs away to infinity. And on the other side, for the hyperbola, it comes back from minus infinity. That's a terrible number for a computer. But one over a just gets small, and passes through zero, quietly.
+The size a runs away to infinity. And on the other side, for the hyperbola, it comes back from minus infinity. That's a terrible number for a computer. But one divided by a just gets small, and passes through zero, quietly.
 
 [chi.7 | normal | -]
 Now put the two together. Alpha times chi squared. That's our key number, and it's called z. Positive means ellipse, zero means parabola, negative means hyperbola. On an ellipse, it's the change of the eccentric anomaly, squared.
@@ -278,7 +278,7 @@ So one Lambert solution is one point. Solve it a thousand times, and you see the
 ## recap | What stays
 
 [recap.1 | normal | -]
-Let's look back. Two points and a time. That's Lambert's question. Together with a direction, it has one answer, and only you can check that the path doesn't go through the Earth.
+Let's look back. Two points, and one fixed time. That's Lambert's question. Together with a direction, it has one answer, and only you can check that the path doesn't go through the Earth.
 
 [recap.2 | normal | -]
 To find it, we needed a language for every orbit. Chi, a clock that fits the satellite. And z, which says ellipse, parabola or hyperbola. Close to zero, use a series, because the subtraction eats your digits.

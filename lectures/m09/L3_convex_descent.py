@@ -185,6 +185,8 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         "open.4": "what the old law doesn't know",
         "valley.5": "the allowed area must be convex, too",
         "trick.12": "a proof has conditions",
+        "mass.5": "and the mass itself?",
+        "mass.6": "a simple rule for z",
         "steps.8": "you need no solver of your own",
     }
 
@@ -927,7 +929,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
     def p_recap_4(self, t):
         o, k = np.array([-5.6, -1.9, 0]), .0021
         self.show([FadeIn(self.world_(True, False, o, k))], rt=.2)
-        t.at("full, weak, full", FadeIn(self.way(FINE[:, :2], BEST, 8, o, k)), FadeIn(T("full, weak, full", 3.6, 1.3, 52, PUSH)))
+        t.at("full thrust, then weak", FadeIn(self.way(FINE[:, :2], BEST, 8, o, k)), FadeIn(T("full, weak, full", 3.6, 1.3, 52, PUSH)))
         t.at("brake late", FadeIn(T("brake late", 3.6, .3, 52)))
         t.at("The time", FadeIn(T("time: from outside", 3.6, -1.0, 46, EST)))
 

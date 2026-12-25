@@ -32,7 +32,7 @@ Let's start with a gas stove. You can turn the flame up, but only to a maximum. 
 It goes out. A rocket engine is like that. If it burns too weakly, the flame inside gets unstable. So there's not only a largest thrust. There's also a smallest one. And in our problem, the engine stays on until the landing.
 
 [engine.3 | normal | Malyuta Tutorial, Eq. (108), p. 47]
-Our example today is a lander for Mars. With a full tank, it has nineteen hundred and five kilos, and four hundred of them are fuel. Its engine can push with thirteen thousand newtons at most. And it can't go below five thousand.
+Our example today is a Mars lander. With a full tank, it has nineteen hundred and five kilos, and four hundred of them are fuel. Its engine can push with thirteen thousand newtons at most. And it can't go below five thousand.
 
 [engine.4 | question | -]
 Now compare that with its weight. On Mars, gravity is three point seven one metres per second squared. So our lander weighs about seven thousand newtons. Can it hang in the air? And what does it do at the smallest thrust?
@@ -53,7 +53,7 @@ In our example, the side of the cone goes up with thirty degrees. If you're far 
 Now we have the whole list. We know the start, and we want to be at the target with a speed of zero. The engine pushes, gravity pulls, and the mass gets smaller. The thrust stays between its two limits. The way stays inside the cone. And of all the landings that do this, we want the one with the least fuel.
 
 [engine.10 | key | -]
-A real landing problem has a list of rules. The thrust has a top and a bottom, the way has a cone, and the tank is limited. And the price is the fuel.
+A real landing problem has a list of rules. The thrust has a top and a bottom, the way has to stay inside the cone, and the tank is limited. And the price is the fuel.
 
 ## valley | Why holes are bad
 
@@ -277,7 +277,7 @@ An engine has a hole, because it can't burn weakly. You fill the hole with a new
 Divide by the mass, take the logarithm, and cut the flight into steps. Then the cheapest landing is a problem that a small computer can solve while you're falling.
 
 [recap.4 | normal | -]
-And the answer is full, weak, full. Turn, fall, and brake late. The time, you search from outside.
+And the answer is full thrust, then weak, then full again. Turn, fall, and brake late. The time, you search from outside.
 
 [recap.5 | normal | -]
 In the lesson, you'll build this solver yourself. Start with ten steps, then it's fast, and you find your mistakes. On paper, there are D five and D six. And in the project, your two landing laws fly against each other.

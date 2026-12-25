@@ -238,10 +238,10 @@ The method of Gauss seldom gives you an exact orbit. It gives you a good start f
 ## which | Which one do you take?
 
 [which.1 | normal | -]
-Let's put it all together. The first question is always, what did you measure? Places, or only directions? With directions, you take the method of Gauss. With places, there's a second question. How far are they apart?
+Let's put it all together. The first question is always, what did you measure? Was it places, or only directions? With directions, you take the method of Gauss. With places, there's a second question. How far are they apart?
 
 [which.2 | question | -]
-Try it. A radar has measured three places within ten seconds. A second radar network has seen a satellite three times, and there are forty degrees between the places. And a telescope has taken three pictures, two minutes apart. Which method do you take for each one?
+Now it's your turn. A radar has measured three places within ten seconds. A second radar network has seen a satellite three times, and there are forty degrees between the places. And a telescope has taken three pictures, two minutes apart. Which method do you take for each one?
 
 [which.3 | normal | -]
 Ten seconds is less than one degree. So that's Herrick and Gibbs, and you need the times. Forty degrees is far apart. So that's Gibbs, and you don't even need a clock. And the telescope only has directions, so that's Gauss.

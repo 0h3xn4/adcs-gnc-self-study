@@ -6,12 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-The lectures are being rebuilt (Burki, 2026-12-25: "way too short, often
-jump into topics without any context, explanation"). Module 1 is first.
+All 42 lectures are rebuilt and have a new narrator (Burki, 2026-12-25:
+"way too short, often jump into topics without any context, explanation").
 
 ### Added
 
-- **New lectures for Module 1 (L1 to L4)**, about 30 minutes each instead
+- **New lectures for all ten modules**, about 25 to 35 minutes each instead
   of 8 to 12. Each one starts from a real situation, explains every term
   before it is used, derives step by step, and works with numbers. All
   claims were checked again against the books; the numbers are checked by
@@ -22,10 +22,16 @@ jump into topics without any context, explanation"). Module 1 is first.
 - **Narration packs** (`gnclab/narration.py`): the finished narration of a
   lecture with its word times. A render needs no speech model any more.
 - `lectures/pipeline/preview.py` shows stills of any passage in seconds.
-- Shared picture tools: `gnclab/lecture_kit.py`, `gnclab/lecture_attitude.py`.
+- Shared picture tools: `gnclab/lecture_kit.py` and `gnclab/lecture_*.py`
+  (attitude, bodies, orbits, belt, estimate, control, landing, drone).
+- `lectures/pipeline/narrate.py` makes the narration, and
+  `lectures/pipeline/phones.py` checks every sound of it, so that names of
+  vectors and matrices are said right.
 
 ### Changed
 
+- **New narrator** for all lectures: a synthetic voice with natural pauses.
+  Every sentence is checked against the script.
 - The standard for lectures (`lectures/pipeline/LECTURE_BRIEF.md`): context
   first, 25 to 35 minutes, no jumps. The old one asked for short videos.
 - The sound of the new lectures is stored with 64 kbit/s (speech only), so

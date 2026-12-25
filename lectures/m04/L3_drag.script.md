@@ -187,7 +187,7 @@ The drag points against the motion. So this product is always negative. At each 
 By the way, that's a great test for your code. You compute the energy of the orbit before and after. And you add up the dot product along the way. If the two don't match, there's a mistake in your force.
 
 [energy.5 | normal | Vallado §9.6.2, p. 676]
-And what does less energy mean for the orbit? You know this formula since Module three. The energy is minus mu over two a. If the energy falls, it gets more negative. Then the size a has to become smaller.
+And what does less energy mean for the orbit? You know this formula since Module three. The energy is minus mu over two a. If the energy falls, it gets more negative. So the orbit has to become smaller.
 
 [energy.6 | normal | Vallado §9.6.2, p. 675]
 So the orbit shrinks. Not in one big drop, but in a long spiral, a tiny bit lower with each turn. And because each turn is lower, there's more air. So the next step down is a bit larger.
@@ -204,7 +204,7 @@ So drag only takes energy away, and it never gives any back. That's why the orbi
 Now comes my favourite question in this lecture. The air brakes the satellite. It pushes against it, all the time. After one year, is the satellite slower or faster than before?
 
 [paradox.2 | normal | -]
-Everything in you says slower. Your bicycle gets slower. A car gets slower. But look at the formula for a circle. The speed is the square root of mu over a. And the size a gets smaller. So the speed gets larger.
+Everything in you says slower. Your bicycle gets slower. A car gets slower. But look at the formula for a circle. The speed is the square root of mu over a. And the orbit gets smaller. So the speed gets larger.
 
 [paradox.3 | normal | -]
 Let's look at it in the computer. I've made the drag much too strong, so that something happens in a few turns. The satellite starts at four hundred kilometres. It spirals down to two hundred and fifty. Watch the speed. It starts at seven point six seven, and it ends at seven point seven five kilometres per second.
@@ -339,7 +339,7 @@ Look at the curve again. With our satellite, how high can you fly, if the air al
 Only up to about five hundred kilometres. If you fly higher, you have to do something. You keep some fuel to come down. Or you make the satellite easier to brake.
 
 [range.11 | normal | Shukla & Sawant 2024, abstract, p. 1]
-How does that work? You unfold a big sail at the end of the mission. The mass stays the same, but the area grows. So B gets smaller, and the air has more to push against. It's called a drag sail. The enemy becomes a helper.
+How does that work? You unfold a big sail at the end of the mission. The mass of the satellite stays the same, but the area grows. So B gets smaller, and the air has more to push against. It's called a drag sail. The enemy becomes a helper.
 
 [range.12 | key | Vallado §10.10.2, p. 833]
 So a lifetime is never one number. It depends on the Sun, on the air and on how the satellite stands in the wind. Always give a range, and say where it comes from.

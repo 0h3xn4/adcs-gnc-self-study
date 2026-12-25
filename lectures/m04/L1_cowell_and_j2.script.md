@@ -353,7 +353,7 @@ Let's say that the energy of your satellite slowly drifts away. What could be th
 There are two suspects. Either the tolerance is too loose. Then the drift gets much smaller when you make it tighter. Or there's a mistake in your new function. Then the drift stays, no matter how small the steps are. So the test even tells you where to look.
 
 [test.5 | normal | -]
-But there is a blind spot. Imagine that you've typed a wrong value for J two, and you use it everywhere, in the pull and in the energy. Then your energy is perfectly constant, and the orbit is still wrong. So a constant energy says that your program fits together. It doesn't say that your numbers are right.
+But there is a blind spot. Imagine that you've typed a wrong value for J two, and you use it everywhere, in the acceleration and in the energy. Then your energy is perfectly constant, and the orbit is still wrong. So a constant energy says that your program fits together. It doesn't say that your numbers are right.
 
 [test.6 | normal | -]
 For that, you need simple cases that you can check by hand. Set J two to zero, and you must get your old circle back. Go above the equator, and the new arrow must point in. Go above the pole, and it must point out, twice as long.

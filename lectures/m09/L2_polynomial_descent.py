@@ -721,7 +721,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         c = np.array([-2.8, -.15, 0])
         self.show([FadeIn(self.land_(-2.2, -6.4, 1.6))], rt=.1)
         t.at("The engine sits", FadeIn(self.lm(c, 26, 1.5, 0)))
-        t.at("where the push points", FadeIn(self.vec(c + 1.2 * np.array([np.sin(26 * D), np.cos(26 * D), 0]), 64, 1.6, PUSH, 12)))
+        t.at("in the direction of the push", FadeIn(self.vec(c + 1.2 * np.array([np.sin(26 * D), np.cos(26 * D), 0]), 64, 1.6, PUSH, 12)))
         t.at("twenty six degrees", FadeIn(ok(DashedLine(c, c + [0, 2.9, 0], color=GREY_B, stroke_width=5))), FadeIn(ok(Arc(2.3, 64 * D, 26 * D, color=EST, stroke_width=7, arc_center=c))), FadeIn(T("26°", 3.9, 1.0, 80, EST)))
         t.at("how you want to touch", FadeIn(T("not upright", 3.9, -.3, 50, RED)))
 
@@ -770,7 +770,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
     def p_apollo_9(self, t):
         g, P, a, b = self.pushes(AQ, w=4.6, h=3.6)
         self.show([FadeIn(g)], rt=.3)
-        t.at("that points straight up", Create(a), Create(b), FadeIn(ok(T("side", -2.6, -1.0, 40, SPEED))), FadeIn(ok(T("up", -3.6, 1.7, 40, PUSH))))
+        t.at("should point straight up", Create(a), Create(b), FadeIn(ok(T("side", -2.6, -1.0, 40, SPEED))), FadeIn(ok(T("up", -3.6, 1.7, 40, PUSH))))
         o, k = np.array([.8, -1.95, 0]), .00215
         w = ok(VGroup(Line(o + [-.9, 0, 0], o + [5.4, 0, 0], color=MOON_, stroke_width=9), self.goal_(o)))
         f = self.flyer(WAYQ, AQ, o=o, k=k)
