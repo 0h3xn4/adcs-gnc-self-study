@@ -656,7 +656,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("Transverse moment ten", FadeIn(self.f([r"I_t = 10", r"\quad", r"I_a = 4"], {}, 56, (3.3, 1.4, 0))))
         t.at("The spin is zero point five", FadeIn(self.f([r"\omega_3 = 0.5", r"\quad", r"\omega_\perp = 0.4"], {0: C3, 2: C2}, 56, (3.3, .6, 0))))
         t.at("Omega is thirty nine degrees", FadeIn(W))
-        t.at("But H has two along", FadeIn(self.f([r"\mathbf H:", r"\ 2\ \text{along,}\ \ 4\ \text{across}"], {0: HC}, 56, (3.3, -.5, 0))))
+        t.at("But the angular momentum has two", FadeIn(self.f([r"\mathbf H:", r"\ 2\ \text{along,}\ \ 4\ \text{across}"], {0: HC}, 56, (3.3, -.5, 0))))
         t.at("that makes sixty three", FadeIn(H))
 
     def p_space_12(self, t):
@@ -841,7 +841,7 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
     def p_exact_2(self, t):
         l, r = self.turn_pics()
         self.show([HD("two turns, two constant rates")], rt=.6)
-        t.at("The first is about H", FadeIn(l), FadeIn(T("axis fixed in space", -3.6, -1.75, 36, HC)))
+        t.at("The first is about", FadeIn(l), FadeIn(T("axis fixed in space", -3.6, -1.75, 36, HC)))
         t.at("The second is about b three", FadeIn(r), FadeIn(T("axis fixed in the body", 3.6, -1.75, 36, C3)))
         t.at("the angle is rate times time", FadeIn(T("angle = rate × time", 0, -2.6, 42, VEC)))
 

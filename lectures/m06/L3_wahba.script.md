@@ -50,7 +50,7 @@ With two arrows, you have two plus two, and that's four. Now you have one number
 And there's one bad case. If the second arrow points in the same direction as the first one, or exactly the opposite way, then it tells you nothing new. It's the same spit. So the two arrows must point in different directions.
 
 [pairs.10 | normal | M&C Ch. 5, p. 183]
-By the way, this game has a name. It's called static attitude determination. Static, because we only take one photo of the moment. There's no memory, and no model of the motion. And we usually don't need a first guess. Remember the extended Kalman filter? It was in big trouble without a good first guess. Here it can get one.
+By the way, this game has a name. It's called static attitude determination. Static, because we only take one picture of the moment. There's no memory, and no model of the motion. And we usually don't need a first guess. Remember the extended Kalman filter? It was in big trouble without a good first guess. Here it can get one.
 
 [pairs.11 | key | M&C §5.1, p. 184]
 So we have pairs of arrows. One from the sensor, and one from the map. One pair leaves a turn open. Two pairs that point in different directions give you the full attitude.
@@ -67,7 +67,7 @@ The hard question is this. How do I turn two crooked arrows, so that they fit on
 How do you build a corner from two arrows? The first edge is easy. You take the first arrow, as it is.
 
 [triad.4 | normal | M&C §5.1, p. 185, Eq. (5.5)]
-For the second edge, you need something that stands at a right angle to both arrows. You know a tool that does this. It's the cross product. The first arrow cross the second arrow. The result is usually shorter than one, so you divide it by its own length.
+For the second edge, you need something that stands at right angles to both arrows. You know a tool that does this. It's the cross product. The first arrow cross the second arrow. The result is usually shorter than one, so you divide it by its own length.
 
 [triad.5 | normal | M&C §5.1, p. 185, Eq. (5.5)]
 And the third edge must be at a right angle to the first two. So you do it again. The first edge cross the second edge. And there's your corner.
@@ -105,13 +105,13 @@ And if the first arrow is wrong? Then the whole corner is wrong, and Triad doesn
 So here's a question for you. You have a good sun sensor, with an error of zero point one degrees. And you have a cheap magnetometer, with an error of one degree. Which one goes first?
 
 [first.5 | normal | M&C §5.1, p. 185]
-The sun sensor, of course. The better arrow goes first. The magnetometer then only has to answer one small question. How far am I turned around the line to the sun?
+It's the sun sensor. The better arrow goes first. The magnetometer then only has to answer one small question. How far am I turned around the line to the sun?
 
 [first.6 | normal | -]
 Is it really that important? I tried it on the computer, with twenty thousand snapshots. The two arrows are seventy degrees apart. With the sun first, the typical error is one point one degrees. With the magnetic field first, it's one point five degrees.
 
 [first.7 | normal | -]
-And think about what this means. It's the same satellite, the same sensors, and the same measurements. You didn't buy anything. You only wrote two names in a different order, and your error went down by more than a quarter.
+And think about what this means. It's the same satellite, the same sensors, and the same measurements. You didn't buy anything. You only wrote two names in a different order, and your mistake got smaller by more than a quarter.
 
 [first.8 | normal | M&C §5.1, p. 184]
 But also look at the good answer. One point one degrees. The sun sensor has only a tenth of a degree. So most of this error comes from the magnetometer. The turn around the line to the sun is only as good as your second arrow.
@@ -187,7 +187,7 @@ And that's a wish. It says, dear attitude matrix, please have a large number at 
 So could we just take B as our attitude? Almost. If the measurements are perfect, and you have three arrows at right angles with the same weight, then B really is the attitude. But with errors, B is a bit crooked. It isn't a clean rotation anymore. So Wahba's problem asks, which clean rotation is closest to the wish list?
 
 [wish.8 | normal | -]
-And did you notice what happened? We can have ten arrows, or a thousand. In the end, there are always just nine numbers. All the photos of all the stars, in one small box.
+And did you notice what happened? We can have ten arrows, or a thousand. In the end, there are always just nine numbers. Every star in every photo, all in one small box.
 
 [wish.9 | normal | M&C §5.2, p. 186, Eqs. (5.9) and (5.11)]
 In symbols, we have to make the trace of A times B transposed as large as possible. The trace is the sum along the diagonal. In words, compare your attitude with the wish list, number by number, and add up how well they agree. This number is called the gain.

@@ -145,7 +145,7 @@ So Kepler's equation says that M is E minus e sine E. It connects the time with 
 ## newton | 5 · The wrong way around
 
 [newton.1 | normal | Vallado §2.2.5, p. 63]
-There's only one problem. We have the equation the wrong way around. If you know E, you get M at once. You put it in, and you're done. But at the ground station, we know the time, so we know M. And we want E.
+There's only one problem. We have the equation the wrong way around. If you know E, then M is easy. You put E in, and you're done. But at the ground station, we know the time, so we know M. And we want E.
 
 [newton.2 | normal | Vallado §2.2.5, p. 63; §2.3, p. 79]
 Try to solve it for E. E is there once by itself, and once inside the sine. You can't get it out with algebra. It doesn't matter how good you are. Mathematicians have worked on this for centuries, and there are hundreds of published methods. But a simple formula doesn't exist.

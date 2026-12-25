@@ -19,6 +19,7 @@ from gnclab.lecture_bodies import *
 from gnclab.lecture_control import *
 from gnclab.lecture_estimate import *
 from gnclab.lecture_kit import *
+from gnclab.lecture_landing import *
 from gnclab.lecture_orbits import *
 
 D = PI / 180
@@ -122,12 +123,6 @@ assert CAN == 47 and f"{size_(plan(47)[1]).mean() * 47:.0f}" == "133" and (PEAK[
 assert f"{7515 * .3048 / 1000:.1f}" == "2.3" and f"{145 * .3048:.0f}" == "44" and f"{4.5 * 1.852:.1f}" == "8.3" and f"{3 * .3048:.1f}" == "0.9" and f"{410 * .3048:.0f}" == "125"
 
 
-def ok(m):
-    """This one may touch other things on purpose."""
-    m.audit_ok = True
-    return m
-
-
 K0, O0 = .00235, np.array([-4.9, -1.95, 0])          # the big map: units per metre, the target
 K1, O1 = .00082, np.array([-3.6, .7, 0])             # the small map, with room below the ground
 
@@ -136,32 +131,9 @@ def W(p, o=O0, k=K0):
     return o + k * np.array([p[0], p[1], 0])
 
 
-class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
     # ============================================================ shared pictures
-    def land_(self, y=-2.2, x0=-6.5, x1=6.5, holes=True):
-        g = VGroup(Line([x0, y, 0], [x1, y, 0], color=MOON_, stroke_width=9))
-        if holes:
-            for x in np.arange(x0 + 1.1, x1 - .6, 2.3):
-                g.add(Arc(.34, 200 * D, 140 * D, color=MOON_, stroke_width=5, arc_center=[x, y - .08, 0]))
-        return ok(g)
-
-    def vec(self, a, deg, L, color, sw=9):
-        a = pic(a)
-        return ok(arrow2(a, a + L * np.array([np.cos(deg * D), np.sin(deg * D), 0]), color, sw=sw, tip=.27))
-
-    def lm(self, at, lean=0.0, k=1.0, fire=0.0, window=False):
-        """The lander. lean: degrees from upright, to the right. fire: length of the flame."""
-        a = VGroup()
-        if fire > .02:
-            a.add(Polygon([-.24, -.42, 0], [.24, -.42, 0], [0, -.42 - fire, 0], stroke_width=0, fill_color=PUSH, fill_opacity=.95))
-        a.add(Polygon([-.6, .1, 0], [-.45, .75, 0], [.45, .75, 0], [.6, .1, 0], color=WHITE, fill_color="#c9ced8", fill_opacity=1, stroke_width=3), Rectangle(width=.24, height=.24, color=WHITE, fill_color=EST if window else "#223", fill_opacity=1, stroke_width=2).move_to([-.3, .46, 0]),
-              Rectangle(width=1.5, height=.5, color=WHITE, fill_color="#c89b3c", fill_opacity=1, stroke_width=3).move_to([0, -.17, 0]), Line([-.7, -.3, 0], [-1.1, -.95, 0], color=WHITE, stroke_width=5), Line([.7, -.3, 0], [1.1, -.95, 0], color=WHITE, stroke_width=5))
-        return ok(a.scale(k, about_point=ORIGIN).rotate(-lean * D, about_point=ORIGIN).shift(pic(at)))
-
-    def goal_(self, p, r=.2):
-        return ok(self.x_(np.asarray(p, float), EST, r))
-
     def way(self, Y, color=BEST, sw=7, o=O0, k=K0, a=1.0):
         n = max(2, int(a * (len(Y) - 1)) + 1)
         return ok(VMobject(color=color, stroke_width=sw).set_points_as_corners([W(p, o, k) for p in Y[:n:max(1, len(Y) // 150)]] + [W(Y[n - 1], o, k)]))
@@ -286,10 +258,6 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("which acceleration we want", FadeIn(self.block("which a?", (-4.3, .3), PUSH, 3.2, 1.5, 50)))
         t.at("multiply it by the mass", FadeIn(self.vec((-2.6, .3), 0, 1.0, WHITE)), FadeIn(self.block("times m", (0, .3), WHITE, 3.0, 1.5, 50)))
         t.at("that's the thrust", FadeIn(self.vec((1.6, .3), 0, 1.0, WHITE)), FadeIn(self.block("thrust", (4.3, .3), BEST, 3.2, 1.5, 50)))
-
-    def clock(self, at, share, R=1.5):
-        c = pic(at)
-        return ok(VGroup(Circle(R, color=WHITE, fill_color="#14141c", fill_opacity=1, stroke_width=6).move_to(c), Sector(radius=R * .9, angle=share * TAU, start_angle=PI / 2 - share * TAU + 1e-3, color=EST, fill_opacity=.75, stroke_width=0, arc_center=c)))
 
     def p_model_7(self, t):
         c = self.clock((-3.4, -.1), 1.0, 1.9)

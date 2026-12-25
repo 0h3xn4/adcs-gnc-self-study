@@ -220,6 +220,7 @@ KOKORO = (("aɪ", "I"), ("aʊ", "W"), ("dʒ", "ʤ"), ("eɪ", "A"), ("tʃ", "ʧ")
 
 # Words that Kokoro's phonemizer gets wrong in the new scripts (IPA).
 MORE_WORDS: dict[str, str] = {
+    "Xombie": "zˈɑːmbi",
     "yaw": "jˈɔː",                                          # the recogniser hears "your" at times: the same sound
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
     "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",

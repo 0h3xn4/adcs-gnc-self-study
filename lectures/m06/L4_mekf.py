@@ -630,7 +630,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("a small arrow", FadeIn(T("a small arrow: 3 angles?", 0, 2.1, 50, RED)))
         t.at("around its first axis", FadeIn(T("slopes: small turn, how does the arrow move?", 0, .9, 44, SEE)))
-        t.at("the matrix H", FadeIn(tex(r"\mathbf b - \hat{\mathbf b} \approx \mathbf H\,\Delta\mathbf x", size=110).move_to([0, -.9, 0])))
+        t.at("our matrix H", FadeIn(tex(r"\mathbf b - \hat{\mathbf b} \approx \mathbf H\,\Delta\mathbf x", size=110).move_to([0, -.9, 0])))
 
     def p_look_4(self, t):
         a = Rectangle(width=3.4, height=2.2, color=SEE, stroke_width=6, fill_color=SEE, fill_opacity=.2).move_to([-.3, .6, 0])
@@ -765,7 +765,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_trial_6(self, t):
         self.show([], rt=.2)
-        t.at("The N E E S", FadeIn(tex(r"\varepsilon = \mathbf e^T\,\mathbf P^{-1}\,\mathbf e", size=116, color=SEE).move_to([0, 1.1, 0])))
+        t.at("end of module five", FadeIn(tex(r"\varepsilon = \mathbf e^T\,\mathbf P^{-1}\,\mathbf e", size=116, color=SEE).move_to([0, 1.1, 0])))
         t.at("the average is six", FadeIn(T("6 states: average 6", 0, -1.0, 56, GREEN)))
 
     def p_trial_7(self, t):

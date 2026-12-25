@@ -18,7 +18,7 @@ But the spin had a second purpose, and it was even more important. A spinning bo
 Two questions come up at once. If the spin isn't perfect, how does the spacecraft wobble? In the last lesson, we saw the general map. Today we take the special case that matters most in practice, a body that's round about its spin axis. For this case, we can write down the motion exactly.
 
 [open.6 | normal | -]
-And the second question is, what happens when somebody pushes a spinning body? The answer is really strange when you feel it for the first time, and it is the reason why spinning things are so steady.
+And the second question is, what happens when somebody pushes a spinning body? The answer is really strange when you feel it for the first time, and that's the reason why spinning things are so steady.
 
 [open.7 | normal | -]
 From the last two lessons, you need three things. Angular momentum is the inertia matrix times the rate. Without a torque, the arrow H stands still in space. And Euler's equations tell you how omega changes in the body.
@@ -120,7 +120,7 @@ Let's take a coin, with a transverse moment of ten, and an axial moment of eight
 Now the trap. The gyros give you omega, and omega also makes an angle with the axis. Can you take that angle for the nutation angle?
 
 [space.11 | normal | M&C §3.3.4.1, pp. 92–93, Eqs. (3.106) and (3.114)]
-No. It's a different angle. Here's a pencil. Transverse moment ten, axial moment four. The spin is zero point five, and the transverse rate is zero point four. Omega is thirty nine degrees away from the axis. But H has two along the axis and four across, and that makes sixty three degrees.
+No. It's a different angle. Here's a pencil. Transverse moment ten, axial moment four. The spin is zero point five, and the transverse rate is zero point four. Omega is thirty nine degrees away from the axis. But the angular momentum has two along the axis and four across, and that makes sixty three degrees.
 
 [space.12 | normal | -]
 So if you take the wrong angle, you'd think that the satellite is off by thirty nine degrees, while in reality its axis draws a cone with sixty three. The nutation angle always belongs to H. For the coin, think about which of the two is larger. That's one of the questions at the end of the lesson.
@@ -169,7 +169,7 @@ The body cone rolls without slipping on the space cone. They touch along omega, 
 In the last lesson, we built an equation for the simulator. The computer solves it in small steps, and every step has a small error. So how do you find out if your program is right? You need a case where you know the exact answer. And we have just found one.
 
 [exact.2 | normal | M&C §3.3.4.1, pp. 91–92, Eqs. (3.108) and (3.110)]
-The motion of a round body consists of two turns, and each of them has a constant rate. The first is about H, and this axis is fixed in space. The second is about b three, and this axis is fixed in the body. If a rate is constant, then the angle is rate times time. There's nothing left to integrate.
+The motion of a round body consists of two turns, and each of them has a constant rate. The first is about the angular momentum, and this axis is fixed in space. The second is about b three, and this axis is fixed in the body. If a rate is constant, then the angle is rate times time. There's nothing left to integrate.
 
 [exact.3 | normal | M&C §3.3.4.1, pp. 91–92]
 So you can write down the attitude for any time, in one line. It's a product of three matrices. One for the attitude at the beginning. One for the turn about H. And one for the turn about b three. If you'd like to know where the satellite points after one hour, you put in one hour. No steps, and no errors that add up.
@@ -207,7 +207,7 @@ If it isn't spinning, it does what you want. It tilts. But when it's spinning, s
 Let's see why. We draw the arrows. The wheel spins forward, so with the right-hand rule, H points to the left, along the axle. Now the torque. The right hand pushes up, the left hand pushes down. Curl the fingers of your right hand that way, and your thumb points towards you. So the torque arrow points towards you.
 
 [push.5 | normal | M&C §3.3.1, p. 79, Eq. (3.58)]
-And now the rule from the last lesson. The torque is the change of H. So in a short time, H gets a small piece added, and this piece points along the torque. Towards you. An arrow that points to the left, plus a small arrow that points towards you. The sum still points mostly to the left, but it has turned a little towards you. And the axle goes with it.
+And now the rule from the last lesson. The torque tells you how H changes. So in a short time, H gets a small piece added, and this piece points along the torque. Towards you. An arrow that points to the left, plus a small arrow that points towards you. The sum still points mostly to the left, but it has turned a little towards you. And the axle goes with it.
 
 [push.6 | normal | -]
 So H follows the torque arrow, and not the force. The torque arrow is always at a right angle to the force. And that is why the motion seems to come out at the wrong side. There is nothing mysterious in the wheel. It's the same law as for everything else that turns. We are just not used to a body that already has so much H.
@@ -230,7 +230,7 @@ H moves in the direction of the torque arrow, and not in the direction of the fo
 Now we use this for a satellite. In orbit, there are always small torques, from the thin air, from sunlight, from gravity. Say zero point zero one newton metres. That's tiny. It acts for one hundred seconds, across the axis.
 
 [stiff.2 | normal | -]
-First, a satellite that doesn't spin. Its moment is ten. The torque makes it turn faster and faster, and after one hundred seconds it has turned by five radians. That's almost three hundred degrees. It has nearly turned over completely, from a torque that you wouldn't even feel with your hand.
+First, a satellite that doesn't spin. Its moment is ten. The torque makes it turn faster and faster, and after one hundred seconds, that's five radians. That's almost three hundred degrees. It has nearly turned over completely, from a torque that you wouldn't even feel with your hand.
 
 [stiff.3 | normal | M&C §3.3.3.1, p. 85, Eq. (3.82)]
 Now the same satellite, but it spins, and its angular momentum is five. Torque times time is one. One divided by five is zero point two radians. So the arrow H has turned by eleven degrees. And with an angular momentum of fifty, it's one single degree.
@@ -248,7 +248,7 @@ And you don't have to spin the whole satellite. It's enough if something inside 
 It sounds as if you get stability for free. What do you think is the price?
 
 [stiff.8 | normal | M&C §3.3.3.1, p. 85, Eq. (3.82)]
-The stiffness doesn't ask who is pushing. If you want to point the axis somewhere else, you are pushing against your own H. Take the satellite with fifty, and turn its axis by ninety degrees, with a torque of zero point one. It takes about thirteen minutes, and the thrusters have to push in the right direction all the time.
+The stiffness doesn't ask who is pushing. If you want to point the axis somewhere else, you are pushing against your own angular momentum. Take the satellite with fifty, and turn its axis by ninety degrees, with a torque of zero point one. It takes about thirteen minutes, and the thrusters have to push in the right direction all the time.
 
 [stiff.9 | normal | M&C Ch. 1, p. 7]
 And there's a second price. A spinning satellite can't keep a telescope on one star, or an antenna on one city, unless they look along the axis. So spin is a good choice, if you want to hold one direction for a long time, or if you want to scan the sky. It's a bad choice, if you need to look here now, and there in five minutes.
@@ -265,7 +265,7 @@ Think of Pioneer once more, on its long way to Jupiter. It spins quietly, and it
 For a round body, this motion is regular. On board, the spin rate is constant, and the transverse part runs around like the hand of a clock. From outside, the axis draws a cone around H, and the angle to H is the nutation angle. And both views are joined by the picture of the two rolling cones.
 
 [recap.3 | normal | M&C §3.3.3.1, p. 85, Eq. (3.82)]
-If you push, H follows the torque, not the force. The larger H is, the more slowly it turns. That's the whole secret of the gyroscope.
+If you push, H follows the torque, not the force. The larger your H, the more slowly it turns. That's the whole secret of the gyroscope.
 
 [recap.4 | normal | -]
 Now it's your turn. In derivation D five you find the speed of the clock hand, and in D six the speed of the cone. Then you write the exact solution. Take your time with the order of the matrices, because the rest of the module needs it.

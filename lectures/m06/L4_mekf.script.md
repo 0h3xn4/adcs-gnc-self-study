@@ -195,7 +195,7 @@ Now the second step. We open our eyes. The sun sensor gives us an arrow b. And b
 The two arrows are almost the same, but not quite. In our example, there's one degree between them. And this small gap is the surprise. Everything that we can learn from this look is in this gap.
 
 [look.3 | normal | M&C §6.2.1.1, p. 241, Eq. (6.15); M&C §6.2.4, p. 257, Table 6.3]
-But the gap is a small arrow, and we want three angles. So we need the slopes. If I turn the satellite a little bit around its first axis, how does the arrow move? And around the second one, and around the third one? That's the matrix H, just like in the first lecture of this module.
+But the gap is a small arrow, and we want three angles. So we need the slopes. If I turn the satellite a little bit around its first axis, how does the arrow move? And around the second one, and around the third one? So we get our matrix H, just like in the first lecture of this module.
 
 [look.4 | normal | -]
 For the bias, the slope is zero. If you change the bias, the sun doesn't move in this moment. So half of H is empty. And the other half is surprisingly simple. You'll find it yourself, in a derivation, with paper and pencil.
@@ -262,7 +262,7 @@ And the longer it runs, the better it gets. After two hundred seconds, the bias 
 But a pretty picture isn't a proof. You know this from module five. The filter also says how sure it is. So we draw its three sigma lines around the error. And the error stays inside, all the time. That's a good sign.
 
 [trial.6 | normal | Chen et al. 2023, §III.A, pp. 6–7, Eqs. (7) and (11)]
-And now the real test. The N E E S. We compare the error with the covariance, all six numbers at once. If the filter is honest, the average is six, because we have six states.
+And now the real test, the one from the end of module five. We compare the error with the covariance, all six numbers at once. If the filter is honest, the average is six, because we have six states.
 
 [trial.7 | normal | Chen et al. 2023, §III.B, p. 7, Eqs. (12) and (14)]
 One run isn't enough, so we take fifteen. Every time with new noise, and a new start. The average should stay between four point four and seven point nine, for ninety five percent of the time. And that's what we see, for almost the whole flight. Once it falls out at the bottom, and near the end, it leaves the band at the top, for ten seconds. Is something broken? I flew a hundred and fifty satellites, and the average was five point nine six. So no, that was just bad luck. This filter knows how good it is.
@@ -271,7 +271,7 @@ One run isn't enough, so we take fifteen. Every time with new noise, and a new s
 And how much can it take? In the lesson, the start is much harder. Thirty degrees of error, in each axis. I tried forty of those starts, and the worst one was wrong by more than eighty degrees. After one minute, all forty were down to about one degree.
 
 [trial.9 | normal | M&C §12.3.7.2, p. 467]
-That's not guaranteed. We still have an extended Kalman filter, with a tangent, and with first order formulas. And eighty degrees isn't a small turn. So don't rely on it. You have a much better start, from the last lecture. Take two arrows, solve Wahba's problem, and give the result to the filter. With its covariance.
+That's not guaranteed. We still have an extended Kalman filter, with a tangent, and with first order formulas. And eighty degrees isn't a small angle. So don't rely on it. You have a much better start, from the last lecture. Take two arrows, solve Wahba's problem, and give the result to the filter. With its covariance.
 
 [trial.10 | key | Chen et al. 2023, §III.A, pp. 6–7, Eq. (11)]
 Look at the error and its three sigma lines. Then do the real test, with many runs. The average N E E S must be close to six. And give the filter a good start.
