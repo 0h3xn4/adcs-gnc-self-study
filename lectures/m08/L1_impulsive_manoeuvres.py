@@ -366,7 +366,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("two over r", FadeIn(m[4]), FadeIn(m[5]), FadeIn(m[6]))
         t.at("Mu is the pull", FadeIn(T("μ: the pull of the Earth", 0, -1.0, 40)))
         t.at("And r is your distance", FadeIn(T("r: your distance now", 0, -1.7, 40, EST)))
-        t.at("The letter a", FadeIn(T("a: half the length of the orbit", 0, -2.4, 40, LARGE)))
+        t.at("The size is a", FadeIn(T("a: half the length of the orbit", 0, -2.4, 40, LARGE)))
 
     def p_speed_3(self, t):
         self.show([FadeIn(self.line3().scale(.8).move_to([0, 1.5, 0]))], rt=.4)
@@ -516,7 +516,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_two_12(self, t):
         self.show([FadeIn(T("1.70 + 1.28", 0, 1.5, 60, KICK))], rt=.4)
-        t.at("two point nine seven", FadeIn(T("= 2.97 km/s", 0, .4, 72, KICK)))
+        t.at("two point nine seven", FadeIn(T("≈ 2.97 km/s", 0, .4, 72, KICK)))
         t.at("Hohmann is the minimum", FadeIn(self.card(["two circles, one plane, two kicks:", "Hohmann is the minimum"], (0, -1.6, 0), 10.0, 46, GREEN)))
 
     def p_two_13(self, t):
@@ -841,7 +841,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("one point seven eight", FadeIn(self.block("× 1.78", (-4.4, 1.2), KICK, 3.0, 1.3, 52)))
         t.at("one point five four", FadeIn(self.block("× 1.54", (-.9, 1.2), KICK, 3.0, 1.3, 52)))
         t.at("two point seven five", FadeIn(T("=", 1.3, 1.2, 60)), FadeIn(self.block("× 2.75", (3.6, 1.2), GREEN, 3.2, 1.3, 56)))
-        t.at("the sum of the two kicks", FadeIn(T("1.70 + 1.28 = 2.97 km/s: also × 2.75", 0, -.5, 46)))
+        t.at("the sum of the two kicks", FadeIn(T("1.70 + 1.28 ≈ 2.97 km/s: also × 2.75", 0, -.5, 46)))
         t.at("into fuel once", FadeIn(T("first add, then change into fuel", 0, -1.8, 50, EST)))
 
     def p_budget_6(self, t):

@@ -93,7 +93,7 @@ So fuel grows much faster than delta v. That's why people fight for every metre 
 To find delta v, we need speeds. How fast is a satellite on a given orbit, at a given place? In Module three, we had two formulas for the same energy. If you put them together, you get one beautiful line.
 
 [speed.2 | normal | Vallado §1.3.3, p. 27, Eq. (1-22)]
-It has an old name, vis viva. The speed squared is mu, times a bracket. In the bracket, there's two over r, minus one over a. Mu is the pull of the Earth. And r is your distance right now. The letter a is half the length of the whole orbit.
+It has an old name, vis viva. The speed squared is mu, times a bracket. In the bracket, there's two over r, minus one over a. Mu is the pull of the Earth. And r is your distance right now. The size is a. It's half the length of the whole orbit.
 
 [speed.3 | normal | -]
 Read it like a sentence. How fast you are depends on two things only. On the place where you are, and on the size of the orbit. The shape isn't in it. The direction isn't in it.
@@ -152,7 +152,7 @@ Where did the speed go? It went into height. It's like a ball that you throw up.
 How long does it take? Half a round on the ellipse. In our case, two point three hours. That's not a choice. It follows from the size of the ellipse.
 
 [two.12 | normal | Vallado §6.3.1, p. 323, Fig. 6-4]
-Both kicks together cost two point nine seven kilometres per second. And you can't do it cheaper with two kicks. Between two circles in the same plane, Hohmann is the minimum.
+Both kicks together cost two point nine seven kilometres per second. And with two kicks, no way is cheaper. Between two circles in the same plane, Hohmann is the minimum.
 
 [two.13 | key | -]
 So the recipe is this. A kick forward, half an ellipse, and another kick forward. Each kick is the speed that you need, minus the speed that you have.
@@ -160,7 +160,7 @@ So the recipe is this. A kick forward, half an ellipse, and another kick forward
 ## three | When three are better
 
 [three.1 | question | -]
-Hohmann is the cheapest way with two kicks. But nobody has said that you must take two. What about three? Can a detour be cheaper than the direct way?
+Walter Hohmann's way is the cheapest one with two kicks. But nobody has said that you must take two. What about three? Can a detour be cheaper than the direct way?
 
 [three.2 | normal | Vallado §6.3.1, pp. 323 to 324, Fig. 6-5]
 It looks silly at first. You kick so hard that you fly far beyond your target. Out there, you kick for the second time, and lift the lowest point up to the target circle. Then you fall back in. And when you arrive, you're too fast. So the third kick goes backwards. That's the bi elliptic transfer.
