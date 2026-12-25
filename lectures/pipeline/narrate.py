@@ -57,6 +57,7 @@ BREAK = 0.2                                       # s; longest break inside a sy
 TRIES = ((1.0, 0.0), (1.0, 0.013), (0.93, 0.0), (1.04, 0.013), (0.96, 0.027), (0.9, 0.013))   # (pace, s of silence in front)
 PREPARE = (1.0, 0.93, 1.04)                        # paces that --prepare speaks: those of the first tries
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another try: this cost and this share of all sounds
+NEGATION = re.compile(r"\bnot\b|n't\b|\bcan\b|\bnever\b|\bno\b")      # "can't" that sounds like "can" is always a problem
 CHUNK = 16                                        # passages spoken in one go: fewer runs of the big models
 BATCH = 45.0                                      # s of speech in one run of the decoder
 SILENCE = 4299                                    # speech token of a silence
@@ -420,7 +421,7 @@ class Studio:
             for (f, a, cost, probs), heard in zip(takes, self.hear([t[1] for t in takes])):
                 words = self.listener.problems(new[f][0], a, heard)
                 if cost <= SOUNDS and not probs:             # every sound is right: the recogniser guessed another word
-                    words = [w for w in words if not re.match(r"(replace|insert|delete)\b", w)]
+                    words = [w for w in words if not re.match(r"(replace|insert|delete)\b", w) or NEGATION.search(w)]
                 if f not in best or cost + len(words) < best[f][0]:
                     best[f] = (cost + len(words), a, heard, words + probs)
         for f, (_, a, heard, probs) in best.items():

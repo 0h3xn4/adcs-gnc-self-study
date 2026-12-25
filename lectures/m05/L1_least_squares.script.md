@@ -82,7 +82,7 @@ Take any line. For each point, look at the residual, the distance between the po
 Why do we square them? Why don't we just add up the residuals?
 
 [marble.11 | normal | -]
-Look at this flat line at the height of three. The points on the left are below it, the points on the right are above it. The residuals add up to zero, and the line is terrible. Plus and minus cancel each other. Squares can't do that.
+Look at this flat line at the height of three. The points on the left are below it, the points on the right are above it. The residuals add up to zero, and the line is terrible. Plus and minus cancel each other. Squares never cancel.
 
 [marble.12 | normal | -]
 And squares do something else. A residual of two costs four. A residual of three costs nine. So one big miss hurts much more than a few small ones. We come back to this, because it has a dark side.

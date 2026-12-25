@@ -410,7 +410,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         t.at("on the left are below", *[FadeIn(q) for q in up[:3]], FadeIn(tex("-2-2-1", size=52, color=RED).move_to([4.6, 1.7, 0])))
         t.at("on the right are above", *[FadeIn(q) for q in up[3:]], FadeIn(tex("+1+1+3", size=52, color=GREEN).move_to([4.6, .9, 0])))
         t.at("add up to zero", FadeIn(tex("= 0", size=60).move_to([4.6, 0, 0])))
-        t.at("Squares can't do that", FadeIn(T("squares never cancel", 4.6, -1.4, 30, EST)))
+        t.at("Squares never cancel", FadeIn(T("squares never cancel", 4.5, -1.4, 30, EST)))
 
     def p_marble_12(self, t):
         self.show([HD("the price of a residual")], rt=.3)
