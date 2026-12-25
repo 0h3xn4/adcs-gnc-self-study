@@ -1,1390 +1,875 @@
-"""m06.L4 - Multiplicative EKF for attitude (animated lecture).
+"""m06.L4 - Multiplicative EKF for attitude: the pictures.
 
-Built on the approved M01 lectures and M06 L1-L2 (same layout grid, helpers and colours):
+The words are in L4_mekf.script.md. Each method ``p_<chapter>_<n>`` draws one passage of it
+(see gnclab/lecture_kit.py). Every number on screen is computed here from the same values that
+the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
-
-Rules kept by the code (as in M01-M06):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy/scipy from the same values the narration uses (asserted
-  below): the norm of a unit quaternion after an additive correction, the condition number of the 4 x 4
-  sample covariance of unit quaternions for 10 deg and 1 deg errors, the tilt of a one-axis error cloud
-  after propagation, the angle between a measured and a predicted unit vector, one simulated MEKF run
-  (attitude error inside its 3-sigma bounds, bias estimates settling on the truth) and the average NEES of
-  fifteen simulated runs against its chi-square band;
-- after every animation a layout check reports content outside the grid, text below the phone
-  minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m06.py, lesson m06 L4): the lecture never shows or speaks the attitude block
-of the measurement Jacobian, its formula or its elements (derivation D7, drill g_meas_jacobian): it shows
-"b - b_hat ~ H_theta dtheta" and points to D7. It never shows the discrete process noise Q_d, its formula
-or a number from it (derivation D6, drill g_1axis_prop), nor F, G or Phi written as matrices (the lesson
-says "read off F and G"): only the lesson's error equations and P^- = Phi P^+ Phi^T + Q_d. The one-axis
-cloud shows only the sign of P_theta_beta (a tilt, no numbers; drill g_bias_cross). No reset quaternion is
-computed with numbers (drill g_reset_dq): the reset is shown as formulas and as a picture. The lecture does
-not answer the "Check yourself" questions (why three states, the other side of the reset, causes of a high
-NEES) beyond what the lesson's Read section states, and it does not run or describe the notebook's
-one-sensor experiment. Inside this file, F and G come from central differences of the lesson's error
-equations, Phi and Q_d from Van Loan's matrix exponential (M&C Eqs. 6.56-6.58, as a power series), the
-measurement Jacobian from central differences, and the reset uses the rotation vector (first-order equal to
-the lesson's [dtheta/2; 1], M&C p. 239): no analytic Jacobian, Q_d or quaternion product is written down.
-The simulation uses scipy's Rotation (active, scalar-last): A_BN = R.as_matrix().T, so
-q_true = dq(dtheta) (x) q_hat becomes R_true = R_hat * Rotation.from_rotvec(dtheta) (asserted).
-
-Course conventions (lesson m06 L4, M&C): q_true = dq(dtheta) (x) q_hat, dq ~ [dtheta/2; 1], dtheta in body
-axes; error state [dtheta; dbeta], dbeta = beta_true - beta_hat; omega_hat = omega_meas - beta_hat;
-d(dtheta)/dt = -[omega_hat x] dtheta - dbeta - eta_v, d(dbeta)/dt = eta_u; b = A(q_true) r + v, R = sigma^2 I3;
-update dx = K (b - b_hat); reset q+ = dq(dtheta+) (x) q-, beta+ = beta- + dbeta+, dx <- 0. M&C write the
-error vector as dvartheta; the lecture writes dtheta as the lesson does. Every cited narration block is
-listed in L4_mekf.sources.md.
+Examiner rule: this lecture never shows the attitude block of the measurement matrix (derivation
+D7) or an element of it, no discrete process noise (derivation D6), and neither F, G nor Phi as
+matrices ("read off F and G"). The cross covariance appears only with its sign. No reset
+quaternion with numbers. The experiment with one sensor in the notebook and the "Check yourself"
+questions are not answered. In this file, the measurement matrix comes from finite differences,
+the process noise from a numerical integral, and the reset uses the rotation vector, so the file
+holds none of these answers.
+Sources: L4_mekf.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
-from scipy.spatial.transform import Rotation as Rot
+from scipy.spatial.transform import Rotation
 from scipy.stats import chi2
 
-from gnclab.lecture_anim import (LectureTools, BG, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
-
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-RW = RBOX[1] - RBOX[0]
-LW = LBOX[1] - LBOX[0]
-
-
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-# colours (one meaning each, the whole lecture)
-TRUE_C = WHITE                    # truth
-EST = YELLOW                      # the estimate (q_hat, beta_hat), highlights
-ERR = "#58c4dd"                   # the error state, covariance, corrections
-MEAS = GREEN                      # measurements, "right"
-BAD = RED                         # wrong: the additive update, bias leaking into attitude
-NC = GREY_B                       # axes, captions
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-D2R = np.pi / 180
-
-# ----------------------------------------------------------------------------
-# numbers (numpy/scipy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-# chapter 1: an additive correction breaks the unit norm (4-D, scalar last)
-Q_HAT = np.array([0.2, 0.3, 0.4, 0.0])
-Q_HAT[3] = np.sqrt(1 - np.sum(Q_HAT[:3] ** 2))
-KNU = np.array([0.06, -0.04, 0.05, 0.03])            # a correction K nu
-NORM_ADD = np.linalg.norm(Q_HAT + KNU)
-assert abs(np.linalg.norm(Q_HAT) - 1) < 1e-12 and f"{NORM_ADD:.2f}" == "1.05"
-
-# chapter 1: unit quaternions near the truth (identity) for isotropic errors; 4 x 4 sample covariance
-_rq = np.random.default_rng(7)
-
-
-def cond_unit(sd_deg, n=200000):
-    v = _rq.normal(size=(n, 3)) * sd_deg * D2R
-    q = Rot.from_rotvec(v).as_quat()                  # unit, scalar last, q4 > 0 near the identity
-    assert np.allclose(np.linalg.norm(q, axis=1), 1)
-    ev = np.linalg.eigvalsh(np.cov(q.T))
-    return ev[-1] / ev[0]
-
-
-COND10, COND1 = cond_unit(10.0), cond_unit(1.0)
-assert 80 < COND10 < 100 and 8000 < COND1 < 10000
-C10_S, C1_S = f"{round(COND10, -1):.0f}", f"{round(COND1, -3):,.0f}".replace(",", r"\,")
-assert C10_S == "90" and C1_S == r"9\,000"
-
-# chapter 2: a one-axis error cloud (dtheta, dbeta) in display units, held for a while (no rate, no noise)
-_rc = np.random.default_rng(11)
-CLOUD = _rc.normal(size=(140, 2)) * [0.45, 0.45]
-T_HOLD = 1.5                                          # display shear: dtheta -> dtheta - T dbeta
-CLOUD_AFTER = CLOUD.copy()
-CLOUD_AFTER[:, 0] -= T_HOLD * CLOUD[:, 1]
-C_BEFORE, C_AFTER = np.cov(CLOUD.T), np.cov(CLOUD_AFTER.T)
-assert abs(C_BEFORE[0, 1]) < 0.02 and C_AFTER[0, 1] < -0.2      # positive dbeta -> negative dtheta
-
-
-# the attitude conventions of the simulation (asserted): A_BN = R^T, A(dth) = I - [dth x] to first order
-def A_of(R):
-    return R.as_matrix().T
-
-
-def A_err(dth):
-    return Rot.from_rotvec(dth).as_matrix().T
-
-
-_Rt = Rot.from_rotvec([0.3, -0.5, 0.9])
-_dth = np.array([0.01, -0.02, 0.015])
-_sk = np.array([[0, -_dth[2], _dth[1]], [_dth[2], 0, -_dth[0]], [-_dth[1], _dth[0], 0]])
-assert np.allclose(A_err(_dth), np.eye(3) - _sk, atol=1e-3)
-_Rh = _Rt * Rot.from_rotvec(_dth).inv()                       # q_true = dq (x) q_hat
-assert np.allclose(A_of(_Rt), A_err(_dth) @ A_of(_Rh))
-
-# chapter 3: one vector measurement; the angle between b and b_hat
-R_REF = np.array([0.0, 0.6, 0.8])
-_Rh3 = Rot.from_rotvec([0.4, 0.2, -0.3])
-_e3 = np.array([0.5, -0.6, 0.3]) * D2R                        # the true attitude error
-_v3 = np.array([0.004, 0.002, -0.003])                         # sensor noise
-B_HAT3 = A_of(_Rh3) @ R_REF
-B_MEAS3 = A_err(_e3) @ A_of(_Rh3) @ R_REF + _v3
-B_MEAS3 /= np.linalg.norm(B_MEAS3)
-ANG3 = np.degrees(np.arccos(np.clip(B_HAT3 @ B_MEAS3, -1, 1)))
-assert f"{ANG3:.1f}" == "1.0"
-
-
-# chapter 5: the simulated MEKF (numerical F, G, H; Van Loan as a power series; rotation-vector reset)
-def jac_cd(f, x, eps=1e-6):
-    return np.array([(f(x + eps * e) - f(x - eps * e)) / (2 * eps) for e in np.eye(len(x))]).T
-
-
-def _cross(a, b):
-    return np.array([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
-
-
-def err_dyn(x, w):                    # lesson: d(dth)/dt = -[w x] dth - dbeta, d(dbeta)/dt = 0 (+ noise)
-    return np.concatenate([-_cross(w, x[:3]) - x[3:], np.zeros(3)])
-
-
-def noise_in(n):                      # eta_v enters d(dth) with a minus sign, eta_u enters d(dbeta)
-    return np.concatenate([-n[:3], n[3:]])
-
-
-G_NUM = jac_cd(noise_in, np.zeros(6))
-
-
-def expm_series(X, n=10):
-    out, term = np.eye(len(X)), np.eye(len(X))
-    for k in range(1, n + 1):
-        term = term @ X / k
-        out = out + term
-    return out
-
-
-def prop_mats(w, dt, sv, su):
-    F = jac_cd(lambda x: err_dyn(x, w), np.zeros(6))
-    Qc = np.diag([sv ** 2] * 3 + [su ** 2] * 3)
-    M = np.zeros((12, 12))
-    M[:6, :6], M[:6, 6:], M[6:, 6:] = -F, G_NUM @ Qc @ G_NUM.T, F.T
-    B = expm_series(M * dt)
-    Phi = B[6:, 6:].T
-    return Phi, Phi @ B[:6, 6:]
-
-
-DT, NSTEP, SV, SU, SIG = 0.1, 2000, 1e-3, 3e-5, 0.01
-R_REFS = np.array([[1.0, 0.0, 0.0], [0.0, 0.6, 0.8]])
-BETA0 = np.array([0.3, -0.25, 0.1]) * D2R
-P0 = np.diag([(5 * D2R) ** 2] * 3 + [(0.5 * D2R) ** 2] * 3)
-
-
-def mekf_run(seed, e0=None):
-    rng = np.random.default_rng(seed)
-    Rt = Rot.random(random_state=rng)
-    beta = BETA0.copy()
-    P = P0.copy()
-    if e0 is None:
-        e0 = rng.multivariate_normal(np.zeros(6), P0)
-    Rh = Rt * Rot.from_rotvec(e0[:3]).inv()            # q_true = dq(e0) (x) q_hat
-    bh = beta - e0[3:]
-    E, S, B, BT, NEES, DX = [], [], [], [], [], []
-    for k in range(NSTEP):
-        if k % 10 == 0:                                   # two vectors once per second, reset after each
-            for r in R_REFS:
-                m = A_of(Rt) @ r + SIG * rng.normal(size=3)
-                m /= np.linalg.norm(m)
-                Ah = A_of(Rh)
-                Ht = jac_cd(lambda d: A_err(d) @ Ah @ r, np.zeros(3))
-                H = np.hstack([Ht, np.zeros((3, 3))])
-                K = P @ H.T @ np.linalg.inv(H @ P @ H.T + SIG ** 2 * np.eye(3))
-                dx = K @ (m - Ah @ r)
-                IKH = np.eye(6) - K @ H
-                P = IKH @ P @ IKH.T + SIG ** 2 * K @ K.T           # Joseph form
-                Rh = Rh * Rot.from_rotvec(dx[:3])                  # reset: q+ = dq(dth+) (x) q-
-                bh = bh + dx[3:]
-                if k == 10 and not DX:
-                    DX.append(dx.copy())
-        C = A_of(Rt) @ A_of(Rh).T                                  # A(dq) = A(q_true) A(q_hat)^T
-        e = np.concatenate([Rot.from_matrix(C.T).as_rotvec(), beta - bh])
-        E.append(e)
-        S.append(np.sqrt(np.diag(P)))
-        B.append(bh.copy())
-        BT.append(beta.copy())
-        NEES.append(e @ np.linalg.solve(P, e))
-        w = np.array([0.05 * np.sin(0.02 * k), 0.03, -0.04 * np.cos(0.01 * k)])
-        wm = w + beta + SV / np.sqrt(DT) * rng.normal(size=3)
-        Rt = Rt * Rot.from_rotvec(w * DT)
-        beta = beta + SU * np.sqrt(DT) * rng.normal(size=3)
-        wh = wm - bh                                               # omega_hat = omega_meas - beta_hat
-        Rh = Rh * Rot.from_rotvec(wh * DT)                         # exact constant-rate step
-        Phi, Qd = prop_mats(wh, DT, SV, SU)
-        P = Phi @ P @ Phi.T + Qd
-    return dict(e=np.array(E), s=np.array(S), b=np.array(B), bt=np.array(BT), nees=np.array(NEES), dx=DX[0])
-
-
-E0_DEG = np.array([5.0, -3.0, 4.0])                     # start attitude error (deg, rotation vector)
-START_DEG = np.linalg.norm(E0_DEG)                      # a 7.07 deg rotation
-assert 6.5 < START_DEG < 7.5                            # "start 7° off", "about seven degrees off"
-RUN = mekf_run(3, e0=np.concatenate([E0_DEG * D2R, BETA0]))   # bias estimate starts at 0
-TT = np.arange(NSTEP) * DT
-E1, S1 = RUN["e"][:, 0] / D2R, RUN["s"][:, 0] / D2R
-assert np.all(np.abs(RUN["e"]) < 3 * RUN["s"])                    # every error inside its 3-sigma bound
-assert S1[0] > 2.0 * S1[-1]                               # the bounds shrink
-BH, BTR = RUN["b"] / D2R, RUN["bt"] / D2R
-_settle = np.maximum.accumulate(np.max(np.abs(BH - BTR), axis=1)[::-1])[::-1]   # worst error from k on
-I_SET = int(np.argmax(_settle < 0.05))
-T_SET = TT[I_SET]
-assert 10 < T_SET < 20                                            # "in less than twenty seconds"
-assert np.all(np.abs(RUN["e"][I_SET:, 3:]) < 3 * RUN["s"][I_SET:, 3:])
-DX0 = RUN["dx"]
-
-N_MC = 15
-NEES_MC = np.array([mekf_run(100 + i)["nees"] for i in range(N_MC)]).mean(axis=0)
-BAND = chi2.ppf([0.025, 0.975], 6 * N_MC) / N_MC
-F_IN = np.mean((NEES_MC > BAND[0]) & (NEES_MC < BAND[1]))
-assert 5.0 < NEES_MC.mean() < 7.0 and F_IN > 0.85 and NEES_MC.max() < 11.5
-assert f"{BAND[0]:.1f}" == "4.4" and f"{BAND[1]:.1f}" == "7.9"
-
-
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M06 L1 / L2)
-# ----------------------------------------------------------------------------
-def dirv(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R), 0.0])
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def ok(*mobs):
-    for m in mobs:
-        m.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def dashed(a, b, color, sw=4):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=0.12)
-    d.audit_ok = True
-    return d
-
-
-def chip(text, color, w=2.2, h=0.95, fs=TX):
-    lab = Text(text, font_size=fs, color=color)
-    w = max(w, lab.width + 0.5)  # never let the label overflow the box
-    box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
-                           fill_color="#13253d", fill_opacity=1)
-    box.audit_ok = True
-    return VGroup(box, lab.move_to(box))
-
-
-def mchip(tex, color, w=2.2, h=0.95, fs=MS):
-    lab = MathTex(tex, font_size=fs, color=color)
-    w = max(w, lab.width + 0.5)  # never let the label overflow the box
-    box = RoundedRectangle(width=w, height=h, corner_radius=0.12, stroke_color=color, stroke_width=5,
-                           fill_color="#13253d", fill_opacity=1)
-    box.audit_ok = True
-    return VGroup(box, lab.move_to(box))
-
-
-def cov_ellipse(C, center, k=2.0, color=ERR, sw=6):
-    w, V = np.linalg.eigh(C)
-    ang = np.arctan2(V[1, 1], V[0, 1])
-    e = Ellipse(width=2 * k * np.sqrt(w[1]), height=2 * k * np.sqrt(w[0]), color=color, stroke_width=sw)
-    e.rotate(ang).move_to(center)
-    e.audit_ok = True
-    return e
-
-
-def dots_at(pts, color, r=0.05, opacity=0.85):
-    g = VGroup(*[Dot([p[0], p[1], 0], radius=r, color=color, fill_opacity=opacity) for p in pts])
-    for d_ in g:
-        d_.audit_ok = True
-    return g
-
-
-def sat_icon(c, s=1.0):
-    """A generic satellite sketch: box body, two panels, a sensor cone."""
-    c = np.asarray(c, float)
-    body = Square(side_length=1.1 * s, color=WHITE, stroke_width=5, fill_color="#2a3b55", fill_opacity=1).move_to(c)
-    pl = Rectangle(width=1.9 * s, height=0.7 * s, color=ERR, stroke_width=5, fill_color="#1d4058",
-                   fill_opacity=1).next_to(body, LEFT, buff=0.35 * s)
-    pr = pl.copy().next_to(body, RIGHT, buff=0.35 * s)
-    bl = Line(body.get_left(), pl.get_right(), color=WHITE, stroke_width=5)
-    br = Line(body.get_right(), pr.get_left(), color=WHITE, stroke_width=5)
-    cone = Polygon(c + s * np.array([-0.18, 0.55, 0]), c + s * np.array([0.18, 0.55, 0]),
-                   c + s * np.array([0.45, 1.15, 0]), c + s * np.array([-0.45, 1.15, 0]),
-                   color=EST, stroke_width=5)
-    g = VGroup(pl, pr, bl, br, body, cone)
-    for m in g:
-        m.audit_ok = True
-    return g
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m06.L4"
-    title = "Multiplicative EKF for attitude"
-
-    # -- checks (as in M01-M06) -------------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            k = w / mob.width
-            for x in mob.get_family():
-                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
-                if fs is not None:
-                    lim = 44 if isinstance(x, MathTex) else 30
-                    if fs * k < lim - 0.6:
-                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    # -- timing helpers (as in M01-M06) -----------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_split()
-        self.ch_prop()
-        self.ch_update()
-        self.ch_reset()
-        self.ch_check()
-        self.ch_recap()
-
-    # ==================================================================
-    # shared pictures
-    # ==================================================================
-    def circle_sketch(self, c, R, cap=True):
-        """The unit quaternions drawn as a circle (a sketch of the unit sphere in four dimensions)."""
-        circ = ok(Circle(radius=R, color=NC, stroke_width=5).move_to(c))
-        lab = Text("unit quaternions (sketch)", font_size=TS, color=NC)
-        lab.move_to([c[0], c[1] - R - 0.45, 0])
-        return circ, (lab if cap else VGroup())
-
-    def pt(self, c, R, deg, rad=1.0):
-        return np.asarray(c, float) + rad * R * dirv(deg)
-
-    def plot_axes(self, x0, x1, y0, y1, yzero, xlab=None, ylab=None):
-        ax = VGroup(ok(arrow2([x0, yzero, 0], [x1 + 0.25, yzero, 0], NC, 5, 0.2)),
-                    ok(arrow2([x0, y0, 0], [x0, y1 + 0.2, 0], NC, 5, 0.2)))
-        labs = VGroup()
-        if xlab is not None:
-            labs.add(xlab.next_to([x1 + 0.25, yzero, 0], RIGHT, buff=0.12))
-        if ylab is not None:
-            labs.add(ylab.next_to([x0 + 0.15, y1 + 0.1, 0], RIGHT, buff=0.1))
-        return ax, labs
-
-    def sim_plots(self, compact=False):
-        """Top: attitude error 1 (deg) with +-3 sigma. Bottom: the three bias estimates and the truth (deg/s)."""
-        x0, x1 = CX0 + 0.6, CX1 - 1.6
-        kx = (x1 - x0) / TT[-1]
-        # top panel
-        y_t, ky_t = 1.35, 0.45                 # centre and scale (units per degree)
-        assert ky_t * 3 * S1.max() < 0.95 and ky_t * np.abs(E1).max() < 0.95
-        ax_t, lab_t = self.plot_axes(x0, x1, y_t - 1.2, y_t + 1.0, y_t,
-                                     MathTex(r"t", font_size=MS, color=NC),
-                                     MathTex(r"\delta\theta_1\ (\mathrm{deg})", font_size=MS, color=TRUE_C))
-        st = 4
-        env = VGroup(*[polyline([[x0 + kx * t_, y_t + s * ky_t * 3 * v, 0] for t_, v in zip(TT[::st], S1[::st])],
-                                ERR, 6) for s in (1, -1)])
-        err = polyline([[x0 + kx * t_, y_t + ky_t * v, 0] for t_, v in zip(TT[::st], E1[::st])], TRUE_C, 4)
-        lab_s = MathTex(r"\pm 3\sigma", font_size=MS, color=ERR).move_to([x1 + 0.75, y_t + ky_t * 3 * S1[-1] + 0.3, 0])
-        # bottom panel
-        y_b, ky_b = -1.65, 2.2                 # units per deg/s
-        assert ky_b * np.abs(BTR).max() < 1.15 and ky_b * np.abs(BH).max() < 1.2
-        ax_b, lab_b = self.plot_axes(x0, x1, y_b - 1.25, y_b + 1.2, y_b,
-                                     MathTex(r"200\ \mathrm{s}", font_size=MS, color=NC),
-                                     MathTex(r"\hat\beta\ (\mathrm{deg/s})", font_size=MS, color=EST))
-        truth = VGroup(*[DashedVMobject(polyline([[x0 + kx * t_, y_b + ky_b * v, 0]
-                                                  for t_, v in zip(TT[::st], BTR[::st, i])], TRUE_C, 4),
-                                        num_dashes=60) for i in range(3)])
-        for d in truth:
-            d.audit_ok = True
-            for sm in d.submobjects:
-                sm.audit_ok = True
-        est = VGroup(*[polyline([[x0 + kx * t_, y_b + ky_b * v, 0] for t_, v in zip(TT[::st], BH[::st, i])],
-                                EST, 6) for i in range(3)])
-        tl = MathTex(r"\text{truth}", font_size=MS, color=TRUE_C).move_to([x1 + 0.6, y_b + ky_b * BTR[-1, 0] + 0.05, 0])
-        return dict(ax_t=ax_t, lab_t=lab_t, env=env, err=err, lab_s=lab_s, ax_b=ax_b, lab_b=lab_b, truth=truth,
-                    est=est, tl=tl, x0=x0, kx=kx)
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 6 · about 9 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(card, CX1 - CX0 - 0.6)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
-
-        sat = sat_icon([0, 0.6, 0], 1.0)
-        cap = Text("generic sketch", font_size=TS, color=NC).move_to([3.9, 1.6, 0])
-        loop = VGroup(chip("gyro", EST, 2.3, 0.85), chip("vectors", MEAS, 2.3, 0.85),
-                      chip("one filter", ERR, 2.6, 0.85)).arrange(RIGHT, buff=0.9).move_to([0, -1.75, 0])
-        arr = VGroup(ok(arrow2(loop[0].get_right() + 0.08 * RIGHT, loop[1].get_left() - 0.08 * RIGHT, NC, 5, 0.2)),
-                     ok(arrow2(loop[1].get_right() + 0.08 * RIGHT, loop[2].get_left() - 0.08 * RIGHT, NC, 5, 0.2)))
-        txt = ("Welcome to Module six, lesson four. Today the gyro, the vector sensors and the snapshot solution come "
-               "together in one filter. It is called the multiplicative EKF, or MEKF.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, max(0.0, T[1][0] - 0.2))
-            self.play(FadeOut(card), FadeIn(sat), FadeIn(cap), run_time=1.0)
-            self.play(LaggedStart(FadeIn(loop[0]), GrowArrow(arr[0]), FadeIn(loop[1]), GrowArrow(arr[1]),
-                                  FadeIn(loop[2]), lag_ratio=0.4), run_time=2.4)
-
-        line = VGroup(chip("1969 · SPARS", WHITE, 3.0, 0.85), chip("NASA MMS", WHITE, 2.6, 0.85),
-                      chip("many missions", WHITE, 3.2, 0.85)).arrange(RIGHT, buff=0.6).move_to([0, -1.75, 0])
-        self.fitw(line, CX1 - CX0 - 0.3)
-        arl = VGroup(ok(arrow2(line[0].get_right() + 0.06 * RIGHT, line[1].get_left() - 0.06 * RIGHT, NC, 5, 0.18)),
-                     ok(arrow2(line[1].get_right() + 0.06 * RIGHT, line[2].get_left() - 0.06 * RIGHT, NC, 5, 0.18)))
-        surv = Text("2005 survey: “the method of choice”", font_size=TX, color=EST).move_to([0, -2.75, 0])
-        self.fitw(surv, CX1 - CX0 - 0.4)
-        txt = ("The idea was first applied more than half a century ago, in an attitude reference system called Spars. "
-               "It was later developed for NASA's Multimission Modular Spacecraft, and applied to a great number of "
-               "space missions. A later survey calls it the method of choice for the great majority of applications.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239; Markley et al. 2005, §III.C, p. 7; §XII, p. 27") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(line[0])], keep=[sat, cap], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(arl[0]), FadeIn(line[1]), run_time=1.0)
-            self.play(GrowArrow(arl[1]), FadeIn(line[2]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(surv), run_time=1.0)
-
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is lesson four. Lesson one gave you the EKF, lesson two the sensor models, and lesson three a "
-               "snapshot of the attitude. Today all three meet. Lesson five then brings the unscented filter.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[3], color=YELLOW, scale_factor=1.08), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[Indicate(lessons[i], color=GREY_B, scale_factor=1.06) for i in range(3)],
-                                  lag_ratio=0.5), run_time=2.4)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[4], color=GREY_B, scale_factor=1.06), run_time=1.2)
-
-        # recap of M06 L3 -------------------------------------------------------
-        h_back = band_title("From lesson 3")
-        th = self.l3_thumbs()
-        txt = ("First, a short look back. Two directions that are not parallel fix the attitude. Davenport's method "
-               "takes the eigenvector for the largest eigenvalue. And a direction tells you nothing about a turn "
-               "around itself.")
-        with self.S(txt, cite="M&C §5.1, p. 184; §5.3.1, p. 188, Eq. (5.23); §5.5.2, pp. 206–207, Eq. (5.114)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
-
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Text("1 · explain why attitude needs a", font_size=TX),
-            Text("     multiplicative error and a reset", font_size=TX),
-            Text("2 · propagate and update the", font_size=TX),
-            Text("     six-state MEKF", font_size=TX),
-            Text("3 · show that it is consistent", font_size=TX),
-            Text("     and finds the gyro bias", font_size=TX),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.28)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, explain why attitude needs a multiplicative error and a "
-               "reset. Second, propagate and update the six state filter. Third, show that it is consistent, and "
-               "that it finds the gyro bias.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k, grp in enumerate((goals[0:2], goals[2:4], goals[4:6])):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(grp, shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The plan")
-        route = agenda(["Four numbers, three freedoms", "Propagate with the gyro", "Update with a vector",
-                        "The reset", "Is it working?", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five short ideas, then a recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l3_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.15)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.45, 0])
-
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.45, 0])
-
-        def two(a, b):
-            return VGroup(Text(a, font_size=TS), Text(b, font_size=TS)).arrange(DOWN, buff=0.12)
-        # 1: two non-parallel directions
-        c = mid(0) + np.array([-0.6, -0.9, 0])
-        g = VGroup(ok(arrow2(c, c + 2.2 * dirv(15), MEAS, 6, 0.24)), ok(arrow2(c, c + 2.0 * dirv(80), MEAS, 6, 0.24)),
-                   MathTex(r"\mathbf b_1", font_size=MS, color=MEAS).move_to(c + 2.0 * dirv(15) + 0.45 * DOWN),
-                   MathTex(r"\mathbf b_2", font_size=MS, color=MEAS).move_to(c + 2.0 * dirv(80) + 0.5 * LEFT))
-        out.append(VGroup(g, cap(0, two("two directions", "fix the attitude"))))
-        # 2: four eigenvalues, the largest one chosen
-        c = mid(1) + np.array([-1.35, -1.1, 0])
-        hs = [2.1, 0.9, -0.6, -0.4]
-        g = VGroup(*[ok(Rectangle(width=0.5, height=abs(h), stroke_width=4, color=EST if i == 0 else NC,
-                                  fill_color=EST if i == 0 else NC, fill_opacity=0.8)
-                        .move_to(c + np.array([0.75 * i, 0.6 + h / 2, 0]))) for i, h in enumerate(hs)],
-                   ok(Line(c + np.array([-0.4, 0.6, 0]), c + np.array([2.7, 0.6, 0]), color=NC, stroke_width=4)))
-        out.append(VGroup(g, cap(1, two("top eigenvector", "of K"))))
-        # 3: no information about a turn around the direction itself
-        c = mid(2) + np.array([0.0, -1.0, 0])
-        g = VGroup(ok(arrow2(c, c + 2.1 * UP, MEAS, 6, 0.24)),
-                   ok(Ellipse(width=1.6, height=0.45, color=BAD, stroke_width=5).move_to(c + 1.35 * UP)),
-                   ok(arrow2(c + np.array([0.8, 1.3, 0]), c + np.array([0.6, 1.2, 0]), BAD, 5, 0.18)),
-                   Text("?", font_size=40, color=BAD).move_to(c + np.array([1.2, 1.75, 0])))
-        out.append(VGroup(g, cap(2, two("no information", "about its own axis"))))
-        return out
-
-    # ==================================================================
-    # 1 · Four numbers, three freedoms
-    # ==================================================================
-    def ch_split(self):
-        hd = self.heading("1 · Four numbers, three freedoms")
-        c, R = np.array([LX, 0.15, 0]), 2.15
-        circ, clab = self.circle_sketch(c, R)
-        a_hat = 40
-        qh = Dot(self.pt(c, R, a_hat), radius=0.11, color=EST)
-        qh_l = MathTex(r"\hat q", font_size=MT, color=EST).move_to(self.pt(c, R, a_hat, 1.0) + np.array([0.45, -0.15, 0]))
-        x7 = MathTex(r"\mathbf x = \begin{bmatrix} q \\ \boldsymbol\beta \end{bmatrix}", r"\in \mathbb R^7",
-                     font_size=MT).move_to([RX, 1.6, 0])
-        txt = ("Start with the obvious idea. Put the quaternion and the gyro bias into one state, seven numbers. Then "
-               "run the EKF of lesson one on it.")
-        with self.S(txt, cite="M&C §6.1.2, p. 237") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), Create(circ), FadeIn(clab), FadeIn(qh), FadeIn(qh_l)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Write(x7), run_time=1.5)
-
-        upd = MathTex(r"\hat q^+ = \hat q^- + K\nu", font_size=MT, color=WHITE).move_to([RX, 0.1, 0])
-        qn = Text("still a unit quaternion?", font_size=TX, color=EST).move_to([RX, -0.9, 0])
-        txt = "Before I show it. The update adds a correction to a unit quaternion. Is the sum still a unit quaternion?"
-        with self.S(txt, tone="question") as t:
-            self.swap([Write(upd), FadeIn(qn)], keep=[hd, circ, clab, qh, qh_l, x7], rt=1.2)
-        self.wait(PAUSE)
-
-        p_add = self.pt(c, R, a_hat + 14, 1.2)
-        add = ok(arrow2(qh.get_center(), p_add, BAD, 6, 0.22))
-        dot_add = Dot(p_add, radius=0.1, color=BAD)
-        nrm = MathTex(r"\|\hat q^- + K\nu\| = " + f"{NORM_ADD:.2f}", font_size=MT, color=BAD).move_to([RX, -0.9, 0])
-        self.fitw(nrm, RW - 0.2)
-        brk = VGroup(Text("an additive update", font_size=TX, color=BAD),
-                     Text("breaks the norm", font_size=TX, color=BAD)).arrange(DOWN, buff=0.12).move_to([RX, -2.0, 0])
-        self.fitw(brk, RW - 0.2)
-        txt = ("Let's compute one. The sum has a norm of one point zero five. In general, an additive update breaks "
-               "the unit norm.")
-        with self.S(txt, cite="M&C §6.1.2, p. 237, Eq. (6.1)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([GrowArrow(add), FadeIn(dot_add)], keep=[hd, circ, clab, qh, qh_l, x7, upd], rt=1.2)
-            self.play(FadeIn(nrm), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(brk), run_time=1.0)
-
-        # the deeper trap: the cloud of unit-norm estimates is flat in one direction
-        cz = np.array([LX, -5.4, 0])
-        Rz = 6.6
-        angs = (_rc.normal(size=90) * 7.0 + 90)
-        angs = angs[np.abs(angs - 90) < 19]
-        pts = np.array([cz[:2] + Rz * np.array([np.cos(a * D2R), np.sin(a * D2R)]) for a in angs])
-        arc = ok(Arc(radius=Rz, start_angle=(90 - 24) * D2R, angle=48 * D2R, arc_center=cz, color=NC, stroke_width=5))
-        cl = dots_at(pts, EST, 0.06)
-        ell = cov_ellipse(np.cov(pts.T), pts.mean(axis=0).tolist() + [0], 2.0, ERR, 6)
-        assert ell.height < 0.25 * ell.width
-        zlab = Text("unit-norm estimates (sketch)", font_size=TS, color=NC).move_to([LX, -1.85, 0])
-        self.fitw(zlab, LW - 0.2)
-        cond = VGroup(MathTex(r"\text{error } 10^\circ:\ \ \lambda_{\max}/\lambda_{\min} \approx " + C10_S,
-                              font_size=MS, color=WHITE),
-                      MathTex(r"\text{error } 1^\circ:\ \ \lambda_{\max}/\lambda_{\min} \approx " + C1_S,
-                              font_size=MS, color=BAD)).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
-        self.fitw(cond, RW - 0.2)
-        cond.move_to([RX, 0.9, 0])
-        illc = VGroup(Text("4 × 4 covariance:", font_size=TX, color=ERR),
-                      Text("ill-conditioned, not singular", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15)
-        self.fitw(illc, RW - 0.2)
-        illc.move_to([RX, -1.2, 0])
-        txt = ("There is a deeper trap. Say you keep the norm at one anyway. Then the cloud of estimates hugs the "
-               "sphere, and its covariance matrix is flat in one direction. The smaller the errors, the flatter "
-               "it gets. The book calls this ill conditioned, though not singular.")
-        with self.S(txt, cite="M&C §6.1.2, p. 238, Eq. (6.8) and footnote 2") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Create(arc), FadeIn(zlab)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cl), run_time=1.2)
-            self.play(Create(ell), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(cond[0]), run_time=0.9)
-            self.play(FadeIn(cond[1]), run_time=0.9)
-            self.at(t, T[3][0])
-            self.play(FadeIn(illc), run_time=1.0)
-
-        # the fix: a global estimate and a small local error
-        a_true = a_hat + 22
-        qt = Dot(self.pt(c, R, a_true), radius=0.11, color=TRUE_C)
-        qt_l = MathTex(r"q_{\mathrm{true}}", font_size=MT, color=TRUE_C).move_to(self.pt(c, R, a_true, 1.0) +
-                                                                                np.array([0.55, 0.3, 0]))
-        err_arc = ok(Arc(radius=R, start_angle=a_hat * D2R, angle=(a_true - a_hat) * D2R, arc_center=c, color=ERR,
-                         stroke_width=9))
-        dlab = MathTex(r"\delta\boldsymbol\theta", font_size=MT, color=ERR).move_to(
-            self.pt(c, R, (a_hat + a_true) / 2, 0.8))
-        split = MathTex(r"q_{\mathrm{true}} = ", r"\delta q(\delta\boldsymbol\theta)", r"\otimes", r"\hat q",
-                        font_size=MT).move_to([RX, 1.6, 0])
-        split[1].set_color(ERR)
-        split[3].set_color(EST)
-        txt = ("The MEKF splits the attitude in two. The estimate is a full unit quaternion. On top of it sits a "
-               "small error rotation, delta q of delta theta, multiplied on the left.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239, Eq. (6.11)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Create(circ), FadeIn(clab), FadeIn(qh), FadeIn(qh_l)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(qh, color=EST, scale_factor=1.6), Write(split[3]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(qt), FadeIn(qt_l), Create(err_arc), FadeIn(dlab), run_time=1.4)
-            self.play(Write(VGroup(split[0], split[1], split[2])), run_time=1.4)
-
-        dq = MathTex(r"\delta q \approx \begin{bmatrix} \delta\boldsymbol\theta/2 \\ 1 \end{bmatrix}",
-                     font_size=MT, color=ERR).move_to([RX, 0.05, 0])
-        three = VGroup(Text("3 numbers, no constraint", font_size=TX, color=ERR),
-                       Text("in body axes", font_size=TX, color=ERR)).arrange(DOWN, buff=0.15).move_to([RX, -1.6, 0])
-        self.fitw(three, RW - 0.2)
-        txt = ("To first order, delta q is delta theta over two, with a one at the end. Delta theta has three numbers "
-               "and no constraint. And because delta q sits on the left, delta theta lives in body axes.")
-        with self.S(txt, cite="M&C §6.2.1.1, p. 241, Eq. (6.16); §6.1.3, p. 239") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(dq)], keep=[hd, circ, clab, qh, qh_l, qt, qt_l, err_arc, dlab, split], rt=1.4)
-            self.at(t, T[1][0])
-            self.play(FadeIn(three[0]), Indicate(dlab, color=ERR, scale_factor=1.3), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(three[1]), Indicate(split[1], color=ERR, scale_factor=1.1), run_time=1.2)
-
-        # the error state and its 6 x 6 covariance
-        dx = MathTex(r"\Delta\mathbf x = \begin{bmatrix} \delta\boldsymbol\theta \\ \Delta\boldsymbol\beta \end{bmatrix}",
-                     r"\in \mathbb R^6", font_size=MT).move_to([LX, 1.0, 0])
-        dx[0].set_color(ERR)
-        dbeta = MathTex(r"\Delta\boldsymbol\beta = \boldsymbol\beta_{\mathrm{true}} - \hat{\boldsymbol\beta}",
-                        font_size=MS, color=EST).move_to([LX, -0.9, 0])
-        self.fitw(dbeta, LW - 0.2)
-        cell = 0.5
-        g0 = np.array([RX - 1.5, 1.6, 0])
-        grid = VGroup()
-        for i in range(6):
-            for j in range(6):
-                col = ERR if (i < 3 and j < 3) else (EST if (i >= 3 and j >= 3) else MEAS)
-                grid.add(ok(Square(side_length=cell, stroke_width=4, color=NC, fill_color=col, fill_opacity=0.55)
-                            .move_to(g0 + np.array([(j + 0.5) * cell, -(i + 0.5) * cell, 0]))))
-        plab = MathTex(r"P:\ 6\times 6", font_size=MT, color=WHITE).next_to(grid, DOWN, buff=0.35)
-        txt = ("So the filter never estimates the quaternion itself. It estimates the small error, three angles, plus "
-               "the bias error, three more. Six states, and a six by six covariance.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239, Eq. (6.12); §6.2.4, p. 257", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.swap([Write(dx[0])], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(dx[0], color=ERR, scale_factor=1.08), FadeIn(dbeta), run_time=1.4)
-            self.at(t, T[2][0])
-            self.play(FadeIn(dx[1]), FadeIn(grid), FadeIn(plab), run_time=1.4)
-
-        # quick check: which are unit quaternions?
-        a_id = 100
-        qi = Dot(self.pt(c, R, a_id + (a_true - a_hat)), radius=0.11, color=ERR)
-        qi_l = MathTex(r"\delta q", font_size=MT, color=ERR).move_to(self.pt(c, R, a_id + (a_true - a_hat), 1.0) +
-                                                                    np.array([-0.4, 0.35, 0]))
-        idm = ok(Dot(self.pt(c, R, a_id), radius=0.08, color=NC))
-        idl = MathTex(r"I_q", font_size=MS, color=NC).move_to(self.pt(c, R, a_id, 1.0) + np.array([0.1, -0.5, 0]))
-        qq = VGroup(Text("on the sphere?", font_size=TX, color=EST),
-                    MathTex(r"q_{\mathrm{true}},\ \ \hat q,\ \ \delta q", font_size=MT, color=WHITE)
-                    ).arrange(DOWN, buff=0.35).move_to([RX, 0.6, 0])
-        txt = "Time for a quick check. Which of these are unit quaternions? The truth, the estimate, or the error?"
-        with self.S(txt, tone="question") as t:
-            self.swap([Create(circ), FadeIn(clab), FadeIn(qh), FadeIn(qh_l), FadeIn(qt), FadeIn(qt_l), FadeIn(qi),
-                       FadeIn(qi_l), FadeIn(idm), FadeIn(idl), FadeIn(qq)], keep=[hd], rt=1.2)
-        self.wait(QPAUSE)
-
-        ans = Text("all three", font_size=40, color=MEAS).move_to([RX, -0.9, 0])
-        rule = Text("the filter works on δθ", font_size=TX, color=ERR).move_to([RX, -1.9, 0])
-        txt = ("All three are unit quaternions, and the error sits near the identity. The filter itself works on the "
-               "three numbers of delta theta.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(qt, color=MEAS, scale_factor=1.8), Indicate(qh, color=MEAS, scale_factor=1.8),
-                      Indicate(qi, color=MEAS, scale_factor=1.8), FadeIn(ans), run_time=1.6)
-            self.at(t, T[1][0])
-            self.play(FadeIn(rule), run_time=1.0)
-
-    # ==================================================================
-    # 2 · Propagate with the gyro
-    # ==================================================================
-    def ch_prop(self):
-        hd = self.heading("2 · Propagate with the gyro")
-        flow = VGroup(mchip(r"\tilde{\boldsymbol\omega}", WHITE, 1.3, 1.0), MathTex("-", font_size=60),
-                      mchip(r"\hat{\boldsymbol\beta}", EST, 1.3, 1.0), MathTex("=", font_size=60),
-                      mchip(r"\hat{\boldsymbol\omega}", EST, 1.3, 1.0)).arrange(RIGHT, buff=0.2)
-        self.fitw(flow, LW - 0.2)
-        flow.move_to([LX, 1.7, 0])
-        gl = Text("gyro", font_size=TS, color=NC).next_to(flow[0], DOWN, buff=0.15)
-        txt = ("Between measurements, the gyro drives the estimate. Subtract the estimated bias from the gyro rate. "
-               "That gives omega hat.")
-        with self.S(txt, cite="M&C §6.2.4, p. 257, Table 6.3") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(flow[0]), FadeIn(gl)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(flow[1:3]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(flow[3:5]), run_time=1.0)
-
-        # the estimate turns with omega hat; the bias estimate stays
-        oc = np.array([LX, -1.25, 0])
-        ang = ValueTracker(20.0)
-        body = always_redraw(lambda: ok(arrow2(oc, oc + 1.45 * dirv(ang.get_value()), EST, 8, 0.28)))
-        body2 = always_redraw(lambda: ok(arrow2(oc, oc + 1.0 * dirv(ang.get_value() + 90), EST, 6, 0.22)))
-        ring = ok(Circle(radius=1.75, color=NC, stroke_width=4).move_to(oc))
-        ql = MathTex(r"\hat q", font_size=MT, color=EST).move_to(oc + np.array([-2.25, 1.0, 0]))
-        step = VGroup(Text("exact constant-rate step", font_size=TX, color=EST),
-                      Text("(Module 1)", font_size=TX, color=NC)).arrange(DOWN, buff=0.15).move_to([RX, 1.7, 0])
-        self.fitw(step, RW - 0.2)
-        bconst = MathTex(r"\hat{\boldsymbol\beta}:\ \text{constant}", font_size=MT, color=EST).move_to([RX, 0.35, 0])
-        txt = ("Then turn the estimated quaternion with omega hat, using the exact constant rate step from Module one. "
-               "The bias estimate stays constant.")
-        with self.S(txt, cite="M&C §6.2.2, p. 251, Eqs. (6.60)–(6.61); §4.7.1, pp. 143–144, Eqs. (4.31b), (4.32b)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ring), FadeIn(body), FadeIn(body2), FadeIn(ql), FadeIn(step)],
-                      keep=[hd, flow, gl], rt=1.0)
-            self.play(ang.animate.set_value(80), run_time=2.4, rate_func=linear)
-            self.at(t, T[1][0])
-            self.play(FadeIn(bconst), ang.animate.set_value(115), run_time=1.6, rate_func=linear)
-
-        repl = VGroup(Text("gyro data replace", font_size=TX, color=WHITE),
-                      Text("a dynamics model", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.15)
-        self.fitw(repl, RW - 0.2)
-        repl.move_to([RX, -1.25, 0])
-        txt = ("Many attitude filters use the gyro this way, in place of a dynamics model. Gyro data may well be more "
-               "accurate than the models of the dynamics and torques, and this needs much less computation.")
-        with self.S(txt, cite="M&C §6.2.1.4, pp. 245–246") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(repl), ang.animate.set_value(150), run_time=1.6, rate_func=linear)
-            self.at(t, T[1][0])
-            self.play(ang.animate.set_value(200), run_time=2.0, rate_func=linear)
-
-        # the error state stays zero; only its covariance is propagated
-        bx0 = LX - 2.3
-        bars = VGroup(*[ok(Line([bx0 + 0.75 * i, -0.2, 0], [bx0 + 0.75 * i + 0.5, -0.2, 0],
-                                color=ERR if i < 3 else EST, stroke_width=8)) for i in range(6)])
-        bl = MathTex(r"\Delta\hat{\mathbf x} = 0", font_size=MT, color=ERR).move_to([LX, 1.2, 0])
-        Pc = np.array([RX, 0.0, 0])
-        pk = ValueTracker(1.0)
-        pell = always_redraw(lambda: cov_ellipse(np.diag([0.25, 0.12]) * pk.get_value() ** 2, Pc, 2.0, ERR, 6))
-        pl = MathTex(r"P", font_size=MT, color=ERR).move_to([RX, 2.0, 0])
-        grows = Text("grows between updates", font_size=TX, color=ERR).move_to([RX, -2.3, 0])
-        self.fitw(grows, RW - 0.2)
-        txt = ("And the error state? It starts at zero after every reset, and it stays zero. There is nothing to "
-               "propagate except its covariance, which grows.")
-        with self.S(txt, cite="M&C §6.2.1, p. 240; §6.2.1.3, p. 245, Eq. (6.36); §12.3.7.1, p. 466, Eq. (12.131)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(bars), FadeIn(bl)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Indicate(bars, color=ERR, scale_factor=1.05), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(pell), FadeIn(pl), run_time=0.8)
-            self.play(pk.animate.set_value(1.9), FadeIn(grows), run_time=2.0)
-
-        eq1 = MathTex(r"\delta\dot{\boldsymbol\theta}", r"=", r"-[\hat{\boldsymbol\omega}\times]\,\delta\boldsymbol\theta",
-                      r"-\Delta\boldsymbol\beta", r"-\boldsymbol\eta_v", font_size=MT)
-        eq2 = MathTex(r"\Delta\dot{\boldsymbol\beta}", r"=", r"\boldsymbol\eta_u", font_size=MT)
-        eqs = VGroup(eq1, eq2).arrange(DOWN, buff=1.2, aligned_edge=LEFT)
-        self.fitw(eqs, CX1 - CX0 - 0.6)
-        eqs.move_to([0, 1.5, 0])
-        eq1[2].set_color(EST)
-        eq1[3].set_color(BAD)
-        eq1[4].set_color(NC)
-        tags = VGroup(Text("turns", font_size=TX, color=EST), Text("bias leaks in", font_size=TX, color=BAD),
-                      Text("gyro noise", font_size=TX, color=NC))
-        for tg, part in zip(tags, eq1[2:5]):
-            tg.next_to(part, DOWN, buff=0.35)
-        tags[1].shift(0.5 * DOWN)
-        txt = ("To first order, the error obeys these two equations. The first term turns delta theta with omega hat. "
-               "The second lets a bias error leak straight into the attitude error. The third is the gyro noise.")
-        with self.S(txt, cite="M&C §6.2.1.3, p. 245, Eq. (6.35); §6.2.4, p. 258, Eq. (6.82)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(eqs)], keep=[hd], rt=1.6)
-            self.at(t, T[1][0])
-            self.play(FadeIn(tags[0]), Indicate(eq1[2], color=EST, scale_factor=1.1), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tags[1]), Indicate(eq1[3], color=BAD, scale_factor=1.15), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(tags[2]), Indicate(eq1[4], color=NC, scale_factor=1.15), run_time=1.0)
-
-        pp = MathTex(r"P^- = \Phi P^+ \Phi^T + Q_d", font_size=MT, color=ERR).move_to([0, -1.25, 0])
-        d6 = mchip(r"Q_d\text{: derivation D6}", EST, 5.2, 0.95).move_to([0, -2.45, 0])
-        txt = ("Read off F and G from them. Then propagate P through the transition matrix Phi, and add Q d. The exact "
-               "Q d for one axis is your derivation D six.")
-        with self.S(txt, cite="M&C §12.3.7.1, p. 466, Eq. (12.131); §6.2.4, p. 258, Eq. (6.84)") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.swap([Write(pp)], keep=[hd, eqs, tags], rt=1.4)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d6), run_time=1.0)
-
-        # prediction: a positive bias error, held for a while
-        O = np.array([LX + 0.2, -0.15, 0])
-        ax = VGroup(ok(arrow2(O + 2.6 * LEFT, O + 2.6 * RIGHT, NC, 5, 0.2)),
-                    ok(arrow2(O + 2.35 * DOWN, O + 2.45 * UP, NC, 5, 0.2)))
-        xl = MathTex(r"\delta\theta", font_size=MS, color=ERR).move_to(O + np.array([2.55, -0.45, 0]))
-        yl = MathTex(r"\Delta\beta", font_size=MS, color=EST).move_to(O + np.array([0.6, 2.45, 0]))
-        s_ = ValueTracker(0.0)
-
-        def cloud_pts():
-            s = s_.get_value()
-            p = CLOUD.copy()
-            p[:, 0] -= s * T_HOLD * CLOUD[:, 1]
-            return p
-        dots = always_redraw(lambda: dots_at(cloud_pts() + O[:2], WHITE, 0.05, 0.8))
-        ell = always_redraw(lambda: cov_ellipse(np.cov(cloud_pts().T), O, 2.0, ERR, 6))
-        assert np.abs(CLOUD_AFTER).max() < 2.3 and np.abs(CLOUD).max() < 2.2
-        oneax = Text("one axis, no rate, no noise", font_size=TS, color=NC).move_to([RX, 2.1, 0])
-        self.fitw(oneax, RW - 0.2)
-        qtxt = MathTex(r"\Delta\beta > 0 \ \Rightarrow\ \delta\theta\ ?", font_size=MT, color=EST).move_to([RX, 0.8, 0])
-        txt = "Before I show it. A positive bias error, held for a while. Which way does the attitude error drift?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(ax), FadeIn(xl), FadeIn(yl), FadeIn(dots), FadeIn(ell), FadeIn(oneax), FadeIn(qtxt)],
-                      keep=[hd], rt=1.2)
-        self.wait(PAUSE)
-
-        neg = MathTex(r"P_{\theta\beta} < 0", font_size=MT, color=BAD).move_to([RX, -0.6, 0])
-        txt = ("Watch a cloud of possible errors. Each point with a positive bias error slides toward negative "
-               "attitude error. The cloud tilts. So after propagation, P theta beta is negative.")
-        with self.S(txt, cite="M&C §6.2.4, p. 258, Eq. (6.83c)") as t:
-            T = self.sent_times(t, txt)
-            self.play(s_.animate.set_value(1.0), run_time=3.0, rate_func=smooth)
-            self.at(t, T[2][0])
-            self.play(Indicate(ell, color=BAD, scale_factor=1.05), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(neg), run_time=1.0)
-
-        key = VGroup(Text("bias term: grows the error", font_size=TX, color=BAD),
-                     Text("and ties attitude to bias", font_size=TX, color=BAD)).arrange(DOWN, buff=0.15)
-        self.fitw(key, RW - 0.2)
-        key.move_to([RX, -1.9, 0])
-        txt = ("The turning term only rotates the error. It never stretches it. The bias term grows it, and ties "
-               "attitude and bias together.")
-        with self.S(txt, cite="M&C §6.2.4, p. 258, Eqs. (6.83b)–(6.83c)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.at(t, T[2][0])
-            self.play(FadeIn(key), Indicate(neg, color=BAD, scale_factor=1.15), run_time=1.4)
-
-    # ==================================================================
-    # 3 · Update with a vector
-    # ==================================================================
-    def ch_update(self):
-        hd = self.heading("3 · Update with a vector")
-        c, R = np.array([LX, -0.15, 0]), 2.2
-        circ = ok(Circle(radius=R, color=NC, stroke_width=5).move_to(c))
-        cl = Text("unit vectors in B", font_size=TS, color=NC).move_to([LX, -2.85, 0])
-        a_b, d_draw = 55, 9
-        bm = ok(arrow2(c, self.pt(c, R, a_b + d_draw), MEAS, 8, 0.28))
-        bm_l = MathTex(r"\mathbf b", font_size=MT, color=MEAS).move_to(self.pt(c, R, a_b + d_draw, 0.68) +
-                                                                     0.42 * dirv(a_b + d_draw + 90))
-        e1 = MathTex(r"\mathbf b = A(q_{\mathrm{true}})\,\mathbf r + \mathbf v", font_size=MT).move_to([RX, 2.0, 0])
-        sens = Text("sun sensor, magnetometer", font_size=TS, color=NC).move_to([RX, 1.15, 0])
-        txt = ("Now a measurement arrives. A sun sensor or a magnetometer gives a unit vector b, in the body frame. Its "
-               "model is the true attitude matrix times the reference vector r, plus noise.")
-        with self.S(txt, cite="M&C §6.2.2, p. 249, Eqs. (6.48a), (6.51a); §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), Create(circ), FadeIn(cl)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(bm), FadeIn(bm_l), FadeIn(sens), run_time=1.4)
-            self.at(t, T[2][0])
-            self.play(Write(e1), run_time=1.6)
-
-        bh = ok(arrow2(c, self.pt(c, R, a_b), EST, 8, 0.28))
-        bh_l = MathTex(r"\hat{\mathbf b}", font_size=MT, color=EST).move_to(self.pt(c, R, a_b, 1.0) +
-                                                                          np.array([0.75, -0.25, 0]))
-        res = ok(arrow2(self.pt(c, R, a_b), self.pt(c, R, a_b + d_draw), ERR, 6, 0.18))
-        e2 = MathTex(r"\hat{\mathbf b} = A(\hat q^-)\,\mathbf r", font_size=MT, color=EST).move_to([RX, 0.3, 0])
-        angl = MathTex(r"\angle(\mathbf b, \hat{\mathbf b}) = " + f"{ANG3:.1f}" + r"^\circ", font_size=MT,
-                       color=ERR).move_to([RX, -0.9, 0])
-        drawn = Text("angle drawn larger", font_size=TS, color=NC).move_to([RX, -1.75, 0])
-        txt = ("The filter predicts b hat, the estimated attitude matrix times r. The residual is the small difference. "
-               "Let's compute one. Here the two vectors are one degree apart.")
-        with self.S(txt, cite="M&C §6.2.2, p. 249, Eq. (6.51b)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([GrowArrow(bh), FadeIn(bh_l), Write(e2)], keep=[hd, circ, cl, bm, bm_l, e1], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(res), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(angl), FadeIn(drawn), run_time=1.0)
-
-        lin = MathTex(r"\mathbf b - \hat{\mathbf b} \approx H_\theta\,\delta\boldsymbol\theta", font_size=MT,
-                      color=ERR).move_to([RX, 2.0, 0])
-        d7 = mchip(r"H_\theta\text{: derivation D7}", EST, 4.9, 0.95).move_to([RX, 0.85, 0])
-        hrow = MathTex(r"H = [\,H_\theta\ \ 0_{3\times3}\,]", font_size=MT).move_to([RX, -0.35, 0])
-        nob = Text("the bias does not enter", font_size=TX, color=EST).move_to([RX, -1.35, 0])
-        self.fitw(nob, RW - 0.2)
-        txt = ("To first order, the residual is linear in delta theta. You find the matrix, H theta, yourself in "
-               "derivation D seven. The bias does not enter, so its block of H is zero.")
-        with self.S(txt, cite="M&C §6.2.1.1, p. 241, Eq. (6.15); §6.2.4, p. 257, Table 6.3") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(lin)], keep=[hd, circ, cl, bm, bm_l, bh, bh_l, res], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(d7), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Write(hrow), FadeIn(nob), run_time=1.4)
-
-        u1 = MathTex(r"\Delta\hat{\mathbf x}^+ = K\,(\mathbf b - \hat{\mathbf b})", font_size=MT, color=ERR)
-        u2 = MathTex(r"K = P^-H^T\,(HP^-H^T + R)^{-1}", font_size=MT)
-        ups = VGroup(u1, u2).arrange(DOWN, buff=0.45)
-        self.fitw(ups, RW - 0.2)
-        ups.move_to([RX, 0.9, 0])
-        prior = MathTex(r"\Delta\hat{\mathbf x}^- = 0", font_size=MT, color=NC).move_to([RX, -1.0, 0])
-        txt = ("The update is the one you know from lesson one. With a zero prior error state, the correction is just "
-               "K times the residual.")
-        with self.S(txt, cite="M&C §6.2.1.2, p. 243, Eq. (6.24); §6.2.4, p. 257, Table 6.3") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(u2)], keep=[hd, circ, cl, bm, bm_l, bh, bh_l, res], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(prior), run_time=0.8)
-            self.play(Write(u1), run_time=1.4)
-
-        # the trap: R = sigma^2 I3 for a unit vector
-        tip = self.pt(c, R, a_b + d_draw)
-        disc = ok(Ellipse(width=1.0, height=0.36, color=MEAS, stroke_width=6).rotate((a_b + d_draw - 90) * D2R)
-                  .move_to(tip))
-        rr = MathTex(r"R = \sigma^2 I_3", font_size=MT, color=WHITE).move_to([RX, 2.0, 0])
-        two = VGroup(Text("a unit vector:", font_size=TX, color=MEAS),
-                     Text("2 degrees of freedom", font_size=TX, color=MEAS)).arrange(DOWN, buff=0.12).move_to([RX, 0.95, 0])
-        self.fitw(two, RW - 0.2)
-        qmm = Text("the exact model is singular", font_size=TX, color=BAD).move_to([RX, -0.15, 0])
-        self.fitw(qmm, RW - 0.2)
-        txt = ("Here is a trap. The noise model R is sigma squared times the identity, in three dimensions. But a unit "
-               "vector has only two degrees of freedom. The physically correct model is singular, and the filter "
-               "could not invert it.")
-        with self.S(txt, cite="M&C §6.2.2, p. 249; §6.2.3, p. 254; §5.1, p. 184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(rr)], keep=[hd, circ, cl, bm, bm_l, bh, bh_l, res], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(two), Create(disc), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(qmm), run_time=1.0)
-
-        acr = Text("2 components across", font_size=TX, color=MEAS)
-        bh = MathTex(r"\hat{\mathbf b}", font_size=MS, color=MEAS).next_to(acr, RIGHT, buff=0.15)
-        bh.align_to(acr[-1], DOWN)
-        shu = VGroup(Text("Shuster: same filter as", font_size=TX, color=WHITE),
-                     VGroup(acr, bh)).arrange(DOWN, buff=0.15)
-        self.fitw(shu, RW - 0.2)
-        shu.move_to([RX, -1.35, 0])
-        txt = ("Shuster found a way out. With sigma squared times the identity, you get the same filter as one that "
-               "measures only the two components across b hat.")
-        with self.S(txt, cite="M&C §6.2.3, pp. 254–256, Eqs. (6.67), (6.81)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(shu), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(disc, color=MEAS, scale_factor=1.2), run_time=1.2)
-
-        qq = VGroup(Text("one vector:", font_size=TX, color=EST),
-                    Text("how many components?", font_size=TX, color=EST)).arrange(DOWN, buff=0.12)
-        self.fitw(qq, RW - 0.2)
-        qq.move_to([RX, 1.3, 0])
-        txt = "Time for a quick check. One vector arrives. How many components of information does it bring?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(qq)], keep=[hd, circ, cl, bm, bm_l, bh, bh_l, res, disc], rt=1.0)
-        self.wait(QPAUSE)
-
-        ans = Text("two: across the vector", font_size=40, color=MEAS).move_to([RX, 0.1, 0])
-        self.fitw(ans, RW - 0.2)
-        none = Text("about itself: nothing", font_size=TX, color=BAD).move_to([RX, -1.0, 0])
-        axis_line = dashed(c, self.pt(c, R, a_b + d_draw, 1.35), BAD, 5)
-        txt = ("Two, the components across the vector. About the vector itself it says nothing, just as in lesson "
-               "three.")
-        with self.S(txt, cite="M&C §6.2.3, p. 256, Eq. (6.81); §5.5.2, p. 207", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(ans), Indicate(disc, color=MEAS, scale_factor=1.25), run_time=1.4)
-            self.at(t, T[1][0])
-            self.play(Create(axis_line), FadeIn(none), run_time=1.2)
-
-    # ==================================================================
-    # 4 · The reset
-    # ==================================================================
-    def ch_reset(self):
-        hd = self.heading("4 · The reset")
-        # bars of the first update of the simulated run (deg and deg/s, scaled for display)
-        vals = np.concatenate([DX0[:3] / np.abs(DX0[:3]).max() * 1.6, DX0[3:] / np.abs(DX0[3:]).max() * 1.6])
-        assert np.abs(vals).max() < 1.9 and np.abs(vals).min() > 0.05
-        y0b = -0.4
-        bx0 = LX - 2.25
-        k = ValueTracker(1.0)
-
-        def bars_now():
-            g = VGroup()
-            for i, v in enumerate(vals):
-                x = bx0 + 0.8 * i
-                h = v * k.get_value()
-                g.add(ok(Rectangle(width=0.5, height=max(abs(h), 0.02), stroke_width=4, color=ERR if i < 3 else EST,
-                                   fill_color=ERR if i < 3 else EST, fill_opacity=0.75)
-                         .move_to([x + 0.25, y0b + h / 2, 0])))
-            return g
-        bars = always_redraw(bars_now)
-        base = ok(Line([bx0 - 0.3, y0b, 0], [bx0 + 4.8, y0b, 0], color=NC, stroke_width=4))
-        bl = VGroup(MathTex(r"\delta\hat{\boldsymbol\theta}^+", font_size=MS, color=ERR).move_to([bx0 + 1.05, -2.6, 0]),
-                    MathTex(r"\Delta\hat{\boldsymbol\beta}^+", font_size=MS, color=EST).move_to([bx0 + 3.45, -2.6, 0]))
-        # the global estimate: attitude arrow and bias marker
-        oc = np.array([RX - 1.4, 0.9, 0])
-        ang = ValueTracker(35.0)
-        att = always_redraw(lambda: ok(arrow2(oc, oc + 1.5 * dirv(ang.get_value()), EST, 8, 0.28)))
-        ring = ok(Circle(radius=1.75, color=NC, stroke_width=4).move_to(oc))
-        al = MathTex(r"\hat q", font_size=MT, color=EST).move_to(oc + np.array([-1.3, 1.55, 0]))
-        bxl, bxr, by = RX - 2.4, RX + 2.6, -2.2
-        bline = ok(Line([bxl, by, 0], [bxr, by, 0], color=NC, stroke_width=4))
-        sgn = np.sign(DX0[3:].sum())                       # the marker moves the way the bias correction points
-        assert np.all(np.sign(DX0[3:]) == sgn)
-        b_start = RX + 0.9 if sgn < 0 else RX - 1.0
-        bpos = ValueTracker(b_start)
-        bmark = always_redraw(lambda: ok(Triangle(color=EST, fill_color=EST, fill_opacity=1, stroke_width=4)
-                                         .scale(0.2).rotate(PI).move_to([bpos.get_value(), by + 0.25, 0])))
-        bml = MathTex(r"\hat{\boldsymbol\beta}", font_size=MT, color=EST).move_to([bxr - 0.1, by + 0.65, 0])
-        txt = ("After the update, the correction sits in the error state. The reset moves it into the global "
-               "estimate, and sets the error state back to zero.")
-        with self.S(txt, cite="M&C §6.2.1, p. 240; §6.2.1.2, pp. 242–243, Eq. (6.23)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(base), FadeIn(bars), FadeIn(bl), FadeIn(ring), FadeIn(att), FadeIn(al),
-                       FadeIn(bline), FadeIn(bmark), FadeIn(bml)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(k.animate.set_value(0.0), ang.animate.set_value(50.0), bpos.animate.set_value(b_start + sgn * 1.9),
-                      run_time=2.6)
-
-        r1 = MathTex(r"\hat q^+ = \delta q(\delta\hat{\boldsymbol\theta}^+) \otimes \hat q^-", font_size=MT)
-        r2 = MathTex(r"\hat{\boldsymbol\beta}^+ = \hat{\boldsymbol\beta}^- + \Delta\hat{\boldsymbol\beta}^+",
-                     font_size=MT, color=EST)
-        r3 = MathTex(r"\Delta\hat{\mathbf x} \leftarrow 0", font_size=MT, color=ERR)
-        rs = VGroup(r1, r2, r3).arrange(DOWN, buff=0.4)
-        self.fitw(rs, CX1 - CX0 - 0.6)
-        rs.move_to([0, 1.2, 0])
-        txt = ("In symbols, the attitude gets the small rotation, multiplied on the left. The bias simply adds its "
-               "correction. Then the error state is zero again.")
-        with self.S(txt, cite="M&C §6.2.1.2, p. 242, Eqs. (6.23a), (6.23b); p. 243") as t:
-            T = self.sent_times(t, txt)
-            self.swap([Write(r1)], keep=[hd], rt=1.4)
-            self.at(t, T[1][0])
-            self.play(Write(r2), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Write(r3), run_time=1.0)
-
-        nrm = MathTex(r"\delta q = \begin{bmatrix} \delta\hat{\boldsymbol\theta}^+/2 \\ 1 \end{bmatrix}"
-                      r"\ \to\ \text{normalize}", font_size=MT, color=ERR).move_to([0, -1.55, 0])
-        self.fitw(nrm, CX1 - CX0 - 0.6)
-        txt = ("Build delta q from delta theta over two and a one, then normalize. That keeps the estimate a unit "
-               "quaternion.")
-        with self.S(txt, cite="M&C §6.2.1.2, p. 243, Eqs. (6.27)–(6.28)") as t:
-            self.play(Write(nrm), run_time=1.6)
-
-        side = VGroup(MathTex(r"\delta q \otimes \hat q:\ \ \text{error in body axes}", font_size=MS, color=MEAS),
-                      MathTex(r"\hat q \otimes \delta q':\ \ \text{error in the reference frame}", font_size=MS,
-                              color=NC)).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
-        self.fitw(side, CX1 - CX0 - 0.6)
-        side.move_to([0, 0.6, 0])
-        txt = ("Mind the side. Delta q on the left matches an error in body axes, the form this course uses. On the "
-               "right, it would define the error in the reference frame.")
-        with self.S(txt, cite="M&C §6.1.3, p. 239, Eq. (6.11)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(side[0])], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(side[1]), run_time=1.2)
-
-        # quick check: does the reset change P?
-        oc2 = np.array([LX, 0.35, 0])
-        ang2 = ValueTracker(30.0)
-        att2 = always_redraw(lambda: ok(arrow2(oc2, oc2 + 1.6 * dirv(ang2.get_value()), EST, 8, 0.28)))
-        ring2 = ok(Circle(radius=1.85, color=NC, stroke_width=4).move_to(oc2))
-        Pe = cov_ellipse(np.array([[0.5, 0.18], [0.18, 0.22]]), [RX, 0.0, 0], 2.0, ERR, 7)
-        Pl = MathTex(r"P", font_size=MT, color=ERR).move_to([RX, 1.9, 0])
-        qq = Text("does the reset change P?", font_size=TX, color=EST).move_to([0, -2.4, 0])
-        txt = "Time for a quick check. The reset turns the estimate. Does it also change the covariance P?"
-        with self.S(txt, tone="question") as t:
-            T = self.sent_times(t, txt, "question")
-            self.swap([FadeIn(ring2), FadeIn(att2), FadeIn(Pe), FadeIn(Pl), FadeIn(qq)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(ang2.animate.set_value(42.0), run_time=1.4)
-        self.wait(QPAUSE)
-
-        ans = VGroup(Text("no, in the book's argument:", font_size=TX, color=MEAS),
-                     Text("the update has zero mean", font_size=TX, color=MEAS)).arrange(DOWN, buff=0.15)
-        self.fitw(ans, CX1 - CX0 - 0.4)
-        ans.move_to([0, -2.3, 0])
-        agree = Text("(not everyone agrees)", font_size=TS, color=NC).move_to([RX, -1.25, 0])
-        txt = ("In the book's argument, no. The update has zero mean, so on average the reset adds no rotation. The "
-               "book also notes that not everyone agrees.")
-        with self.S(txt, cite="M&C §6.2.1.2, p. 243 and footnote 4", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeOut(qq), FadeIn(ans), Indicate(Pe, color=MEAS, scale_factor=1.05), run_time=1.4)
-            self.at(t, T[2][0])
-            self.play(FadeIn(agree), run_time=1.0)
-
-        # the loop of three steps
-        cyc = VGroup(chip("propagate", EST, 3.0, 0.95), chip("update", MEAS, 3.0, 0.95),
-                     chip("reset", ERR, 3.0, 0.95)).arrange(RIGHT, buff=1.0).move_to([0, 1.0, 0])
-        ca = VGroup(ok(arrow2(cyc[0].get_right() + 0.08 * RIGHT, cyc[1].get_left() - 0.08 * RIGHT, NC, 6, 0.22)),
-                    ok(arrow2(cyc[1].get_right() + 0.08 * RIGHT, cyc[2].get_left() - 0.08 * RIGHT, NC, 6, 0.22)))
-        back = ok(CurvedArrow(cyc[2].get_bottom() + 0.1 * DOWN, cyc[0].get_bottom() + 0.1 * DOWN, angle=-1.2,
-                              color=NC, stroke_width=6, tip_length=0.22))
-        two_v = VGroup(Text("two vectors: update with one,", font_size=TX, color=WHITE),
-                       Text("reset, then take the next", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.15)
-        self.fitw(two_v, CX1 - CX0 - 0.4)
-        two_v.move_to([0, -2.35, 0])
-        txt = ("So the MEKF runs a loop of three steps. Propagate, update, reset. With two vectors, the notebook "
-               "updates with one, resets, then takes the next.")
-        with self.S(txt, cite="M&C §6.2.1, p. 240; §6.2.1.2, p. 243, Eq. (6.24)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(cyc[0])], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(ca[0]), FadeIn(cyc[1]), run_time=0.8)
-            self.play(GrowArrow(ca[1]), FadeIn(cyc[2]), run_time=0.8)
-            self.play(Create(back), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(two_v), run_time=1.0)
-
-    # ==================================================================
-    # 5 · Is it working?
-    # ==================================================================
-    def ch_check(self):
-        hd = self.heading("5 · Is it working?")
-        p = self.sim_plots()
-        setup = VGroup(Text("simulated · 2 vectors at 1 Hz", font_size=TS, color=NC),
-                       Text(f"biased gyro at 10 Hz · start {START_DEG:.0f}° off", font_size=TS, color=NC)).arrange(DOWN, buff=0.12)
-        self.fitw(setup, CX1 - CX0 - 0.3)
-        setup.move_to([0, -1.6, 0])
-        txt = ("Does it work? Let's simulate one run. Two vector sensors once per second, a biased gyro ten times per "
-               "second, and a start about seven degrees off.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(setup)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(p["ax_t"]), FadeIn(p["lab_t"]), run_time=1.0)
-
-        txt = ("Here is one attitude error, with its three sigma bounds. It stays inside, and the bounds shrink as the "
-               "measurements arrive.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([Create(p["env"]), FadeIn(p["lab_s"])], keep=[hd, p["ax_t"], p["lab_t"]], rt=1.6)
-            self.play(Create(p["err"]), run_time=2.0)
-            self.at(t, T[1][0])
-            self.play(Indicate(p["env"], color=ERR, scale_factor=1.03), run_time=1.2)
-
-        qq = MathTex(r"\text{the bias is not in } H.\ \ \text{Found?}", font_size=MS, color=EST).move_to([0, -1.6, 0])
-        self.fitw(qq, CX1 - CX0 - 0.6)
-        txt = "Before I show it. The bias never appears in H. Can the filter still find it?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(qq)], keep=[hd, p["ax_t"], p["lab_t"], p["env"], p["err"], p["lab_s"]], rt=1.0)
-        self.wait(PAUSE)
-
-        txt = ("The filter finds it. The three bias estimates start at zero, and come close to the true values in "
-               "less than twenty seconds.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(p["ax_b"]), FadeIn(p["lab_b"]), FadeIn(p["truth"]), FadeIn(p["tl"])],
-                      keep=[hd, p["ax_t"], p["lab_t"], p["env"], p["err"], p["lab_s"]], rt=1.0)
-            self.play(Create(p["est"]), run_time=2.4)
-            self.bring_to_front(p["truth"], p["tl"])          # dashed truth stays visible on top
-            self.at(t, T[1][0])
-            xs = p["x0"] + p["kx"] * T_SET
-            mark = dashed([xs, -2.9, 0], [xs, -0.85, 0], MEAS, 5)
-            self.play(Create(mark), run_time=1.0)
-
-        kb = MathTex(r"K_\beta = P^-_{\beta\theta}\,H_\theta^T\,(HP^-H^T + R)^{-1}", font_size=MT, color=EST)
-        kb_l = Text("the link from idea 2 (propagation)", font_size=TX, color=BAD)
-        grp = VGroup(kb, kb_l).arrange(DOWN, buff=0.35)
-        box = ok(SurroundingRectangle(grp, color=EST, buff=0.3, stroke_width=5, fill_color=BG, fill_opacity=1))
-        VGroup(box, grp).move_to([0.6, 0.6, 0])
-        txt = ("The path is the correlation from idea two. The bias rows of K are P beta theta, times H theta "
-               "transpose, times the same inverse as before. Propagation built that link, and the update uses it.")
-        with self.S(txt, cite="M&C §6.2.4, p. 257, Table 6.3 (gain with H = [Hθ 0])", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(FadeIn(box), run_time=0.6)
-            self.at(t, T[1][0])
-            self.play(Write(kb), run_time=1.6)
-            self.at(t, T[2][0])
-            self.play(FadeIn(kb_l), run_time=1.0)
-
-        # NEES over fifteen runs
-        x0, x1 = CX0 + 0.8, CX1 - 1.6
-        y0, ky = -2.7, 0.42
-        kx = (x1 - x0) / TT[-1]
-        assert ky * NEES_MC.max() < 4.9
-        ax, labs = self.plot_axes(x0, x1, y0, y0 + 4.9, y0, MathTex(r"200\ \mathrm{s}", font_size=MS, color=NC),
-                                  MathTex(r"\bar\epsilon\ \ (\text{average NEES, 15 runs})", font_size=MS, color=WHITE))
-        bandr = ok(Rectangle(width=x1 - x0, height=ky * (BAND[1] - BAND[0]), stroke_width=0, fill_color=MEAS,
-                             fill_opacity=0.25).move_to([(x0 + x1) / 2, y0 + ky * (BAND[0] + BAND[1]) / 2, 0]))
-        six = dashed([x0, y0 + ky * 6, 0], [x1, y0 + ky * 6, 0], MEAS, 5)
-        sixl = MathTex("6", font_size=MS, color=MEAS).move_to([x0 - 0.35, y0 + ky * 6, 0])
-        st = 5
-        curve = polyline([[x0 + kx * t_, y0 + ky * v, 0] for t_, v in zip(TT[::st], NEES_MC[::st])], WHITE, 4)
-        nf = MathTex(r"\epsilon = \mathbf e^T P^{-1} \mathbf e", font_size=MT, color=WHITE).move_to([3.4, 1.85, 0])
-        txt = ("One run can be lucky. In simulation you know the truth, so use the NEES test of lesson one. Score the "
-               "six errors against P, and average over fifteen runs. A consistent filter averages about six.")
-        with self.S(txt, cite="Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7), (11), (12)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ax), FadeIn(labs)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(nf), run_time=1.4)
-            self.at(t, T[3][0])
-            self.play(Create(six), FadeIn(sixl), run_time=1.0)
-
-        bl = VGroup(Text("95 %", font_size=TS, color=MEAS), Text("band", font_size=TS, color=MEAS)
-                    ).arrange(DOWN, buff=0.1).move_to([x1 + 0.75, y0 + ky * (BAND[0] + BAND[1]) / 2, 0])
-        txt = ("Here it is. The average stays near six, and inside the band most of the time. That is what a "
-               "consistent filter looks like.")
-        with self.S(txt, cite="Chen et al. 2023, §III.B, p. 7, Eq. (14)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(bandr), FadeIn(bl), run_time=0.8)
-            self.play(Create(curve), run_time=2.4)
-
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * i, CY1 - ch) for i in range(3)] + \
-                [(CX0 + cw * (i + 0.5), CY1 - 2 * ch) for i in range(2)]
-        out = []
-
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 1.75, 0])
-
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            self.fitw(mob, cw - 0.2)
-            return mob.move_to([x0 + cw / 2, y0 + 0.35, 0])
-        # 1: the split on the circle
-        c = mid(0) + 0.1 * UP
-        R = 0.95
-        g = VGroup(ok(Circle(radius=R, color=NC, stroke_width=4).move_to(c)),
-                   Dot(c + R * dirv(40), radius=0.09, color=EST),
-                   ok(Arc(radius=R, start_angle=40 * D2R, angle=25 * D2R, arc_center=c, color=ERR, stroke_width=8)),
-                   Dot(c + R * dirv(65), radius=0.09, color=TRUE_C))
-        out.append(VGroup(g, cap(0, MathTex(r"q = \delta q(\delta\boldsymbol\theta)\otimes\hat q", font_size=MS))))
-        # 2: the tilted cloud
-        c = mid(1) + 0.15 * UP
-        e = cov_ellipse(C_AFTER * 0.18, c, 2.0, ERR, 6)
-        g = VGroup(ok(Line(c + 1.4 * LEFT, c + 1.4 * RIGHT, color=NC, stroke_width=4)),
-                   ok(Line(c + 0.95 * DOWN, c + 0.95 * UP, color=NC, stroke_width=4)), e)
-        out.append(VGroup(g, cap(1, MathTex(r"P_{\theta\beta} < 0", font_size=MS, color=BAD))))
-        # 3: the residual
-        c = mid(2) + np.array([-0.4, -0.9, 0])
-        g = VGroup(ok(arrow2(c, c + 1.7 * dirv(60), EST, 6, 0.2)), ok(arrow2(c, c + 1.7 * dirv(75), MEAS, 6, 0.2)),
-                   ok(arrow2(c + 1.7 * dirv(60), c + 1.7 * dirv(75), ERR, 5, 0.14)))
-        out.append(VGroup(g, cap(2, MathTex(r"\mathbf b - \hat{\mathbf b} \approx H_\theta\,\delta\boldsymbol\theta",
-                                            font_size=MS, color=ERR))))
-        # 4: the reset
-        c = mid(3) + 0.55 * DOWN
-        g = VGroup(ok(Line(c + 1.3 * LEFT, c + 1.3 * RIGHT, color=NC, stroke_width=4)),
-                   *[ok(Rectangle(width=0.3, height=h, stroke_width=4, color=ERR if i < 3 else EST,
-                                  fill_color=ERR if i < 3 else EST, fill_opacity=0.75)
-                        .move_to(c + np.array([-1.0 + 0.4 * i, h / 2, 0]))) for i, h in
-                     enumerate([0.9, 0.6, 0.75, 0.5, 0.8, 0.4])])
-        out.append(VGroup(g, cap(3, Text("fold in, then zero", font_size=TS))))
-        # 5: the NEES band
-        c = mid(4) + np.array([-1.6, -0.75, 0])
-        kx5, ky5 = 3.2 / TT[-1], 0.16
-        g = VGroup(ok(Rectangle(width=3.2, height=ky5 * (BAND[1] - BAND[0]), stroke_width=0, fill_color=MEAS,
-                                fill_opacity=0.3).move_to(c + np.array([1.6, ky5 * (BAND[0] + BAND[1]) / 2, 0]))),
-                   polyline([c + np.array([kx5 * t_, ky5 * v, 0]) for t_, v in zip(TT[::20], NEES_MC[::20])],
-                            WHITE, 4),
-                   ok(Line(c, c + 3.3 * RIGHT, color=NC, stroke_width=4)))
-        out.append(VGroup(g, cap(4, Text("average NEES ≈ 6", font_size=TS))))
-        return out
-
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
-
-        txt = ("The estimate is a full unit quaternion, and three small angles carry the error. A bias error drags "
-               "the attitude error, so the two become correlated. And a vector measurement sees only delta theta. "
-               "The reset folds the correction into the estimate, and sets the error state to zero. And with truth in "
-               "a simulation, an average NEES near six is the sign of a consistent filter.")
-        with self.S(txt, cite="M&C Eqs. (6.11), (6.82), (6.23), p. 249; Chen et al. 2023, Eq. (11)",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=EST, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=EST),
-                     Text("derive D6 and D7 on paper first", font_size=TX, color=GREY_B),
-                     Text("three functions  ·  gnclab check m06.L4", font_size=TX, color=GREY_B),
-                     Text("then predict the one-sensor run", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
-        for k in (1, 2, 3):
-            self.fitw(nxt[k], CX1 - CX0 - 0.3)
-        txt = ("Next, open the lesson notebook. Derive D six and D seven on paper first. Then write the three "
-               "functions, and run the lesson check. Before you run the one sensor experiment, write down what you expect first.")
-        with self.S(txt) as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_estimate import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
+
+GYRO, SEE, MAP_, NOTE, BIAS = GREEN, EST, CLOUD, "#c792ea", "#ffb454"
+
+# ---------------------------------------------------------------------------- the simulated filter
+REFS = np.array([[1.0, 0, 0], [0, .6, .8]])                # two arrows on the map
+DT, SV, SU, SIG = .1, 1e-3, 3e-5, .01                      # s, rad/s^0.5, rad/s^1.5, rad
+BETA = np.array([.3, -.25, .1]) * D                        # bias of the gyro at the start
+P0 = np.diag([(5 * D) ** 2] * 3 + [(.5 * D) ** 2] * 3)
+_h = 1e-6
+
+
+def att(R):
+    """Attitude matrix of a scipy rotation (which turns arrows, not axes)."""
+    return np.swapaxes(R.as_matrix(), -1, -2)
+
+
+TINY = [(att(Rotation.from_rotvec(_h * e)) - att(Rotation.from_rotvec(-_h * e))) / (2 * _h) for e in np.eye(3)]
+
+
+def fly(runs, seed, e0=None, p0=P0, n=2000):
+    """Fly several satellites at once. Errors, sigmas and NEES at every step."""
+    r = np.random.default_rng(seed)
+    e0 = r.multivariate_normal(np.zeros(6), p0, runs) if e0 is None else np.tile(e0, (runs, 1))
+    true, beta, P = Rotation.random(runs, random_state=r), np.tile(BETA, (runs, 1)), np.tile(p0, (runs, 1, 1))
+    est, bh = true * Rotation.from_rotvec(e0[:, :3]).inv(), beta - e0[:, 3:]
+    C = np.diag([SV ** 2] * 3 + [SU ** 2] * 3)
+    out = {"start": e0, "e": [], "s": [], "nees": [], "cross": []}
+    for k in range(n):
+        if k % 10 == 0:
+            for v in REFS:
+                m = np.einsum("mij,j->mi", att(true), v) + SIG * r.normal(size=(runs, 3))
+                m /= np.linalg.norm(m, axis=1)[:, None]
+                b = np.einsum("mij,j->mi", att(est), v)
+                H = np.concatenate([np.stack([b @ g.T for g in TINY], -1), np.zeros((runs, 3, 3))], -1)
+                Ht = np.swapaxes(H, 1, 2)
+                K = P @ Ht @ np.linalg.inv(H @ P @ Ht + SIG ** 2 * np.eye(3))
+                dx = np.einsum("mij,mj->mi", K, m - b)
+                J = np.eye(6) - K @ H
+                P = J @ P @ np.swapaxes(J, 1, 2) + SIG ** 2 * K @ np.swapaxes(K, 1, 2)
+                est, bh = est * Rotation.from_rotvec(dx[:, :3]), bh + dx[:, 3:]
+        e = np.concatenate([(est.inv() * true).as_rotvec(), beta - bh], 1)
+        out["e"].append(e)
+        out["s"].append(np.sqrt(np.einsum("mii->mi", P)))
+        out["nees"].append(np.einsum("mi,mij,mj->m", e, np.linalg.inv(P), e))
+        out["cross"].append(P[:, 0, 3])
+        w = np.array([.05 * np.sin(.02 * k), .03, -.04 * np.cos(.01 * k)])
+        wm = w + beta + SV / np.sqrt(DT) * r.normal(size=(runs, 3))
+        true, beta = true * Rotation.from_rotvec(np.tile(w * DT, (runs, 1))), beta + SU * np.sqrt(DT) * r.normal(size=(runs, 3))
+        wh = wm - bh
+        est = est * Rotation.from_rotvec(wh * DT)
+        F = np.zeros((runs, 6, 6))
+        F[:, :3] = np.stack([np.concatenate([-np.cross(wh, x[:3]) - x[3:]], -1) for x in np.eye(6)], -1)
+        T = np.eye(6) + F * DT + F @ F * DT ** 2 / 2
+        P = T @ P @ np.swapaxes(T, 1, 2) + DT / 2 * (T @ C @ np.swapaxes(T, 1, 2) + C)
+    return {k: np.array(v) for k, v in out.items()}
+
+
+START = np.array([5, -3, 4.0])
+RUN = fly(1, 3, np.r_[START * D, BETA])
+ERR, SIGMA = RUN["e"][:, 0] / D, RUN["s"][:, 0] / D
+BH = BETA / D - ERR[:, 3:]                                 # the bias estimate (its slow wandering is far below a line width)
+TIME = np.arange(len(ERR)) * DT
+assert 6.5 < np.linalg.norm(START) < 7.5 and np.linalg.norm(ERR[0, :3]) < 2
+assert (np.abs(ERR) < 3 * SIGMA).all()
+_w = np.maximum.accumulate(np.abs(ERR[:, 3:]).max(1)[::-1])[::-1]
+assert 15 < TIME[np.argmax(_w < .05)] < 17 and _w[-50] < .01 and f"{np.linalg.norm(BETA) / D:.1f}" == "0.4"
+assert (RUN["cross"][1:10] < 0).all()
+FILTER = np.sqrt((np.linalg.norm(ERR[1000:, :3], axis=1) ** 2).mean())
+MANY = fly(15, 100)["nees"].mean(1)
+BAND = chi2.ppf([.025, .975], 90) / 15
+assert [f"{b:.1f}" for b in BAND] == ["4.4", "7.9"] and 5.7 < MANY.mean() < 6.5 and .9 < ((MANY > BAND[0]) & (MANY < BAND[1])).mean() < .97
+assert 185 < TIME[MANY > BAND[1]].min() < 192                     # out of the band for the last ten seconds
+assert f"{fly(150, 500)['nees'].mean():.2f}" == "5.96"
+_f = fly(40, 7, None, np.diag([(30 * D) ** 2] * 3 + [(1 * D) ** 2] * 3), 601)
+HARD0 = np.degrees(np.linalg.norm(_f["start"][:, :3], axis=1))
+HARD = np.degrees(np.linalg.norm(_f["e"][:, :, :3], axis=2))
+assert 85 < HARD0.max() < 90 and HARD[600].max() < 1.0
+
+
+def photo(runs=2000):
+    """RMS error in degrees of a single photo with the same two arrows (Wahba)."""
+    r = np.random.default_rng(4)
+    e = []
+    for R in Rotation.random(runs, random_state=r):
+        m = REFS @ att(R).T + SIG * r.normal(size=(2, 3))
+        e.append((Rotation.align_vectors(m / np.linalg.norm(m, axis=1)[:, None], REFS)[0] * R).magnitude())
+    return np.degrees(np.sqrt(np.mean(np.square(e))))
+
+
+PHOTO = photo()
+assert f"{PHOTO:.1f}" == "0.9" and f"{FILTER:.1f}" == "0.3" and 2.6 < PHOTO / FILTER < 3.4
+
+# ---------------------------------------------------------------------------- a sum breaks the length, and the pancake
+Q0 = np.array([.2, .3, .4, np.sqrt(1 - .29)])
+Q1 = Q0 + [.06, -.04, .05, .03]
+assert f"{np.linalg.norm(Q1):.2f}" == "1.05"
+
+
+def flat_(deg, n=100000):
+    """Width of the cloud of unit quaternions over its thickness."""
+    q = Rotation.from_rotvec(np.random.default_rng(7).normal(size=(n, 3)) * deg * D).as_quat()
+    w = np.linalg.eigvalsh(np.cov(q.T))
+    return np.sqrt(w[1:].mean() / w[0])
+
+
+assert round(flat_(10)) == 9 and 90 < flat_(1) < 100
+
+# ---------------------------------------------------------------------------- the cloud of the bias (display units)
+_p = np.random.default_rng(11).normal(size=(170, 2))
+WAIT = 1.3
+_q = _p - WAIT * np.outer(_p[:, 1], [1, 0])
+assert np.corrcoef(_p.T)[0, 1] ** 2 < .02 and np.corrcoef(_q.T)[0, 1] < -.6
+SEEN = np.abs(_q[:, 0] + 1.5) < .45
+assert _q[SEEN, 1].mean() > .6
+
+
+class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ shared pictures
+    def room(self, y=0.0, h=3.6):
+        """A long room from above, with a door on the right."""
+        g = VGroup(Rectangle(width=12.0, height=h, color=GREY_B, stroke_width=6, fill_color="#16263d", fill_opacity=1).move_to([0, y, 0]), Line([6, y - .6, 0], [6, y + .6, 0], color=GREEN, stroke_width=16))
+        return g
+
+    def feet(self, pts, color=GREY_A):
+        g = VGroup()
+        for k, (x, y) in enumerate(pts):
+            g.add(Ellipse(width=.24, height=.12, stroke_width=0, fill_color=color, fill_opacity=1).move_to([x, y + (.1 if k % 2 else -.1), 0]))
+        g.audit_ok = True
+        return g
+
+    def walker(self, x, y, open_=False):
+        c = Circle(.27, color=WHITE, fill_color="#e0a98a", fill_opacity=1, stroke_width=3).move_to([x, y, 0])
+        return VGroup(c, Triangle(color=SEE, fill_color=SEE, fill_opacity=.35, stroke_width=0).scale(.55).rotate(PI / 2).move_to([x + .68, y, 0])) if open_ else VGroup(c, Line([x + .12, y - .14, 0], [x + .12, y + .14, 0], color=BLACK, stroke_width=6))
+
+    @staticmethod
+    def drift(x, x0, k=.028):
+        return k * (x - x0) ** 2
+
+    def note(self, rows, at, w=3.6, size=36, color=NOTE):
+        """A small paper note."""
+        h = .75 * len(rows) + .55
+        o = pic(at)
+        return VGroup(Rectangle(width=w, height=h, color=color, stroke_width=5, fill_color="#2b2140", fill_opacity=1).move_to(o),
+                      *[(tex(r[1:], size=size + 22, color=WHITE) if r.startswith("$") else txt(r, size)).move_to(o + (h / 2 - .65 - .75 * k) * UP) for k, r in enumerate(rows)])
+
+    def address(self, at, w=4.4, h=1.5, s=r"\hat{\mathbf q}", size=88):
+        o = pic(at)
+        return VGroup(RoundedRectangle(width=w, height=h, corner_radius=.15, color=SEE, stroke_width=6, fill_color="#3a3416", fill_opacity=1).move_to(o), tex(s, size=size, color=SEE).move_to(o))
+
+    def ring3(self, hot=None, o=(0, -.2), R=1.9, size=44):
+        """Carry, correct, clean up: a circle of three steps."""
+        o = pic(o)
+        g = VGroup()
+        for k, (s, c) in enumerate((("carry", GYRO), ("correct", SEE), ("clean up", NOTE))):
+            a = PI / 2 - k * TAU / 3
+            q = o + np.array([1.7 * R * np.cos(a), R * np.sin(a), 0])
+            on = hot is None or hot == k
+            g.add(VGroup(RoundedRectangle(width=3.0, height=1.0, corner_radius=.2, color=c if on else GREY_D, stroke_width=6, fill_color=BLACK, fill_opacity=.4), txt(s, size, c if on else GREY_C)).move_to(q))
+        for a, b, t in ((0, 1, -.5), (1, 2, -.4), (2, 0, -.5)):
+            p = [g[0].get_right() + .1 * RIGHT, g[1].get_left() + .1 * LEFT, g[2].get_left() + [.5, .6, 0]][a]
+            q = [g[0].get_left() + .1 * LEFT, g[1].get_top() + .1 * UP, g[2].get_right() + .1 * RIGHT][b]
+            g.add(CurvedArrow(p, q, angle=t, color=WHITE, stroke_width=6))
+        return g
+
+    def plot(self, xr, yr, yt, yname, xt=(), o=(-5.4, -2.3), w=11, h=4.3):
+        g, P = self.graph(xr, yr, yt, xname="", yname=yname, o=o, w=w, h=h)
+        for v in xt:
+            g.add(txt(f"{v} s", 34, GREY_B).move_to(P(v, yr[0]) + .4 * DOWN))
+        return g, P
+
+    # ============================================================ opening
+    def p_open_1(self, t):
+        x = np.linspace(-5.4, 5.0, 30)
+        self.show([FadeIn(self.room())], rt=.4)
+        t.at("close your eyes", FadeIn(self.walker(-5.5, 0)))
+        t.at("the first few steps", LaggedStart(*[FadeIn(f) for f in self.feet([(a, self.drift(a, -5.4, .013)) for a in x[1:12]])], lag_ratio=.3), rt=1.4)
+        t.at("slowly drift away", LaggedStart(*[FadeIn(f) for f in self.feet([(a, self.drift(a, -5.4, .013)) for a in x[12:]], RED)], lag_ratio=.2), rt=1.8)
+
+    def looks(self, k=.028, bend=1.0):
+        """The way with a look at every quarter: (points, places of the looks)."""
+        pts, eyes = [], []
+        y = 0.0
+        for j in range(4):
+            x0 = -5.2 + 2.7 * j
+            for a in np.linspace(0, 2.4, 8):
+                pts.append((x0 + a, y + bend * k * 4 * a ** 2 * .5))
+            eyes.append((x0 + 2.4, pts[-1][1]))
+        return pts, eyes
+
+    def p_open_2(self, t):
+        pts, eyes = self.looks()
+        f = self.feet(pts)
+        self.show([FadeIn(self.room())], rt=.4)
+        t.at("open your eyes for a moment", *[FadeIn(self.walker(x, y, True)) for x, y in eyes[:3]])
+        t.at("you correct yourself", LaggedStart(*[FadeIn(q) for q in f], lag_ratio=.15), rt=2.2)
+        t.at("Suddenly it's easy", FadeIn(T("easy", 0, -2.6, 54, GREEN)))
+
+    def p_open_3(self, t):
+        pts, eyes = self.looks()
+        a = self.feet(pts)
+        self.show([FadeIn(self.room()), FadeIn(a)], rt=.4)
+        t.at("too far to the left", *[FadeIn(arrow2([x, 0, 0], [x, y + .5, 0], RED, sw=8)) for x, y in eyes[:3]], FadeIn(T("a pull to the left", 0, 2.35, 46, RED)))
+        t.at("a little bit more to the right", FadeIn(self.feet([(x, -.75) for x, _ in pts], GREEN)))
+        t.at("something about yourself", FadeIn(T("now you know it", 0, -2.6, 48, GREEN)))
+
+    def p_open_4(self, t):
+        self.show([FadeIn(self.walker(-5.2, 2.2)), FadeIn(self.walker(4.3, 2.2, True))], rt=.4)
+        self.rows(t, [("the gyro", "closed eyes = the gyro", GYRO), ("the arrows to the sun", "short looks = the arrows", SEE), ("the bias of the gyro", "the pull to the left = the bias", BIAS)], 0, 1.3, 1.3, 52)
+
+    def p_open_5(self, t):
+        self.show([], rt=.2)
+        t.at("The multiplicative extended", FadeIn(T("multiplicative extended Kalman filter", 0, 1.7, 46)))
+        t.at("M E K F", FadeIn(T("MEKF", 0, .3, 100, SEE)))
+        t.at("nineteen sixty nine", FadeIn(T("since 1969", 0, -1.3, 50)))
+        t.at("the method of choice", FadeIn(T("the method of choice", 0, -2.3, 46, GREEN)))
+
+    def p_open_6(self, t):
+        self.show([], rt=.2)
+        for k, (cue, s) in enumerate((("from module one", "quaternion"), ("from module five", "Kalman filter"), ("The linearization", "EKF"), ("the gyro, and", "gyro"), ("the arrows are", "arrows"))):
+            t.at(cue, FadeIn(self.card([s], (-4.2 + 4.2 * (k % 3) + (2.1 if k > 2 else 0), 1.4 - 1.5 * (k // 3), 0), 3.8, 42)), rt=.5)
+        t.at("only one new idea", FadeIn(T("+ one new idea", 0, -2.0, 56, SEE)))
+
+    def p_open_7(self, t):
+        self.goals(t, ["Why a sum breaks a quaternion", "How gyro and arrows work together", "How the filter finds the bias", "How to test it"],
+                   ["add a correction", "carries the attitude", "it finds the bias", "how to test"], "After this lecture", 44, .6)
+
+    # ============================================================ 1 - blind
+    def runaway(self):
+        g, P = self.graph((0, 120), (0, 52), (), xname="", o=(-5.4, -2.2), w=7.0, h=4.4, yname="attitude error")
+        g.add(txt("0", 34, GREY_B).move_to(P(0, 0) + .4 * DOWN), txt("100 s", 34, GREY_B).move_to(P(100, 0) + .4 * DOWN))
+        return g, P
+
+    def p_blind_1(self, t):
+        g, P = self.runaway()
+        k = np.linalg.norm(BETA) / D
+        self.show([FadeIn(g)], rt=.4)
+        t.at("zero point four degrees per second", FadeIn(T("0.4° per second", 4.3, .4, 42, BIAS)))
+        t.at("that's forty degrees", Create(self.curve(P, [0, 120], [0, 120 * k], RED, 8)), FadeIn(Dot(P(100, 100 * k), radius=.16, color=RED)), FadeIn(T("40°", P(100, 40)[0] - .9, P(100, 40)[1] + .2, 52, RED)))
+        t.at("lost after two minutes", FadeIn(T("lost", 4.3, -.9, 60, RED)))
+        assert round(100 * k) == 40
+
+    def p_blind_2(self, t):
+        self.show([FadeIn(T("the gyro", 0, 2.2, 56, GYRO))], rt=.4)
+        t.at("smooth", FadeIn(T("smooth, fast, feels every move", 0, .8, 48, GREEN)))
+        t.at("no idea where it started", FadeIn(T("doesn't know the start", 0, -.5, 48, RED)))
+        t.at("slowly runs away", FadeIn(T("runs away", 0, -1.7, 48, RED)))
+
+    def p_blind_3(self, t):
+        g, P = self.graph((0, 10), (-2.6, 2.6), (), xname="", o=(-5.6, -2.2), w=7.4, h=4.4, yname="error of each photo")
+        r = np.random.default_rng(6).normal(size=26) * PHOTO
+        self.show([FadeIn(g), FadeIn(Line(P(0, 0), P(10, 0), color=GREY_B, stroke_width=4))], rt=.4)
+        t.at("zero point nine degrees", *[FadeIn(Dot(P(.3 + .37 * k, v), radius=.11, color=SEE)) for k, v in enumerate(r)], FadeIn(T("0.9° per photo", 4.3, 1.4, 44, SEE)))
+        t.at("It never runs away", FadeIn(T("never runs away", 4.3, .2, 42, GREEN)))
+
+    def p_blind_4(self, t):
+        self.show([FadeIn(self.card(["gyro", "short time"], (-3.4, .8, 0), 4.8, 48, GYRO))], rt=.4)
+        t.at("the other one is good", FadeIn(self.card(["arrows", "long time"], (3.4, .8, 0), 4.8, 48, SEE)))
+        t.at("opposite weaknesses", FadeIn(T("opposite weaknesses", 0, -1.8, 52)))
+
+    def p_blind_5(self, t):
+        self.show([], rt=.2)
+        t.at("Something in the middle", FadeIn(T("Something in the middle?", 0, .3, 60, SEE)))
+
+    def p_blind_6(self, t):
+        self.show([], rt=.2)
+        t.at("it's better than both", FadeIn(T("better than both", 0, 2.35, 52, GREEN)))
+        t.at("zero point three degrees", FadeIn(self.bar(-3.4, -2.0, 3.2 * PHOTO, SEE, "one photo", "0.9°", 1.6, 44)), FadeIn(self.bar(.8, -2.0, 3.4 * FILTER, GREEN, "filter", "0.3°", 1.6, 44)))
+        t.at("connects all the photos", FadeIn(T("many photos,", 4.6, .6, 40)), FadeIn(T("connected", 4.6, -.05, 40)))
+
+    def p_blind_7(self, t):
+        self.show([], rt=.2)
+        t.at("the equations of motion", FadeIn(self.card(["torques, inertia,", "Euler's equations"], (-3.4, 1.0, 0), 5.4, 42)))
+        t.at("every little torque", FadeIn(T("needs every torque", -3.4, -1.0, 44, RED)))
+        t.at("simply measures", FadeIn(self.card(["gyro"], (3.4, 1.0, 0), 4.0, 52, GYRO)), FadeIn(T("just measures it", 3.4, -1.0, 44, GREEN)))
+
+    def p_blind_8(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("The gyro is good", "gyro: good for a short time", GYRO), ("The arrows are rough", "arrows: rough, never run away", SEE), ("better than each one", "together: better than each one", GREEN)], 0, 1.3, 1.3, 50)
+
+    # ============================================================ 2 - add
+    def p_add_1(self, t):
+        self.show([], rt=.2)
+        t.at("four numbers", FadeIn(tex(r"\mathbf q", size=110, color=SEE).move_to([-3.4, 1.0, 0])), FadeIn(T("4 numbers", -3.4, -.3, 46)))
+        t.at("that's three numbers", FadeIn(tex(r"\boldsymbol\beta", size=110, color=BIAS).move_to([3.4, 1.0, 0])), FadeIn(T("3 numbers", 3.4, -.3, 46)))
+        t.at("seven numbers", FadeIn(T("a state with 7 numbers", 0, -2.0, 54)))
+
+    def p_add_2(self, t):
+        m = tex(r"\hat{\mathbf q}_{\text{new}} = \hat{\mathbf q}_{\text{old}}", r"+", r"\mathbf K\,\boldsymbol\nu", size=100).move_to([0, .8, 0])
+        self.show([], rt=.2)
+        t.at("The new estimate", FadeIn(m))
+        t.at("this small plus", m[1].animate.set_color(RED).scale(1.5), FadeIn(T("the problem", m[1].get_center()[0], -1.1, 50, RED)))
+
+    def p_add_3(self, t):
+        self.show([], rt=.2)
+        t.at("Our quaternion has", FadeIn(qcol(Q0, 60).move_to([-4.6, .7, 0])), FadeIn(T("length 1", -4.6, -1.9, 46, GREEN)))
+        t.at("a small correction", FadeIn(T("+", -2.6, .7, 60)), FadeIn(qcol(Q1 - Q0, 60).move_to([-.4, .7, 0])))
+        t.at("We add the numbers", FadeIn(T("=", 1.8, .7, 60)), FadeIn(qcol(Q1, 60).move_to([4.0, .7, 0])))
+        t.at("One point zero five", FadeIn(T("length 1.05", 4.0, -1.9, 50, RED)))
+
+    def p_add_4(self, t):
+        s = sat((0, -.2, 0), 2.2)
+        self.show([FadeIn(s)], rt=.4)
+        t.at("the vector gets longer", FadeIn(T("not a rotation anymore", 0, 2.2, 48, RED)))
+        t.at("grow a little bit", s.animate.scale(1.7), rt=2.0)
+
+    def p_add_5(self, t):
+        self.show([], rt=.2)
+        t.at("I divide by the length", FadeIn(tex(r"\frac{\mathbf q}{|\mathbf q|}", size=130).move_to([0, .8, 0])))
+        t.at("Is that good enough", FadeIn(T("Good enough?", 0, -1.5, 56, SEE)))
+
+    def p_add_6(self, t):
+        self.show([], rt=.2)
+        t.at("often it works", FadeIn(T("often it works", 0, 1.3, 50, GREEN)))
+        t.at("in the covariance", FadeIn(T("the real problem: the covariance", 0, -.5, 50, RED)))
+
+    def p_add_7(self, t):
+        g = self.globe((-3.4, -.1), 2.2, land=True)
+        o = np.array([-2.9, .7, 0])
+        self.show([FadeIn(g)], rt=.4)
+        t.at("Latitude and longitude", FadeIn(Dot(o, radius=.13, color=SEE)), FadeIn(T("2 numbers", 3.2, 1.6, 50, GREEN)))
+        t.at("from the centre", FadeIn(arrow2([-3.4, -.1, 0], o, SEE, sw=9)), FadeIn(T("or 3: x, y, z", 3.2, .5, 50)))
+        t.at("North and south", FadeIn(DoubleArrow(o + .7 * DOWN, o + .7 * UP, color=WHITE, stroke_width=7, buff=0)), FadeIn(DoubleArrow(o + .7 * LEFT, o + .7 * RIGHT, color=WHITE, stroke_width=7, buff=0)))
+        t.at("not up and down", FadeIn(T("never up or down", 3.2, -.8, 46, RED)))
+
+    def cake(self, at, thick, w=4.6):
+        o = pic(at)
+        return VGroup(Ellipse(width=w, height=.95, stroke_width=0, fill_color="#b8843c", fill_opacity=1).move_to(o + thick * DOWN), Rectangle(width=w, height=thick, stroke_width=0, fill_color="#b8843c", fill_opacity=1).move_to(o + thick / 2 * DOWN), Ellipse(width=w, height=.95, stroke_width=3, color="#f1cf8b", fill_color="#e3b261", fill_opacity=1).move_to(o))
+
+    def p_add_8(self, t):
+        self.show([], rt=.2)
+        t.at("It's a pancake", FadeIn(a := self.cake((0, .4), .5, 6.0)), FadeIn(T("not a ball: a pancake", 0, 2.2, 50)))
+        t.at("the thinner this pancake", Transform(a, self.cake((0, .4), .08, 6.0)), FadeIn(T("better = thinner", 0, -1.6, 50, RED)), rt=1.4)
+
+    def p_add_9(self, t):
+        self.show([], rt=.2)
+        t.at("a ball in four dimensions", FadeIn(T("4 dimensions, 3 free directions", 0, -2.5, 44)))
+        t.at("ten degrees", FadeIn(self.cake((-3.4, .6), 4.6 / 9, 4.6)), FadeIn(T("error 10°", -3.4, 2.1, 46)), FadeIn(T("9 : 1", -3.4, -1.4, 60, SEE)))
+        t.at("With one degree", FadeIn(self.cake((3.4, .6), 4.6 / 94, 4.6)), FadeIn(T("error 1°", 3.4, 2.1, 46)), FadeIn(T("more than 90 : 1", 3.4, -1.4, 52, RED)))
+
+    def p_add_10(self, t):
+        self.show([], rt=.2)
+        t.at("doesn't like pancakes", FadeIn(tex(r"\mathbf P^{-1}\ ?", size=110, color=RED).move_to([0, 1.2, 0])))
+        t.at("the better your filter", FadeIn(T("the better the filter,", 0, -.6, 48)), FadeIn(T("the worse the numbers", 0, -1.4, 48, RED)))
+
+    def p_add_11(self, t):
+        self.show([], rt=.2)
+        t.at("four numbers for something", FadeIn(T("4 numbers", -3.2, 1.0, 60, RED)))
+        t.at("three freedoms", FadeIn(T("3 freedoms", 3.2, 1.0, 60, GREEN)))
+        t.at("with three numbers", FadeIn(T("wanted: the error in 3 numbers", 0, -1.2, 50, SEE)))
+
+    def p_add_12(self, t):
+        self.show([], rt=.2)
+        t.at("its length breaks", FadeIn(T("a sum breaks the length", 0, 1.8, 50, RED)))
+        t.at("as thin as a pancake", FadeIn(self.cake((0, -.3), .1, 5.4)), FadeIn(T("a covariance like a pancake", 0, -1.9, 50, RED)))
+
+    # ============================================================ 3 - split
+    def p_split_1(self, t):
+        self.show([], rt=.2)
+        t.at("In module one", FadeIn(T("3 numbers: not enough", 0, 1.4, 52, RED)))
+        t.at("four numbers are too many", FadeIn(T("4 numbers: too many", 0, .2, 52, RED)))
+        t.at("What now", FadeIn(T("What now?", 0, -1.4, 64, SEE)))
+
+    def p_split_2(self, t):
+        self.show([], rt=.2)
+        t.at("You send the address", FadeIn(self.address((-3.3, .6), 5.4, 2.2, r"\text{Hill Street 12}", 58)), FadeIn(T("the address", -3.3, 2.2, 46, SEE)))
+        t.at("a small note", FadeIn(self.note(["10 m to the left", "of the door"], (3.4, .6), 4.6, 40)), FadeIn(T("the note", 3.4, 2.2, 46, NOTE)))
+        t.at("Nobody would write", FadeIn(T("big part + small part", 0, -1.9, 50)))
+
+    def p_split_3(self, t):
+        self.show([], rt=.2)
+        t.at("The big part is", FadeIn(self.address((0, 1.0), 5.0, 2.0)))
+        t.at("four numbers and length one", FadeIn(T("4 numbers, length 1", 0, -.8, 48)))
+        t.at("it never breaks", FadeIn(T("every attitude, never breaks", 0, -1.8, 48, GREEN)))
+
+    def p_split_4(self, t):
+        v = View(25, 24).at((-3.4, -.6), 2.1)
+        self.show([FadeIn(frame3(v, lambda: np.eye(3), [None] * 3, [GREY_C] * 3, live=False, sw=7))], rt=.4)
+        t.at("the small turn that's", FadeIn(frame3(v, lambda: R3(.16) @ R1(.12), [None] * 3, [SEE] * 3, live=False, sw=9)))
+        t.at("That's the note", FadeIn(self.note(["still missing:", "a small turn"], (3.4, .5), 4.4, 42)))
+        t.at("far away from all the places", FadeIn(T("small: 3 numbers are fine", 3.2, -1.6, 38, GREEN)))
+
+    def product(self, size=116):
+        return tex(r"\mathbf q_{\text{true}}", r"=", r"\delta\mathbf q", r"\otimes", r"\hat{\mathbf q}", size=size).set_color_by_tex(r"\delta\mathbf q", NOTE).set_color_by_tex(r"\hat{\mathbf q}", SEE)
+
+    def p_split_5(self, t):
+        m = self.product(120).move_to([0, .9, 0])
+        self.show([], rt=.2)
+        t.at("Not with a plus", FadeIn(p := T("+", 0, 2.3, 80)), FadeIn(strike(p)))
+        t.at("The true q is", FadeIn(m), FadeIn(T("note", m[2].get_center()[0], -.5, 44, NOTE)), FadeIn(T("address", m[4].get_center()[0], -.5, 44, SEE)))
+        t.at("called multiplicative", FadeIn(T("multiplicative", 0, -2.0, 60, GREEN)))
+
+    def p_split_6(self, t):
+        self.show([], rt=.2)
+        t.at("three small angles", FadeIn(tex(r"\delta\boldsymbol\theta = \begin{bmatrix}\delta\theta_1\\\delta\theta_2\\\delta\theta_3\end{bmatrix}", size=80, color=NOTE).move_to([-3.4, .3, 0])))
+        t.at("half of these angles", FadeIn(tex(r"\delta\mathbf q \approx \begin{bmatrix}\delta\boldsymbol\theta/2\\1\end{bmatrix}", size=88).move_to([3.0, .3, 0])))
+
+    def p_split_7(self, t):
+        v = View(25, 24).at((3.0, -.7), 1.9)
+        m = self.product(92).move_to([-3.2, 1.4, 0])
+        self.show([FadeIn(m)], rt=.4)
+        t.at("on the left of the estimate", FadeIn(SurroundingRectangle(m[2], color=NOTE, stroke_width=6, buff=.15)))
+        t.at("the axes of the body", FadeIn(spacecraft(v, lambda: np.eye(3), .95, live=False)), *[FadeIn(turn_arrow(v, e, .3, 1.15, color=NOTE, sw=7)) for e in np.eye(3)], FadeIn(T("axes of the body", -3.2, -.3, 46, NOTE)))
+        t.at("A little bit of roll", FadeIn(T("roll, pitch, yaw", -3.2, -1.4, 46)))
+
+    def p_split_8(self, t):
+        self.show([], rt=.2)
+        t.at("Three small angles, and", FadeIn(tex(r"\Delta\mathbf x = \begin{bmatrix}\delta\boldsymbol\theta\\\Delta\boldsymbol\beta\end{bmatrix}", size=110, color=NOTE).move_to([-3.4, .6, 0])))
+        t.at("Six numbers", FadeIn(T("6 numbers", -3.4, -1.7, 50)))
+        g = VGroup(*[Square(.55, color=GREY_B, stroke_width=4, fill_color=NOTE, fill_opacity=.35 if i < 3 and j < 3 else .15).move_to([2.0 + .55 * j, 1.9 - .55 * i, 0]) for i in range(6) for j in range(6)])
+        t.at("six rows and six columns", FadeIn(g), FadeIn(T("P: 6 × 6", 3.4, -1.7, 50)))
+
+    def p_split_9(self, t):
+        self.show([], rt=.2)
+        t.at("The root of the first", FadeIn(tex(r"\sqrt{P_{11}} = 0.2^\circ", size=110, color=SEE).move_to([0, 1.0, 0])))
+        t.at("your uncertainty in roll", FadeIn(T("how unsure you are in roll", 0, -.9, 50)))
+
+    def p_split_10(self, t):
+        self.show([], rt=.2)
+        t.at("The quaternion remembers", FadeIn(self.address((-3.3, .7), 4.6, 1.8)), FadeIn(T("where we are", -3.3, -1.0, 48, SEE)))
+        t.at("how wrong we could be. And", FadeIn(self.note([r"$\delta\boldsymbol\theta,\ \Delta\boldsymbol\beta"], (3.3, .7), 4.2, 52)), FadeIn(T("how wrong we are", 3.3, -1.0, 48, NOTE)))
+
+    def p_split_11(self, t):
+        self.show([], rt=.2)
+        t.at("The estimate is a full", FadeIn(self.product(120).move_to([0, 1.2, 0])))
+        t.at("with three angles", FadeIn(T("address: 4 numbers     note: 3 angles", 0, -.7, 46)))
+        t.at("with a product", FadeIn(T("a product, not a sum", 0, -1.9, 50, GREEN)))
+
+    # ============================================================ 4 - carry
+    def p_carry_1(self, t):
+        g = self.ring3()
+        self.show([], rt=.2)
+        t.at("Carry, correct", FadeIn(g))
+        t.at("Let's start with carry", FadeOut(g), FadeIn(self.ring3(0)))
+
+    def p_carry_2(self, t):
+        self.show([], rt=.2)
+        for k, (cue, s, n, c) in enumerate((("two point three", "2.3", "gyro", GYRO), ("a bias of zero point three", "− 0.3", "bias", BIAS), ("we get two point zero", "= 2.0", "best guess", WHITE))):
+            t.at(cue, FadeIn(T(s, -4 + 4 * k, 1.6, 76, c)), FadeIn(T(n, -4 + 4 * k, .5, 42, c)))
+        t.at("omega hat is", FadeIn(tex(r"\hat{\boldsymbol\omega} = \tilde{\boldsymbol\omega} - \hat{\boldsymbol\beta}", size=104).move_to([0, -1.5, 0])))
+        assert np.isclose(2.3 - .3, 2.0)
+
+    def p_carry_3(self, t):
+        self.show([], rt=.2)
+        t.at("we turn our quaternion", FadeIn(VGroup(*self.flow([["$\\hat{\\mathbf q}"], ["$\\hat{\\boldsymbol\\omega}\\,\\Delta t"], ["$\\hat{\\mathbf q}^{\\,\\text{new}}"]], 1.0, [SEE, GYRO, SEE], w=3.2, msize=76))))
+        t.at("in module one", FadeIn(self.mono("quat_step_exact", 0, -.9, 48, GREEN)))
+        t.at("The bias estimate stays", FadeIn(tex(r"\hat{\boldsymbol\beta}:\ \text{stays}", size=76, color=BIAS).move_to([0, -2.2, 0])))
+
+    def p_carry_4(self, t):
+        self.show([], rt=.2)
+        t.at("And the note", FadeIn(self.note([r"$\delta\boldsymbol\theta", r"$\Delta\boldsymbol\beta"], (0, .8), 3.4, 48)))
+        t.at("How do they change", FadeIn(T("eyes closed: what happens?", 0, -1.7, 50, SEE)))
+
+    def p_carry_5(self, t):
+        self.show([], rt=.2)
+        t.at("stays zero", FadeIn(self.note(["$\\mathbf 0"], (-3.4, .8), 3.0, 70)), FadeIn(T("best guess: zero", -3.4, -1.0, 46)))
+        b = [Circle(r, color=NOTE, stroke_width=7).move_to([3.4, .6, 0]) for r in (.5, 1.0, 1.6)]
+        t.at("What grows is only", *[FadeIn(x) for x in b], FadeIn(T("how unsure: grows", 3.4, -1.6, 46, NOTE)))
+
+    def p_carry_6(self, t):
+        v = View(25, 60).at((-3.0, -.4), 2.0)
+        a = ValueTracker(0)
+        f = frame3(v, lambda: R3(a.get_value()), [None] * 3, [GREY_B] * 3, sw=7)
+        e = Vec3(v, lambda: np.array([1.0, 0, 0]), NOTE, None, live=False, sw=12)
+        self.show([FadeIn(f), FadeIn(e)], rt=.4)
+        t.at("The first one is harmless", FadeIn(T("1 · the axes turn", 3.2, 1.4, 48)))
+        t.at("The body turns, and", a.animate.set_value(-.9), rt=2.4)
+        t.at("from one axis to the other", FadeIn(T("the error wanders", 3.2, .2, 46, NOTE)), FadeIn(T("from axis to axis", 3.2, -.5, 46, NOTE)))
+        self.stop(f)
+
+    def two_hands(self, t, cue, rt=2.0):
+        o = np.array([-3.2, -1.6, 0])
+        L = 3.6
+        a, b = ValueTracker(0), ValueTracker(0)
+
+        def arm(k, c):
+            return always_redraw(lambda: arrow2(o, o + L * np.array([np.cos(k.get_value()), np.sin(k.get_value()), 0]), c, sw=11))
+        m = arm(a, WHITE), arm(b, SEE)
+        self.show([FadeIn(m[1]), FadeIn(m[0])], rt=.4)
+        return m, a, b
+
+    def p_carry_7(self, t):
+        m, a, b = self.two_hands(t, "")
+        t.at("If our bias is wrong", FadeIn(T("2 · a wrong bias", 3.4, 1.8, 50, BIAS)))
+        t.at("zero point one degrees", FadeIn(T("off by 0.1° per second", 3.4, .8, 40)))
+        t.at("we turn our estimate too fast", a.animate.set_value(.8), b.animate.set_value(1.08), FadeIn(T("truth", -1.2, -1.3, 42)), FadeIn(T("estimate", -4.0, 1.3, 42, SEE)), rt=1.8)
+        t.at("After ten seconds", FadeIn(T("after 10 s: −1°", 3.4, -.6, 52, RED)))
+        self.stop(*m)
+        assert np.isclose(-.1 * 10, -1)
+
+    def p_carry_8(self, t):
+        self.show([], rt=.2)
+        t.at("the noise of the gyro", FadeIn(T("3 · the noise of the gyro", 0, 1.8, 52, GYRO)), FadeIn(tex(r"\sigma_v", size=100, color=GYRO).move_to([-3.0, 0, 0])), FadeIn(T("shakes", -3.0, -1.2, 46)))
+        t.at("the bias itself wanders", FadeIn(tex(r"\sigma_u", size=100, color=BIAS).move_to([3.0, 0, 0])), FadeIn(T("wanders", 3.0, -1.2, 46)))
+
+    def p_carry_9(self, t):
+        m = tex(r"\delta\dot{\boldsymbol\theta} =", r"-\,\hat{\boldsymbol\omega}\times\delta\boldsymbol\theta", r"-\,\Delta\boldsymbol\beta", r"-\,\boldsymbol\eta_v", size=100).move_to([0, .9, 0])
+        self.show([FadeIn(m[0])], rt=.4)
+        for cue, k, s, c in (("minus omega cross", 1, "turns", NOTE), ("minus the error of the bias", 2, "runs away", BIAS), ("minus the noise", 3, "shakes", GYRO)):
+            t.at(cue, FadeIn(m[k].set_color(c)), FadeIn(T(s, m[k].get_center()[0], -.7, 42, c)))
+
+    def p_carry_10(self, t):
+        self.show([], rt=.2)
+        t.at("Phi, P, Phi transposed", FadeIn(tex(r"\mathbf P^- = \boldsymbol\Phi\,\mathbf P^+\,\boldsymbol\Phi^T + \mathbf Q", size=110).move_to([0, 1.0, 0])))
+        t.at("from this short line", FadeIn(tex(r"\boldsymbol\Phi:\ \text{from the short line}", size=66).move_to([0, -.7, 0])))
+        t.at("one of your derivations", FadeIn(tex(r"\mathbf Q:\ \text{one axis: derivation D6}", size=66, color=SEE).move_to([0, -1.8, 0])))
+
+    def p_carry_11(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("The gyro minus the bias", "gyro − bias carries the quaternion", GYRO), ("The note stays zero", "the note stays 0, its covariance grows", NOTE), ("becomes an error of the attitude", "bias error becomes attitude error", BIAS)], 0, 1.3, 1.3, 48)
+
+    # ============================================================ 5 - secret
+    O5, K5 = np.array([-1.4, -.2, 0]), .8
+
+    def errs(self, right=""):
+        o = self.O5
+        return VGroup(arrow2(o + 4.6 * LEFT, o + 3.6 * RIGHT, GREY_B, sw=5), arrow2(o + 2.6 * DOWN, o + 2.6 * UP, GREY_B, sw=5), txt("attitude", 38, NOTE).move_to(o + [4.65, .1, 0]), txt("error of the bias", 38, BIAS).move_to(o + [2.3, 2.55, 0]))
+
+    def pts(self, X, keep=None):
+        g = VGroup()
+        for k, (x, y) in enumerate(X):
+            g.add(Dot(self.O5 + self.K5 * np.array([x, y, 0]), radius=.065, color=CLOUD if keep is None or keep[k] else GREY_D))
+        g.audit_ok = True
+        return g
+
+    def p_secret_1(self, t):
+        self.show([], rt=.2)
+        t.at("We never measure the bias", FadeIn(T("no sensor for the bias", 0, 1.2, 52, BIAS)))
+        t.at("how can the filter find", FadeIn(T("How can it find it?", 0, -.7, 60, SEE)))
+
+    def p_secret_2(self, t):
+        e = self.errs()
+        self.show([], rt=.2)
+        t.at("To the right", FadeIn(e[0]), FadeIn(e[2]))
+        t.at("Upwards", FadeIn(e[1]), FadeIn(e[3]))
+        t.at("a round cloud", FadeIn(self.pts(_p)))
+
+    def p_secret_3(self, t):
+        c = self.pts(_p)
+        self.show([FadeIn(self.errs()), FadeIn(c)], rt=.4)
+        o = self.O5
+        t.at("runs to the left", FadeIn(arrow2(o + [-.2, 1.9, 0], o + [-2.6, 1.9, 0], RED, sw=10)))
+        t.at("run to the right", FadeIn(arrow2(o + [.2, -1.9, 0], o + [2.6, -1.9, 0], RED, sw=10)))
+        t.at("becomes long", Transform(c, self.pts(_q)), rt=2.0)
+
+    def p_secret_4(self, t):
+        self.show([FadeIn(self.errs()), FadeIn(self.pts(_q))], rt=.4)
+        t.at("a negative attitude error", FadeIn(Circle(1.0, color=SEE, stroke_width=7).move_to(self.O5 + self.K5 * np.array([-2.0, 1.35, 0]))))
+        t.at("tied them together", FadeIn(T("tied", 4.8, -1.4, 54, SEE)), FadeIn(T("together", 4.8, -2.1, 54, SEE)))
+
+    def p_secret_5(self, t):
+        c = self.pts(_q)
+        o, k = self.O5, self.K5
+        self.show([FadeIn(self.errs()), FadeIn(c)], rt=.4)
+        t.at("your attitude error is negative", FadeIn(z := Rectangle(width=2 * .45 * k + .1, height=5.0, stroke_width=0, fill_color=SEE, fill_opacity=.28).move_to(o + [-1.5 * k, 0, 0])))
+        t.at("the right side are out", Transform(c, self.pts(_q, SEEN)))
+        t.at("the bias must be larger", FadeIn(Line(o + k * np.array([-2.3, _q[SEEN, 1].mean(), 0]), o + k * np.array([1.2, _q[SEEN, 1].mean(), 0]), color=BIAS, stroke_width=9)), FadeIn(T("larger", o[0] + 2.0, o[1] + k * _q[SEEN, 1].mean() + .1, 46, BIAS)))
+
+    def p_secret_6(self, t):
+        pts, eyes = self.looks()
+        self.show([FadeIn(self.room()), FadeIn(self.feet(pts))], rt=.4)
+        t.at("you ended up on the left", *[FadeIn(arrow2([x, 0, 0], [x, y + .5, 0], RED, sw=8)) for x, y in eyes[:3]])
+        t.at("you drew the conclusion", FadeIn(T("so: there is a pull", 0, -2.6, 50, BIAS)))
+
+    def p_secret_7(self, t):
+        def cell(i, j, hot):
+            return Square(1.7, color=GREY_B, stroke_width=5, fill_color=SEE if hot else NOTE, fill_opacity=.5 if hot else .12).move_to([-4.2 + 1.7 * j, .9 - 1.7 * i, 0])
+        g = VGroup(*[cell(i, j, False) for i in range(2) for j in range(2)], tex(r"\delta\theta", size=54, color=NOTE).move_to([-4.2, 2.15, 0]), tex(r"\Delta\beta", size=54, color=BIAS).move_to([-2.5, 2.15, 0]), tex(r"\delta\theta", size=54, color=NOTE).move_to([-5.6, .9, 0]), tex(r"\Delta\beta", size=54, color=BIAS).move_to([-5.6, -.8, 0]))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("this lean is one block", FadeIn(cell(0, 1, True)), FadeIn(cell(1, 0, True)))
+        t.at("it becomes negative", *[FadeIn(T("−", x, y, 80, WHITE)) for x, y in ((-2.5, .9), (-4.2, -.8))], FadeIn(T("waiting: negative", 2.8, 1.2, 46)))
+        t.at("It comes for free", FadeIn(T("the bias comes for free", 2.8, -.4, 46, GREEN)))
+
+    def p_secret_8(self, t):
+        self.show([FadeIn(T("a test for your code", 0, 2.2, 46, SEE))], rt=.4)
+        self.rows(t, [("only zeros in this block", "1 · start with zeros in the block", WHITE), ("one step with the gyro", "2 · one step with the gyro", WHITE), ("isn't negative now", "3 · not negative? A wrong sign", RED)], 0, .9, 1.2, 48)
+
+    def p_secret_9(self, t):
+        self.show([FadeIn(T("the trick", 0, 2.1, 46, SEE))], rt=.4)
+        t.at("While we wait", FadeIn(VGroup(*self.flow([["wrong", "bias"], ["waiting"], ["wrong", "attitude"]], .4, [BIAS, WHITE, NOTE], w=3.2, size=44))))
+        t.at("when we see one", FadeIn(T("see one, learn about the other", 0, -1.6, 50, GREEN)))
+
+    # ============================================================ 6 - look
+    def gap(self, deg=14, L=4.4):
+        o = np.array([-5.4, -1.9, 0])
+        a = .62
+        u = [np.array([np.cos(x), np.sin(x), 0]) for x in (a, a + deg * D)]
+        return o, u, L
+
+    def p_look_1(self, t):
+        o, u, L = self.gap()
+        self.show([FadeIn(Dot(o, radius=.12))], rt=.4)
+        t.at("gives us an arrow b", FadeIn(arrow2(o, o + L * u[1], SEE, sw=11)), FadeIn(tex(r"\mathbf b", size=76, color=SEE).move_to(o + (L + .5) * u[1])))
+        t.at("we turn it with", FadeIn(tex(r"\hat{\mathbf b} = \mathbf A(\hat{\mathbf q})\,\mathbf r", size=92, color=MAP_).move_to([3.0, .4, 0])))
+        t.at("That's b hat", FadeIn(arrow2(o, o + L * u[0], MAP_, sw=11)), FadeIn(tex(r"\hat{\mathbf b}", size=76, color=MAP_).move_to(o + (L + .5) * u[0])))
+
+    def p_look_2(self, t):
+        o, u, L = self.gap()
+        self.show([FadeIn(arrow2(o, o + L * u[0], MAP_, sw=11)), FadeIn(arrow2(o, o + L * u[1], SEE, sw=11))], rt=.4)
+        t.at("one degree between them", FadeIn(T("1° (drawn larger)", 3.4, 1.6, 44)))
+        t.at("is the surprise", FadeIn(arrow2(o + L * u[0], o + L * u[1], RED, sw=11)), FadeIn(tex(r"\mathbf b - \hat{\mathbf b}", size=100, color=RED).move_to([3.4, .1, 0])), FadeIn(T("the surprise", 3.4, -1.3, 48, RED)))
+
+    def p_look_3(self, t):
+        self.show([], rt=.2)
+        t.at("a small arrow", FadeIn(T("a small arrow: 3 angles?", 0, 2.1, 50, RED)))
+        t.at("around its first axis", FadeIn(T("slopes: small turn, how does the arrow move?", 0, .9, 44, SEE)))
+        t.at("the matrix H", FadeIn(tex(r"\mathbf b - \hat{\mathbf b} \approx \mathbf H\,\Delta\mathbf x", size=110).move_to([0, -.9, 0])))
+
+    def p_look_4(self, t):
+        a = Rectangle(width=3.4, height=2.2, color=SEE, stroke_width=6, fill_color=SEE, fill_opacity=.2).move_to([-.3, .6, 0])
+        b = Rectangle(width=3.4, height=2.2, color=GREY_B, stroke_width=6).move_to([3.1, .6, 0])
+        self.show([FadeIn(tex(r"\mathbf H =", size=100).move_to([-3.6, .6, 0])), FadeIn(a), FadeIn(b), FadeIn(T("attitude", -.3, 2.2, 42, NOTE)), FadeIn(T("bias", 3.1, 2.2, 42, BIAS))], rt=.4)
+        t.at("the slope is zero", FadeIn(tex(r"\mathbf 0", size=110).move_to(b)))
+        t.at("the other half", FadeIn(T("?", -.3, .6, 90, SEE)))
+        t.at("in a derivation", FadeIn(T("derivation D7", 0, -1.7, 50, SEE)))
+
+    def p_look_5(self, t):
+        self.show([], rt=.2)
+        t.at("The gain times the gap", FadeIn(tex(r"\Delta\hat{\mathbf x} = \mathbf K\,(\mathbf b - \hat{\mathbf b})", size=116).move_to([0, 1.2, 0])))
+        t.at("Three small angles, and", FadeIn(T("3 angles", -3.0, -.7, 52, NOTE)), FadeIn(T("3 bias corrections", 3.0, -.7, 52, BIAS)))
+        t.at("the whole new note", FadeIn(T("the new note", 0, -2.1, 50)))
+
+    def p_look_6(self, t):
+        self.show([], rt=.2)
+        t.at("how many things", FadeIn(tex(r"|\mathbf b| = 1", size=100).move_to([0, 1.3, 0])), FadeIn(T("How many things does it tell?", 0, -.8, 54, SEE)))
+
+    def p_look_7(self, t):
+        o = np.array([-5.2, -.2, 0])
+        q = o + 3.6 * RIGHT
+        self.show([FadeIn(arrow2(o, q, SEE, sw=11))], rt=.4)
+        t.at("only be wrong sideways", FadeIn(Ellipse(width=.35, height=2.4, color=RED, stroke_width=7).move_to(q)), FadeIn(T("2: only sideways", 3.4, 1.8, 48, SEE)))
+        t.at("a zero in one direction", FadeIn(T("R has a zero", 3.4, .5, 48)))
+        t.at("can't be inverted", FadeIn(tex(r"\big(\mathbf H\mathbf P\mathbf H^T + \mathbf R\big)^{-1}", size=76, color=RED).move_to([3.4, -.8, 0])))
+        t.at("too correct", FadeIn(T("too correct!", 3.4, -2.0, 48, RED)))
+
+    def p_look_8(self, t):
+        o = np.array([-5.2, -.2, 0])
+        q = o + 3.6 * RIGHT
+        self.show([FadeIn(arrow2(o, q, SEE, sw=11)), FadeIn(Ellipse(width=.35, height=2.4, color=GREY_B, stroke_width=5).move_to(q))], rt=.4)
+        t.at("the same in all three", FadeIn(Circle(1.2, color=GREEN, stroke_width=8).move_to(q)), FadeIn(tex(r"\mathbf R = \sigma^2\,\mathbf I", size=100, color=GREEN).move_to([3.2, 1.2, 0])))
+        t.at("is the same one", FadeIn(T("the same filter", 3.2, -.5, 52)))
+        t.at("a good conscience", FadeIn(T("Malcolm Shuster", 3.2, -1.7, 42, GREY_A)))
+
+    def p_look_9(self, t):
+        self.show([], rt=.2)
+        t.at("Predict where", FadeIn(VGroup(*self.flow([["predict"], ["compare"], ["correct"]], 1.0, [MAP_, RED, SEE], w=3.2, size=46))))
+        t.at("The gain turns", FadeIn(tex(r"\Delta\hat{\mathbf x} = \mathbf K\,(\mathbf b - \hat{\mathbf b})", size=104).move_to([0, -1.5, 0])))
+
+    # ============================================================ 7 - reset
+    def p_reset_1(self, t):
+        self.show([FadeIn(self.address((-3.4, .7), 4.4, 1.8))], rt=.4)
+        t.at("half a degree in roll", FadeIn(n := self.note(["0.5° roll", "0.2° pitch"], (3.4, .7), 3.6, 42)))
+        t.at("still the old one", FadeIn(T("still the old one", -3.4, -.8, 44, SEE)))
+        t.at("three hundred kilometres", Transform(n, self.note(["walk 300 km", "to the left"], (3.4, .7), 4.4, 46, RED)))
+        t.at("isn't a note anymore", FadeIn(T("not a note anymore", 3.4, -1.4, 46, RED)))
+
+    def p_reset_2(self, t):
+        a = self.address((-3.4, 1.4), 4.4, 1.5)
+        n = self.note([r"$\delta\boldsymbol\theta,\ \Delta\boldsymbol\beta"], (3.4, 1.4), 3.8, 48)
+        self.show([FadeIn(a), FadeIn(n)], rt=.4)
+        t.at("the note into the address", FadeIn(CurvedArrow(np.array([1.3, 1.8, 0]), np.array([-1.0, 1.8, 0]), angle=.7, color=WHITE, stroke_width=9)))
+        t.at("The new estimate is", FadeIn(tex(r"\hat{\mathbf q}^{+} = \delta\mathbf q \otimes \hat{\mathbf q}^{-}", size=74, color=SEE).move_to([-3.4, -.9, 0])))
+        t.at("The new bias is", FadeIn(tex(r"\hat{\boldsymbol\beta}^{+} = \hat{\boldsymbol\beta}^{-} + \Delta\hat{\boldsymbol\beta}", size=74, color=BIAS).move_to([3.4, -.9, 0])))
+        t.at("go back to zero", Transform(n, self.note(["$\\mathbf 0"], (3.4, 1.4), 3.8, 48)), FadeIn(T("empty note", 0, -2.4, 50, NOTE)))
+
+    def p_reset_3(self, t):
+        self.show([], rt=.2)
+        t.at("divide them by two", FadeIn(tex(r"\delta\mathbf q = \begin{bmatrix}\delta\boldsymbol\theta/2\\1\end{bmatrix}", size=84, color=NOTE).move_to([-3.2, 1.1, 0])))
+        t.at("Multiply it with the old", FadeIn(tex(r"\delta\mathbf q \otimes \hat{\mathbf q}^{-}", size=96).move_to([3.2, 1.1, 0])))
+        t.at("divide the result by its", FadeIn(tex(r"\hat{\mathbf q}^{+} = \frac{\delta\mathbf q \otimes \hat{\mathbf q}^{-}}{|\delta\mathbf q \otimes \hat{\mathbf q}^{-}|}", size=88, color=SEE).move_to([0, -1.3, 0])))
+
+    def p_reset_4(self, t):
+        self.show([], rt=.2)
+        t.at("doesn't add any new", FadeIn(T("nothing new", 0, 1.6, 54)))
+        t.at("from one pocket", FadeIn(VGroup(*self.flow([["note"], ["address"]], -.2, [NOTE, SEE], w=3.6, size=50))))
+        t.at("are the same", FadeIn(T("the same attitude, before and after", 0, -2.0, 46, GREEN)))
+
+    def p_reset_5(self, t):
+        self.show([], rt=.2)
+        t.at("it must also stand on the left", FadeIn(tex(r"\delta\mathbf q \otimes \hat{\mathbf q}", size=116, color=GREEN).move_to([-3.4, .9, 0])), FadeIn(T("axes of the body", -3.4, -.6, 46, GREEN)))
+        t.at("On the other side", FadeIn(tex(r"\hat{\mathbf q} \otimes \delta\mathbf q", size=116, color=RED).move_to([3.4, .9, 0])), FadeIn(T("axes of the sky", 3.4, -.6, 46, RED)))
+        t.at("the most popular mistake", FadeIn(T("the most popular mistake", 0, -2.1, 50)))
+
+    def p_reset_6(self, t):
+        self.show([], rt=.2)
+        t.at("Do we have to change P", FadeIn(tex(r"\mathbf P \to\ ?", size=130, color=SEE).move_to([0, .4, 0])))
+
+    def p_reset_7(self, t):
+        self.show([], rt=.2)
+        t.at("In our course, no", FadeIn(T("P stays", 0, 1.8, 60, GREEN)))
+        t.at("sometimes to the left", FadeIn(arrow2([-.3, .3, 0], [-3.2, .3, 0], NOTE, sw=10)), FadeIn(arrow2([.3, .3, 0], [3.2, .3, 0], NOTE, sw=10)), FadeIn(T("on average: zero", 0, -.7, 48)))
+        t.at("Not everyone agrees", FadeIn(T("not everyone agrees", 0, -2.0, 48, SEE)))
+
+    def p_reset_8(self, t):
+        self.show([], rt=.2)
+        t.at("First the sun", FadeIn(VGroup(*self.flow([["sun"], ["reset"], ["magnetic", "field"], ["reset"]], .8, [SEE, NOTE, "#ff8a80", NOTE], w=2.4, size=36))))
+        t.at("nothing to do with each other", FadeIn(T("independent errors: one after the other", 0, -1.4, 46, GREEN)))
+
+    def p_reset_9(self, t):
+        self.show([], rt=.2)
+        t.at("puts the note into", FadeIn(tex(r"\hat{\mathbf q}^{+} = \delta\mathbf q \otimes \hat{\mathbf q}^{-}", size=116, color=SEE).move_to([0, 1.3, 0])))
+        t.at("empties the note", FadeIn(tex(r"\Delta\hat{\mathbf x} = \mathbf 0", size=96, color=NOTE).move_to([0, -.4, 0])))
+        t.at("on the same side", FadeIn(T("same side as in the definition", 0, -2.0, 48, GREEN)))
+
+    # ============================================================ 8 - trial
+    def p_trial_1(self, t):
+        self.show([FadeIn(sat((-4.4, .4, 0), 2.4))], rt=.4)
+        t.at("zero point four degrees", FadeIn(T("bias: 0.4° per second", 2.2, 1.6, 48, BIAS)))
+        t.at("It starts with a bias of zero", FadeIn(T("the filter thinks: 0", 2.2, .4, 48)))
+        t.at("wrong by seven degrees", FadeIn(T("attitude: 7° wrong", 2.2, -.8, 48, RED)))
+
+    def p_trial_2(self, t):
+        g, P = self.plot((0, 60), (0, 7.6), (2, 4, 6), "attitude error in degrees", (20, 40, 60))
+        n = 601
+        e = np.r_[np.linalg.norm(START), np.linalg.norm(ERR[:n, :3], axis=1)]
+        self.show([FadeIn(g), FadeIn(Dot(P(0, e[0]), radius=.15, color=RED))], rt=.4)
+        t.at("Look at the attitude error", Create(self.curve(P, np.r_[0, TIME[:n]], e, SEE, 6)), rt=2.4)
+        t.at("two arrows are enough", FadeIn(T("the first look: most of it is gone", 1.2, 1.2, 42, GREEN)))
+
+    def p_trial_3(self, t):
+        g, P = self.plot((0, 60), (-.56, .5), (), "bias estimate", (20, 40, 60), w=9.4)
+        self.show([FadeIn(g), *[FadeIn(DashedLine(P(0, b), P(60, b), color=WHITE, stroke_width=4)) for b in BETA / D]], rt=.4)
+        t.at("the three lines start to move", *[Create(self.curve(P, TIME[:601], BH[:601, j], c, 6)) for j, c in enumerate((BIAS, CLOUD, NOTE))], rt=3.0)
+        t.at("After sixteen seconds", FadeIn(DashedLine(P(16, -.56), P(16, .5), color=GREEN, stroke_width=6)), FadeIn(T("16 s", P(16, 0)[0] + .7, P(16, .46)[1], 46, GREEN)))
+        t.at("all three are right", FadeIn(T("truth", 5.0, P(0, .3)[1], 40)))
+
+    def p_trial_4(self, t):
+        self.show([], rt=.2)
+        t.at("less than a hundredth", FadeIn(T("after 200 s", 2.4, 1.6, 46)), FadeIn(self.bar(-2.4, -2.0, 3.2, RED, "gyro alone", "0.4° per s", 1.6, 42)), FadeIn(self.bar(2.4, -2.0, .08, GREEN, "with the filter", "< 0.01", 1.6, 42)))
+        t.at("forty times better", FadeIn(T("40 × better", 2.4, .5, 52, GREEN)))
+
+    def p_trial_5(self, t):
+        g, P = self.plot((0, 100), (-2.1, 2.1), (-1, 0, 1), "roll error in degrees", (50, 100))
+        n = 1001
+        s = 3 * SIGMA[:n, 0]
+        self.show([FadeIn(g), FadeIn(self.curve(P, TIME[:n], ERR[:n, 0], SEE, 5))], rt=.4)
+        t.at("its three sigma lines", *[Create(self.curve(P, TIME[:n], k * s, CLOUD, 6)) for k in (1, -1)], rt=1.4)
+        t.at("stays inside", FadeIn(T("inside, all the time", 2.4, 1.2, 44, GREEN)))
+
+    def p_trial_6(self, t):
+        self.show([], rt=.2)
+        t.at("The N E E S", FadeIn(tex(r"\varepsilon = \mathbf e^T\,\mathbf P^{-1}\,\mathbf e", size=116, color=SEE).move_to([0, 1.1, 0])))
+        t.at("the average is six", FadeIn(T("6 states: average 6", 0, -1.0, 56, GREEN)))
+
+    def p_trial_7(self, t):
+        g, P = self.plot((0, 200), (2, 11), (6,), "average NEES, 15 satellites", (100, 200))
+        self.show([FadeIn(g)], rt=.4)
+        t.at("we take fifteen", Create(self.curve(P, TIME[::5], MANY[::5], SEE, 5)), rt=2.0)
+        t.at("between four point four", FadeIn(self.zone(P, 0, 200, *BAND, GREEN, .25)), FadeIn(T("4.4 to 7.9", 3.6, -1.75, 44, GREEN)))
+        t.at("it leaves the band", FadeIn(Circle(.75, color=RED, stroke_width=7).move_to(P(194, 8.7))))
+        t.at("bad luck", FadeIn(T("150 satellites: 5.96", .9, 1.3, 46, GREEN)))
+
+    def p_trial_8(self, t):
+        g, P = self.plot((0, 60), (0, 92), (30, 60, 90), "attitude error in degrees", (20, 40, 60))
+        self.show([FadeIn(g)], rt=.4)
+        c = VGroup(*[self.curve(P, np.r_[0, TIME[:601:3] + .4], np.r_[HARD0[j], HARD[:601:3, j]], CLOUD, 4) for j in range(40)])
+        t.at("I tried forty", FadeIn(VGroup(*[Dot(P(0, h_), radius=.09, color=RED) for h_ in HARD0])), Create(c), rt=2.0)
+        t.at("about one degree", FadeIn(T("after 1 minute: all near 1°", 1.6, .6, 46, GREEN)))
+
+    def p_trial_9(self, t):
+        self.show([], rt=.2)
+        t.at("That's not guaranteed", FadeIn(T("not guaranteed", 0, 1.9, 54, RED)))
+        t.at("first order formulas", FadeIn(T("a tangent, first order", 0, 1.1, 42, GREY_A)))
+        t.at("solve Wahba's problem", FadeIn(VGroup(*self.flow([["two", "arrows"], ["Wahba"], ["MEKF"]], -.4, [SEE, WHITE, GREEN], w=3.2, size=46))))
+        t.at("With its covariance", FadeIn(T("attitude + covariance", 0, -2.0, 48, GREEN)))
+
+    def p_trial_10(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("its three sigma lines", "error inside the three sigma lines", WHITE), ("close to six", "average NEES near 6", SEE), ("a good start", "a good start from Wahba", GREEN)], 0, 1.3, 1.3, 50)
+
+    # ============================================================ 9 - drone
+    def drone(self, at, deg=0.0, k=1.0):
+        g = VGroup(Line([-1.5, 0, 0], [1.5, 0, 0], color=WHITE, stroke_width=9), RoundedRectangle(width=1.0, height=.45, corner_radius=.12, color=WHITE, fill_color=GREY_D, fill_opacity=1, stroke_width=4),
+                   *[Line([s * 1.5, 0, 0], [s * 1.5, .3, 0], color=WHITE, stroke_width=7) for s in (-1, 1)], *[Line([s * 1.5 - .6, .32, 0], [s * 1.5 + .6, .32, 0], color=GREY_B, stroke_width=8) for s in (-1, 1)])
+        return g.scale(k, about_point=ORIGIN).rotate(np.radians(deg), about_point=ORIGIN).shift(pic(at))
+
+    def p_drone_1(self, t):
+        self.show([FadeIn(self.drone((-3.4, .2), 0, 1.3))], rt=.4)
+        t.at("feels the floor", FadeIn(arrow2([-3.4, .6, 0], [-3.4, 2.4, 0], GREY_B, sw=9)))
+        t.at("the minus of it", FadeIn(arrow2([-3.4, -.2, 0], [-3.4, -2.2, 0], SEE, sw=11)), FadeIn(tex(r"\mathbf b = -\frac{\mathbf f}{|\mathbf f|}", size=80, color=SEE).move_to([3.2, 1.5, 0])))
+        t.at("Zero, zero, one", FadeIn(tex(r"\mathbf r = \begin{bmatrix}0\\0\\1\end{bmatrix}", size=68, color=MAP_).move_to([3.2, -1.2, 0])))
+
+    def p_drone_2(self, t):
+        self.show([], rt=.2)
+        t.at("from the magnetometer", FadeIn(tex(r"\mathbf b = \frac{\mathbf m_B}{|\mathbf m_B|}", size=92, color=SEE).move_to([-3.3, .5, 0])), FadeIn(T("magnetometer", -3.3, 2.1, 46)))
+        t.at("at your place", FadeIn(tex(r"\mathbf r = \frac{\mathbf m_N}{|\mathbf m_N|}", size=92, color=MAP_).move_to([3.3, .5, 0])), FadeIn(T("map of the field", 3.3, 2.1, 46)))
+        t.at("only want directions", FadeIn(T("only directions", 0, -1.8, 50)))
+
+    def p_drone_3(self, t):
+        self.show([FadeIn(self.drone((0, 1.0), 0, 1.2))], rt=.4)
+        t.at("lie to you", FadeIn(T("When does it lie?", 0, -1.2, 60, SEE)))
+
+    def p_drone_4(self, t):
+        self.show([FadeIn(self.drone((-3.4, .6), -14, 1.2))], rt=.4)
+        t.at("isn't straight down", FadeIn(DashedLine([-3.4, .2, 0], [-3.4, -2.2, 0], color=GREY_B, stroke_width=5)), FadeIn(arrow2([-3.4, .2, 0], [-4.2, -2.2, 0], RED, sw=11)))
+        t.at("isn't nine point eight one", FadeIn(tex(r"|\mathbf f| \ne 9.81\ ?", size=88, color=RED).move_to([3.2, 1.2, 0])))
+        t.at("we make sigma larger", FadeIn(T("larger sigma,", 3.2, -.4, 46, GREEN)), FadeIn(T("or skip it", 3.2, -1.1, 46, GREEN)))
+
+    def p_drone_5(self, t):
+        self.show([], rt=.2)
+        t.at("much stronger, or much weaker", FadeIn(tex(r"|\mathbf m_B| \ne |\mathbf m_N|\ ?", size=92, color=RED).move_to([0, 1.5, 0])))
+        t.at("a motor, or a car", FadeIn(T("motor, car, steel beam", 0, .1, 48)))
+        t.at("The gyro can carry us", FadeIn(T("skip it: the gyro carries us", 0, -1.4, 50, GREEN)))
+
+    def p_drone_6(self, t):
+        self.show([], rt=.2)
+        t.at("You can add an arrow", FadeIn(T("+ an arrow, − an arrow: any time", 0, .9, 50)))
+        t.at("a bit more unsure", FadeIn(T("fewer looks, less sure", 0, -.7, 50, NOTE)))
+
+    def p_drone_7(self, t):
+        self.show([], rt=.2)
+        self.rows(t, [("down comes from", "down: accelerometer", SEE), ("north comes from", "north: magnetometer", "#ff8a80"), ("check its length", "first check the length", GREEN)], 0, 1.3, 1.3, 54)
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        self.show([], rt=.2)
+        t.at("a full quaternion", FadeIn(self.address((-3.3, 1.0), 4.6, 1.8)), FadeIn(T("address", -3.3, -.6, 46, SEE)))
+        t.at("a small note", FadeIn(self.note([r"$\delta\boldsymbol\theta,\ \Delta\boldsymbol\beta"], (3.3, 1.0), 4.0, 52)), FadeIn(T("note", 3.3, -.6, 46, NOTE)))
+        t.at("only works on the note", FadeIn(T("the Kalman filter works on the note", 0, -2.0, 46)))
+
+    def p_recap_2(self, t):
+        self.show([], rt=.2)
+        for k, cue in enumerate(("the gyro carries you", "an arrow corrects you", "the note into the address")):
+            t.at(cue, FadeIn(self.ring3()[k]))
+        t.at("Carry, correct", FadeIn(self.ring3()[3:]))
+
+    def p_recap_3(self, t):
+        self.show([FadeIn(self.errs()), FadeIn(self.pts(_q))], rt=.4)
+        t.at("something about the pull", FadeIn(T("bias", 4.8, -1.4, 50, BIAS)), FadeIn(T("found", 4.8, -2.1, 50, BIAS)))
+
+    def p_recap_4(self, t):
+        self.show([], rt=.2)
+        t.at("three functions", FadeIn(self.mono("vector_meas_jacobian", 0, 1.8, 46, SEE)), FadeIn(self.mono("mekf_propagate", 0, .8, 46, GYRO)), FadeIn(self.mono("mekf_update", 0, -.2, 46, NOTE)))
+        t.at("fifteen satellites", FadeIn(T("15 satellites, a bad gyro", 0, -1.6, 48)))
+
+    def p_recap_5(self, t):
+        g, P = self.chart((-5.6, -2.2), 6.6, 4.4, (0, 4), (0, 4))
+        x = np.linspace(.2, 3.9, 60)
+        f = lambda u: .27 * u ** 2                                             # noqa: E731
+        self.show([FadeIn(g), FadeIn(self.curve(P, x, f(x), CLOUD, 8))], rt=.4)
+        t.at("a tangent", FadeIn(Line(P(1.1, f(2) - .9 * 1.08), P(3.6, f(2) + 1.6 * 1.08), color=SEE, stroke_width=8)))
+        t.at("too strong for a tangent", FadeIn(T("too strong", 3.8, .8, 50, RED)), FadeIn(T("a curve?", 3.8, .1, 50, RED)))
+
+    def p_recap_6(self, t):
+        self.show([], rt=.2)
+        t.at("No slopes", FadeIn(T("no slopes", 0, 2.1, 52)))
+        t.at("a small team of scouts", *[FadeIn(Dot([-4.4, y, 0], radius=.17, color=SEE)) for y in (.8, 0, -.8)], FadeIn(self.card(["curve"], (0, 0, 0), 2.8, 48)), *[FadeIn(arrow2([-4.0, y, 0], [-1.7, .3 * y, 0], WHITE, sw=6)) for y in (.8, 0, -.8)])
+        t.at("where they come out", *[FadeIn(arrow2([1.7, .3 * y, 0], [3.8, z, 0], WHITE, sw=6)) for y, z in ((.8, .9), (0, .1), (-.8, -.3))], *[FadeIn(Dot([4.2, z, 0], radius=.17, color=GREEN)) for z in (.9, .1, -.3)])
+        t.at("the last lecture", FadeIn(T("lecture 5: the UKF", 0, -2.2, 50, GREEN)))
