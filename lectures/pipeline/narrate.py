@@ -14,11 +14,12 @@ The narrator's voice is a file made by ``--enroll`` from a recording. It is
 personal data: it stays on the maintainer's machine or in private storage and
 never goes into a public repository. Without it, step 2 is left out.
 
-Every sentence is transcribed and compared with the script. A sentence with a
+Every sentence is transcribed and compared with the script, and its sounds are
+compared with the sounds that it should have (phones.py). A sentence with a
 difference is tried again at other speeds; what remains is listed in
 ``report.txt`` next to the pack, for a person to check.
 
-Environment: GNCLAB_KOKORO, GNCLAB_CHATTERBOX, GNCLAB_WHISPER (model folders),
+Environment: GNCLAB_KOKORO, GNCLAB_CHATTERBOX, GNCLAB_WHISPER, GNCLAB_PHONES (model folders),
 GNCLAB_NARRATOR (voice file), GNCLAB_VOICE_DIR (packs).
 """
 
@@ -36,7 +37,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(Path(__file__).resolve().parent)]
+import phones  # noqa: E402
 from gnclab import narration  # noqa: E402
 from gnclab.lecture_script import load_script  # noqa: E402
 from gnclab.paths import repo_root  # noqa: E402
@@ -48,7 +50,10 @@ SPEED = {"normal": 0.95, "plain": 0.95, "key": 0.89, "question": 0.91}
 PAUSE = {".": 0.65, "?": 1.0, "!": 0.65}          # after a sentence, inside a passage (measured in the owner's reading)
 COMMA = 0.27                                      # shortest pause at a comma (same recording)
 LEVEL = -21.0                                     # speech level of every sentence, dBFS (RMS)
-TRIES = (1.0, 0.97, 1.03, 0.94)
+SYMBOLS = 0.92                                    # pace of a sentence with symbols
+BREAK = 0.2                                       # s; longest break inside a symbol
+TRIES = ((1.0, 0.0), (1.0, 0.013), (0.93, 0.0), (1.04, 0.013), (0.96, 0.027), (0.9, 0.013))   # (pace, s of silence in front)
+SOUNDS = 0.95                                     # cost of wrong sounds in a sentence that leads to another try
 BATCH = 45.0                                      # s of speech in one run of the decoder
 SILENCE = 4299                                    # speech token of a silence
 TOKENS_MAX = 9.6                                  # s; the speech encoder reads at most 10 s at a time
@@ -59,14 +64,45 @@ TOKENS_MAX = 9.6                                  # s; the speech encoder reads 
 def spoken_text(text: str) -> str:
     """Script text with the course's symbols marked for the letter pronunciations."""
     from gnclab.lecture_anim import _ACRONYM, _KEEP, SPOKEN
-    for k, v in {**SPOKEN, "atan2": "ltrA tan two", "WMAP": "ltrW map"}.items():
+    for k, v in {**SPOKEN, "atan2": "ltrA tan two", "WMAP": "ltrW map", "N A S A": "nasa"}.items():
         text = re.sub(rf"(?<![\w-]){re.escape(k)}(?![\w-])", v, text) if k[0].isalnum() else text.replace(k, v)
     text = _ACRONYM.sub(lambda m: m[0] if m[1] in _KEEP else " ".join("ltr" + c for c in m[1]) + ("s" if m[2] else ""),
                         text)
+    text = re.sub(r"\b(in|the|a|no|of|any|its|their) use\b", r"\1 usage_", text)      # the noun, with a sharp s
     text = re.sub(r"\b(angle|cosine|sine|tangent) a\b", r"\1 ltrA", text)
     text = re.sub(r"\bof a(?=[.,?])", "of ltrA", text)               # "R three of a."
     text = re.sub(r"\b(?!(?:I|A)\b)([A-Z])\b", r"ltr\1", text)       # any other single capital
-    return re.sub(r"\bA(?= ltr| [,.])", "ltrA", text)                # "A B N"
+    text = re.sub(r"(?<=[\w,] )A\b", "ltrA", text)                   # a capital A inside a sentence is a matrix
+    text = re.sub(r"(?<![\w'])([b-hj-z])(?![\w'])", r"ltr\1", text)  # vectors and components: r, x, u
+    text = re.sub(rf"\bA(?= ltr|[,.]| (?:{AFTER_A})\b)", "ltrA", text)   # "A B N", "A times x"
+    return re.sub(r"\b(ltr[A-Z]) I\b", r"\1 ltrI", text)            # "E C I"
+
+
+# Words after a matrix A at the start of a sentence. Before other words, "A" is the article.
+AFTER_A = "is|times|transpose|inverse|minus|plus|equals|and|hat|dot|delta|has"
+# Letters that belong together as a word. Other capitals in a row are a symbol with its frames ("A B N").
+ACRONYMS = set("ECI ECEF TEME SGP TLE UTC UT TAI TT NASA LVLH GPS RSW RAAN PQW GMST WGS RIC ERS JPL APA NEES NIS "
+               "TL QR DCM EKF UKF MEKF GNC ADCS IMU GNSS LQR PID".split())
+FRAMES = re.compile(r"\bltr[A-Z](?: ltr[A-Za-z]\b)+")
+FIRST_VOWEL = tuple("ltr" + c for c in "AEFHILMNORSXaefhilmnorsx")
+QUIET = {"in", "of", "to", "and", "for", "by", "is", "from", "at", "on", "as", "or", "than", "with"}
+
+
+def symbol_breaks(text: str) -> str:
+    """"~" between the letters of a matrix with its frames, and after the last one.
+
+    Without it, the voice runs them together: "A B N times r" came out as "A B and times r"."""
+    def split(m):
+        letters = m[0].replace("ltr", "").split()
+        if "".join(letters) in ACRONYMS:
+            return m[0]
+        if not re.search(r" ltr[A-Z]", m[0]):         # "Q c", "A x": two letters that belong together
+            return m[0]
+        rest = text[m.end():]
+        before = "~ " if re.search(r"\bit $", text[:m.start()]) else ""
+        after = "~" if re.match(r" (?!transpose|inverse|hat|dot)\w", rest) else ""
+        return before + re.sub(r" (?=ltr[A-Z])", "~ ", m[0]) + after
+    return FRAMES.sub(split, text).replace(" ~", "~")
 
 
 def split_sentences(text: str) -> list[str]:
@@ -125,30 +161,72 @@ class Speaker:
         d = Path(os.environ.get("GNCLAB_KOKORO", BUILD / "kokoro"))
         self.k = Kokoro(str(d / "model.onnx"), str(d / "voices.npz"))
         self.style = self.k.get_voice_style(BASE_VOICE)
-        self.lex = {k.lower(): v for k, v in {**LEXICON, **MORE_WORDS}.items()}
-        self.rx = re.compile(r"\b(%s)\b" % "|".join(sorted(map(re.escape, self.lex), key=len, reverse=True)), re.I)
+        many = {k + "s": v + ("ɪz" if v[-1] in "sʃ" else "s" if v[-1] == "f" else "z") for k, v in LEXICON.items() if k.startswith("ltr")}
+        self.lex = {k.lower(): v for k, v in {**LEXICON, **many, **MORE_WORDS}.items()}     # many: "DCMs"
+        self.rx = re.compile(r"\b(%s)('s)?(?!\w)" % "|".join(sorted(map(re.escape, self.lex), key=len, reverse=True)), re.I)
         self._tighten, self._nasal = tighten_tail, nasal_sibilant_end
 
-    def phonemes(self, text: str) -> str:
-        out, pos = [], 0
+    def _between(self, text: str, before: bool, after: str) -> str:
+        """Phonemes of the words between two words of the lexicon."""
+        if not text.strip():
+            return ""
+        ipa, words = self.k.tokenizer.phonemize(text).strip().split(" "), text.split()
+        if len(ipa) == len(words):                    # at a cut, espeak stresses the small words
+            for k in ({0} if before else set()) | ({len(words) - 1} if after else set()):
+                if words[k] in QUIET:
+                    ipa[k] = ipa[k].replace("ˈ", "").replace("ˌ", "")
+            if after.startswith(FIRST_VOWEL) and words[-1].lower() == "the":
+                ipa[-1] = "ðɪ"
+        return " ".join(ipa)
+
+    def phonemes(self, text: str, mark: bool = False) -> str:
+        """espeak phonemes. mark: letters of symbols in braces (for the check in phones.py)."""
+        out, pos, before = [], 0, False
         for m in self.rx.finditer(text):
-            out += [self.k.tokenizer.phonemize(text[pos:m.start()]) if text[pos:m.start()].strip() else "",
-                    self.lex[m[1].lower()]]
-            pos = m.end()
-        out.append(self.k.tokenizer.phonemize(text[pos:]) if text[pos:].strip() else "")
-        return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(x.strip() for x in out if x.strip()))
+            ipa = self.lex[m[1].lower()]
+            if m[2]:                                  # "Euler's"
+                ipa += "ɪz" if ipa[-1] in "sʃʒz" else "s" if ipa[-1] in "ptkf" else "z"
+            out += [self._between(text[pos:m.start()], before, m[1]), f"{{{ipa}}}" if mark and m[1].startswith("ltr") else ipa]
+            pos, before = m.end(), True
+        out.append(self._between(text[pos:], before, ""))
+        return re.sub(r"\s+([.,;:!?~])", r"\1", " ".join(x.strip() for x in out if x.strip()))
+
+    def spoken(self, sentence: str) -> str:
+        """What Kokoro reads: its own phone set, and a comma at every break of a symbol."""
+        parts = symbol_breaks(spoken_text(sentence)).split("~")
+        ipa = ", ".join(self.phonemes(x) for x in parts)
+        for a, b in KOKORO:
+            ipa = ipa.replace(a, b)
+        return ipa
 
     def say(self, sentence: str, tone: str, factor: float) -> np.ndarray:
-        ph = self.phonemes(spoken_text(sentence))
-        a, sr = self.k.create(ph, self.style, speed=SPEED[tone] * factor, is_phonemes=True)
+        ph, text = self.spoken(sentence), spoken_text(sentence)
+        slow = SYMBOLS if re.search(r"\bltr", text) else 1.0
+        a, sr = self.k.create(ph, self.style, speed=SPEED[tone] * factor * slow, is_phonemes=True)
         assert sr == SR
-        return a if self._nasal(ph) else self._tighten(a)
+        a = a if self._nasal(ph) else self._tighten(a)
+        if "~" in symbol_breaks(text) and "," not in sentence:
+            for p, q in quiet_runs(a)[::-1]:          # a break inside a symbol is short
+                if q - p > BREAK * SR:
+                    a = np.concatenate([a[:p + int(BREAK * SR / 2)], a[q - int(BREAK * SR / 2):]])
+        return a
+
+
+# espeak phones -> the phone set that Kokoro was trained with (hexgrad/misaki, espeak.py)
+KOKORO = (("aɪ", "I"), ("aʊ", "W"), ("dʒ", "ʤ"), ("eɪ", "A"), ("tʃ", "ʧ"), ("ɔɪ", "Y"), ("oʊ", "O"), ("ɜːɹ", "ɜɹ"),
+          ("ɜː", "ɜɹ"), ("ɪə", "iə"), ("əl", "ᵊl"), ("ɚ", "əɹ"), ("ɐ", "ə"), ("ɾ", "T"), ("ʔn", "tᵊn"), ("ʔ", "t"), ("ː", ""))
 
 
 # Words that Kokoro's phonemizer gets wrong in the new scripts (IPA).
 MORE_WORDS: dict[str, str] = {
     "yaw": "jˈɔː",                                          # the recogniser hears "your" at times: the same sound
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
+    "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",
+    "inclinations": "ˌɪnklɪnˈeɪʃənz", "residual": "ɹᵻzˈɪdʒuːəl", "residuals": "ɹᵻzˈɪdʒuːəlz",
+    "Lagrange": "ləɡɹˈɑːnʒ", "Legendre": "ləʒˈɑːndɹə", "Johannes": "joʊhˈɑːnəs", "Leonhard": "lˈeɪənhɑːɹt",
+    "Wilhelm": "vˈɪlhɛlm", "Palermo": "pəlˈɛɹmoʊ",
+    "use": "jˈuːz", "uses": "jˈuːzᵻz", "usage_": "jˈuːs", "lives": "lˈɪvz",
+    "nasa": "nˈæsə", "Es": "ˈiːz",                           # "T L Es"
     "Runge": "ɹˈʊŋɡə", "Runge Kutta": "ɹˈʊŋɡə kˈʊtɑː",      # without the g it was heard as "Ruma"
 }
 
@@ -260,18 +338,20 @@ def level(a: np.ndarray) -> np.ndarray:
 class Studio:
     def __init__(self, voice_file: Path | None):
         self.speaker, self.listener = Speaker(), Listener()
+        self.ear = phones.Ear(os.environ.get("GNCLAB_PHONES", BUILD / "phones"))
         self.narrator = Narrator(voice_file) if voice_file else None
         self.tag = hashlib.sha1(Path(voice_file).read_bytes()).hexdigest()[:8] if voice_file else BASE_VOICE
         self.cache = BUILD / "narration-sentences"
         self.cache.mkdir(parents=True, exist_ok=True)
 
     def _file(self, s: str, tone: str) -> Path:
-        key = hashlib.sha1(f"n1|{self.tag}|{BASE_VOICE}|{SPEED[tone]}|{COMMA}|{LEVEL}|{TRIES}|"
-                           f"{self.speaker.phonemes(spoken_text(s))}".encode()).hexdigest()[:16]
+        key = hashlib.sha1(f"n2|{self.tag}|{BASE_VOICE}|{SPEED[tone]}|{COMMA}|{LEVEL}|{SYMBOLS}|{BREAK}|{TRIES}|{SOUNDS}|"
+                           f"{self.speaker.spoken(s)}".encode()).hexdigest()[:16]
         return self.cache / f"{key}.npz"
 
-    def clips(self, sents: list[str], tone: str, factor: float) -> list[np.ndarray]:
-        out = [widen_commas(trim(self.speaker.say(s, tone, factor)), s) for s in sents]
+    def clips(self, sents: list[str], tone: str, how=TRIES[0]) -> list[np.ndarray]:
+        first = np.zeros(int(how[1] * SR), np.float32)       # moves the grid of the speech encoder a little
+        out = [np.concatenate([first, widen_commas(trim(self.speaker.say(s, tone, how[0])), s)]) for s in sents]
         if self.narrator:
             groups, left = [[]], BATCH
             for a in out:
@@ -283,16 +363,24 @@ class Studio:
             out = [trim(b) for g in groups for b in self.narrator.convert(g)]
         return [level(a) for a in out]
 
-    def retry(self, s: str, tone: str, best):
-        """Other speeds for a sentence that was not understood. Keeps the best one."""
-        for factor in TRIES[1:]:
-            a = self.clips([s], tone, factor)[0]
-            heard = self.listener.hear(a)
-            probs = self.listener.problems(s, a, heard)
-            if len(probs) < len(best[2]):
-                best = (a, heard, probs)
-            if not probs:
+    def judge(self, s: str, a: np.ndarray, heard) -> tuple[float, list[str]]:
+        """(cost, problems) of a spoken sentence: wrong words and wrong sounds."""
+        words = self.listener.problems(s, a, heard)
+        want = phones.wanted(self.speaker.phonemes(spoken_text(s), mark=True))
+        cost, errors = phones.compare(want, self.ear.hear(to16k(a)))
+        return cost + len(words), words + ([f"sounds {cost:.1f}: " + " ".join(errors)] if cost > SOUNDS and errors else [])
+
+    def retry(self, sents: list[str], tone: str, best: list) -> list:
+        """Other takes of the sentences that have a problem. Keeps the best one of each."""
+        for how in TRIES[1:]:
+            todo = [k for k, b in enumerate(best) if b[2]]
+            if not todo:
                 break
+            for k, a in zip(todo, self.clips([sents[k] for k in todo], tone, how)):
+                heard = self.listener.hear(a)
+                cost, probs = self.judge(sents[k], a, heard)
+                if cost < best[k][3]:
+                    best[k] = (a, heard, probs, cost)
         return best
 
     def passage(self, text: str, tone: str):
@@ -301,7 +389,7 @@ class Studio:
         files = [self._file(s, tone) for s in sents]
         new = [k for k, f in enumerate(files) if not f.exists()]
         if new:
-            for k, a in zip(new, self.clips([sents[k] for k in new], tone, TRIES[0])):
+            for k, a in zip(new, self.clips([sents[k] for k in new], tone)):
                 np.savez(files[k], a=a.astype(np.float32), heard="", problems="[]")
         got = [np.load(f, allow_pickle=False) for f in files]
         parts, at, t = [], [], 0.0
@@ -313,14 +401,15 @@ class Studio:
             t = sum(map(len, parts)) / SR
         if new:                       # listen to the whole passage: one run, and the context prevents false alarms
             words = self.listener.hear(np.concatenate(parts))
+            best = []
             for k in new:
                 a, x = got[k]["a"], at[k]
                 y = x + len(a) / SR
                 heard = [(w, max(0.0, p - x), max(0.0, q - x)) for w, p, q in words if x - 0.3 < (p + q) / 2 < y + 0.3]
-                best = (a, heard, self.listener.problems(sents[k], a, heard))
-                if best[2]:
-                    best = self.retry(sents[k], tone, best)
-                np.savez(files[k], a=best[0].astype(np.float32), heard=json.dumps(best[1]), problems=json.dumps(best[2]))
+                cost, probs = self.judge(sents[k], a, heard)
+                best.append((a, heard, probs, cost))
+            for k, (a, heard, probs, _) in zip(new, self.retry([sents[k] for k in new], tone, best)):
+                np.savez(files[k], a=a.astype(np.float32), heard=json.dumps(heard), problems=json.dumps(probs))
             return self.passage(text, tone)
         times, probs = [], []
         for s, d, x in zip(sents, got, at):

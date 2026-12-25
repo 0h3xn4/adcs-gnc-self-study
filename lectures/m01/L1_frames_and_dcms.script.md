@@ -96,7 +96,7 @@ Begin with the first body axis, b one. The spacecraft turned by thirty degrees, 
 We want the first number in B, which is the shadow of our arrow r on b one. That is the dot product of the two, and now we know both of them in N components. So multiply them entry by entry, and add. Zero point eight seven times zero point six is zero point five two. One half times zero point eight is zero point four. Zero times zero point nine is nothing. Together that makes zero point nine two.
 
 [build.4 | normal | -]
-And there it is. Zero point nine two is the number we read from the picture a minute ago. But this time we didn't need the picture. We only needed to know how b one lies in the frame N.
+And there it is. Zero point nine two is the number we got from the picture a minute ago. But this time we didn't need the picture. We only needed to know how b one lies in the frame N.
 
 [build.5 | normal | -]
 Now do the same with b two. It has turned away from n two, back over n one, so its first shadow is negative. Its shadows are minus one half, zero point eight seven and zero. The dot product with our arrow gives zero point three nine. And b three is still the vertical axis, so its shadows are zero, zero, one, and it simply returns zero point nine.
