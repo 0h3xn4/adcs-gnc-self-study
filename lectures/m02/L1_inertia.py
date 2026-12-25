@@ -727,16 +727,6 @@ class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
         t.at("It gets carried around", Create(Arc(radius=np.linalg.norm(S.at(*S.pan) - c), start_angle=-0.15, angle=0.85, arc_center=c, color=VEC, stroke_width=6)))
         t.at("what the distance does", FadeIn(DashedLine(c, S.at(*S.pan), color=VEC, stroke_width=6)), FadeIn(txt("what does the distance do?", 36, VEC).move_to([3.2, -2.3, 0])))
 
-    def horse(self, a, o, R=1.9):
-        def make():
-            q = a.get_value()
-            p = flat(o, R, q)
-            h = q + PI / 2                                         # it looks along the circle
-            b = VGroup(Ellipse(width=1.0, height=0.42, color="#a9744f", fill_color="#a9744f", fill_opacity=1, stroke_width=2),
-                       Triangle(color="#a9744f", fill_color="#a9744f", fill_opacity=1, stroke_width=1).scale(0.22).rotate(-PI / 2).move_to([0.6, 0, 0]))
-            return b.rotate(h, about_point=ORIGIN).shift(p)
-        return always_redraw(make)
-
     def p_shift_2(self, t):
         o = np.array([-3.2, -0.2, 0])
         a = ValueTracker(0)
