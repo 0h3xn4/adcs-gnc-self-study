@@ -227,7 +227,7 @@ H moves in the direction of the torque arrow, and not in the direction of the fo
 ## stiff | 7 · What the spin buys, and what it costs
 
 [stiff.1 | normal | -]
-Now we use this for a satellite. In orbit, there are always small torques, from the thin air, from sunlight, from gravity. Say zero point zero one newton metres. That's tiny. It acts for one hundred seconds, across the axis.
+Now we use this for a satellite. In orbit, there are always small torques, from the thin air, from sunlight, from gravity. Say zero point zero one newton metres. That's very small. It acts for one hundred seconds, across the axis.
 
 [stiff.2 | normal | -]
 First, a satellite that doesn't spin. Its moment is ten. The torque makes it turn faster and faster, and after one hundred seconds, that's five radians. That's almost three hundred degrees. It has nearly turned over completely, from a torque that you wouldn't even feel with your hand.

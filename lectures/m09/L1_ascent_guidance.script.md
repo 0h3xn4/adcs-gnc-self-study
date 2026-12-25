@@ -214,7 +214,7 @@ There are three traps, and you'll meet them in the notebook. The first one. A hu
 And now the second one. Newton can jump too far, and then he wants a flight with a negative time. So check every step. If it makes things worse, take only half of it, and if you need to, half of that again.
 
 [aim.12 | normal | -]
-The third trap. Your tiny turn of the knob changes the result only a tiny bit. If your simulation is sloppy, its own errors are larger than this change, and your slopes are nonsense. So simulate much more exactly than you want to aim.
+And the third one. Your tiny turn of the knob changes the result only a tiny bit. If your simulation is sloppy, its own errors are larger than this change, and your slopes are nonsense. So simulate much more exactly than you want to aim.
 
 [aim.13 | normal | NASA TN D-6846, p. 14]
 And here's our flight. Thirty nine degrees at the start, seven at the end. We arrive exactly at twenty kilometres, after seven minutes and nineteen seconds. The plan of Apollo eleven had nearly the same target, and it said seven minutes and eighteen. Our flat little Moon isn't so bad.

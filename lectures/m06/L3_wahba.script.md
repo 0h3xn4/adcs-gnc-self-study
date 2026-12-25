@@ -23,7 +23,7 @@ After this lecture, you can find an attitude from two arrows. You can find the b
 ## pairs | Two lists of arrows
 
 [pairs.1 | normal | M&C §5.1, p. 184]
-Let's say exactly what we have. The satellite measures a direction, for example the direction to the sun. That's an arrow with three numbers, in the axes of the body. We only care about the direction, so we give every arrow the length one. We call it b.
+Let's say exactly what we have. The satellite measures a direction, for example the direction to the sun. That's an arrow with three numbers, in the axes of the body. We only care about the direction, so we give every arrow the length one. Its name is b.
 
 [pairs.2 | normal | M&C §5.1, p. 184]
 And for the same arrow, we have a second list of numbers. An almanac tells us where the sun is today, in the axes of the reference frame. We call this one r. So it's one real arrow in the sky, but it's written down twice. Once by the satellite, and once by the map.

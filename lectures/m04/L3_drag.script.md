@@ -187,7 +187,7 @@ The drag points against the motion. So this product is always negative. At each 
 By the way, that's a great test for your code. You compute the energy of the orbit before and after. And you add up the dot product along the way. If the two don't match, there's a mistake in your force.
 
 [energy.5 | normal | Vallado §9.6.2, p. 676]
-And what does less energy mean for the orbit? You know this formula since Module three. The energy is minus mu over two a. If the energy falls, it gets more negative. Then a has to become smaller.
+And what does less energy mean for the orbit? You know this formula since Module three. The energy is minus mu over two a. If the energy falls, it gets more negative. Then the size a has to become smaller.
 
 [energy.6 | normal | Vallado §9.6.2, p. 675]
 So the orbit shrinks. Not in one big drop, but in a long spiral, a tiny bit lower with each turn. And because each turn is lower, there's more air. So the next step down is a bit larger.

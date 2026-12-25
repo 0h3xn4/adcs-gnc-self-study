@@ -41,7 +41,7 @@ Let's take the simplest thing that moves, a cart on a rail. We describe it with 
 We put p and v into one column, the state x. Then the rule fits into one matrix, and we call it A. The first row says, the change of p is v. The second row says, the change of v is zero. So x dot is A times x.
 
 [film.6 | normal | M&C §12.1.3, p. 435, Eq. (12.44)]
-Now somebody pushes. It could be a motor, or a thruster. This is the command that you know about, because you gave it. We call it u. And a matrix B says where it goes in. For our cart, it changes the speed, and not the place.
+Now somebody pushes. It could be a motor, or a thruster. This is the command that you know about, because you gave it. We call it u. And a matrix called B tells you where it goes in. For our cart, it changes the speed, and not the place.
 
 [film.7 | normal | NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.18)]
 And then there's what you don't know. The wind. We call it w. And a matrix G says where the wind goes in. That's also the speed. A gust can't move the cart from here to there in no time. It can only push.

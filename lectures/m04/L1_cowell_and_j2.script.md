@@ -53,7 +53,7 @@ Twenty one kilometres out of more than six thousand. Why should a satellite care
 Because it never stops. The belt pulls in every second, on every turn, and a low satellite makes more than fifteen turns per day. A tiny push that comes back again and again can add up to something large. After one day, we were eleven hundred kilometres off.
 
 [miss.9 | normal | -]
-To be honest, that number depends on the start. In our example, the satellite starts above the equator. If I start the same circle farther north, the difference after one day is only about three hundred kilometres. But it's never small enough to forget.
+To be honest, that number depends on where you start. In our example, the satellite starts above the equator. If I start the same circle farther north, the difference after one day is only about three hundred kilometres. But it's never small enough to forget.
 
 [miss.10 | key | Vallado §8.2, p. 519; §8.6.2, p. 551]
 So the point is only the beginning. Close to the Earth, the largest correction is the thick equator, and the next one is the air.

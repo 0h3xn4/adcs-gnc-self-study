@@ -788,7 +788,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([], rt=.1)
         t.at("What do I want", FadeIn(self.block("want", (-4.2, 1.2), GREEN, 3.0, 1.3, 52)))
         t.at("What do I have", FadeIn(self.block("have", (0, 1.2), WAY, 3.0, 1.3, 52)), FadeIn(T("−", -2.1, 1.2, 60)))
-        t.at("want minus have", FadeIn(T("=", 2.1, 1.2, 60)), FadeIn(self.block("kick", (4.2, 1.2), KICK, 3.0, 1.3, 52)))
+        t.at("what I want, minus", FadeIn(T("=", 2.1, 1.2, 60)), FadeIn(self.block("kick", (4.2, 1.2), KICK, 3.0, 1.3, 52)))
         t.at("between the two arrows", FadeIn(tex(r"\Delta\mathbf v = \mathbf v_{\text{want}} - \mathbf v_{\text{have}}", size=96).move_to([0, -.9, 0])))
 
     def p_arrow_6(self, t):

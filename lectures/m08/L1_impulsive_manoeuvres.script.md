@@ -259,7 +259,7 @@ But now, something goes wrong on the way. We're in the middle of the climb, and 
 That's the trap. At this point, we have seven point seven seven kilometres per second, and the circle here needs six point six seven. The difference is only one point one. But we aren't flying along the circle. We're flying up, by twenty two degrees.
 
 [arrow.5 | normal | Vallado §6.3, p. 321, Eq. (6-2)]
-So we do it with arrows, in three steps. What do I want? What do I have? And then, want minus have. The kick is the difference between the two arrows, not between the two lengths.
+So we do it with arrows, in three steps. What do I want? What do I have? And then, I take what I want, minus what I have. The kick is the difference between the two arrows, not between the two lengths.
 
 [arrow.6 | normal | -]
 What do I want? A circle through this point. Its speed follows from the distance. Its direction lies in the plane of the orbit, it's at a right angle to the line to the Earth, and it goes the same way around. How you build this direction from the two arrows that you have, that's a task for you.

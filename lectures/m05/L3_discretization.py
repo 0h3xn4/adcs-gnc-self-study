@@ -281,7 +281,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([FadeIn(self.rail(-1.6)), FadeIn(self.cart(.5, -1.6))], rt=.4)
         t.at("somebody pushes", FadeIn(arrow2([-2.6, -1.0, 0], [-.4, -1.0, 0], CMD, sw=10)))
         t.at("We call it u", FadeIn(tex(r"\mathbf u", size=76, color=CMD).move_to([-3.1, -1.0, 0])), FadeIn(T("the command: you know it", 0, 2.3, 44, CMD)))
-        t.at("a matrix B", FadeIn(tex(r"\mathbf B = \begin{bmatrix}0\\ 1\end{bmatrix}", size=72, color=CMD).move_to([-2.4, .8, 0])))
+        t.at("a matrix called B", FadeIn(tex(r"\mathbf B = \begin{bmatrix}0\\ 1\end{bmatrix}", size=72, color=CMD).move_to([-2.4, .8, 0])))
         t.at("and not the place", FadeIn(T("place: no", 1.4, 1.2, 40, GREY_A)), FadeIn(T("speed: yes", 1.4, .45, 40, CMD)))
 
     def p_film_7(self, t):

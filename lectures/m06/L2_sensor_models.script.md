@@ -251,7 +251,7 @@ Nothing at all. Up stays up. You can turn around the arrow as much as you want, 
 There's another weak point. If the drone brakes or climbs, then the push isn't straight up any more. Simple filters just treat this as extra noise. In our course, we do a small check. If the length of the arrow isn't close to nine point eight one, something else is pushing, and we trust it less.
 
 [floor.10 | normal | -]
-But the check isn't perfect. If the drone speeds up with three metres per second squared, the arrow leans by seventeen degrees. But it gets only a little longer, from nine point eight one to ten point two six. So be strict with it.
+But the check isn't perfect. If the drone speeds up with three metres per second squared, the arrow leans by seventeen degrees. But it gets only a little longer, from nine point eight one to ten point two six. So be strict here.
 
 [floor.11 | key | Solà 2017, §5.3.1, p. 55, Eq. (231); M&C §5.1, p. 184]
 The accelerometer feels the floor, and not gravity. When you're calm, it gives you roll and pitch. It never gives you yaw.
