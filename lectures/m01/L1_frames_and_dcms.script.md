@@ -27,7 +27,7 @@ Let me show you where this sits in the course. This is lesson one of Module one.
 You need three things from school or university. You should know what a vector is, how to take a dot product, and how to multiply a matrix by a vector. If the dot product is a bit rusty, don't worry. We will go through it again when we need it.
 
 [open.9 | key | -]
-By the end, you will be able to do four things. Explain what the attitude matrix does to a set of numbers. Read directly from the matrix where each spacecraft axis points. Build the matrix for a simple turn, and combine several turns in the right order. And describe any attitude as one single turn about one axis.
+By the end, you will be able to do four things. Explain what the attitude matrix does to a set of numbers. Read directly from the matrix where each body axis points. Build the matrix for a simple turn, and combine several turns in the right order. And describe any attitude as one single turn about one axis.
 
 ## frames | 1 · What is a reference frame?
 
@@ -35,7 +35,7 @@ By the end, you will be able to do four things. Explain what the attitude matrix
 Let's start with a word we have already used without explaining it. I said the camera measures along the spacecraft's own axes. A set of axes like that is called a reference frame.
 
 [frames.2 | normal | M&C §2.4, p. 24]
-In three dimensions, a frame is three arrows. Each arrow has length one, and each is perpendicular to the other two. That is all it is. You can picture the corner of a room, where two walls meet the floor. The three edges that run out of that corner make a frame.
+In three dimensions, a frame is three arrows. Each arrow has length one, and each is perpendicular to the other two. That is all it is. Picture the corner of a room, where two walls meet the floor. The three edges that run out of that corner make a frame.
 
 [frames.3 | normal | M&C §2.5, pp. 30–31]
 There is one more rule, and it is about the order of the arrows. Point the fingers of your right hand along the first axis, and curl them towards the second. Your thumb now points along the third axis. A frame that passes this test is called right-handed, and every frame in this course is right-handed.
@@ -137,7 +137,7 @@ The columns tell the story from the other side. Column one collects the shadows 
 Now try it yourself. The solar panels on this spacecraft face along b two. Which part of the matrix tells you where they point in space, and what does it say?
 
 [read.6 | normal | -]
-It is row two, because row two is b two. It reads minus one half, zero point eight seven, zero. So the panels face mostly along n two, and partly backwards along n one. If you know where the Sun is in N, you can now tell whether they get any light.
+Row two is b two, so that is the row you need. It reads minus one half, zero point eight seven, zero. So the panels face mostly along n two, and partly backwards along n one. If you know where the Sun is in N, you can now tell whether they get any light.
 
 [read.7 | key | -]
 The rows of A B N are the body axes, written in N. The columns are the reference axes, written in B. If you remember only one thing about this matrix, remember the rows.
