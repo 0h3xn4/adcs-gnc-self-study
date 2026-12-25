@@ -1,1622 +1,1203 @@
-"""m02.L3 - Axisymmetric torque-free motion (animated lecture).
+"""m02.L3 - Axisymmetric torque-free motion: the pictures.
 
-Built on the approved M01 lectures and M02 L1-L2 (same layout grid, helpers and colours):
+The words are in L3_axisymmetric.script.md. Each method ``p_<chapter>_<n>``
+draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
+All motions are numerical integrations (``free_spin``).
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+Examiner rule: this lecture does not show the body nutation rate in terms of
+the moments (derivation D5), the precession rate (D6), the relation between the
+two rates (exercise), the order of the three rotations of the exact solution
+(exercise), why b3, omega and H lie in one plane, which of the two angles is
+larger for a coin (so omega is never drawn together with H for the coin, and
+the cones are drawn for the pencil only), or where the thruster of the last
+question moves the axis.
 
-Rules kept by the code (as in M01 L1-L3 and M02 L1):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy / scipy from the same values the
-  narration uses (asserted below); every motion on screen is a numerical
-  integration of Euler's equations and the kinematics dA/dt = -[w x] A;
-- after every animation a layout check reports content outside the grid,
-  text below the phone minimum sizes and lines thinner than 4.
-
-Examiner rule: this lecture does not show or say the body nutation rate in
-terms of the moments (derivation D5), the precession rate (derivation D6), the
-relation between the spin rate about b3 and lambda (lesson exercise), the
-order of the three rotations in the closed-form attitude (lesson exercise and
-grader), how the grader checks it, why b3, omega and H are coplanar
-(check-yourself 1), which of the two angles to b3 is larger for an oblate body
-(check-yourself 2; no angle between omega and b3 is labelled or computed, and
-omega is drawn together with H and b3 only for the prolate body: the oblate body
-in space and the oblate cones would show the answer by their geometry), or
-where a thruster push moves the spin axis (check-yourself 3; the direction rule
-is not stated). It names them instead. No rate value is printed; the motions
-are shown sped up where noted.
-
-Course conventions (lesson L3; M&C write J_t, J_3 for I_t, I_a and L for the
-torque): I = diag(I_t, I_t, I_a), b3 the symmetry axis; dw1/dt = -lambda w2,
-dw2/dt = lambda w1, lambda > 0 = right-handed about +b3 seen in B
-(M&C's body nutation rate w_p = -lambda); w = phidot h_hat + psidot b3;
-cos(theta) = I_a w3 / |H| (M&C Eqs. 3.106-3.107). Every cited narration block
-is listed in L3_axisymmetric.sources.md.
+Conventions: b3 is the symmetry axis, lambda > 0 is right-handed about +b3
+(M&C's body nutation rate has the opposite sign), passive A_BN.
+Sources: L3_axisymmetric.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
-from scipy.integrate import solve_ivp
-
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
+from scipy.spatial import ConvexHull
 
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_kit import *
 
+# ---------------------------------------------------------------------------- numbers
+STEP = .02
+I_C, W_C = np.diag([10., 10, 18]), np.array([.6, 0, .5])          # the coin
+I_P, W_P = np.diag([10., 10, 4]), np.array([.4, 0, .5])           # the pencil
+_, WC, AC = free_spin(I_C, W_C, 60, STEP, align=2)                # H along n3
+_, WP, AP = free_spin(I_P, W_P, 90, STEP, align=2)
 
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
 
+def between(a, b):
+    return np.degrees(np.arccos(np.clip(unit(a) @ unit(b), -1, 1)))
 
-GREYN = GREY_B                    # transverse body axes b1, b2
-B3C = GREEN                       # symmetry axis b3 and the body cone
-OM = YELLOW                       # omega
-HC = "#58c4dd"                    # angular momentum H and the space cone (the course's BLUE accent)
-WP = RED                          # transverse part omega_perp, and the torque in chapter 5
-W2C = ORANGE                      # omega_2 in the rate plot (omega_1 is red)
-C1, C2, C3 = RED, GREEN, "#58c4dd"   # lesson-2 colours (minor, intermediate, major), recap thumbnails only
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-
-
-# ----------------------------------------------------------------------------
-# math (numpy / scipy only)
-# ----------------------------------------------------------------------------
-
-def skew(e):
-    return np.array([[0, -e[2], e[1]], [e[2], 0, -e[0]], [-e[1], e[0], 0]], float)
-
-
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
-
-
-def r2(x, nd=2):
-    return float(np.round(x, nd)) + 0.0
-
-
-def R2(a):
-    """Passive rotation about axis 2 (M&C Eq. 2.110 form)."""
-    c, s = np.cos(a), np.sin(a)
-    return np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]], float)
-
-
-def run(I, w0, A0, tend):
-    """Torque-free rigid body: dA/dt = -[w x] A (M&C Eq. 3.3), I dw/dt = -w x (I w) (Eq. 3.81)."""
-    I = np.asarray(I, float)
-
-    def f(t, y):
-        A = y[:9].reshape(3, 3)
-        w = y[9:]
-        return np.concatenate([(-skew(w) @ A).ravel(), -np.cross(w, I * w) / I])
-    return solve_ivp(f, (0, tend), np.concatenate([A0.ravel(), w0]), rtol=1e-11, atol=1e-12, dense_output=True)
-
-
-# --- the two example bodies (It, It, Ia) in kg m^2 --------------------------------
-IT = 10.0
-IA_OB, IA_PR = 18.0, 4.0                 # oblate (coin), prolate (pencil)
-I_OB = np.array([IT, IT, IA_OB])
-I_PR = np.array([IT, IT, IA_PR])
-for _I in (I_OB, I_PR):                 # both are possible inertias (triangle inequality, lesson 1)
-    _s = np.sort(_I)
-    assert _s[2] <= _s[0] + _s[1]
-assert IA_OB > IT > IA_PR
-
-W_OB = np.array([0.6, 0.0, 0.5])         # rad/s, the worked example (spoken: 0.6 and 0.5)
-W_PR = np.array([0.4, 0.0, 0.5])         # rad/s, the pencil (no number shown)
-H_OB = I_OB * W_OB
-HN_OB = np.linalg.norm(H_OB)
-COS_TH = IA_OB * W_OB[2] / HN_OB          # M&C Eq. (3.106)
-TH_OB = np.arccos(COS_TH)
-assert np.allclose(H_OB, [6, 0, 9]) and r2(HN_OB) == 10.82 and r2(COS_TH) == 0.83 and r2(np.degrees(TH_OB), 1) == 33.7
-assert np.isclose(np.sin(TH_OB), IT * np.hypot(W_OB[0], W_OB[1]) / HN_OB)        # Eq. (3.107)
-
-
-def setup(I, w0):
-    """Initial attitude with H along n3, so the inertial frame has its third axis on H."""
-    H = I * w0
-    th = np.arccos(I[2] * w0[2] / np.linalg.norm(H))
-    A0 = R2(-th)
-    assert np.allclose(A0.T @ unit(H), [0, 0, 1])                                # H_N = |H| n3
-    return A0, th
-
-
-A0_OB, _ = setup(I_OB, W_OB)
-A0_PR, TH_PR = setup(I_PR, W_PR)
-T_END = 60.0
-SOL_OB = run(I_OB, W_OB, A0_OB, T_END)
-SOL_PR = run(I_PR, W_PR, A0_PR, T_END)
-
-
-def state(sol, I, t):
-    y = sol.sol(t)
-    A, w = y[:9].reshape(3, 3), y[9:]
-    return A, w, A[2], A.T @ w, A.T @ (I * w)          # A_BN, w_B, b3_N, w_N, H_N
-
-
-_ts = np.linspace(0, T_END, 1201)
-for _sol, _I, _w0, _th in ((SOL_OB, I_OB, W_OB, TH_OB), (SOL_PR, I_PR, W_PR, TH_PR)):
-    _H0 = np.linalg.norm(_I * _w0)
-    for _t in _ts[::10]:
-        _A, _w, _b3, _wN, _HN = state(_sol, _I, _t)
-        assert np.allclose(_HN, [0, 0, _H0], atol=1e-8)                           # H fixed in N
-        assert abs(_w[2] - _w0[2]) < 1e-9                                         # w3 constant
-        assert abs(np.hypot(_w[0], _w[1]) - np.hypot(_w0[0], _w0[1])) < 1e-9      # |w_perp| constant
-        assert abs(np.arccos(np.clip(_b3[2], -1, 1)) - _th) < 1e-8                # nutation angle constant
-        assert abs(np.linalg.det(np.array([_b3, _wN, _HN]))) < 1e-8               # b3, w, H coplanar
-# the turning sense of w_perp in B: lambda > 0 (right-handed about +b3) for the oblate body, < 0 for the pencil
-_ang_ob = np.unwrap(np.arctan2(*SOL_OB.sol(_ts)[[10, 9]]))
-_ang_pr = np.unwrap(np.arctan2(*SOL_PR.sol(_ts)[[10, 9]]))
-LAM_OB = (_ang_ob[-1] - _ang_ob[0]) / T_END
-LAM_PR = (_ang_pr[-1] - _ang_pr[0]) / T_END
-assert LAM_OB > 0.1 and LAM_PR < -0.1 and np.allclose(np.diff(_ang_ob), LAM_OB * np.diff(_ts), atol=1e-8)
-assert np.sign(LAM_OB) == np.sign(W_OB[2]) and np.sign(LAM_PR) == -np.sign(W_PR[2])
-# lesson sign convention vs M&C: dw1/dt = -lambda w2, dw2/dt = lambda w1
-_y = SOL_OB.sol(7.0)[9:]
-_wd = -np.cross(_y, I_OB * _y) / I_OB
-assert np.allclose(_wd[:2], [-LAM_OB * _y[1], LAM_OB * _y[0]], atol=1e-8) and abs(_wd[2]) < 1e-12
-# quick check: a coin with negative spin
-SOL_NEG = run(I_OB, np.array([0.6, 0.0, -0.5]), np.eye(3), T_END)
-_ang_ng = np.unwrap(np.arctan2(*SOL_NEG.sol(_ts)[[10, 9]]))
-assert (_ang_ng[-1] - _ang_ng[0]) / T_END < -0.1                                  # lambda < 0: turns with the spin
-# the rate plot: w1 like a cosine, w2 like a sine (same size), w3 flat
-PLOT_T = 40.0
-_tp = np.linspace(0, PLOT_T, 600)
-W_PLOT = SOL_OB.sol(_tp)[9:]
-assert np.allclose(W_PLOT[0], 0.6 * np.cos(LAM_OB * _tp), atol=1e-8)
-assert np.allclose(W_PLOT[1], 0.6 * np.sin(LAM_OB * _tp), atol=1e-8)
-assert np.allclose(W_PLOT[2], 0.5, atol=1e-10)
-# precession of b3 about H is right-handed (the animation shows the integrated attitude)
-_b3s = np.array([state(SOL_OB, I_OB, t)[2] for t in _ts])
-_phi = np.unwrap(np.arctan2(_b3s[:, 1], _b3s[:, 0]))
-assert np.all(np.diff(_phi) > 0)
-PREC_OB = (_phi[-1] - _phi[0]) / T_END
-_b3p = np.array([state(SOL_PR, I_PR, t)[2] for t in _ts])
-PREC_PR = (np.unwrap(np.arctan2(_b3p[:, 1], _b3p[:, 0]))[-1] - np.arctan2(_b3p[0, 1], _b3p[0, 0])) / T_END
-assert PREC_PR > 0
-# cones (M&C Fig. 3.4): half-angles of the body cone (about b3) and the space cone (about H)
-BETA_OB = np.arccos(W_OB[2] / np.linalg.norm(W_OB))                  # Eq. (3.114), not shown as a number
-BETA_PR = np.arccos(W_PR[2] / np.linalg.norm(W_PR))
-ALPHA_OB, ALPHA_PR = abs(TH_OB - BETA_OB), abs(TH_PR - BETA_PR)
-assert BETA_OB > TH_OB and BETA_PR < TH_PR                            # oblate: space cone inside; prolate: outside
-for _sol, _I, _al in ((SOL_OB, I_OB, ALPHA_OB), (SOL_PR, I_PR, ALPHA_PR)):
-    for _t in _ts[::50]:
-        _A, _w, _b3, _wN, _HN = state(_sol, _I, _t)
-        assert abs(np.arccos(unit(_wN)[2]) - _al) < 1e-8                  # omega on the space cone
-# chapter-4 quick check: omega along b3 (omega_perp = 0) -> theta = 0 (Eqs. 3.106/3.107), beta = 0 (Eq. 3.114),
-# alpha = |theta - beta| = 0 (p. 94): both cones shrink to the line of b3 = H
-_w0 = np.array([0.0, 0.0, 0.5])
-assert np.isclose(np.arccos(np.clip(I_PR[2] * _w0[2] / np.linalg.norm(I_PR * _w0), -1, 1)), 0.0)
-assert np.isclose(np.arccos(_w0[2] / np.linalg.norm(_w0)), 0.0)
-assert np.allclose(np.cross(I_PR * _w0, [0, 0, 1.0]), 0) and np.allclose(np.cross(_w0, [0, 0, 1.0]), 0)
-# the angular velocity splits into a part along H and a part along b3 (both constant)
-for _t in _ts[::100]:
-    _A, _w, _b3, _wN, _HN = state(SOL_OB, I_OB, _t)
-    _ab = np.linalg.lstsq(np.stack([unit(_HN), _b3], 1), _wN, rcond=None)
-    assert np.allclose(np.stack([unit(_HN), _b3], 1) @ _ab[0], _wN, atol=1e-9)
-
-# --- chapter 5: gyroscopic stiffness, M&C Eq. (3.82) ----------------------------
-TAU_D, DT_D = 0.01, 100.0                    # N m, s
-H_SMALL, H_BIG = 5.0, 50.0                   # N m s
-DTH_SMALL, DTH_BIG = TAU_D * DT_D / H_SMALL, TAU_D * DT_D / H_BIG
-assert (r2(DTH_SMALL, 2), r2(DTH_BIG, 2)) == (0.2, 0.02)
-assert round(np.degrees(DTH_SMALL)) == 11 and round(np.degrees(DTH_BIG)) == 1
-assert np.isclose(DTH_BIG, DTH_SMALL / 10)
-# exact turn for a torque fixed in space and perpendicular to H0: arctan(tau dt / H) (drawn); Eq. 3.82 is its small-angle form
-ANG_SMALL, ANG_BIG = np.arctan(DTH_SMALL), np.arctan(DTH_BIG)
-assert round(np.degrees(ANG_SMALL)) == 11 and round(np.degrees(ANG_BIG)) == 1
-
-
-# ----------------------------------------------------------------------------
-# lesson-2 recap pictures (as in lectures/m02/L2_euler_equations.py)
-# ----------------------------------------------------------------------------
-IV = np.array([1.0, 2.0, 3.0])
-iI = 1.0 / IV
-
-
-def family_path(two_T, n=160):
-    """Closed path(s) where the sphere |H| = 1 meets the ellipsoid sum H_i^2/I_i = 2T (M&C Eq. 3.85)."""
-    ph = np.linspace(0, TAU, n)
-    if two_T > iI[1]:
-        a = np.sqrt((iI[0] - two_T) / (iI[0] - iI[1]))
-        b = np.sqrt((iI[0] - two_T) / (iI[0] - iI[2]))
-        H2_, H3_ = a * np.cos(ph), b * np.sin(ph)
-        H1_ = np.sqrt(np.clip(1 - H2_ ** 2 - H3_ ** 2, 0, None))
-        return [np.stack([s * H1_, H2_, H3_], 1) for s in (1, -1)]
-    a = np.sqrt((two_T - iI[2]) / (iI[0] - iI[2]))
-    b = np.sqrt((two_T - iI[2]) / (iI[1] - iI[2]))
-    H1_, H2_ = a * np.cos(ph), b * np.sin(ph)
-    H3_ = np.sqrt(np.clip(1 - H1_ ** 2 - H2_ ** 2, 0, None))
-    return [np.stack([H1_, H2_, s * H3_], 1) for s in (1, -1)]
-
-
-LV_MINOR = iI[1] + 0.55 * (iI[0] - iI[1])
-LV_MAJOR = iI[2] + 0.5 * (iI[1] - iI[2])
-for _lv in (LV_MINOR, LV_MAJOR):
-    for _p in family_path(_lv):
-        assert np.allclose(np.linalg.norm(_p, axis=1), 1, atol=1e-9) and np.allclose((_p ** 2) @ iI, _lv, atol=1e-9)
-
-
-# ----------------------------------------------------------------------------
-# drawing helpers
-# ----------------------------------------------------------------------------
-
-class View:
-    """Orthographic view of N (n3 up on the screen), as in M02 L2."""
-
-    def __init__(self, az=40, el=20):
-        self.az, self.el = az * DEGREES, el * DEGREES
-        self.s, self.o = 1.0, np.zeros(3)
-
-    def raw(self, v):
-        ca, sa, ce, se = np.cos(self.az), np.sin(self.az), np.cos(self.el), np.sin(self.el)
-        v = np.asarray(v, float)
-        return np.array([-sa * v[0] + ca * v[1], -se * ca * v[0] - se * sa * v[1] + ce * v[2], 0.0])
-
-    def dir(self):
-        ca, sa, ce, se = np.cos(self.az), np.sin(self.az), np.cos(self.el), np.sin(self.el)
-        return np.array([ce * ca, ce * sa, se])
-
-    def p(self, v):
-        return self.o + self.s * self.raw(v)
-
-    def fit(self, pts, box, pad=0.5, smax=3.0):
-        P = np.array([self.raw(v) for v in pts])
-        w, h = np.ptp(P[:, 0]), np.ptp(P[:, 1])
-        bw, bh = box[1] - box[0] - 2 * pad, box[3] - box[2] - 2 * pad
-        self.s = min(bw / max(w, 1e-6), bh / max(h, 1e-6), smax)
-        c = (P.min(0) + P.max(0)) / 2
-        self.o = center_of(box) - self.s * c
-        return self
-
-
-_vt = View(-62, 16)
-_x, _y = _vt.raw([1, 0, 0]), _vt.raw([0, 1, 0])
-_ex = np.array([_vt.raw(e)[:2] for e in np.eye(3)])           # screen images of n1, n2, n3
-_M = np.vstack([_ex.T, _vt.dir()])                            # rows: screen x, screen y, toward the viewer
-assert np.linalg.det(_M) > 0.999                              # a proper (right-handed) view, not a mirror
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def place_label(lab, tip, d, gap=0.1):
-    n = np.linalg.norm(d[:2])
-    d = d / n if n > 1e-3 else UP
-    r = 0.5 * (lab.width * abs(d[0]) + lab.height * abs(d[1]))
-    lab.move_to(tip + d * (gap + r))
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity, fill_opacity=0)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    return m
-
-
-def hull2(P):
-    """Convex hull of 2-D points (monotone chain), counter-clockwise."""
-    P = sorted(set((round(float(x), 6), round(float(y), 6)) for x, y in P))
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    lo, up = [], []
-    for p in P:
-        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
-            lo.pop()
-        lo.append(p)
-    for p in reversed(P):
-        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
-            up.pop()
-        up.append(p)
-    return np.array(lo[:-1] + up[:-1])
-
-
-def perp_basis(a):
-    a = unit(a)
-    t = np.array([1.0, 0, 0]) if abs(a[0]) < 0.9 else np.array([0, 1.0, 0])
-    u = unit(np.cross(a, t))
-    return u, np.cross(a, u)
-
-
-def ring(view, c, a, R, n=72):
-    u, v = perp_basis(a)
-    s = np.linspace(0, TAU, n + 1)
-    return np.array([c + R * (np.cos(x) * u + np.sin(x) * v) for x in s])
-
-
-def cylinder(view, a, R, h, color=WHITE, fill=GREY_D, fop=0.55):
-    """A cylinder (disk or pencil) centred at the origin, axis a (in N), radius R, half-length h."""
-    a = unit(a)
-    top, bot = ring(view, h * a, a, R), ring(view, -h * a, a, R)
-    P = np.array([view.p(x)[:2] for x in np.vstack([top, bot])])
-    H = hull2(P)
-    g = VGroup(Polygon(*[np.array([x, y, 0]) for x, y in H], stroke_color=color, stroke_width=4,
-                       fill_color=fill, fill_opacity=fop))
-    front = top if a @ view.dir() >= 0 else bot
-    g.add(polyline([view.p(x) for x in front], color, 4))
-    g.audit_ok = True
-    for x in g:
-        x.audit_ok = True
-    return g
-
-
-def cone(view, a, gamma, L, color, fop=0.16):
-    """A cone with its apex at the origin, axis a, half-angle gamma, slant length L."""
-    a = unit(a)
-    c = L * np.cos(gamma) * a
-    rim = ring(view, c, a, L * np.sin(gamma))
-    P = np.array([view.p(x)[:2] for x in rim] + [view.p([0, 0, 0])[:2]])
-    H = hull2(P)
-    poly = Polygon(*[np.array([x, y, 0]) for x, y in H], stroke_color=color, stroke_width=4,
-                   fill_color=color, fill_opacity=fop)
-    d = view.dir()
-    pts = [view.p(x) for x in rim]
-    front = [(x - c) @ d >= -1e-9 for x in rim]
-    g = VGroup(poly)
-    i, n = 0, len(rim)
-    while i < n - 1:                    # rim: solid in front, faint behind
-        j = i
-        while j + 1 < n and front[j + 1] == front[i]:
-            j += 1
-        seg = pts[i:min(j + 2, n)]
-        if len(seg) >= 2:
-            g.add(polyline(seg, color, 4, 1.0 if front[i] else 0.35))
-        i = j + 1
-    g.audit_ok = True
-    for x in g:
-        x.audit_ok = True
-    return g
-
-
-def vec3(view, v, color, sw=SW, tip=0.26):
-    ar = arrow2(view.p([0, 0, 0]), view.p(v), color, sw, tip)
-    ar.audit_ok = True
-    return ar
-
-
-def lab3(view, v, tex, color, size=MS, side=None, gap=0.12):
-    """Label at the tip of v, pushed outward along the screen direction of v (or along side)."""
-    lab = MathTex(tex, font_size=size, color=color)
-    tip = view.p(v)
-    d = tip - view.p([0, 0, 0]) if side is None else np.asarray(side, float)
-    place_label(lab, tip, d, gap)
-    return lab
-
-
-def spin_arc(c, r, color, cw=False, sw=6, start=0.25 * PI, span=1.5 * PI):
-    a = Arc(radius=r, start_angle=start, angle=-span if cw else span, arc_center=c, color=color, stroke_width=sw)
-    a.add_tip(tip_length=0.22)
-    a.audit_ok = True
-    return a
-
-
-def free_spot(lab, tip, obst, gaps=(0.15, 0.45), up=0.02):
-    """Move lab next to tip, to the side with the most clearance from the obstacle points (screen coords)."""
-    obst = np.array([np.asarray(q, float)[:2] for q in obst])
-    hw, hh = lab.width / 2, lab.height / 2
-    best = None
-    for gi, g in enumerate(gaps):
-        for ang in np.linspace(0, TAU, 32, endpoint=False):
-            u = np.array([np.cos(ang), np.sin(ang)])
-            c = np.asarray(tip, float)[:2] + u * (g + abs(u[0]) * hw + abs(u[1]) * hh)
-            dx = np.clip(np.abs(obst[:, 0] - c[0]) - hw, 0, None)
-            dy = np.clip(np.abs(obst[:, 1] - c[1]) - hh, 0, None)
-            score = min(np.hypot(dx, dy).min(), 0.3) + up * u[1] - 0.04 * gi
-            if best is None or score > best[0]:
-                best = (score, c)
-    lab.move_to([best[1][0], best[1][1], 0])
-    return lab
-
-
-def box_pts(m, n=8):
-    """Points on the bounding box of a mobject (obstacles for free_spot)."""
-    l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
-    xs, ys = np.linspace(l, r, n), np.linspace(b, t, n)
-    return [[x, b] for x in xs] + [[x, t] for x in xs] + [[l, y] for y in ys] + [[r, y] for y in ys]
-
-
-def seg_pts(a, b, n=20):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    return [a + k * (b - a) for k in np.linspace(0, 1, n)]
-
-
-def fnum(x, d=2):
-    return f"{r2(x, d):.{d}f}"
-
-
-# ----------------------------------------------------------------------------
-# the lecture
-# ----------------------------------------------------------------------------
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m02.L3"
-    title = "Axisymmetric torque-free motion"
-
-    # -- checks (as in M01) -----------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def _layout_check(self):
-        from gnclab.visual_audit import TEXT_TYPES, _label, _visible
-        for top in self.mobjects:
-            if top is self._cite_mob or not _visible(top):
-                continue
-            head = getattr(top, "is_heading", False) or any(getattr(x, "is_heading", False) for x in self._headings
-                                                             if top in x.get_family())
-
-            def walk(m, small_ok=False):
-                small_ok = small_ok or getattr(m, "small_ok", False) or m in self._small
-                if not _visible(m):
-                    return
-                if isinstance(m, TEXT_TYPES):
-                    l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
-                    if head:
-                        if b < HEAD_Y0 - 0.02 or t > HEAD_Y1 + 0.02:
-                            self._find(f"layout: heading '{_label(m)}' leaves the heading band")
-                    elif l < CX0 - 0.02 or r > CX1 + 0.02 or b < CY0 - 0.02 or t > CY1 + 0.02:
-                        self._find(f"layout: '{_label(m)}' leaves the content area")
-                    fs = m.font_size
-                    lim = 30 if isinstance(m, (Text, MarkupText)) else 44
-                    if fs < lim - 0.6 and not small_ok and not head:
-                        self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
-                    return
-                if not m.submobjects and isinstance(m, VMobject) and len(m.points):
-                    if not head:
-                        P = m.points
-                        if P[:, 0].min() < CX0 - 0.05 or P[:, 0].max() > CX1 + 0.05 or \
-                                P[:, 1].min() < CY0 - 0.05 or P[:, 1].max() > CY1 + 0.05:
-                            self._find(f"layout: a {type(m).__name__} leaves the content area "
-                                       f"(x {P[:, 0].min():.2f}..{P[:, 0].max():.2f}, y {P[:, 1].min():.2f}..{P[:, 1].max():.2f})")
-                    if m.get_stroke_width() > 0 and float(np.max(m.get_stroke_opacities())) > 0.05 \
-                            and m.get_stroke_width() < 3.9 and float(np.max(m.get_fill_opacities())) < 0.05:
-                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < 4")
-                for s in m.submobjects:
-                    walk(s, small_ok)
-            walk(top)
-
-    # -- timing helpers (as in M01) -----------------------------------------------
-
-    def roll_to(self, tracker, t, rel, speed=1.0, anims=(), minimum=0.5):
-        """Advance a time tracker in step with the clock until t.start + rel (linear), with extra animations."""
-        dt = max(minimum, t.start + rel - self.renderer.time)
-        self.play(tracker.animate(rate_func=linear).set_value(tracker.get_value() + speed * dt), *anims, run_time=dt)
-
-    def run_for(self, tracker, value, t, reserve=0.5, minimum=1.5):
-        """Run a time tracker to value over the rest of the clip (linear)."""
-        self.play(tracker.animate(rate_func=linear).set_value(value), run_time=max(minimum, t.remaining - reserve))
-
-    # -- 3-D scene of the spinning body in N -------------------------------------
-    def space_scene(self, view, sol, I, tt, kind="disk", L=dict(H=2.7, w=2.05, b3=1.55), body=True,
-                    trail=True, labels=True, plane=False, theta_arc=False, omega=True, show_H=True):
-        H0 = np.linalg.norm(I * sol.sol(0.0)[9:])
-
-        def get():
-            return state(sol, I, tt.get_value())
-        g = VGroup()
-        if body:
-            if kind == "disk":
-                g.add(always_redraw(lambda: cylinder(view, get()[2], 1.05, 0.14)))
-            else:
-                g.add(always_redraw(lambda: cylinder(view, get()[2], 0.22, 1.05)))
-        if plane:
-            def fan():
-                _, _, b3, wN, _ = get()
-                pts = [view.p([0, 0, 0]), view.p(L["b3"] * b3), view.p(L["w"] * unit(wN)), view.p([0, 0, L["H"]])]
-                P = hull2(np.array([p[:2] for p in pts]))
-                m = Polygon(*[np.array([x, y, 0]) for x, y in P], stroke_width=0, fill_color=WHITE, fill_opacity=0.16)
-                m.audit_ok = True
-                return m
-            g.add(always_redraw(fan))
-        if trail:
-            def tr():
-                t1 = tt.get_value()
-                ts = np.linspace(0, max(t1, 1e-3), max(2, int(t1 * 12) + 2))
-                pts = [view.p(L["b3"] * state(sol, I, s)[2]) for s in ts]
-                m = DashedVMobject(polyline(pts, B3C, 4), num_dashes=max(2, int(len(ts) / 2)))
-                m.audit_ok = True
-                for x in m:
-                    x.audit_ok = True
-                return m
-            g.add(always_redraw(tr))
-        if show_H:
-            g.add(vec3(view, [0, 0, L["H"]], HC, 9, 0.3))
-        g.add(always_redraw(lambda: vec3(view, L["b3"] * get()[2], B3C, 7)))
-        if omega:
-            g.add(always_redraw(lambda: vec3(view, L["w"] * unit(get()[3]), OM, 7)))
-        if theta_arc:
-            def arc():
-                b3 = get()[2]
-                n = unit(np.cross([0, 0, 1.0], b3))
-                m_ = unit(np.cross(n, [0, 0, 1.0]))
-                th = np.arccos(np.clip(b3[2], -1, 1))
-                pts = [view.p(1.2 * (np.cos(s) * np.array([0, 0, 1.0]) + np.sin(s) * m_)) for s in np.linspace(0, th, 24)]
-                m = polyline(pts, WHITE, 5)
-                m.audit_ok = True
-                return m
-            g.add(always_redraw(arc))
-
-            def arc_lab():
-                b3 = get()[2]
-                n = unit(np.cross([0, 0, 1.0], b3))
-                m_ = unit(np.cross(n, [0, 0, 1.0]))
-                th = np.arccos(np.clip(b3[2], -1, 1))
-                # inside the arc, on the bisector between H and b3
-                lab = MathTex(r"\theta", font_size=MS, color=WHITE)
-                lab.move_to(view.p(0.8 * (np.cos(th / 2) * np.array([0, 0, 1.0]) + np.sin(th / 2) * m_)))
-                return lab
-            g.add(always_redraw(arc_lab))
-        if labels and show_H:
-            g.add(lab3(view, [0, 0, L["H"]], r"\mathbf H", HC, side=UP))
-        if labels:
-            def wl():
-                wN = unit(get()[3])
-                tip = view.p(L["w"] * wN)
-                dx = tip[0] - view.p([0, 0, L["w"]])[0]
-                side = RIGHT if dx >= 0 else LEFT
-                lab = MathTex(r"\boldsymbol\omega", font_size=MS, color=OM)
-                place_label(lab, tip, side + 0.25 * UP, 0.12)
-                return lab
-
-            def bl():
-                _, _, b3, wN, _ = get()
-                tip = view.p(L["b3"] * b3)
-                lab = MathTex(r"\mathbf b_3", font_size=MS, color=B3C)
-                th = np.arccos(np.clip(b3[2], -1, 1))
-                obst = [view.p(L["b3"] * np.array([np.sin(th) * np.cos(x), np.sin(th) * np.sin(x), np.cos(th)]))
-                        for x in np.linspace(0, TAU, 90)]                                # the precession ring
-                obst += [view.p([0, 0, z]) for z in np.linspace(0, L["H"] + 0.3, 30)]     # H and its label
-                if omega:
-                    obst += [view.p(k * L["w"] * unit(wN)) for k in np.linspace(0, 1.15, 25)]  # omega and its label
-                obst += [view.p(k * L["b3"] * b3) for k in np.linspace(0, 0.8, 15)]       # the b3 shaft
-                if body:                                                                  # the rim of the disk
-                    rr, hh_ = (1.05, 0.14) if kind == "disk" else (0.22, 1.05)
-                    obst += [view.p(x) for x in np.vstack([ring(view, hh_ * b3, b3, rr), ring(view, -hh_ * b3, b3, rr)])]
-                return free_spot(lab, tip, obst)
-            if omega:
-                g.add(always_redraw(wl))
-            g.add(always_redraw(bl))
+
+H_C, H_P = I_C @ W_C, I_P @ W_P
+assert np.allclose(H_C, [6, 0, 9]) and round(np.linalg.norm(H_C), 1) == 10.8 and round(9 / np.linalg.norm(H_C), 2) == .83
+TH_C, TH_P, BE_P = between(H_C, [0, 0, 1]), between(H_P, [0, 0, 1]), between(W_P, [0, 0, 1])
+assert (round(TH_C), round(TH_P), round(BE_P)) == (34, 63, 39) and np.allclose(H_P, [4, 0, 2])
+SP_P = TH_P - BE_P                                                # angle between omega and H of the pencil
+for W, A, th in ((WC, AC, TH_C), (WP, AP, TH_P)):
+    assert np.allclose(W[:, 2], W[0, 2], atol=1e-9)                                     # the spin rate is constant
+    assert np.allclose(np.hypot(W[:, 0], W[:, 1]), np.hypot(*W[0, :2]), atol=1e-6)      # so is the length across
+    assert np.allclose(np.degrees(np.arccos(A[:, 2, 2])), th, atol=1e-3)                # and the nutation angle
+assert WC[10, 1] > 0 > WP[10, 1]                                  # the hand: to the right for the coin, to the left for the pencil
+W_N = np.einsum("ni,nij->nj", WP, AP)                             # omega of the pencil in space
+assert np.allclose([between(w, [0, 0, 1]) for w in W_N[::500]], SP_P, atol=1e-3)
+# the wheel in the hands: up at +x and down at -x is a torque towards the viewer (-y)
+assert np.allclose(np.cross([1, 0, 0], [0, 0, 1]) + np.cross([-1, 0, 0], [0, 0, -1]), [0, -2, 0]) and np.isclose(.1 * 20, 2)
+assert np.allclose(np.cross([-1, 0, 0], [0, 0, 1]), [0, 1, 0]) and round(20 / TAU) == 3     # H to the left: the top runs away
+# the small torque
+FREE = np.degrees(.5 * .01 / 10 * 100 ** 2)
+S5, S50 = np.degrees(.01 * 100 / 5), np.degrees(.01 * 100 / 50)
+assert round(FREE) == 286 and round(S5) == 11 and round(S50) == 1 and round(50 * PI / 2 / .1 / 60) == 13
+
+
+def drift(dt, sign, T=60):
+    """Angle (deg) between a run with the step dt and the exact motion of the coin."""
+    k = int(round(dt / STEP))
+    t, _, A = free_spin(I_C, W_C, T, dt, sign, align=2)
+    A, B = A[::1], AC[::k][:len(t)]
+    c = np.array([(np.trace(unit3(a) @ b.T) - 1) / 2 for a, b in zip(A, B)])
+    return t, np.degrees(np.arccos(np.clip(c, -1, 1)))
+
+
+def unit3(A):
+    u, _, v = np.linalg.svd(A)
+    return u @ v
+
+
+SLOW, WRONG = drift(1.5, -1), drift(STEP, 1)
+assert 8 < SLOW[1][-1] < 60 and WRONG[1][int(4 / STEP)] > 60
+
+
+def T(s, x, y, size=36, c=WHITE, **kw):
+    return txt(s, size, c, **kw).move_to([x, y, 0])
+
+
+def HD(s):
+    return FadeIn(txt(s, 38, GREY_B).move_to([0, 2.45, 0]))
+
+
+OBL, PRO = "#c9a24a", "#dfe4ea"
+STRIPES_C = [OBL, OBL, PANEL, OBL]
+STRIPES_P = [PRO, PRO, "#8a94a1", PRO]
+
+
+class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ small shared pictures
+    def f(self, parts, cols=(), size=80, at=(0, 0, 0)):
+        m = MathTex(*parts, font_size=size)
+        for k, c in dict(cols).items():
+            m[k].set_color(c)
+        return m.move_to(at)
+
+    def key(self, s, y=-2.3, c=VEC, size=38):
+        return FadeIn(txt(s, size, c).move_to([0, y, 0]))
+
+    def coin(self, v, getR, k=1.0, live=True):
+        return Solid(v, getR, cylinder_faces(2, 1.05, 1.05, -.2, .2, STRIPES_C, 20), k, live)
+
+    def pen(self, v, getR, k=1.0, live=True):
+        return Solid(v, getR, cylinder_faces(2, .24, .24, -1.0, 1.0, STRIPES_P, 12), k, live)
+
+    def run(self, A, n):
+        """The attitude of a computed motion at the time of the tracker n (s)."""
+        return lambda: A[min(int(round(n.get_value() / STEP)), len(A) - 1)]
+
+    def ax3(self, v, getR, L=1.7, lab=BLAB[2], color=C3, live=True, sw=9):
+        return Vec3(v, lambda: L * np.asarray(getR())[2], color, lab, size=56, sw=sw, tip=.28, live=live)
+
+    def up_h(self, v, L=2.1, lab=HV):
+        return Vec3(v, lambda: [0, 0, L], HC, lab, size=60, sw=11, tip=.3, live=False)
+
+    def ring(self, v, half, L, color=C3, sw=5):
+        """The circle that the tip of an arrow of length L draws around n3."""
+        q = np.linspace(0, TAU, 90)
+        s, c = np.sin(half * D), np.cos(half * D)
+        return VMobject(color=color, stroke_width=sw).set_points_as_corners([v.p([L * s * np.cos(x), L * s * np.sin(x), L * c]) for x in q])
+
+    def cone(self, v, getR, half, L, color, marks=0, fill=.3):
+        """A cone about the third row of getR(), with the tip at the origin. marks: lines that are fixed to the cone."""
+        q = np.linspace(0, TAU, 60, endpoint=False)
+        s, c = L * np.sin(half * D), L * np.cos(half * D)
+        rim = np.stack([s * np.cos(q), s * np.sin(q), np.full(60, c)], 1)
+
+        def make():
+            R = np.asarray(getR())
+            P = np.array([v.p(p) for p in rim @ R])
+            pts = np.vstack([P, v.p([0, 0, 0])])
+            hull = pts[ConvexHull(pts[:, :2]).vertices]
+            g = VGroup(Polygon(*hull, color=color, fill_color=color, fill_opacity=fill, stroke_width=4),
+                       Polygon(*P, color=color, stroke_width=4))
+            for k in range(marks):
+                g.add(Line(v.p([0, 0, 0]), P[k * 60 // marks], color=color if k else WHITE, stroke_width=4))
+            return g
+        return always_redraw(make)
+
+    def tile(self, rows, at, color, w=3.6, h=1.7, size=32):
+        b = RoundedRectangle(width=w, height=h, corner_radius=.2, color=color, stroke_width=5, fill_color="#10141b", fill_opacity=1)
+        return VGroup(b, VGroup(*[txt(r, size, color) for r in rows]).arrange(DOWN, buff=.2)).move_to(at)
+
+    def pioneer(self, o, s, live=True):
+        """A sketch of an early spinning spacecraft: a dish along the spin axis, a body and three booms."""
+        a = ValueTracker(0)
+        v = View(20, 24).at(o, s)
+        f = cylinder_faces(2, .28, .95, .12, .42, ["#e9edf2", "#d3dae2"], 20, caps=False)
+        f += [(p[::-1], -n, "#aab4bf") for p, n, _ in cylinder_faces(2, .28, .95, .12, .42, "#aab4bf", 20, caps=False)]
+        f += box_faces((0, 0, -.08), (.62, .62, .4), GOLD_)
+        for q in (0, 120, 240):
+            c, k = np.cos(q * D), np.sin(q * D)
+            Rz = np.array([[c, k, 0], [-k, c, 0], [0, 0, 1]])
+            for p, n, col in box_faces((1.0, 0, -.1), (1.3, .05, .05), GREY_B) + box_faces((1.75, 0, -.1), (.35, .16, .16), "#c9443c" if q == 0 else GREY_A):
+                f.append((p @ Rz, n @ Rz, col))
+        return a, Solid(v, lambda: R3(a.get_value()).T.T, f, 1.0, live), v
+
+    def planet(self, o, r=1.5):
+        """A planet with bands (a sketch, not a photograph)."""
+        c = Circle(r, color="#d9b48a", fill_color="#d9b48a", fill_opacity=1, stroke_width=0).move_to(o)
+        g = VGroup(c)
+        for y0, y1, col in ((.62, .42, "#a9744f"), (.2, .05, "#c08a5d"), (-.18, -.42, "#a9744f"), (-.6, -.72, "#b98a63")):
+            x = lambda y: np.sqrt(1 - y * y)  # noqa: E731
+            up = [[x(y), y] for y in np.linspace(y0, y1, 8)]
+            g.add(Polygon(*[np.asarray(o) + r * np.array([*p, 0]) for p in up + [[-a, b] for a, b in up[::-1]]], color=col, fill_color=col, fill_opacity=1, stroke_width=0))
         return g
 
-    def construct(self):
-        self.intro()
-        self.ch_shape()
-        self.ch_body()
-        self.ch_space()
-        self.ch_cones()
-        self.ch_stiff()
-        self.ch_recap()
+    def scan(self, o, r=1.5, n=14):
+        """The same planet as rows of picture points, from the top to the bottom."""
+        d = 2 * r / n
+        rows = VGroup()
+        for i in range(n):
+            y = r - (i + .5) * d
+            row = VGroup()
+            for j in range(n + 4):
+                x = (j - (n + 3) / 2) * d
+                col = "#1a1f27"
+                if x * x + y * y < r * r:
+                    q = y / r
+                    col = "#a9744f" if .42 < q < .62 or -.42 < q < -.18 else "#c08a5d" if .05 < q < .2 or -.72 < q < -.6 else "#d9b48a"
+                row.add(Square(d * .92, color=col, fill_color=col, fill_opacity=1, stroke_width=0).move_to(np.asarray(o) + [x, y, 0]))
+            rows.add(row)
+        return rows
 
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 2 · about 8 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
+    # ============================================================ opening
+    def p_open_1(self, t):
+        a, s, v = self.pioneer((-3.6, -.2), 1.45)
+        o = np.array([4.2, .2, 0])
+        self.show([FadeIn(s)])
+        self.add(s)
+        t.at("Pioneer ten and Pioneer eleven", FadeIn(T("Pioneer 10 and 11", -3.6, 2.4, 38)), a.animate(rate_func=linear).set_value(4), rt=3.0)
+        t.at("Each of them carried", FadeIn(self.planet(o)), a.animate(rate_func=linear).set_value(5), rt=1.0)
+        self.stop(s)
+        p = o + [-.4, .5, 0]
+        t.at("only look at one small spot", Create(Line(v.p([.2, .3, 0]), p, color=VEC, stroke_width=5)), FadeIn(Square(.24, color=VEC, stroke_width=6).move_to(p)))
+        t.at("how strong the sunlight was", FadeIn(T("how bright?", 4.2, -2.1, 36, VEC)))
 
-        # a spinner sweeps a telescope around its spin axis (generic sketch)
-        v = View(-75, 14)
-        v.s, v.o = 1.0, np.array([-3.2, -1.6, 0])
-        drum = cylinder(v, [0, 0, 1], 0.85, 0.45, fop=0.9)
-        sax = DashedLine(v.p([0, 0, -1.4]), v.p([0, 0, 1.6]), color=GREY_B, stroke_width=4, dash_length=0.12)
-        sax.audit_ok = True
-        spin = spin_arc(v.p([0, 0, 1.25]), 0.45, GREEN, sw=6)
-        spin.stretch(0.35, 1)
-        cap = Text("spinner (sketch)", font_size=TS, color=GREY_B).move_to([1.0, -2.75, 0])
-        slab = Text("spin axis", font_size=TS, color=GREY_B).move_to(v.p([0, 0, -1.4]) + np.array([1.2, 0.1, 0]))
-        cone_ang = 62 * DEGREES
-        ph = ValueTracker(-0.6 * PI)
-        BL = 3.6
+    def p_open_2(self, t):
+        o = np.array([-2.6, 0, 0])
+        self.show([FadeIn(self.planet(o, 2.0)), FadeIn(Square(.3, color=VEC, stroke_width=6).move_to(o + [-.5, .7, 0]))])
+        t.at("with an instrument that sees", FadeIn(txt("one spot?", 48, VEC).move_to([3.4, 0.2, 0])))
 
-        def beam_dir(p):
-            return np.array([np.sin(cone_ang) * np.cos(p), np.sin(cone_ang) * np.sin(p), np.cos(cone_ang)])
+    def p_open_3(self, t):
+        a, s, v = self.pioneer((-3.6, -.2), 1.45)
+        rows = self.scan((3.6, .2, 0), 1.9)
+        self.show([FadeIn(s)], rt=.6)
+        self.add(s)
+        t.at("were spinning all the time", a.animate(rate_func=linear).set_value(TAU), rt=2.4)
+        t.at("drew one line of the picture", a.animate(rate_func=linear).set_value(2 * TAU), LaggedStart(*[FadeIn(q) for q in rows[0]], lag_ratio=.5), rt=1.8)
+        t.at("the next turn gave the next line", a.animate(rate_func=linear).set_value(3 * TAU), LaggedStart(*[FadeIn(q) for q in rows[1]], lag_ratio=.5), rt=1.8)
+        t.do(a.animate(rate_func=linear).set_value(6 * TAU), LaggedStart(*[FadeIn(r) for r in rows[2:]], lag_ratio=.8), rt=3.6)
+        self.stop(s)
 
-        beam = always_redraw(lambda: Line(v.p([0, 0, 0.3]), v.p(np.array([0, 0, 0.3]) + BL * beam_dir(ph.get_value())),
-                                          color=YELLOW, stroke_width=6))
+    def p_open_4(self, t):
+        a, s, v = self.pioneer((-3.6, -.5), 1.45)
+        self.show([FadeIn(s)], rt=.6)
+        self.add(s)
+        h = Vec3(v, lambda: [0, 0, 1.6], HC, HV, size=60, sw=11, tip=.3, live=False, base=lambda: [0, 0, .3])
+        t.at("holds its direction in space", FadeIn(h), a.animate(rate_func=linear).set_value(5), rt=2.6)
+        self.stop(s)
+        self.lines(t, (("no wheels for that", T("no wheels", 3.4, 1.6, 38)), ("no propellant", T("no propellant", 3.4, .8, 38)), ("This is called spin stabilization", txt("spin stabilization", 46, VEC, weight="BOLD").move_to([3.4, -.6, 0]))))
 
-        def sweep_():
-            ps = np.linspace(-0.6 * PI, ph.get_value(), 60)
-            m = polyline([v.p(np.array([0, 0, 0.3]) + BL * beam_dir(p)) for p in ps], YELLOW, 5, 0.6)
-            m.audit_ok = True
-            return m
-        sweep = always_redraw(sweep_)
-        beam.audit_ok = True
-        jup_c = v.p(np.array([0, 0, 0.3]) + BL * beam_dir(0.0)) + np.array([1.35, 0.05, 0])
-        jup = VGroup(Circle(0.75, color="#d9a066", stroke_width=5, fill_color="#d9a066", fill_opacity=0.35).move_to(jup_c),
-                     *[Line(jup_c + np.array([-np.sqrt(0.75 ** 2 - y * y), y, 0]), jup_c + np.array([np.sqrt(0.75 ** 2 - y * y), y, 0]),
-                            color="#b07a45", stroke_width=4) for y in (-0.35, 0.0, 0.3)])
-        jup.audit_ok = True
-        for x in jup:
-            x.audit_ok = True
-        jl = Text("Jupiter", font_size=TS, color="#d9a066").next_to(jup, DOWN, buff=0.2)
-        txt = ("Welcome to lesson three. Pioneer ten and eleven were spinning spacecraft. As each one turned, the spin "
-               "swept a telescope around the spin axis, to build up images of Jupiter.")
-        with self.S(txt, cite="M&C Ch. 1, pp. 6–7, Fig. 1.3") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(drum), Create(sax), FadeIn(cap), FadeIn(slab), Create(spin), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeOut(card), FadeIn(jup), FadeIn(jl), Create(beam), run_time=0.8)
-            self.remove(card)
-            self.add(sweep)
-            self.run_for(ph, 1.2 * PI, t, reserve=0.3)
+    def p_open_5(self, t):
+        self.show([HD("two questions")], rt=.6)
+        t.at("how does the spacecraft wobble", FadeIn(txt("1   How does it wobble?", 44).move_to([0, 1.2, 0])))
+        v = View(20, 24).at((-3.0, -1.4), 1.0)
+        c = self.coin(v, lambda: np.eye(3), live=False)
+        t.at("round about its spin axis", FadeIn(c), FadeIn(T("round about the spin axis", 2.2, -1.0, 36, VEC)))
+        t.at("write down the motion exactly", FadeIn(T("an exact solution", 2.2, -1.8, 36)))
 
-        hold = Text("hard to disturb", font_size=TX, color=HC).move_to([3.6, 1.9, 0])
-        Ha = arrow2(v.p([0, 0, 0.5]), v.p([0, 0, 2.0]), HC, 9, 0.3)
-        Ha.audit_ok = True
-        Hl = MathTex(r"\mathbf H", font_size=MS, color=HC).next_to(Ha.get_end(), LEFT, buff=0.15)
-        txt = ("The book names one more reason to spin. The direction of a spinning body's angular momentum is hard to "
-               "disturb. Today you see exactly how a symmetric spinner moves.")
-        with self.S(txt, cite="M&C Ch. 1, p. 6; §3.3.3.1, p. 84") as t:
-            T = self.sent_times(t, txt)
-            self.swap([GrowArrow(Ha), FadeIn(Hl)], keep=[drum, sax, spin, cap, slab, beam, sweep, jup, jl],
-                      rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(hold), run_time=1.0)
-            self.play(ph.animate(rate_func=linear).set_value(1.9 * PI), run_time=max(1.0, t.remaining - 0.6))
+    def p_open_6(self, t):
+        self.show([HD("two questions"), FadeIn(txt("1   How does it wobble?", 44, GREY_B).move_to([0, 1.2, 0]))], rt=.6)
+        t.at("what happens when somebody", FadeIn(txt("2   What happens when you push it?", 44, VEC).move_to([0, 0, 0])))
+        t.at("why spinning things are so steady", FadeIn(T("the reason why spinning things are steady", 0, -1.6, 36)))
 
-        # where we are ------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module two, lesson three. Lesson two gave you Euler's equations. Today you solve them "
-               "exactly, for a symmetric body. In lesson four, this exact answer becomes a test for your simulator.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            for m in (beam, sweep):
-                m.clear_updaters()
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[2], color=YELLOW, scale_factor=1.08), run_time=1.4)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[1], color=WHITE, scale_factor=1.08), run_time=1.4)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[3], color=WHITE, scale_factor=1.08), run_time=1.4)
+    def p_open_7(self, t):
+        self.show([HD("from the last two lessons")], rt=.6)
+        r = [self.f([HV, "=", "I", OM], {0: HC, 3: VEC}, 80, (-3.4, 1.1, 0)), self.f([TAU_, r"=\mathbf 0:\quad", HV, r"\ \text{stands still in space}"], {0: TC, 2: HC}, 62, (0, -.4, 0)),
+             self.f([r"I\,\dot{\boldsymbol\omega}", "=", r"-\,\boldsymbol\omega\times I\boldsymbol\omega", "+", TAU_], {0: VEC, 2: HC, 4: TC}, 72, (0, -1.9, 0))]
+        r[0].set_x(0)
+        self.lines(t, (("Angular momentum is the inertia", r[0]), ("the arrow H stands still", r[1]), ("Euler's equations tell you", r[2])))
 
-        # recap of lesson 2 -----------------------------------------------------
-        h_back = band_title("From lesson 2")
-        th = self.l2_thumbs()
-        txt = ("A quick look back at lesson two. Euler's equations give the rate of change of omega. Without torque, "
-               "the size of H and the energy stay constant. So H, seen in the body, moves where a sphere meets an "
-               "ellipsoid. And with energy loss, only the major axis is stable.")
-        with self.S(txt, cite="M&C §3.3.2, p. 84, Eq. (3.81); §3.3.3, pp. 85–88, Eq. (3.85)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k, si in enumerate((1, 2, 4)):
-                self.at(t, max(0.0, T[si][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
+    def p_open_8(self, t):
+        self.goals(t, ("describe the wobble, from the body and from space", "say what the nutation angle is", "name the pieces of the exact solution", "say how a spinning body reacts to a push"),
+                   ("Describe the wobble", "Say which angle", "Name the pieces", "And say how"), "After this lecture you can")
 
-        # goals -----------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ solve the symmetric spinner in closed form", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ give nutation rate (with sign), precession rate, nutation angle", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ explain why a spinning body is stiff", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        if goals.width > CX1 - CX0 - 0.3:
-            goals.scale_to_fit_width(CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, solve the motion of a symmetric spinner in closed form. "
-               "Second, give the nutation rate with its sign, the precession rate, and the nutation angle. Third, "
-               "explain why a spinning body is stiff.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
+    # ============================================================ 1 round
+    def p_round_1(self, t):
+        X, Y = (-4.4, 0, 4.4), -.3
+        self.show([HD("round about one axis")], rt=.6)
+        g = []
+        for x, prof, col in ((X[0], [(.38, -1.3), (.38, .6), (0, 1.3)], STRIPES_P), (X[1], [(.8, -.9), (.8, .9)], STRIPES_C), (X[2], [(0, -1.2), (.95, .1), (.95, .3), (.12, .45), (.12, 1.1)], ["#c9443c", "#e2b04a"])):
+            v = View(20, 20).at((x, Y), 1.0)
+            F = []
+            for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+                F += cylinder_faces(2, r0, r1, z0, z1, col, 16)
+            g.append(Solid(v, lambda: np.eye(3), F, live=False))
+        self.lines(t, (("A rocket stage", [FadeIn(g[0]), FadeIn(T("rocket stage", X[0], -2.4))]), ("a drum", [FadeIn(g[1]), FadeIn(T("drum", X[1], -2.4))]), ("a spinning top", [FadeIn(g[2]), FadeIn(T("spinning top", X[2], -2.4))])))
 
-        h_route = band_title("The plan")
-        route = agenda(["A symmetric spinner", "Seen from the body", "Seen from space", "Two rolling cones",
-                        "Gyroscopic stiffness", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.3), 2.2)])
+    def p_round_2(self, t):
+        v = View(24, 22).at((-3.4, -.3), 1.35)
+        c = self.coin(v, lambda: np.eye(3), live=False)
+        a = VGroup(*[Vec3(v, lambda i=i: (1.75 if i < 2 else 1.5) * np.eye(3)[i], AXES[i], BLAB[i], size=54, live=False) for i in range(3)])
+        self.show([FadeIn(c)], rt=.6)
+        t.at("We put b three along", FadeIn(a))
+        t.at("The moment about it is the axial", FadeIn(self.f(["I_a", r"\ \text{axial moment}"], {0: C3}, 60, (3.3, 1.3, 0))))
+        t.at("the transverse moment", FadeIn(self.f(["I_t,\\ I_t", r"\ \text{transverse}"], {0: VEC}, 60, (3.3, .2, 0))))
+        t.at("Transverse simply means across", FadeIn(T("transverse = across", 3.3, -1.0, 36, GREY_B)))
 
-    def l2_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
+    def tower(self, v, square, live=False):
+        f = box_faces((0, 0, 0), (.85, .85, 2.3), {"*": OBL, "+3": "#d9b866"}) if square else cylinder_faces(2, .48, .48, -1.15, 1.15, STRIPES_P, 16)
+        return Solid(v, lambda: np.eye(3), f, live=live)
 
-        def cap(i, mob):
-            if mob.width > cw - 0.25:
-                mob.scale_to_fit_width(cw - 0.25)
-                self.mark_small(mob)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.2, 0])
+    def p_round_3(self, t):
+        self.show([FadeIn(self.tower(View(28, 20).at((-2.6, 0), 1.3), True)), FadeIn(txt("round?", 54, VEC).move_to([2.8, .2, 0]))])
 
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.5, 0])
-        g = MathTex(r"I\dot{\boldsymbol\omega} = -\boldsymbol\omega\times I\boldsymbol\omega + \boldsymbol\tau",
-                    font_size=MS, color=YELLOW).move_to(mid(0))
-        out.append(VGroup(g, cap(0, Text("Euler's equations", font_size=TS))))
-        c = mid(1)
-        v = View(38, 22)
-        v.s, v.o = 1.35, c
-        g = VGroup(Circle(radius=1.35, color=WHITE, stroke_width=4).move_to(c))
-        d = v.dir()
-        for path, col in [(p, C1) for p in family_path(LV_MINOR)] + [(p, C3) for p in family_path(LV_MAJOR)]:
-            front = path @ d >= 0
-            i, n = 0, len(path)
-            while i < n - 1:
-                j = i
-                while j + 1 < n and front[j + 1] == front[i]:
-                    j += 1
-                seg = [v.p(x) for x in path[i:min(j + 2, n)]]
-                if len(seg) >= 2:
-                    g.add(polyline(seg, col, 5, 1.0 if front[i] else 0.25))
-                i = j + 1
-        g.audit_ok = True
-        out.append(VGroup(g, cap(1, Text("sphere meets ellipsoid", font_size=TS))))
-        c = mid(2)
+    def p_round_4(self, t):
+        v1, v2 = View(28, 20).at((-4.6, 0), 1.2), View(28, 20).at((-1.2, 0), 1.2)
+        self.show([FadeIn(self.tower(v1, True))], rt=.6)
+        t.at("evenly filled", FadeIn(self.f(["I_1 = I_2"], {0: VEC}, 72, (3.6, 1.4, 0))))
+        t.at("They only see the three moments", FadeIn(T("only the moments count", 3.6, .2, 36)))
+        t.at("a square tower and a round", FadeIn(self.tower(v2, False)), FadeIn(txt("=", 64, VEC).move_to([-2.9, 0, 0])))
+
+    def two_shapes(self, x=3.5, y=-.1):
+        v1, v2 = View(24, 22).at((-x, y), 1.45), View(24, 22).at((x, y), 1.3)
+        return v1, v2, self.coin(v1, lambda: np.eye(3), live=False), self.pen(v2, lambda: np.eye(3), live=False)
+
+    def p_round_5(self, t):
+        v1, v2, c, p = self.two_shapes()
+        self.show([HD("two families")], rt=.6)
+        t.at("the body is flat", FadeIn(c), FadeIn(self.f(["I_a > I_t"], (), 60, (-3.5, -1.9, 0))))
+        t.at("The word for it is oblate", FadeIn(txt("oblate", 44, OBL, weight="BOLD").move_to([-3.5, -2.7, 0])))
+        t.at("the body is long", FadeIn(p), FadeIn(self.f(["I_a < I_t"], (), 60, (3.5, -1.9, 0))))
+        t.at("That's called prolate", FadeIn(txt("prolate", 44, PRO, weight="BOLD").move_to([3.5, -2.7, 0])))
+
+    def p_round_6(self, t):
+        v1, v2, c, p = self.two_shapes(y=.3)
+        self.show([FadeIn(c), FadeIn(p)], rt=.7)
+        t.at("only the spin about the axis", FadeIn(T("with energy loss: the largest moment wins", 0, 2.45, 36, VEC)))
+        t.at("For the coin, that's", FadeIn(turn_arrow(v1, [0, 0, 1], .6, .6)), FadeIn(T("spin survives", -3.5, -1.8, 38, C2)))
+        t.at("For the pencil, it isn't", FadeIn(turn_arrow(v2, [0, 0, 1], .5, 1.35, color=C1)), FadeIn(T("spin gets lost", 3.5, -1.8, 38, C1)))
+
+    def p_round_7(self, t):
+        v = View(24, 22).at((-3.4, -.2), 1.4)
+        a = ValueTracker(0)
+        c = self.coin(v, lambda: R3(a.get_value()))
+        self.show([FadeIn(c)], rt=.6)
+        self.add(c)
+        t.at("Every reaction wheel", FadeIn(txt("a reaction wheel", 44, C2).move_to([3.4, .9, 0])), a.animate(rate_func=linear).set_value(12), rt=3.0)
+        t.at("the small disks inside", FadeIn(T("the same rules inside", 3.4, -.2)), FadeIn(T("a modern satellite", 3.4, -.8)), a.animate(rate_func=linear).set_value(20), rt=2.0)
+        self.stop(c)
+
+    def p_round_8(self, t):
+        v1, v2, c, p = self.two_shapes(y=.5)
+        self.show([FadeIn(self.f(["I_1 = I_2 = I_t"], {0: VEC}, 60, (0, 2.3, 0)))], rt=.6)
+        t.at("A coin has the larger", FadeIn(c), FadeIn(self.f(["I_a > I_t"], (), 60, (-3.5, -1.7, 0))))
+        t.at("a pencil has the smaller", FadeIn(p), FadeIn(self.f(["I_a < I_t"], (), 60, (3.5, -1.7, 0))))
+
+    # ============================================================ 2 body
+    def p_body_1(self, t):
+        v = View(24, 22).at((-3.4, -.4), 1.35)
+        c = self.coin(v, lambda: np.eye(3), live=False)
+        a = VGroup(*[Vec3(v, lambda i=i: (1.75 if i < 2 else 1.6) * np.eye(3)[i], AXES[i], BLAB[i], size=54, live=False) for i in range(3)])
+        self.show([FadeIn(c), FadeIn(a)])
+        g = VGroup(*[VGroup(tex(rf"\omega_{i + 1}", size=68, color=AXES[i]), Line([0, 0, 0], [2.6, 0, 0], color=GREY_D, stroke_width=4), txt("?", 44, VEC)).arrange(RIGHT, buff=.35).move_to([3.6, 1.5 - 1.3 * i, 0]) for i in range(3)])
+        t.at("you have three gyros", FadeIn(VGroup(*[m[0] for m in g])))
+        t.at("What do the gyros show", FadeIn(VGroup(*[m[1:] for m in g])))
+
+    def p_body_2(self, t):
+        self.show([HD("the third gyro")], rt=.6)
+        a = self.f([r"I_a\,\dot\omega_3", "=", r"(I_t - I_t)", r"\,\omega_1\,\omega_2"], {0: C3, 2: VEC}, 88, (0, 1.0, 0))
+        t.at("In Euler's equations", FadeIn(a[0]), FadeIn(a[1]), FadeIn(a[3]), rt=.8)
+        t.at("the difference between the first", FadeIn(a[2]))
+        t.at("so the difference is zero", FadeIn(tex("= 0", size=72, color=VEC).next_to(a[2], DOWN, buff=.35)))
+        t.at("It is exactly constant", FadeIn(self.f([r"\omega_3", r"= \text{constant, exactly}"], {0: C3}, 76, (0, -1.8, 0))))
+
+    def circles(self, v, zs=(.25, .5, .7, .85, .95)):
+        q = np.linspace(0, TAU, 181)
         g = VGroup()
-        for i, (col, name) in enumerate(((C1, "minor"), (C2, "intermediate"), (C3, "major"))):
-            y = c[1] + 0.9 - 0.85 * i
-            g.add(Line([c[0] - 1.0, y, 0], [c[0] + 0.6, y, 0], color=col, stroke_width=7))
-        g.add(Dot([c[0] - 0.2, c[1] + 0.9 - 1.7 + 0.22, 0], radius=0.15, color=WHITE))
-        out.append(VGroup(g, cap(2, Text("with loss: major axis", font_size=TS, color=C3))))
-        return out
+        for z in zs:
+            for s in (1, -1):
+                r = np.sqrt(1 - z * z)
+                g.add(self.front(v, np.stack([r * np.cos(q), r * np.sin(q), np.full(181, s * z)], 1), "#7fc4ff", 4))
+        return g
 
-    # ==================================================================
-    # 1 · A symmetric spinner
-    # ==================================================================
-    def ch_shape(self):
-        h = self.heading("1 · A symmetric spinner")
-        vl, vr = View(-62, 16), View(-62, 16)
-        vl.s, vl.o = 1.0, np.array([-3.3, -0.4, 0])
-        vr.s, vr.o = 1.0, np.array([3.3, -0.4, 0])
-        tilt = unit([0.25, -0.15, 1.0])
-        disk = cylinder(vl, tilt, 1.35, 0.17)
-        pen = cylinder(vr, tilt, 0.28, 1.35)
-        b3l = vec3(vl, 2.1 * tilt, B3C)
-        b3r = vec3(vr, 2.1 * tilt, B3C)
-        b3ll = lab3(vl, 2.1 * tilt, r"\mathbf b_3", B3C)
-        b3rl = lab3(vr, 2.1 * tilt, r"\mathbf b_3", B3C)
-        inert = MathTex(r"I = \mathrm{diag}(I_t,\ I_t,\ I_a)", font_size=MT).move_to([0, 2.25, 0])
-        ob = VGroup(Text("oblate (coin)", font_size=TX, color=WHITE), MathTex(r"I_a > I_t", font_size=MS)
-                    ).arrange(DOWN, buff=0.15).move_to([-3.3, -2.45, 0])
-        pr = VGroup(Text("prolate (pencil)", font_size=TX, color=WHITE), MathTex(r"I_a < I_t", font_size=MS)
-                    ).arrange(DOWN, buff=0.15).move_to([3.3, -2.45, 0])
-        txt = ("Take a body with a symmetry axis, b three. Two of its principal moments are equal. That is the "
-               "transverse moment. The third one, about b three, is the axial moment.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 87, 90") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(disk), GrowArrow(b3l), FadeIn(b3ll)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(inert), run_time=1.2)
-        with self.S("When the axial moment is the larger one, the body has an oblate shape, like a coin.",
-                    cite="M&C Fig. 3.4, p. 94") as t:
-            self.seq(t, [(FadeIn(ob), 1.0)])
-        with self.S("When it is the smaller one, the body has a prolate shape, like a pencil.", cite="M&C Fig. 3.4, p. 94") as t:
-            self.seq(t, [([FadeIn(pen), GrowArrow(b3r), FadeIn(b3rl), FadeIn(pr)], 1.2)])
+    def p_body_3(self, t):
+        v = View(28, 24).at((-3.0, -.4), 1.9)
+        ball = Circle(v.s, color=GREY_B, fill_color="#1c2a3f", fill_opacity=1, stroke_width=4).move_to(v.o)
+        ax = Vec3(v, lambda: [0, 0, 1.45], C3, BLAB[2], size=56, live=False)
+        ax.arrow.become(arrow2(v.p([0, 0, 1]), v.p([0, 0, 1.45]), C3))
+        self.show([FadeIn(ball), FadeIn(ax)], rt=.6)
+        t.at("the ellipsoid is round about", FadeIn(T("a round ellipsoid", 3.4, 1.5, 38, C2)))
+        t.at("you get circles", FadeIn(self.circles(v)), FadeIn(T("cuts: circles", 3.4, .6, 38, "#7fc4ff")))
+        n = ValueTracker(0)
+        U = np.array([unit(I_C @ w) for w in WC])
 
-        disc_note = VGroup(Text("spin-stabilized spacecraft:", font_size=TX, color=GREY_B),
-                           Text("often more like a disc", font_size=TX, color=YELLOW),
-                           Text("spin axis = major axis", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15)
-        disc_note.move_to([3.3, -0.2, 0])
-        txt = ("Spin stabilized spacecraft are often designed more like a disc than a pencil. Then the spin axis is the "
-               "major axis, the one that stays stable with energy loss.")
-        with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(disc_note[0])], keep=[h, disk, b3l, b3ll, inert, ob], rt=1.0)
-            self.play(FadeIn(disc_note[1]), Indicate(disk, color=WHITE, scale_factor=1.05), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(disc_note[2]), run_time=1.0)
+        def tip():
+            p = U[min(int(n.get_value() / STEP), len(U) - 1)]
+            return VGroup(arrow2(v.o, v.p(p), HC, 10, .28), Dot(v.p(p), radius=.11, color=HC))
+        h = always_redraw(tip)
+        t.at("the tip of H moves", FadeIn(h), FadeIn(T("H runs on a circle", 3.4, -.3, 38, HC)), rt=.5)
+        self.add(h)
+        t.do(n.animate(rate_func=linear).set_value(15.7), rt=max(1.5, t.remaining - .3))
+        self.stop(h)
 
-        vw = View(-62, 16)
-        vw.s, vw.o = 1.0, np.array([3.3, -0.5, 0])
-        wax = unit([0.0, -0.5, 1.0])
-        wheel = cylinder(vw, wax, 1.2, 0.2, color=HC, fill=GREY_D, fop=0.7)
-        hub = cylinder(vw, wax, 0.25, 0.45, color=HC, fill=GREY_C, fop=1.0)
-        wsa = vec3(vw, 1.7 * wax, B3C)
-        wsl = lab3(vw, 1.7 * wax, r"\text{spin axis}", B3C)
-        wcap = Text("ideal reaction wheel", font_size=TX, color=HC).move_to([3.3, -2.5, 0])
-        txt = ("An ideal reaction wheel is such a symmetric body too. Its spin axis is the symmetry axis.")
-        with self.S(txt, cite="M&C §3.3.5.1, p. 100") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(wheel), FadeIn(hub), FadeIn(wcap)], keep=[h, disk, b3l, b3ll, inert, ob], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(wsa), FadeIn(wsl), run_time=1.0)
+    def split(self, v, n, k=2.2, which=(1, 1, 1), W=WC):
+        """omega in body axes, with its part along b3 and its part across."""
+        def make():
+            w = k * W[min(int(n.get_value() / STEP), len(W) - 1)]
+            o, a, b = v.p([0, 0, 0]), v.p([0, 0, w[2]]), v.p(w)
+            g = VGroup()
+            if which[0]:
+                g.add(arrow2(o, a, C3, 11, .28))
+            if which[1]:
+                g.add(arrow2(a, b, C2, 11, .28))
+            if which[2]:
+                g.add(arrow2(o, b, VEC, 11, .28))
+            return g
+        return always_redraw(make)
 
-        # omega on the disk: its part along b3 and the transverse part
-        v = View(-62, 16)
-        v.s, v.o = 1.15, np.array([LX, -0.9, 0])
-        b3 = np.array([0, 0, 1.0])
-        disk2 = cylinder(v, b3, 1.5, 0.17)
-        sc = 2.9
-        wv = sc * W_OB / np.linalg.norm(W_OB)
-        w3v = np.array([0, 0, wv[2]])
-        wpv = np.array([wv[0], 0, 0])
-        b3a = vec3(v, [0, 0, 2.3], B3C)
-        b3lb = lab3(v, [0, 0, 2.3], r"\mathbf b_3", B3C, side=UP)
-        wa = vec3(v, wv, OM)
-        wla = lab3(v, wv, r"\boldsymbol\omega", OM, side=RIGHT)
-        comp = VGroup(DashedLine(v.p(wv), v.p(w3v), color=WP, stroke_width=5, dash_length=0.12),
-                      DashedLine(v.p(wv), v.p(wpv), color=B3C, stroke_width=5, dash_length=0.12))
-        for x in comp:
-            x.audit_ok = True
-        w3l = MathTex(r"\omega_3", font_size=MS, color=B3C).next_to(v.p(w3v), LEFT, buff=0.15)
-        wpa = vec3(v, wpv, WP)
-        wpl = MathTex(r"\boldsymbol\omega_\perp", font_size=MS, color=WP).next_to(v.p(wpv), DOWN, buff=0.2)
-        q = VGroup(Text("Which part of omega", font_size=TX, color=YELLOW),
-                   Text("stays constant?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([RX, 1.6, 0])
-        with self.S("Before I show it. Which part of omega stays constant?", tone="question") as t:
-            self.swap([FadeIn(disk2), GrowArrow(b3a), FadeIn(b3lb), GrowArrow(wa), FadeIn(wla)], keep=[h], rt=1.2)
-            self.seq(t, [([Create(comp), FadeIn(w3l), GrowArrow(wpa), FadeIn(wpl), FadeIn(q)], 1.2)])
-        self.wait(PAUSE)
+    def p_body_4(self, t):
+        v = View(28, 26).at((-3.2, -1.5), 1.55)
+        k = 3.0
+        n = ValueTracker(1.8)
+        axs = VGroup(*[Vec3(v, lambda i=i: (2.1 if i < 2 else 2.45) * np.eye(3)[i], GREY_D, None, live=False, sw=5) for i in range(3)], tex(BLAB[2], size=54, color=C3).move_to(v.p([0, 0, 2.7])))
+        q = np.linspace(0, TAU, 90)
+        rim = VMobject(color=C2, stroke_width=4).set_points_as_corners([v.p([k * .6 * np.cos(x), k * .6 * np.sin(x), k * .5]) for x in q])
+        g1, g2, g3 = self.split(v, n, k, (0, 0, 1)), self.split(v, n, k, (1, 0, 0)), self.split(v, n, k, (0, 1, 0))
+        self.show([FadeIn(axs), FadeIn(g1), FadeIn(T("the rate", 3.4, 2.0, 38, VEC))], rt=.6)
+        t.at("One part along the axis", FadeIn(g2), FadeIn(T("along: constant", 3.4, 1.1, 38, C3)))
+        t.at("And one part across", FadeIn(g3), FadeIn(T("across: transverse rate", 3.4, .2, 38, C2)))
+        self.add(g1, g2, g3)
+        t.at("it turns around the axis", FadeIn(rim), n.animate(rate_func=linear).set_value(1.8 + 5 * PI), rt=max(2.0, t.remaining - .7))
+        self.stop(g1, g2, g3)
 
-        e3 = MathTex(r"\dot\omega_3 = 0", font_size=60, color=B3C).move_to([RX, 0.2, 0])
-        pair = VGroup(MathTex(r"\dot\omega_1 = -\lambda\,\omega_2", font_size=MT, color=WP),
-                      MathTex(r"\dot\omega_2 = \phantom{-}\lambda\,\omega_1", font_size=MT, color=WP)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([RX, -1.75, 0])
-        txt = ("It is omega three, the part along the symmetry axis. Write Euler's equations for this body. The third "
-               "equation says that omega three never changes. The other two form a simple pair.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 90, Eqs. (3.94a–c)") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(w3l, color=B3C, scale_factor=1.3), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeOut(q), FadeIn(e3), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(pair), run_time=1.2)
+    def waves(self, o=(-5.8, -2.2), w=11.6, h=4.4, T1=40):
+        g, P = self.chart(o, w, h, (0, T1), (-.75, .75))
+        g.add(T("time", o[0] + w - .5, o[1] - .35, TS, GREY_B))
+        x = np.arange(0, int(T1 / STEP) + 1, 20)
+        return g, P, [self.curve(P, x * STEP, WC[x, i], AXES[i], 7) for i in range(3)]
 
-        # the rate plot
-        row = MathTex(r"\dot\omega_1 = -\lambda\,\omega_2,\qquad \dot\omega_2 = \lambda\,\omega_1,\qquad \dot\omega_3 = 0",
-                      font_size=MS).move_to([0, 2.3, 0])
-        nums = MathTex(r"I_t = 10,\ \ I_a = 18\ \mathrm{kg\,m^2};\qquad \omega(0) = (0.6,\ 0,\ 0.5)\ \mathrm{rad/s}",
-                       font_size=MS, color=GREY_B).move_to([0, 1.5, 0])
-        ax = Axes(x_range=[0, PLOT_T, 10], y_range=[-0.7, 0.7, 0.7], x_length=10.0, y_length=3.2, tips=False,
-                  axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": False}).move_to([-0.5, -0.9, 0])
-        cols = (WP, W2C, B3C)
-        curves = [polyline([ax.c2p(x, y) for x, y in zip(_tp, W_PLOT[i])], cols[i], 6) for i in range(3)]
-        names = [r"\omega_1", r"\omega_2", r"\omega_3"]
-        ends = [W_PLOT[i][-1] for i in range(3)]
-        assert min(abs(ends[0] - ends[1]), abs(ends[1] - ends[2]), abs(ends[0] - ends[2])) > 0.3
-        leg = VGroup(*[MathTex(names[i], font_size=MS, color=cols[i]).next_to(ax.c2p(PLOT_T, ends[i]), RIGHT, buff=0.2)
-                       for i in range(3)])
-        ylab = VGroup(MathTex("0.6", font_size=MS).next_to(ax.c2p(0, 0.6), LEFT, buff=0.15),
-                      MathTex("-0.6", font_size=MS).next_to(ax.c2p(0, -0.6), LEFT, buff=0.15))
-        ticks = VGroup(*[Line(ax.c2p(0, y) + 0.1 * LEFT, ax.c2p(0, y) + 0.1 * RIGHT, color=GREY_B, stroke_width=4)
-                         for y in (0.6, -0.6)])
-        xlab = MathTex(r"t = 40\ \mathrm{s}", font_size=MS, color=GREY_B).next_to(ax.c2p(PLOT_T, -0.7), DOWN, buff=0.12)
-        xlab.align_to(ax.c2p(PLOT_T, 0), RIGHT)
-        txt = ("Let's compute it. The transverse moment is ten, the axial moment is eighteen. Omega one starts at zero "
-               "point six, and omega three at zero point five. Omega three stays flat. Omega one and omega two swing "
-               "like a cosine and a sine, with the same size.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(row), FadeIn(nums)], keep=[h], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(ax), FadeIn(ylab), FadeIn(ticks), FadeIn(xlab), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(Create(curves[2]), FadeIn(leg[2]), run_time=1.5)
-            self.at(t, T[4][0])
-            self.play(Create(curves[0]), Create(curves[1]), FadeIn(leg[:2]), run_time=2.5)
-            with self.key_after(t, "With two equal moments, omega three is constant. Only the transverse part of "
-                                   "omega moves.", cite="M&C §3.3.4.1, pp. 90–91, Eqs. (3.94c), (3.97), (3.100)") as t2:
-                self.seq(t2, [(Circumscribe(curves[2], color=B3C, stroke_width=5, buff=0.15), 2.0)])
+    def p_body_5(self, t):
+        g, P, c = self.waves()
+        n = [tex(rf"\omega_{i + 1}", size=60, color=AXES[i]) for i in range(3)]
+        n[0].move_to(P(0, .6) + [-.45, 0, 0]), n[1].move_to(P(3.93, .6) + [.1, .4, 0]), n[2].move_to(P(40, .5) + [.45, 0, 0])
+        self.show([FadeIn(g)], rt=.5)
+        t.at("the first two gyros show", Create(c[0]), FadeIn(n[0]), Create(c[1]), FadeIn(n[1]), rt=2.4)
+        l = DashedLine(P(3.93 * 3, -.7), P(3.93 * 3, .7), color=GREY_B, stroke_width=4)
+        t.at("When one is at its peak", Create(l), rt=.7)
+        t.at("the same height", FadeIn(T("same height, same period", 0, 2.45, 38, VEC)))
+        t.at("a steady third rate", Create(c[2]), FadeIn(n[2]), rt=1.4)
 
-    # ==================================================================
-    # 2 · Seen from the body
-    # ==================================================================
-    def top_view(self, c, sol, tt, speed, R=1.35, axes_labels=True):
-        """Looking down +b3: b1 right, b2 up, b3 toward you; omega_perp turns as integrated."""
-        c = np.asarray(c, float)
-        g = VGroup(arrow2(c, c + 1.9 * RIGHT, GREYN, 5, 0.22), arrow2(c, c + 1.9 * UP, GREYN, 5, 0.22))
-        if axes_labels:
-            g.add(MathTex(r"\mathbf b_1", font_size=MS, color=GREYN).next_to(c + 1.9 * RIGHT, DOWN, buff=0.15),
-                  MathTex(r"\mathbf b_2", font_size=MS, color=GREYN).next_to(c + 1.9 * UP, LEFT, buff=0.15))
-        dot3 = VGroup(Circle(0.17, color=B3C, stroke_width=5).move_to(c), Dot(c, radius=0.07, color=B3C))
-        circ = DashedVMobject(Circle(R, color=WP, stroke_width=4).move_to(c), num_dashes=36)
-        for x in list(g[:2]) + [circ, *circ]:
-            x.audit_ok = True
-        g.add(circ, dot3)
+    def clock(self, o, R, W, n, k=1.0, name=None, col=C2):
+        """The transverse rate, seen against b3 (b3 points to the viewer)."""
+        o = np.array([o[0], o[1], 0.])
+        c = VGroup(Circle(R, color=GREY_B, stroke_width=5).move_to(o), *[Line(o + .9 * R * np.array([np.cos(q), np.sin(q), 0]), o + R * np.array([np.cos(q), np.sin(q), 0]), color=GREY_B, stroke_width=4) for q in np.arange(12) * PI / 6])
 
-        def wp():
-            w = sol.sol(speed * tt.get_value())[9:]
-            d = np.array([w[0], w[1], 0]) / np.hypot(w[0], w[1])
-            ar = arrow2(c, c + R * d, WP, 8, 0.28)
-            ar.audit_ok = True
-            return ar
-        return g, always_redraw(wp)
+        def make():
+            w = W[min(int(n.get_value() / STEP), len(W) - 1)]
+            e = unit([w[0], w[1], 0])
+            return VGroup(arrow2(o, o + .86 * R * k * e, col, 13, .34), towards(o, C3))
+        return c, always_redraw(make)
 
-    def ch_body(self):
-        h = self.heading("2 · Seen from the body")
-        c = np.array([LX + 0.3, -0.45, 0])
-        tt = ValueTracker(0.0)
-        SPD = 3.0
-        base, wp = self.top_view(c, SOL_OB, tt, SPD)
-        b3n = MathTex(r"\mathbf b_3\ \text{toward you}", font_size=MS, color=B3C).move_to([LX + 0.3, -2.75, 0])
-        _rh_pts = [c + 1.7 * np.array([np.cos(a_), np.sin(a_), 0]) for a_ in np.linspace(1.0 * PI, 1.6 * PI, 30)]
+    def p_body_6(self, t):
+        n = ValueTracker(0)
+        c, h = self.clock((-3.6, -.2), 2.0, WC, n)
+        self.show([FadeIn(c), FadeIn(h)], rt=.6)
+        self.add(h)
+        t.at("called nutation", FadeIn(txt("nutation", 48, VEC, weight="BOLD").move_to([3.3, 1.9, 0])), n.animate(rate_func=linear).set_value(5), rt=1.6)
+        t.at("the body nutation rate", FadeIn(self.f([r"\lambda", r"\ \text{body nutation rate}"], {0: VEC}, 60, (3.3, .8, 0))), n.animate(rate_func=linear).set_value(13), rt=2.6)
+        t.at("the two moments and on the spin", FadeIn(T("moments and spin rate", 3.3, -.2, 36)), n.animate(rate_func=linear).set_value(19), rt=2.0)
+        t.at("The size of the wobble", FadeIn(T("not the size of the wobble", 3.3, -.9, 36)), n.animate(rate_func=linear).set_value(25), rt=2.0)
+        t.at("in derivation D five", FadeIn(T("your derivation D5", 3.3, -2.0, 40, VEC)), n.animate(rate_func=linear).set_value(31), rt=2.0)
+        self.stop(h)
 
-        def wpl_():
-            w = SOL_OB.sol(SPD * tt.get_value())[9:]
-            d = np.array([w[0], w[1], 0]) / np.hypot(w[0], w[1])
-            tip = c + 1.35 * d
-            lab = MathTex(r"\boldsymbol\omega_\perp", font_size=MS, color=WP)
-            obst = seg_pts(c, c + 1.9 * RIGHT) + seg_pts(c, c + 1.9 * UP) + seg_pts(c, c + 1.1 * d)
-            obst += [c + 1.35 * np.array([np.cos(a_), np.sin(a_), 0]) for a_ in np.linspace(0, TAU, 72)]
-            obst += box_pts(base[2]) + box_pts(base[3]) + box_pts(b3n) + _rh_pts
-            return free_spot(lab, tip, obst)
-        wpl = always_redraw(wpl_)
-        info = VGroup(MathTex(r"\boldsymbol\omega_\perp = (\omega_1,\ \omega_2)", font_size=MS, color=WP),
-                      MathTex(r"\|\boldsymbol\omega_\perp\| = \text{const}", font_size=MS),
-                      MathTex(r"\text{rate } \lambda:\ \text{body nutation rate}", font_size=MS, color=YELLOW)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.3, 1.0, 0])
-        spd = Text("motion 3x faster", font_size=TS, color=GREY_B).move_to([RX + 0.3, -2.6, 0])
-        txt = ("Now ride along with the body. Look down the symmetry axis. Omega perp, the transverse part, does not "
-               "change its length.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91, Eqs. (3.97), (3.100)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(base), FadeIn(wp), FadeIn(b3n), FadeIn(wpl), FadeIn(spd)], rt=1.2)
-            self.roll_to(tt, t, T[2][0])
-            self.play(FadeIn(info[0]), FadeIn(info[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0),
-                      run_time=1.0)
-            self.roll_to(tt, t, t.duration - 0.05)
-        txt = "Omega perp turns around b three at a steady rate. This rate is the body nutation rate. The lesson calls it lambda."
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91") as t:
-            T = self.sent_times(t, txt)
-            self.roll_to(tt, t, T[1][0])
-            self.play(FadeIn(info[2]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
-            self.roll_to(tt, t, t.duration - 0.4)
+    def p_body_7(self, t):
+        v = View(28, 24).at((-3.2, 0), 1.7)
+        f = []
+        z = np.linspace(-1, 1, 11)
+        r = np.sqrt(1 - z * z)
+        for a, b, c, d in zip(r, r[1:], z, z[1:]):
+            f += cylinder_faces(2, a, b, c, d, [C1, PRO], 12, caps=False)
+        self.show([FadeIn(Solid(v, lambda: np.eye(3), f, live=False))])
+        t.at("all three moments are equal", FadeIn(self.f(["I_1 = I_2 = I_3"], (), 72, (3.3, 1.1, 0))))
+        t.at("What does the clock hand", FadeIn(txt("and the clock hand?", 42, VEC).move_to([3.3, -.3, 0])))
 
-        sign = VGroup(MathTex(r"\lambda > 0:", font_size=MS, color=YELLOW),
-                      Text("right-handed about +b3", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.2)
-        sign.move_to([RX, 1.5, 0])
-        rh = spin_arc(c, 1.7, YELLOW, sw=6, start=1.0 * PI, span=0.6 * PI)
-        mc = MathTex(r"\text{M\&C: } \omega_p = -\lambda", font_size=MS, color=RED).move_to([RX, 0.0, 0])
-        d5 = Text("find lambda: D5", font_size=TX, color=YELLOW).move_to([RX, -1.2, 0])
-        txt = ("Lambda is positive when omega perp turns right handed about plus b three. Here is a trap. The book's "
-               "rate, omega p, has the opposite sign. So always state your convention. Finding lambda itself is "
-               "derivation D five.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–91") as t:
-            T = self.sent_times(t, txt)
-            wp.clear_updaters()
-            self.swap([FadeIn(sign), Create(rh)], keep=[h, base, wp, b3n, wpl, spd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(mc), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(d5), run_time=1.0)
+    def p_body_8(self, t):
+        n = ValueTracker(2)
+        c, h = self.clock((-3.6, -.2), 2.0, WC, n)
+        self.stop(h)
+        self.show([FadeIn(c), FadeIn(h)], rt=.6)
+        t.do(FadeIn(txt("it stands still", 44, VEC).move_to([3.3, 1.9, 0])), rt=.6)
+        t.at("H and omega are always parallel", FadeIn(self.f([HV, r"\parallel", OM], {0: HC, 2: VEC}, 76, (3.3, .8, 0))))
+        t.at("When you have your formula", FadeIn(T("test for your formula:", 3.3, -.7, 36)))
+        t.at("try it with equal moments", FadeIn(self.f([r"I_a = I_t\ \Rightarrow\ \lambda = 0"], (), 64, (3.3, -1.5, 0))))
 
-        # oblate and prolate side by side, same spin
-        cL, cR = np.array([-3.4, -0.55, 0]), np.array([3.4, -0.55, 0])
-        tt2 = ValueTracker(0.0)
-        bL, wL = self.top_view(cL, SOL_OB, tt2, SPD, R=1.3)
-        bR, wR = self.top_view(cR, SOL_PR, tt2, SPD, R=1.3)
-        sL = spin_arc(cL, 0.5, B3C, sw=6, start=0.6 * PI, span=1.3 * PI)
-        sR = spin_arc(cR, 0.5, B3C, sw=6, start=0.6 * PI, span=1.3 * PI)
-        tL = VGroup(Text("oblate", font_size=TX), MathTex(r"\omega_3 > 0", font_size=MS, color=B3C)
-                    ).arrange(RIGHT, buff=0.3).move_to(cL + np.array([0, 2.75, 0]))
-        tR = VGroup(Text("prolate", font_size=TX), MathTex(r"\omega_3 > 0", font_size=MS, color=B3C)
-                    ).arrange(RIGHT, buff=0.3).move_to(cR + np.array([0, 2.75, 0]))
-        assert W_OB[2] > 0 and W_PR[2] > 0
-        txt = "Both bodies spin the same way. Does omega perp turn the same way?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(bL), FadeIn(bR), FadeIn(wL), FadeIn(wR), FadeIn(tL), FadeIn(tR)], keep=[h], rt=1.2)
-            self.seq(t, [([Create(sL), Create(sR)], 1.2)])
-        self.wait(PAUSE)
+    def p_body_9(self, t):
+        n = ValueTracker(0)
+        c1, h1 = self.clock((-3.5, -.3), 1.6, WC, n)
+        c2, h2 = self.clock((3.5, -.3), 1.6, WP, n)
+        sp = [Arc(radius=2.0, start_angle=30 * D, angle=70 * D, arc_center=[x, -.3, 0], color=C3, stroke_width=8).add_tip(tip_length=.3, tip_width=.3) for x in (-3.5, 3.5)]
+        self.show([FadeIn(c1), FadeIn(h1), FadeIn(c2), FadeIn(h2), FadeIn(VGroup(*sp)), FadeIn(T("spin", -5.6, 1.4, 36, C3)), FadeIn(T("spin", 1.4, 1.4, 36, C3))], rt=.6)
+        self.add(h1, h2)
+        t.at("For a coin", FadeIn(T("coin: same sense", -3.5, -2.55, 38, OBL)), n.animate(rate_func=linear).set_value(12), rt=3.0)
+        t.at("For a pencil", FadeIn(T("pencil: opposite sense", 3.5, -2.55, 38, PRO)), n.animate(rate_func=linear).set_value(26), rt=3.4)
+        t.at("lambda is positive when", FadeIn(self.f([r"\lambda > 0", r":\ \text{right-handed about } +\mathbf b_3"], {0: VEC}, 56, (0, 2.45, 0))), n.animate(rate_func=linear).set_value(38), rt=3.0)
+        self.stop(h1, h2)
 
-        same = Text("with the spin", font_size=TX, color=YELLOW).move_to(cL + np.array([0, -2.35, 0]))
-        opp = Text("against the spin", font_size=TX, color=RED).move_to(cR + np.array([0, -2.35, 0]))
-        txt = ("No. For the oblate body, omega perp turns with the spin. For the prolate body, it turns against it. So "
-               "lambda has the sign of omega three for an oblate body, and the opposite sign for a prolate one.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 91") as t:
-            T = self.sent_times(t, txt)
-            self.roll_to(tt2, t, T[1][0])
-            self.play(FadeIn(same), tt2.animate(rate_func=linear).set_value(tt2.get_value() + 1.0), run_time=1.0)
-            self.roll_to(tt2, t, T[2][0])
-            self.play(FadeIn(opp), tt2.animate(rate_func=linear).set_value(tt2.get_value() + 1.0), run_time=1.0)
-            self.roll_to(tt2, t, t.duration - 0.4)
-            with self.key_after(t, "Seen from the body, omega perp circles b three at a constant rate. Its direction "
-                                   "relative to the spin depends on the shape.", cite="M&C §3.3.4.1, pp. 90–91") as t2:
-                for m in (wL, wR):
-                    m.clear_updaters()
-                self.seq(t2, [([Circumscribe(same, color=YELLOW, stroke_width=5, buff=0.12),
-                                Circumscribe(opp, color=RED, stroke_width=5, buff=0.12)], 2.0)])
+    def p_body_10(self, t):
+        self.show([HD("a warning about signs")], rt=.6)
+        a = VGroup(txt("this course", 40, C2), tex(r"\lambda", size=84, color=VEC)).arrange(DOWN, buff=.6).move_to([-3.4, .5, 0])
+        b = VGroup(txt("Markley & Crassidis", 40, GREY_B), tex(r"\omega_p = -\lambda", size=84)).arrange(DOWN, buff=.6).move_to([3.4, .5, 0])
+        self.level(a, b)
+        t.at("Our main book defines", FadeIn(a), FadeIn(b))
+        t.at("compare the definitions first", FadeIn(T("compare the definitions first", 0, -1.8, 40, VEC)))
 
-        c3 = np.array([LX + 0.3, -0.45, 0])
-        tt3 = ValueTracker(0.0)
-        b3_, w3_ = self.top_view(c3, SOL_NEG, tt3, SPD)
-        s3 = spin_arc(c3, 0.5, B3C, cw=True, sw=6, start=0.4 * PI, span=1.3 * PI)
-        tq = VGroup(Text("coin", font_size=TX), MathTex(r"\omega_3 < 0", font_size=MS, color=B3C)
-                    ).arrange(RIGHT, buff=0.3).move_to([RX, 1.6, 0])
-        qq = MathTex(r"\text{sign of } \lambda\,?", font_size=56, color=YELLOW).move_to([RX, 0.4, 0])
-        with self.S("Time for a quick check. A coin spins with negative omega three. What sign has lambda?",
-                    tone="question") as t:
-            self.swap([FadeIn(b3_), FadeIn(w3_), Create(s3), FadeIn(tq), FadeIn(qq)], keep=[h], rt=1.2)
-        self.wait(QPAUSE)
+    def p_body_11(self, t):
+        n = ValueTracker(0)
+        c, h = self.clock((-3.6, -.2), 2.0, WC, n)
+        self.show([FadeIn(c), FadeIn(h)], rt=.6)
+        self.add(h)
+        t.at("the spin rate is constant", FadeIn(T("spin rate: constant", 3.3, 1.0, 40, C3)), n.animate(rate_func=linear).set_value(6), rt=2.0)
+        t.at("The transverse rate keeps", FadeIn(T("across: it runs around", 3.3, 0, 38, C2)), n.animate(rate_func=linear).set_value(18), rt=3.6)
+        self.stop(h)
 
-        neg = MathTex(r"\lambda < 0", font_size=60, color=YELLOW).move_to([RX, 0.4, 0])
-        rule = Text("coin: same sign as the spin", font_size=TX, color=YELLOW).move_to([RX, -0.8, 0])
-        txt = "Negative. For a coin, lambda has the sign of omega three, so omega perp turns with the spin."
-        with self.S(txt, cite="M&C §3.3.4.1, p. 91") as t:
-            T = self.sent_times(t, txt)
-            self.play(ReplacementTransform(qq, neg), tt3.animate(rate_func=linear).set_value(1.0), run_time=1.0)
-            self.roll_to(tt3, t, T[1][0], anims=[FadeIn(rule)])
-            self.roll_to(tt3, t, t.duration - 0.3)
-            w3_.clear_updaters()
+    # ============================================================ 3 space
+    def space(self, n, kind="coin", o=(-3.3, -1.0), s=1.35, L=2.2, h=True, live=True, lab=BLAB[2]):
+        """A body that wobbles, seen from space: view, body, axis b3, arrow H, circle of the axis."""
+        A, th = (AC, TH_C) if kind == "coin" else (AP, TH_P)
+        v = View(24, 18).at(o, s)
+        R = self.run(A, n)
+        b = (self.coin if kind == "coin" else self.pen)(v, R, .85 if kind == "coin" else 1.0, live)
+        return v, b, self.ax3(v, R, L, lab, live=live), self.up_h(v, 2.4 if h else 1), self.ring(v, th, L)
 
-    # ==================================================================
-    # 3 · Seen from space
-    # ==================================================================
-    def ch_space(self):
-        h = self.heading("3 · Seen from space")
-        v = View(-62, 16)
-        L = dict(H=2.7, w=2.05, b3=1.55)
-        pts = [[0, 0, L["H"]], [0, 0, -0.5]]
-        for s in np.linspace(0, 6.0, 40):
-            A, _, b3, wN, _ = state(SOL_OB, I_OB, s)
-            pts += [L["b3"] * b3, L["w"] * unit(wN)] + list(ring(v, 0.14 * b3, b3, 1.05)) + list(ring(v, -0.14 * b3, b3, 1.05))
-        _, _, b3p, wNp, _ = state(SOL_PR, I_PR, 0.0)                    # the pencil of the first three blocks
-        pts += [L["b3"] * b3p, L["w"] * unit(wNp)] + list(ring(v, 1.05 * b3p, b3p, 0.22)) + list(ring(v, -1.05 * b3p, b3p, 0.22))
-        v.fit(pts, (CX0, -0.6, CY0 + 0.1, CY1 - 0.6), pad=0.35, smax=1.45)
-        tt = ValueTracker(0.0)
-        # Spoiler rule (check-yourself 2): the plane picture with omega uses the pencil; the coin is drawn without omega.
-        scene = self.space_scene(v, SOL_PR, I_PR, tt, kind="pencil", plane=True, trail=False)
-        keepH = [scene[2], scene[5]]                                    # H and its label stay for the coin
-        fixed = Text("fixed in space", font_size=TS, color=HC).next_to(v.p([0, 0, L["H"]]), RIGHT, buff=0.35).shift(0.1 * UP)
-        pen = Text("prolate (pencil)", font_size=TX, color=GREY_B).move_to([RX + 0.4, 2.45, 0])
-        one = VGroup(Text("b3, omega, H:", font_size=TX), Text("always in one plane", font_size=TX, color=YELLOW)
-                     ).arrange(DOWN, buff=0.15).move_to([RX + 0.4, 1.4, 0])
-        why = Text("why: lesson exercise", font_size=TX, color=GREY_B).move_to([RX + 0.4, 0.2, 0])
-        txt = ("Now step outside, into inertial space, and take a pencil shape. Without torque, H is fixed. And at "
-               "every moment, b three, omega and H lie in one plane. The reason is a short exercise in the lesson.")
-        with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); §3.3.4.1, p. 91") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(scene[0]), FadeIn(scene[2:]), FadeIn(pen)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(fixed), Indicate(scene[2], color=HC, scale_factor=1.05), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(scene[1]), FadeIn(one), run_time=1.2)
-            self.bring_to_front(*scene[2:])
-            self.at(t, T[3][0])
-            self.play(FadeIn(why), run_time=1.0)
+    def p_space_1(self, t):
+        n = ValueTracker(0)
+        v, b, a, h, r = self.space(n)
+        self.show([FadeIn(self.sky(26, 4)), FadeIn(b)])
+        self.add(b)
+        t.do(n.animate(rate_func=linear).set_value(5), rt=2.6)
+        t.at("Where does the axis point", FadeIn(a), FadeIn(txt("Where does the axis point?", 38, VEC).move_to([3.0, 1.0, 0])), n.animate(rate_func=linear).set_value(8), rt=1.6)
+        self.add(a)
+        t.do(n.animate(rate_func=linear).set_value(12), rt=2.0)
+        self.stop(b, a)
 
-        split = MathTex(r"\boldsymbol\omega = \dot\phi\,\hat{\mathbf h} + \dot\psi\,\mathbf b_3", font_size=60)
-        split.move_to([RX + 0.4, -1.1, 0])
-        split[0][0].set_color(OM)
-        split[0][3:5].set_color(HC)
-        split[0][-2:].set_color(B3C)
-        const = MathTex(r"\dot\phi,\ \dot\psi\ \text{constant}", font_size=MS).move_to([RX + 0.4, -2.3, 0])
-        txt = "So omega splits into two parts. One part is along H, and one is along b three. Both rates are constant."
-        with self.S(txt, cite="M&C §3.3.4.1, p. 92") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(split), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(const), run_time=1.0)
+    def sky(self, n=26, seed=3, box=(-6.6, 6.6, -3.0, 2.7)):
+        r = np.random.default_rng(seed)
+        return VGroup(*[Dot([r.uniform(*box[:2]), r.uniform(*box[2:]), 0], radius=r.uniform(.015, .045), color=GREY_B) for _ in range(n)])
 
-        txt = ("In plain words, the body does two turns at once. It turns about the fixed H, and about its own "
-               "symmetry axis.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.at(t, T[1][0])
-            self.play(Indicate(split[0][3:5], color=HC, scale_factor=1.3), run_time=1.2)
-            self.play(Indicate(split[0][-2:], color=B3C, scale_factor=1.3), run_time=1.2)
+    def p_space_2(self, t):
+        v = View(24, 18).at((-3.3, -1.6), 1.5)
+        h = self.up_h(v, 2.5)
+        self.show([FadeIn(self.sky(26, 4))], rt=.6)
+        t.at("and that's H", FadeIn(h))
+        self.lines(t, (("There's no torque", self.f([TAU_, r"= \mathbf 0"], {0: TC}, 76, (3.2, 1.3, 0))), ("stands still in space", T("H stands still in space", 3.2, .2, 38, HC)), ("the pole around which", T("the pole of the motion", 3.2, -.7, 38))))
 
-        trail = self.space_scene(v, SOL_OB, I_OB, tt, body=False, labels=False, plane=False)[0]
-        coin = self.space_scene(v, SOL_OB, I_OB, tt, trail=False, omega=False, show_H=False)   # body, b3, b3 label
-        obl = Text("oblate (coin)", font_size=TX, color=GREY_B).move_to([RX + 0.4, 2.45, 0])
-        names = VGroup(MathTex(r"\dot\phi:\ \text{inertial precession rate}", font_size=MS, color=YELLOW),
-                       Text("M&C: inertial nutation rate", font_size=TS, color=RED),
-                       Text("find it: derivation D6", font_size=TX, color=YELLOW)
-                       ).arrange(DOWN, buff=0.35).move_to([RX, 0.9, 0])
-        txt = ("Back to the coin, and watch what that means. The body turns about the fixed H, and b three sweeps a "
-               "cone around it. The course calls this rate the inertial precession rate. The book calls the same "
-               "rate the inertial nutation rate. Finding it is derivation D six.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(coin), FadeIn(trail), FadeIn(obl)], keep=[h, *keepH, fixed, split], rt=0.8)
-            self.play(tt.animate(rate_func=linear).set_value(T[2][0] - 1.0), run_time=T[2][0] - 1.0)
-            self.play(FadeIn(names[0]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.5), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(names[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.5), run_time=1.5)
-            self.at(t, T[4][0])
-            self.play(FadeIn(names[2]), run_time=1.0)
+    def sheet(self, v, n, half=1.9):
+        """The plane that holds H, omega and b3 of the pencil."""
+        def make():
+            b3 = self.run(AP, n)()[2]
+            e = unit([b3[0], b3[1], 0])
+            c = [(-.5, -.35), (half, -.35), (half, 2.1), (-.5, 2.1)]
+            return Polygon(*[v.p(x * e + np.array([0, 0, z])) for x, z in c], color="#c9b28a", fill_color="#c9b28a", fill_opacity=.3, stroke_width=4)
+        return always_redraw(make)
 
-        qt = VGroup(Text("Does the tilt of b3", font_size=TX, color=YELLOW),
-                    Text("change?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([RX + 0.4, 1.0, 0])
-        with self.S("Before I show it. Does the tilt of b three change?", tone="question") as t:
-            self.swap([FadeIn(qt)], keep=[h, *keepH, coin, obl, fixed, trail], rt=1.0)
-        self.wait(PAUSE)
+    def om(self, v, n, k=2.9, lab=OM):
+        return Vec3(v, lambda: k * W_N[min(int(round(n.get_value() / STEP)), len(W_N) - 1)], VEC, lab, size=60, sw=10, tip=.28)
 
-        _g = self.space_scene(v, SOL_OB, I_OB, tt, body=False, labels=False, trail=False, theta_arc=True)
-        arc, thl = _g[-2], _g[-1]
-        cosf = MathTex(r"\cos\theta = \frac{I_a\,\omega_3}{\|\mathbf H\|}", font_size=60).move_to([RX + 0.4, -0.6, 0])
-        nam = Text("nutation angle: constant", font_size=TX, color=YELLOW).move_to([RX + 0.4, 1.0, 0])
-        txt = ("No. The angle between b three and H stays constant. It is the nutation angle, theta. Its cosine is the "
-               "axial moment times omega three, divided by the size of H.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 92, Eqs. (3.106), (3.107)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(qt), run_time=0.5)
-            self.play(FadeIn(arc), FadeIn(thl), FadeIn(nam), run_time=0.8)
-            self.play(tt.animate(rate_func=linear).set_value(tt.get_value() + max(1.5, T[2][0] - 1.2)),
-                      run_time=max(1.5, T[2][0] - 1.2))
-            self.at(t, T[2][0])
-            self.play(Write(cosf), run_time=2.0)
+    def p_space_3(self, t):
+        n = ValueTracker(3)
+        v, b, a, h, r = self.space(n, "pencil", (-3.0, -1.3), 1.45, 1.9)
+        w, s = self.om(v, n), self.sheet(v, n)
+        self.show([FadeIn(h)], rt=.5)
+        t.at("H, omega, and the axis", FadeIn(w), FadeIn(a), rt=.7)
+        self.add(w, a)
+        t.at("these three always lie", FadeIn(s), FadeIn(T("one plane", 3.6, 1.4, 44, "#c9b28a")), rt=.7)
+        self.add(s, w, a, h)
+        t.do(n.animate(rate_func=linear).set_value(24), rt=6.0)
+        self.stop(w, a, s)
+        t.at("is a question in the lesson", FadeIn(txt("Why? Your question.", 40, VEC).move_to([3.6, .3, 0])))
 
-        work = VGroup(MathTex(r"\|\mathbf H\| = \|I\boldsymbol\omega\| = " + fnum(HN_OB), font_size=MS),
-                      MathTex(r"\cos\theta = \frac{18 \cdot 0.5}{" + fnum(HN_OB) + "} = " + fnum(COS_TH), font_size=MS),
-                      MathTex(r"\theta = " + f"{np.degrees(TH_OB):.1f}" + r"^\circ", font_size=60, color=YELLOW)
-                      ).arrange(DOWN, buff=0.35).move_to([RX + 0.4, -0.05, 0])
-        txt = ("Let's compute it. H has a size of ten point eight two. The cosine is eighteen times zero point five, "
-               "divided by that. That is zero point eight three, so theta is thirty three point seven degrees.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(work[0])], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(work[1]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(work[2]), run_time=1.2)
+    def p_space_4(self, t):
+        n = ValueTracker(1.5)
+        v, b, a, h, r = self.space(n)
+        self.stop(b, a)
+        self.show([FadeIn(b), FadeIn(h), FadeIn(a)], rt=.7)
+        u = AC[75][2]
+        t.at("It is the nutation angle", Create(arc3(v, [0, 0, 1], u, 1.6, VEC, 7)), FadeIn(tex(r"\theta", size=68, color=VEC).move_to(v.p(1.95 * slerp([0, 0, 1], u, .5)))), FadeIn(txt("nutation angle", 44, VEC, weight="BOLD").move_to([3.3, 1.6, 0])))
+        t.at("how far the axis is away", FadeIn(T("how far the axis is off", 3.3, .6)))
+        t.at("this angle stays constant", FadeIn(T("without a torque: constant", 3.3, -.3)))
 
-        trap = VGroup(MathTex(r"\theta = \angle(\mathbf b_3, \mathbf H)", font_size=MS, color=YELLOW),
-                      MathTex(r"\angle(\mathbf b_3, \boldsymbol\omega) \ne \theta", font_size=MS, color=RED),
-                      Text("(body cone angle)", font_size=TS, color=RED),
-                      MathTex(r"\omega_3 < 0\ \Rightarrow\ \theta > 90^\circ", font_size=MS)
-                      ).arrange(DOWN, buff=0.3)
-        trap[2].shift(0.15 * UP)
-        trap.move_to([RX + 0.2, 0.4, 0])
-        txt = ("Careful. Theta is not the angle between omega and b three. That one is the body cone angle, and in general "
-               "it is different. And when omega three is negative, theta is larger than ninety degrees.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 92–93, Eqs. (3.106), (3.114)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=0.5)
-            self.play(FadeIn(trap[0]), run_time=0.7)
-            self.play(FadeIn(trap[1:3]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(trap[3]), run_time=1.0)
+    def p_space_5(self, t):
+        n = ValueTracker(1.5)
+        v, b, a, h, r = self.space(n)
+        self.show([FadeIn(b), FadeIn(h), FadeIn(a)], rt=.6)
+        self.add(b, a)
+        t.at("The whole sheet of cardboard", n.animate(rate_func=linear).set_value(9), FadeIn(T("around H, at a constant rate", 3.3, 1.5)), rt=4.0)
+        t.at("draws a cone in space", Create(r), n.animate(rate_func=linear).set_value(15), FadeIn(txt("a cone in space", 44, C3).move_to([3.3, .5, 0])), rt=3.0)
+        t.do(n.animate(rate_func=linear).set_value(23), rt=max(1.0, t.remaining - .3))
+        self.stop(b, a)
 
-        con = VGroup(VGroup(Text("H not along", font_size=TX), Text("a principal axis", font_size=TX)).arrange(DOWN, buff=0.12),
-                     Text("nutation", font_size=44, color=YELLOW),
-                     Text("(the aerospace meaning)", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.35)
-        con.move_to([RX + 0.2, 0.4, 0])
-        txt = ("This motion has a name. H is not along a principal axis, and aerospace engineers call the result "
-               "nutation. Other fields of mechanics use the word differently.")
-        with self.S(txt, cite="M&C §3.3.3.1, p. 85 and footnote 7") as t:
-            T = self.sent_times(t, txt)
-            self.swap([], keep=[h, *keepH, coin, obl, fixed, trail, arc, thl], rt=1.0)
-            self.roll_to(tt, t, T[1][0])
-            self.play(FadeIn(con[0]), FadeIn(con[1]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.2),
-                      run_time=1.2)
-            self.roll_to(tt, t, T[2][0])
-            self.play(FadeIn(con[2]), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
-            self.roll_to(tt, t, t.duration - OVL - 0.05)
-            with self.key_after(t, "In space, H stays fixed, and b three cones around it at the constant nutation "
-                                   "angle.", cite="M&C §3.3.4.1, pp. 91–93") as t2:
-                self.seq(t2, [(tt.animate(rate_func=linear).set_value(tt.get_value() + 3.0), 3.0)])
+    def plane(self, o, L=2.4):
+        """The pencil's plane, flat: directions of H (up), omega and b3."""
+        o = np.array([o[0], o[1], 0.])
+        d = lambda q: np.array([np.sin(q * D), np.cos(q * D), 0])  # noqa: E731
+        return o, d(0), d(SP_P), d(TH_P)
 
-    # ==================================================================
-    # 4 · Two rolling cones
-    # ==================================================================
-    def cones_scene(self, v, sol, I, tt, beta, alpha, Lc=2.6):
-        def get():
-            return state(sol, I, tt.get_value())
-        space = cone(v, [0, 0, 1.0], alpha, Lc, HC)
-        body = always_redraw(lambda: cone(v, get()[2], beta, Lc, B3C, fop=0.14))
-        Hax = vec3(v, [0, 0, Lc * 1.12], HC, 8, 0.28)
-        b3ax = always_redraw(lambda: vec3(v, Lc * np.cos(beta) * 1.05 * get()[2], B3C, 6))
-        wl = always_redraw(lambda: vec3(v, Lc * 1.08 * unit(get()[3]), OM, 8, 0.28))
-        Hl = lab3(v, [0, 0, Lc * 1.12], r"\mathbf H", HC, side=UP)
+    def p_space_6(self, t):
+        o, eh, ew, eb = self.plane((-4.6, -1.9))
+        w = 6.0 * np.linalg.norm(W_P) * ew
+        a, b = np.linalg.solve(np.stack([eh, eb], 1)[:2], w[:2])
+        assert a > 0 and b > 0
+        self.show([FadeIn(txt("inertial precession rate", 38, VEC, weight="BOLD").move_to([3.2, 2.3, 0]))], rt=.6)
+        t.at("the inertial nutation rate", FadeIn(T("(book: inertial nutation rate)", 3.2, 1.5, 34, GREY_B)))
+        t.at("in derivation D six", FadeIn(T("your derivation D6", 3.2, .7, 38, VEC)))
+        W = arrow2(o, o + w, VEC, 12, .32)
+        t.at("You split omega", FadeIn(W), FadeIn(tex(OM, size=64, color=VEC).next_to(o + w, UR, buff=.08)))
+        t.at("One along H", FadeIn(arrow2(o, o + a * eh, HC, 12, .32)), FadeIn(txt("along H", 34, HC).next_to(o + .85 * a * eh, LEFT, buff=.2)))
+        t.at("one along b three", FadeIn(arrow2(o, o + b * eb, C3, 12, .32)), FadeIn(txt("along b3", 34, C3).next_to(o + b * eb, RIGHT, buff=.15)),
+             FadeIn(DashedLine(o + a * eh, o + w, color=C3, stroke_width=4)), FadeIn(DashedLine(o + b * eb, o + w, color=HC, stroke_width=4)))
+        t.at("at right angles", FadeIn(T("not at right angles: no problem", 3.2, -2.4, 34)))
 
-        def wlab():
-            _, _, b3, wN, _ = get()
-            wN = unit(wN)
-            tip = v.p(Lc * 1.08 * wN)
-            lab = MathTex(r"\boldsymbol\omega", font_size=MS, color=OM)
-            obst = [v.p(x) for x in ring(v, Lc * np.cos(beta) * b3, b3, Lc * np.sin(beta), 90)]          # body-cone rim
-            obst += [v.p(x) for x in ring(v, Lc * np.cos(alpha) * np.array([0, 0, 1.0]), [0, 0, 1.0],
-                                            Lc * np.sin(alpha), 90)]                                      # space-cone rim
-            obst += [v.p([0, 0, z]) for z in np.linspace(0, Lc * 1.35, 30)]                               # H and its label
-            obst += [v.p(k * Lc * np.cos(beta) * 1.05 * b3) for k in np.linspace(0, 1, 20)]               # b3 axis
-            obst += [v.p(k * Lc * 1.08 * wN) for k in np.linspace(0, 0.9, 20)]                            # omega shaft
-            return free_spot(lab, tip, obst)
-        return VGroup(space, body, Hax, b3ax, wl, Hl, always_redraw(wlab))
+    def p_space_7(self, t):
+        n = ValueTracker(1.5)
+        v, b, a, h, r = self.space(n, lab=None)
+        self.show([FadeIn(b), FadeIn(h), FadeIn(a), FadeIn(r)], rt=.5)
+        self.add(b, a)
+        t.do(FadeIn(T("the body goes around H", 3.3, 1.9, 36, HC)), n.animate(rate_func=linear).set_value(5), rt=1.8)
+        t.at("turns the body about its own", FadeIn(T("and turns about its axis", 3.3, 1.2, 36, C3)), n.animate(rate_func=linear).set_value(10), rt=2.4)
+        self.stop(b, a)
+        s, a1 = np.array([3.3, -1.1, 0]), ValueTracker(0)
 
-    def ch_cones(self):
-        h = self.heading("4 · Two rolling cones")
-        v = View(-62, 16)
-        Lc = 2.6
-        pts = []
-        for s in np.linspace(0, 15.0, 30):
-            b3 = state(SOL_PR, I_PR, s)[2]
-            c = Lc * np.cos(BETA_PR) * b3
-            pts += list(ring(v, c, b3, Lc * np.sin(BETA_PR), 24))
-        pts += [[0, 0, Lc * 1.15], [0, 0, 0]]
-        v.fit(pts, (CX0, 0.6, CY0, CY1 - 0.6), pad=0.3, smax=1.6)
-        tt = ValueTracker(0.0)
-        # Spoiler rule (check-yourself 2): only the prolate cones are drawn; the oblate cones would show the answer.
-        sc = self.cones_scene(v, SOL_PR, I_PR, tt, BETA_PR, ALPHA_PR, Lc)
-        space, body, Hax, b3ax, wl, Hl, wlab = sc
-        lab_b = Text("body cone: fixed in B", font_size=TX, color=B3C).move_to([RX, 1.6, 0])
-        lab_s = Text("space cone: fixed in N", font_size=TX, color=HC).move_to([RX, 0.7, 0])
-        lab_w = Text("they touch along omega", font_size=TX, color=OM).move_to([RX, -0.2, 0])
-        prl = Text("prolate (pencil)", font_size=TX, color=GREY_B).move_to([RX, 2.4, 0])
-        txt = ("Here is the whole motion in one picture, for the pencil. Around b three sits the body cone, fixed in "
-               "the body. Around H sits the space cone, fixed in space. They touch along omega.")
-        with self.S(txt, cite="M&C §3.3.4.1, p. 93; Fig. 3.4, p. 94") as t:
-            T = self.sent_times(t, txt)
-            old_h = self._headings[-2]                     # chapter 3 heading: fade it out before the new one comes in
-            self.swap([FadeIn(prl), FadeIn(Hax), FadeIn(Hl)], keep=[old_h], rt=0.8)
-            self.play(FadeOut(old_h), run_time=0.4)
-            self.play(FadeIn(h), run_time=0.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(body), FadeIn(b3ax), FadeIn(lab_b), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(space), FadeIn(lab_s), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(wl), FadeIn(wlab), FadeIn(lab_w), run_time=1.0)
+        def earth():
+            q = a1.get_value()
+            p = s + np.array([2.2 * np.cos(q), .95 * np.sin(q), 0])
+            return VGroup(Circle(.32, color=C3, fill_color=C3, fill_opacity=1, stroke_width=2).move_to(p), Line(p, p + .32 * np.array([np.cos(9 * q), np.sin(9 * q), 0]), color=WHITE, stroke_width=6))
+        e = always_redraw(earth)
+        t.at("Think of the Earth", FadeIn(Ellipse(width=4.4, height=1.9, color=GREY_D, stroke_width=4).move_to(s)), FadeIn(Circle(.42, color=VEC, fill_color=VEC, fill_opacity=1).move_to(s)), FadeIn(e), rt=.6)
+        self.add(e)
+        t.do(a1.animate(rate_func=linear).set_value(TAU), rt=max(2.0, min(6.0, t.remaining - .4)))
+        self.stop(e)
 
-        roll = Text("rolls without slipping", font_size=TX, color=YELLOW).move_to([RX, -1.1, 0])
-        out = Text("space cone outside", font_size=TX, color=HC).move_to([RX, -1.95, 0])
-        txt = ("As the body turns, its cone rolls on the space cone, without slipping. The contact line is omega, the "
-               "axis the body turns about at that moment. For a prolate body, the space cone is on the outside of "
-               "the body cone.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 93–94, Fig. 3.4") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(roll), tt.animate(rate_func=linear).set_value(tt.get_value() + 0.8), run_time=0.8)
-            self.roll_to(tt, t, T[2][0])                   # real time from here on (no speed note needed)
-            self.play(FadeIn(out), tt.animate(rate_func=linear).set_value(tt.get_value() + 1.0), run_time=1.0)
-            self.roll_to(tt, t, t.duration - 0.4)
+    def tri(self, o, k, along, across, nums=False):
+        """H and its two parts, b3 up."""
+        o = np.array([o[0], o[1], 0.])
+        a, b = o + [0, k * along, 0], o + [k * across, k * along, 0]
+        g = VGroup(arrow2(o, a, C3, 12, .32), arrow2(a, b, C2, 12, .32), arrow2(o, b, HC, 12, .32))
+        return o, a, b, g
 
-        q = VGroup(Text("omega along b3:", font_size=TX, color=YELLOW),
-                   Text("what happens to the cones?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15)
-        q.move_to([RX, -1.6, 0])
-        with self.S("Time for a quick check. Now let omega point along b three. What happens to the two cones?",
-                    tone="question") as t:
-            self.swap([FadeIn(q)], keep=[h, prl, space, body, Hax, b3ax, wl, Hl, wlab, lab_b, lab_s], rt=1.0)
-        self.wait(QPAUSE)
+    def p_space_8(self, t):
+        o, a, b, g = self.tri((-5.0, -2.2), .44, 9, 6)
+        self.show([FadeIn(g[2]), FadeIn(tex(HV, size=64, color=HC).next_to(b, RIGHT, buff=.15))], rt=.6)
+        t.at("the component of H along", FadeIn(g[0]), FadeIn(tex(r"I_a\,\omega_3", size=60, color=C3).next_to((o + a) / 2, LEFT, buff=.2).shift([.1, 0, 0])))
+        q = Arc(radius=1.3, start_angle=90 * D, angle=-TH_C * D, arc_center=o, color=VEC, stroke_width=7)
+        f = MathTex(r"\cos\theta", "=", r"\frac{I_a\,\omega_3}{\lVert\mathbf H\rVert}", font_size=88).move_to([3.0, .4, 0])
+        f[0].set_color(VEC)
+        t.at("Divide it by the length", FadeIn(f), Create(q), FadeIn(tex(r"\theta", size=56, color=VEC).move_to(o + [.55, 1.65, 0])))
 
-        ans = VGroup(Text("both cones: one line", font_size=TX, color=YELLOW),
-                     MathTex(r"\boldsymbol\omega_\perp = 0:\ \ \theta = 0", font_size=MS, color=YELLOW),
-                     Text("no nutation", font_size=TX),
-                     VGroup(Text("coin (oblate):", font_size=TX, color=GREY_B),
-                            Text("Check yourself, question 2", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15)
-                     ).arrange(DOWN, buff=0.3)
-        ans[3].shift(0.15 * DOWN)
-        ans.move_to([RX, -1.45, 0])
-        txt = ("They shrink to one line. Omega, H and b three then point the same way, so theta is zero. There is no "
-               "nutation. For a coin shape, see check yourself, question two, in the lesson.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 92–94, Eqs. (3.107), (3.114)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeIn(ans[0]), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ans[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(ans[2]), run_time=0.8)
-            self.at(t, T[3][0])
-            self.play(FadeIn(ans[3]), run_time=1.0)
-            with self.key_after(t, "The body cone rolls on the space cone, and they touch along omega.",
-                                cite="M&C §3.3.4.1, pp. 93–94") as t2:
-                self.roll_to(tt, t2, t2.duration - 0.4)
+    def p_space_9(self, t):
+        self.show([HD("a coin")], rt=.5)
+        r = self.f([r"I_t = 10", r"\qquad", r"I_a = 18"], {}, 60, (2.9, 1.5, 0))
+        t.at("with a transverse moment of ten", FadeIn(r))
+        t.at("It spins with zero point five", FadeIn(self.f([r"\omega_3 = 0.5", r"\qquad", r"\omega_\perp = 0.6"], {0: C3, 2: C2}, 60, (2.9, .6, 0))))
+        o, a, b, g = self.tri((-5.2, -2.3), .4, 9, 6)
+        t.at("H has nine along the axis", FadeIn(g[0]), FadeIn(txt("9", 40, C3).next_to((o + a) / 2, LEFT, buff=.2)))
+        t.at("and six across", FadeIn(g[1]), FadeIn(txt("6", 40, C2).next_to((a + b) / 2, UP, buff=.15)))
+        t.at("Its length is ten point eight", FadeIn(g[2]), FadeIn(txt("10.8", 40, HC).next_to((o + b) / 2, DR, buff=.1)))
+        t.at("Nine divided by", FadeIn(self.f([r"\cos\theta = 9 / 10.8 = 0.83"], (), 60, (2.9, -.7, 0))))
+        t.at("So theta is thirty four", FadeIn(self.f([r"\theta = 34^\circ"], {0: VEC}, 84, (2.9, -1.9, 0))))
 
-        # the closed form: three rotations, order left to the learner
-        tiles = VGroup(*[VGroup(RoundedRectangle(width=3.6, height=1.25, corner_radius=0.2, color=col, stroke_width=5),
-                                MathTex(tex, font_size=MS, color=col))
-                         for tex, col in ((r"R(\mathbf b_3,\ \dot\psi\, t)", B3C), (r"A(0)", WHITE),
-                                          (r"R(\hat{\mathbf h}_N,\ \dot\phi\, t)", HC))])
-        for tl in tiles:
-            tl[1].move_to(tl[0])
-        tiles[1].move_to([0.0, 1.2, 0])          # A(0) alone at the top: no left-to-right product reading
-        tiles[0].move_to([-2.6, -0.45, 0])
-        tiles[2].move_to([2.6, -0.45, 0])
-        fixedB = Text("axis fixed in B", font_size=TX, color=B3C).next_to(tiles[0], DOWN, buff=0.25)
-        fixedN = Text("axis fixed in N", font_size=TX, color=HC).next_to(tiles[2], DOWN, buff=0.25)
-        top = Text("A(t) = a product of three rotations", font_size=TX).move_to([0, 2.4, 0])
-        init = Text("initial attitude", font_size=TS, color=GREY_B).next_to(tiles[1], RIGHT, buff=0.3)
-        txt = ("This picture also gives the closed form. Both turns run at constant rates, about axes that stay fixed. "
-               "One axis is b three, fixed in the body. The other is H, fixed in space. Together with the initial "
-               "attitude, the attitude is a product of three rotations.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 91–92") as t:
-            T = self.sent_times(t, txt)
-            for m in sc:
-                m.clear_updaters()
-            self.swap([FadeIn(top)], keep=[h], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tiles[0]), FadeIn(fixedB), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(tiles[2]), FadeIn(fixedN), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(tiles[1]), FadeIn(init), run_time=1.0)
+    def p_space_10(self, t):
+        self.show([HD("the trap")], rt=.5)
+        o = np.array([-4.2, -1.6, 0])
+        t.at("The gyros give you omega", FadeIn(arrow2(o, o + [0, 3.4, 0], C3, 11, .3)), FadeIn(tex(BLAB[2], size=56, color=C3).move_to(o + [-.45, 3.2, 0])), FadeIn(arrow2(o, o + [1.9, 2.5, 0], VEC, 11, .3)), FadeIn(tex(OM, size=60, color=VEC).move_to(o + [2.3, 2.6, 0])))
+        t.at("Can you take that angle", FadeIn(txt("Is this the nutation angle?", 38, VEC).move_to([3.0, .2, 0])), Create(Arc(radius=1.4, start_angle=90 * D, angle=-37 * D, arc_center=o, color=WHITE, stroke_width=7)))
 
-        order = Text("three factors, order = ?  (your task)", font_size=TX, color=YELLOW).move_to([0, -2.05, 0])
-        grader = Text("the automatic check catches a wrong order", font_size=TX, color=GREY_B).move_to([0, -2.7, 0])
-        txt = "Their order is your task in the lesson. The automatic check catches a wrong order."
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(order), Wiggle(tiles, scale_value=1.05), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(grader), run_time=1.0)
+    def two_angles(self, o, L=3.6):
+        o = np.array([o[0], o[1], 0.])
+        d = lambda q: np.array([np.sin(q * D), np.cos(q * D), 0])  # noqa: E731
+        w, h = o + .85 * L * d(BE_P), o + L * d(TH_P)
+        A = lambda r, q, c: Arc(radius=r, start_angle=90 * D, angle=-q * D, arc_center=o, color=c, stroke_width=7)  # noqa: E731
+        b = VGroup(arrow2(o, o + [0, L, 0], C3, 11, .3), tex(BLAB[2], size=56, color=C3).move_to(o + [-.45, L - .2, 0]))
+        W = VGroup(arrow2(o, w, VEC, 11, .3), tex(OM, size=60, color=VEC).move_to(w + [.35, .2, 0]), A(1.1, BE_P, VEC), tex(r"39^\circ", size=50, color=VEC).move_to(o + 1.55 * d(17)))
+        H = VGroup(arrow2(o, h, HC, 11, .3), tex(HV, size=60, color=HC).move_to(h + [.4, .1, 0]), A(2.2, TH_P, HC), tex(r"63^\circ", size=50, color=HC).move_to(o + 2.72 * d(51)))
+        return b, W, H
 
-    # ==================================================================
-    # 5 · Gyroscopic stiffness
-    # ==================================================================
-    def ch_stiff(self):
-        h = self.heading("5 · Gyroscopic stiffness")
-        o = np.array([LX - 0.6, -2.4, 0])
-        Hlen = 3.6
-        tip = o + Hlen * UP
-        H0 = arrow2(o, tip, HC, 10, 0.32)
-        H0.audit_ok = True
-        Hl = MathTex(r"\mathbf H", font_size=56, color=HC).next_to(tip, LEFT, buff=0.2)
-        ta = arrow2(o, o + 1.5 * RIGHT, WP, 8, 0.28)
-        ta.audit_ok = True
-        tl = MathTex(r"\boldsymbol\tau", font_size=56, color=WP).next_to(ta.get_end(), RIGHT, buff=0.15)
-        q = VGroup(Text("a small torque across H:", font_size=TX, color=YELLOW),
-                   Text("what does H do?", font_size=TX, color=YELLOW)).arrange(DOWN, buff=0.15).move_to([RX, 1.8, 0])
-        with self.S("Now add a small torque, across H. What does H do?", tone="question") as t:
-            self.swap([FadeIn(h), GrowArrow(H0), FadeIn(Hl)], rt=1.0)
-            self.seq(t, [([GrowArrow(ta), FadeIn(tl), FadeIn(q)], 1.0)])
-        self.wait(PAUSE)
+    def p_space_11(self, t):
+        b, W, H = self.two_angles((-5.6, -1.9))
+        self.show([FadeIn(txt("no: a different angle", 40, C1).move_to([0, 2.45, 0]))], rt=.6)
+        t.at("Here's a pencil", FadeIn(self.pen(View(24, 10).at((-5.6, -1.9), 1.0), lambda: np.eye(3), .75, False).set_opacity(.55)), FadeIn(b))
+        t.at("Transverse moment ten", FadeIn(self.f([r"I_t = 10", r"\quad", r"I_a = 4"], {}, 56, (3.3, 1.4, 0))))
+        t.at("The spin is zero point five", FadeIn(self.f([r"\omega_3 = 0.5", r"\quad", r"\omega_\perp = 0.4"], {0: C3, 2: C2}, 56, (3.3, .6, 0))))
+        t.at("Omega is thirty nine degrees", FadeIn(W))
+        t.at("But H has two along", FadeIn(self.f([r"\mathbf H:", r"\ 2\ \text{along,}\ \ 4\ \text{across}"], {0: HC}, 56, (3.3, -.5, 0))))
+        t.at("that makes sixty three", FadeIn(H))
 
-        dlen = 1.3
-        ang = np.arctan(dlen / Hlen)
-        new = o + np.hypot(Hlen, dlen) * np.array([np.sin(ang), np.cos(ang), 0])
-        dH = arrow2(tip, tip + dlen * RIGHT, WP, 7, 0.24)
-        H1 = arrow2(o, new, HC, 9, 0.3, opacity=0.6)
-        arc = Arc(radius=2.0, start_angle=PI / 2 - ang, angle=ang, arc_center=o, color=WHITE, stroke_width=5)
-        for x in (dH, H1, arc):
-            x.audit_ok = True
-        dHl = MathTex(r"\boldsymbol\tau\,\Delta t", font_size=MS, color=WP).next_to(dH, UP, buff=0.15)
-        al = MathTex(r"\Delta\vartheta", font_size=MS)
-        al.move_to(o + np.array([2.0 * np.tan(ang) + 0.2 + al.width / 2, 2.0, 0]))   # right of the tilted H, at the arc end
-        f1 = MathTex(r"\dot{\mathbf H} = \boldsymbol\tau", font_size=60).move_to([RX, 1.0, 0])
-        f2 = MathTex(r"\|\Delta\mathbf H\| = \tau\,\Delta t \approx H\,\Delta\vartheta", font_size=60).move_to([RX, -0.6, 0])
-        f3 = MathTex(r"\text{turn rate} = \tau / H", font_size=MS, color=YELLOW).move_to([RX, -2.0, 0])
-        txt = ("The torque changes H, a little every second. When the torque is across H, the length of H barely "
-               "changes. H turns instead. Over a short time, H turns by about the torque times that time, divided by H.")
-        with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58); §3.3.3.1, p. 85, Eq. (3.82)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeIn(f1), run_time=1.0)
-            self.play(GrowArrow(dH), FadeIn(dHl), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(H1), Create(arc), FadeIn(al), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(f2), run_time=1.5)
-            self.play(FadeIn(f3), run_time=1.0)
+    def p_space_12(self, t):
+        self.show([HD("the pencil")], rt=.5)
+        t.at("the satellite is off by", FadeIn(self.f([r"39^\circ", r"\ \text{from the gyros}"], {0: VEC}, 68, (0, 1.2, 0))))
+        t.at("draws a cone with sixty three", FadeIn(self.f([r"63^\circ", r"\ \text{the real cone}"], {0: HC}, 68, (0, .1, 0))))
+        t.at("always belongs to H", FadeIn(T("the nutation angle belongs to H", 0, -1.1, 40, HC)))
+        t.at("For the coin, think about", FadeIn(txt("and the coin?  a question of the lesson", 38, VEC).move_to([0, -2.3, 0])))
 
-        # worked example: two dials
-        def dial(c, angle, Hval, color=HC):
-            c = np.asarray(c, float)
-            R = 1.9
-            a0 = arrow2(c, c + R * UP, color, 8, 0.28)
-            a1 = arrow2(c, c + R * np.array([np.sin(angle), np.cos(angle), 0]), color, 8, 0.28, opacity=0.6)
-            ar = Arc(radius=1.3, start_angle=PI / 2 - angle, angle=angle, arc_center=c, color=WHITE, stroke_width=5)
-            for x in (a0, a1, ar):
-                x.audit_ok = True
-            lab = MathTex(rf"H = {Hval:.0f}\ \mathrm{{N\,m\,s}}", font_size=MS, color=color).next_to(c, DOWN, buff=0.3)
-            return VGroup(a0, a1, ar, lab)
-        given = MathTex(r"\tau = 0.01\ \mathrm{N\,m},\quad \Delta t = 100\ \mathrm{s}", font_size=MS).move_to([0, 2.3, 0])
-        cA, cB = np.array([-3.4, -1.3, 0]), np.array([3.0, -1.3, 0])
-        dA = dial(cA, ANG_SMALL, H_SMALL)
-        rA = MathTex(rf"\Delta\vartheta \approx {DTH_SMALL:.1f}\ \mathrm{{rad}} \approx {np.degrees(DTH_SMALL):.0f}^\circ",
-                     font_size=MS, color=YELLOW).move_to(cA + np.array([0, 2.45, 0]))
-        txt = ("Let's compute it. A torque of zero point zero one newton meters acts for one hundred seconds. With H "
-               "equal to five, H turns by zero point two radians. That is about eleven degrees.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(given)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(dA[0]), FadeIn(dA[3]), run_time=1.0)
-            self.play(GrowArrow(dA[1]), Create(dA[2]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rA), run_time=1.0)
+    def p_space_13(self, t):
+        v = View(24, 18).at((-4.2, -.2), 1.2)
+        u = unit([-.36, .8, -.75])
+        self.show([HD("one detail for your program")], rt=.5)
+        t.at("its spin rate is negative", FadeIn(self.f([r"\omega_3 < 0"], {0: C3}, 72, (3.2, 1.2, 0))))
+        t.at("the axis b three points away", FadeIn(self.up_h(v, 1.6)), FadeIn(Vec3(v, lambda: 1.9 * u, C3, BLAB[2], size=56, live=False)))
+        t.at("theta is larger than ninety", Create(arc3(v, [0, 0, 1], u, .75, VEC, 7)), FadeIn(self.f([r"\theta > 90^\circ"], {0: VEC}, 72, (3.2, .1, 0))))
+        t.at("Use a function that can", FadeIn(self.f([r"0^\circ \le \theta \le 180^\circ"], (), 68, (3.2, -1.2, 0))))
 
-        dB = dial(cB, ANG_BIG, H_BIG)
-        qB = MathTex(r"\Delta\vartheta = \;?", font_size=56, color=YELLOW).move_to(cB + np.array([0, 2.45, 0]))
-        with self.S("Time for a quick check. Now H is fifty. How far does it turn?", tone="question") as t:
-            self.seq(t, [([FadeIn(dB[0]), FadeIn(dB[3]), FadeIn(qB)], 1.0)])
-        self.wait(QPAUSE)
+    def p_space_14(self, t):
+        n = ValueTracker(1.5)
+        v, b, a, h, r = self.space(n, lab=None)
+        self.show([FadeIn(b), FadeIn(h), FadeIn(a)], rt=.6)
+        self.add(b, a)
+        t.do(FadeIn(T("H stands still", 3.3, 1.4, 40, HC)), n.animate(rate_func=linear).set_value(5), rt=1.8)
+        t.at("goes around it on a cone", FadeIn(r), FadeIn(T("the axis draws a cone", 3.3, .5, 40, C3)), n.animate(rate_func=linear).set_value(11), rt=2.0)
+        t.at("with a constant angle", FadeIn(T("constant angle and rate", 3.3, -.4, 40)), n.animate(rate_func=linear).set_value(18), rt=2.4)
+        self.stop(b, a)
 
-        rB = MathTex(rf"\Delta\vartheta \approx {DTH_BIG:.2f}\ \mathrm{{rad}} \approx {np.degrees(DTH_BIG):.0f}^\circ",
-                     font_size=MS, color=YELLOW).move_to(cB + np.array([0, 2.45, 0]))
-        txt = "One tenth as far, about one degree. That is gyroscopic stiffness."
-        with self.S(txt, cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t:
-            T = self.sent_times(t, txt)
-            self.play(GrowArrow(dB[1]), Create(dB[2]), ReplacementTransform(qB, rB), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Indicate(rB, color=YELLOW, scale_factor=1.1), run_time=1.2)
+    # ============================================================ 4 cones
+    def rolling(self, n, o=(-3.0, -1.2), s=1.45, L=2.3, body=False):
+        v = View(24, 20).at(o, s)
+        R = self.run(AP, n)
+        bc = self.cone(v, R, BE_P, L, C3, 10)
+        sc = self.cone(v, lambda: np.eye(3), SP_P, L, HC, 0)
+        w = Vec3(v, lambda: L * unit(W_N[min(int(round(n.get_value() / STEP)), len(W_N) - 1)]), VEC, None, sw=11, tip=.3)
+        return v, bc, sc, w
 
-        # direction: along the torque vector
-        o2 = np.array([LX - 0.6, -2.4, 0])
-        H0b = arrow2(o2, o2 + Hlen * UP, HC, 10, 0.32)
-        dHb = arrow2(o2 + Hlen * UP, o2 + Hlen * UP + dlen * RIGHT, WP, 7, 0.24)
-        tab = arrow2(o2, o2 + 1.5 * RIGHT, WP, 8, 0.28)
-        for x in (H0b, dHb, tab):
-            x.audit_ok = True
-        Hlb = MathTex(r"\mathbf H", font_size=56, color=HC).next_to(o2 + Hlen * UP, LEFT, buff=0.2)
-        tlb = MathTex(r"\boldsymbol\tau", font_size=56, color=WP).next_to(tab.get_end(), RIGHT, buff=0.15)
-        # Spoiler rule (check-yourself 3): the direction rule for a thruster push is not stated, only pointed to.
-        rule = VGroup(Text("direction of the turn:", font_size=TX, color=YELLOW),
-                      Text("thruster question", font_size=TX, color=GREY_B),
-                      Text("in the lesson", font_size=TX, color=GREY_B)
-                      ).arrange(DOWN, buff=0.3).move_to([RX, 0.6, 0])
-        txt = "Careful with the direction of that turn. The thruster question in the lesson tests exactly this."
-        with self.S(txt, cite="M&C §3.3.1, p. 79, Eq. (3.58)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(H0b), FadeIn(Hlb), FadeIn(tab), FadeIn(tlb), FadeIn(rule[0])], keep=[h], rt=1.0)
-            self.play(GrowArrow(dHb), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(rule[1:]), run_time=1.0)
+    def p_cones_1(self, t):
+        n = ValueTracker(0)
+        c, h = self.clock((-3.6, -.4), 1.6, WP, n, col=VEC)
+        v, b, a, H, r = self.space(n, "pencil", (3.4, -1.5), 1.05, 2.0)
+        self.show([FadeIn(T("from the body", -3.6, 2.2, 38, C2)), FadeIn(c), FadeIn(h)], rt=.7)
+        self.add(h)
+        t.at("omega goes around the axis", n.animate(rate_func=linear).set_value(9), rt=2.4)
+        w = self.om(v, n, 2.6)
+        t.at("omega and b three go around H", FadeIn(T("from space", 3.4, 2.2, 38, GREYN)), FadeIn(H), FadeIn(a), FadeIn(w), rt=.6)
+        self.add(a, w)
+        t.do(n.animate(rate_func=linear).set_value(20), rt=2.0)
+        self.stop(h, a, w)
+        t.at("a picture that joins both", FadeIn(txt("one picture for both", 40, VEC).move_to([0, -2.7, 0])))
 
-        # uses and cost
-        cw = (CX1 - CX0) / 3
-        xs = [CX0 + cw * (i + 0.5) for i in range(3)]
-        v = View(-62, 18)
-        v.s, v.o = 1.0, np.array([xs[0], 0.5, 0])
-        disc = cylinder(v, [0, 0, 1], 1.1, 0.2)
-        sarc = spin_arc(v.p([0, 0, 0.75]), 0.55, GREEN, sw=6)
-        sarc.stretch(0.35, 1)
-        Hs = arrow2(v.p([0, 0, 0.3]), v.p([0, 0, 1.9]), HC, 8, 0.28)
-        Hs.audit_ok = True
-        u1 = VGroup(disc, sarc, Hs, Text("spin stabilization", font_size=TS).move_to([xs[0], -1.6, 0]))
-        c2 = np.array([xs[1], 0.5, 0])
-        box = Square(2.0, color=WHITE, stroke_width=5, fill_color=GREY_D, fill_opacity=1).move_to(c2)
-        whl = VGroup(Circle(0.6, color=HC, stroke_width=6).move_to(c2), Line(c2, c2 + 0.6 * UP, color=HC, stroke_width=6))
-        earth = Arc(radius=2.4, start_angle=0.35 * PI, angle=0.3 * PI, arc_center=c2 + np.array([0, -3.9, 0]),
-                    color=GREEN, stroke_width=6)
-        earth.audit_ok = True
-        u2 = VGroup(box, whl, earth, VGroup(Text("momentum-bias", font_size=TS), Text("wheel", font_size=TS)
-                                            ).arrange(DOWN, buff=0.12).move_to([xs[1], -1.75, 0]),
-                    Text("roll and yaw", font_size=TS, color=GREY_B).move_to([xs[1], -2.6, 0]))
-        u3 = VGroup(MathTex(r"\tau\,\Delta t = H\,\Delta\vartheta", font_size=MT, color=YELLOW).move_to([xs[2], 0.9, 0]),
-                    Text("to turn on purpose:", font_size=TS).move_to([xs[2], -0.3, 0]),
-                    VGroup(Text("large torque", font_size=TS, color=YELLOW), Text("or long time", font_size=TS, color=YELLOW)
-                           ).arrange(DOWN, buff=0.12).move_to([xs[2], -1.05, 0]),
-                    Text("the price", font_size=TS, color=RED).move_to([xs[2], -2.0, 0]))
-        for g in (u1, u2, u3):
-            for x in g:
-                if isinstance(x, Text) and x.width > cw - 0.2:
-                    x.scale_to_fit_width(cw - 0.2)          # the layout check reports it if it drops below 30
-        txt = ("This is how spin stabilization holds one axis steady. A large enough momentum bias wheel helps keep an "
-               "Earth pointing spacecraft steady in roll and in yaw.")
-        with self.S(txt, cite="M&C §3.3.3.1, p. 84; Ch. 1, p. 8; §3.3.8, p. 116") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(u1)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(u2), run_time=1.2)
-        txt = "There is a price, and it comes from the same equation. To turn that axis on purpose, you need a large torque, or a long time."
-        with self.S(txt, cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(u3[0]), FadeIn(u3[3]), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(u3[1:3]), run_time=1.0)
-            with self.key_after(t, "A torque across H turns it at the torque divided by H. A large H makes a stiff "
-                                   "axis.", cite="M&C §3.3.3.1, p. 85, Eq. (3.82)") as t2:
-                self.seq(t2, [(Circumscribe(u3[0], color=YELLOW, stroke_width=5, buff=0.15), 2.0)])
+    def p_cones_2(self, t):
+        v = View(24, 20).at((-3.2, -1.7), 1.6)
+        q = ValueTracker(0)
+        n = ValueTracker(0)
+        w = Vec3(v, lambda: 2.3 * unit(WP[min(int(n.get_value() / STEP), len(WP) - 1)]), VEC, OM, size=60, sw=11, tip=.3)
+        ax = Vec3(v, lambda: [0, 0, 2.4], C3, BLAB[2], size=56, live=False)
+        p = self.pen(v, lambda: np.eye(3), .6, False)
+        c = self.cone(v, lambda: np.eye(3), BE_P, 2.3, C3)
+        self.stop(c)
+        self.show([FadeIn(p), FadeIn(ax), FadeIn(w)], rt=.6)
+        self.add(w)
+        t.at("Omega goes around b three", n.animate(rate_func=linear).set_value(12), rt=3.0)
+        t.at("So it draws a cone", FadeIn(c), n.animate(rate_func=linear).set_value(22), rt=2.4)
+        self.stop(w)
+        t.at("We call it the body cone", FadeIn(txt("body cone", 48, C3, weight="BOLD").move_to([3.4, 1.2, 0])))
+        t.at("glue it to the satellite", FadeIn(T("glued to the satellite", 3.4, .3, 38)))
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
+    def p_cones_3(self, t):
+        n = ValueTracker(0)
+        v, bc, sc, w = self.rolling(n, (-3.2, -1.7))
+        self.stop(sc)
+        h = self.up_h(v, 2.5)
+        self.show([FadeIn(h), FadeIn(w)], rt=.6)
+        self.add(w)
+        t.at("omega goes around H", n.animate(rate_func=linear).set_value(14), rt=3.0)
+        t.at("So it draws a second cone", FadeIn(sc), n.animate(rate_func=linear).set_value(28), rt=3.0)
+        self.stop(w)
+        t.at("we call it the space cone", FadeIn(txt("space cone", 48, HC, weight="BOLD").move_to([3.4, 1.2, 0])), FadeIn(T("stands still in space", 3.4, .3, 38)))
 
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
+    def p_cones_4(self, t):
+        v1, v2 = View(24, 20).at((-3.6, -1.2), 1.15), View(24, 20).at((3.6, -1.2), 1.15)
+        g = VGroup(self.cone(v1, lambda: np.eye(3), BE_P, 2.3, C3), self.cone(v2, lambda: np.eye(3), SP_P, 2.3, HC))
+        a = (VGroup(Line(v1.p([0, 0, 0]), v1.p(2.3 * np.array([0, np.sin(BE_P * D), np.cos(BE_P * D)])), color=VEC, stroke_width=10),
+                    Line(v2.p([0, 0, 0]), v2.p(2.3 * np.array([0, -np.sin(SP_P * D), np.cos(SP_P * D)])), color=VEC, stroke_width=10)))
+        self.stop(g)
+        self.show([FadeIn(g), FadeIn(a), FadeIn(T("body cone", -3.6, 2.2, 38, C3)), FadeIn(T("space cone", 3.6, 2.2, 38, HC))])
+        t.at("how do the two cones sit", FadeIn(txt("How do they fit together?", 44, VEC).move_to([0, -2.4, 0])))
 
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            if mob.width > cw - 0.15:
-                mob.scale_to_fit_width(cw - 0.15)
-                self.mark_small(mob)
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
-        # 1: w3 flat, w1 swings
-        c = mid(0)
-        xs = np.linspace(0, 1, 60)
-        g = VGroup(Line(c + np.array([-1.6, -0.75, 0]), c + np.array([1.6, -0.75, 0]), color=GREY_B, stroke_width=4),
-                   polyline([c + np.array([-1.6 + 3.2 * x, 0.6, 0]) for x in xs], B3C, 6),
-                   polyline([c + np.array([-1.6 + 3.2 * x, -0.1 + 0.5 * np.cos(2 * TAU * x), 0]) for x in xs], WP, 6))
-        out.append(VGroup(g, cap(0, MathTex(r"\omega_3\ \text{constant}", font_size=MS))))
-        # 2: omega_perp circles b3, sign from the shape
-        c = mid(1)
-        g = VGroup(DashedVMobject(Circle(0.75, color=WP, stroke_width=4).move_to(c + 0.15 * DOWN), num_dashes=24),
-                   arrow2(c + 0.15 * DOWN, c + 0.15 * DOWN + 0.75 * unit([0.7, 0.7, 0]), WP, 7, 0.24),
-                   spin_arc(c + 0.15 * DOWN, 1.05, YELLOW, sw=5, start=0.1 * PI, span=0.6 * PI),
-                   Dot(c + 0.15 * DOWN, radius=0.08, color=B3C))
-        for x in g[0]:
-            x.audit_ok = True
-        out.append(VGroup(g, cap(1, Text("seen from the body", font_size=TS))))
-        # 3: b3 cones around H
-        c = mid(2) + 0.55 * DOWN
-        vv = View(-62, 16)
-        vv.s, vv.o = 0.62, c
-        b3 = np.array([np.sin(TH_OB), 0, np.cos(TH_OB)])
-        g = VGroup(vec3(vv, [0, 0, 2.4], HC, 7, 0.24),
-                   DashedVMobject(polyline([vv.p(1.9 * np.array([np.sin(TH_OB) * np.cos(s), np.sin(TH_OB) * np.sin(s),
-                                                                   np.cos(TH_OB)])) for s in np.linspace(0, TAU, 60)],
-                                           B3C, 4), num_dashes=24),
-                   vec3(vv, 1.9 * b3, B3C, 6, 0.22))
-        for x in g[1]:
-            x.audit_ok = True
-        out.append(VGroup(g, cap(2, MathTex(r"\theta\ \text{constant}", font_size=MS))))
-        # 4: two cones
-        c = mid(3) + 0.6 * DOWN
-        vv = View(-62, 16)
-        vv.s, vv.o = 0.55, c
-        st = state(SOL_PR, I_PR, 0.0)                     # prolate only (spoiler rule, check-yourself 2)
-        g = VGroup(cone(vv, [0, 0, 1.0], ALPHA_PR, 2.4, HC), cone(vv, st[2], BETA_PR, 2.4, B3C, fop=0.14),
-                   vec3(vv, 2.5 * unit(st[3]), OM, 6, 0.22))
-        out.append(VGroup(g, cap(3, Text("rolling cones", font_size=TS))))
-        # 5: stiffness
-        c = mid(4) + 0.7 * DOWN
-        g = VGroup(arrow2(c, c + 1.6 * UP, HC, 8, 0.26), arrow2(c + 1.6 * UP, c + 1.6 * UP + 0.5 * RIGHT, WP, 6, 0.2))
-        out.append(VGroup(g, cap(4, MathTex(r"\text{turn rate} = \tau / H", font_size=MS))))
-        return out
+    def p_cones_5(self, t):
+        n = ValueTracker(12.95)
+        v, bc, sc, w = self.rolling(n)
+        self.show([FadeIn(sc), FadeIn(bc)], rt=.7)
+        t.at("that line is omega", FadeIn(w), FadeIn(self.f([OM, r"\ \text{: the common line}"], {0: VEC}, 60, (3.6, 1.6, 0))))
+        self.stop(bc, sc, w)
+        t.at("the axis about which the body", FadeIn(T("the axis of the turn, now", 3.6, .7, 36)))
+        t.at("have no speed", FadeIn(T("no speed on this line", 3.6, -.2, 36)))
+        t.at("It rolls", FadeIn(txt("it rolls", 48, VEC, weight="BOLD").move_to([3.6, -1.4, 0])))
 
-    def ch_recap(self):
-        h = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(h)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def p_cones_6(self, t):
+        n = ValueTracker(12.95)
+        v, bc, sc, w = self.rolling(n)
+        self.show([FadeIn(sc), FadeIn(bc), FadeIn(w)], rt=.5)
+        self.add(sc, bc, w)
+        t.do(FadeIn(T("space cone: stands still", 3.7, 1.6, 36, HC)), FadeIn(T("body cone: rolls", 3.7, .9, 36, C3)), n.animate(rate_func=linear).set_value(21), rt=3.6)
+        t.at("Like an ice cream cone", n.animate(rate_func=linear).set_value(36), rt=5.6)
+        t.at("the satellite is glued", FadeIn(T("the satellite goes with it", 3.7, -.2, 36)), n.animate(rate_func=linear).set_value(41), rt=2.6)
+        self.stop(sc, bc, w)
 
-        txt = ("For a symmetric body, omega three is constant. Seen from the body, omega perp circles b three, and the "
-               "shape sets its direction relative to the spin. Seen from space, b three cones around the fixed H at a constant angle. The "
-               "body cone rolls on the space cone. And a large H makes a stiff axis.")
-        with self.S(txt, cite="M&C §3.3.4.1, pp. 90–94, Eqs. (3.94), (3.106); Fig. 3.4; §3.3.3.1, p. 85, Eq. (3.82)",
-                    tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][1], color=YELLOW, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 5):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+    def p_cones_7(self, t):
+        n = ValueTracker(27)
+        v, bc, sc, w = self.rolling(n, (-3.5, -1.2), 1.25)
+        self.show([FadeIn(sc), FadeIn(bc), FadeIn(w), FadeIn(T("pencil: side by side", -3.5, 2.3, 38, PRO))], rt=.6)
+        self.add(sc, bc, w)
+        t.at("rolls on the outside", n.animate(rate_func=linear).set_value(41), rt=3.4)
+        self.stop(sc, bc, w)
+        b = RoundedRectangle(width=4.2, height=3.0, corner_radius=.2, color=OBL, stroke_width=5).move_to([3.6, -.1, 0])
+        t.at("For the coin", FadeIn(T("coin: your prediction", 3.6, 2.3, 38, OBL)), FadeIn(b), FadeIn(txt("?", 110, OBL).move_to(b)))
+        t.at("In the notebook you can", FadeIn(T("notebook: predict first, then look", 0, -2.7, 36, VEC)))
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=YELLOW),
-                     Text("nutation_cones()  ·  D5, D6  ·  gnclab check m02.L3", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
-        with self.S("Next, open the lesson notebook. Compare the cones of an oblate and a prolate body. Then derive D "
-                    "five and D six on paper, and run the lesson check. See you in lesson four.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def p_cones_8(self, t):
+        v = View(24, 20).at((0, -.7), 1.4)
+        self.show([FadeIn(self.pen(v, lambda: np.eye(3), .9, False)), FadeIn(turn_arrow(v, [0, 0, 1], .5, 1.3)), FadeIn(txt("a perfect spin: what do the cones do?", 42, VEC).move_to([0, 2.2, 0]))])
+
+    def p_cones_9(self, t):
+        k = ValueTracker(1.0)
+        v = View(24, 20).at((-3.2, -1.7), 1.5)
+        L = 2.4
+
+        def make():
+            q = max(k.get_value(), .012)
+            be, sp = q * BE_P, q * SP_P
+            w = np.array([0, np.sin(sp * D), np.cos(sp * D)])
+            b = np.array([0, np.sin((sp + be) * D), np.cos((sp + be) * D)])
+            R = np.array([[1, 0, 0], np.cross(b, [1, 0, 0]), b])
+            g = VGroup()
+            for getR, half, c in ((np.eye(3), sp, HC), (R, be, C3)):
+                m = self.cone(v, lambda getR=getR: getR, half, L, c)
+                self.stop(m)
+                g.add(m)
+            return g.add(arrow2(v.p([0, 0, 0]), v.p(L * 1.06 * w), VEC, 11, .3))
+        g = always_redraw(make)
+        self.show([FadeIn(g)], rt=.4)
+        self.add(g)
+        t.do(k.animate.set_value(0), rt=3.0)
+        self.stop(g)
+        t.at("only that line is left", FadeIn(T("only one line is left", 3.4, 1.6, 40, VEC)), rt=.6)
+        t.at("Nothing rolls", FadeIn(T("no wobble", 3.4, .7, 40)))
+        t.at("And a damper that takes", FadeIn(T("a damper on a coin:", 3.4, -.7, 38, OBL)))
+        t.at("closer and closer", FadeIn(T("closer and closer to this", 3.4, -1.3, 38, OBL)))
+
+    def p_cones_10(self, t):
+        n = ValueTracker(12.95)
+        v, bc, sc, w = self.rolling(n)
+        self.show([FadeIn(sc), FadeIn(bc), FadeIn(w)], rt=.5)
+        self.add(sc, bc, w)
+        t.do(n.animate(rate_func=linear).set_value(17), FadeIn(T("rolls without slipping", 3.6, 1.0, 38)), rt=3.0)
+        t.at("They touch along omega", FadeIn(self.f([r"\text{common line: }", OM], {1: VEC}, 60, (3.6, 0, 0))), n.animate(rate_func=linear).set_value(26), rt=3.6)
+        self.stop(sc, bc, w)
+
+    # ============================================================ 5 exact
+    def p_exact_1(self, t):
+        g, P = self.chart((-6.0, -1.9), 6.2, 3.6, (0, 10), (-1.1, 1.1))
+        g.add(T("time", -.3, -2.25, TS, GREY_B))
+        x = np.linspace(0, 10, 120)
+        c = self.curve(P, x, np.cos(.9 * x), GREY_B, 6)
+        pts = [(q, np.cos(.9 * q * 1.035) * (1 + .012 * q)) for q in range(11)]
+        s = VGroup(*[Line(P(*a), P(*b), color=VEC, stroke_width=6) for a, b in zip(pts, pts[1:])], *[Dot(P(*a), radius=.09, color=VEC) for a in pts])
+        self.show([FadeIn(g)], rt=.6)
+        t.at("solves it in small steps", Create(s), FadeIn(T("small steps", 3.8, 1.6, 38, VEC)), rt=1.8)
+        t.at("every step has a small error", FadeIn(T("small errors", 3.8, .8, 38, VEC)))
+        t.at("a case where you know", Create(c), FadeIn(T("the exact answer", 3.8, -.4, 40)), rt=1.4)
+        t.at("And we have just found one", FadeIn(T("a round body!", 3.8, -1.3, 42, OBL)))
+
+    def turn_pics(self):
+        """Left: the turn about H, fixed in space. Right: the turn about b3, fixed in the body."""
+        v1, v2 = View(24, 20).at((-3.6, -.6), 1.0), View(24, 20).at((3.6, -.6), 1.0)
+        l = VGroup(self.up_h(v1, 2.0), turn_arrow(v1, [0, 0, 1], .75, .9, color=HC, sw=6))
+        r = VGroup(self.coin(v2, lambda: np.eye(3), .95, False), Vec3(v2, lambda: [0, 0, 2.0], C3, BLAB[2], size=56, live=False), turn_arrow(v2, [0, 0, 1], .6, 1.0, color=C3, sw=6))
+        return l, r
+
+    def p_exact_2(self, t):
+        l, r = self.turn_pics()
+        self.show([HD("two turns, two constant rates")], rt=.6)
+        t.at("The first is about H", FadeIn(l), FadeIn(T("axis fixed in space", -3.6, -1.75, 36, HC)))
+        t.at("The second is about b three", FadeIn(r), FadeIn(T("axis fixed in the body", 3.6, -1.75, 36, C3)))
+        t.at("the angle is rate times time", FadeIn(T("angle = rate × time", 0, -2.6, 42, VEC)))
+
+    def p_exact_3(self, t):
+        self.show([FadeIn(self.f(["A(t)"], (), 90, (0, 2.0, 0)))], rt=.6)
+        g = [self.tile(("the attitude", "at the beginning"), (0, .3, 0), WHITE), self.tile(("the turn", "about H"), (-3.6, -1.4, 0), HC), self.tile(("the turn", "about b3"), (3.6, -1.4, 0), C3)]
+        self.lines(t, (("One for the attitude", g[0]), ("one for the turn about H", g[1]), ("one for the turn about b three", g[2])))
+        t.at("you put in one hour", FadeIn(T("one hour? put in one hour", 0, -2.75, 36, VEC)))
+
+    def p_exact_4(self, t):
+        g = VGroup(*[RoundedRectangle(width=1.7, height=1.7, corner_radius=.2, color=c, stroke_width=6).move_to([x, .7, 0]) for x, c in ((-2.6, WHITE), (0, HC), (2.6, C3))])
+        self.show([FadeIn(g)])
+        t.at("you should hear an alarm bell", *[FadeIn(txt("?", 70, VEC).move_to(m)) for m in g])
+        t.at("What is the question", FadeIn(txt("Which question do you have to ask?", 42, VEC).move_to([0, -1.6, 0])))
+
+    def p_exact_5(self, t):
+        self.show([FadeIn(txt("the order", 54, VEC, weight="BOLD").move_to([0, 2.2, 0]))], rt=.5)
+        a, b = R1(PI / 2), R2(PI / 2)
+        v1, v2 = View(-62, 30).at((-3.6, -.3), 1.35), View(-62, 30).at((3.6, -.3), 1.35)
+        assert not np.allclose(a @ b, b @ a)
+        g = [VGroup(book(v, lambda M=M: M, .95, live=False), T(s, x, -2.4, 36)) for v, M, s, x in ((v1, b @ a, "first 1, then 2", -3.6), (v2, a @ b, "first 2, then 1", 3.6))]
+        t.at("with the book in the first", FadeIn(g[0]), FadeIn(g[1]))
+        t.at("is the main task", FadeIn(T("your main task", 0, .2, 38, VEC)))
+
+    def p_exact_6(self, t):
+        self.show([HD("how to think about it")], rt=.6)
+        r = column(*[txt(s, 38) for s in ("1   in which frame does this axis stand still?", "2   where does the newest turn go?", "3   take the derivative: do you get the rate back?")], buff=.8).move_to([0, .1, 0])
+        for m in r:
+            m[0].set_color(VEC)
+        self.lines(t, (("Ask for each turn", r[0]), ("where the newest turn goes", r[1]), ("Take the derivative", r[2])))
+
+    def p_exact_7(self, t):
+        g, P = self.chart((-5.6, -2.2), 7.0, 4.2, (0, 60), (0, 60), "time", "difference to the exact solution")
+        self.show([FadeIn(g)], rt=.6)
+        i = np.arange(0, len(WRONG[0]), 5)
+        i = i[:int(np.argmax(WRONG[1][i] > 60))]
+        t.at("come apart slowly", Create(self.curve(P, SLOW[0], SLOW[1], VEC, 7)), FadeIn(T("steps too long", 4.2, -.6, 38, VEC)), rt=1.8)
+        t.at("they come apart at once", Create(self.curve(P, WRONG[0][i], WRONG[1][i], C1, 7)), FadeIn(T("a mistake", 4.2, 1.6, 40, C1)), rt=1.0)
+        t.at("in the equations", FadeIn(T("equations or order", 4.2, .9, 36, C1)))
+
+    def p_exact_8(self, t):
+        a, b = Grid([["10"], ["10"], ["18"]], size=68), Grid([["9"], ["11"], ["18"]], size=68)
+        a.move_to([-3.4, .2, 0]), b.move_to([3.4, .2, 0])
+        self.show([FadeIn(txt("your satellite isn't perfectly round", 40, GREY_B).move_to([0, 2.45, 0]))], rt=.6)
+        t.at("You test the program", FadeIn(a), FadeIn(T("the test: round", -3.4, -1.8, 38, OBL)))
+        t.at("then you change three numbers", GrowArrow(arrow2([-1.2, .2, 0], [1.2, .2, 0], WHITE)), FadeIn(b), FadeIn(T("your satellite", 3.4, -1.8, 38, C2)))
+        t.at("The code is the same", FadeIn(T("same code", 0, .75, 36, VEC)))
+
+    def p_exact_9(self, t):
+        l, r = self.turn_pics()
+        self.show([FadeIn(l), FadeIn(r)], rt=.7)
+        t.at("a product of three rotations", FadeIn(T("a product of three rotations", 0, 2.45, 40)))
+        t.at("grow evenly in time", FadeIn(T("the angles grow evenly", 0, -1.7, 38)))
+        t.at("an exact test for", FadeIn(T("an exact test for your simulator", 0, -2.6, 40, VEC)))
+
+    # ============================================================ 6 push
+    def wheel3(self, o, s, spin, yaw=None, tilt=None, az=-122, el=24, hands=True):
+        """The front wheel of a bicycle, seen from behind the person who holds it: axle along x, forward is +y, up is z."""
+        v = View(az, el).at(o, s)
+        yaw, tilt = yaw or ValueTracker(0), tilt or ValueTracker(0)
+        R, L = 1.0, 1.0
+
+        def make():
+            y, b, q0 = yaw.get_value(), tilt.get_value(), spin.get_value()
+            e = np.array([np.cos(y) * np.cos(b), np.sin(y) * np.cos(b), np.sin(b)])       # axle, to the right
+            f = np.array([-np.sin(y), np.cos(y), 0])
+            u = np.cross(e, f)
+            pt = lambda q, r=R: r * (np.cos(q) * f + np.sin(q) * u)  # noqa: E731
+            q = np.linspace(0, TAU, 73)
+            near = 1 if e @ v.toward > 0 else -1
+            ax = lambda k: Line(v.p([0, 0, 0]), v.p(k * L * e), color=GREY_A, stroke_width=11)  # noqa: E731
+            hand = lambda k: Dot(v.p(k * L * e), radius=.2, color="#e3b08a")  # noqa: E731
+            g = VGroup(ax(-near))
+            if hands:
+                g.add(hand(-near))
+            g.add(*[Line(v.p([0, 0, 0]), v.p(pt(-q0 + k * TAU / 10, .97)), color=C1 if k == 0 else GREY_B, stroke_width=7 if k == 0 else 4) for k in range(10)])
+            g.add(VMobject(color=GREY_A, stroke_width=15).set_points_as_corners([v.p(pt(x)) for x in q]), ax(near))
+            if hands:
+                g.add(hand(near))
+            return g
+        return v, yaw, tilt, always_redraw(make)
+
+    def forces(self, v, L=.95, k=.85):
+        return VGroup(arrow2(v.p([L, 0, .12]), v.p([L, 0, .12 + k]), WHITE, 12, .32), arrow2(v.p([-L, 0, -.12]), v.p([-L, 0, -.12 - k]), WHITE, 12, .32))
+
+    def p_push_1(self, t):
+        sp = ValueTracker(0)
+        v, y, b, w = self.wheel3((-2.8, -.2), 1.8, sp, hands=False)
+        _, _, _, w2 = self.wheel3((-2.8, -.2), 1.8, sp)
+        self.show([HD("the front wheel of a bicycle")], rt=.6)
+        t.at("the front wheel of a bicycle", FadeIn(w))
+        t.at("You hold it by its axle", FadeOut(w), FadeIn(w2), FadeIn(T("one hand on each side", 3.3, 1.2, 34)), rt=.7)
+        self.add(w2)
+        t.at("Somebody gives it a good spin", sp.animate(rate_func=lambda s: s ** 2).set_value(5), rt=1.8)
+        t.at("it runs forward", FadeIn(T("the top runs away from you", 3.3, .3, 34, VEC)), sp.animate(rate_func=linear).set_value(5 + 5.5 * max(1.0, t.remaining - .4)), rt=max(1.0, t.remaining - .8))
+        self.stop(w2)
+
+    def p_push_2(self, t):
+        sp = ValueTracker(0)
+        v, y, b, w = self.wheel3((-2.8, -.2), 1.8, sp)
+        self.show([FadeIn(w)], rt=.6)
+        self.add(w)
+        F = self.forces(v)
+        t.at("You push your right hand up", GrowArrow(F[0]), sp.animate(rate_func=linear).set_value(5), rt=1.0)
+        t.at("and your left hand down", GrowArrow(F[1]), sp.animate(rate_func=linear).set_value(10), rt=1.0)
+        t.at("What will the wheel do", FadeIn(txt("What will the wheel do?", 40, VEC).move_to([3.3, .4, 0])), sp.animate(rate_func=linear).set_value(15), rt=1.0)
+        self.stop(w)
+
+    def p_push_3(self, t):
+        s1, s2 = ValueTracker(0), ValueTracker(0)
+        v1, y1, b1, w1 = self.wheel3((-3.6, -.1), 1.35, s1)
+        v2, y2, b2, w2 = self.wheel3((3.4, -.1), 1.35, s2)
+        self.show([FadeIn(w1), FadeIn(T("not spinning", -3.6, 2.4, 38))], rt=.5)
+        self.add(w1)
+        t.at("it does what you want", b1.animate.set_value(.42), FadeIn(T("it tilts", -3.6, -2.5, 38)), rt=1.4)
+        t.at("But when it's spinning", FadeIn(w2), FadeIn(T("spinning", 3.4, 2.4, 38, VEC)), FadeIn(self.forces(v2, .95, .8)), rt=.5)
+        self.add(w2)
+        t.at("The left end of the axle", y2.animate(rate_func=smooth).set_value(.62), s2.animate(rate_func=linear).set_value(24), rt=4.4)
+        t.at("The wheel turns to the left", FadeIn(T("it turns to the left", 3.4, -2.5, 38, VEC)), s2.animate(rate_func=linear).set_value(32), rt=1.5)
+        self.stop(w1, w2)
+
+    def arrows3(self, v, h=1.75, tq=1.5, sw=11):
+        H = VGroup(arrow2(v.p([0, 0, 0]), v.p([-h, 0, 0]), HC, sw, .32), tex(HV, size=64, color=HC).move_to(v.p([-h - .28, 0, 0])))
+        Q_ = VGroup(arrow2(v.p([0, 0, 0]), v.p([0, -tq, 0]), TC, sw, .32), tex(TAU_, size=64, color=TC).move_to(v.p([0, -tq - .32, 0])))
+        return H, Q_
+
+    def p_push_4(self, t):
+        sp = ValueTracker(0)
+        v, y, b, w = self.wheel3((-2.6, .1), 1.5, sp)
+        self.stop(w)
+        H, Q_ = self.arrows3(v)
+        self.show([FadeIn(w)], rt=.6)
+        t.at("H points to the left", FadeIn(H), FadeIn(T("H: to the left", 3.8, 1.6, 38, HC)))
+        t.at("The right hand pushes up", FadeIn(self.forces(v, .95, .75)))
+        t.at("your thumb points towards you", FadeIn(Q_), FadeIn(T("torque: towards you", 3.8, .7, 38, TC)))
+
+    def p_push_5(self, t):
+        v = View(-90, 58).at((-2.4, .6), 1.9)
+        a = .45
+        h0, h1 = np.array([-1.9, 0, 0]), np.array([-1.9, -1.9 * a, 0])
+        self.show([FadeIn(self.f([r"\dot{\mathbf H}", "=", TAU_], {0: HC, 2: TC}, 84, (4.0, 1.7, 0)))], rt=.6)
+        o = np.array([-.4, 1.2, 0])
+        A, B = o + [-4.2, 0, 0], o + [-4.2, -1.8, 0]
+        t.at("H gets a small piece added", FadeIn(arrow2(o, A, HC, 13, .34)), FadeIn(tex(HV, size=64, color=HC).move_to(A + [-.45, 0, 0])), FadeIn(T("seen from above", -3.0, 2.45, 34, GREY_B)))
+        t.at("Towards you", FadeIn(arrow2(A, B, TC, 13, .34)), FadeIn(T("a small piece", -4.6 + 1.2, -1.1, 34, TC)))
+        t.at("The sum still points", FadeIn(arrow2(o, B, VEC, 13, .34)), FadeIn(T("the new H", -2.0, -.35, 36, VEC)))
+        t.at("the axle goes with it", FadeIn(T("the axle goes with it", 4.0, .3, 38, VEC)))
+        t.do(FadeIn(T("you", -2.5, -2.6, 38)), FadeIn(arrow2([-2.5, -2.3, 0], [-2.5, -1.6, 0], GREY_B, 7)), rt=.6)
+
+    def p_push_6(self, t):
+        self.show([FadeIn(txt("H follows the torque, not the force", 44, HC).move_to([0, 2.2, 0]))], rt=.7)
+        o = np.array([-3.6, -.6, 0])
+        F, Q_ = arrow2(o, o + [0, 2.0, 0], WHITE, 12, .34), arrow2(o, o + [2.6, 0, 0], TC, 12, .34)
+        t.at("at a right angle to the force", FadeIn(F), FadeIn(T("force", -4.5, .6, 36)), FadeIn(Q_), FadeIn(T("torque", -2.2, -1.1, 36, TC)), FadeIn(VMobject(color=WHITE, stroke_width=5).set_points_as_corners([o + [.35, 0, 0], o + [.35, .35, 0], o + [0, .35, 0]])))
+        t.at("There is nothing mysterious", FadeIn(T("the same law as always", 3.4, .6, 38)))
+        t.at("already has so much H", FadeIn(T("but with so much H already", 3.3, -.3, 34, HC)))
+
+    def p_push_7(self, t):
+        self.show([HD("some numbers")], rt=.6)
+        a = [self.f([r"I = 0.1", r"\qquad", r"\omega = 20\ \mathrm{rad/s}"], {2: VEC}, 66, (0, 1.4, 0)), self.f([r"H = 0.1\times 20 = 2"], {0: HC}, 72, (0, .4, 0)), self.f([r"\tau = 2\ \mathrm{N\,m}"], {0: TC}, 72, (0, -.7, 0)),
+             self.f([r"2\,/\,2 = 1\ \mathrm{rad/s}", r"\ \approx 57^\circ\ \text{per second}"], {0: VEC}, 72, (0, -2.0, 0))]
+        self.lines(t, (("a moment of zero point one", a[0]), ("So H is two", a[1]), ("Your hands make a torque", a[2]), ("one radian per second", a[3])))
+
+    def p_push_8(self, t):
+        o = np.array([-3.6, -1.7, 0])
+        q = ValueTracker(0)
+
+        def make():
+            e = flat(ORIGIN, 1, PI / 2 + q.get_value())
+            p = o + 3.2 * e
+            u = np.array([-e[1], e[0], 0])
+            return VGroup(arrow2(o, p, HC, 13, .36), arrow2(p, p + 1.1 * u, TC, 11, .3))
+        g = always_redraw(make)
+        self.show([FadeIn(g), FadeIn(Arc(radius=3.2, start_angle=50 * D, angle=80 * D, arc_center=o, color=GREY_D, stroke_width=4))], rt=.6)
+        self.add(g)
+        q.set_value(-.6)
+        t.at("then H turns", q.animate(rate_func=linear).set_value(.35), rt=1.6)
+        self.stop(g)
+        t.at("its length stays the same", FadeIn(T("same length", 3.4, 1.6, 40, HC)))
+        f = MathTex(r"\text{rate}", "=", r"\frac{\tau}{H}", font_size=96).move_to([3.4, .1, 0])
+        t.at("is the torque, divided by H", FadeIn(f))
+        t.at("A large H turns slowly", FadeIn(T("large H: slow", 3.4, -1.6, 38)))
+        t.at("A small H turns quickly", FadeIn(T("small H: quick", 3.4, -2.3, 38)))
+
+    def p_push_9(self, t):
+        v = View(24, 18).at((-3.0, -.3), 1.35)
+        f = cylinder_faces(2, .42, .42, -1.2, .9, STRIPES_P, 16) + cylinder_faces(2, .42, 0, .9, 1.5, OBL, 16) + cylinder_faces(2, .3, .16, -1.55, -1.2, "#6b7480", 14)
+        self.show([FadeIn(Solid(v, lambda: np.eye(3), f, live=False)), FadeIn(turn_arrow(v, [0, 0, 1], .5, 1.6))])
+        fl = Polygon(v.p([0, -.44, 1.0]), v.p([0, -1.0, 1.12]), v.p([0, -1.0, .88]), color="#ffb35c", fill_color="#ffb35c", fill_opacity=.9)
+        t.at("fires for two seconds", FadeIn(fl))
+        t.at("In which direction does the axis", FadeIn(txt("Where does the axis go?", 40, VEC).move_to([3.3, 1.6, 0])))
+        r = [T(s, 3.4, y, 38, c) for s, y, c in (("1   the force", .4, WHITE), ("2   the torque", -.4, TC), ("3   then H", -1.2, HC))]
+        self.lines(t, (("Draw the force", r[0]), ("then the torque", r[1]), ("and then H", r[2])))
+
+    def p_push_10(self, t):
+        self.show([HD("the rule")], rt=.5)
+        t.at("in the direction of the torque", FadeIn(txt("H moves with the torque arrow", 46, HC).move_to([0, 1.7, 0])))
+        t.at("not in the direction of the force", FadeIn(txt("not with the force", 40, GREY_B).move_to([0, .7, 0])))
+        t.at("torque divided by H", FadeIn(MathTex(r"\text{rate} = \frac{\tau}{H}", font_size=92, color=VEC).move_to([0, -1.2, 0])))
+
+    # ============================================================ 7 stiff
+    def p_stiff_1(self, t):
+        c = self.craft_top(np.array([-3.2, -.3, 0]), 20, 1.6)
+        self.show([FadeIn(c)], rt=.6)
+        W = [VGroup(*[arrow2([-6.4, y, 0], [-5.4, y, 0], GREY_B, 6, .2) for y in (-1.2, -.6, 0)]), VGroup(*[arrow2([-4.6 + .5 * k, 2.4, 0], [-4.3 + .5 * k, 1.5, 0], VEC, 6, .2) for k in range(3)]), arrow2([-3.2, -1.9, 0], [-3.2, -2.8, 0], C2, 8, .26)]
+        self.lines(t, (("from the thin air", [FadeIn(W[0]), FadeIn(T("thin air", 1.0, 1.9, 36, GREY_B))]), ("from sunlight", [FadeIn(W[1]), FadeIn(T("sunlight", 3.4, 1.9, 36, VEC))]), ("from gravity", [FadeIn(W[2]), FadeIn(T("gravity", 5.6, 1.9, 36, C2))])))
+        t.at("Say zero point zero one", FadeIn(tex(r"\tau = 0.01\ \mathrm{N\,m}", size=76, color=TC).move_to([3.3, .5, 0])))
+        t.at("It acts for one hundred", FadeIn(tex(r"t = 100\ \mathrm{s}", size=76).move_to([3.3, -.8, 0])))
+
+    def p_stiff_2(self, t):
+        a = ValueTracker(0)
+        o = np.array([-3.4, -.2, 0])
+        c = always_redraw(lambda: self.craft_top(o, np.degrees(5 * a.get_value() ** 2), 1.6))
+        l = always_redraw(lambda: tex(rf"{np.degrees(5 * a.get_value() ** 2):.0f}^\circ", size=84, color=VEC).move_to([3.3, -.9, 0]))
+        ck = always_redraw(lambda: tex(rf"t = {100 * a.get_value():.0f}\ \mathrm{{s}}", size=64).move_to([3.3, .3, 0]))
+        self.show([FadeIn(c), FadeIn(txt("without spin", 40, GREY_B).move_to([0, 2.45, 0]))], rt=.6)
+        t.at("Its moment is ten", FadeIn(tex("I = 10", size=64).move_to([3.3, 1.4, 0])))
+        self.add(c)
+        t.at("turn faster and faster", FadeIn(l), FadeIn(ck), rt=.4)
+        self.add(l, ck)
+        t.do(a.animate(rate_func=linear).set_value(1), rt=4.5)
+        self.stop(c, l, ck)
+        t.at("five radians", FadeIn(tex(r"5\ \mathrm{rad}", size=64, color=VEC).move_to([3.3, -2.1, 0])))
+
+    def p_stiff_3(self, t):
+        o = np.array([-3.6, -2.1, 0])
+        self.show([FadeIn(txt("with spin", 40, HC).move_to([0, 2.45, 0]))], rt=.6)
+        L = 3.8
+        up = DashedLine(o, o + [0, L, 0], color=GREY_B, stroke_width=5, dash_length=.15)
+        t.at("its angular momentum is five", FadeIn(up), FadeIn(arrow2(o, o + [0, L, 0], HC, 12, .34)), FadeIn(tex("H = 5", size=64, color=HC).move_to([1.5, 1.4, 0])))
+        t.at("Torque times time is one", FadeIn(tex(r"\tau\,t = 0.01\times 100 = 1", size=64, color=TC).move_to([3.0, .5, 0])))
+        t.at("zero point two radians", FadeIn(tex(r"1\,/\,5 = 0.2\ \mathrm{rad} = 11^\circ", size=64).move_to([3.0, -.4, 0])))
+        t.at("turned by eleven degrees", FadeIn(arrow2(o, flat(o, L, PI / 2 + S5 * D), VEC, 12, .34)), FadeIn(tex(r"11^\circ", size=60, color=VEC).move_to(flat(o, L, PI / 2 + S5 * D) + [-.55, .1, 0])))
+        t.at("with an angular momentum of fifty", FadeIn(tex(r"H = 50:\quad 1^\circ", size=72, color=HC).move_to([3.0, -1.7, 0])))
+
+    def p_stiff_4(self, t):
+        g, P = self.chart((-6.0, -2.2), 7.4, 4.3, (0, 150), (0, 560), "150 s", "angle")
+        x = np.linspace(0, 100, 60)
+        r = np.degrees(.1)
+        self.show([FadeIn(g)], rt=.5)
+        c1, c2 = self.curve(P, x, np.degrees(.0005 * x * x), C1, 7), self.curve(P, x, np.degrees(.002 * x), HC, 7)
+        t.at("the angle grows with the square", Create(c1), FadeIn(T("no spin: time squared", 4.2, 1.5, 34, C1)), rt=1.8)
+        t.at("the angle only grows evenly", Create(c2), FadeIn(T("spin: grows evenly", 4.2, .5, 34, HC)), rt=1.4)
+        ln = DashedLine(P(100, 0), P(100, 540), color=GREY_B, stroke_width=4)
+        t.at("when the torque stops", FadeIn(ln), FadeIn(T("torque stops", P(100, 0)[0] - 1.35, 2.15, TS, GREY_B)), Create(self.curve(P, [100, 150], [S5, S5], HC, 7)), rt=1.0)
+        t.at("would go on turning", Create(self.curve(P, [100, 146], [FREE, FREE + r * 46], C1, 7)), FadeIn(T("it goes on turning", 4.2, -.7, 34, C1)), rt=1.0)
+
+    def p_stiff_5(self, t):
+        self.show([], rt=.3)
+        t.do(FadeIn(txt("gyroscopic stiffness", 50, VEC, weight="BOLD").move_to([0, 2.0, 0])), rt=.7)
+        r = [T(s, 0, y, 40, c) for s, y, c in (("not immune: it drifts", .7, WHITE), ("but slowly, and in a way you can predict", -.2, WHITE), ("for small satellites and rocket stages: enough", -1.5, C2))]
+        self.lines(t, (("make the satellite immune", r[0]), ("but slowly", r[1]), ("For a small satellite", r[2])))
+
+    def p_stiff_6(self, t):
+        e = np.array([-3.4, -4.6, 0])
+        q, sp = ValueTracker(110), ValueTracker(0)
+        R = 5.0
+
+        def make():
+            a = q.get_value() * D
+            p = flat(e, R, a)
+            g = VGroup(Rectangle(width=1.9, height=1.5, color=GOLD_, fill_color=GOLD_, fill_opacity=.35, stroke_width=5), Polygon([-.3, -.75, 0], [.3, -.75, 0], [.42, -1.1, 0], [-.42, -1.1, 0], color=GREY_A, fill_color=GREY_A, fill_opacity=1),
+                       Circle(.52, color=C2, stroke_width=9, fill_color="#10141b", fill_opacity=1))
+            for i in range(3):
+                x = sp.get_value() + i * PI / 3
+                g.add(Line([-.5 * np.cos(x), -.5 * np.sin(x), 0], [.5 * np.cos(x), .5 * np.sin(x), 0], color=WHITE if i == 0 else C2, stroke_width=6))
+            g.rotate(a - PI / 2, about_point=ORIGIN).shift(p)
+            return g
+        s = always_redraw(make)
+        earth = Circle(3.0, color=C3, fill_color="#1f4f8f", fill_opacity=1, stroke_width=3).move_to(e)
+        hid = Intersection(earth, Rectangle(width=6.4, height=6.0).move_to([-3.4, 0, 0]), color=C3, fill_color="#1f4f8f", fill_opacity=1, stroke_width=3)
+        self.show([FadeIn(hid), FadeIn(s)], rt=.6)
+        self.add(s)
+        t.at("A single wheel that always", FadeIn(T("one wheel, always running", 3.4, 1.9, 36, C2)), sp.animate(rate_func=linear).set_value(14), rt=2.4)
+        t.at("That's called a momentum bias", FadeIn(txt("momentum bias", 46, VEC, weight="BOLD").move_to([3.4, .9, 0])), sp.animate(rate_func=linear).set_value(24), rt=1.8)
+        t.at("the axes for roll and yaw", FadeIn(T("holds roll and yaw", 3.4, -.2, 38, HC)), sp.animate(rate_func=linear).set_value(36), rt=2.0)
+        t.at("still turns slowly", FadeIn(T("still faces the ground", 3.4, -1.1, 38)), sp.animate(rate_func=linear).set_value(56), q.animate(rate_func=linear).set_value(74), rt=3.4)
+        self.stop(s)
+
+    def p_stiff_7(self, t):
+        self.show([FadeIn(txt("stability for free?", 48).move_to([0, .9, 0]))])
+        t.at("what do you think is the price", FadeIn(txt("What is the price?", 48, VEC).move_to([0, -.5, 0])))
+
+    def p_stiff_8(self, t):
+        o = np.array([-5.2, -2.0, 0])
+        L = 3.4
+        self.show([FadeIn(arrow2(o, o + [0, L, 0], HC, 13, .36)), FadeIn(tex(HV, size=64, color=HC).move_to(o + [-.45, L - .2, 0]))], rt=.6)
+        t.at("you are pushing against", FadeIn(T("against your own H", 3.0, 2.1, 38, HC)))
+        t.at("Take the satellite with fifty", FadeIn(tex("H = 50", size=64, color=HC).move_to([3.0, 1.1, 0])))
+        a = ValueTracker(90)
+        h = always_redraw(lambda: arrow2(o, flat(o, L, a.get_value() * D), VEC, 13, .36))
+        t.at("turn its axis by ninety", FadeIn(h), rt=.3)
+        self.add(h)
+        t.do(a.animate.set_value(0), rt=2.0)
+        self.stop(h)
+        t.at("with a torque of zero point one", FadeIn(tex(r"\tau = 0.1\ \mathrm{N\,m}", size=64, color=TC).move_to([3.0, .2, 0])))
+        f = MathTex(r"\frac{\pi/2 \times 50}{0.1}", r"\approx 785\ \mathrm{s} \approx 13\ \mathrm{min}", font_size=58).move_to([2.9, -1.1, 0])
+        f[1].set_color(VEC)
+        t.at("about thirteen minutes", FadeIn(f))
+
+    def p_stiff_9(self, t):
+        a, s, v = self.pioneer((-4.0, -.1), 1.15)
+        self.stop(s)
+        self.show([FadeIn(s)], rt=.6)
+        t.at("keep a telescope on one star", FadeIn(T("no fixed view across the axis", 3.0, 2.2, 36, C1)))
+        t.at("So spin is a good choice", FadeIn(T("good:", .9, 1.0, 38, C2)))
+        self.lines(t, (("hold one direction", T("hold one direction", 3.9, 1.0, 36).align_to([1.9, 0, 0], LEFT)), ("scan the sky", T("scan the sky", 3.9, .4, 36).align_to([1.9, 0, 0], LEFT))))
+        t.at("It's a bad choice", FadeIn(T("bad:", .9, -.8, 38, C1)))
+        t.at("look here now", FadeIn(T("now here, then there", 3.9, -.8, 34).align_to([1.9, 0, 0], LEFT)))
+
+    def p_stiff_10(self, t):
+        self.show([FadeIn(txt("a large H", 48, HC, weight="BOLD").move_to([0, 1.9, 0]))], rt=.6)
+        t.at("stiff against small torques", FadeIn(T("stiff against small torques", 0, .6, 42, C2)))
+        t.at("works against you", FadeIn(T("hard to move when you want to", 0, -.6, 42, C1)))
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        a, s, v = self.pioneer((-3.4, -.6), 1.35)
+        h = Vec3(v, lambda: [0, 0, 1.7], HC, HV, size=60, sw=11, tip=.3, live=False, base=lambda: [0, 0, .3])
+        self.show([FadeIn(self.sky(24, 7)), FadeIn(s)], rt=.6)
+        self.add(s)
+        t.at("It spins quietly", FadeIn(h), a.animate(rate_func=linear).set_value(8), rt=3.6)
+        self.stop(s)
+        t.at("the axis lies on H", FadeIn(T("perfect: the axis lies on H", 3.3, .9, 36)))
+        t.at("on a small cone", FadeIn(T("if not: a small cone", 3.3, 0, 36, C3)))
+
+    def p_recap_2(self, t):
+        n = ValueTracker(0)
+        c, h = self.clock((-5.0, .3), 1.15, WP, n)
+        v, b, a, H, r = self.space(n, "pencil", (-.4, -.5), .85, 1.8)
+        v3, bc, sc, w = self.rolling(n, (4.4, -.6), .85)
+        self.show([FadeIn(c), FadeIn(h), FadeIn(T("on board", -5.0, 2.3, 36, C2))], rt=.6)
+        self.add(h)
+        t.at("the transverse part runs", n.animate(rate_func=linear).set_value(8), rt=2.0)
+        t.at("the axis draws a cone", FadeIn(H), FadeIn(a), FadeIn(r), FadeIn(T("from outside", 0, 2.3, 36, HC)), rt=.6)
+        self.add(a)
+        t.do(n.animate(rate_func=linear).set_value(16), rt=2.0)
+        t.at("the angle to H", FadeIn(T("nutation angle", 0, -2.1, 36, VEC)), rt=.6)
+        t.at("the two rolling cones", FadeIn(sc), FadeIn(bc), FadeIn(w), FadeIn(T("both", 4.6, 2.3, 36, VEC)), rt=.6)
+        self.add(sc, bc, w)
+        t.do(n.animate(rate_func=linear).set_value(26), rt=max(.8, t.remaining - .2))
+        self.stop(h, a, sc, bc, w)
+
+    def p_recap_3(self, t):
+        self.show([], rt=.3)
+        t.do(FadeIn(txt("H follows the torque, not the force", 44, HC).move_to([0, 1.6, 0])), rt=.8)
+        t.at("the more slowly it turns", FadeIn(MathTex(r"\text{rate} = \frac{\tau}{H}", font_size=92, color=VEC).move_to([0, -.5, 0])))
+
+    def p_recap_4(self, t):
+        r = column(*[txt(f"{k}   {s}", 38) for k, s in enumerate(("D5: the speed of the clock hand", "D6: the speed of the cone", "the exact solution: mind the order"), 1)], buff=.7).move_to([0, .2, 0])
+        for m in r:
+            m[0].set_color(VEC)
+        self.show([HD("your turn")], rt=.6)
+        self.lines(t, (("In derivation D five", r[0]), ("in D six", r[1]), ("Then you write the exact", r[2])))
+
+    def p_recap_5(self, t):
+        self.show([FadeIn(txt("Next: lesson 4", 44, VEC, weight="BOLD").move_to([0, 2.0, 0]))], rt=.6)
+        r = [T(s, 0, y, 40, c) for s, y, c in (("How small must the time steps be?", .8, WHITE), ("How can you trust a result?", -.2, WHITE), ("The torque that gravity makes", -1.4, TC))]
+        self.lines(t, (("how small the time steps", r[0]), ("how you can trust", r[1]), ("the torque that gravity makes", r[2])))
