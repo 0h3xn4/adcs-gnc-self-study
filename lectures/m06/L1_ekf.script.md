@@ -18,7 +18,7 @@ In module five, you built a filter that mixes a prediction with a measurement. I
 Now try to write a distance as a matrix times the position. Can you do it?
 
 [open.6 | normal | -]
-You can't. A distance has squares in it, and a square root. An angle is even worse. And it's not only radar. Gravity gets weaker with the square of the distance. A turning satellite has sines and cosines in it. Almost nothing in navigation is straight.
+You can't. A distance has squares in it, and a square root. An angle is even worse. And it's not only radar. Gravity gets weaker with the square of the distance. A turning satellite has a sine and a cosine in it. Almost nothing in navigation is straight.
 
 [open.7 | normal | NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467]
 The way out was found in the nineteen sixties, at the time of Apollo. It's called the extended Kalman filter, or E K F. It isn't perfect. But it navigated the Space Shuttle on more than one hundred flights, and it's still the workhorse today.
@@ -146,7 +146,7 @@ For the direction, we need a starting line. We take the one to the east, and we 
 In your code, there's a function for that, the arc tangent with two inputs. You give it both sides of the triangle, and not only their ratio. The ratio alone can't tell the north west from the south east. With both signs, the function knows the right corner.
 
 [radar.6 | normal | -]
-So this is h. Four numbers go in, and two numbers come out. Distance and bearing. Bearing is just the sailor's word for direction.
+So this is our function h. Four numbers go in, and two numbers come out. Distance and bearing. Bearing is just the sailor's word for direction.
 
 [radar.7 | normal | -]
 Of course, the radar isn't perfect. Let's say sigma is five metres for the distance, and half a degree for the bearing. At a distance of about seven hundred metres, half a degree is six metres to the side. So both are similar here. And far away, the bearing gets worse and worse.

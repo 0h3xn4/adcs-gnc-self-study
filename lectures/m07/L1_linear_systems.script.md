@@ -143,7 +143,7 @@ Second try. You make one single step. You're ten centimetres higher now. But the
 A computer has both problems. If the step is large, the curve bends away from the line. This error shrinks with h. It's called truncation error. And the computer's numbers wiggle too, in about the sixteenth digit. This is round-off. It's divided by h, so it grows when h gets small.
 
 [nudge.8 | normal | -]
-I tried it with the sine curve. To the right, the step gets smaller. Upwards is the error. At first, it goes down, exactly as we hoped. Then, at about ten to the minus eight, it turns around. With the smallest step in the picture, the error is thirty five times larger than with one thousandth.
+I tried it with the sine curve. To the right, the step gets smaller. Upwards is the error. At first, it goes down, exactly as we hoped. Then, at about ten to the minus eight, it turns around. With the smallest step in the picture, the error is thirty five times larger than with a step of zero point zero zero one.
 
 [nudge.9 | normal | Shi et al. §3, p. 9, Eq. (3.11)]
 There's a better way to step. You go one step ahead, and one step back, and you take the difference between these two. Then you divide by two h. This is the central difference. Its truncation error shrinks with the square of h. So a step ten times smaller makes it one hundred times smaller.

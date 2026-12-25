@@ -140,7 +140,7 @@ How big is the damage? We take the same body and the same rates, and put a small
 The second trap is the sign. If you mix up the order in the cross product, you get omega cross H with a plus instead of a minus. It looks like a small thing. And now you test your program. You let the body tumble without any torque, for twenty seconds.
 
 [code.6 | normal | M&C §3.3.1, p. 79, Eq. (3.58); §3.3.2, p. 83, Eq. (3.77)]
-What should stay constant? The length of H, of course. And also the energy of the rotation, because nobody does any work on the body. So you print both. With the correct sign, the length is one point three, from the beginning to the end. And the energy doesn't change either. Now you print the same two numbers for the version with the wrong sign.
+What should stay constant? The length of the vector H. And also the energy of the rotation, because nobody does any work on the body. So you print both. With the correct sign, the length is one point three, from the beginning to the end. And the energy doesn't change either. Now you print the same two numbers for the version with the wrong sign.
 
 [code.7 | question | -]
 What do you think? Which one of the two will give the mistake away?

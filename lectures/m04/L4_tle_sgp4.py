@@ -617,7 +617,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         ax, P, c = self.osc_chart()
         self.show([FadeIn(ax)], rt=.5)
         t.at("goes up and down", Create(c), rt=2)
-        t.at("Here it is", FadeIn(T("the station", 4.7, 1.4, 42, VC)))
+        t.at("the swing for our", FadeIn(T("the station", 4.7, 1.4, 42, VC)))
         t.at("twelve kilometres", FadeIn(self.span(P(2.98, OSC.min()) + .3 * RIGHT, P(2.98, OSC.max()) + .3 * RIGHT, VEC)), FadeIn(T("12 km", 4.7, -.3, 56, VEC)))
 
     def p_mean_6(self, t):

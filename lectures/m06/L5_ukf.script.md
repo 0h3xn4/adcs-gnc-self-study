@@ -175,7 +175,7 @@ No. It's at nine hundred and sixty six metres. It moved towards the radar, becau
 And the depth of the cloud, along the line of sight? The old filter said ten metres. The scouts say forty nine. And the two hundred thousand ships say forty eight. That's really good, for five points.
 
 [bend.8 | normal | Chen et al. 2023, §III.B, p. 7]
-You remember our ruler. For two numbers, it should say two. For the straight ellipse, it said more than thirty. For the new ellipse, it says two point zero. So the filter is honest again.
+You remember the ruler from the last module. For two numbers, it should say two. For the straight ellipse, it said more than thirty. For the new ellipse, it says two point zero. So the filter is honest again.
 
 [bend.9 | normal | -]
 But look closely. The new ellipse is still an ellipse. It isn't bent. There are places inside where no ship can be. The scouts didn't make the bell crooked. They only found the best straight bell for a crooked cloud.
@@ -204,7 +204,7 @@ If you have several numbers, the square looks like this. x transposed M x. And t
 And the spread of a square? That's only exact for some settings of the knobs. I won't tell you which ones. But you know now where you can find out. It's the derivation of this lesson.
 
 [exact.7 | normal | Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
-And third, everything else. Sine, cosine, roots. There, the scouts are usually very good, but not exact. With the banana, we had forty nine metres and not forty eight. The wilder the curve, the larger the gap.
+And third, everything else. A sine, a cosine, or a square root. There, the scouts are usually very good, but not exact. With the banana, we had forty nine metres and not forty eight. The wilder the curve, the larger the gap.
 
 [exact.8 | key | Luo et al. 2010, §3.1, p. 6, Eq. (5); Ebeigbe et al. 2021, §II.A, p. 3, Eq. (10)]
 For a straight line, everything is exact. For a square, the average is exact. For everything else, it's a good approximation.

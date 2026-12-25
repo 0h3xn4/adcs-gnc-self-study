@@ -292,7 +292,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_pairs_10(self, t):
         self.show([], rt=.2)
-        self.rows(t, [("static attitude determination", "static attitude determination", EST), ("one photo", "one photo of the moment", WHITE), ("There's no memory", "no memory, no model", WHITE), ("need a first guess", "usually no first guess", GREEN)], 0, 1.8, 1.2, 50)
+        self.rows(t, [("static attitude determination", "static attitude determination", EST), ("one picture", "one picture of the moment", WHITE), ("There's no memory", "no memory, no model", WHITE), ("need a first guess", "usually no first guess", GREEN)], 0, 1.8, 1.2, 50)
 
     def p_pairs_11(self, t):
         self.show([FadeIn(tex(r"\mathbf b_i \approx \mathbf A\,\mathbf r_i", size=110).move_to([0, 1.5, 0]))], rt=.4)

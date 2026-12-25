@@ -291,7 +291,7 @@ Let's walk through it once more. Position and velocity are six numbers that all 
 The semi major axis and the eccentricity are the size and the shape. The inclination and capital omega put the plane into space. Small omega turns the ellipse inside the plane. And nu says where the satellite is.
 
 [recap.3 | normal | Vallado §2.5, pp. 112–114]
-To get them, you compute three vectors, h, n and e. Then all the angles are dot products. But the arc cosine only knows half of the circle, so three of the angles need a quadrant check.
+To get them, you compute three vectors. The vector h, the vector n, and the vector e. Then all the angles are dot products. But the arc cosine only knows half of the circle, so three of the angles need a quadrant check.
 
 [recap.4 | normal | Vallado §2.6, pp. 116–119]
 To go back, you write position and velocity in the frame of the orbit, where they're simple. Then you turn three times. And for circles, and for orbits above the equator, you use the combined angles.

@@ -178,7 +178,7 @@ Think of a map of the mountains. For each place, the map gives you one number, t
 This arrow is called the gradient. In space, we have three directions, so it has three parts. How much does the number change if you go a little bit along x? How much along y? How much along z?
 
 [hill.4 | normal | Vallado §8.2, pp. 522–523]
-Gravity has such a map too. For each place around the Earth, there's one number, and it's called the potential. For a point, it's as simple as it can be. It's mu divided by r. And the gradient of it is the acceleration.
+Gravity has such a map too. For each place around the Earth, there's one number, and it's called the potential. For a point, it's as simple as it can be. It's mu divided by r. And its gradient is the acceleration.
 
 [hill.5 | normal | -]
 Let's test that with real numbers. At a height of five hundred kilometres, mu over r is fifty seven point nine five one eight. One kilometre higher, it's fifty seven point nine four three four. So over one kilometre, it falls by zero point zero zero eight four.
@@ -190,7 +190,7 @@ In metres, that's eight point four metres per second squared. And that's exactly
 The number is larger near the Earth. So the map has a high peak, with the Earth inside. But a ball rolls down a hill. Why does the satellite fall towards the peak?
 
 [hill.8 | normal | Vallado §8.2, p. 522]
-Because of a choice of sign. In this book and in our course, the potential is the energy of height with the opposite sign. So here, the pull points uphill. Other books don't change the sign, and then the pull points downhill. Both are correct. But if you mix them, your satellite flies away from the Earth.
+Because of a choice of sign. In this book and in our course, the potential is the energy of height with the opposite sign. So here, the force points uphill. Other books don't change the sign, and then the force points downhill. Both are correct. But if you mix them, your satellite flies away from the Earth.
 
 [hill.9 | question | -]
 And why is one number better than an arrow?
@@ -222,7 +222,7 @@ So the effect has two faces. Over the equator, the belt adds something to the pu
 Here's the same picture, computed for the real Earth. Every arrow is only the extra part, so the pull of the point isn't in it. Over the equator, it points in. Over the poles, it points out, and it's twice as long. And in between, it turns.
 
 [belt.7 | question | -]
-Wait a moment. If you stand on the ground at the North Pole, a scale shows more than at the equator. We've just said that the pull is weaker there. Is that a contradiction?
+Wait a moment. If you stand on the ground at the North Pole, a scale shows more than at the equator. We've just said that gravity is weaker there. Is that a contradiction?
 
 [belt.8 | normal | -]
 It isn't. At the pole, you stand about twenty one kilometres closer to the centre, and that counts more than the missing part. And at the equator, the Earth also turns under you, and that takes a little from your weight. In our picture, we've always compared places with the same distance from the centre.
@@ -292,7 +292,7 @@ And what if the Earth also has a bump on one side only? Not a belt around everyt
 There are such regions, and there are terms for them. Some of them look like the slices of an orange, and some look like the tiles of a floor. These patterns turn together with the Earth. So for them, you do need the angle of the Earth, and their field changes with time.
 
 [spin.7 | normal | Vallado §8.6.1, p. 549]
-In this course, we only keep the belt. But a program for real missions uses many of these terms. At each step, it turns the position into the frame of the Earth, computes the pull there, and turns it back.
+In this course, we only keep the belt. But a program for real missions uses many of these terms. At each step, it turns the position into the frame of the Earth, computes the force there, and turns it back.
 
 [spin.8 | key | Vallado §8.6.1, p. 547]
 So the belt is the same all the way around. That's why its field doesn't change with time, as long as z is the axis of the Earth.

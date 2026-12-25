@@ -25,12 +25,17 @@ def _scene_methods(py):
 
 
 def _cues(method):
-    """(phrase, nth, line) of every t.at("...") and t.go("...") with a literal phrase."""
+    """(phrase, nth, line) of every t.at("..."), t.go("...") and self.rows(...) with a literal phrase."""
     for c in ast.walk(method):
         if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("at", "go")
                 and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
             yield c.args[0].value, nth, c.lineno
+        # self.rows(t, [("cue", words, colour), ...]): one cue per line of text
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "rows" and len(c.args) > 1:
+            for x in getattr(c.args[1], "elts", []):
+                if getattr(x, "elts", None) and isinstance(x.elts[0], ast.Constant):
+                    yield x.elts[0].value, 1, x.lineno
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=ids)

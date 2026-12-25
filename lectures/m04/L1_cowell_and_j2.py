@@ -663,7 +663,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         t.at("For each place around the Earth", FadeIn(self.globe(o, .8, land=True)), FadeIn(g))
         t.at("called the potential", FadeIn(T("the potential", 3.4, 1.4, 44, VEC)))
         t.at("mu divided by r", FadeIn(tex(r"U = \frac{\mu}{r}", size=72, color=POINT).move_to([3.4, .1, 0])))
-        t.at("the gradient of it", FadeIn(tex(r"\mathbf a = \nabla U", size=66, color=VEC).move_to([3.4, -1.6, 0])))
+        t.at("its gradient is", FadeIn(tex(r"\mathbf a = \nabla U", size=66, color=VEC).move_to([3.4, -1.6, 0])))
 
     def p_hill_5(self, t):
         self.show([HD("a test with numbers"), FadeIn(T("μ / r in km²/s²", 1.6, 1.6, 34, GREY_B))], rt=.4)
@@ -783,7 +783,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
     def p_belt_7(self, t):
         self.show([HD("a contradiction?")], rt=.4)
         t.at("a scale shows more", FadeIn(self.card(["on the ground", Text("the pole: more", font_size=44, color=VEC)], (-3.3, .2, 0), 5.0, 36)))
-        t.at("the pull is weaker there", FadeIn(self.card(["our picture", Text("the pole: less", font_size=44, color=BELT)], (3.3, .2, 0), 5.0, 36)))
+        t.at("gravity is weaker there", FadeIn(self.card(["our picture", Text("the pole: less", font_size=44, color=BELT)], (3.3, .2, 0), 5.0, 36)))
         t.at("Is that a contradiction", FadeIn(txt("?", 90, RED).move_to([0, -2.0, 0])))
 
     def p_belt_8(self, t):
@@ -1003,7 +1003,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         t.at("only keep the belt", FadeIn(T("our course: only the belt", 0, 1.6, 42, BELT)))
         g, ar = self.flow([("turn to the", "Earth frame"), ("compute", "all terms"), ("turn back", "to ECI")], -.6, [WHITE, VEC, WHITE], 3.1, 34)
         t.at("turns the position", FadeIn(g[0]))
-        t.at("computes the pull there", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("computes the force there", FadeIn(ar[0]), FadeIn(g[1]))
         t.at("turns it back", FadeIn(ar[1]), FadeIn(g[2]))
 
     def p_spin_8(self, t):

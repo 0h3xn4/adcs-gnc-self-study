@@ -155,7 +155,7 @@ How can that be? We've read every digit correctly. And the format is exact to ab
 Think of the tide at the sea. Somebody asks you how high the water is. You can say how high it is right now, with this wave under your feet. Or you can say how high it is on average, without the waves. Both are true. But they're not the same number.
 
 [mean.5 | normal | -]
-With orbits, it's just like that. In lecture two, we saw that the belt of the Earth pulls on the satellite, and so the size of the orbit goes up and down, twice in each turn. Here it is for our station. The swing is twelve kilometres.
+With orbits, it's just like that. In lecture two, we saw that the belt of the Earth pulls on the satellite, and so the size of the orbit goes up and down, twice in each turn. Here's the swing for our station. It's twelve kilometres.
 
 [mean.6 | normal | Vallado §9.7.2, pp. 692–693]
 The value of this moment, with all the waves, is called osculating. The value without the waves is called mean. And the two differ by the short waves, and by some long ones.
@@ -231,7 +231,7 @@ So S G P four is a formula, and it's fast. It's good to about one kilometre at t
 S G P four gives you three numbers for the position, in kilometres, and three for the velocity. And by now, you know what your first question has to be. In which frame?
 
 [frame.2 | normal | Vallado §3.7.4, p. 231; sgp4 2.27 documentation, introduction]
-It's a frame with a funny name. T E M E. It has its origin in the centre of the Earth, and it doesn't turn with the Earth. So it's a cousin of our still frame, E C I.
+It's a frame with a funny name, and it's only four letters. T, E, M, E. It has its origin in the centre of the Earth, and it doesn't turn with the Earth. So it's a cousin of our still frame, E C I.
 
 [frame.3 | normal | Vallado §3.7.4, p. 231]
 The letters stand for true equator, mean equinox. You know the two words from Module three. The axis of the Earth goes around in a slow circle, and it also nods a little. If you take both, you say true. If you take only the slow circle, you say mean.

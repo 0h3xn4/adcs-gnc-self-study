@@ -126,7 +126,7 @@ Is the staircase the same everywhere? Do you think that a step is as high at one
 Not at all. At one hundred kilometres, a step is only about six kilometres high. At one thousand kilometres, it's two hundred and sixty eight. So near the bottom, the density falls like a rock. Higher up, it falls slowly.
 
 [thin.9 | normal | Vallado §8.6.2, pp. 566–567, Table 8-4]
-That's why we can't take one single formula for all heights. We cut the atmosphere into bands. Each band has its own starting height, its own density and its own H. The table in your lesson comes from the book, and it has nineteen of them.
+That's why we can't take one single formula for all heights. We cut the atmosphere into bands. Each band has its own starting height, its own density, and its own scale height. The table in your lesson comes from the book, and it has nineteen of them.
 
 [thin.10 | normal | Vallado §8.6.2, p. 567, Table 8-4]
 Here you see the whole table as a curve. To the right, there's the height. Upwards, there's the density, but watch the scale. Each line means one hundred times more. On such a scale, an exponential function is a straight line. And you see that the slope changes from band to band.

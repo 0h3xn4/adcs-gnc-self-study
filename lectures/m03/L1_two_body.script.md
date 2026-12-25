@@ -164,7 +164,7 @@ The second number is the shape. We ask how far the Earth is away from the middle
 If the eccentricity is zero, both focus points are in the middle, and you have a circle. If it's close to one, the Earth sits almost at the end of a very long and thin ellipse.
 
 [ellipse.8 | normal | Vallado §9.10, p. 726, Table 9-4]
-In our example, it's zero point five five. The Molniya satellite has almost zero point seven. And for the Space Station, it's one thousandth. So its orbit is a circle, as far as your eye can tell.
+In our example, it's zero point five five. The Molniya satellite has almost zero point seven. And for the Space Station, it's only zero point zero zero one. So its orbit is a circle, as far as your eye can tell.
 
 [ellipse.9 | normal | Vallado §1.2.1, p. 15, Eq. (1-4)]
 Here is something that surprises most people. With an eccentricity of zero point five five, the ellipse is still quite round. The short side is eighty three percent of the long side. What you notice much more is that the Earth is far away from the middle. So the eccentricity is more about where the Earth sits than about how flat the curve looks.

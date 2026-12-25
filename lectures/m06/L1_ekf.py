@@ -250,7 +250,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
         self.show([], rt=.2)
         t.at("squares in it", FadeIn(tex(r"\sqrt{\text{east}^2 + \text{north}^2}", size=84, color=MEAS).move_to([0, 1.7, 0])))
         t.at("Gravity gets weaker", FadeIn(tex(r"\frac{\mu}{r^2}", size=96).move_to([-3.4, -.6, 0])), FadeIn(T("gravity", -3.4, -2.1, 40)))
-        t.at("sines and cosines", FadeIn(tex(r"\sin\theta,\ \cos\theta", size=76).move_to([3.2, -.6, 0])), FadeIn(T("a turning satellite", 3.2, -2.1, 40)))
+        t.at("a sine and a cosine", FadeIn(tex(r"\sin\theta,\ \cos\theta", size=76).move_to([3.2, -.6, 0])), FadeIn(T("a turning satellite", 3.2, -2.1, 40)))
 
     def p_open_7(self, t):
         self.show([], rt=.2)
@@ -572,7 +572,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
 
     def p_radar_6(self, t):
         self.show([], rt=.2)
-        t.at("So this is h", FadeIn(tex(r"h", size=110, color=CURVE).move_to([0, .3, 0])), FadeIn(RoundedRectangle(width=2, height=2.4, corner_radius=.2, color=CURVE, stroke_width=6).move_to([0, .3, 0])))
+        t.at("our function h", FadeIn(tex(r"h", size=110, color=CURVE).move_to([0, .3, 0])), FadeIn(RoundedRectangle(width=2, height=2.4, corner_radius=.2, color=CURVE, stroke_width=6).move_to([0, .3, 0])))
         t.at("Four numbers go in", FadeIn(tex(r"\begin{matrix} p_x \\ p_y \\ v_x \\ v_y \end{matrix}", size=64).move_to([-4, .3, 0])), FadeIn(arrow2([-3.0, .3, 0], [-1.2, .3, 0], WHITE)))
         t.at("two numbers come out", FadeIn(arrow2([1.2, .3, 0], [2.6, .3, 0], WHITE)))
         t.at("Distance and bearing", FadeIn(T("distance", 4.4, .9, 46, MEAS)), FadeIn(T("bearing", 4.4, -.3, 46, EST)))
