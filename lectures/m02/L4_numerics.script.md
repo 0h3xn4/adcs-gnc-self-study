@@ -250,7 +250,7 @@ There's one motion that gravity can never control. Which one? Think about the di
 The torque is a cross product with n, so it's always at a right angle to n. It has no part along the line to the Earth. So the satellite can turn about this line as it likes, and gravity doesn't care. For this motion, you need something else, like a small wheel, or magnetic coils.
 
 [rest.11 | normal | -]
-And if you don't want this torque at all? Then it's a disturbance, and it's there on every orbit, day and night. For our satellite, it can be almost two ten thousandths of a newton metre. If your wheels have to work against that for hours, it adds up. You'll need this in the project, and again when we choose the size of wheels in a later module.
+And if you don't want this torque at all? Then it's a disturbance, and it's there on every orbit, day and night. For our satellite, it can be about two ten thousandths of a newton metre. If your wheels have to work against that for hours, it adds up. You'll need this in the project, and again when we choose the size of wheels in a later module.
 
 [rest.12 | key | M&C §3.3.6.1, pp. 104–105]
 Gravity turns the axis with the smallest moment towards the Earth, and lets it swing around this direction. About the line to the Earth itself, gravity can't do anything.
