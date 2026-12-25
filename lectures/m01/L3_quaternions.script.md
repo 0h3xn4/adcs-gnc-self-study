@@ -246,8 +246,8 @@ You have all the pieces to find the answer. Think of the two signs. What does th
 [long.3 | normal | -]
 Let's look at our example with the twenty degrees. The error was zero, zero, zero point one seven, zero point nine eight. With the opposite sign, it is zero, zero, minus zero point one seven, minus zero point nine eight. It is the same attitude, and the same error. But the controller looks only at the vector part, and that now has a minus sign. So it pushes in the wrong direction.
 
-[long.4 | normal | M&C §7.2, p. 291]
-On our circle, you can see what it does. It wants to bring the vector part to zero. But there are two places on the circle where the vector part is zero, one on the right and one on the left. From here, the controller moves towards the left one. The spacecraft does arrive, because both points are the same attitude. But it takes the long way round.
+[long.4 | normal | M&C §7.2, pp. 290–291]
+On our circle, you can see what it does. There are two places where the vector part is zero, one on the right and one on the left. Both of them are the attitude that we want. We start close to the left one. But this controller only comes to rest at the right one. From the left one, it pushes away. So the point goes all the way around to the other side, and the spacecraft arrives after three hundred and forty degrees instead of twenty.
 
 [long.5 | normal | M&C §7.6, p. 313]
 This effect has a name. It is called unwinding, as if the spacecraft had to unwind a rope that isn't there. It costs time, and on the way your telescope may sweep across the Sun.
