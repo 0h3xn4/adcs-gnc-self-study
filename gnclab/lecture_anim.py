@@ -749,11 +749,12 @@ class _LectureMixin(VisualAuditMixin):
     lecture_id = "m00.L0"
     title = "Untitled"
     _voice = None
+    needs_voice = True               # False: the narration comes from a pack (gnclab/narration.py)
 
     def setup(self):
         super().setup()
         self.camera.background_color = BG
-        if _LectureMixin._voice is None:
+        if self.needs_voice and _LectureMixin._voice is None:
             _LectureMixin._voice = make_voice()
         self.cues: list[tuple[float, float, str]] = []
         self.take_warnings: list[dict] = []   # narration sentences without a clean take
@@ -939,7 +940,7 @@ OVL = 0.3
 def _layout_grid(scene) -> tuple:
     """Heading band and content area of the lecture file that defines the
     scene's class (its module constants HEAD_Y0, HEAD_Y1, CX0, CX1, CY0, CY1)."""
-    g = vars(sys.modules[type(scene).__module__])
+    g = next(v for v in (vars(sys.modules[c.__module__]) for c in type(scene).__mro__) if "HEAD_Y0" in v)
     return tuple(g[n] for n in ("HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"))
 
 
@@ -1145,6 +1146,7 @@ def render(src: Path, out: Path, quality: str = "1080p") -> dict:
     meta = {"id": lid, "title": cls.title, "duration": round(dur, 1), "chapters": scene.chapters,
             "long_silences": silences, "style_warnings": scene.style_warnings,
             "citations": scene.citations, "narration": scene.narration,
+            "late_cues": getattr(scene, "late", []), "long_stills": getattr(scene, "stills", []),
             "visual_findings": scene.visual_findings, "take_warnings": scene.take_warnings, "video": f"{m}/{les}.mp4", "subtitles": f"{m}/{les}.vtt",
             "poster": f"{m}/{les}.jpg", "size_bytes": mp4.stat().st_size}
     (dest / f"{les}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
@@ -1172,6 +1174,10 @@ def main(argv=None) -> int:
             print(f"   AUDIO {tw['time'] // 60:.0f}:{tw['time'] % 60:04.1f}  no clean take: {tw['sentence'][:60]} {tw['problems']}")
         for vf in meta["visual_findings"]:
             print(f"   VISUAL {vf['time'] // 60:.0f}:{vf['time'] % 60:04.1f}  {vf['problem']}")
+        for c in meta["late_cues"]:
+            print(f"   LATE {c['passage']} '{c['phrase']}' by {c['late']} s")
+        for c in meta["long_stills"]:
+            print(f"   STILL {c['seconds']} s from {c['from'] // 60:.0f}:{c['from'] % 60:04.1f}")
         for sil in meta["long_silences"]:
             print(f"   silence {sil['length']} s at {sil['start'] / 60:.2f} min")
     return 0

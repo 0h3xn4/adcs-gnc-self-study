@@ -64,9 +64,9 @@ details li{margin:4px 0}
     <ul>
       <li>Press Record or the space bar, read the passage, press again. The take is kept and the next passage comes up.</li>
       <li>If you slip, press Esc to throw the take away and start the passage again. Going back and recording again replaces the old take.</li>
-      <li>You may change the wording if a sentence feels unnatural in your mouth. The subtitles will follow what you say.</li>
+      <li>You may change the wording if a sentence feels unnatural in your mouth.</li>
       <li>Takes stay in this browser until you save them. When a chapter is finished, press "Save this chapter" above and attach the file in the project thread.</li>
-      <li>Leave about one second of silence before and after each passage. A quiet room with curtains or carpet and a headset, or the phone about 20 cm away, is good enough.</li>
+      <li>For the narrator voice, record "Opening" and "Words and formulas" (about 6 minutes), then press "Save all chapters". Pause and say the words the way you want the narrator to do it. Leave about one second of silence before and after each passage. A quiet room with curtains or carpet and a headset, or the phone about 20 cm away, is good enough.</li>
       <li id="say"></li>
     </ul>
   </details>
@@ -191,7 +191,8 @@ addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || /SE
   else if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); });
 addEventListener("beforeunload", e => { if (rec) e.preventDefault(); });
 
-all.forEach((c, i) => $("chap").append(new Option(c.title, i)));
+DATA.lectures.forEach((l, k) => { const g = document.createElement("optgroup"); g.label = `Lecture ${k + 1}: ${l.title}`;
+  all.forEach((c, i) => c.lec === l.id && g.append(new Option(c.title, i))); $("chap").append(g); });
 $("say").textContent = DATA.say;
 (async () => { dbh = await openDb(); await loadAll();
   try { const [l, c, p] = JSON.parse(localStorage.getItem("booth-pos")); const i = all.findIndex(x => x.lec === l && x.id === c);
