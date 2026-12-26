@@ -82,6 +82,16 @@ def test_a_lost_not_is_a_problem():
     assert narrate.STRICT.sub("", "nˈɑːtɪkəl") == "nˈɑːtɪkəl"             # "nautical" is another word
 
 
+def test_errors_are_not_arrows():
+    def cost(ipa, heard):
+        return phones.compare(phones.wanted(narrate.STRICT.sub(r"{\1}", ipa)), heard.split())[0]
+    assert cost("ðɪ ˈɛɹɚz ɑːɹ", "ð i ɛ ɹ ɚ z ɑ ɹ") < .5
+    assert cost("ðɪ ˈɛɹɚz ɑːɹ", "ð i ɛ ɹ oʊ z ɑ ɹ") > narrate.SOUNDS
+    assert cost("ɐ smˈɔːl tˈɜːn", "ə s m ɑ l t ɚ n") < .5
+    assert cost("ɐ smˈɔːl tˈɜːn", "ə s m ɑ l t ɚ m") > .5
+    assert cost("ðə kˈɑːlmən fˈɪltɚ", "ð ə k ɑ m ə n f ɪ l t ɚ") > narrate.SOUNDS
+
+
 def test_an_incarnation_is_not_an_inclination():
     want = phones.wanted(narrate.STRICT.sub(r"{\1}", "ðə ˌɪnklɪnˈeɪʃən"))
     assert phones.compare(want, "ð ə ɪ n k l ɪ n eɪ ʃ ə n".split()) == (0, [])
