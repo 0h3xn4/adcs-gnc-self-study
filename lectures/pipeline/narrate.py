@@ -48,7 +48,7 @@ LEVEL = -21.0                                     # speech level of every senten
 WHOLE, ALONE, TAKES = 1, 4, 2                     # rounds: whole passages, then sentences with a problem alone, two takes each
 SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for the voice, one per round
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
-STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ|[ˈˌ]?æksiːz)(?![^\s.,?!])")     # "not", "can't", "never", "axes": every sound counts
+STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ|[ˈˌ]?æksiːz|n[ˈˌ]?oʊdz?)(?![^\s.,?!])")     # "not", "can't", "never", "axes", "node": every sound counts
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
 ROOM = 14000                                      # letters of the texts read together, counted with the longest: about 11 GB
 
@@ -82,7 +82,7 @@ QUIET = {"in", "of", "to", "and", "for", "by", "is", "from", "at", "on", "as", "
 SYMBOL = re.compile(r"\bltr[A-Za-z]s?(?: ltr[A-Za-z]s?\b)*")
 
 
-# Words that the voice says better from another spelling, best one first (tested with phones.py, 4 takes of each).
+# Words that the voice says better from another spelling, best one first (tested with phones.py on 4 takes each).
 RESPELL = {
     "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
     "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
@@ -91,7 +91,11 @@ RESPELL = {
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
     "axes": ("axeez", "axes"), "quaternion": ("quaternian", "quaternion"), "quaternions": ("quaternians", "quaternions"),
-    "W map": ("Double-u map",),
+    "W map": ("Double-u map",), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-scented", "unscented"),
+    "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
+    "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
+    "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
+    "Cowell": ("Cowwell", "Cow-ell"), "RADARSAT": ("Radar-sat", "Radar sat"),
 }
 _RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
 
@@ -218,7 +222,7 @@ MORE_WORDS: dict[str, str] = {
 
 
 # British spellings in the scripts, American ones from the recogniser.
-SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Nn])eighbour", r"\1eighbor"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm])anoeuvr(e|ing)", r"\1aneuver\2"),
+SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Nn])eighbour", r"\1eighbor"), (r"\b([Ff])avour", r"\1avor"), (r"\b([Ll])itre", r"\1iter"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm])anoeuvr(e|ing)", r"\1aneuver\2"),
             (r"\b([Mm])aneuvere", r"\1aneuver"),
             (r"(?i)\b((?:recogn|memor|organ|minim|maxim|optim|linear|normal|stabil|real|general|summar|factor|initial|synchron)i)s(?=e|ing)", r"\1z"),
             (r"\b([Aa])nalyse", r"\1nalyze"),

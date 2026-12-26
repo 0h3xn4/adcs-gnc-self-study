@@ -30,7 +30,7 @@ PAIRS = ("tʃ", "dʒ", "eɪ", "aɪ", "oʊ", "aʊ", "ɔɪ")
 NEAR = {frozenset(p): c for c, ps in {
     .3: ("ɪə", "ɪi", "td", "ɚə", "uə", "ɑə", "ɛɪ", "æə", "sz", "ɚɹ", ("ɑ", "aʊ"), "ɛæ", "ðd", ("ɛ", "eɪ"), ("ɪ", "aɪ"),
          ("ɔɪ", "ɑ"), "uɑ", "nm", "ŋn", ("ʃ", "tʃ"), ("ʒ", "ʃ"))}.items() for p in ps}
-NEAR_IN_SYMBOLS = {frozenset(p): .5 for p in ("td", "sz", ("ɑ", "aʊ"))}
+NEAR_IN_SYMBOLS = {frozenset(p): c for p, c in (("td", .7), ("sz", .5), (("ɑ", "aʊ"), .5))}
 NEAR_IN_SYMBOLS[frozenset("ɛæ")] = .3                # "N" with an open vowel; "and" has a d and is found by it
 
 
