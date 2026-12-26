@@ -67,7 +67,7 @@ So a T L E describes one object in two lines of sixty nine characters. The meani
 Now line two. This is the orbit. And if you think back to Module three, you already know every one of these numbers.
 
 [orbit.2 | normal | Vallado §2.4.2, pp. 106–107, Fig. 2-19]
-The first one is the inclination, fifty one point six degrees. So the orbit is tilted against the equator by a bit more than half a right angle.
+Number one is the angle of inclination. It's fifty one point six degrees. So the orbit is tilted against the equator by a bit more than half a right angle.
 
 [orbit.3 | normal | Vallado §2.4.2, pp. 106–107, Fig. 2-19]
 The second one is the right ascension of the node, two hundred and eleven degrees. That's the direction in which the station crosses the equator toward the north.
