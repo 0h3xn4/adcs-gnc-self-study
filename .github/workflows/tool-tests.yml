@@ -122,4 +122,4 @@ jobs:
         env:
           GNCLAB_LECTURES: "1"
           MPLBACKEND: Agg
-        run: python -m pytest tests/test_lectures.py -q
+        run: python -m pytest tests/test_lectures.py tests/test_narration_sounds.py -q

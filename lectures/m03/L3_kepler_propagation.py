@@ -1,1296 +1,994 @@
-"""m03.L3 - Kepler's equation and propagation (animated lecture).
+"""m03.L3 - Kepler's equation and propagation: the pictures.
 
-Built on the approved M01 lectures and the M02/M03 lectures (same layout grid, helpers and colours):
+The words are in L3_kepler_propagation.script.md. Each method
+``p_<chapter>_<n>`` draws one passage of it (see gnclab/lecture_kit.py). Every
+number on screen is computed here from the same values that the script speaks,
+and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+Examiner rule: this lecture does not show the relation between tan(E/2) and nu
+(derivation D5), the Newton step for Kepler's equation in one line (D6), the
+coefficient f in terms of a, r0 and the change of E (D7), a safe start value for
+Newton (task of the lesson), or the conservation law behind the check with f and
+g, and it does not answer the check-yourself questions.
 
-Rules kept by the code (as in M01 and M02):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy/scipy from the same values the
-  narration uses (asserted below);
-- after every animation a layout check reports content outside the grid,
-  text below the phone minimum sizes and lines thinner than 4.
-
-Examiner rule: this lecture does not show or say the half-angle relation between E and nu
-(derivation D5), the written-out Newton update for Kepler's equation (derivation D6), f in
-terms of a, r0 and dE (derivation D7), a safe start value for Newton (the lesson's design
-task), the sine/cosine conversion formulas between the anomalies (graded functions), or the
-notebook's error plot against solve_ivp (the learner predicts it). It does not answer the
-lesson's check-yourself questions. The scene code below does not contain a Kepler solver or
-a propagator either: E is found with a bracketed root finder (scipy brentq) on the equation
-shown on screen, the Newton picture uses the generic tangent step of Vallado Eq. (2-51), and
-f and g come from their cross-product definitions (Vallado Eqs. 2-59 to 2-62).
-
-Course conventions (lesson m03 L3, Vallado §2.2-2.3): M = n (t - t_p), n = sqrt(mu/a^3),
-M = E - e sin E, x = a(cos E - e), y = a sqrt(1 - e^2) sin E, r = a(1 - e cos E) in the
-perifocal frame (focus at the origin, periapsis on +x); hyperbola: a < 0, M = e sinh H - H,
-r = a(1 - e cosh H); r = f r0 + g v0, v = fdot r0 + gdot v0, f gdot - fdot g = 1.
-Units: km, s. Every cited narration block is listed in L3_kepler_propagation.sources.md.
+Orbits are drawn to scale. Sources: L3_kepler_propagation.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
-from scipy.integrate import solve_ivp
-from scipy.optimize import brentq
-
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
-
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-
-
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-SC_ = YELLOW                      # the satellite, true anomaly nu
-EC_ = "#58c4dd"                   # eccentric anomaly E, auxiliary circle (the course's BLUE accent)
-MC_ = GREEN                       # mean anomaly M (the clock)
-FC_ = RED                         # the function F(E), tangents, traps
-EARTH = "#1f4e79"
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-
-# ----------------------------------------------------------------------------
-# math (numpy / scipy only)
-# ----------------------------------------------------------------------------
-MU = 398600.4418                  # km^3/s^2 (Vallado, constants; as in the lesson)
-R_E = 6378.137                    # km
-
-# Molniya 1-93 (Vallado Table 9-4, p. 726): apogee and perigee altitudes, e
-ZA, ZP = 38567.0, 1794.0
-RP, RA = R_E + ZP, R_E + ZA
-A = (RP + RA) / 2
-E = (RA - RP) / (RA + RP)
-B = A * np.sqrt(1 - E ** 2)
-N_MOT = np.sqrt(MU / A ** 3)                                   # Vallado Eq. (2-5)
-T_ORB = 2 * np.pi / N_MOT
-assert abs(E - 0.692298) < 5e-6                                # matches the table's e
-assert abs(T_ORB / 60 - 1440 / 2.005829) < 0.01                # matches the table's n (rev/day)
-assert f"{T_ORB / 3600:.1f}" == "12.0" and f"{E:.2f}" == "0.69"
-
-
-def kepler_M(Ea, e):
-    """Kepler's equation, Vallado Eq. (2-6): M = E - e sin E (E -> M needs no iteration)."""
-    return Ea - e * np.sin(Ea)
-
-
-def E_of_M(Mv, e=E):
-    """Root of E - e sin E - M with a bracketed root finder (|E - M| <= e). Not the lesson's solver."""
-    k, m = divmod(float(Mv), 2 * np.pi)
-    if m < 1e-14:
-        return 2 * np.pi * k
-    return 2 * np.pi * k + brentq(lambda x: kepler_M(x, e) - m, m - e - 1e-12, m + e + 1e-12, xtol=1e-15)
-
-
-def xy_of_E(Ea, a=A, e=E):
-    """Perifocal position from E (Vallado Eq. 2-8; lesson): focus at the origin, periapsis on +x."""
-    return np.array([a * (np.cos(Ea) - e), a * np.sqrt(1 - e ** 2) * np.sin(Ea)])
-
-
-def nu_of_E(Ea, e=E):
-    x, y = xy_of_E(Ea, 1.0, e)
-    return np.arctan2(y, x) % (2 * np.pi)
-
-
-for _Ek in np.linspace(0.1, 6.2, 13):                          # r = a (1 - e cos E), Eq. (2-11)
-    assert abs(np.linalg.norm(xy_of_E(_Ek)) - A * (1 - E * np.cos(_Ek))) < 1e-6
-    _r = np.linalg.norm(xy_of_E(_Ek))                          # the conic r(nu) of lesson 1
-    assert abs(_r - A * (1 - E ** 2) / (1 + E * np.cos(nu_of_E(_Ek)))) < 1e-6
-    assert abs(E_of_M(kepler_M(_Ek, E)) - _Ek) < 1e-10
-
-# intro: the far half (E from 90 to 270 degrees) takes 1/2 + e/pi of the period
-M90 = kepler_M(np.pi / 2, E)
-M270 = kepler_M(1.5 * np.pi, E)
-FAR = (M270 - M90) / (2 * np.pi)
-assert abs(FAR - (0.5 + E / np.pi)) < 1e-12
-assert f"{100 * FAR:.0f}" == "72" and f"{FAR * T_ORB / 3600:.1f}" == "8.6"
-assert f"{np.degrees(M90):.1f}" == "50.3" and f"{np.degrees(M270):.1f}" == "309.7"
-assert f"{np.degrees(E):.1f}" == "39.7"
-assert round(np.degrees(M270 - M90)) == 259                    # "about two hundred sixty"
-assert np.allclose(xy_of_E(np.pi / 2), [-A * E, B])            # E = 90 deg: end of the minor axis (above the centre)
-
-# chapter 1: a quarter period after perigee
-E_Q = E_of_M(np.pi / 2)
-NU_Q = nu_of_E(E_Q)
-assert f"{np.degrees(NU_Q):.0f}" == "154" and f"{np.degrees(E_Q):.0f}" == "123"
-assert f"{T_ORB / 4 / 3600:.1f}" == "3.0"
-for _m in (0.0, np.pi):                                         # M = E = nu at perigee and apogee
-    assert abs(nu_of_E(E_of_M(_m)) % (2 * np.pi) - _m) < 1e-9
-
-# chapter 1: twelve points equally spaced in time
-DOTS_E = [E_of_M(2 * np.pi * k / 12) for k in range(12)]
-_arcs = [np.degrees((nu_of_E(DOTS_E[(k + 1) % 12]) - nu_of_E(DOTS_E[k])) % (2 * np.pi)) for k in range(12)]
-assert max(_arcs) > 90 and min(_arcs) < 10                     # huge arc at perigee, tiny at apogee
-assert abs(sum(_arcs) - 360) < 1e-6
-
-# ch2 example position for the helper-circle picture
-E_DEMO = np.radians(115)
-
-
-# chapter 3: Newton's tangent picture (generic step of Vallado Eq. 2-51, F and F' from the lesson)
-def newton_path(F, dF, x0, tol=1e-8, kmax=60):
-    xs = [x0]
-    for _ in range(kmax):
-        x1 = xs[-1] - F(xs[-1]) / dF(xs[-1])
-        xs.append(x1)
-        if abs(x1 - xs[-2]) < tol:
-            break
-    return xs
-
-
-def F_of(e, Mv):
-    return (lambda x: kepler_M(x, e) - Mv), (lambda x: 1 - e * np.cos(x))     # lesson: F and its slope
-
-
-NEWT = newton_path(*F_of(E, M90), M90)
-NEWT_DEG = [np.degrees(x) for x in NEWT]
-assert len(NEWT) - 1 == 5                                        # five steps to |dE| < 1e-8
-assert abs(NEWT[-1] - np.pi / 2) < 1e-12 and abs(NEWT[-1] - NEWT[-2]) < 1e-8 and abs(NEWT[-2] - NEWT[-3]) > 1e-8
-assert [f"{d:.1f}" for d in NEWT_DEG[:3]] == ["50.3", "105.0", "91.1"]
-
-E_TRAP, M_TRAP = 0.99, 0.05
-TRAP = newton_path(*F_of(E_TRAP, M_TRAP), M_TRAP)
-ROOT_TRAP = E_of_M(M_TRAP, E_TRAP)
-SLOPE0 = 1 - E_TRAP * np.cos(M_TRAP)
-assert abs((1 - E_TRAP) - 0.01) < 1e-12 and 0.010 < SLOPE0 < 0.012           # "one hundredth"
-assert f"{np.degrees(TRAP[1]):.0f}" == "255" and f"{np.degrees(ROOT_TRAP):.0f}" == "37"
-assert len(TRAP) - 1 == 10 and abs(TRAP[-1] - ROOT_TRAP) < 1e-9               # "ten steps" (same stop rule)
-
-# chapter 3 quick check: 750 deg = two turns + 30 deg
-_k, _m = divmod(750.0, 360.0)
-assert _k == 2 and _m == 30.0
-assert abs(E_of_M(np.radians(750)) - (4 * np.pi + E_of_M(np.radians(30)))) < 1e-12
-
-# chapter 4: hyperbola, e = 2; M doubles, H grows slowly
-E_H = 2.0
-
-
-def H_of_M(Mv, e=E_H):
-    return brentq(lambda h: e * np.sinh(h) - h - Mv, 0.0, 50.0, xtol=1e-15)
-
-
-H10, H20 = H_of_M(10.0), H_of_M(20.0)
-assert f"{H10:.1f}" == "2.5" and f"{H20:.1f}" == "3.1"
-assert abs(E_H * np.sinh(H10) - H10 - 10) < 1e-9
-NU_MAX_H = np.degrees(np.arccos(-1 / E_H))                        # Vallado Eq. (2-29)
-assert abs(NU_MAX_H - 120) < 1e-9
-
-# chapter 5: f and g on the Molniya orbit
-P_SL = A * (1 - E ** 2)
-
-
-def state_at(t, t_peri=0.0):
-    """Perifocal state at time t (periapsis at t_peri): Kepler's equation + the position from E;
-    velocity from lesson 2 (v_P = sqrt(mu/p) [-sin nu, e + cos nu])."""
-    Ea = E_of_M(N_MOT * (t - t_peri))
-    x, y = xy_of_E(Ea)
-    nu = np.arctan2(y, x)
-    v = np.sqrt(MU / P_SL) * np.array([-np.sin(nu), E + np.cos(nu)])
-    return np.array([x, y]), v, nu
-
-
-def cross2(a, b):
-    return a[0] * b[1] - a[1] * b[0]
-
-
-def fg(s0, s1):
-    """f, g, fdot, gdot from the two states (Vallado Eqs. 2-59 to 2-62, h = r0 x v0)."""
-    (r0, v0, _), (r1, v1, _) = s0, s1
-    h = cross2(r0, v0)
-    return (cross2(r1, v0) / h, cross2(r0, r1) / h, cross2(v1, v0) / h, cross2(r0, v1) / h)
-
-
-T0_FG = 0.40 * T_ORB                                              # start before apogee
-DT_FG = 6 * 3600.0                                                # six hours
-S0 = state_at(T0_FG)
-H_MOM = cross2(S0[0], S0[1])
-assert abs(H_MOM - np.sqrt(MU * P_SL)) < 1e-6 * H_MOM             # h = sqrt(mu p)
-for _dt in np.linspace(600, DT_FG, 12):
-    _s1 = state_at(T0_FG + _dt)
-    _f, _g, _fd, _gd = fg(S0, _s1)
-    assert np.allclose(_f * S0[0] + _g * S0[1], _s1[0], rtol=0, atol=1e-6)
-    assert np.allclose(_fd * S0[0] + _gd * S0[1], _s1[1], rtol=0, atol=1e-9)
-    assert abs(_f * _gd - _fd * _g - 1) < 1e-10                    # Eq. (2-63)
-    _dnu = _s1[2] - S0[2]
-    _r0, _r1 = np.linalg.norm(S0[0]), np.linalg.norm(_s1[0])
-    assert abs(_f - (1 - _r1 / P_SL * (1 - np.cos(_dnu)))) < 1e-9                 # Eq. (2-64)
-    assert abs(_g - _r1 * _r0 * np.sin(_dnu) / np.sqrt(MU * P_SL)) < 1e-6
-    assert abs(_gd - (1 - _r0 / P_SL * (1 - np.cos(_dnu)))) < 1e-9
-
-# independent check of the analytic states with a numerical integrator (two-body, DOP853)
-_sol = solve_ivp(lambda t, x: np.r_[x[2:], -MU * x[:2] / np.linalg.norm(x[:2]) ** 3], (0, DT_FG),
-                 np.r_[S0[0], S0[1]], method="DOP853", rtol=1e-12, atol=1e-9)
-assert np.linalg.norm(_sol.y[:2, -1] - state_at(T0_FG + DT_FG)[0]) < 1e-3   # km
 
-# round trip with f and g: six hours out, six hours back
-S1 = state_at(T0_FG + DT_FG)
-_f, _g, _fd, _gd = fg(S0, S1)
-R1 = _f * S0[0] + _g * S0[1]
-V1 = _fd * S0[0] + _gd * S0[1]
-_fb, _gb, _fdb, _gdb = fg((R1, V1, 0), (S0[0], S0[1], 0))
-R_BACK = _fb * R1 + _gb * V1
-ROUND_ERR_M = np.linalg.norm(R_BACK - S0[0]) * 1e3
-assert ROUND_ERR_M < 1e-3                                         # "far below a millimetre"
-ROUND_EXP = -6                                                    # shown as "< 10^-6 m": a bound any correct
-assert ROUND_ERR_M < 10.0 ** ROUND_EXP                            # code meets (10^-8 is float-noise level)
-
-
-# ----------------------------------------------------------------------------
-# number formats and drawing helpers
-# ----------------------------------------------------------------------------
-
-def sgn(x, d):
-    x = float(np.round(x, d)) + 0.0
-    return ("-" if x < 0 else r"\phantom{-}") + f"{abs(x):.{d}f}"
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    return m
-
-
-def smooth_curve(points, color, sw=5):
-    m = VMobject(stroke_color=color, stroke_width=sw)
-    m.set_points_smoothly([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def earth_disc(c, r):
-    d = Circle(radius=r, color=EC_, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
-    d.audit_ok = True
-    return d
-
-
-def clip_runs(pts, box, pad=0.06):
-    x0, x1, y0, y1 = box[0] + pad, box[1] - pad, box[2] + pad, box[3] - pad
-    runs, cur = [], []
-    for p in pts:
-        if x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
-            cur.append(p)
-        else:
-            if len(cur) > 1:
-                runs.append(cur)
-            cur = []
-    if len(cur) > 1:
-        runs.append(cur)
-    return runs
-
-
-def arc_pts(c, r, a0, a1, n=40):
-    return [c + r * np.array([np.cos(t), np.sin(t), 0]) for t in np.linspace(a0, a1, n)]
-
-
-# screen map of the Molniya orbit: ellipse centre OC, Earth at the focus, periapsis to the right
-S_K = 2.45 / A                                   # scene units per km
-OC = np.array([LX - 0.05, -0.3, 0.0])
-FOC = OC + np.array([A * E * S_K, 0, 0])
-R_EARTH_S = R_E * S_K
-A_S = A * S_K
-
-
-def opt(xy):
-    """Perifocal km -> scene point."""
-    return FOC + np.array([xy[0] * S_K, xy[1] * S_K, 0.0])
-
-
-def sat_pt(Ea):
-    return opt(xy_of_E(Ea))
-
-
-def circ_pt(Ea):
-    return OC + A_S * np.array([np.cos(Ea), np.sin(Ea), 0])
-
-
-assert OC[0] - A_S > CX0 + 0.3 and OC[0] + A_S < SPLIT - GUTTER and OC[1] + A_S < CY1 and OC[1] - A_S > CY0
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m03.L3"
-    title = "Kepler's equation and propagation"
-
-    # -- checks (as in M01 and M02) ----------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    # -- timing helpers (as in M01 and M02) ----------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_clock()
-        self.ch_kepler()
-        self.ch_newton()
-        self.ch_hyperbola()
-        self.ch_fg()
-        self.ch_recap()
-
-    # ==================================================================
-    # shared pictures
-    # ==================================================================
-    def orbit(self, color=GREY_B, sw=5):
-        earth = earth_disc(FOC, R_EARTH_S)
-        pts = [sat_pt(x) for x in np.linspace(0, 2 * np.pi, 241)]
-        return earth, smooth_curve(pts, color, sw)
-
-    def sat_dot(self, getE, color=SC_):
-        return always_redraw(lambda: Dot(sat_pt(getE()), radius=0.13, color=color))
-
-    def aux_circle(self):
-        c = DashedVMobject(Circle(radius=A_S, color=EC_, stroke_width=4).move_to(OC), num_dashes=60)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
+
+# ---------------------------------------------------------------------------- numbers
+MOL = Conic.radii(RE + 1794, RE + 38567)                             # the example of the lecture
+EE, HOUR = MOL.e, 3600 / MOL.T                                       # one hour as a fraction of the period
+deg = np.degrees
+assert round(MOL.T / 3600) == 12 and round(EE, 2) == .69 and round(360 * HOUR) == 30
+NU_H = [deg(MOL.nu(k * HOUR)) for k in range(4)]
+assert [round(b - a) for a, b in zip(NU_H, NU_H[1:])] == [114, 26, 14]
+E3, NU3 = MOL.ecc(.25), MOL.nu(.25)
+assert round(deg(NU3)) == 154 and round(MOL.a * (1 - EE * np.cos(E3)) - RE, -4) == 30000 and 2.9 < .25 / HOUR < 3.1
+UPPER = .5 + EE / PI
+assert 8.5 < UPPER * MOL.T / 3600 < 8.7
+M90 = 90 - deg(EE)                                                   # the clock when E is 90 degrees
+assert round(deg(EE)) == 40 and round(M90) == 50 and abs(M90 / 360 * MOL.T / 60 - 100) < 1.0
+
+
+def newton(M, e, E, n):
+    """The guesses of Newton's method. The step itself is not shown in the lecture."""
+    out = [E]
+    for _ in range(n):
+        E = E - (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
+        out.append(E)
+    return out
+
+
+GOOD = newton(PI / 2, EE, PI / 2, 5)
+assert np.allclose(np.round(deg(GOOD), 1)[:3], [90, 129.7, 123.3]) and np.allclose(np.round(deg(GOOD), 2)[3:], 123.19)
+BAD = newton(.05, .99, .05, 11)
+assert [round(x) for x in deg(BAD)[:4]] == [3, 255, 10, 116] and round(deg(BAD[-1])) == 37 and abs(BAD[9] - BAD[8]) < 1e-4 < abs(BAD[8] - BAD[7])
+assert 4 < 48 * HOUR < 4.1
+
+
+def h_of(M, e=2.0):
+    """The hyperbolic anomaly by bisection."""
+    a, b = 0.0, 20.0
+    for _ in range(80):
+        c = (a + b) / 2
+        a, b = (c, b) if e * np.sinh(c) - c < M else (a, c)
+    return a
+
+
+assert round(h_of(10), 1) == 2.5 and round(h_of(20), 1) == 3.1 and np.sinh(20) > 2e8 and np.log(np.finfo(float).max) < 800
+
+
+def fg(f):
+    """f and g (s) after the fraction f of a period since periapsis."""
+    r, v = MOL.pos(MOL.nu(f)), MOL.vel(MOL.nu(f))
+    vp = MOL.vel(0)[1]
+    return r[0] / MOL.rp, r[1] / vp, v[0] / MOL.rp, v[1] / vp
+
+
+F1, F10, F3 = fg(60 / MOL.T), fg(600 / MOL.T), fg(3 * HOUR)
+assert round(F1[0], 2) == 1.0 and round(F1[1]) == 60 and round(F10[0], 2) == .88 and round(F3[0], 1) == -4.0
+assert all(np.isclose(a * d - c * b, 1) for a, b, c, d in (F1, F10, F3))
+
+MC, EC, NUC = "#ffb35c", "#5fd7c8", VEC                               # mean, eccentric and true anomaly
+R_, V_ = r"\mathbf r", r"\mathbf v"
+C_, K_ = np.array([-3.4, -.2, 0.0]), 1.0e-4                           # centre of the ellipse and scale
+FOC = C_ + [MOL.a * EE * K_, 0, 0]
+A_, B_ = MOL.a * K_, MOL.b * K_
+
+
+class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+
+    # ============================================================ shared pictures
+    ON = On(MOL, FOC, K_)
+
+    def base(self, color=GREY_B, earth=True):
+        return VGroup(*([self.globe(self.ON.o, RE * K_)] if earth else []), self.ON.path(color, 6))
+
+    def craft(self, f, k=1.1):
+        """The satellite, live. f: tracker, fraction of the period."""
+        return self.fly(self.ON, f, k)
+
+    def ang(self, o, a, r, color, s=None, size=60, a0=0.0, off=.3):
+        """The arc of an angle with its symbol."""
+        q = np.linspace(a0, a, 50)
+        g = VGroup(VMobject(color=color, stroke_width=8).set_points_as_corners([o + r * np.array([np.cos(x), np.sin(x), 0]) for x in q]))
+        if s:
+            m = (a0 + a) / 2
+            g.add(tex(s, size=size, color=color).move_to(o + (r + off) * np.array([np.cos(m), np.sin(m), 0])))
+        return g
+
+    def partner(self, E):
+        return C_ + A_ * np.array([np.cos(E), np.sin(E), 0])
+
+    def place(self, E):
+        return C_ + np.array([A_ * np.cos(E), B_ * np.sin(E), 0])
+
+    def circ(self, color=EC):
+        return DashedVMobject(Circle(A_, color=color, stroke_width=5).move_to(C_), num_dashes=60)
+
+    def clock(self, f, o=(3.6, -.3), R=1.6, live=True):
+        """A clock with one hand: the mean anomaly. Zero is on the right."""
+        o = np.array([*o, 0.0])
+        face = VGroup(Circle(R, color=MC, stroke_width=6).move_to(o), *[Line(o + .86 * R * np.array([np.cos(x), np.sin(x), 0]), o + R * np.array([np.cos(x), np.sin(x), 0]), color=MC, stroke_width=5) for x in np.arange(0, TAU, PI / 2)])
+
+        def hand():
+            x = TAU * f.get_value()
+            return arrow2(o, o + .82 * R * np.array([np.cos(x), np.sin(x), 0]), MC, 10, .3)
+        return face, always_redraw(hand)
+
+    def run(self, f, get, at, sym, color, size=56, d=0, unit_="°"):
+        """A line of the form symbol = running number."""
+        x, y = at
+        m = DecimalNumber(get(), num_decimal_places=d, font_size=size, color=color, group_with_commas=False)
+        m.add_updater(lambda z: z.set_value(get()).move_to([x + 1.55, y, 0], aligned_edge=RIGHT))
+        m.move_to([x + 1.55, y, 0], aligned_edge=RIGHT)
+        return VGroup(tex(sym + " =", size=size, color=color).move_to([x - .2, y, 0], aligned_edge=RIGHT), m, txt(unit_, 40, color).move_to([x + 1.65, y + (.05 if unit_ == "°" else 0), 0], aligned_edge=LEFT))
+
+    def eq(self, size=96, at=(0, .2)):
+        return self.num(["M", "=", "E", "-", r"e\,\sin E"], {0: MC, 2: EC, 4: EC}, size, at)
+
+    # ============================================================ opening
+    def p_open_1(self, t):
+        f = ValueTracker(0)
+        s = self.craft(f)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(s), FadeIn(T("Molniya", 3.5, 2.0, 44, VEC))], rt=.7)
+        self.add(s)
+        t.at("Its orbit is long", f.animate(rate_func=linear).set_value(.1), rt=1.4)
+        t.at("eighteen hundred kilometres", FadeIn(T("lowest: 1800 km", 3.5, .9, 38)), f.animate(rate_func=linear).set_value(.3), rt=1.8)
+        t.at("almost forty thousand", FadeIn(T("highest: almost 40 000 km", 3.4, .1, 34)), f.animate(rate_func=linear).set_value(.5), rt=1.6)
+        t.at("twelve hours", FadeIn(T("one round: 12 hours", 3.5, -.9, 40, MC)), f.animate(rate_func=linear).set_value(.99), rt=1.6)
+        self.stop(s)
+
+    def dish(self, at, turn, k=1.0):
+        a = VMobject(color=GREY_A, stroke_width=8).set_points_smoothly([[.25 * x * x - .1, x * .75, 0] for x in np.linspace(-1, 1, 15)])
+        g = VGroup(a, Line([-.1, 0, 0], [.55, 0, 0], color=GREY_A, stroke_width=6), Dot([.6, 0, 0], radius=.08, color=VEC))
+        g.scale(k, about_point=ORIGIN).rotate(turn, about_point=ORIGIN).shift(np.array([*at, 0]))
+        return VGroup(Polygon([at[0] - .35, at[1] - 1.1, 0], [at[0] + .35, at[1] - 1.1, 0], [at[0], at[1], 0], color=GREY_B, fill_color=GREY_D, fill_opacity=1, stroke_width=4), g)
+
+    def p_open_2(self, t):
+        self.show([FadeIn(Line([-6.4, -2.0, 0], [6.4, -2.0, 0], color=GREY_B, stroke_width=5)), FadeIn(self.dish((-3.2, -.9), 70 * D, 1.3))], rt=.6)
+        t.at("exactly three hours ago", FadeIn(T("lowest point: 3 hours ago", 2.6, 1.2, 42, MC)))
+        t.at("In which direction", FadeIn(T("Where is it now?", 2.6, .2, 48, VEC)))
+
+    def ghost(self):
+        return self.ON.at(PI / 2)
+
+    def p_open_3(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(Dot(self.ON.at(0), radius=.13, color=WHITE))], rt=.6)
+        t.at("a quarter of the time", FadeIn(T("3 h of 12 h: a quarter", 3.4, 1.4, 40, MC)))
+        p = self.ghost()
+        t.at("a quarter of the way", FadeIn(self.ang(self.ON.o, PI / 2, .8, GREY_A)), FadeIn(DashedLine(self.ON.o, p, color=GREY_A, stroke_width=5)), FadeIn(Circle(.22, color=GREY_A, stroke_width=5).move_to(p)), FadeIn(T("90°?", 3.4, .4, 48)))
+        t.at("into empty space", FadeIn(T("empty space", 3.4, -.8, 44, RED)))
+
+    def p_open_4(self, t):
+        p, q = self.ghost(), self.ON.at(NU3)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(Circle(.22, color=GREY_D, stroke_width=5).move_to(p))], rt=.6)
+        t.at("one hundred and fifty four", FadeIn(Line(self.ON.o, q, color=NUC, stroke_width=6)), FadeIn(self.ang(self.ON.o, NU3, .85, NUC)), FadeIn(sat(q, 1.2, NU3)), FadeIn(T("154°", 3.4, .8, 64, NUC)))
+        t.at("three more hours", FadeIn(Dot(self.ON.at(PI), radius=.13, color=MC)), FadeIn(T("3 more hours to the top", 3.4, -.5, 40, MC)))
+
+    def p_open_5(self, t):
+        self.show([HD("Johannes Kepler and the planet Mars")], rt=.6)
+        mars = Conic(1.0, .0934)
+        on = On(mars, (-3.2, -.5), 2.1)
+        f = ValueTracker(.05)
+        d = always_redraw(lambda: Dot(on.at(mars.nu(f.get_value())), radius=.15, color="#ff7a50"))
+        t.at("the planet Mars", FadeIn(Circle(.32, color="#ffd24a", fill_color="#ffd24a", fill_opacity=1).move_to(on.o)), FadeIn(d))
+        self.add(d)
+        t.at("the orbit is an ellipse", Create(on.path(GREY_B, 5)), FadeIn(T("an ellipse", 3.4, .9, 44)), f.animate(rate_func=linear).set_value(.3), rt=1.8)
+        t.at("where Mars is", FadeIn(T("But where on it?", 3.4, -.3, 42, VEC)), f.animate(rate_func=linear).set_value(.75), rt=3)
+        self.stop(d)
+
+    def p_open_6(self, t):
+        g, ar = self.flow([("time",), ("?",), ("place",)], .6, (MC, WHITE, NUC), 3.0, 46)
+        self.show([HD("what we want")], rt=.6)
+        t.at("You give me a time", FadeIn(g[0]))
+        t.at("I tell you the place", FadeIn(ar), FadeIn(g[1:]))
+        t.at("This is called propagation", FadeIn(T("propagation", 0, -1.5, 54, VEC)))
+
+    def p_open_7(self, t):
+        self.goals(t, ["equal areas in equal times", "the true anomaly ν", "the period, which depends only on a"], ["The law of equal areas", "The true anomaly", "And the period"], "what you need from before", 40)
+
+    def p_open_8(self, t):
+        self.goals(t, ["explain the three anomalies", "solve Kepler's equation safely", "carry position and velocity forward"], ["Explain the three angles", "Solve Kepler's equation", "And carry position"], "after this lecture, you can", 40)
+
+    # ============================================================ 1 the obvious way fails
+    def p_uneven_1(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        m = [self.ON.at(MOL.nu(k / 12)) for k in range(12)]
+        t.at("put a mark every hour", LaggedStart(*[FadeIn(Dot(p, radius=.12, color=MC)) for p in m], lag_ratio=.15), FadeIn(T("one mark every hour", 3.5, 1.5, 38, MC)), rt=2)
+        t.at("the line to the satellite is short", LaggedStart(*[FadeIn(Line(self.ON.o, p, color=GREY_B, stroke_width=4)) for p in m], lag_ratio=.1), rt=1.6)
+        t.at("it has to turn fast", FadeIn(T("near: fast", 3.5, .4, 40)), FadeIn(T("far: slow", 3.5, -.4, 40)))
+
+    def p_uneven_2(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        cols = (C1, C2, C3)
+        for k, (cue, s) in enumerate((("In the first hour", "114°"), ("In the second hour", "26°"), ("In the third hour", "14°"))):
+            a, b = MOL.nu(k * HOUR), MOL.nu((k + 1) * HOUR)
+            q = np.linspace(a, b, 30)
+            w = Polygon(self.ON.o, *[self.ON.at(x) for x in q], color=cols[k], fill_color=cols[k], fill_opacity=.5, stroke_width=4)
+            t.at(cue, FadeIn(w), FadeIn(T(f"hour {k + 1}:", 2.6, 1.4 - .95 * k, 42, cols[k])), FadeIn(T(s, 4.5, 1.4 - .95 * k, 46, cols[k])))
+        t.at("doesn't grow evenly", FadeIn(T("not even at all", 3.5, -1.8, 42, VEC)))
+
+    def p_uneven_3(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        q = np.linspace(PI / 2, 3 * PI / 2, 80)
+        P = [self.place(x) for x in q]
+        t.at("The upper half of the ellipse", Create(VMobject(color=VEC, stroke_width=10).set_points_as_corners(P)), FadeIn(T("half of the way", 3.5, 1.2, 42, VEC)))
+        t.at("more than eight and a half", FadeIn(T("8.6 of 12 hours", 3.5, .2, 48, MC)))
+        t.at("It hangs above the country", FadeIn(VGroup(*[Dot(self.ON.at(MOL.nu(k / 12)), radius=.12, color=MC) for k in range(2, 11)])))
+
+    def p_uneven_4(self, t):
+        self.show([FadeIn(tex(r"t\ =\ \ldots\ \nu\ \ldots\ ?", size=120, color=VEC).move_to([0, .3, 0]))])
+
+    def p_uneven_5(self, t):
+        self.show([HD("how fast does ν change?")], rt=.6)
+        t.at("The angular momentum h", FadeIn(self.num([r"\dot\nu", "=", r"\frac{h}{r^2}"], {0: NUC, 2: HC}, 100, (0, .8))))
+        t.at("the distance depends on nu", FadeIn(self.num([r"\nu", r"\ \rightarrow\ ", "r", r"\ \rightarrow\ ", r"\dot\nu", r"\ \rightarrow\ ", r"\nu"], {0: NUC, 2: RC, 4: NUC, 6: NUC}, 76, (0, -1.0))))
+        t.at("you'd have to add up", FadeIn(T("add up over all the time in between", 0, -2.3, 38, GREY_A)))
+
+    def swept(self, f):
+        """The swept area, live."""
+        return always_redraw(lambda: self.ON.wedge(0, max(f.get_value(), .002), MC, .55))
+
+    def p_uneven_6(self, t):
+        f = ValueTracker(0)
+        w, s = self.swept(f), self.craft(f)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(T("not the angle ...", 3.5, 1.6, 42, GREY_A))], rt=.6)
+        t.at("Ask how the area changes", FadeIn(w), FadeIn(s), FadeIn(T("... but the area", 3.5, .9, 46, MC)))
+        self.add(w, s)
+        o = np.array([1.9, -1.0, 0])
+        bar = always_redraw(lambda: Rectangle(width=max(.02, 3.2 * f.get_value()), height=.5, color=MC, fill_color=MC, fill_opacity=.8, stroke_width=0).move_to(o, aligned_edge=LEFT))
+        t.do(FadeIn(Rectangle(width=3.2, height=.5, color=GREY_B, stroke_width=4).move_to(o, aligned_edge=LEFT)), FadeIn(bar), rt=.4)
+        self.add(bar)
+        t.at("the area grows evenly", f.animate(rate_func=linear).set_value(.85), FadeIn(T("grows evenly", 3.5, -1.9, 40, MC)), rt=3)
+        self.stop(w, s, bar)
+
+    def p_uneven_7(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.5)
+        t.at("the true anomaly runs fast", FadeIn(T("ν: fast, then slow", 3.5, 1.0, 42, NUC)))
+        t.at("the area that the line sweeps", *[FadeIn(self.ON.wedge(k / 6, (k + 1) / 6, (MC, "#c77f2e")[k % 2], .6)) for k in range(6)], FadeIn(T("area: even", 3.5, .1, 42, MC)))
+        t.at("our door to the time", FadeIn(T("the way to the time", 3.5, -1.2, 40)))
+
+    # ============================================================ 2 the clock
+    def two(self, f, nums=False):
+        face, hand = self.clock(f)
+        return self.base(GREY_D), self.craft(f), face, hand
+
+    def p_clock_1(self, t):
+        f = ValueTracker(0)
+        b, s, face, hand = self.two(f)
+        self.show([FadeIn(b), FadeIn(s)], rt=.6)
+        self.add(s)
+        t.at("Imagine a hand", FadeIn(face), FadeIn(hand))
+        self.add(hand)
+        t.at("At the lowest point", FadeIn(T("0", 5.6, -.3, 46, MC)))
+        t.at("When the satellite is back", f.animate(rate_func=linear).set_value(1), rt=4.5)
+        self.stop(s, hand)
+
+    def p_clock_2(self, t):
+        f = ValueTracker(0)
+        b, s, face, hand = self.two(f)
+        self.show([FadeIn(face), FadeIn(hand), FadeIn(b), FadeIn(s)], rt=.6)
+        self.add(s, hand)
+        t.at("It's called the mean anomaly", FadeIn(VGroup(txt("mean anomaly", 42, MC), tex("M", size=72, color=MC)).arrange(RIGHT, buff=.35).move_to([3.6, 2.0, 0])))
+        t.at("If one quarter", f.animate(rate_func=linear).set_value(.25), rt=1.5)
+        t.at("ninety degrees", FadeIn(T("90°", 3.6, .75, 38, MC)))
+        t.at("If half of the period", f.animate(rate_func=linear).set_value(.5), rt=1.5)
+        t.at("one hundred and eighty degrees", FadeIn(T("180°", 1.4, -.3, 38, MC)))
+        self.stop(s, hand)
+
+    def p_clock_3(self, t):
+        self.show([HD("the mean motion")], rt=.6)
+        t.at("small n", FadeIn(tex("n", size=110, color=MC).move_to([-3.6, .2, 0])))
+        t.at("One full turn, divided", FadeIn(tex(r"= \frac{2\pi}{T}", size=100).move_to([-1.3, .2, 0])))
+        t.at("the square root of mu", FadeIn(tex(r"= \sqrt{\frac{\mu}{a^3}}", size=100).move_to([2.4, .2, 0])))
+        t.at("only depends on the size", FadeIn(T("depends only on the size a", 0, -2.0, 40, RC)))
+
+    def p_clock_4(self, t):
+        self.show([HD("from the time to M")], rt=.6)
+        t.at("n times the time", FadeIn(self.num(["M", "=", "n", r"\,(t - t_p)"], {0: MC, 2: MC}, 100, (0, 1.2))), FadeIn(T("time since the lowest point", 1.3, .2, 36, GREY_A)))
+        t.at("thirty degrees per hour", FadeIn(T("30° per hour", -2.6, -1.2, 44, MC)))
+        t.at("After three hours", FadeIn(T("3 hours: 90°", 2.8, -1.2, 44, MC)))
+
+    def p_clock_5(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(sat(self.ON.at(NU3), 1.1, NU3 + .9))], rt=.6)
+        t.at("points to ninety degrees", FadeIn(DashedVMobject(Circle(A_, color=MC, stroke_width=4).move_to(C_), num_dashes=60)), FadeIn(arrow2(C_, C_ + [0, .97 * A_, 0], MC, 10, .3)), FadeIn(tex("M", size=60, color=MC).move_to(C_ + [.45, 1.1, 0])))
+        t.at("Is there anything", FadeIn(T("anything there?", 3.5, .6, 46, VEC)))
+
+    def p_clock_6(self, t):
+        self.show([HD("the mean anomaly")], rt=.6)
+        t.at("there's nothing", FadeIn(T("M points at nothing.", 0, 1.3, 48)))
+        t.at("It's time", FadeIn(T("It's time, written as an angle.", 0, .1, 52, MC)))
+        t.at("so confusing for many", FadeIn(T("confusing, but very useful", 0, -1.3, 38, GREY_A)))
+
+    def p_clock_7(self, t):
+        f = ValueTracker(0)
+        b, s, face, hand = self.two(f)
+        self.show([FadeIn(face), FadeIn(hand), FadeIn(b), FadeIn(s)], rt=.6)
+        self.add(s, hand)
+        t.at("both are zero", FadeIn(Dot(self.ON.at(0), radius=.13, color=VEC)), FadeIn(T("0°", 5.65, -.3, 38, VEC)))
+        t.at("And at the highest point", f.animate(rate_func=linear).set_value(.5), rt=1.6)
+        t.at("one hundred and eighty degrees", FadeIn(Dot(self.ON.at(PI), radius=.13, color=VEC)), FadeIn(T("180°", 1.4, -.3, 38, VEC)))
+        t.at("Everywhere else", f.animate(rate_func=linear).set_value(1.1), rt=1.4)
+        t.at("the satellite is ahead", f.animate(rate_func=linear).set_value(1.25), FadeIn(T("way up: ahead", 3.6, 2.2, 38, NUC)), rt=1.6)
+        t.at("On the way down", f.animate(rate_func=linear).set_value(1.8), FadeIn(T("way down: behind", 3.6, -2.6, 38, NUC)), rt=1.6)
+        self.stop(s, hand)
+
+    def p_clock_8(self, t):
+        g, ar = self.flow([("time",), ("$M", "even clock"), ("place",)], .5, (WHITE, MC, NUC), 3.2, 40)
+        self.show([FadeIn(g[0])], rt=.5)
+        t.at("the mean anomaly is time", FadeIn(g[1]))
+        t.at("Time gives you M", GrowArrow(ar[0]))
+        t.at("What we still need", FadeIn(g[2]), FadeIn(ar[1]), FadeIn(tex("?", size=80, color=VEC).move_to(ar[1].get_center() + [0, .55, 0])))
+
+    # ============================================================ 3 the circle
+    def p_circle_1(self, t):
+        self.show([FadeIn(self.base())], rt=.6)
+        t.at("we draw a circle around", Create(Circle(A_, color=EC, stroke_width=6).move_to(C_)), FadeIn(T("a circle around it", 3.5, 1.4, 40, EC)), rt=1.4)
+        t.at("It has the same centre", FadeIn(Dot(C_, radius=.1, color=EC)))
+        t.at("Its radius is the semi major", FadeIn(self.span(C_, C_ + [-A_, 0, 0], RC, "$a", 0, 48, -1)), FadeIn(T("radius a", 3.5, .5, 40, RC)))
+
+    def p_circle_2(self, t):
+        self.show([FadeIn(Circle(A_, color=EC, stroke_width=4).move_to(C_).set_stroke(opacity=.5)), FadeIn(Line(C_ - [A_, 0, 0], C_ + [A_, 0, 0], color=GREY_D, stroke_width=4))], rt=.6)
+        k = ValueTracker(1)
+        c = always_redraw(lambda: Ellipse(2 * A_, 2 * A_ * k.get_value(), color=GREY_A, stroke_width=7).move_to(C_))
+        t.at("If you press the circle flat", FadeIn(c), rt=.4)
+        self.add(c)
+        self.play(k.animate.set_value(B_ / A_), run_time=1.4)
+        xs = np.radians([35, 60, 90, 120, 145])
+        t.at("moves straight down", *[FadeIn(arrow2(self.partner(x), self.place(x), VEC, 6, .16)) for x in xs])
+        t.at("the short half axis b", FadeIn(tex(r"\times\ \frac{b}{a}", size=96, color=VEC).move_to([3.5, .4, 0])))
+        self.stop(c)
+
+    def three(self, E, partner=True, center=True, nu=False, sat_=True, clean=False):
+        """The satellite, its partner on the circle and the angles."""
+        p, q = self.place(E), self.partner(E)
+        g = VGroup()
+        if partner:
+            g.add(DashedLine([p[0], C_[1], 0], q, color=GREY_A, stroke_width=4), Dot(q, radius=.13, color=EC))
+        if center:
+            g.add(Line(C_, q, color=EC, stroke_width=6), Dot(C_, radius=.09, color=EC), self.ang(C_, E, .5, EC, None if clean else "E", 56))
+        if nu:
+            n = np.arctan2(p[1] - FOC[1], p[0] - FOC[0])
+            g.add(Line(FOC, p, color=NUC, stroke_width=6), self.ang(FOC, n, .9, NUC), *([] if clean else [tex(r"\nu", size=56, color=NUC).move_to(FOC + [.42, .32, 0])]))
+        if sat_:
+            g.add(sat(p, 1.1, np.arctan2(B_ * np.cos(E), -A_ * np.sin(E))))
+        return g
+
+    EX = 62 * D
+
+    def p_circle_3(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ())], rt=.6)
+        t.at("has a partner on the circle", FadeIn(T("a partner on the circle", 3.5, 1.2, 38, EC)))
+        p, q = self.place(self.EX), self.partner(self.EX)
+        t.at("Take the satellite", FadeIn(sat(p, 1.2, 2.4)))
+        t.at("go straight up", Create(DashedLine(p, q, color=GREY_A, stroke_width=5)))
+        t.at("That's the partner", FadeIn(Dot(q, radius=.15, color=EC)), FadeIn(T("straight up", 3.5, .3, 38, GREY_A)))
+
+    def p_circle_4(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(self.EX, center=False))], rt=.6)
+        t.at("but from the centre", FadeIn(Line(C_, self.partner(self.EX), color=EC, stroke_width=6)), FadeIn(Dot(C_, radius=.1, color=EC)), FadeIn(T("seen from the centre", 3.5, 1.4, 38, EC)))
+        t.at("The angle from the lowest point", FadeIn(self.ang(C_, self.EX, .5, EC, "E")))
+        t.at("the eccentric anomaly", FadeIn(T("eccentric anomaly", 3.5, .4, 42)), FadeIn(tex("E", size=110, color=EC).move_to([3.5, -.9, 0])))
+
+    def p_circle_5(self, t):
+        self.show([FadeIn(VGroup(*[tex(s, size=140, color=c) for s, c in (("M", MC), ("E", EC), (r"\nu", NUC))]).arrange(RIGHT, buff=1.8).move_to([0, .8, 0])), FadeIn(txt("Why three?", 52, VEC).move_to([0, -1.0, 0]))])
+
+    def p_circle_6(self, t):
+        E = self.EX
+        p, q = self.place(E), self.partner(E)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(E))], rt=.6)
+        t.at("the partner is at a times", FadeIn(Line(C_, [q[0], C_[1], 0], color=C1, stroke_width=9)), FadeIn(tex(r"a\cos E", size=72, color=C1).move_to([2.4, 1.9, 0])))
+        t.at("at a times sine E", FadeIn(Line([q[0], C_[1], 0], q, color=C2, stroke_width=9)), FadeIn(tex(r"a\sin E", size=72, color=C2).move_to([5.0, 1.9, 0])))
+        t.at("Now shift by the distance", FadeIn(self.num(["x", "=", r"a\cos E", "-", "a\\,e"], {2: C1, 4: RC}, 72, (3.7, .4))))
+        t.at("And press the height flat", FadeIn(self.num(["y", "=", r"\tfrac{b}{a}", r"\,a\sin E"], {3: C2}, 72, (3.7, -1.0))))
+
+    def p_circle_7(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        t.at("a times one minus e cosine E", FadeIn(self.num(["r", "=", r"a\,(1 - e\cos E)"], {0: RC}, 76, (3.5, 1.4))))
+        t.at("At the lowest point", FadeIn(Line(FOC, self.place(0), color=C1, stroke_width=9)), FadeIn(self.num(["E=0:", r"\ \ a\,(1-e)"], {0: EC, 1: C1}, 60, (3.5, .1))))
+        t.at("At the highest point", FadeIn(Line(FOC, self.place(PI), color=C2, stroke_width=9)), FadeIn(self.num([r"E=\pi:", r"\ \ a\,(1+e)"], {0: EC, 1: C2}, 60, (3.5, -1.1))))
+
+    def p_circle_8(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(self.EX, nu=True))], rt=.6)
+        t.at("derivation D five", FadeIn(T("E to ν: derivation D5", 3.5, 1.6, 38, VEC)))
+        up = Polygon(C_ - [A_ + .2, 0, 0], C_ + [A_ + .2, 0, 0], C_ + [A_ + .2, A_ + .1, 0], C_ + [-A_ - .2, A_ + .1, 0], color=VEC, fill_color=VEC, fill_opacity=.13, stroke_width=0)
+        dn = up.copy().rotate(PI, about_point=C_).set_fill(RC, .13)
+        t.at("in the same half", FadeIn(up), FadeIn(dn))
+        t.at("On the way up", FadeIn(T("up: all below 180°", 3.5, .2, 38, VEC)))
+        t.at("On the way down", FadeIn(T("down: all above 180°", 3.5, -.6, 38, RC)))
+
+    def p_circle_9(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(self.EX))], rt=.6)
+        t.at("If you know E", FadeIn(self.num(["E", r"\ \rightarrow\ ", r"\mathrm{place}"], {0: EC, 2: NUC}, 76, (3.5, .8))))
+        t.at("between E and the time", FadeIn(self.num([r"\mathrm{time}", r"\ \rightarrow\ ", "E", r"\ ?"], {0: MC, 2: EC, 3: VEC}, 76, (3.5, -.6))))
+
+    # ============================================================ 4 Kepler's equation
+    AE = 100 * D
+
+    def slice(self, E, color=EC, op=.45):
+        q = np.linspace(0, E, 50)
+        return Polygon(C_, *[self.partner(x) for x in q], color=color, fill_color=color, fill_opacity=op, stroke_width=5)
+
+    def tri(self, E, op=.75):
+        return Polygon(C_, FOC, self.partner(E), color=TC, fill_color=TC, fill_opacity=op, stroke_width=5)
+
+    def rest(self, E, k=1.0, color=MC, op=.6):
+        """The area seen from the Earth, on the circle (k = 1) or pressed flat (k = b/a)."""
+        q = np.linspace(0, E, 50)
+        P = [C_ + np.array([A_ * np.cos(x), k * A_ * np.sin(x), 0]) for x in q]
+        return Polygon(FOC, *P, color=color, fill_color=color, fill_opacity=op, stroke_width=5)
+
+    def p_area_1(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        t.at("The time is an area", FadeIn(T("time = area", 3.5, 1.2, 46, MC)))
+        t.at("We want the area", FadeIn(self.rest(self.AE, B_ / A_)), FadeIn(sat(self.place(self.AE), 1.1, 3.2)))
+        t.at("since the lowest point", FadeIn(Dot(self.place(0), radius=.13, color=MC)))
+
+    def p_area_2(self, t):
+        k = ValueTracker(B_ / A_)
+        r = always_redraw(lambda: self.rest(self.AE, k.get_value()))
+        c = always_redraw(lambda: Ellipse(2 * A_, 2 * A_ * k.get_value(), color=EC, stroke_width=5).move_to(C_))
+        self.show([FadeIn(self.globe(FOC, RE * K_)), FadeIn(c), FadeIn(r)], rt=.6)
+        self.add(c, r)
+        t.at("on the circle first", k.animate.set_value(1), FadeIn(T("first on the circle", 3.5, 1.2, 40, EC)), rt=1.2)
+        t.at("Pressing makes every area", k.animate.set_value(B_ / A_), rt=1.2)
+        t.at("the share of the whole", FadeIn(T("the share stays the same", 3.4, .2, 36, MC)), k.animate.set_value(1), rt=1.2)
+        self.stop(c, r)
+
+    def cake(self):
+        return VGroup(self.globe(FOC, RE * K_), Circle(A_, color=EC, stroke_width=5).move_to(C_))
+
+    def p_area_3(self, t):
+        self.show([FadeIn(self.cake())], rt=.5)
+        t.at("the slice of cake", FadeIn(self.slice(self.AE)), FadeIn(Dot(C_, radius=.1, color=WHITE)))
+        t.at("The angle is E", FadeIn(self.ang(C_, self.AE, .5, WHITE, "E")))
+        t.at("its area is one half", FadeIn(tex(r"\tfrac12\,a^2\,E", size=96, color=EC).move_to([3.5, .6, 0])))
+        t.at("a piece of a circle", FadeIn(T("a piece of a circle", 3.5, -.7, 38, GREY_A)))
+
+    def p_area_4(self, t):
+        self.show([FadeIn(self.cake()), FadeIn(self.slice(self.AE))], rt=.5)
+        t.at("this triangle is too much", FadeIn(self.tri(self.AE)), FadeIn(T("too much", 3.5, 1.9, 42, TC)))
+        t.at("Its base is", FadeIn(Line(C_, FOC, color=WHITE, stroke_width=9)), FadeIn(self.num([r"\mathrm{base}", "=", "a\\,e"], {2: WHITE}, 60, (3.5, .95))))
+        q = self.partner(self.AE)
+        t.at("Its height is", FadeIn(DashedLine(q, [q[0], C_[1], 0], color=WHITE, stroke_width=6)), FadeIn(self.num([r"\mathrm{height}", "=", r"a\sin E"], {}, 60, (3.5, .15))))
+        t.at("So its area is", FadeIn(tex(r"\tfrac12\,a^2\,e\sin E", size=90, color=TC).move_to([3.5, -1.3, 0])))
+
+    def p_area_5(self, t):
+        sl, tr = self.slice(self.AE), self.tri(self.AE)
+        self.show([FadeIn(self.cake()), FadeIn(sl), FadeIn(tr)], rt=.5)
+        t.at("the triangle away", FadeOut(tr), FadeOut(sl), FadeIn(self.rest(self.AE)))
+        t.at("What's left is", FadeIn(self.num([r"\tfrac12\,a^2", r"\,(\,E", "-", r"e\sin E", r"\,)"], {1: EC, 3: TC}, 72, (3.5, .6))))
+        t.at("the area seen from the Earth", FadeIn(T("seen from the Earth", 3.5, -.6, 40, MC)))
+
+    def p_area_6(self, t):
+        self.show([HD("equal areas in equal times")], rt=.6)
+        t.at("The full circle belongs", FadeIn(self.num([r"\tfrac12\,a^2\cdot 2\pi", r"\ \ \leftrightarrow\ \ ", r"2\pi"], {0: EC, 2: MC}, 72, (0, 1.3))))
+        t.at("So the area belongs to M", FadeIn(self.num([r"\tfrac12\,a^2\,(E - e\sin E)", r"\ \ \leftrightarrow\ \ ", "M"], {0: EC, 2: MC}, 72, (0, .2))))
+        e = self.eq(110, (0, -1.6))
+        t.at("And M is E minus", FadeIn(e))
+        t.at("That's Kepler's equation", Create(SurroundingRectangle(e, color=VEC, buff=.3, stroke_width=6)))
+
+    def p_area_7(self, t):
+        e = self.eq(130, (0, .7))
+        self.show([FadeIn(e)], rt=.6)
+        t.at("there's the time", FadeIn(T("the time", e[0].get_x(), -.6, 40, MC)))
+        t.at("there's the place", FadeIn(T("the place", e[2].get_x(), -.6, 40, EC)))
+        t.at("only one small correction", e[4].animate.set_color(TC), FadeIn(T("the triangle", e[4].get_x(), -.6, 40, TC)))
+
+    def p_area_8(self, t):
+        e = self.eq(100, (0, .9))
+        self.show([FadeIn(e), FadeIn(tex(r"e = 0\ ?", size=100, color=VEC).move_to([0, -.8, 0]))])
+
+    def p_area_9(self, t):
+        o = np.array([-3.4, -.2, 0])
+        q = 55 * D
+        self.show([FadeIn(self.globe(o, .7)), FadeIn(Circle(2.2, color=GREY_A, stroke_width=6).move_to(o))], rt=.6)
+        t.at("the triangle disappears", FadeIn(Line(o, o + 2.2 * np.array([np.cos(q), np.sin(q), 0]), color=EC, stroke_width=6)), FadeIn(sat(o + 2.2 * np.array([np.cos(q), np.sin(q), 0]), 1.2, q + PI / 2)))
+        t.at("E is equal to M", FadeIn(self.num(["M", "=", "E"], {0: MC, 2: EC}, 96, (2.7, .8))))
+        t.at("and also equal to nu", FadeIn(self.num(["=", r"\nu"], {1: NUC}, 96, (5.3, .8))))
+        t.at("is its own clock", FadeIn(T("its own clock", 3.5, -.7, 42, MC)))
+
+    def p_area_10(self, t):
+        E = PI / 2
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(E, clean=True))], rt=.6)
+        t.at("When E is ninety degrees", FadeIn(tex(r"E = 90^\circ", size=68, color=EC).move_to([3.5, 1.9, 0])))
+        t.at("zero point six nine", FadeIn(tex(r"e\sin E = 0.69\ \mathrm{rad}", size=60, color=TC).move_to([3.5, .95, 0])))
+        t.at("it's about forty", FadeIn(tex(r"= 40^\circ", size=68, color=TC).move_to([4.2, .15, 0])))
+        t.at("Ninety minus forty", FadeIn(tex(r"M = 90^\circ - 40^\circ = 50^\circ", size=62, color=MC).move_to([3.5, -.95, 0])))
+        t.at("one hour and forty minutes", FadeIn(T("after 1 h 40 min", 3.5, -1.95, 40, MC)))
+
+    def p_area_11(self, t):
+        self.show([HD("the most common mistake")], rt=.6)
+        t.at("must be in radians", FadeIn(T("E and M in radians!", 0, 1.0, 56, VEC)))
+        t.at("subtract zero point six nine", FadeIn(tex(r"90^\circ - 0.69^\circ = 89.31^\circ", size=76, color=RED).move_to([0, -.4, 0])))
+        t.at("looks perfectly normal", FadeIn(T("looks normal, but it's wrong", 0, -1.7, 40, GREY_A)))
+
+    def p_area_12(self, t):
+        e = self.eq(110, (0, 1.4))
+        self.show([FadeIn(e)], rt=.6)
+        t.at("It connects the time", FadeIn(T("time", -3.0, .2, 40, MC)), FadeIn(T("place", 1.4, .2, 40, EC)))
+        o = np.array([-1.6, -2.4, 0])
+        P = lambda x: o + 1.9 * np.array([np.cos(x), np.sin(x), 0])
+        t.at("a slice of a circle", FadeIn(Polygon(o, *[P(x) for x in np.linspace(0, 70 * D, 30)], color=EC, fill_color=EC, fill_opacity=.5, stroke_width=5)))
+        o2 = np.array([1.6, -2.4, 0])
+        t.at("a triangle", FadeIn(tex("-", size=100).move_to([.95, -1.7, 0])), FadeIn(Polygon(o2, o2 + [1.32, 0, 0], o2 + 1.9 * np.array([np.cos(70 * D), np.sin(70 * D), 0]), color=TC, fill_color=TC, fill_opacity=.6, stroke_width=5)))
+
+    # ============================================================ 5 Newton
+    def p_newton_1(self, t):
+        self.show([FadeIn(self.eq(90, (0, 1.9)))], rt=.6)
+        a = VGroup(tex("E", size=100, color=EC), arrow2(ORIGIN, [2.2, 0, 0], GREEN, 10, .3), tex("M", size=100, color=MC)).arrange(RIGHT, buff=.4).move_to([-1.6, .3, 0])
+        b = VGroup(tex("M", size=100, color=MC), arrow2(ORIGIN, [2.2, 0, 0], RED, 10, .3), tex("E", size=100, color=EC)).arrange(RIGHT, buff=.4).move_to([-1.6, -1.6, 0])
+        t.at("If you know E", FadeIn(a), FadeIn(T("easy", 3.4, .3, 44, GREEN)))
+        t.at("we know the time", FadeIn(b))
+        t.at("we want E", FadeIn(T("this is what we need", 3.8, -1.6, 38, RED)))
+
+    def p_newton_2(self, t):
+        e = self.eq(120, (0, 1.0))
+        self.show([FadeIn(e)], rt=.6)
+        t.at("E is there once by itself", Indicate(e[2], color=VEC, scale_factor=1.4))
+        t.at("once inside the sine", Indicate(e[4], color=VEC, scale_factor=1.2))
+        t.at("hundreds of published methods", FadeIn(T("hundreds of methods", 0, -.8, 42)))
+        t.at("a simple formula doesn't exist", FadeIn(T("but no simple formula", 0, -1.7, 42, RED)))
+
+    def p_newton_3(self, t):
+        g, ar = self.flow([("guess",), ("how wrong?",), ("better guess",)], .4, (WHITE, TC, EC), 3.6, 40)
+        self.show([HD("the idea")], rt=.6)
+        t.at("We guess", FadeIn(g[0]))
+        t.at("we use the mistake", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("make a better guess", FadeIn(ar[1]), FadeIn(g[2]))
+
+    def p_newton_4(self, t):
+        self.show([HD("everything on one side")], rt=.6)
+        t.at("Capital F of E", FadeIn(self.num(["F(E)", "=", "E", "-", r"e\sin E", "-", "M"], {2: EC, 4: EC, 6: MC}, 100, (0, .8))))
+        t.at("If our E is right", FadeIn(T("right:  F = 0", -3.0, -1.0, 44, GREEN)))
+        t.at("F tells us how wrong", FadeIn(T("wrong:  how wrong?", 3.0, -1.0, 44, TC)))
+
+    def fplot(self, M, e, o=(-6.0, -1.3), w=7.4, h=3.6, xr=(60, 180), yr=(-70, 95), at0=False):
+        """The curve of F (in degrees) over E (in degrees)."""
+        o = np.array([o[0], o[1] - (0 if at0 else .9), 0])
+        g, P = self.chart(o, w, h, xr, yr, "E", "F(E)", 34)
+        F = lambda x: x - deg(e * np.sin(x * D)) - deg(M)
+        xs = np.linspace(*xr, 160)
+        ys = F(xs)
+        k = (ys >= yr[0]) & (ys <= yr[1])
+        return g, P, F, self.curve(P, xs[k], ys[k], WHITE, 6)
+
+    def step(self, P, F, x0, x1, color=VEC):
+        """One Newton step in the picture: up to the curve, then along the tangent to zero."""
+        a, b, c = P(x0, 0), P(x0, F(x0)), P(x1, 0)
+        return VGroup(DashedLine(a, b, color=GREY_A, stroke_width=4), Dot(b, radius=.11, color=color)), VGroup(Line(b, c, color=color, stroke_width=6), Dot(c, radius=.12, color=color))
+
+    def p_newton_5(self, t):
+        g, P, F, cv = self.fplot(PI / 2, EE)
+        self.show([FadeIn(g)], rt=.6)
+        t.at("the curve of F", Create(cv))
+        r = deg(E3)
+        t.at("crosses the zero line", FadeIn(Circle(.2, color=GREEN, stroke_width=6).move_to(P(r, 0))))
+        a, b = self.step(P, F, 90, deg(GOOD[1]))
+        t.at("We stand at our guess", FadeIn(Dot(P(90, 0), radius=.12, color=VEC)), FadeIn(T("our guess", *(P(90, 0)[:2] + [0, .4]), 34, VEC)))
+        t.at("The height of the curve", FadeIn(a), FadeIn(T("height", 4.2, 1.5, 40)))
+        t.at("and its slope", FadeIn(T("slope", 4.2, .7, 40)))
+        t.at("we follow it down to zero", Create(b[0]))
+        t.at("we have a new guess", FadeIn(b[1]), FadeIn(T("new guess", 4.2, -.4, 42, VEC)))
+        t.at("This is Newton's method", FadeIn(T("Newton's method", 4.2, -1.6, 42)))
+
+    def p_newton_6(self, t):
+        self.show([HD("the slope of the curve")], rt=.6)
+        t.at("one minus e cosine E", FadeIn(self.num(["F'(E)", "=", r"1 - e\cos E"], {}, 100, (0, .7))))
+        t.at("derivation D six", FadeIn(T("the step in one line: derivation D6", 0, -1.1, 42, VEC)))
+
+    def p_newton_7(self, t):
+        g, P, F, cv = self.fplot(PI / 2, EE)
+        self.show([FadeIn(g), FadeIn(cv), FadeIn(tex(r"M = 90^\circ", size=60, color=MC).move_to([4.2, 2.2, 0]))], rt=.7)
+        S = [deg(x) for x in GOOD]
+        t.at("we simply take E equal to M", FadeIn(Dot(P(90, 0), radius=.12, color=VEC)), FadeIn(T("90°", 4.2, 1.3, 44, EC)))
+        for k, (cue, s) in enumerate((("After one step", "129.7°"), ("After the second step", "123.3°"), ("After the third step", "123.19°"))):
+            a, b = self.step(P, F, S[k], S[k + 1], (VEC, C1, C2)[k])
+            t.at(cue, FadeIn(a), FadeIn(b), FadeIn(T(s, 4.2, .5 - .8 * k, 44, EC)))
+        t.at("nothing changes anymore", FadeIn(T("done", 4.2, -2.0, 42, GREEN)))
+
+    def p_newton_8(self, t):
+        self.show([HD("how many digits are right?")], rt=.6)
+        t.at("roughly doubles", FadeIn(VGroup(*[self.bar(-3.6 + 2.4 * k, -1.7, .4 * n, EC, None, str(n), 1.1, 40) for k, n in enumerate((1, 2, 4, 8))])))
+        t.at("three or four steps", FadeIn(T("3 or 4 steps are enough", 0, -2.5, 40, VEC)))
+
+    def p_newton_9(self, t):
+        E = E3
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.circ()), FadeIn(self.three(E, clean=True))], rt=.6)
+        t.at("From E, we get the position", FadeIn(tex(r"E = 123^\circ", size=68, color=EC).move_to([3.5, 1.7, 0])))
+        t.at("one hundred and fifty four degrees", FadeIn(self.three(E, partner=False, center=False, nu=True, clean=True)), FadeIn(tex(r"\nu = 154^\circ", size=76, color=NUC).move_to([3.5, .6, 0])))
+        t.at("about thirty thousand kilometres", FadeIn(T("about 30 000 km high", 3.5, -.8, 40)))
+
+    def p_newton_10(self, t):
+        self.show([HD("two directions")], rt=.6)
+        t.at("from the place to the time", FadeIn(self.num(["E", r"\ \rightarrow\ ", "M"], {0: EC, 2: MC}, 90, (-3.4, .8))), FadeIn(T("just compute", 2.6, .8, 44, GREEN)))
+        t.at("From the time to the place", FadeIn(self.num(["M", r"\ \rightarrow\ ", "E"], {0: MC, 2: EC}, 90, (-3.4, -.8))))
+        t.at("you guess", FadeIn(T("guess, slope, repeat", 2.6, -.8, 42, VEC)))
+
+    # ============================================================ 6 when it fails
+    LONG = Conic(26000 * (1 - .99 ** 2), .99)
+
+    def p_fail_1(self, t):
+        self.show([FadeIn(HD("where it becomes dangerous").mobject)], rt=.6)
+        on = On(self.LONG, (4.6, -.2), 5.4 / 26000)
+        t.at("Very long orbits", FadeIn(on.path(GREY_A, 6)), FadeIn(Dot(on.o, radius=.12, color=LAND)))
+        t.at("just passed its lowest point", FadeIn(sat(on.at(2.2), 1.1, 2.6)), FadeIn(T("just after the lowest point", 3.2, 1.3, 36, VEC)))
+
+    def bad(self):
+        return self.fplot(.05, .99, (-6.0, -1.3), 7.6, 3.8, (0, 270), (-20, 230))
+
+    def p_fail_2(self, t):
+        g, P, F, cv = self.bad()
+        self.show([FadeIn(g)], rt=.6)
+        t.at("zero point nine nine", FadeIn(tex("e = 0.99", size=60, color=VEC).move_to([4.2, 2.1, 0])))
+        t.at("only about three degrees", FadeIn(tex(r"M = 3^\circ", size=60, color=MC).move_to([4.2, 1.2, 0])))
+        t.at("Now look at the curve", Create(cv))
+        t.at("it's almost flat", FadeIn(Circle(.35, color=VEC, stroke_width=6).move_to(P(8, 0))))
+        t.at("zero point zero one", FadeIn(T("slope: 0.01", 4.2, .2, 44)))
+
+    def p_fail_3(self, t):
+        self.show([FadeIn(txt("What if the line is almost flat?", 52, VEC).move_to([0, 1.3, 0])), FadeIn(Line([-5.5, -1.2, 0], [5.5, -1.2, 0], color=GREY_B, stroke_width=5)), FadeIn(Line([-5.0, -.75, 0], [.6, -1.0, 0], color=VEC, stroke_width=7)), FadeIn(Dot([-5.0, -.75, 0], radius=.13, color=VEC))])
+
+    def p_fail_4(self, t):
+        g, P, F, cv = self.bad()
+        self.show([FadeIn(g), FadeIn(cv)], rt=.6)
+        x0, x1 = deg(BAD[0]), deg(BAD[1])
+        t.at("very far away", Create(Line(P(x0, F(x0)), P(x1, 0), color=VEC, stroke_width=6)))
+        t.at("thirty seven degrees", FadeIn(Circle(.2, color=GREEN, stroke_width=6).move_to(P(37, 0))), FadeIn(T("right: 37°", 4.3, 1.5, 42, GREEN)))
+        t.at("two hundred and fifty five", FadeIn(Dot(P(x1, 0), radius=.15, color=RED)), FadeIn(T("first step: 255°", 4.3, .6, 42, RED)))
+        t.at("on the other side", FadeIn(T("the wrong side", 4.3, -.4, 38, GREY_A)))
+
+    def p_fail_5(self, t):
+        o, w = np.array([-5.6, .6, 0]), 11.0
+        X = lambda a: o + [w * a / 270, 0, 0]
+        self.show([FadeIn(Line(X(0), X(270), color=GREY_B, stroke_width=5)), FadeIn(VGroup(*[T(f"{a}°", X(a)[0], .05, 32, GREY_B) for a in (0, 90, 180, 270)])), FadeIn(Circle(.2, color=GREEN, stroke_width=6).move_to(X(37)))], rt=.6)
+        S = [deg(x) for x in BAD]
+
+        def hop(k):
+            return ArcBetweenPoints(X(S[k]) + [0, .15, 0], X(S[k + 1]) + [0, .15, 0], angle=(-1 if S[k + 1] > S[k] else 1) * PI / 3, color=(VEC, C1, C2)[k % 3], stroke_width=5)
+        t.at("jump back and forth", Create(hop(0)), rt=.8)
+        self.play(Create(hop(1)), run_time=.8)
+        t.at("to one hundred and sixteen", Create(hop(2)))
+        t.at("after about nine steps", *[Create(hop(k)) for k in range(3, 7)], FadeIn(T("9 steps", 0, -1.0, 44)))
+        t.at("it runs away", FadeIn(T("other numbers: much longer, or never", 0, -2.0, 40, RED)))
+
+    def p_fail_6(self, t):
+        g, P, F, cv = self.bad()
+        self.show([FadeIn(g), FadeIn(cv)], rt=.6)
+        t.at("a better first guess", FadeIn(T("a safe first guess", 4.2, 1.5, 42, VEC)))
+        t.at("for every M and every e", FadeIn(T("for every M and e", 4.2, .7, 38)))
+        t.at("That's your task", FadeIn(T("your task", 4.2, -.5, 46, VEC)))
+        t.at("the way it bends", Indicate(cv, color=VEC, scale_factor=1.02))
+
+    def p_fail_7(self, t):
+        f = ValueTracker(.25)
+        face, hand = self.clock(f, (-3.4, -.2), 1.9)
+        self.show([FadeIn(face), FadeIn(hand)], rt=.6)
+        self.add(hand)
+        t.at("a clock can run", f.animate(rate_func=linear).set_value(48 * HOUR), rt=3.5)
+        self.stop(hand)
+        t.at("you take away the full turns", FadeIn(T("1. take away the full turns", 3.0, 1.3, 36)))
+        t.at("You solve the equation", FadeIn(T("2. solve for the rest", 3.0, .3, 36)))
+        t.at("you put the turns back", FadeIn(T("3. put the turns back on E", 3.0, -.7, 36)))
+
+    def p_fail_8(self, t):
+        self.show([HD("when do you stop?")], rt=.6)
+        t.at("When the step is so small", FadeIn(T("the step is very small: done", 0, 1.1, 44, GREEN)))
+        t.at("you count the steps", FadeIn(T("too many steps: stop, with an error", 0, 0, 44, RED)))
+        t.at("A program that runs forever", FadeIn(T("an honest error is better than an endless loop", 0, -1.6, 38, GREY_A)))
+
+    def p_fail_9(self, t):
+        self.show([HD("three rules for Newton")], rt=.6)
+        self.lines(t, [("Choose a safe start", T("a safe start", 0, 1.1, 48, VEC)), ("take away the full turns", T("no full turns", 0, .1, 48)), ("limit the number of steps", T("a limit for the steps", 0, -.9, 48))])
+
+    # ============================================================ 7 hyperbolas
+    HYP = Conic(19000, 1.6)
+
+    def hyp(self, o=(-3.6, -.3), k=.62e-4, nu=1.95):
+        on = On(self.HYP, o, k, PI)
+        return on, VGroup(self.globe(on.o, RE * k), on.path(GREY_B, 6, -nu, nu))
+
+    def p_hyper_1(self, t):
+        on, g = self.hyp(k=.62e-4)
+        a = ValueTracker(-1.88)
+        s = always_redraw(lambda: sat(on.at(a.get_value()), 1.2, np.arctan2(*on.dir(a.get_value())[1::-1])))
+        self.show([FadeIn(self.globe(on.o, RE * on.k)), FadeIn(s)], rt=.6)
+        self.add(s)
+        t.at("leaves the Earth on a hyperbola", FadeIn(g[1]), FadeIn(T("hyperbola", 3.4, 1.2, 46, VEC)))
+        t.at("It comes close once", a.animate.set_value(0), rt=1.4)
+        t.at("never again", a.animate.set_value(1.88), FadeIn(T("it never comes back", 3.4, .3, 40)), rt=1.4)
+        self.stop(s)
+
+    def eqh(self, o=np.array([-6.0, -.3, 0]), s=1.35, H=1.45):
+        """The hyperbola x^2 - y^2 = 1 with the area that belongs to H."""
+        P = lambda x, y: o + s * np.array([x, y, 0])
+        q = np.linspace(-1.5, 1.85, 80)
+        c = VMobject(color=GREY_A, stroke_width=6).set_points_as_corners([P(np.cosh(x), np.sinh(x)) for x in q if abs(np.sinh(x)) < 2.2])
+        u = np.linspace(0, H, 40)
+        a = Polygon(P(0, 0), *[P(np.cosh(x), np.sinh(x)) for x in u], color=EC, fill_color=EC, fill_opacity=.55, stroke_width=4)
+        return P, c, a
+
+    def p_hyper_2(self, t):
+        P, c, a = self.eqh(np.array([-5.6, -.3, 0]), 1.2)
+        self.show([FadeIn(DashedVMobject(Circle(1.2, color=GREY_D, stroke_width=5).move_to([-5.0, -.3, 0]), num_dashes=40))], rt=.6)
+        t.at("a circle is closed", FadeIn(T("a circle is closed", 3.4, 1.8, 38, GREY_A)))
+        t.at("the simplest hyperbola", FadeIn(c), FadeIn(T("the simplest hyperbola", 3.4, .9, 38)))
+        t.at("the hyperbolic anomaly", FadeIn(T("hyperbolic anomaly", 3.4, -.3, 42, EC)), FadeIn(tex("H", size=100, color=EC).move_to([3.4, -1.4, 0])))
+
+    def p_hyper_3(self, t):
+        P, c, a = self.eqh(np.array([-5.6, -.3, 0]), 1.2)
+        self.show([FadeIn(c), FadeIn(Line(P(0, 0), P(3.2, 0), color=GREY_D, stroke_width=4))], rt=.6)
+        t.at("H is not an angle", FadeIn(T("not an angle", 3.4, 1.0, 46, RED)))
+        t.at("It measures an area", FadeIn(a), FadeIn(T("an area", 3.4, .1, 46, EC)))
+        t.at("grow and grow", FadeIn(T("it can grow forever", 3.4, -1.2, 38)))
+
+    def p_hyper_4(self, t):
+        self.show([HD("almost the same equation")], rt=.6)
+        t.at("Kepler's equation looks", FadeIn(self.num(["M", "=", "E", "-", r"e\sin E"], {0: MC, 2: EC, 4: EC}, 72, (0, 1.4)).set_opacity(.55)))
+        t.at("M is e times", FadeIn(self.num(["M", "=", r"e\sinh H", "-", "H"], {0: MC, 2: EC, 4: EC}, 100, (0, .2))))
+        t.at("And the distance is", FadeIn(self.num(["r", "=", r"a\,(1 - e\cosh H)"], {0: RC}, 84, (0, -1.2))))
+        t.at("a is negative here", FadeIn(T("a is negative", 0, -2.4, 38, RED)))
+
+    def p_hyper_5(self, t):
+        self.show([FadeIn(txt("Take away full turns here as well?", 52, VEC).move_to([0, .3, 0]))])
+
+    def p_hyper_6(self, t):
+        self.show([HD("the probe never comes back")], rt=.6)
+        t.at("There are no turns", FadeIn(T("no turns", 0, 1.2, 54)))
+        t.at("any number", FadeIn(T("M can be any number", 0, 0, 48, MC)), FadeIn(DoubleArrow([-5, -1.4, 0], [5, -1.4, 0], color=MC, stroke_width=7, buff=0)))
+
+    def p_hyper_7(self, t):
+        g, P = self.chart((-6.0, -2.3), 6.6, 4.3, (0, 3.6), (0, 32), "H", "M", 38)
+        xs = np.linspace(0, 3.55, 120)
+        ys = 2 * np.sinh(xs) - xs
+        self.show([FadeIn(g)], rt=.6)
+        t.at("grows incredibly fast", Create(self.curve(P, xs[ys < 32], ys[ys < 32], WHITE)), FadeIn(tex("e = 2", size=56, color=VEC).move_to([-3.6, 1.7, 0])))
+        for M, cue, s, y, c in ((10, "If M is ten", "M = 10:  H = 2.5", .9, C1), (20, "If M is twice", "M = 20:  H = 3.1", 0, C2)):
+            h = h_of(M)
+            t.at(cue, FadeIn(DashedLine(P(0, M), P(h, M), color=c, stroke_width=5)), FadeIn(DashedLine(P(h, M), P(h, 0), color=c, stroke_width=5)), FadeIn(T(s, 3.9, y, 44, c)))
+        t.at("a large M belongs", FadeIn(T("large M, small H", 3.9, -1.3, 42)))
+
+    def p_hyper_8(self, t):
+        self.show([HD("a first step that jumps too far")], rt=.6)
+        t.at("lands at H equal to twenty", FadeIn(tex(r"H = 20", size=76, color=RED).move_to([-3.4, 1.1, 0])))
+        t.at("more than two hundred million", FadeIn(tex(r"\sinh 20 > 200\,000\,000", size=72).move_to([2.2, 1.1, 0])))
+        t.at("about one unit per step", FadeIn(T("20,  19,  18,  17 ...", 0, -.3, 48, GREY_A)))
+        t.at("if you land at eight hundred", FadeIn(T("H = 800: too large for the computer", 0, -1.7, 42, RED)))
+
+    def p_hyper_9(self, t):
+        self.show([HD("a hyperbola")], rt=.6)
+        self.lines(t, [("the same idea", T("the same idea, with sinh and cosh", 0, 1.2, 44)), ("H is an area", T("H: an area, not an angle", 0, .3, 44, EC)), ("no full turns", T("no full turns", 0, -.6, 44)), ("the first guess is even", T("the first guess is even more important", 0, -1.6, 44, VEC))])
+
+    # ============================================================ 8 f and g
+    def state(self, f, names=True, sub="", L=.17):
+        """Position and velocity arrows at the fraction f of the period."""
+        q = MOL.nu(f)
+        p, v = self.ON.at(q), MOL.vel(q)
+        e = p + L * np.linalg.norm(v) * self.ON.dir(q)
+        g = VGroup(arrow2(self.ON.o, p, RC, 8, .24), arrow2(p, e, VC, 8, .24))
+        if names:
+            n = unit(p - self.ON.o)
+            w = np.array([-n[1], n[0], 0])
+            g.add(tex(R_ + sub, size=52, color=RC).move_to(self.ON.o + .62 * (p - self.ON.o) + .4 * w), tex(V_ + sub, size=52, color=VC).move_to(e + .4 * self.ON.dir(q)))
+        return g
+
+    def p_move_1(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        t.at("the position and the velocity now", FadeIn(self.state(.06, sub="_0")), FadeIn(T("now", 3.5, 1.4, 44)))
+        t.at("both at a later time", FadeIn(self.state(.35)), FadeIn(T("later: ?", 3.5, .5, 44, VEC)))
+        t.at("Kepler's problem", FadeIn(T("Kepler's problem", 3.5, -.9, 46)))
+
+    def p_move_2(self, t):
+        self.show([HD("the long way")], rt=.6)
+        S = (("state", 1.7, WHITE), ("elements", 2.2, GREY_A), ("M", 1.0, MC), ("E", 1.0, EC), ("elements", 2.2, GREY_A), ("state", 1.7, WHITE))
+        b = VGroup(*[VGroup(RoundedRectangle(width=w, height=1.1, corner_radius=.15, color=c, stroke_width=4), txt(s, 34, c)) for s, w, c in S]).arrange(RIGHT, buff=.62).move_to([0, .5, 0])
+        ar = [arrow2(b[k].get_right() + [.02, 0, 0], b[k + 1].get_left() - [.02, 0, 0], GREY_A, 6, .16) for k in range(5)]
+        t.at("You compute the six elements", FadeIn(b[0]), FadeIn(ar[0]), FadeIn(b[1]))
+        t.at("You move the clock forward", FadeIn(ar[1]), FadeIn(b[2]))
+        t.at("you solve Kepler's equation", FadeIn(ar[2]), FadeIn(b[3]))
+        t.at("you go back to position", FadeIn(ar[3]), FadeIn(b[4]), FadeIn(ar[4]), FadeIn(b[5]))
+        t.at("all the special cases", FadeIn(T("but: all the special cases again", 0, -1.4, 42, RED)))
+
+    def p_move_3(self, t):
+        self.show([FadeIn(txt("Is there a way without these angles?", 50, VEC).move_to([0, .3, 0]))])
+
+    def fgpic(self, f0, f1, parts=True):
+        """The later position as f r0 + g v0."""
+        o = self.ON.o
+        r0, v0 = MOL.pos(MOL.nu(f0)), MOL.vel(MOL.nu(f0))
+        r1 = MOL.pos(MOL.nu(f1))
+        F, G = np.linalg.solve(np.array([r0[:2], v0[:2]]).T, r1[:2])
+        a = o + self.ON.k * F * r0
+        return F, G, a, o + self.ON.k * r1
+
+    def p_move_4(self, t):
+        f0, f1 = .03, .3
+        F, G, a, p = self.fgpic(f0, f1)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.state(f0, sub="_0"))], rt=.6)
+        t.at("every later position", FadeIn(sat(p, 1.2, 2.7)), FadeIn(T("all in one plane", 3.6, 1.5, 40)))
+        t.at("with two arrows", FadeIn(T("two arrows are enough", 3.6, .7, 40, VEC)))
+        t.at("A certain amount of r zero", FadeIn(DashedLine(self.ON.o, a, color=RC, stroke_width=7)))
+        t.at("a certain amount of v zero", FadeIn(DashedLine(a, p, color=VC, stroke_width=7)))
+
+    def p_move_5(self, t):
+        self.show([HD("f and g functions")], rt=.6)
+        t.at("The new position is", FadeIn(self.num([R_, "=", "f", r"\,", R_ + "_0", "+", "g", r"\,", V_ + "_0"], {0: RC, 2: VEC, 4: RC, 6: VEC, 8: VC}, 100, (0, 1.0))))
+        t.at("And for the velocity", FadeIn(self.num([V_, "=", r"\dot f", r"\,", R_ + "_0", "+", r"\dot g", r"\,", V_ + "_0"], {0: VC, 2: VEC, 4: RC, 6: VEC, 8: VC}, 100, (0, -.6))))
+        t.at("in four simple numbers", FadeIn(T("the whole motion in four numbers", 0, -2.2, 40, VEC)))
+
+    def p_move_6(self, t):
+        self.show([HD("a feeling for f and g")], rt=.6)
+        xs = (-3.4, .4, 3.6)
+        t.do(FadeIn(tex("f", size=72, color=VEC).move_to([xs[1], 1.4, 0])), FadeIn(tex("g", size=72, color=VEC).move_to([xs[2], 1.4, 0])), rt=.5)
+        t.at("At the start", *[FadeIn(T(s, x, .5, 44)) for s, x in zip(("start", "1", "0"), xs)])
+        t.at("After one minute", *[FadeIn(T(s, x, -.4, 44)) for s, x in zip(("1 minute", "1.00", "60 s"), xs)])
+        t.at("So the new position", FadeIn(self.num([R_, r"\approx", R_ + "_0", "+", r"60\,\mathrm{s}\cdot", V_ + "_0"], {0: RC, 2: RC, 5: VC}, 72, (0, -1.6))))
+        t.at("flying straight ahead", FadeIn(T("straight ahead", 0, -2.6, 38, GREY_A)))
+
+    def p_move_7(self, t):
+        self.show([FadeIn(self.base(GREY_D))], rt=.6)
+        o, k = self.ON.o, self.ON.k
+        vp = MOL.vel(0)
+        r0 = np.array([MOL.rp, 0, 0])
+
+        def pic(f, c):
+            F, G = f[0], f[1]
+            a, b = o + k * F * r0, o + k * (F * r0 + G * vp)
+            return FadeIn(Line(o, a, color=RC, stroke_width=8)), FadeIn(Line(a, b, color=VC, stroke_width=8)), FadeIn(sat(b, 1.1, 2.0))
+        t.at("it looks different", *pic(F10, C1), FadeIn(T("10 minutes: f = 0.88", 3.6, 1.6, 40)))
+        t.at("That's gravity", FadeIn(T("gravity takes away from f", 3.6, .8, 36, TC)))
+        t.at("And after three hours", *pic(F3, C2), FadeIn(T("3 hours: f = −4", 3.6, -.4, 40)))
+        t.at("four times as far away", FadeIn(T("on the other side", 3.6, -1.2, 36, RC)))
+
+    def p_move_8(self, t):
+        self.show([HD("with the change of the true anomaly")], rt=.6)
+        t.at("are short", FadeIn(tex(r"f = 1 - \frac{r}{p}\,(1-\cos\Delta\nu)", size=62).move_to([-3.2, .9, 0])), FadeIn(tex(r"g = \frac{r\,r_0\sin\Delta\nu}{\sqrt{\mu\,p}}", size=62).move_to([3.6, .9, 0])))
+        t.at("they look like this", FadeIn(tex(r"\dot g = 1 - \frac{r_0}{p}\,(1-\cos\Delta\nu)", size=62).move_to([0, -1.0, 0])))
+        t.at("Only distances", FadeIn(T("distances, one angle, and p", 0, -2.4, 40, GREY_A)))
+
+    def p_move_9(self, t):
+        self.show([HD("with the change of the eccentric anomaly")], rt=.6)
+        t.at("the change in the eccentric anomaly", FadeIn(tex(r"\Delta E = E - E_0", size=90, color=EC).move_to([0, 1.1, 0])))
+        t.at("Then even p and nu", FadeIn(VGroup(*[self.gone(s, x) for s, x in (("p", -1.2), (r"\nu", 1.2))])))
+        t.at("derivation D seven", FadeIn(T("f in this form: derivation D7", 0, -2.0, 42, VEC)))
+
+    def gone(self, s, x, y=-.5):
+        m = tex(s, size=100, color=GREY_A).move_to([x, y, 0])
+        c = Line([x - .45, y - .42, 0], [x + .45, y + .42, 0], color=RED, stroke_width=8)
         c.audit_ok = True
-        for x in c.get_family():
-            x.audit_ok = True
-        return c
+        return VGroup(m, c)
 
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 3 · about 10 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
+    def p_move_10(self, t):
+        self.show([HD("a present")], rt=.6)
+        t.at("F times g dot", FadeIn(self.num(["f", r"\,\dot g", "-", r"\dot f", r"\,g", "=", "1"], {0: VEC, 1: VEC, 3: VEC, 4: VEC, 6: GREEN}, 130, (0, .7))))
+        t.at("At every time", FadeIn(T("at every time, for every orbit", 0, -.8, 42)))
+        t.at("one of our constants", FadeIn(T("which constant is behind it?", 0, -1.9, 40, GREY_A)))
 
-        earth, orb = self.orbit(YELLOW)
-        tag = VGroup(Text("Molniya 1-93", font_size=TS, color=YELLOW),
-                     MathTex(r"e = 0.69", font_size=MS, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
-        tag.move_to([RX, 1.9, 0])
-        alts = VGroup(MathTex(r"\text{perigee: } 1794\ \mathrm{km}", font_size=MS),
-                      MathTex(r"\text{apogee: } 38\,567\ \mathrm{km}", font_size=MS)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([RX, 0.2, 0])
-        note = Text("altitudes, Vallado Table 9-4", font_size=TS, color=GREY_B).move_to([RX, -1.1, 0])
-        lp = Text("perigee", font_size=TS, color=GREY_B).next_to(sat_pt(0), RIGHT, buff=0.3)
-        la = Text("apogee", font_size=TS, color=GREY_B).next_to(sat_pt(np.pi), RIGHT, buff=0.3).shift(0.12 * UP)
-        txt = ("Welcome to lesson three. The Soviet Union used Molniya orbits for communications over its far "
-               "northern lands. The orbit is a long ellipse, with its high point over Russia.")
-        with self.S(txt, cite="Vallado §9.9.2, p. 714; §9.9.3, p. 725; Table 9-4, p. 726") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeOut(card), FadeIn(earth), FadeIn(tag), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Create(orb), FadeIn(alts), FadeIn(note), FadeIn(lp), FadeIn(la), run_time=2.0)
+    def p_move_11(self, t):
+        self.show([HD("f and g")], rt=.6)
+        t.at("the new state is a mixture", FadeIn(self.num([R_, "=", "f", r"\,", R_ + "_0", "+", "g", r"\,", V_ + "_0"], {0: RC, 2: VEC, 4: RC, 6: VEC, 8: VC}, 100, (0, .9))))
+        t.at("a check that must always", FadeIn(self.num([r"f\,\dot g", "-", r"\dot f\,g", "=", "1"], {4: GREEN}, 90, (0, -.9))))
 
-        tt = ValueTracker(0.0)
-        dot = self.sat_dot(lambda: E_of_M(2 * np.pi * tt.get_value()))
-        far = Polygon(*[sat_pt(x) for x in np.linspace(np.pi / 2, 1.5 * np.pi, 80)], stroke_width=0,
-                      fill_color=YELLOW, fill_opacity=0.25)
-        far.audit_ok = True
-        big = MathTex(rf"{100 * FAR:.0f}\,\%\ \text{{of the time}}", font_size=56, color=YELLOW).move_to([RX, 0.9, 0])
-        hrs = MathTex(rf"{FAR * T_ORB / 3600:.1f}\ \mathrm{{h}}\ \text{{of}}\ {T_ORB / 3600:.1f}\ \mathrm{{h}}",
-                      font_size=MS).move_to([RX, -0.3, 0])
-        fl = Text("far half", font_size=TS, color=YELLOW).move_to(OC + np.array([-0.9, -0.55, 0]))
-        txt = ("Watch it move. It rushes through perigee, then it hangs near apogee for hours. Let's compute it. "
-               "It spends seventy two percent of each twelve hour orbit on the far half.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(dot)], keep=[earth, orb, lp, la], rt=1.0)
-            self.play(tt.animate.set_value(1.0), run_time=max(2.0, T[2][0] - 1.2), rate_func=linear)
-            self.at(t, T[3][0])
-            self.play(FadeIn(far), FadeIn(fl), run_time=1.2)
-            self.play(FadeIn(big), FadeIn(hrs), run_time=1.2)
+    # ============================================================ 9 the propagator
+    STEPS = ((r"\mathbf r_0, \mathbf v_0 \rightarrow a,\ e,\ E_0", WHITE), (r"M = M_0 + n\,\Delta t", MC), (r"M \rightarrow E", EC), (r"f, g, \dot f, \dot g \rightarrow \mathbf r, \mathbf v", VEC))
 
-        qm = MathTex(r"\text{where at time } t\,?", font_size=56, color=YELLOW).move_to([RX, -1.6, 0])
-        with self.S("So how do you predict where it is, at any time?", tone="question") as t:
-            self.seq(t, [(FadeIn(qm), 1.0)])
+    def steps(self, ks=(0, 1, 2, 3), y0=1.5, dy=1.15):
+        g = VGroup()
+        for k in ks:
+            y = y0 - dy * k
+            s, c = self.STEPS[k]
+            m = tex(s, size=72, color=c)
+            g.add(VGroup(txt(str(k + 1), 48, GREY_B).move_to([-3.9, y, 0]), m.move_to([-3.1, y, 0], aligned_edge=LEFT)))
+        return g
 
-        # where we are ------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module three, lesson three. Frames and time come next. In Module four, perturbations "
-               "such as J2 enter the picture.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[2], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Circumscribe(mods[3], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.6)
+    def p_tool_1(self, t):
+        g = self.steps()
+        self.show([HD("your own propagator")], rt=.6)
+        t.at("from position and velocity", FadeIn(g[0]))
 
-        # recap of L2 -----------------------------------------------------------
-        h_back = band_title("From lesson 2")
-        th = self.l2_thumbs()
-        txt = ("Here is a quick look back at lesson two. Six numbers fix the state, either as position and velocity, or "
-               "as six orbital elements. In the two body problem, five of them stay fixed. Only the true anomaly, "
-               "nu, changes.")
-        with self.S(txt, cite="Vallado §2.4, p. 95; §2.3.1, p. 80") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            self.at(t, max(0.0, T[1][0] - 0.2))
-            self.play(FadeIn(th[0], scale=0.9), run_time=1.0)
-            self.at(t, max(0.0, T[2][0] - 0.2))
-            self.play(FadeIn(th[1], scale=0.9), run_time=1.0)
-            self.play(th[1].tracker.animate.set_value(1.0), run_time=max(1.0, t.remaining - 0.4), rate_func=linear)
+    def p_tool_2(self, t):
+        g = self.steps()
+        self.show([HD("your own propagator"), FadeIn(g[0])], rt=.5)
+        t.at("The new M is the old M", FadeIn(g[1]))
+        t.at("If the time is negative", FadeIn(T("a negative time: the past", 0, -1.6, 40, GREY_A)))
 
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ turn a time into a place with Kepler's equation", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ solve it with Newton, even for thin ellipses", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ propagate a state with $f$ and $g$, and check it", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        assert goals.width <= CX1 - CX0 - 0.3
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, use Kepler's equation to turn a time into a place on "
-               "the orbit. Second, solve it with Newton's method, even for thin ellipses. And third, propagate a "
-               "state with f and g, and check the result.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
+    def p_tool_3(self, t):
+        g = self.steps()
+        self.show([HD("your own propagator"), FadeIn(g[:2])], rt=.5)
+        t.at("you solve Kepler's equation", FadeIn(g[2]))
+        t.at("the only step with a loop", FadeIn(txt("the only loop", 36, EC).move_to([2.2, g[2].get_y(), 0], aligned_edge=LEFT)))
+        t.at("you compute f, g", FadeIn(g[3]))
 
-        h_route = band_title("The plan")
-        route = agenda(["A clock for the orbit", "Kepler's equation", "Newton's method and its trap",
-                        "Hyperbolas", "Propagation with f and g", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
+    def p_tool_4(self, t):
+        o1, o2 = On(MOL, (-2.4, .3), .5e-4), On(MOL, (4.4, .3), .5e-4)
+        k = np.linspace(0, .42, 26)
+        self.show([FadeIn(VGroup(*[VGroup(self.globe(o.o, RE * o.k), o.path(GREY_D, 4)) for o in (o1, o2)]))], rt=.6)
+        t.at("step by step", LaggedStart(*[FadeIn(Dot(o1.at(MOL.nu(x)), radius=.07, color=GREY_A)) for x in k], lag_ratio=.3), FadeIn(T("a simulation: many steps", -3.4, -1.7, 36, GREY_A)), rt=2)
+        t.at("Your propagator jumps", FadeIn(Dot(o2.at(0), radius=.11, color=VEC)), FadeIn(arrow2(o2.at(0), o2.at(MOL.nu(.42)), VEC, 8, .26)), FadeIn(T("your propagator: one jump", 3.4, -1.7, 36, VEC)))
+        t.at("only true for a round Earth", FadeIn(T("only for a round Earth, without other forces", 0, -2.7, 34, GREY_A)))
 
-    def l2_thumbs(self):
-        # 1: state vector <-> six elements
-        rv = MathTex(r"(\mathbf r,\ \mathbf v)", font_size=56)
-        coe = MathTex(r"(a,\ e,\ i,\ \Omega,\ \omega,\ \nu)", font_size=56)
-        arr = MathTex(r"\Longleftrightarrow", font_size=56)
-        row = VGroup(rv, arr, coe).arrange(RIGHT, buff=0.35).move_to([0, 1.7, 0])
-        six = Text("six numbers either way", font_size=TS, color=GREY_B).next_to(row, DOWN, buff=0.3)
-        g1 = VGroup(row, six)
-        # 2: only nu moves
-        s = 0.9 / A
-        c0 = np.array([-1.6, -1.35, 0])
-        f0 = c0 + np.array([A * E * s, 0, 0])
-        ell = smooth_curve([f0 + s * np.array([*xy_of_E(x), 0]) for x in np.linspace(0, 2 * np.pi, 121)], GREY_B, 4)
-        tr = ValueTracker(0.0)
-        ear = earth_disc(f0, R_E * s)
-        dot = always_redraw(lambda: Dot(f0 + s * np.array([*xy_of_E(E_of_M(2 * np.pi * tr.get_value())), 0]),
-                                        radius=0.11, color=SC_))
-        lab = VGroup(MathTex(r"a,\ e,\ i,\ \Omega,\ \omega:\ \text{fixed}", font_size=MS),
-                     MathTex(r"\nu:\ \text{moves}", font_size=MS, color=SC_)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([2.6, -1.35, 0])
-        g2 = VGroup(VGroup(ell, ear, lab), dot)
-        g2.tracker = tr
-        return [g1, g2]
+    def p_tool_5(self, t):
+        self.show([FadeIn(txt("A formula, so it must be right?", 54, VEC).move_to([0, .3, 0]))])
 
-    # ==================================================================
-    # 1 · A clock for the orbit
-    # ==================================================================
-    def ch_clock(self):
-        h = self.heading("1 · A clock for the orbit")
-        earth, orb = self.orbit()
-        have = MathTex(r"r(\nu)\ \checkmark", font_size=MT).move_to([RX, 2.0, 0])
-        need = MathTex(r"\nu(t)\ ?", font_size=MT, color=SC_).move_to([RX, 0.9, 0])
-        law = Text("equal areas in equal times", font_size=TX).move_to([RX, -0.3, 0])
-        txt = ("Lesson one gave you the shape, r as a function of nu. It did not say when the satellite gets where. "
-               "For that, Kepler used his second law. Equal areas in equal times.")
-        with self.S(txt, cite="Vallado §2.2, p. 43, Eq. (2-2)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(earth), Create(orb), FadeIn(have)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(need), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(law), run_time=1.0)
+    def p_tool_6(self, t):
+        self.show([HD("two quick tests")], rt=.6)
+        t.at("the number one", FadeIn(self.num([r"f\,\dot g - \dot f\,g", "=", "1", r"\ ?"], {2: GREEN, 3: VEC}, 76, (-3.4, .5))))
+        on = On(MOL, (4.4, .1), .7e-4)
+        t.at("a round trip", FadeIn(self.globe(on.o, RE * on.k)), FadeIn(on.path(GREY_D, 4)), FadeIn(Dot(on.at(.6), radius=.13, color=VEC)))
+        out = VMobject(color=VC, stroke_width=8).set_points_as_corners([on.at(x) for x in np.linspace(.6, 2.9, 60)])
+        t.at("Fly six hours forward", Create(out), FadeIn(T("6 h forward", 3.2, -2.0, 36, VC)), rt=1.2)
+        t.at("six hours back", Create(VMobject(color=TC, stroke_width=4).set_points_as_corners([on.at(x) for x in np.linspace(2.9, .6, 60)])), FadeIn(T("6 h back", 3.2, -2.7, 36, TC)), rt=1.2)
 
-        dots = VGroup(*[Dot(sat_pt(x), radius=0.12, color=SC_) for x in DOTS_E])
-        twelve = Text("12 points, equal time steps", font_size=TX, color=SC_).move_to([RX, -1.5, 0])
-        with self.S("Before I show them. Take twelve points, equally spaced in time. Where do they crowd together?",
-                    tone="question") as t:
-            self.seq(t, [(FadeIn(twelve), 1.0)])
-        self.wait(PAUSE)
+    def p_tool_7(self, t):
+        self.show([HD("the strongest test")], rt=.6)
+        a = VGroup(RoundedRectangle(width=4.4, height=1.8, corner_radius=.2, color=VEC, stroke_width=5), self.words(["your propagator", "one jump"], ORIGIN, 36, .25, [VEC, GREY_A])).move_to([-3.2, .7, 0])
+        b = VGroup(RoundedRectangle(width=4.4, height=1.8, corner_radius=.2, color=RC, stroke_width=5), self.words(["integration", "many steps"], ORIGIN, 36, .25, [RC, GREY_A])).move_to([3.2, .7, 0])
+        t.at("in a completely different way", FadeIn(a))
+        t.at("with a numerical integration", FadeIn(b))
+        t.at("If both give the same", FadeIn(T("the same result?", 0, -1.2, 46, GREEN)))
+        t.at("they don't agree", FadeIn(T("and if not: find out why", 0, -2.2, 40, GREY_A)))
 
-        seg = smooth_curve([sat_pt(x) for x in np.linspace(DOTS_E[0], DOTS_E[1], 40)], RED, 8)
-        crowd = Text("crowded", font_size=TS, color=SC_).move_to(sat_pt(np.pi) + np.array([1.25, 0.0, 0]))
-        wide = Text("one step", font_size=TS, color=RED).move_to(sat_pt(DOTS_E[1] / 2) + np.array([0.75, 0.55, 0]))
-        txt = ("Near apogee. Out there the satellite is slow, so the points bunch up. Near perigee, one step covers "
-               "a huge arc. So nu does not grow evenly with time.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(LaggedStart(*[FadeIn(d, scale=0.5) for d in dots], lag_ratio=0.15), run_time=1.8)
-            self.play(FadeIn(crowd), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Create(seg), FadeIn(wide), run_time=1.2)
+    def p_tool_8(self, t):
+        g = self.steps()
+        self.show([HD("a propagator in four steps")], rt=.6)
+        for k, cue in enumerate(("State to anomaly", "move the clock", "solve Kepler's equation", "new state with f and g")):
+            t.at(cue, FadeIn(g[k]))
+        t.at("you only trust it", FadeIn(T("then test it", 0, -2.7, 42, GREEN)))
 
-        circ = self.aux_circle()
-        ma = MathTex(r"M = n\,(t - t_p)", font_size=MT, color=MC_).move_to([RX, 1.9, 0])
-        nm = MathTex(r"n = \sqrt{\mu/a^3}", font_size=MT, color=MC_).move_to([RX, 0.7, 0])
-        txt = ("So Kepler introduced an angle that does grow evenly. The mean anomaly, M, grows at a fixed rate, "
-               "the mean motion n. And n depends only on the semi-major axis. M is zero at perigee.")
-        with self.S(txt, cite="Vallado §2.2, pp. 45–46, Eqs. (2-4) to (2-6)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ma)], keep=[h, earth, orb], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(nm), run_time=1.0)
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(VGroup(*[Dot(self.ON.at(MOL.nu(k / 12)), radius=.12, color=MC) for k in range(12)]))], rt=.7)
+        t.at("Close to the Earth", FadeIn(T("near: fast", 3.5, .9, 42)))
+        t.at("far away, it's slow", FadeIn(T("far: slow", 3.5, .1, 42)))
 
-        tt = ValueTracker(0.0)
-        hand = always_redraw(lambda: Line(OC, OC + A_S * np.array([np.cos(2 * np.pi * tt.get_value()),
-                                                                    np.sin(2 * np.pi * tt.get_value()), 0]),
-                                          color=MC_, stroke_width=7))
-        tip = always_redraw(lambda: Dot(OC + A_S * np.array([np.cos(2 * np.pi * tt.get_value()),
-                                                             np.sin(2 * np.pi * tt.get_value()), 0]),
-                                        radius=0.12, color=MC_))
-        sat = self.sat_dot(lambda: E_of_M(2 * np.pi * tt.get_value()))
-        cl = VGroup(Text("M: time, as an angle", font_size=TX, color=MC_),
-                    Text("one turn per orbit", font_size=TX, color=MC_)).arrange(DOWN, buff=0.2).move_to([RX, -1.0, 0])
-        txt = ("In plain words, M is a clock hand. It turns at a steady rate, once per orbit, on a circle of radius "
-               "a. It is not a direction in space. It is time, written as an angle.")
-        with self.S(txt, cite="Vallado §2.2, p. 46", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(Create(circ), FadeIn(hand), FadeIn(tip), FadeIn(sat), run_time=1.2)
-            self.play(FadeIn(cl), tt.animate.set_value(1.0), run_time=max(2.0, t.remaining - 0.5), rate_func=linear)
+    def p_recap_2(self, t):
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.rest(self.EX, B_ / A_))], rt=.6)
+        t.at("the mean anomaly, M", FadeIn(VGroup(tex("M", size=90, color=MC), txt("the clock", 42)).arrange(RIGHT, buff=.5).move_to([3.5, 1.0, 0])))
+        t.at("And the circle around", FadeIn(self.circ()), FadeIn(self.three(self.EX)))
+        t.at("the eccentric anomaly, E", FadeIn(VGroup(tex("E", size=90, color=EC), txt("the place", 42)).arrange(RIGHT, buff=.5).move_to([3.5, -.5, 0])))
 
-        both = MathTex(r"M = \nu = 0^\circ,\ 180^\circ", font_size=MT).move_to([RX, -2.3, 0])
-        txt = ("M and nu agree at perigee, and at the apogee point too. That is zero degrees, and one hundred "
-               "eighty. In between, they drift apart.")
-        with self.S(txt, cite="Vallado §2.2, p. 46") as t:
-            T = self.sent_times(t, txt)
-            self.play(tt.animate.set_value(1.5), FadeIn(both), run_time=2.5, rate_func=smooth)
-            self.at(t, T[1][0])
-            self.play(tt.animate.set_value(1.62), run_time=max(1.0, t.remaining - 0.4), rate_func=smooth)
+    def p_recap_3(self, t):
+        self.show([HD("Kepler's equation")], rt=.6)
+        e = self.eq(130, (0, .5))
+        t.at("M is E minus", FadeIn(e))
+        t.at("A slice of cake", FadeIn(T("slice", e[2].get_x(), -.9, 42, EC)))
+        t.at("minus a triangle", FadeIn(T("triangle", e[4].get_x(), -.9, 42, TC)))
 
-        qq = MathTex(r"t = T/4:\quad M = \,?", font_size=MT, color=MC_).move_to([RX, -2.3, 0])
-        with self.S("Time for a quick check. A quarter period after perigee, what is M?", tone="question") as t:
-            self.swap([FadeIn(qq)], keep=[h, earth, orb, circ, hand, tip, sat, ma, nm], rt=1.0)
-            self.play(tt.animate.set_value(2.0), run_time=max(0.5, min(1.2, t.remaining - 0.2)))
-        self.wait(QPAUSE)
+    def p_recap_4(self, t):
+        g, P, F, cv = self.fplot(PI / 2, EE)
+        a, b = self.step(P, F, 90, deg(GOOD[1]))
+        self.show([FadeIn(g), FadeIn(cv)], rt=.6)
+        t.at("you need Newton's method", FadeIn(a), FadeIn(b), FadeIn(T("Newton's method", 4.2, 1.2, 42, VEC)))
+        t.at("it needs a good start", FadeIn(T("a good start", 4.2, .2, 42)))
 
-        nu_line = Line(FOC, sat_pt(E_Q), color=SC_, stroke_width=5)
-        ans = VGroup(MathTex(r"M = 90^\circ", font_size=MT, color=MC_),
-                     MathTex(rf"\nu = {np.degrees(NU_Q):.0f}^\circ", font_size=MT, color=SC_)
-                     ).arrange(RIGHT, buff=0.8).move_to([RX, -2.3, 0])
-        nu_arc = smooth_curve(arc_pts(FOC, 0.4, 0, NU_Q), SC_, 5)    # over the Earth disc (0.59): clear of the orbit
-        txt = ("Ninety degrees, just a quarter turn of the clock. But the satellite is already at one hundred fifty "
-               "four degrees of true anomaly.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ans[0])], keep=[h, earth, orb, circ, hand, tip, sat, ma, nm], rt=0.8)
-            self.play(tt.animate.set_value(2.25), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Create(nu_line), Create(nu_arc), FadeIn(ans[1]), run_time=1.5)
-            with self.key_after(t, "M grows evenly with time. Nu does not.", cite="Vallado §2.2, pp. 45–46, Eq. (2-6)") as t2:
-                self.seq(t2, [(Indicate(ans[0], color=MC_, scale_factor=1.1), 1.2)])
+    def p_recap_5(self, t):
+        f0, f1 = .03, .3
+        F, G, a, p = self.fgpic(f0, f1)
+        self.show([FadeIn(self.base(GREY_D)), FadeIn(self.state(f0, sub="_0"))], rt=.6)
+        t.at("you carry position and velocity", FadeIn(DashedLine(self.ON.o, a, color=RC, stroke_width=7)), FadeIn(DashedLine(a, p, color=VC, stroke_width=7)), FadeIn(sat(p, 1.2, 2.7)), FadeIn(self.num([R_, "=", "f", r"\,", R_ + "_0", "+", "g", r"\,", V_ + "_0"], {0: RC, 2: VEC, 4: RC, 6: VEC, 8: VC}, 72, (3.8, .5))))
 
-    # ==================================================================
-    # 2 · Kepler's equation
-    # ==================================================================
-    def ch_kepler(self):
-        h = self.heading("2 · Kepler's equation")
-        earth, orb = self.orbit()
-        circ = self.aux_circle()
-        Et = ValueTracker(E_DEMO)
-        sat = self.sat_dot(lambda: Et.get_value())
-        proj = always_redraw(lambda: DashedLine(sat_pt(Et.get_value()), circ_pt(Et.get_value()), color=WHITE,
-                                                stroke_width=4, dash_length=0.1))
-        cdot = always_redraw(lambda: Dot(circ_pt(Et.get_value()), radius=0.11, color=EC_))
-        rad = always_redraw(lambda: Line(OC, circ_pt(Et.get_value()), color=EC_, stroke_width=5))
-        e_arc = always_redraw(lambda: smooth_curve(arc_pts(OC, 0.55, 0, Et.get_value()), EC_, 5))
-        e_lab = always_redraw(lambda: MathTex("E", font_size=MS, color=EC_).move_to(
-            OC + 0.95 * np.array([np.cos(Et.get_value() / 2), np.sin(Et.get_value() / 2), 0])))
-        cen = Dot(OC, radius=0.08, color=WHITE)
-        lab_c = Text("helper circle, radius a", font_size=TS, color=EC_).move_to([RX, 1.9, 0])
-        lab_e = Text("E: eccentric anomaly", font_size=TS, color=EC_).move_to([RX, 0.9, 0])
-        txt = ("To connect M and nu, draw a helper circle. It has radius a, around the centre of the ellipse. Move "
-               "the satellite straight out, perpendicular to the long axis, onto the circle. Seen from the centre, "
-               "that point sits at the angle E, the eccentric anomaly.")
-        with self.S(txt, cite="Vallado §2.2, p. 44, Fig. 2-2") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(earth), FadeIn(orb), FadeIn(sat)], rt=1.0)
-            self.play(Create(circ), FadeIn(cen), FadeIn(lab_c), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(proj), FadeIn(cdot), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Create(rad), FadeIn(e_arc), FadeIn(e_lab), FadeIn(lab_e), run_time=1.5)
+    def p_recap_6(self, t):
+        self.show([HD("now it's your turn")], rt=.6)
+        t.at("draw it once by hand", FadeIn(VGroup(self.base(GREY_D), self.circ(), self.three(self.EX, nu=True)).scale(.82, about_point=C_ + [0, -.4, 0])))
+        t.at("Then come the derivations", FadeIn(T("D5, D6, D7", 3.5, .8, 48, VEC)))
+        t.at("your own propagator", FadeIn(T("and your propagator", 3.5, -.3, 38)))
 
-        fx = VGroup(MathTex(r"x = a\,(\cos E - e)", font_size=MT),
-                    MathTex(r"y = a\sqrt{1-e^2}\,\sin E", font_size=MT),
-                    MathTex(r"r = a\,(1 - e\cos E)", font_size=MT, color=SC_)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, 0.6, 0])
-        axes = VGroup(arrow2(FOC, FOC + 1.2 * RIGHT, WHITE, 5, 0.18), arrow2(FOC, FOC + 0.95 * UP, WHITE, 5, 0.18))
-        ax_l = VGroup(MathTex("x", font_size=MS).next_to(axes[0].get_end(), DOWN, buff=0.12),
-                      MathTex("y", font_size=MS).next_to(axes[1].get_end(), LEFT, buff=0.12))
-        txt = ("In terms of E, the position is simple. Measure one coordinate along the long axis from Earth, and one "
-               "across it. Both come straight from cosine E and sine E. And the distance r is the semi-major axis, "
-               "times one minus e cosine E.")
-        with self.S(txt, cite="Vallado §2.2, pp. 47–48, Eqs. (2-8), (2-11)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(ax_l)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab],
-                      rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(fx[0]), Write(fx[1]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Write(fx[2]), run_time=1.2)
-            self.play(Et.animate.set_value(np.radians(150)), run_time=max(1.0, t.remaining - 0.4))
-
-        def sector():
-            Ev = Et.get_value()
-            pts = [FOC] + [sat_pt(x) for x in np.linspace(0, Ev, 60)]
-            p = Polygon(*pts, stroke_width=0, fill_color=SC_, fill_opacity=0.35)
-            p.audit_ok = True
-            return p
-        sec = always_redraw(sector)
-        area = MathTex(r"\text{area} = \tfrac{ab}{2}\,(E - e\sin E)", font_size=MT).move_to([RX, 1.6, 0])
-        kep = MathTex(r"M = E - e\sin E", font_size=64, color=MC_).move_to([RX, 0.0, 0])
-        box = SurroundingRectangle(kep, color=MC_, buff=0.2, stroke_width=5)
-        txt = ("Now the area. Seen from Earth, the region swept since perigee grows like E minus e sine E. By Kepler's "
-               "second law, time grows in step with that area. Scale it to one full turn, and you get Kepler's "
-               "equation.")
-        with self.S(txt, cite="Vallado §2.2, pp. 43–45, Eqs. (2-2), (2-4)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(area)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab], rt=1.0)
-            Et.set_value(0.02)
-            self.add(sec)
-            self.play(Et.animate.set_value(np.radians(130)), run_time=2.5)
-            self.at(t, T[2][0])
-            self.play(Write(kep), run_time=1.5)
-            self.play(Create(box), run_time=0.8)
-
-        txt = "M equals E minus e sine E. That is Kepler's equation."
-        gap = MathTex(r"E - M = e\sin E", font_size=MT, color=GREY_B).move_to([RX, -1.6, 0])
-        with self.S(txt, cite="Vallado §2.2, pp. 45–46, Eqs. (2-4), (2-6)", tone="key") as t0:
-            self.seq(t0, [(Indicate(kep, color=MC_, scale_factor=1.08), 1.5)])
-            self.at(t0, t0.duration - OVL)                  # start the next block in the key-tone padding
-            txt = ("In plain words, E and M differ by e sine E. That gap is zero at perigee and at apogee, and "
-                   "largest in between.")
-            with self.S(txt, tone="plain") as t:
-                T = self.sent_times(t, txt, "plain")
-                self.play(FadeIn(gap), run_time=1.0)
-                self.at(t, T[1][0])
-                self.play(Et.animate.set_value(np.pi), run_time=max(1.0, t.remaining - 0.4))
-
-        # worked example: the far half
-        m90 = VGroup(MathTex(r"E = 90^\circ:", font_size=MS),
-                     MathTex(rf"M = 90^\circ - {np.degrees(E):.1f}^\circ = {np.degrees(M90):.1f}^\circ", font_size=MS)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to([RX, 1.75, 0])
-        m270 = MathTex(rf"E = 270^\circ:\ M = {np.degrees(M270):.1f}^\circ", font_size=MS).move_to([RX, 0.45, 0])
-        frac = MathTex(rf"\frac{{{np.degrees(M270):.1f} - {np.degrees(M90):.1f}}}{{360}} = {FAR:.2f}",
-                       font_size=MT, color=YELLOW).move_to([RX, -0.8, 0])
-        for m in (m90, m270):
-            assert m.width <= RBOX[1] - RBOX[0] - 0.2
-        far = Polygon(*[sat_pt(x) for x in np.linspace(np.pi / 2, 1.5 * np.pi, 80)], stroke_width=0,
-                      fill_color=YELLOW, fill_opacity=0.25)
-        far.audit_ok = True
-        txt = ("Let's check the Molniya number from the start. The far half begins where E is ninety degrees. There, "
-               "M is ninety degrees minus e, in radians, so about fifty degrees. By symmetry it ends near three "
-               "hundred ten. That is about two hundred sixty degrees out of three hundred sixty. Seventy two percent.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(far)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab], rt=1.0)
-            self.play(Et.animate.set_value(np.pi / 2), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(m90), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(Et.animate.set_value(1.5 * np.pi), FadeIn(m270), run_time=1.8)
-            self.at(t, T[4][0])
-            self.play(FadeIn(frac), run_time=1.2)
-
-        easy = MathTex(r"E \;\longrightarrow\; M:\ \text{evaluate}", font_size=MT, color=GREEN).move_to([RX, 1.6, 0])
-        hard = MathTex(r"M \;\longrightarrow\; E:\ \text{iterate}", font_size=MT, color=FC_).move_to([RX, 0.4, 0])
-        txt = ("Notice the direction. E to M is easy, you just evaluate. But you usually know M from the clock, and "
-               "you need E. That direction is transcendental. No algebra solves it, so you iterate.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 63; §2.3, p. 79") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(easy)], keep=[h, earth, orb, circ, cen, sat, proj, cdot, rad, e_arc, e_lab], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(hard), run_time=1.0)
-
-        half = Text("ν, E, M: same half of the orbit", font_size=TS).move_to([RX, -1.0, 0])
-        d5 = Text("ν from E: derivation D5", font_size=TS, color=GREY_B).move_to([RX, -2.0, 0])
-        txt = ("Once you have E, nu follows from a half angle formula. You derive it yourself, in derivation D five. "
-               "Nu, E and M always lie in the same half of the orbit.")
-        with self.S(txt, cite="Vallado §2.2, pp. 47–48") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(d5), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(half), run_time=1.0)
-
-        qq = MathTex(r"e = 0:\quad M \;?\; E", font_size=MT, color=MC_).move_to([RX, 0.4, 0])
-        kep2 = MathTex(r"M = E - e\sin E", font_size=MT, color=MC_).move_to([RX, 1.6, 0])
-        with self.S("Time for a quick check. For a circular orbit, how are M and E related?", tone="question") as t:
-            self.swap([FadeIn(kep2), FadeIn(qq)], keep=[h], rt=1.0)
-        self.wait(QPAUSE)
-
-        ce = Circle(radius=2.2, color=GREY_B, stroke_width=5).move_to([LX, -0.3, 0])
-        ce_t = ValueTracker(0.0)
-        cd = always_redraw(lambda: Dot(ce.get_center() + 2.2 * np.array([np.cos(ce_t.get_value()),
-                                                                         np.sin(ce_t.get_value()), 0]),
-                                       radius=0.13, color=SC_))
-        eq = MathTex(r"M = E", font_size=64, color=MC_).move_to([RX, -1.0, 0])
-        txt = "They are equal. With e equal to zero the correction vanishes, and no iteration is needed."
-        with self.S(txt, cite="Vallado §2.3.1, p. 81") as t:
-            self.swap([FadeIn(ce), FadeIn(cd)], keep=[h, kep2, qq], rt=0.8)
-            self.play(FadeIn(eq), ce_t.animate.set_value(PI), run_time=max(1.0, min(2.5, t.remaining - 0.3)))
-            with self.key_after(t, "Kepler's equation turns E into time. Going back, from time to E, needs iteration.",
-                                cite="Vallado §2.2, p. 45, Eq. (2-4); §2.2.5, p. 63") as t2:
-                self.seq(t2, [(Indicate(kep2, color=MC_, scale_factor=1.08), 1.3)])
-
-    # ==================================================================
-    # 3 · Newton's method and its trap
-    # ==================================================================
-    def f_axes(self, ymin, ymax, ystep):
-        ax = Axes(x_range=[0, 2 * np.pi, np.pi / 2], y_range=[ymin, ymax, ystep], x_length=6.9, y_length=4.2,
-                  axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": True, "tick_size": 0.08},
-                  tips=False).move_to([-2.6, -0.2, 0])
-        xl = VGroup(*[MathTex(s, font_size=MS, color=GREY_B).next_to(ax.c2p(v, ymin), DOWN, buff=0.15)
-                      for s, v in ((r"0^\circ", 0), (r"180^\circ", np.pi), (r"360^\circ", 2 * np.pi))])
-        el = MathTex("E", font_size=MS, color=EC_).next_to(ax.c2p(2 * np.pi, 0), UR, buff=0.12)
-        return ax, VGroup(xl, el)
-
-    def tangent(self, ax, F, dF, x0, color=FC_):
-        y0 = F(x0)
-        x1 = x0 - y0 / dF(x0)
-        ln = Line(ax.c2p(x0, y0), ax.c2p(x1, 0), color=color, stroke_width=5)
-        drop = DashedLine(ax.c2p(x0, 0), ax.c2p(x0, y0), color=GREY_B, stroke_width=4, dash_length=0.08) \
-            if abs(y0) > 0.05 else VGroup()
-        return VGroup(drop, ln, Dot(ax.c2p(x0, y0), radius=0.09, color=color)), x1
-
-    def ch_newton(self):
-        h = self.heading("3 · Newton's method and its trap")
-        NX, NW = 4.05, 5.0                      # right column (x 1.55 .. 6.55), right of the axes and the E label
-        F, dF = F_of(E, M90)
-        ax, labs = self.f_axes(-1.5, 6.0, 1.5)
-        curve = ax.plot(F, x_range=[0, 2 * np.pi], color=FC_, stroke_width=5)
-        curve.audit_ok = True
-        fdef = MathTex(r"F(E) = E - e\sin E - M", font_size=MS).move_to([NX, 2.2, 0])
-        assert fdef.width <= NW
-        goal = MathTex(r"F(E) = 0\ ?", font_size=MT, color=FC_).move_to([NX, 1.2, 0])
-        root = Dot(ax.c2p(np.pi / 2, 0), radius=0.12, color=EC_)
-        txt = ("To get E from M, the book recommends Newton's method, because it converges fast. Define F of E as E "
-               "minus e sine E, minus M. You want the E where F is zero.")
-        with self.S(txt, cite="Vallado §2.2.5, pp. 63–65") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(ax), FadeIn(labs)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(fdef), Create(curve), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(goal), FadeIn(root), run_time=1.0)
-
-        slope = MathTex(r"F'(E) = 1 - e\cos E", font_size=MS, color=FC_).move_to([NX, 1.2, 0])
-        tg0, _ = self.tangent(ax, F, dF, NEWT[0])
-        e0 = MathTex(r"E_0", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[0], 0), UP, buff=0.15)
-        e1 = MathTex(r"E_1", font_size=MS, color=FC_).next_to(ax.c2p(NEWT[1], 0), DR, buff=0.1)   # below: clear of F
-        txt = ("Newton uses the slope. The slope of F is one minus e cosine E. From your current estimate, follow "
-               "the tangent line down to zero. That crossing is your next estimate.")
-        with self.S(txt, cite="Vallado §2.2.5, pp. 64–65, Eq. (2-51)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(slope)], keep=[h, ax, labs, curve, fdef, root], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tg0[0]), FadeIn(tg0[2]), FadeIn(e0), run_time=1.0)
-            self.play(Create(tg0[1]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(e1), run_time=0.8)
-
-        rows = [MathTex(rf"E_{k} = {NEWT_DEG[k]:.{1 if k < 2 else (1 if k == 2 else 4)}f}^\circ", font_size=MS)
-                for k in range(5)]
-        tab = VGroup(*rows).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([NX, -0.35, 0])
-        stop = MathTex(r"5\ \text{steps:}\ |\Delta E| < 10^{-8}", font_size=MS, color=EC_).move_to([NX, -2.6, 0])
-        assert stop.width <= NW
-        tgs = [self.tangent(ax, F, dF, NEWT[k])[0] for k in range(1, 3)]
-        d6 = VGroup(Text("the exact step:", font_size=TS, color=GREY_B),
-                    Text("derivation D6", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([NX, 2.2, 0])
-        txt = ("Let's run it from E equal to M. Fifty degrees, then one hundred five, then ninety one. After five "
-               "steps, the change is below ten to the minus eight. The exact update is yours to write, in "
-               "derivation D six.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(rows[0]), FadeIn(rows[1])], keep=[h, ax, labs, curve, root, tg0], rt=1.0)
-            self.play(FadeOut(tg0), FadeIn(tgs[0]), FadeIn(rows[2]), run_time=1.2)
-            self.play(FadeOut(tgs[0]), FadeIn(tgs[1]), FadeIn(rows[3]), FadeIn(rows[4]), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(stop), Indicate(root, color=EC_, scale_factor=1.5), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d6), run_time=1.0)
-
-        # the trap
-        F2, dF2 = F_of(E_TRAP, M_TRAP)
-        ax2, labs2 = self.f_axes(-0.5, 2.0, 0.5)
-        x_top = brentq(lambda x: F2(x) - 2.0, 0.5, 4.0)
-        curve2 = ax2.plot(F2, x_range=[0, x_top], color=FC_, stroke_width=5)
-        curve2.audit_ok = True
-        par = VGroup(MathTex(r"e = 0.99", font_size=MT, color=FC_),
-                     MathTex(r"M = 0.05\ \mathrm{rad}", font_size=MT)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        par.move_to([NX, 1.6, 0])
-        txt = "Now make the ellipse very thin. e is zero point nine nine, and M is just zero point zero five radians."
-        with self.S(txt) as t:
-            self.swap([FadeIn(ax2), FadeIn(labs2), FadeIn(par)], keep=[h], rt=1.0)
-            self.seq(t, [(Create(curve2), 1.5)])
-        with self.S("What does the first Newton step do?", tone="question") as t:
-            pass
-        self.wait(PAUSE)
-
-        tgt, x1 = self.tangent(ax2, F2, dF2, TRAP[0])
-        assert abs(x1 - TRAP[1]) < 1e-12
-        root2 = Dot(ax2.c2p(ROOT_TRAP, 0), radius=0.12, color=EC_)
-        land = MathTex(rf"E_1 = {np.degrees(TRAP[1]):.0f}^\circ", font_size=MS, color=FC_).move_to([NX, 0.2, 0])
-        rt_ = MathTex(rf"\text{{root}} = {np.degrees(ROOT_TRAP):.0f}^\circ", font_size=MS, color=EC_).move_to([NX, -0.8, 0])
-        sl = MathTex(r"F'(0) = 1 - e = 0.01", font_size=MS, color=FC_).move_to([NX, -1.8, 0])
-        assert sl.width <= NW
-        txt = ("Newton's first step flies far off. At perigee the slope is one minus e, just zero point zero one. "
-               "The tangent is almost flat. So the next estimate lands at two hundred fifty five degrees. But the "
-               "root is at thirty seven.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 65") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(sl), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tgt[2]), Create(tgt[1]), run_time=2.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(land), run_time=0.8)
-            self.at(t, T[4][0])
-            self.play(FadeIn(root2), FadeIn(rt_), run_time=1.0)
-
-        n11 = MathTex(rf"{len(TRAP) - 1}\ \text{{steps}}", font_size=MT, color=FC_).move_to([NX, -2.6, 0])
-        hard = VGroup(Text("hard region:", font_size=TS, color=FC_),
-                      Text("small M, e near 1", font_size=TS, color=FC_)).arrange(DOWN, buff=0.15).move_to([NX, 2.2, 0])
-        txt = ("Newton assumes that F is almost straight between the estimate and the root. Here it is not. From "
-               "this start, it needs ten steps. The book's iteration map shows the same hard region, small M with e "
-               "near one.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 65; p. 74, Fig. 2-10") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(n11)], keep=[h, ax2, labs2, curve2, tgt, root2, land, rt_, sl], rt=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(hard), run_time=1.0)
-
-        task = VGroup(Text("your design task:", font_size=TS, color=YELLOW),
-                      Text("a safe start value", font_size=TS, color=YELLOW),
-                      Text("for every M and e", font_size=TS, color=YELLOW)).arrange(DOWN, buff=0.15)
-        assert task.width <= NW
-        task.move_to([NX, 0.6, 0])
-        txt = ("So the start value matters. Look at where F curves up, and where it curves down. Then choose a start "
-               "that is safe for every M and e. That is your design task in the lesson.")
-        with self.S(txt) as t:
-            self.swap([FadeIn(task)], keep=[h, ax2, labs2, curve2, root2], rt=1.0)
-
-        guards = VGroup(Text("1 · M into one turn", font_size=TS),
-                        Text("2 · stop: small step", font_size=TS),
-                        Text("3 · cap the steps", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        guards.move_to([NX, -1.5, 0])
-        assert guards.width <= NW
-        txt = ("Two more guards. Reduce M to one revolution before you start, and add the turns back at the end. "
-               "And stop when the step falls below a tolerance. The lesson also asks you to cap the number of steps.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 65; §2.2, p. 46, Eq. (2-7)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(guards[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(guards[1]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(guards[2]), run_time=1.0)
-
-        # quick check: 750 degrees
-        cc = np.array([LX, -0.3, 0])
-        dial = Circle(radius=2.2, color=GREY_B, stroke_width=5).move_to(cc)
-        q = MathTex(r"M = 750^\circ", font_size=64, color=MC_).move_to([RX, 1.2, 0])
-        qq = MathTex(r"\text{iterate on } M = \,?", font_size=MT).move_to([RX, -0.2, 0])
-        with self.S("Time for a quick check. M is seven hundred fifty degrees. Which M do you iterate on?",
-                    tone="question") as t:
-            self.swap([FadeIn(dial), FadeIn(q), FadeIn(qq)], keep=[h], rt=1.0)
-        self.wait(QPAUSE)
-
-        ang = ValueTracker(0.0)
-        hand = always_redraw(lambda: Line(cc, cc + 2.2 * np.array([np.cos(ang.get_value()), np.sin(ang.get_value()), 0]),
-                                          color=MC_, stroke_width=7))
-        a30 = MathTex(r"750^\circ = 2 \cdot 360^\circ + 30^\circ", font_size=MT, color=MC_).move_to([RX, -0.2, 0])
-        back = VGroup(Text("solve at 30°,", font_size=TS),
-                      Text("then add two turns to E", font_size=TS)).arrange(DOWN, buff=0.15).move_to([RX, -1.6, 0])
-        assert a30.width <= RBOX[1] - RBOX[0] - 0.2 and back.width <= RBOX[1] - RBOX[0] - 0.2
-        txt = "Thirty degrees. Take off two full turns, solve, and then add the two turns back to the eccentric anomaly."
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hand), FadeIn(a30)], keep=[h, dial, q], rt=0.8)
-            self.play(ang.animate.set_value(np.radians(750)), run_time=2.5, rate_func=smooth)
-            self.at(t, T[1][0])
-            self.play(FadeIn(back), run_time=1.0)
-            with self.key_after(t, "Newton converges fast, but only from a start that is close enough to the root.",
-                                cite="Vallado §2.2.5, pp. 63, 65; p. 74, Fig. 2-10") as t2:
-                self.seq(t2, [(Indicate(hand, color=MC_, scale_factor=1.05), 1.2)])
-
-    # ==================================================================
-    # 4 · Hyperbolas
-    # ==================================================================
-    def ch_hyperbola(self):
-        h = self.heading("4 · Hyperbolas")
-        s = 0.55
-        fc = np.array([-2.2, -0.3, 0])
-        pp = 4.0
-        ninf = np.radians(NU_MAX_H)
-        nus = np.linspace(-ninf + 0.02, ninf - 0.02, 400)
-        pts = [fc + s * np.array([pp / (1 + E_H * np.cos(v)) * np.cos(v), pp / (1 + E_H * np.cos(v)) * np.sin(v), 0])
-               for v in nus]
-        box = (CX0, SPLIT - GUTTER, CY0, CY1)
-        hyp = VGroup(*[polyline(r, SC_, 5) for r in clip_runs(pts, box, 0.15)])
-        for x in hyp:
-            x.audit_ok = True
-        ear = earth_disc(fc, 0.3)
-        f1 = VGroup(MathTex(r"a < 0", font_size=MT),
-                    MathTex(r"M = e\sinh H - H", font_size=MT, color=MC_),
-                    MathTex(r"r = a\,(1 - e\cosh H)", font_size=MT, color=SC_)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX, 0.9, 0])
-        txt = ("A hyperbola has positive energy, so its semi-major axis is negative. In place of E, you use the "
-               "hyperbolic anomaly, H. Kepler's equation turns into M equals e times the hyperbolic sine of H, minus "
-               "H. And the distance uses the hyperbolic cosine.")
-        with self.S(txt, cite="Vallado §2.2.3, pp. 53, 55, 57, Eqs. (2-33), (2-38)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(ear), Create(hyp)], rt=1.2)
-            self.play(FadeIn(f1[0]), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Write(f1[1]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Write(f1[2]), run_time=1.2)
-
-        notes = VGroup(Text("H: an area, not an angle", font_size=TS),
-                       Text("M: any real number", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        notes.move_to([RX, -1.8, 0])
-        assert notes.width <= RBOX[1] - RBOX[0] - 0.2
-        txt = ("H is not an angle. It measures an area. And the satellite never comes back, so M never wraps "
-               "around. It can be any real number.")
-        with self.S(txt, cite="Vallado §2.2.3, p. 54; p. 53, Fig. 2-4; p. 57, Eq. (2-39)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(notes[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(notes[1]), run_time=1.0)
-
-        ax = Axes(x_range=[0, 4, 1], y_range=[0, 50, 10], x_length=6.6, y_length=4.4,
-                  axis_config={"stroke_width": 4, "color": GREY_B, "include_ticks": True, "tick_size": 0.08},
-                  tips=False).move_to([-2.6, -0.25, 0])
-        cur = ax.plot(lambda x: E_H * np.sinh(x) - x, x_range=[0, 3.95], color=MC_, stroke_width=5)
-        cur.audit_ok = True
-        xl = VGroup(MathTex("H", font_size=MS, color=SC_).next_to(ax.c2p(4, 0), UR, buff=0.1),
-                    MathTex("M", font_size=MS, color=MC_).next_to(ax.c2p(0, 50), RIGHT, buff=0.15),
-                    MathTex("0", font_size=MS, color=GREY_B).next_to(ax.c2p(0, 0), DOWN, buff=0.15),
-                    MathTex("4", font_size=MS, color=GREY_B).next_to(ax.c2p(4, 0), DOWN, buff=0.15))
-        tag = MathTex(r"e = 2", font_size=MT, color=MC_).move_to([RX, 2.0, 0])
-        qq = MathTex(r"M \times 2 \;\Rightarrow\; H \times 2\ ?", font_size=MT).move_to([RX, 0.8, 0])
-        with self.S("Here is a question for you. M doubles. Does H double too?", tone="question") as t:
-            self.swap([FadeIn(ax), FadeIn(xl), FadeIn(tag), FadeIn(qq)], keep=[h], rt=1.0)
-            self.play(Create(cur), run_time=max(0.5, min(1.5, t.remaining - 0.2)))
-        self.wait(QPAUSE)
-
-        pts2 = VGroup()
-        for Mv, Hv in ((10.0, H10), (20.0, H20)):
-            pts2.add(DashedLine(ax.c2p(0, Mv), ax.c2p(Hv, Mv), color=GREY_B, stroke_width=4, dash_length=0.08),
-                     DashedLine(ax.c2p(Hv, Mv), ax.c2p(Hv, 0), color=GREY_B, stroke_width=4, dash_length=0.08),
-                     Dot(ax.c2p(Hv, Mv), radius=0.1, color=SC_))
-        vals = VGroup(MathTex(rf"M = 10:\ H = {H10:.1f}", font_size=MT),
-                      MathTex(rf"M = 20:\ H = {H20:.1f}", font_size=MT)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        vals.move_to([RX, -0.6, 0])
-        txt = ("No. For e equal to two, an M of ten gives an H of two point five. An M of twenty gives only three "
-               "point one. The hyperbolic sine grows exponentially, so H grows slowly.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pts2[0:3]), FadeIn(vals[0])], keep=[h, ax, xl, tag, cur], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(pts2[3:6]), FadeIn(vals[1]), run_time=1.2)
-
-        alg = Text("start values: §2.2.5", font_size=TS, color=GREY_B).move_to([RX + 0.6, -2.3, 0])
-        assert alg.width <= RBOX[1] - RBOX[0] - 0.2
-        txt = ("Newton works here too, with its own start values. The book discusses them for both cases. Check "
-               "that the first step does not overshoot.")
-        with self.S(txt, cite="Vallado §2.2.5, p. 71, Algorithm 4; pp. 74–77") as t:
-            self.seq(t, [(FadeIn(alg), 1.0)])
-            with self.key_after(t, "Same recipe for the hyperbola, with hyperbolic functions. And H measures an area, "
-                                   "not an angle.", cite="Vallado §2.2.3, pp. 54, 57, Eq. (2-38)") as t2:
-                self.seq(t2, [(Indicate(cur, color=MC_, scale_factor=1.0), 1.2)])
-
-    # ==================================================================
-    # 5 · Propagation with f and g
-    # ==================================================================
-    def ch_fg(self):
-        h = self.heading("5 · Propagation with f and g")
-        earth, orb = self.orbit()
-        tt = ValueTracker(0.0)
-
-        def st():
-            return state_at(T0_FG + tt.get_value())
-        r0p, v0p = S0[0], S0[1]
-        VS = 1.2 / np.linalg.norm(v0p)                       # scene length of v0 (independent of the km scale)
-
-        r0a = arrow2(FOC, opt(r0p), WHITE, 6, 0.22)
-        v0a = arrow2(opt(r0p), opt(r0p) + VS * np.array([*v0p, 0]) / 1.0 * 1.0, SC_, 6, 0.22)
-        l_r0 = MathTex(r"\mathbf r_0", font_size=MS).next_to(opt(r0p), UL, buff=0.14)
-        l_v0 = MathTex(r"\mathbf v_0", font_size=MS, color=SC_).next_to(v0a.get_end(), DOWN, buff=0.12)
-        sat = always_redraw(lambda: Dot(opt(st()[0]), radius=0.13, color=SC_))
-        q = VGroup(MathTex(r"\mathbf r_0,\ \mathbf v_0\ \text{now}", font_size=MT),
-                   MathTex(r"\mathbf r,\ \mathbf v\ \text{after}\ \Delta t\ ?", font_size=MT, color=SC_)
-                   ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, 1.5, 0])
-        txt = ("Now the real job, called Kepler's problem. You know position and velocity now. Where is the satellite "
-               "after a time delta t? The book calls the answer the basis of virtually all planning and operational "
-               "simulations.")
-        with self.S(txt, cite="Vallado §2.3, p. 79") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h), FadeIn(earth), FadeIn(orb), FadeIn(sat)], rt=1.0)
-            self.play(GrowArrow(r0a), FadeIn(l_r0), GrowArrow(v0a), FadeIn(l_v0), FadeIn(q[0]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(q[1]), run_time=1.0)
-
-        def comb():
-            r1 = st()[0]
-            f_, g_, _, _ = fg(S0, st())
-            a_ = opt(f_ * r0p)
-            g1 = arrow2(FOC, a_, WHITE, 5, 0.2, opacity=0.8)
-            g2 = arrow2(a_, opt(f_ * r0p + g_ * v0p), SC_, 5, 0.2, opacity=0.8)
-            rr = arrow2(FOC, opt(r1), EC_, 7, 0.24)
-            return VGroup(g1, g2, rr)
-        cmb = always_redraw(comb)
-        eq = VGroup(MathTex(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", font_size=MT, color=EC_),
-                    MathTex(r"\mathbf v = \dot f\,\mathbf r_0 + \dot g\,\mathbf v_0", font_size=MT)
-                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX, 1.5, 0])
-        txt = ("The orbit is flat, so every later position lies in the plane of r zero and v zero. So r is f times "
-               "r zero, plus g times v zero. The velocity uses f dot and g dot the same way. f and g are just "
-               "numbers, the f and g functions.")
-        with self.S(txt, cite="Vallado §2.3.1, pp. 82–83, Eq. (2-58)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(eq[0])], keep=[h, earth, orb, sat, r0a, v0a, l_r0, l_v0], rt=1.0)
-            self.add(cmb)
-            self.play(tt.animate.set_value(2 * 3600.0), run_time=2.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(eq[1]), run_time=1.0)
-            self.play(tt.animate.set_value(4 * 3600.0), run_time=max(1.0, t.remaining - 0.4))
-
-        forms = VGroup(MathTex(r"f = 1 - \frac{r}{p}\,(1 - \cos\Delta\nu)", font_size=MS),
-                       MathTex(r"g = \frac{r\,r_0 \sin\Delta\nu}{\sqrt{\mu p}}", font_size=MS),
-                       MathTex(r"\dot g = 1 - \frac{r_0}{p}\,(1 - \cos\Delta\nu)", font_size=MS)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.2, 0])
-        assert forms.width <= RBOX[1] - RBOX[0] - 0.2
-        txt = ("With the change in true anomaly, delta nu, they have closed forms. Here are f, g and g dot.")
-        with self.S(txt, cite="Vallado §2.3.1, p. 84, Eq. (2-64)") as t:
-            self.seq(t, [(Write(forms), 2.0)])
-
-        ident = MathTex(r"f\dot g - \dot f g = 1", font_size=MT, color=GREEN).move_to([RX, -0.1, 0])
-        box = SurroundingRectangle(ident, color=GREEN, buff=0.15, stroke_width=5)
-        txt = ("Angular momentum is constant. That forces f times g dot, minus f dot times g, to equal one. It fixes "
-               "f dot, and it is a free check for your code.")
-        with self.S(txt, cite="Vallado §2.3.1, pp. 83–84, Eq. (2-63)") as t:
-            self.swap([FadeIn(ident)], keep=[h, earth, orb, sat, r0a, v0a, l_r0, l_v0, cmb, eq], rt=1.0)
-            self.seq(t, [(Create(box), 1.0)])
-
-        def readout():
-            f_, g_, fd_, gd_ = fg(S0, st())
-            return VGroup(MathTex(rf"f = {sgn(f_, 2)}", font_size=MS),
-                          MathTex(rf"g = {sgn(g_ / 3600, 2)}\ \mathrm{{h}}", font_size=MS),
-                          MathTex(rf"f\dot g - \dot f g = {f_ * gd_ - fd_ * g_:.6f}", font_size=MS, color=GREEN)
-                          ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX, -1.9, 0])
-        live = always_redraw(readout)
-        for _t in np.linspace(0, DT_FG, 25):                     # the live check shows 1.000000 throughout
-            _f, _g, _fd, _gd = fg(S0, state_at(T0_FG + _t + 1e-3))
-            assert f"{_f * _gd - _fd * _g:.6f}" == "1.000000"
-        txt = ("Let's run it on the Molniya orbit, for six hours. As the satellite moves, f and g change, and the "
-               "check stays at one.")
-        with self.S(txt) as t:
-            self.swap([FadeIn(live)], keep=[h, earth, orb, sat, r0a, v0a, l_r0, l_v0, cmb, eq, ident, box], rt=1.0)
-            self.play(tt.animate.set_value(0.0), run_time=1.0)
-            self.play(tt.animate.set_value(DT_FG), run_time=max(2.0, t.remaining - 0.4), rate_func=linear)
-
-        steps = VGroup(Text("1 · state → a, e, anomaly", font_size=TX),
-                       Tex(r"2 $\,\cdot\,$ $M = M_0 + n\,\Delta t$", font_size=MS),
-                       Text("3 · solve Kepler's equation", font_size=TX),
-                       Text("4 · f, g → new state", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.4)
-        steps.move_to(center_of(CBOX))
-        txt = ("Your propagator has four steps. From the state, get a, e, and the anomaly. Advance M by n times "
-               "delta t. Solve Kepler's equation. Then build f and g, and the new state.")
-        with self.S(txt, cite="Vallado §2.3.1: compare Algorithm 7, p. 81; Eq. (2-65), p. 85") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(steps[0])], keep=[h], rt=1.0)
-            for k in range(1, 4):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(steps[k], shift=0.2 * RIGHT), run_time=0.9)
-
-        d7 = Text("f in terms of E: derivation D7", font_size=TX, color=GREY_B).next_to(steps, DOWN, buff=0.5)
-        txt = ("You need only a, e and the anomaly, not the full element set. In terms of E, f and g need no p and no "
-               "nu. The formula for f is yours to derive, in derivation D seven.")
-        with self.S(txt, cite="Vallado §2.3.1, p. 85, Eq. (2-65)") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(steps[0], color=YELLOW, scale_factor=1.05), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d7), run_time=1.0)
-
-        # quick check: round trip
-        q1 = MathTex(r"+\Delta t,\ \text{then}\ -\Delta t", font_size=MT).move_to([RX, 1.6, 0])
-        q2 = MathTex(r"\text{land where?}", font_size=MT, color=SC_).move_to([RX, 0.5, 0])
-        txt = "Time for a quick check. Propagate forward by delta t, then back by delta t. Where must you land?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(earth), FadeIn(orb), FadeIn(q1), FadeIn(q2)], keep=[h], rt=1.0)
-        self.wait(QPAUSE)
-
-        p0 = Dot(opt(S0[0]), radius=0.16, color=WHITE)
-        p1 = Dot(opt(R1), radius=0.13, color=SC_)
-        go = CurvedArrow(opt(S0[0]) + np.array([0.25, 0.1, 0]), opt(R1) + np.array([0.12, 0.32, 0]), color=SC_,
-                         stroke_width=5, angle=-TAU / 6)
-        back = CurvedArrow(opt(R1) + np.array([-0.17, 0.04, 0]), opt(S0[0]) + np.array([0.05, -0.3, 0]), color=GREEN,
-                           stroke_width=5, angle=-TAU / 6)                 # starts at p1, ends just below p0
-        for m in (go, back):
-            m.audit_ok = True
-        res = VGroup(MathTex(r"\text{start again}", font_size=MT, color=GREEN),
-                     MathTex(rf"|\Delta \mathbf r| < 10^{{{ROUND_EXP}}}\ \mathrm{{m}}", font_size=MT, color=GREEN)
-                     ).arrange(DOWN, buff=0.3).move_to([RX, -1.2, 0])
-        txt = ("Exactly at the start. Let's run it with f and g. Six hours out, and six hours back. The difference is "
-               "far below a millimeter.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(p0), FadeIn(res[0]), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(Create(go), FadeIn(p1), run_time=1.0)
-            self.play(Create(back), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(res[1]), run_time=1.0)
-            with self.key_after(t, "r is f r zero plus g v zero. Check f g dot minus f dot g, and the round trip.",
-                                cite="Vallado §2.3.1, pp. 83–84, Eqs. (2-58), (2-63)") as t2:
-                self.seq(t2, [(Indicate(res[1], color=GREEN, scale_factor=1.08), 1.2)])
-
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
-
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
-
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            assert mob.width <= cw - 0.15
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
-
-        s = 0.95 / A
-        # 1: the clock (M) and the satellite
-        c = mid(0)
-        f0 = c + np.array([A * E * s, 0, 0])
-        ell = smooth_curve([f0 + s * np.array([*xy_of_E(x), 0]) for x in np.linspace(0, 2 * np.pi, 121)], GREY_B, 4)
-        cir = Circle(radius=A * s, color=MC_, stroke_width=4).move_to(c)
-        cir.audit_ok = True
-        g = VGroup(cir, ell, Line(c, c + A * s * np.array([0, 1, 0]), color=MC_, stroke_width=5),
-                   Dot(f0 + s * np.array([*xy_of_E(E_Q), 0]), radius=0.1, color=SC_))
-        out.append(VGroup(g, cap(0, Text("M: a steady clock", font_size=TS))))
-        # 2: helper circle and E
-        c = mid(1)
-        f1 = c + np.array([A * E * s, 0, 0])
-        ell = smooth_curve([f1 + s * np.array([*xy_of_E(x), 0]) for x in np.linspace(0, 2 * np.pi, 121)], GREY_B, 4)
-        cir = Circle(radius=A * s, color=EC_, stroke_width=4).move_to(c)
-        cir.audit_ok = True
-        sp = f1 + s * np.array([*xy_of_E(E_DEMO), 0])
-        cp = c + A * s * np.array([np.cos(E_DEMO), np.sin(E_DEMO), 0])
-        g = VGroup(cir, ell, Line(c, cp, color=EC_, stroke_width=5), DashedLine(sp, cp, color=WHITE, stroke_width=4),
-                   Dot(sp, radius=0.1, color=SC_))
-        out.append(VGroup(g, cap(1, MathTex(r"M = E - e\sin E", font_size=MS, color=MC_))))
-        # 3: flat tangent
-        c = mid(2)
-        x0, x1 = c[0] - 1.5, c[0] + 1.5
-        base = c[1] - 0.6
-        Ft, dFt = F_of(E_TRAP, M_TRAP)
-        ky = 1.5 / Ft(2 * np.pi)
-        crv = smooth_curve([[x0 + 3 * u, base + ky * Ft(2 * np.pi * u), 0] for u in np.linspace(0, 1, 60)], FC_, 4)
-        xe1 = x0 + 3 * TRAP[1] / (2 * np.pi)
-        g = VGroup(Line([x0, base, 0], [x1, base, 0], color=GREY_B, stroke_width=4), crv,
-                   Line([x0 + 3 * M_TRAP / (2 * np.pi), base + ky * Ft(M_TRAP), 0], [xe1, base, 0], color=YELLOW,
-                        stroke_width=5))
-        g[2].audit_ok = True
-        out.append(VGroup(g, cap(2, MathTex(r"F'(0) = 1 - e", font_size=MS, color=FC_))))
-        # 4: hyperbola
-        c = mid(3)
-        fcen = c + np.array([0.4, 0, 0])
-        nn = np.radians(NU_MAX_H)
-        hp = [fcen + 0.35 * np.array([1.6 / (1 + 2 * np.cos(v)) * np.cos(v), 1.6 / (1 + 2 * np.cos(v)) * np.sin(v), 0])
-              for v in np.linspace(-nn + 0.05, nn - 0.05, 300)]
-        bx = (c[0] - 1.9, c[0] + 1.9, c[1] - 0.95, c[1] + 0.95)
-        g = VGroup(earth_disc(fcen, 0.18), *[polyline(r, SC_, 4) for r in clip_runs(hp, bx, 0.0)])
-        for x in g[1:]:
-            x.audit_ok = True
-        out.append(VGroup(g, cap(3, MathTex(r"M = e\sinh H - H", font_size=MS, color=MC_))))
-        # 5: f r0 + g v0
-        c = mid(4)
-        o = c + np.array([-1.2, -0.7, 0])
-        a1 = o + np.array([1.4, 0.2, 0])
-        a2 = a1 + np.array([0.6, 1.1, 0])
-        g = VGroup(arrow2(o, a1, WHITE, 5, 0.18), arrow2(a1, a2, SC_, 5, 0.18), arrow2(o, a2, EC_, 6, 0.2))
-        out.append(VGroup(g, cap(4, MathTex(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", font_size=MS, color=EC_))))
-        return out
-
-    def ch_recap(self):
-        h = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(h)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
-
-        txt = ("M is a clock that grows evenly with time. Kepler's equation links it to E, and E gives the position.")
-        with self.S(txt, cite="Vallado §2.2, pp. 45–48, Eqs. (2-4) to (2-6), (2-8), (2-11)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][1], color=MC_, scale_factor=1.1), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[1], scale=0.9), run_time=0.9)
-            self.at(t, t.duration - OVL)                    # next key block starts in the padding
-            txt = ("Newton finds E fast, from a safe start. Hyperbolas follow the same recipe, with hyperbolic "
-                   "functions.")
-            with self.S(txt, cite="Vallado §2.2.5, pp. 63–65, 74; §2.2.3, p. 57, Eq. (2-38)", tone="key") as t2:
-                T = self.sent_times(t2, txt, "key")
-                self.play(FadeIn(th[2], scale=0.9), run_time=0.9)
-                self.at(t2, max(0.0, T[1][0] - 0.3))
-                self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-                self.at(t2, t2.duration - OVL)
-                txt = "And f and g carry r zero and v zero forward, with a built in check."
-                with self.S(txt, cite="Vallado §2.3.1, pp. 83–84, Eqs. (2-58), (2-63)", tone="key") as t3:
-                    self.seq(t3, [(FadeIn(th[4], scale=0.9), 0.9)])
-
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=SC_),
-                     Text("D5, D6, D7  ·  gnclab check m03.L3", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
-        with self.S("Next, open the lesson notebook. Build your solver and your propagator, and run the lesson check. "
-                    "Then derive D five to D seven on paper.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def p_recap_7(self, t):
+        o, R = np.array([-3.2, -.3, 0]), 1.5
+        a = ValueTracker(0)
+        g = always_redraw(lambda: VGroup(self.globe(o, R, View(0, 90), a.get_value()), self.dish(tuple((o + (R + .1) * np.array([np.cos(a.get_value() + .5), np.sin(a.get_value() + .5), 0]))[:2]), a.get_value() + .5, .5)[1]))
+        self.show([FadeIn(g), FadeIn(sat(o + [1.9, 2.0, 0], 1.3, 2.3))], rt=.7)
+        self.add(g)
+        t.at("in a frame that stands still", FadeIn(T("the stars stand still", 3.5, 1.7, 38, GREY_A)))
+        t.at("the Earth turns under", FadeIn(T("the Earth turns", 3.5, .9, 44, VEC)), a.animate(rate_func=linear).set_value(1.6), rt=3)
+        t.at("a very good clock", FadeIn(T("we need a good clock", 3.5, -.1, 38)))
+        t.at("See you there", FadeIn(T("See you in lecture 4", 3.5, -1.6, 40, GREY_A)))
+        self.stop(g)

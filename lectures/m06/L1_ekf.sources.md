@@ -1,123 +1,83 @@
-# m06.L1 — Extended Kalman filter: claims table
+# m06.L1 Extended Kalman filter: claims table (v7)
 
-Lecture source: `lectures/m06/L1_ekf.py` (five ideas, each with a prediction
-pause or a quick check; recap as a picture montage; layout, helpers and
-colours from the approved M01 lectures and the M05 lectures).
+Lecture: `L1_ekf.py`, script: `L1_ekf.script.md` (113 passages, 39 with a source).
+v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
 
-Keys: **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
-Determination and Control*, Springer 2014. **Vallado** = D. A. Vallado,
-*Fundamentals of Astrodynamics and Applications*, 4th ed., Microcosm 2013
-(the narration says "the orbit book of Module three"; the voice mispronounces
-the name). **NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation
-Filter Best Practices", NASA/TP-2018-219822, 2018 (NTRS 20180003657; PDF in
-`$S/open/nfbp/`; the Editor's Preface is PDF page 13, printed page v).
-**Chen 2023** = Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman, "Kalman
-Filter Auto-tuning through Enforcing Chi-Squared Normalized Error
-Distributions with Bayesian Optimization", arXiv:2306.07225v1 (PDF in
-`$S/open/chen2023/`; printed page = PDF page). **Wang & Bao 2020** = S. Wang,
-Q. Bao, "Decorrelated Unbiased Converted Measurement for Bistatic Radar
-Tracking", arXiv:2004.00793v1 (downloaded in this session to
-`$S/open/wangbao2020/`; printed page = PDF page). **NumPy** = docstring of
-`numpy.arctan2`, NumPy 2.5.5 (the course venv), section "Returns".
-Pages are printed page numbers. "Page image" means that I read the passage
-or equation from a rendered image of the page, not from the text layer.
-Page images read in this session: M&C pp. 2, 258, 464, 465, 466, 467, 468,
-469; Vallado pp. 763, 764, 782; NFBP p. v (PDF 13); Chen 2023 pp. 6, 7;
-Wang & Bao 2020 pp. 1, 2. Text layer read: NFBP pp. v, 1 (Ch. 1 intro);
-Wang & Bao pp. 1–2; Chen 2023 §III (pp. 6–7); M&C pp. 2, 251, 258,
-462–469; Vallado pp. 763–765, 782, 801, 803.
+**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
+**Vallado** = D. A. Vallado, "Fundamentals of Astrodynamics and Applications", 4th ed., Microcosm 2013.
+**NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
+**Chen et al. 2023** = Z. Chen, H. Biggie, N. Ahmed, S. Julier, C. Heckman, "Kalman Filter Auto-tuning through Enforcing Chi-Squared Normalized Error Distributions with Bayesian Optimization", arXiv:2306.07225v1, 2023.
+**Wang & Bao 2020** = S. Wang, Q. Bao, "Decorrelated Unbiased Converted Measurement for Bistatic Radar Tracking", arXiv:2004.00793v1, 2020.
+**ADAC** = "Bremsweg berechnen: Mit dieser Formel geht's", www.adac.de, read 2026-12-25.
+**NumPy** = documentation of `numpy.arctan2`.
+Pages are printed page numbers. 
 
-**Notation (lesson versus sources).** The lecture follows the lesson
-`lessons/m06/L1_ekf.md`: z for the measurement (M&C: y), Q for the discrete
-process noise (M&C Eq. 12.131: Υ Q Υᵀ), F and H for the Jacobians, F
-evaluated at x̂⁺ and H at x̂⁻ (M&C Table 12.3: F ≡ ∂f/∂x at x̂ in the
-continuous propagation, H ≡ ∂h/∂x at x̂⁻), the discrete predict step of the
-lesson x̂⁻ = f(x̂⁺), P⁻ = F P⁺ Fᵀ + Q (M&C give the discrete linear form
-in Eqs. 12.129 and 12.131 and the continuous EKF propagation in Table
-12.3). Bearing = atan2(d_y, d_x), counter-clockwise from +x. NEES
-ε = eᵀP⁻¹e with e = x − x̂ (Chen 2023 Eq. 7). No disagreement between the
-lesson and the sources was found; the lesson's claim that the converted
-mean lies closer to the sensor is a computed result in the lecture (Wang &
-Bao state only that the polar-to-Cartesian conversion is biased).
+A passage without a row explains, asks or computes. Its numbers are listed below the table.
 
-**Examiner rule.** See the docstring of the lecture file. The lecture never
-shows a row of the range/bearing Jacobian or its numbers (D1, drills
-g_range_row, g_bearing_row); it says that one row lies along the line of
-sight and one across (as the lesson does) and leaves which is which to D1.
-It never shows an element of Q of the CV model (D2, drill g_cv_q). It never
-gives a wrapped bearing innovation in degrees (drill g_bearing_innovation).
-It never gives the conversion bias or a standard deviation of the banana as
-a number or formula (drills g_polar_mean_bias, g_polar_y_std): the
-histogram along the line of sight has no number ticks; only average NEES
-values appear. No scalar update with numbers (drill g_scalar_update). The
-"Check yourself" questions are not posed as quiz questions. Inside the file,
-Jacobians come from central differences and the reference Jacobian from
-mpmath's numerical derivative; Q comes from numerical quadrature.
+| passage | claim (paraphrase) | source |
+|---|---|---|
+| open.4 | The linear filter needs linear models. Many orbit and attitude problems are nonlinear. | M&C §12.3.7, p. 463; M&C §12.3.7.2, pp. 466–467 |
+| open.7 | NFBP: discovery and development of the EKF in the 1960s, Gemini and Apollo, well over one hundred Space Shuttle missions. M&C: applied with success to many nonlinear systems, though not exactly optimal. | NFBP, Editor's Preface, p. v; M&C §12.3.7.2, p. 467 |
+| bend.2 | The rule of thumb (speed / 10) × (speed / 10) = braking distance, with the example 50 km/h and 25 m. www.adac.de/verkehr/rund-um-den-fuehrerschein/erwerb/bremsweg-berechnen/. The 100 m are the same rule for 100 km/h. | ADAC, Bremsweg berechnen |
+| bend.7 | The probability density changes its form when it passes through nonlinear elements. The lopsided form is computed. | M&C §12.3.7.2, p. 467 |
+| bend.9 | Same source: the linear filter can't be used there. | M&C §12.3.7.2, pp. 466–467 |
+| tangent.7 | Linearized first-order Taylor series at the estimate. | M&C §12.3.7.2, p. 467 |
+| tangent.8 | The assumption: the true state is sufficiently close to the estimate. | M&C §12.3.7.2, p. 467 |
+| tangent.9 | The nominal values are replaced by the current estimates, so the gain is computed online and not in advance. | M&C §12.3.7.2, p. 467 |
+| tangent.10 | Repeats tangent.7 and tangent.9. | M&C §12.3.7.2, p. 467 |
+| roads.2 | F and H are the partial derivatives of f and h at the estimate. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| roads.6 | Full nonlinear model for the propagation, linear covariance equations. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| roads.7 | Table 12.3 gives the propagation in continuous time. The discrete covariance is Eq. (12.131), with the noise matrix of the lesson, Q, for Υ Q Υᵀ. | M&C §12.3.7.2, p. 467, Table 12.3; M&C §12.3.7.1, p. 466, Eq. (12.131) |
+| roads.8 | The residual y − h(x̂⁻). The lesson writes z and ν. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| roads.9 | Gain and update of the state. | M&C §12.3.7.1, p. 464, Eq. (12.126); M&C §12.3.7.2, p. 467, Table 12.3 |
+| roads.10 | The EKF uses the same covariance equations as the linear filter. | M&C §12.3.7.2, p. 467 |
+| roads.11 | Linear f and h: Table 12.3 becomes Table 12.1. Checked with numbers. | M&C §12.3.7.1, p. 465, Table 12.1; M&C §12.3.7.2, p. 467 |
+| roads.12 | Repeats roads.6. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| radar.5 | numpy.arctan2: angle in the correct quadrant from the signs of both arguments. | NumPy arctan2 |
+| radar.9 | Conversion of a spectral density to a discrete covariance. | M&C §6.2.4, p. 258, Eq. (6.84) |
+| slopes.2 | H is the matrix of the partial derivatives of h. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| slopes.8 | Central differencing: positive and negative deviation from the nominal state, divided by 2δ. | Vallado §10.4.1, pp. 763–764, Eq. (10-17) |
+| slopes.9 | More accurate, but twelve trajectories and not six for a state of six numbers. | Vallado §10.4.1, p. 764, Eq. (10-17) |
+| slopes.13 | Repeats slopes.8. The several step sizes are an instruction of the lesson. | Vallado §10.4.1, p. 764, Eq. (10-17) |
+| clock.3 | numpy.arctan2 returns angles in the interval from −π to π. | NumPy arctan2 |
+| voyage.6 | NEES, its mean (the number of states), and the average over Monte Carlo runs at each step. | Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (7)–(14) |
+| voyage.7 | Consistent if the average stays inside the bounds with the given probability. | Chen et al. 2023, §III.A–B, pp. 6–7, Eqs. (11)–(14) |
+| voyage.10 | Repeats tangent.8. | M&C §12.3.7.2, p. 467 |
+| banana.7 | The second-order part of the expansion shows that the conversion from polar to Cartesian coordinates is biased. The paper derives it for a bistatic radar, and names the monostatic case as the known one. The direction (closer) is computed. | Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8) |
+| banana.8 | Covariance too small compared to the real error: overconfident. The values are computed. | Chen et al. 2023, §III.B, p. 7 |
+| banana.10 | "How accurate is the linearized model?" | M&C §12.3.7.4, p. 469 |
+| sure.6 | Large state errors and very precise measurements: the covariance falls faster than the real error, and the filter begins to ignore new measurements. Shuttle, early seventies. | NFBP §4.1, pp. 33–34 |
+| sure.7 | Lear's method: U = β H P Hᵀ is added to the innovation covariance. Shuttle: β = 0.2 while the root of the trace of the position covariance is above 1,000 m. | NFBP §4.3.3, p. 39, Eq. (4.36) |
+| sure.9 | Joseph form, valid for any gain. Numerical errors can make the covariance non-positive definite. | M&C §12.3.7.1, pp. 464–465, Eqs. (12.124) and (12.127); M&C §12.3.7.4, p. 468 |
+| sure.10 | The EKF does not have the guaranteed convergence of the linear Kalman filter. The threat of divergence made attitude control engineers slow to adopt it. | M&C Ch. 1, p. 2 |
+| sure.11 | Gemini and Apollo, Shuttle, robotic missions, "without a failure ever attributed to an EKF". That the reason is careful testing is a summary of the purpose of that document. | NFBP, Editor's Preface, p. v |
+| recap.1 | Repeats tangent.7. | M&C §12.3.7.2, p. 467 |
+| recap.2 | Repeats roads.6. | M&C §12.3.7.2, p. 467, Table 12.3 |
+| recap.3 | Repeats slopes.8. | Vallado §10.4.1, p. 764, Eq. (10-17) |
+| recap.4 | Repeats banana.10. | M&C §12.3.7.4, p. 469 |
 
-| # | claim (paraphrase) | source + location | how checked |
-|---|---|---|---|
-| 1 | Narration and card: "dozens of missions in the Gemini and Apollo era". NASA navigators designed and operated EKFs for dozens of Gemini/Apollo-era missions, well over one hundred Space Shuttle missions and numerous robotic missions, without a failure ever attributed to an EKF. | NFBP, Editor's Preface, p. v | page image (PDF p. 13) |
-| 2 | The EKF does not have the guaranteed convergence of the linear Kalman filter; the threat of divergence made attitude control engineers initially slow to adopt it. | M&C Ch. 1, p. 2 | page image |
-| 3 | Recap of M05 L4: NEES = error in units of the covariance; averaged over Monte Carlo runs it must stay inside the χ² bounds; above the upper bound the filter is optimistic (overconfident). | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7), (11)–(14) | page images; thumbnails computed (χ² samples) |
-| 4 | A large class of orbit and attitude estimation problems involve nonlinear models; the probability density is altered as it passes through nonlinear elements. "Lopsided, no longer a bell" describes the computed histogram of y = x². | M&C §12.3.7.2, pp. 466–467 | page images; numeric (skewness asserted) |
-| 5 | The EKF assumes the true state is sufficiently close to the estimate; the error dynamics are then represented by a linearized first-order Taylor series. | M&C §12.3.7.2, p. 467 | page image |
-| 6 | The slopes are the Jacobians: F = ∂f/∂x at the estimate, H = ∂h/∂x at the predicted state x̂⁻. | M&C §12.3.7.2, p. 467, Table 12.3 | page image |
-| 7 | The mean goes through f and h (full nonlinear model for propagation, residual y − h(x̂⁻)); the covariance uses F and H with the same propagation/update equations as the linear filter. Table: x̂⁻ = f(x̂⁺), P⁻ = FP⁺Fᵀ + Q, ν = z − h(x̂⁻), x̂⁺ = x̂⁻ + Kν, S = HP⁻Hᵀ + R, K = P⁻HᵀS⁻¹; the gain K = P⁻HᵀS⁻¹ (Eq. 12.126) also contains H, so the narration says "the covariance and the gain use the Jacobians" (column header "covariance and gain: F and H"). | M&C §12.3.7.2, p. 467, Table 12.3 and text; §12.3.7.1, p. 466, Eq. (12.131); p. 464, Eq. (12.126) | page images |
-| 8 | Plain words: the estimate rides the curve, its uncertainty the tangent line. | restates row 7 | — |
-| 9 | Joseph form P⁺ = (I − KH)P⁻(I − KH)ᵀ + KRKᵀ is valid for any gain; with the optimal gain it reduces to (I − KH)P⁻; it can be used when numerical instabilities are a concern; numerical instabilities can make the covariance non-positive definite and the Joseph form helps. | M&C §12.3.7.1, p. 464, Eq. (12.124); p. 465, Eq. (12.127) and text; §12.3.7.4, p. 468 | page images |
-| 9a | Square root methods guarantee positive definiteness, but typically require 50–150 % more computational time than the standard Kalman filter. | M&C §12.3.7.4, p. 469 | page image |
-| 10 | Quick check answer: with linear f and h the EKF is the linear Kalman filter; each Jacobian is the model matrix. | M&C §12.3.7.1, p. 465, Table 12.1 versus §12.3.7.2, p. 467, Table 12.3 and "same covariance propagation and update equations" | page images; numeric (central-difference Jacobian of Φx equals Φ, asserted) |
-| 11 | Key: the EKF is the linear filter run on tangent lines; the nominal values are replaced by the current estimates. | M&C §12.3.7.2, p. 467 | page image |
-| 12 | The range/bearing example, state, h(x) and the notebook target's z = (670.8 m, 153.4°). | course example (lesson m06 L1); numbers computed | numeric (asserted) |
-| 13 | H has one row along the line of sight and one across (which is which: D1). | lesson m06 L1 "Jacobians"; computed with central differences (asserted, not shown) | numeric |
-| 14 | The CV model is linear, so F is exact. | computed (Jacobian of Φx = Φ, asserted) | numeric |
-| 15 | Velocity noise reaches the position during one step; the one-step cloud matches the Q integral; Q is not zero in the position rows; derive the entry (D2). | M&C §6.2.4, p. 258, Eq. (6.84) (conversion of a spectral density to a discrete covariance); simulation computed | page image; numeric (sample covariance vs quadrature asserted) |
-| 16 | Central differencing: perturb each state by +δ and −δ, divide the difference by 2δ. | Vallado §10.4.1, p. 764, Eq. (10-17) | page image |
-| 17 | Orbit determination finds partial derivatives (and H) by finite differencing; central differencing is more accurate but needs more computation (more trajectories/function calls) than the one-sided form; for a six-parameter state the book needs twelve trajectories. | Vallado §10.4.1, pp. 763–764, Eq. (10-17); §10.6, p. 782 | page images |
-| 18 | Computed: error of central differences falls with smaller steps down to about 2 mm, then grows again; the one-sided difference never gets as close. | computed at the notebook state, reference Jacobian from mpmath (40 digits) | numeric (asserted) |
-| 19 | Key: trust a hand-derived Jacobian only when central differences agree, over several step sizes. | Vallado §10.4.1, p. 764, Eq. (10-17); "several step sizes" = lesson instruction | page image |
-| 20 | atan2 returns angles in [−π, π]. | NumPy 2.5.5 `arctan2` docstring, "Returns" | text (docstring) |
-| 21 | Computed: the bearing of a target crossing the −x axis jumps from +π to −π. | computed | numeric (asserted) |
-| 22 | Computed: raw innovation almost −2π; one update with it moves the estimate about 3 km; wrapped into [−π, π) the update lands next to the truth. | computed (EKF update with central-difference H) | numeric (asserted) |
-| 23 | Key: wrap every angle innovation (instruction). | lesson m06 L1 "Angles need wrapping" (instruction) | — |
-| 24 | EKF assumption restated (true state close enough to the estimate for the linear approximation). | M&C §12.3.7.2, p. 467 | page image |
-| 25 | Computed: 1° bearing error → thin cloud, the straight ellipse fits; 15° → the cloud bends into an arc. | computed (300 samples) | numeric (asserted) |
-| 26 | The cloud mean lies closer to the sensor (computed); converting polar measurements to Cartesian is biased; the first-order expansion shows no bias, the second-order term does. | Wang & Bao 2020, §III.A, p. 2, Eqs. (7)–(8) and text (monostatic polar-to-Cartesian bias named there) | page image; numeric (mean asserted) |
-| 27 | Computed: along the line of sight the ellipse is 20 m thick (2σ), the cloud spreads far toward the sensor; P is too small there, so the filter is overconfident. | computed; "overconfident" = covariance too small relative to the true error (Chen 2023 §III.B, p. 7) | numeric (asserted) |
-| 28 | NEES of the 300 samples against the ellipse: about 1.8 (inside the 99 % band) at 1°, about 120 at 15°. | Chen 2023 §III.A–B, pp. 6–7, Eqs. (7), (11), (12), (14); values computed | page images; numeric (asserted) |
-| 29 | Key: the straight ellipse cannot follow the curved cloud; its mean is off and, along the line of sight, its P is too small (computed: across the line of sight the linearized std 261.8 m exceeds the true 253.1 m, so the restriction is needed); ask how accurate the linearized model is. | M&C §12.3.7.4, p. 469 | page image |
-| 29a | Attitude example: the quaternion kinematic model loses normalization in a straightforward linearization ("later in this module you meet it again" = lesson m06 L4 (MEKF)). | M&C §12.3.7.4, p. 469 | page image |
-| 30 | Recap keys: rows 7, 17, 23, 26–28. | as those rows | — |
+## Numbers computed for the lecture
 
-## Computed on screen (no citation needed)
+| where | numbers | from |
+|---|---|---|
+| bend.4, bend.8 | speeds with σ = 2 km/h and 15 km/h around 50 km/h: average distance 25.0 m and 27.2 m | mean of (v/10)² = 25 + σ²/100, and 10,000 samples |
+| tangent.3 to tangent.6 | tangent at 50 km/h: slope 1 m per km/h. 52 km/h: 27 m and 27.04 m. 80 km/h: 55 m and 64 m | (v/10)² |
+| radar.2 to radar.4 | ship at (−600 m, 300 m): 670.8 m, 153.4° | right triangle |
+| radar.7 | 0.5° at 671 m: 5.9 m | arc length |
+| slopes.10, slopes.12 | error of the slope: 2·10⁻³ (100 m), 2·10⁻⁷ (1 m), 3·10⁻¹¹ (1 cm), best near 1 mm, worse again below | central differences against a derivative with 40 digits |
+| clock.6, clock.10 | ship from (−600 m, 200 m) with (1, −5) m/s: without the wrap the error goes from 3.3 m to 960 m in one step and to 1.9 km at most. With the wrap it stays below 10 m after the start | simulation, fixed seed |
+| clock.5, clock.11 | in 100 tries without the wrap the filter jumps in a bit more than half of them, whenever the prediction and the echo lie on different sides of the line | simulation, fixed seeds |
+| voyage.3, voyage.4 | σ after 10 s: 2.9 m and 0.64 m/s | covariance equations: Δt = 1 s, q = 0.05 m²/s³, σ = 5 m and 0.5°, P₀ = diag(50², 50², 5², 5²) |
+| voyage.7, voyage.8 | average NEES of 100 runs, over 120 steps: 4.0. At the first echo 5.6. 95 % band 3.46 to 4.57, 114 of 120 steps inside, the first three above | simulation, fixed seeds, χ² distribution |
+| banana.3, banana.8 | 300 samples at 1,000 m, 10 m, measured with the linearized covariance: 2.0 for 1°, 32 for 15° | simulation, fixed seed |
+| sure.3 | first echo with σ = 1 m and 0.5° at 1,000 m after a guess with σ = 100 m: the filter says 1.3 m along the line of sight, the real error is 8.4 m | 4,000 simulations |
+| sure.5 | circle of 1,000 m and its tangent, 100 m to the side: 5.0 m apart | geometry |
+| sure.8 | the same with 20 % underweighting: 17 m and 18 m | 4,000 simulations |
 
-- Recap thumbnails of M05 L4: averages of 100 χ²(2) values per step (consistent) and four times that
-  (overconfident) against the lesson's 95 % band [1.63, 2.41] (asserted).
-- x ~ N(1, 0.45²) through y = x²: histogram of 20 000 samples, peak left of f(mean), skewness > 0.8 (asserted).
-- Tangent of x² at x̂ = 1: slope 2 (asserted by a central difference).
-- Notebook target x = (−600, 300, 10, −2), sensor at the origin: r = 670.8 m, θ = 153.4° (asserted).
-- One CV step (Δt = 1 s, q = 1): 600 simulated runs (400 substeps) against the quadrature of the Q
-  integral; the 2σ ellipse is drawn without numbers (asserted to match).
-- Central and one-sided difference errors for ε from 10² m to 10⁻¹² m; best central step 1.8 mm ("about
-  2 mm"), central minimum more than 100 times smaller than the one-sided minimum (asserted).
-- Target from (−600, 250) m with velocity (2, −5) m/s: bearing jumps at t = 50 s (asserted).
-- Prediction (−500, 30), truth (−500, −30), P⁻ = diag(20², 20², 2², 2²), R = diag(5², (0.5°)²): raw
-  innovation −2π + 0.12 rad, jump 2.9 km ("about 3 km"); wrapped update within 10 m of the truth
-  (asserted).
-- One fix, r = 1000 m ± 5 m, bearing σ 1° and 15°, 300 samples: average NEES 1.80 inside the 99 % band
-  [1.72, 2.31]; 119 ("about 120") at 15° (asserted). 2σ thickness of the ellipse along the line of sight
-  20 m (asserted).
+## Pictures
 
-## On-screen formulas and where they were checked
+Sketches without data: the fog and the pulses in open.1, the curve of tangent.7 and tangent.9, the sector in radar.7 (the angle is drawn larger), the diverging path in sure.10, the two clouds in banana.10. In sure.5 the circle is drawn with a smaller radius, so that the bend can be seen.
 
-| on screen | checked against |
-|---|---|
-| `ε = eᵀP⁻¹e` (recap) | Chen 2023 p. 6, Eq. (7) |
-| `F = ∂f/∂x |x̂⁺`, `H = ∂h/∂x |x̂⁻` | M&C p. 467, Table 12.3 (F at x̂; lesson: x̂⁺) |
-| table: `x̂⁻ = f(x̂⁺)`, `P⁻ = FP⁺Fᵀ + Q`, `ν = z − h(x̂⁻)`, `x̂⁺ = x̂⁻ + Kν`, `S = HP⁻Hᵀ + R`, `K = P⁻HᵀS⁻¹` | M&C p. 467, Table 12.3; p. 466, Eq. (12.131); p. 464, Eq. (12.126) |
-| `P⁺ = (I − KH)P⁻(I − KH)ᵀ + KRKᵀ`; optimal K: `P⁺ = (I − KH)P⁻` | M&C p. 464, Eq. (12.124); p. 465, Eq. (12.127) |
-| `∂(Φx)/∂x = Φ`, `∂(Hx)/∂x = H` | M&C Tables 12.1 and 12.3; numeric |
-| `x = [p_x, p_y, v_x, v_y]`, `h(x) = [√(d_x² + d_y²); atan2(d_y, d_x)]`, `d = p − s` | lesson m06 L1 (course example) |
-| `Q = ∫₀^Δt Φ(s) G q Gᵀ Φ(s)ᵀ ds` | M&C p. 258, Eq. (6.84) (G Q Gᵀ with the spectral density q) |
-| `∂h/∂x_j ≈ [h(x + εe_j) − h(x − εe_j)] / (2ε)` | Vallado p. 764, Eq. (10-17) |
-| `ν_θ = z_θ − h_θ(x̂⁻) = ?`, `≈ −2π`, `wrap into [−π, π)` | computed; lesson instruction |
+## Not shown on purpose
+
+A row of the range and bearing Jacobian, its numbers, or which of the two arrows belongs to which row (D1). An element of the Q of the constant velocity model (D2). A wrapped innovation in degrees. The size of the bias or the spread of the banana. A scalar update with numbers. The reason why the bounds change their shape while the ship passes (the question of the notebook).

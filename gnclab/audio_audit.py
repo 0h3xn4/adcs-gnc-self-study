@@ -122,7 +122,11 @@ def _cardinal(w: list[str], i: int) -> tuple[int, int] | None:
             # "four hundred and one", but not "nineteen hundred and twenty one hundred"
             k = j + 1
             tail = _two_digit(w, k) or ((_UNITS[w[k]], k + 1) if k < n and w[k] in _UNITS else None)
-            if tail is None or (tail[1] < n and w[tail[1]] in ("hundred", *_SCALE)):
+            follows = w[tail[1]] if tail and tail[1] < n else ""
+            if last == "hundred" and cur < 1000 and _SCALE.get(follows, scale_max) < scale_max:
+                last, j = "hundred", k             # "eight hundred and seventy six thousand"
+                continue
+            if tail is None or follows in ("hundred", *_SCALE):
                 break
             last = "scale"
         else:

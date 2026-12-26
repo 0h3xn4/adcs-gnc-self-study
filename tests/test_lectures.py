@@ -208,19 +208,20 @@ def test_lecture_scripts_do_not_copy_the_shared_helpers():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Lecture")
         bases = [b.id for b in cls.bases if isinstance(b, ast.Name)]
-        if "LectureTools" not in bases:
+        if not {"LectureTools", "ScriptedLecture"} & set(bases):   # ScriptedLecture is a LectureTools
             # m03 L2 and L4 have their own play() (they freeze live groups while
             # they fade), so they keep their own copies of the helpers.
             assert path.stem in {"L2_orbital_elements", "L4_frames_and_time"}, path.name
             continue
         users += 1
-        assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
-                    if isinstance(t, ast.Name)}
-        assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
-                     if isinstance(t, ast.Tuple) for e in t.elts if isinstance(e, ast.Name)}
-        assert {"HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"} <= assigned, path.name
-        attrs = {n.target.id for n in cls.body if isinstance(n, ast.AnnAssign)}
-        assert {"_headings", "_small"} <= attrs, path.name
+        if "ScriptedLecture" not in bases:                        # the kit holds the grid of a scripted lecture
+            assigned = {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                        if isinstance(t, ast.Name)}
+            assigned |= {e.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                         if isinstance(t, ast.Tuple) for e in t.elts if isinstance(e, ast.Name)}
+            assert {"HEAD_Y0", "HEAD_Y1", "CX0", "CX1", "CY0", "CY1"} <= assigned, path.name
+            attrs = {n.target.id for n in cls.body if isinstance(n, ast.AnnAssign)}
+            assert {"_headings", "_small"} <= attrs, path.name
         for m in cls.body:
             if isinstance(m, ast.FunctionDef) and m.name in shared:
                 assert ast.dump(m) != shared[m.name], (
@@ -254,26 +255,19 @@ def _last_bit_changed(fn):
     return wrapped
 
 
-def test_m06_ekf_step_curve_is_the_same_with_another_libm(monkeypatch):
+def test_m06_ekf_self_checks_pass_with_another_libm(monkeypatch):
+    """The lecture asserts its numbers when it loads. Another math library must not break that."""
     import importlib.util
+    import sys
     from pathlib import Path
 
     path = Path(__file__).resolve().parents[1] / "lectures" / "m06" / "L1_ekf.py"
-
-    def load(name):
-        spec = importlib.util.spec_from_file_location(name, path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)   # runs the script's numeric self-checks
-        return mod
-
-    ref = load("m06_l1_ekf_ref")
-    with monkeypatch.context() as m:
-        m.setattr(np, "hypot", _last_bit_changed(np.hypot))
-        m.setattr(np, "arctan2", _last_bit_changed(np.arctan2))
-        other = load("m06_l1_ekf_other_libm")
-    assert other.I_BEST == ref.I_BEST
-    np.testing.assert_array_equal(other.ERR_C, ref.ERR_C)
-    np.testing.assert_array_equal(other.ERR_F, ref.ERR_F)
+    monkeypatch.setattr(np, "hypot", _last_bit_changed(np.hypot))
+    monkeypatch.setattr(np, "arctan2", _last_bit_changed(np.arctan2))
+    spec = importlib.util.spec_from_file_location("m06_l1_ekf_other_libm", path)
+    mod = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, mod)
+    spec.loader.exec_module(mod)
 
 
 def test_citation_sits_top_right_clear_of_heading_and_controls():

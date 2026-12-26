@@ -1,8 +1,13 @@
 # Lectures (video)
 
-One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene built on
-`gnclab/lecture_anim.py`. Next to each scene:
+One lecture per lesson: `lectures/mNN/LN_<slug>.py`, a Manim scene. The
+standard for content, length and style is `pipeline/LECTURE_BRIEF.md`.
 
+Every lecture has a script file and is built on `gnclab/lecture_kit.py`, which
+uses `gnclab/lecture_anim.py`. Next to each scene:
+
+- `LN_<slug>.script.md`: the narration, passage by passage,
+  with the source of each claim. Format: `gnclab/lecture_script.py`.
 - `LN_<slug>.sources.md`: every technical claim with its source.
 - `LN_<slug>.verification.md`: the independent check of those claims.
 
@@ -36,6 +41,41 @@ Needs ffmpeg, a LaTeX installation (for Manim) and Python ≥ 3.11.
 ```bash
 pip install -e ".[lectures]"
 ```
+
+### Narration pack
+
+The renderer runs no voice model. It reads a narration
+pack: one audio file per passage and the time of every word
+(`gnclab/narration.py`). `lectures/pipeline/narrate.py` makes the pack:
+
+```bash
+python lectures/pipeline/narrate.py lectures/m01/L1_frames_and_dcms.script.md
+```
+
+Chatterbox Turbo (`lectures/pipeline/voice_model.py`) reads whole passages. It
+follows a short sample of the narrator, who agreed to it: voice, intonation,
+pace and pauses. The voice file is private and not part of this repository.
+A recogniser checks the sounds of every sentence against the script
+(`phones.py`); a sentence with a problem is read again, and the best take
+stays. What remains is listed in `report.txt` next to the pack.
+
+`lectures/pipeline/listen.py` then listens for the words, on any computer.
+`narrate.py --listened RESULT.jsonl` speaks the sentences again that it did
+not understand.
+
+The voice file and all recordings are personal data. They stay in private
+storage and never go into this repository.
+
+Preview without sound, in a few minutes (contact sheets and findings):
+
+```bash
+python lectures/pipeline/preview.py lectures/m01/L1_frames_and_dcms.py /tmp/preview --only open turn.3
+```
+
+### Voice model in the renderer (not used by the current lectures)
+
+Lectures before December 2026 were spoken during the render. The code is
+still there for a scene without a script file.
 
 Voice (default, `GNCLAB_TTS=phonon`): Phonon 31M by Gradium (Apache-2.0),
 voice "Preston" (US English). It runs through the `ptts` command-line tool in
@@ -116,9 +156,9 @@ means a problem. Fix the script wording or the lexicon in
 
 ## Credits
 
-Narration voice: Phonon 31M (gradium/phonon-31m-en) by Gradium, Apache-2.0,
-voice "Preston" from gradium/phonon-voices, run with `ptts`. Earlier backends:
+Narration: Kokoro-82M by hexgrad (Apache-2.0) and Chatterbox Turbo by
+Resemble AI (MIT), ONNX exports. Earlier backends: Phonon 31M
+(gradium/phonon-31m-en) by Gradium (Apache-2.0), voice "Preston";
 Qwen3-TTS-12Hz-1.7B-CustomVoice by the Qwen team, Alibaba Cloud (Apache-2.0).
-Fallback voice: Kokoro-82M by hexgrad (Apache-2.0), ONNX
-export by onnx-community. Speech check: faster-whisper with Whisper small.en
+Speech check: faster-whisper with Whisper small.en
 (MIT).

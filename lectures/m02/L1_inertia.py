@@ -1,1234 +1,1458 @@
-"""m02.L1 - Inertia: composite bodies and principal axes (animated lecture).
+"""m02.L1 - Inertia: the pictures.
 
-Built on the approved M01 lectures (same layout grid, helpers and colours):
+The words are in L1_inertia.script.md. Each method ``p_<chapter>_<n>`` draws
+one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+Examiner rule: this lecture does not show the closed form of the principal
+moments of a 2x2 block (derivation D2), a cylinder or box formula (D1, graded
+inertia_box), the short cut for two parts (drill), the proof of the parallel
+axis theorem, the repair of a left-handed frame, or why the triangle test needs
+the principal moments (exercises of the lesson).
 
-Rules kept by the code (as in M01 L1-L3):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the
-  narration uses (asserted below);
-- after every animation a layout check reports content outside the grid,
-  text below the phone minimum sizes and lines thinner than 4.
-
-Examiner rule: this lecture does not show the closed-form eigenvalues of a
-2x2 block (derivation D2), any cylinder moment or the end-face shift of D1,
-the two-part "reduced mass" shortcut of the composite drill, any box-inertia
-formula (graded function inertia_box), the fix that makes the eigenvector frame
-right-handed (lesson exercise), the proof of the parallel-axis theorem (lesson
-exercise) or why the validity test needs the principal moments (lesson
-exercise). It names them instead. The part inertias are given as numbers.
-
-Course conventions (lesson L1 and M&C; M&C write J for the inertia, the course
-writes I): H = I omega about the centre of mass; I = sum m (|rho|^2 I3 - rho rho^T);
-I_O = I_cm + m (|r|^2 I3 - r r^T); I_B = A_BN I_N A_BN^T (passive A_BN);
-A_PB I_B A_PB^T = diag(I1, I2, I3), rows of A_PB = principal axes in B,
-ascending I1 <= I2 <= I3. Every cited narration block is listed in
-L1_inertia.sources.md.
+Conventions: I_B = A_BN I_N A_BN^T, H = I omega about the centre of mass,
+principal moments in ascending order. M&C write J for the inertia.
+Sources: L1_inertia.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
 
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map, matrix_tex)
-
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_kit import *
 
 
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-GREYN = GREY_B                    # reference axes
-C1, C2, C3 = RED, GREEN, BLUE     # body axes 1, 2, 3 (when two frames are shown)
-OM = YELLOW                       # omega
-HC = "#58c4dd"                    # angular momentum H (the course's BLUE accent)
-CMC = GREEN                       # centre of mass marker
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-
-
-# ----------------------------------------------------------------------------
-# math (numpy only)
-# ----------------------------------------------------------------------------
-
-def inertia_points(ms, rhos):
-    """M&C Eq. (3.64): sum m (|rho|^2 I3 - rho rho^T)."""
-    return sum(m * ((r @ r) * np.eye(3) - np.outer(r, r)) for m, r in zip(ms, np.asarray(rhos, float)))
+# ---------------------------------------------------------------------------- numbers
+def I_of(pts, m):
+    """The definition, M&C Eq. (3.64)."""
+    return sum(w * ((p @ p) * np.eye(3) - np.outer(p, p)) for p, w in zip(np.atleast_2d(np.asarray(pts, float)), np.broadcast_to(m, len(np.atleast_2d(pts)))))
 
 
 def shift(m, r):
-    """The parallel-axis term of M&C Eq. (3.67)."""
     r = np.asarray(r, float)
     return m * ((r @ r) * np.eye(3) - np.outer(r, r))
 
 
-def R1(a):
-    c, s = np.cos(a), np.sin(a)
-    return np.array([[1, 0, 0], [0, c, s], [0, -s, c]], float)
+# chair: 2 x 2 kg at 0.8 m and at 0.2 m
+assert np.isclose(4 * .8 ** 2, 2.56) and np.isclose(4 * .2 ** 2, .16) and np.isclose(2.56 / .16, 16)
+# dumbbell: 2 kg at +-(1, 0.5, 0)
+RHO = np.array([1, .5, 0])
+I_D = I_of([RHO, -RHO], 2)
+assert np.allclose(I_D, [[1, -2, 0], [-2, 4, 0], [0, 0, 5]])
+H1 = I_D @ [1, 0, 0]
+assert np.allclose(H1, sum(2 * np.cross(p, np.cross([1, 0, 0], p)) for p in (RHO, -RHO))) and abs(H1 @ RHO) < 1e-12
+ANG1 = np.degrees(np.arccos(unit(H1)[0]))
+assert round(ANG1) == 63 and np.allclose(np.cross([1, 0, 0], RHO), [0, 0, .5])       # 0.5 m/s, towards the viewer
+# bus and panel
+M1, I1, M2, I2, RP = 100., np.diag([40., 30, 35]), 20., np.diag([1.6, .2, 1.8]), np.array([0, 2.4, .6])
+assert np.isclose(2.4 ** 2 + .6 ** 2, 6.12) and np.isclose(shift(M2, RP)[0, 0], 122.4) and np.isclose((I2 + shift(M2, RP))[0, 0], 124)
+CM = M2 * RP / (M1 + M2)
+D1, D2 = -CM, RP - CM
+assert np.allclose(CM, [0, .4, .1]) and np.allclose(D2, [0, 2, .5]) and np.allclose(D1, [0, -.4, -.1])
+assert np.isclose(shift(M2, D2)[0, 0], 85) and np.isclose(shift(M1, D1)[0, 0], 17)
+I_S = I1 + shift(M1, D1) + I2 + shift(M2, D2)
+assert np.allclose(I_S, [[143.6, 0, 0], [0, 36.2, -24], [0, -24, 132.8]]) and round(100 * (1.6 + 85) / 143.6) == 60
 
 
-def r1(x, nd=1):
-    return float(np.round(x, nd)) + 0.0
+def cloud(m, diag, c):
+    """Six point masses with the moments diag about their centre c."""
+    s = (sum(diag) / 2 - np.asarray(diag)) / m                   # mean squares of the coordinates
+    return [np.asarray(c) + sg * np.sqrt(3 * s[k]) * np.eye(3)[k] for k in range(3) for sg in (1, -1)], m / 6
 
 
-# chapter 1: a dumbbell, 2 kg at +rho and -rho, rho = (1, 0.5, 0) m
-M_DB = 2.0
-RHO = np.array([1.0, 0.5, 0.0])
-I_DB = inertia_points([M_DB, M_DB], [RHO, -RHO])
-assert np.allclose(I_DB, [[1, -2, 0], [-2, 4, 0], [0, 0, 5]])
-assert np.isclose(I_DB[0, 0], 2 * M_DB * RHO[1] ** 2) and np.isclose(I_DB[1, 1], 2 * M_DB * RHO[0] ** 2)  # m * distance^2
-assert (abs(RHO[1]), abs(RHO[0])) == (0.5, 1.0)                     # distances from b1 and from b2
-W1, W2 = np.array([1.0, 0, 0]), np.array([0, 1.0, 0])
-H1, H2 = I_DB @ W1, I_DB @ W2
-assert np.allclose(H1, [1, -2, 0]) and np.allclose(H2, [-2, 4, 0])
-assert abs(np.cross(H1, W1)[2]) > 1 and abs(np.cross(H2, W2)[2]) > 1   # not parallel
-
-# chapter 2: bus + panel (part inertias given as numbers, about each part's own CM, bus axes)
-M_BUS, I_BUS = 100.0, np.diag([40.0, 30.0, 35.0])
-M_PAN, I_PAN = 20.0, np.diag([1.6, 0.2, 1.8])
-R_PAN = np.array([0.0, 2.4, 0.6])                                    # panel CM from the bus CM (m)
-M_TOT = M_BUS + M_PAN
-R_CM = (M_BUS * np.zeros(3) + M_PAN * R_PAN) / M_TOT                 # M&C Eq. (3.54)
-assert np.allclose(R_CM, [0, 0.4, 0.1])
-I_PAN_O = I_PAN + shift(M_PAN, R_PAN)                                # panel about the bus CM (Eq. 3.67)
-assert (r1(I_PAN[0, 0]), r1(I_PAN_O[0, 0])) == (1.6, 124.0)
-assert np.isclose(I_PAN_O[0, 0] - I_PAN[0, 0], M_PAN * (R_PAN[1] ** 2 + R_PAN[2] ** 2))
-assert all(shift(M_PAN, R_PAN)[k, k] >= 0 for k in range(3))
-I_SC = I_BUS + shift(M_BUS, np.zeros(3) - R_CM) + I_PAN + shift(M_PAN, R_PAN - R_CM)   # Eq. (3.68)
-assert np.allclose(np.round(I_SC, 1), [[143.6, 0, 0], [0, 36.2, -24.0], [0, -24.0, 132.8]])
-# independent check: the same inertia from point clouds (no parallel-axis theorem)
-_rng = np.random.default_rng(1)
+_p1, _m1 = cloud(M1, np.diag(I1), D1)
+_p2, _m2 = cloud(M2, np.diag(I2), D2)
+assert np.allclose(I_of(_p1, _m1) + I_of(_p2, _m2), I_S)         # the second way, without a shift
+W_S, V_S = np.linalg.eigh(I_S)
+assert np.allclose(np.round(W_S, 1), [30.6, 138.4, 143.6]) and np.linalg.det(V_S) < 0
+TILT = np.degrees(np.arctan(V_S[2, 0] / V_S[1, 0]))
+assert r2(TILT, 1) == 13.2 and round(2 * TILT) == 26
+assert np.allclose(np.linalg.eigvalsh(I_S * np.where(np.eye(3) > 0, 1, -1)), W_S)          # wrong signs: the same moments
+assert round(W_S[0] + W_S[1]) == 169 and 143.6 < 169
 
 
-def _cloud(m, I_diag, center, n=4000):
-    """A symmetric point cloud with the given mass and principal moments about its CM."""
-    a = np.array(I_diag, float)
-    s2 = (a.sum() / 2 - a) / m                                        # second moments sum m x_k^2 = m s2_k
-    P = _rng.normal(size=(n, 3))
-    P = np.vstack([P, -P])                                            # zero mean
-    C = (P.T @ P) / len(P)
-    P = P @ np.linalg.inv(np.linalg.cholesky(C)).T                    # whitened: identity covariance
-    P = P * np.sqrt(s2)                                               # sum m x_k x_l = m s2_k delta_kl
-    return np.full(len(P), m / len(P)), P + center
+def Hdir(a):
+    """Direction (deg) of H in the plane of axes 2 and 3 when omega points at the angle a from axis 2."""
+    h = I_S[1:, 1:] @ [np.cos(a * D), np.sin(a * D)]
+    return np.degrees(np.arctan2(h[1], h[0]))
 
 
-_mb, _pb = _cloud(M_BUS, np.diag(I_BUS), np.zeros(3))
-_mp, _pp = _cloud(M_PAN, np.diag(I_PAN), R_PAN)
-_ms, _ps = np.concatenate([_mb, _mp]), np.vstack([_pb, _pp])
-_c = (_ms[:, None] * _ps).sum(0) / _ms.sum()
-assert np.allclose(_c, R_CM, atol=1e-9)
-assert np.allclose(inertia_points(_ms, _ps - _c), I_SC, atol=1e-6)
-
-# chapter 3: I_N = diag(10, 20, 30), frame B = N turned 30 deg about axis 1
-I_N = np.diag([10.0, 20.0, 30.0])
-A30 = R1(30 * DEGREES)
+assert round(Hdir(0)) == -34 and round(Hdir(45)) == 84 and abs(Hdir(TILT) - TILT) < 1e-6 and abs(Hdir(TILT + 90) - TILT - 90) < 1e-6
+# change of frame
+A30, I_N = R1(30 * D), np.diag([10., 20, 30])
 I_B = A30 @ I_N @ A30.T
-assert np.allclose(np.round(I_B, 2), [[10, 0, 0], [0, 22.5, 4.33], [0, 4.33, 27.5]])
-assert np.isclose(np.trace(I_B), 60) and np.isclose(np.trace(I_N), 60)
-assert np.allclose(np.linalg.eigvalsh(I_B), [10, 20, 30])
-_w = A30 @ np.array([0.3, -0.2, 0.5])
-assert np.allclose(I_B @ _w, A30 @ (I_N @ np.array([0.3, -0.2, 0.5])))   # H_B = A H_N
-
-# chapter 4: principal axes of the spacecraft
-EIG, VEC = np.linalg.eigh(I_SC)
-assert np.allclose(np.round(EIG, 1), [30.6, 138.4, 143.6]) and np.all(np.diff(EIG) > 1)
-assert np.linalg.det(VEC) < 0                                         # eigh's columns: a left-handed frame here
-assert np.allclose(I_SC @ VEC, VEC @ np.diag(EIG))
-assert np.allclose(np.abs(VEC[:, 2]), [1, 0, 0])                      # largest moment: b1
-TILT = np.degrees(np.arctan2(VEC[2, 0], VEC[1, 0]))
-TILT = (TILT + 90) % 180 - 90                                         # axis direction, sign free
-assert round(TILT, 1) == 13.2 and round(TILT) == 13
-TILT2 = TILT + 90
-_e2 = np.array([0, np.cos(np.radians(TILT2)), np.sin(np.radians(TILT2))])
-assert np.allclose(np.cross(I_SC @ _e2, _e2), 0, atol=1e-9)
-_e1 = np.array([0, np.cos(np.radians(TILT)), np.sin(np.radians(TILT))])
-assert np.allclose(I_SC @ _e1, EIG[0] * _e1) and round(EIG[0]) == 31
-A_PB = VEC.T.copy()
-assert np.allclose(np.abs(A_PB @ I_SC @ A_PB.T - np.diag(EIG)), 0, atol=1e-9)
-
-# chapter 5: triangle inequality
-assert EIG[2] <= EIG[0] + EIG[1] and r1(EIG[0] + EIG[1]) == 169.0
-assert 6 > 2 + 3
-_rng2 = np.random.default_rng(7)
-for _ in range(200):                                                   # random bodies always pass
-    _m = _rng2.uniform(0.1, 2, 6)
-    _p = _rng2.normal(size=(6, 3))
-    _ev = np.linalg.eigvalsh(inertia_points(_m, _p))
-    assert _ev[2] <= _ev[0] + _ev[1] + 1e-12 and _ev[0] >= -1e-12
-_pl = inertia_points([1, 2, 3], [[1, 0, 0], [0, 1, 0], [-1, -1, 0]])  # all mass in one plane
-_ev = np.linalg.eigvalsh(_pl)
-assert np.isclose(_ev[2], _ev[0] + _ev[1])
-
-
-# ----------------------------------------------------------------------------
-# number formats and helpers
-# ----------------------------------------------------------------------------
-
-def fnum(x, d=1):
-    x = r1(x, d)
-    return ("-" if x < 0 else r"\phantom{-}") + f"{abs(x):.{d}f}"
-
-
-def colv(vals, d=1, **kw):
-    body = r" \\ ".join(fnum(v, d) for v in vals)
-    return MathTex(r"\left[\,\begin{array}{r}" + body + r"\end{array}\,\right]", **kw)
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def place_label(lab, tip, d, gap=0.1):
-    n = np.linalg.norm(d[:2])
-    d = d / n if n > 1e-3 else UP
-    r = 0.5 * (lab.width * abs(d[0]) + lab.height * abs(d[1]))
-    lab.move_to(tip + d * (gap + r))
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def plane_axes(o, lx, ly, labx, laby, col=GREYN, colx=None, coly=None, neg=0.0, sw=5):
-    """Two axis arrows from o (right and up), labels at the tips; optional dashed negative parts."""
-    o = np.asarray(o, float)
-    colx, coly = colx or col, coly or col
-    ax = arrow2(o, o + lx * RIGHT, colx, sw, 0.22)
-    ay = arrow2(o, o + ly * UP, coly, sw, 0.22)
-    lab_x = MathTex(labx, font_size=MS, color=colx).next_to(ax.get_end(), DOWN, buff=0.15)
-    lab_y = MathTex(laby, font_size=MS, color=coly).next_to(ay.get_end(), LEFT, buff=0.15)
-    g = VGroup(ax, ay, lab_x, lab_y)
-    if neg > 0:
-        g.add(DashedLine(o, o + neg * LEFT, color=colx, stroke_width=4, dash_length=0.12),
-              DashedLine(o, o + neg * DOWN, color=coly, stroke_width=4, dash_length=0.12))
-    return g
-
-
-def cm_mark(p, r=0.16, color=CMC):
-    """Centre-of-mass marker: a ring with a dot."""
-    p = np.asarray(p, float)
-    return VGroup(Circle(r, color=color, stroke_width=5).move_to(p), Dot(p, radius=0.06, color=color))
-
-
-class Craft:
-    """Side view of the spacecraft in the b2-b3 plane (b2 right, b3 up), scale s units per metre."""
-
-    def __init__(self, o, s):
-        self.o, self.s = np.asarray(o, float), s
-
-    def p(self, v23):
-        return self.o + self.s * np.array([v23[0], v23[1], 0.0])
-
-    def body(self, pan_angle=0.0):
-        s = self.s
-        bus = Square(1.0 * s, color=WHITE, stroke_width=5, fill_color=GREY_E, fill_opacity=1).move_to(self.o)
-        pc = self.p(R_PAN[1:])
-        pan = Rectangle(width=0.95 * s, height=0.09 * s, color=HC, stroke_width=4, fill_color=HC,
-                        fill_opacity=0.8).move_to(pc)
-        if pan_angle:
-            pan.rotate(pan_angle, about_point=pc)
-        inner = pc - 0.475 * s * np.array([np.cos(pan_angle), np.sin(pan_angle), 0.0])
-        boom = Line(self.p([0.5, 0.3]), inner, color=GREY_B, stroke_width=5)
-        bus.audit_ok = pan.audit_ok = boom.audit_ok = True
-        return VGroup(boom, bus, pan)
-
-
-# ----------------------------------------------------------------------------
-# the lecture
-# ----------------------------------------------------------------------------
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m02.L1"
-    title = "Inertia: composite bodies and principal axes"
-
-    # -- checks (as in M01) ----------------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def _layout_check(self):
-        from gnclab.visual_audit import TEXT_TYPES, _label, _visible
-        for top in self.mobjects:
-            if top is self._cite_mob or not _visible(top):
-                continue
-            head = getattr(top, "is_heading", False) or any(getattr(x, "is_heading", False) for x in self._headings
-                                                             if top in x.get_family())
-
-            def walk(m, small_ok=False):
-                small_ok = small_ok or getattr(m, "small_ok", False) or m in self._small
-                if not _visible(m):
-                    return
-                if isinstance(m, TEXT_TYPES):
-                    l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
-                    if head:
-                        if b < HEAD_Y0 - 0.02 or t > HEAD_Y1 + 0.02:
-                            self._find(f"layout: heading '{_label(m)}' leaves the heading band")
-                    elif l < CX0 - 0.02 or r > CX1 + 0.02 or b < CY0 - 0.02 or t > CY1 + 0.02:
-                        self._find(f"layout: '{_label(m)}' leaves the content area")
-                    fs = m.font_size
-                    lim = 30 if isinstance(m, (Text, MarkupText)) else 44
-                    if fs < lim - 0.6 and not small_ok and not head:
-                        self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
-                    return
-                if not m.submobjects and isinstance(m, VMobject) and len(m.points):
-                    if not head:
-                        P = m.points
-                        if P[:, 0].min() < CX0 - 0.05 or P[:, 0].max() > CX1 + 0.05 or \
-                                P[:, 1].min() < CY0 - 0.05 or P[:, 1].max() > CY1 + 0.05:
-                            self._find(f"layout: a {type(m).__name__} leaves the content area "
-                                       f"(x {P[:, 0].min():.2f}..{P[:, 0].max():.2f}, y {P[:, 1].min():.2f}..{P[:, 1].max():.2f})")
-                    if m.get_stroke_width() > 0 and float(np.max(m.get_stroke_opacities())) > 0.05 \
-                            and m.get_stroke_width() < 3.9 and float(np.max(m.get_fill_opacities())) < 0.05:
-                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < 4")
-                for s in m.submobjects:
-                    walk(s, small_ok)
-            walk(top)
-
-    # -- timing helpers (as in M01) --------------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_what()
-        self.ch_shift()
-        self.ch_frame()
-        self.ch_principal()
-        self.ch_valid()
-        self.ch_recap()
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def pencil(self, length=4.6, h=0.5):
-        body = Rectangle(width=length, height=h, color=WHITE, stroke_width=5, fill_color=GREY_D, fill_opacity=1)
-        tip = Polygon(body.get_corner(UR), body.get_corner(DR), body.get_right() + 0.6 * RIGHT,
-                      color=WHITE, stroke_width=5, fill_color=GREY_D, fill_opacity=1)
-        return VGroup(body, tip)
-
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 2 · about 9 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.4, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
-
-        # intended spin about the long axis, then a flat spin
-        pc = np.array([-3.6, -1.2, 0])
-        pen = self.pencil(4.0).move_to(pc)
-        axis = DashedLine(pc + 2.7 * LEFT, pc + 2.9 * RIGHT, color=GREEN, stroke_width=4, dash_length=0.14)
-        swirl = Arc(radius=0.55, start_angle=-0.3 * PI, angle=1.6 * PI, color=GREEN, stroke_width=6)
-        swirl.add_tip(tip_length=0.2)
-        swirl.stretch(0.35, 0).move_to(pc + 1.4 * LEFT)
-        swirl.audit_ok = True
-        lab1 = Text("intended spin", font_size=TS, color=GREEN).move_to(pc + np.array([0, -1.2, 0]))
-        cap = Text("pencil shape (sketch)", font_size=TS, color=GREY_B).move_to(pc + np.array([0, 1.05, 0]))
-        fc = np.array([2.9, -0.8, 0])
-        pen2 = self.pencil(2.8, 0.42).move_to(fc)
-        ring = VGroup(Circle(0.2, color=RED, stroke_width=5).move_to(fc), Dot(fc, radius=0.07, color=RED))
-        ring.audit_ok = True
-        lab2 = Text("flat spin", font_size=TS, color=RED).move_to([5.4, -2.4, 0])
-        txt = ("Welcome to Module two. Explorer one, the first satellite the United States launched successfully, "
-               "was shaped like a pencil. It was meant to spin about its long axis. Instead, it ended up in a flat "
-               "spin, turning about an axis at right angles to that one.")
-        with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(pen), FadeIn(cap), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Create(axis), Create(swirl), FadeIn(lab1), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(pen2), FadeIn(ring), FadeIn(lab2), run_time=1.0)
-            self.play(Rotate(pen2, angle=PI, about_point=fc), run_time=max(1.5, min(3.0, t.remaining - 0.5)),
-                      rate_func=linear)
-
-        txt = ("The book traces this to energy loss in its flexible wire antennas. Which axis it ends up on depends "
-               "on the moments of inertia. That is lesson two. Today, you build the inertia itself.")
-        with self.S(txt, cite="M&C §3.3.3.2, p. 88") as t:
-            T = self.sent_times(t, txt)
-            self.play(Rotate(pen2, angle=PI, about_point=fc), run_time=2.0, rate_func=linear)
-            self.at(t, T[1][0])
-            self.play(Indicate(lab2, color=RED, scale_factor=1.15), run_time=1.2)
-
-        # where we are ------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is where you are. Module two, lesson one. Module one showed how the attitude follows from "
-               "omega. Now you learn where omega comes from. Lesson two brings Euler's equations, and in Module "
-               "seven you control the attitude.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[0], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Indicate(mods[0], color=WHITE, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[4][0])
-            self.play(Indicate(lessons[1], color=WHITE, scale_factor=1.08), run_time=1.4)
-            self.play(Circumscribe(mods[6], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.6)
-
-        # recap of M01 L4 -------------------------------------------------------
-        h_back = band_title("From Module 1, lesson 4")
-        th = self.l4_thumbs()
-        txt = ("Here is a quick look back at lesson four of Module one. Kinematics gives the attitude from the rate, "
-               "without any torques. The quaternion rate is omega times q, divided by two. And Runge Kutta four "
-               "takes four slopes for every step.")
-        with self.S(txt, cite="M&C Ch. 3, p. 67; §3.2.1, p. 71, Eq. (3.18); Vallado §8.5, p. 529, Eq. (8-6)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
-
-        # goals -----------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ build a spacecraft's inertia from its parts", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ write an inertia matrix in another frame", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ find the principal axes, and test a matrix", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        if goals.width > CX1 - CX0 - 0.3:
-            goals.scale_to_fit_width(CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, build the inertia of a spacecraft from its parts. "
-               "Second, write an inertia matrix in another frame. Third, find the principal moments, and test "
-               "whether a matrix can be an inertia at all.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The plan")
-        route = agenda(["What inertia does", "Shift and add", "Turning the frame", "Principal axes",
-                        "Which matrices are possible", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l4_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def cap(i, mob):
-            x0 = CX0 + cw * i
-            if mob.width > cw - 0.25:
-                mob.scale_to_fit_width(cw - 0.25)
-            return mob.move_to([x0 + cw / 2, -2.2, 0])
-
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.7, 0])
-        # 1: rate in, attitude out
-        c = mid(0)
-        g = VGroup(MathTex(r"\boldsymbol\omega(t)", font_size=MT, color=OM).move_to(c + 1.0 * UP),
-                   arrow2(c + 0.45 * UP, c + 0.65 * DOWN, WHITE, 6, 0.24),
-                   MathTex(r"\mathbf q(t)", font_size=MT, color=WHITE).move_to(c + 1.15 * DOWN))
-        out.append(VGroup(g, cap(0, Text("only kinematics", font_size=TS, color=GREY_B))))
-        # 2: the kinematic equation (course form)
-        g = MathTex(r"\dot{\mathbf q} = \tfrac12\begin{bmatrix}\boldsymbol\omega\\0\end{bmatrix}\otimes\mathbf q",
-                    font_size=MT).move_to(mid(1))
-        out.append(VGroup(g, cap(1, Text("newest turn left", font_size=TS, color=GREY_B))))
-        # 3: RK4, four slopes per step
-        c = mid(2)
-        xs = np.linspace(-1.5, 1.5, 40)
-        f = lambda x: 0.35 * np.sin(1.3 * x) + 0.12 * x
-        curve = VMobject(stroke_color=WHITE, stroke_width=5).set_points_smoothly([c + np.array([x, f(x), 0]) for x in xs])
-        g = VGroup(curve)
-        # four distinct slope segments (two different ones at the midpoint, as in Vallado Fig. 8-2), lifted off the curve
-        for x, dd in ((-1.2, 0.0), (0.0, 0.45), (0.0, -0.45), (1.2, 0.0)):
-            d = 0.35 * 1.3 * np.cos(1.3 * x) + 0.12 + dd
-            u = np.array([1, d, 0]) / np.hypot(1, d)
-            p = c + np.array([x, f(x) + 0.22, 0])
-            g.add(Line(p - 0.42 * u, p + 0.42 * u, color=OM, stroke_width=6))
-        g.add(*[Dot(c + np.array([x, f(x), 0]), radius=0.08, color=OM) for x in (-1.2, 0.0, 1.2)])
-        out.append(VGroup(g, cap(2, Text("RK4: 4 slopes", font_size=TS, color=GREY_B))))
-        return out
-
-    # ==================================================================
-    # 1 · What inertia does
-    # ==================================================================
-    def ch_what(self):
-        h = self.heading("1 · What inertia does")
-        # translation: p = m v, parallel
-        pm = np.array([LX - 1.4, 0.3, 0])
-        dot = Dot(pm, radius=0.22, color=WHITE)
-        va = arrow2(pm, pm + 1.6 * RIGHT + 0.5 * UP, OM, 7, 0.26)
-        pa = arrow2(pm + 0.7 * DOWN, pm + 0.7 * DOWN + 2.6 * (np.array([1.6, 0.5, 0]) / 1.676), HC, 7, 0.26)
-        vl = MathTex(r"\mathbf v", font_size=MS, color=OM).next_to(va.get_end(), UP, buff=0.15)
-        pl = MathTex(r"\mathbf p = m\mathbf v", font_size=MS, color=HC).next_to(pa.get_end(), RIGHT, buff=0.2)
-        same = Text("same direction", font_size=TS, color=GREY_B).move_to([LX, -2.2, 0])
-        hf = MathTex(r"\mathbf H", "=", "I", r"\boldsymbol\omega", font_size=64).move_to([RX, 0.6, 0])
-        hf[0].set_color(HC)
-        hf[3].set_color(OM)
-        hcap = Text("about the center of mass", font_size=TS, color=GREY_B).move_to([RX, -0.6, 0])
-        txt = ("In Module one, the rate omega was given. Now you ask where it comes from. A moving mass has momentum, "
-               "mass times velocity, and it points along the velocity. A turning body has angular momentum H. It is "
-               "the inertia matrix, times omega.")
-        with self.S(txt, cite="M&C Ch. 3, p. 67; §3.3.2, p. 81, Eq. (3.66)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h)], rt=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(dot), GrowArrow(va), FadeIn(vl), run_time=1.2)
-            self.play(GrowArrow(pa), FadeIn(pl), FadeIn(same), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(hf), FadeIn(hcap), run_time=1.5)
-
-        # the dumbbell
-        o = np.array([LX, -0.5, 0])
-        s = 1.6
-        ax = plane_axes(o, 2.9, 3.0, r"\mathbf b_1", r"\mathbf b_2", neg=2.9)
-        p1, p2 = o + s * RHO, o - s * RHO
-        rod = Line(p2, p1, color=GREY_B, stroke_width=8)
-        masses = VGroup(Dot(p1, radius=0.24, color=WHITE), Dot(p2, radius=0.24, color=WHITE))
-        mlab = MathTex(r"2\ \mathrm{kg}", font_size=MS).next_to(p1, UR, buff=0.2)
-        rod.audit_ok = True
-        wa = arrow2(o, o + 2.0 * RIGHT, OM, 10, 0.3)
-        wa.audit_ok = True
-        wl = MathTex(r"\boldsymbol\omega", font_size=56, color=OM).move_to(o + np.array([1.5, -0.45, 0]))
-        HS = 0.6
-        dumb = VGroup(ax, rod, masses)
-        hq = MathTex(r"\mathbf H = \;?", font_size=56, color=HC).move_to([RX, -2.0, 0])
-        with self.S("Here is a dumbbell, spinning about b one. Which way does its angular momentum point?",
-                    tone="question") as t:
-            self.swap([FadeIn(dumb), FadeIn(mlab), GrowArrow(wa), FadeIn(wl),
-                       hf.animate.move_to([RX, 2.2, 0]), FadeIn(hq)], keep=[h, hf], rt=1.2)
-        self.wait(PAUSE)
-
-        defn = MathTex(r"I = \sum_i m_i\left(\|\boldsymbol\rho_i\|^2 I_3 - \boldsymbol\rho_i\boldsymbol\rho_i^T\right)",
-                       font_size=MT).move_to([RX, 0.7, 0])
-        rhoa = arrow2(o, p1, WHITE, 5, 0.2)
-        rhoa.audit_ok = True
-        rhol = MathTex(r"\boldsymbol\rho", font_size=MS).move_to(o + s * RHO * 0.5 + np.array([-0.15, 0.45, 0]))
-        txt = ("Let's build I and find out. The inertia adds up every mass, times a matrix made from its position, "
-               "rho. Here, rho is measured from the center of mass.")
-        with self.S(txt, cite="M&C §3.3.2, p. 80, Eq. (3.64)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(hq), run_time=0.6)
-            self.at(t, T[1][0])
-            self.play(Write(defn), run_time=2.0)
-            self.at(t, T[2][0])
-            self.play(GrowArrow(rhoa), FadeIn(rhol), run_time=1.2)
-
-        # distances from the axes
-        d1 = VGroup(DashedLine(p1, [p1[0], o[1], 0], color=RED, stroke_width=5, dash_length=0.1),
-                    DashedLine(p2, [p2[0], o[1], 0], color=RED, stroke_width=5, dash_length=0.1))
-        d1l = MathTex(r"0.5\ \mathrm{m}", font_size=MS, color=RED).next_to(d1[1], LEFT, buff=0.12)
-        d2 = VGroup(DashedLine(p1, [o[0], p1[1], 0], color=GREEN, stroke_width=5, dash_length=0.1),
-                    DashedLine(p2, [o[0], p2[1], 0], color=GREEN, stroke_width=5, dash_length=0.1))
-        d2l = MathTex(r"1\ \mathrm{m}", font_size=MS, color=GREEN).next_to(d2[1], DOWN, buff=0.15)
-        for m_ in (d1, d2):
-            for x in m_:
-                x.audit_ok = True
-        diag = MathTex(r"I_{11} = \sum_i m_i\,(\rho_{i2}^2 + \rho_{i3}^2)", font_size=MS).move_to([RX, -0.6, 0])
-        off = MathTex(r"I_{12} = -\sum_i m_i\,\rho_{i1}\rho_{i2}", font_size=MS, color=RED).move_to([RX, -1.9, 0])
-        txt = ("In plain words, each diagonal element is a moment of inertia. It adds up each mass, times its "
-               "squared distance from that axis. Here, the masses sit half a meter from b one, and one meter from b two. Off "
-               "the diagonal, the elements carry a minus sign.")
-        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.69)", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.swap([FadeIn(diag)], keep=[h, hf, defn, dumb, mlab, wa, wl], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(d1), FadeIn(d1l), run_time=1.2)
-            self.play(Create(d2), FadeIn(d2l), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(off), run_time=1.0)
-
-        mat = VGroup(MathTex("I =", font_size=MT), matrix_tex(I_DB, decimals=0, font_size=MT)).arrange(RIGHT, buff=0.25)
-        mat.move_to([RX, 0.1, 0])
-        unit_ = MathTex(r"\mathrm{kg\,m^2}", font_size=MS, color=GREY_B).next_to(mat, RIGHT, buff=0.2)
-        hres = VGroup(MathTex(r"\mathbf H =", font_size=MT, color=HC), colv(H1, d=0, font_size=MT, color=HC)
-                      ).arrange(RIGHT, buff=0.2).move_to([RX, -2.0, 0])
-        Ha = arrow2(o, o + HS * s / 1.6 * np.array([H1[0], H1[1], 0]) * 1.25, HC, 10, 0.3)
-        Hl = MathTex(r"\mathbf H", font_size=56, color=HC).next_to(Ha.get_end(), RIGHT, buff=0.15)
-        txt = ("Let's compute it. Each mass is two kilograms. The diagonal is one, four and five. The off-diagonal "
-               "element is minus two. Multiply by omega, and H is one, minus two, zero. It points mostly along "
-               "minus b two, far away from omega.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(mat[0])], keep=[h, hf, dumb, mlab, wa, wl, d1, d2, d1l, d2l], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(mat[1]), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(mat[1], color=RED, scale_factor=1.05), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(hres), run_time=1.0)
-            self.play(GrowArrow(Ha), FadeIn(Hl), run_time=1.5)
-
-        conv = VGroup(Text("products of inertia:", font_size=TX),
-                      MathTex(r"I_{k\ell}\ \text{ or }\ -I_{k\ell}\,?", font_size=MT, color=RED),
-                      Text("note point and frame", font_size=TX, color=OM)).arrange(DOWN, buff=0.35)
-        conv.move_to([RX, 0.2, 0])
-        txt = ("Here is a trap. Some authors call the off-diagonal elements the products of inertia. Others use "
-               "their negatives. So check the sign convention of every data sheet. And always note the reference "
-               "point, and the frame.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82 and footnote 6; p. 80") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(conv[0])], keep=[h, hf, dumb, mlab, wa, wl, Ha, Hl], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(conv[1]), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(conv[2]), run_time=1.0)
-
-        wa2 = arrow2(o, o + 2.0 * UP, OM, 10, 0.3)
-        wa2.audit_ok = True
-        wl2 = MathTex(r"\boldsymbol\omega", font_size=56, color=OM).move_to(o + np.array([0.45, 1.55, 0]))
-        qq = MathTex(r"\boldsymbol\omega \parallel \mathbf b_2:\ \ \mathbf H \parallel \boldsymbol\omega\,?",
-                     font_size=MT, color=OM).move_to([RX, 0.4, 0])
-        with self.S("Time for a quick check. Now spin it about b two. Does H line up with omega?",
-                    tone="question") as t:
-            self.swap([FadeIn(qq), ReplacementTransform(wa, wa2), ReplacementTransform(wl, wl2)],
-                      keep=[h, hf, dumb, mlab, wa, wl], rt=1.2)
-        self.wait(QPAUSE)
-
-        Ha2 = arrow2(o, o + HS * s / 1.6 * np.array([H2[0], H2[1], 0]) * 1.0, HC, 10, 0.3)
-        Hl2 = MathTex(r"\mathbf H", font_size=56, color=HC).next_to(Ha2.get_end(), LEFT, buff=0.15)
-        hres2 = VGroup(MathTex(r"\mathbf H =", font_size=MT, color=HC), colv(H2, d=0, font_size=MT, color=HC)
-                       ).arrange(RIGHT, buff=0.2).move_to([RX, -1.6, 0])
-        txt = "No. Now H is minus two, four, and zero. It leans toward minus b one."
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(hres2), run_time=1.0)
-            self.play(GrowArrow(Ha2), FadeIn(Hl2), run_time=1.5)
-            with self.key_after(t, "H is the inertia matrix, times omega. In general, H and omega point in "
-                                   "different directions.", cite="M&C Ch. 3, p. 67; §3.3.2, p. 81, Eq. (3.66)") as t2:
-                self.seq(t2, [(Circumscribe(hf, color=HC, stroke_width=5, buff=0.2), 2.0)])
-
-    # ==================================================================
-    # 2 · Shift and add
-    # ==================================================================
-    def ch_shift(self):
-        h = self.heading("2 · Shift and add")
-        cr = Craft([-5.0, -0.7, 0], 1.45)
-        body = cr.body()
-        O = cr.p([0, 0])
-        Pc = cr.p(R_PAN[1:])
-        ax = VGroup(arrow2(cr.p([-1.05, -1.35]), cr.p([-0.1, -1.35]), GREYN, 5, 0.2),
-                    arrow2(cr.p([-1.05, -1.35]), cr.p([-1.05, -0.4]), GREYN, 5, 0.2))
-        ax.add(MathTex(r"\mathbf b_2", font_size=MS, color=GREYN).next_to(ax[0].get_end(), RIGHT, buff=0.12),
-               MathTex(r"\mathbf b_3", font_size=MS, color=GREYN).next_to(ax[1].get_end(), RIGHT, buff=0.12))
-        cms = VGroup(cm_mark(O, color=WHITE), cm_mark(Pc, color=WHITE))
-        labs = VGroup(Text("bus 100 kg", font_size=TS).next_to(cr.p([0, 0.5]), UP, buff=0.2),
-                      Text("panel 20 kg", font_size=TS, color=HC).next_to(cr.p([2.4, 0.65]), UP, buff=0.45))
-        own = VGroup(Text("given: each part", font_size=TX, color=GREY_B),
-                     Text("about its own CM", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([RX, 2.15, 0])
-        txt = ("Suppose you know each part's inertia about that part's own center of mass. But the spacecraft "
-               "turns about its overall center of mass. How do you move the reference point?")
-        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.68)", tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(body), FadeIn(cms), FadeIn(labs), FadeIn(ax)], rt=1.2)
-            self.seq(t, [(FadeIn(own), 1.0)])
-        self.wait(PAUSE)
-
-        pat = MathTex(r"I_O", "=", r"I_{cm}", "+", r"m\left(\|\mathbf r\|^2 I_3 - \mathbf r\mathbf r^T\right)",
-                      font_size=MT).move_to([RX, 0.9, 0])
-        pat[4].set_color(OM)
-        ra = arrow2(O, Pc, OM, 7, 0.26)
-        ra.audit_ok = True
-        rl = MathTex(r"\mathbf r", font_size=56, color=OM).move_to((O + Pc) / 2 + np.array([0.1, -0.45, 0]))
-        Ol = MathTex("O", font_size=MS).move_to(O + np.array([-0.3, -0.38, 0]))
-        txt = ("Use the parallel axis theorem. Keep the part's own inertia, and add its mass, times the same kind of "
-               "matrix. This time it is built from r, the offset of the part's center of mass.")
-        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.67)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pat[:3])], keep=[h, body, cms, labs, ax], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(pat[3:]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(GrowArrow(ra), FadeIn(rl), FadeIn(Ol), run_time=1.5)
-
-        qs = Text("smaller moment possible?", font_size=TX, color=OM).move_to([RX, -0.6, 0])
-        with self.S("Before I show it. Can this shift ever make a moment smaller?", tone="question") as t:
-            self.seq(t, [(FadeIn(qs), 1.0)])
-        self.wait(PAUSE)
-
-        dd = MathTex(r"m\left(\|\mathbf r\|^2 - r_k^2\right) \ge 0", font_size=MT, color=GREEN).move_to([RX, -0.6, 0])
-        _ang = np.arctan2(*(Pc - O)[1::-1])
-        circ = DashedVMobject(Arc(np.linalg.norm(Pc - O), _ang - 0.55, 0.47, arc_center=O, color=OM, stroke_width=5),
-                              num_dashes=8)
-        circ.audit_ok = True
-        num = MathTex(rf"I_{{11}}:\ {I_PAN[0, 0]:.1f}\ \to\ {I_PAN_O[0, 0]:.1f}", font_size=MT, color=HC)
-        num.move_to([RX, -2.1, 0])
-        txt = ("No. Each diagonal term of the shift is the mass, times the squared distance from that axis. That is "
-               "never negative. For the panel, the moment about the first axis grows from one point six to one "
-               "hundred twenty four.")
-        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.67)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(qs), FadeIn(dd), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(circ), run_time=1.5)
-            self.play(FadeIn(num), run_time=1.0)
-
-        # composite
-        cmc = cr.p(R_CM[1:])
-        cmk = cm_mark(cmc, r=0.2, color=CMC)
-        steps = VGroup(Text("1. total mass and CM", font_size=TX),
-                       Text("2. shift each part to the CM", font_size=TX),
-                       Text("3. add", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        steps.move_to([RX, 1.2, 0])
-        cmf = MathTex(r"\mathbf r_{cm} = \frac{\sum_k m_k\mathbf r_k}{\sum_k m_k}", font_size=MT).move_to([RX, -1.5, 0])
-        sh2 = VGroup(arrow2(cmc, O, CMC, 5, 0.18), arrow2(cmc, Pc, CMC, 5, 0.18))
-        for x in sh2:
-            x.audit_ok = True
-        txt = ("Now the whole spacecraft, in three steps. First, add the masses, and find the overall center of mass. "
-               "Then shift each part to that point. Then add them all up. The book says this is how inertias are "
-               "computed in practice.")
-        with self.S(txt, cite="M&C §3.3.1, p. 78, Eq. (3.54); §3.3.2, p. 81, Eq. (3.68)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(steps[0])], keep=[h, body, cms, labs, ax], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(cmf), FadeIn(cmk), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(steps[1]), Create(sh2), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(steps[2]), run_time=0.8)
-
-        cmv = VGroup(MathTex(r"\mathbf r_{cm} =", font_size=MT), colv(R_CM, d=1, font_size=MT)).arrange(RIGHT, buff=0.2)
-        cmv.move_to([RX, 1.6, 0])
-        tot = VGroup(MathTex("I =", font_size=MT), matrix_tex(I_SC, decimals=1, font_size=MT)).arrange(RIGHT, buff=0.25)
-        if tot.width > RBOX[1] - RBOX[0] - 0.2:
-            tot.scale_to_fit_width(RBOX[1] - RBOX[0] - 0.2)
-            self.mark_small(tot)
-        tot.move_to([RX, -1.3, 0])
-        gl = tot[1][0]
-        mins = [i for i, g in enumerate(gl) if g.width > 3.5 * g.height and g.height < 0.1]
-        assert len(mins) == 2, mins          # the two -24.0 entries are the only negatives
-        rowb = VGroup(*[SurroundingRectangle(VGroup(*gl[i:i + 5]), color=RED, stroke_width=5, buff=0.08) for i in mins])
-        txt = ("Let's compute it. The center of mass moves zero point four meters toward the panel, and zero point "
-               "one up. Here is the total inertia. Note the minus twenty four. The offset of the panel put it there.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(cmv)], keep=[h, body, cms, labs, ax, cmk, sh2], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(tot), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Create(rowb), run_time=1.2)
-
-        body_t = cr.body(pan_angle=25 * DEGREES)
-        qq = Text("panel mounted at an angle:", font_size=TX, color=OM).move_to([RX, 1.0, 0])
-        qq2 = Text("add its matrix right away?", font_size=TX, color=OM).move_to([RX, 0.3, 0])
-        with self.S("Time for a quick check. The panel is mounted at an angle. Can you add its matrix right away?",
-                    tone="question") as t:
-            self.swap([ReplacementTransform(body, body_t), FadeIn(qq), FadeIn(qq2)],
-                      keep=[h, body, labs, ax, cmk], rt=1.2)
-        self.wait(QPAUSE)
-
-        no = VGroup(Text("No: same frame first", font_size=TX, color=RED),
-                    Text("turn its matrix", font_size=TX), Text("into the bus frame", font_size=TX)
-                    ).arrange(DOWN, buff=0.2)
-        no.move_to([RX, -1.4, 0])
-        txt = ("No. All parts must use the same frame before you add them. So first, turn the panel's matrix into "
-               "the bus frame. That is the next idea.")
-        with self.S(txt, cite="M&C §3.3.2, p. 81, Eq. (3.68)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(no[0]), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(no[1:]), run_time=1.0)
-            with self.key_after(t, "Shift every part to the overall center of mass, in one common frame, then add. "
-                                   "A shift never makes a moment smaller.",
-                                cite="M&C §3.3.2, p. 81, Eqs. (3.67), (3.68)") as t2:
-                keyf = MathTex(r"I = \sum_k \left[\,I_k + m_k\left(\|\mathbf d_k\|^2 I_3 - \mathbf d_k\mathbf d_k^T\right)\right]",
-                               font_size=MS, color=GREEN)
-                keyf.move_to([0, 2.3, 0])
-                self.swap([FadeOut(qq), FadeOut(qq2), FadeIn(keyf)], keep=[h, body_t, labs, ax, cmk, no], rt=1.0)
-                self.seq(t2, [(Circumscribe(keyf, color=OM, stroke_width=5, buff=0.15), 2.0)])
-
-    # ==================================================================
-    # 3 · Turning the frame
-    # ==================================================================
-    def ch_frame(self):
-        h = self.heading("3 · Turning the frame")
-        o = np.array([LX + 0.2, -0.6, 0])
-        L = 2.3
-        blk = Rectangle(width=2.6, height=1.3, color=WHITE, stroke_width=5, fill_color=GREY_E, fill_opacity=1).move_to(o)
-        blk.audit_ok = True
-        Nax = VGroup(arrow2(o, o + L * RIGHT, GREYN, 5, 0.22), arrow2(o, o + L * UP, GREYN, 5, 0.22))
-        Nax.add(MathTex(r"\mathbf n_2", font_size=MS, color=GREYN).next_to(Nax[0].get_end(), DOWN, buff=0.15),
-                MathTex(r"\mathbf n_3", font_size=MS, color=GREYN).next_to(Nax[1].get_end(), LEFT, buff=0.15))
-        a = 30 * DEGREES
-        b2d = np.array([np.cos(a), np.sin(a), 0])          # row 2 of R1(30): b2 = (0, cos, sin) in N
-        b3d = np.array([-np.sin(a), np.cos(a), 0])         # row 3: b3 = (0, -sin, cos)
-        assert np.allclose(A30[1, 1:], b2d[:2]) and np.allclose(A30[2, 1:], b3d[:2])
-        Bax = VGroup(arrow2(o, o + L * b2d, C2, 7, 0.24), arrow2(o, o + L * b3d, C3, 7, 0.24))
-        Bax.add(MathTex(r"\mathbf b_2", font_size=MS, color=C2).move_to(o + (L + 0.35) * b2d),
-                MathTex(r"\mathbf b_3", font_size=MS, color=C3).move_to(o + (L + 0.35) * b3d))
-        arc = Arc(1.65, 0, a, arc_center=o, color=OM, stroke_width=5)
-        al = MathTex(r"30^\circ", font_size=MS, color=OM).move_to(o + 2.15 * np.array([np.cos(a / 2), np.sin(a / 2), 0]))
-        for x in (Nax[0], Nax[1], Bax[0], Bax[1], arc):
-            x.audit_ok = True
-        q = VGroup(Text("same body, same point,", font_size=TX, color=GREY_B),
-                   Text("new frame", font_size=TX, color=GREY_B)).arrange(DOWN, buff=0.15).move_to([RX, 2.15, 0])
-        txt = "Same body, same point, but a new frame. The numbers in I change. But how?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(blk), FadeIn(Nax), FadeIn(q)], rt=1.0)
-            self.seq(t, [([FadeIn(Bax), Create(arc), FadeIn(al)], 1.2)])
-        self.wait(PAUSE)
-
-        l1 = VGroup(MathTex(r"\mathbf H_B = A_{BN}\mathbf H_N", font_size=MS),
-                    MathTex(r"\boldsymbol\omega_B = A_{BN}\boldsymbol\omega_N", font_size=MS)
-                    ).arrange(DOWN, buff=0.25).move_to([RX, 0.6, 0])
-        l2 = MathTex(r"I_B", "=", r"A_{BN}", r"\,I_N\,", r"A_{BN}^T", font_size=60).move_to([RX, -0.9, 0])
-        l2[2].set_color(OM)
-        l2[4].set_color(OM)
-        txt = ("H and omega are vectors. In the new frame, both are multiplied by A B N. Put that into H equals I "
-               "omega. The matrix gets A B N on the left, and the transpose on the right.")
-        with self.S(txt, cite="M&C §3.3.2, pp. 80–81, Eq. (3.66) and footnote 5; §2.4, p. 28, Eq. (2.52)") as t:
-            T = self.sent_times(t, txt)
-            self.at(t, T[1][0])
-            self.play(FadeIn(l1), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Write(l2), run_time=1.8)
-
-        mN = VGroup(MathTex(r"I_N =", font_size=MS), matrix_tex(I_N, decimals=0, font_size=MS)).arrange(RIGHT, buff=0.2)
-        mB = VGroup(MathTex(r"I_B =", font_size=MS), matrix_tex(I_B, decimals=2, font_size=MS)).arrange(RIGHT, buff=0.2)
-        mN.move_to([RX, 1.5, 0])
-        mB.move_to([RX, -1.3, 0])
-        ar = arrow2([RX - 1.6, 0.55, 0], [RX - 1.6, -0.2, 0], OM, 6, 0.22)
-        arl = MathTex(r"A_{BN}=R_1(30^\circ)", font_size=MS, color=OM).next_to(ar, RIGHT, buff=0.2)
-        offb = VGroup(*[SurroundingRectangle(mB[1], color=RED, stroke_width=5, buff=0.02)])
-        txt = ("Let's compute it. In N, the moments are ten, twenty and thirty. Turn the frame thirty degrees about "
-               "the first axis. Off-diagonal elements appear, four point three three.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(mN)], keep=[h, blk, Nax, Bax, arc, al], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(GrowArrow(ar), FadeIn(arl), FadeIn(mB), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Indicate(mB[1], color=RED, scale_factor=1.05), run_time=1.2)
-
-        tq = Text("sum of the diagonal?", font_size=TX, color=OM).move_to([LX, -2.6, 0])
-        with self.S("Before I show it. What happens to the sum of the diagonal?", tone="question") as t:
-            self.seq(t, [(FadeIn(tq), 1.0)])
-        self.wait(PAUSE)
-
-        tr = VGroup(MathTex(r"10+20+30 = 60", font_size=MS, color=GREEN),
-                    MathTex(r"10+22.5+27.5 = 60", font_size=MS, color=GREEN)).arrange(DOWN, buff=0.2)
-        tr.move_to([LX, -2.45, 0])
-        ev = MathTex(r"\text{eigenvalues: } 10,\ 20,\ 30", font_size=MS, color=GREEN).move_to([LX, 2.2, 0])
-        txt = ("It stays sixty. The trace does not change, by the cyclic rule for traces. The eigenvalues do not "
-               "change either. That gives you a free test for your code.")
-        with self.S(txt, cite="M&C §2.1, p. 20, Eq. (2.11c); §3.3.2, p. 82, Eq. (3.70)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(tq), FadeIn(tr), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeOut(VGroup(blk, Nax, Bax, arc, al)), FadeIn(ev), run_time=1.2)
-            with self.key_after(t, "The inertia turns with A B N on both sides. Its trace and its eigenvalues stay "
-                                   "the same.", cite="M&C §3.3.2, p. 81, Eq. (3.66); §2.1, p. 20, Eq. (2.11c)") as t2:
-                keyf = MathTex(r"I_B = A_{BN}\,I_N\,A_{BN}^T", font_size=60, color=GREEN).move_to([LX, 0.0, 0])
-                self.swap([FadeIn(keyf)], keep=[h, mN, mB, ar, arl, tr, ev], rt=1.0)
-                self.seq(t2, [(Circumscribe(keyf, color=OM, stroke_width=5, buff=0.2), 2.0)])
-
-    # ==================================================================
-    # 4 · Principal axes
-    # ==================================================================
-    def dial(self, c, R, th):
-        """omega (unit, angle th in the b2-b3 plane) and the direction of H = I omega."""
-        c = np.asarray(c, float)
-
-        def wdir():
-            a = th.get_value() * DEGREES
-            return np.array([np.cos(a), np.sin(a), 0])
-
-        def hdir():
-            a = th.get_value() * DEGREES
-            hv = I_SC @ np.array([0, np.cos(a), np.sin(a)])
-            v = np.array([hv[1], hv[2], 0])
-            return v / np.linalg.norm(v)
-        base = VGroup(Circle(R, color=GREY_D, stroke_width=4).move_to(c),
-                      DashedLine(c + (R + 0.25) * LEFT, c + (R + 0.25) * RIGHT, color=GREYN, stroke_width=4, dash_length=0.12),
-                      DashedLine(c + (R + 0.25) * DOWN, c + (R + 0.25) * UP, color=GREYN, stroke_width=4, dash_length=0.12))
-        # axis names on a small triad at the lower left, so they never meet the H and omega labels
-        base.add(plane_axes(c + np.array([-R - 0.6, -R + 0.05, 0]), 0.7, 0.7, r"\mathbf b_2", r"\mathbf b_3", sw=4))
-        for x in base[:3]:
-            x.audit_ok = True
-        Ha = always_redraw(lambda: arrow2(c, c + R * hdir(), HC, 10, 0.3))
-        Wa = always_redraw(lambda: arrow2(c, c + R * wdir(), OM, 7, 0.26))
-        perp = lambda d: np.array([-d[1], d[0], 0])
-        Hl = always_redraw(lambda: MathTex(r"\mathbf H", font_size=MS, color=HC)
-                           .move_to(c + (R + 0.45) * hdir() + 0.32 * perp(hdir())))
-        Wl = always_redraw(lambda: MathTex(r"\boldsymbol\omega", font_size=MS, color=OM)
-                           .move_to(c + (R + 0.45) * wdir() - 0.32 * perp(wdir())))
-        for m in (Ha, Wa):
-            m.audit_ok = True
-        return base, VGroup(Ha, Wa, Hl, Wl)
-
-    def ch_principal(self):
-        h = self.heading("4 · Principal axes")
-        cr = Craft([-5.4, -0.6, 0], 1.3)
-        body = cr.body()
-        cmc = cr.p(R_CM[1:])
-        cmk = cm_mark(cmc, r=0.18)
-        sc_cap = Text("our spacecraft", font_size=TS, color=GREY_B).move_to([LX, -2.6, 0])
-        c = np.array([RX, -0.65, 0])
-        R = 1.7
-        th = ValueTracker(60.0)
-        base, live = self.dial(c, R, th)
-        dcap = Text("H shown as a direction", font_size=TS, color=GREY_B).move_to([RX, 2.4, 0])
-        txt = "Back to our spacecraft. Is there a spin direction where H and omega line up?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(h), FadeIn(body), FadeIn(cmk), FadeIn(sc_cap), FadeIn(base), FadeIn(live),
-                       FadeIn(dcap)], rt=1.2)
-        self.wait(PAUSE)
-
-        p1 = DashedLine(c - (R + 0.1) * np.array([np.cos(TILT * DEGREES), np.sin(TILT * DEGREES), 0]),
-                        c + (R + 0.1) * np.array([np.cos(TILT * DEGREES), np.sin(TILT * DEGREES), 0]),
-                        color=WHITE, stroke_width=5, dash_length=0.12)
-        p2 = DashedLine(c - (R + 0.1) * np.array([np.cos(TILT2 * DEGREES), np.sin(TILT2 * DEGREES), 0]),
-                        c + (R + 0.1) * np.array([np.cos(TILT2 * DEGREES), np.sin(TILT2 * DEGREES), 0]),
-                        color=WHITE, stroke_width=5, dash_length=0.12)
-        p1.audit_ok = p2.audit_ok = True
-        txt = ("Watch omega turn in this plane. H follows, but off to the side. At two directions, the arrows line "
-               "up. The book puts it this way. H and omega are parallel exactly when the body spins about a "
-               "principal axis.")
-        with self.S(txt, cite="M&C §3.3.2, p. 83") as t:
-            T = self.sent_times(t, txt)
-            self.play(th.animate(rate_func=smooth).set_value(TILT), run_time=max(2.5, T[2][0] - 0.3))
-            self.play(Create(p1), run_time=1.0)
-            self.play(th.animate(rate_func=smooth).set_value(TILT2), run_time=2.5)
-            self.play(Create(p2), run_time=1.0)
-
-        f = MathTex(r"A_{PB}\,I_B\,A_{PB}^T = \mathrm{diag}(I_1,\,I_2,\,I_3)", font_size=MT).move_to([0, 1.5, 0])
-        names = VGroup(Text("eigenvectors: principal axes", font_size=TX, color=WHITE),
-                       Text("eigenvalues: principal moments", font_size=TX, color=WHITE)
-                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([0, -0.4, 0])
-        rows = Tex(r"rows of $A_{PB}$: the axes, in B components", font_size=MS, color=GREY_B).move_to([0, -2.2, 0])
-        txt = ("These directions are the eigenvectors of I. The eigenvalues are the principal moments. In the "
-               "principal frame, I is diagonal.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82, Eqs. (3.70), (3.71)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(names[0])], keep=[h], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(names[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(f), FadeIn(rows), run_time=1.5)
-
-        body2 = cr.body()
-        cmk2 = cm_mark(cmc, r=0.18)
-        L = 1.15
-        u1 = np.array([np.cos(TILT * DEGREES), np.sin(TILT * DEGREES), 0])
-        u2 = np.array([np.cos(TILT2 * DEGREES), np.sin(TILT2 * DEGREES), 0])
-        pax = VGroup(DashedLine(cmc - L * u1, cmc + L * u1, color=OM, stroke_width=5, dash_length=0.12),
-                     DashedLine(cmc - 1.15 * u2, cmc + 1.15 * u2, color=OM, stroke_width=5, dash_length=0.12))
-        for x in pax:
-            x.audit_ok = True
-        mom = VGroup(MathTex(rf"I_1 = {EIG[0]:.1f}", font_size=MT, color=OM),
-                     MathTex(rf"I_2 = {EIG[1]:.1f}", font_size=MT, color=OM),
-                     MathTex(rf"I_3 = {EIG[2]:.1f}\ \ (\mathbf b_1)", font_size=MT, color=WHITE)
-                     ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([RX + 0.2, 1.1, 0])
-        tilt = MathTex(rf"\text{{minor axis: }} {TILT:.1f}^\circ \text{{ from }} \mathbf b_2", font_size=MS, color=OM)
-        tilt.move_to([RX, -1.3, 0])
-        asc = Tex(r"course order: $I_1 \le I_2 \le I_3$", font_size=MS, color=GREY_B).move_to([RX, -2.4, 0])
-        txt = ("Let's compute it for our spacecraft. The moments are thirty point six, one hundred thirty eight point "
-               "four, and one hundred forty three point six. The largest belongs to b one, which points out of the "
-               "screen. This course sorts them from small to large. And the minor axis is tilted about thirteen "
-               "degrees from b two.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(body2), FadeIn(cmk2)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(mom[:2]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(mom[2]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(asc), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(Create(pax), FadeIn(tilt), run_time=1.5)
-
-        eg = VGroup(Text("np.linalg.eigh:", font_size=TX, color=WHITE),
-                    Text("axes as columns", font_size=TX, color=WHITE),
-                    MathTex(rf"\det = {np.linalg.det(VEC):.0f}", font_size=MT, color=RED)
-                    ).arrange(DOWN, buff=0.3).move_to([RX, 0.9, 0])
-        need = MathTex(r"\text{need } \det A_{PB} = +1", font_size=MT, color=GREEN).move_to([RX, -1.0, 0])
-        ex = Text("the fix: your exercise", font_size=TX, color=OM).move_to([RX, -2.3, 0])
-        txt = ("Here is a trap. An eigenvector is fixed only up to its sign. NumPy's eigen solver returns the axis "
-               "vectors as columns, and here they form a left handed frame. Its determinant is minus one. Your "
-               "principal frame must be right handed. Finding a fix that keeps all three eigenvectors is your "
-               "exercise in the lesson.")
-        with self.S(txt, cite="M&C §2.8, p. 40; §2.4, p. 28") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(eg[0])], keep=[h, body2, cmk2, pax], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(eg[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(eg[2]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(need), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(ex), run_time=1.0)
-
-        # symmetry facts
-        cyl = VGroup(Ellipse(width=2.2, height=0.6, color=WHITE, stroke_width=5).move_to([LX, 1.2, 0]),
-                     Line([LX - 1.1, 1.2, 0], [LX - 1.1, -1.4, 0], color=WHITE, stroke_width=5),
-                     Line([LX + 1.1, 1.2, 0], [LX + 1.1, -1.4, 0], color=WHITE, stroke_width=5),
-                     Arc(1.1, PI, PI, arc_center=[LX, -1.4, 0], color=WHITE, stroke_width=5).stretch(0.6 / 2.2, 1,
-                                                                                                    about_point=[LX, -1.4, 0]))
-        sym = DashedLine([LX, -2.4, 0], [LX, 2.2, 0], color=OM, stroke_width=5, dash_length=0.12)
-        for x in list(cyl) + [sym]:
-            x.audit_ok = True
-        f1 = VGroup(Text("symmetry axis:", font_size=TX, color=OM),
-                    Text("a principal axis", font_size=TX, color=OM)).arrange(DOWN, buff=0.15).move_to([RX, 1.2, 0])
-        f2 = Text("two equal moments:", font_size=TX).move_to([RX, -0.4, 0])
-        f3 = Text("any perpendicular pair", font_size=TX).move_to([RX, -1.1, 0])
-        txt = ("Two more facts. Any axis of rotational symmetry is a principal axis. And when two moments are equal, "
-               "any perpendicular pair in that plane will do.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82; §3.3.3.1, p. 87") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(cyl), Create(sym)], keep=[h], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(f1), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(f2), FadeIn(f3), run_time=1.2)
-
-        # the question shows only omega along the minor axis (no H, no earlier example); H comes with the answer
-        th.set_value(TILT)
-        base2, live2 = self.dial(c, R, th)
-        Ha2, Wa2, Hl2, Wl2 = live2
-        for m in (Ha2, Hl2):                    # th stays at TILT: H is static; hidden (opacity 0) under omega
-            m.clear_updaters()
-            m.set_opacity(0)
-        qd = Text("spin about the minor axis:", font_size=TX, color=OM).move_to([LX, 1.4, 0])
-        qd2 = Text("where does H point?", font_size=TX, color=OM).move_to([LX, 0.7, 0])
-        with self.S("Time for a quick check. Spin the spacecraft about its minor axis. Where does H point?",
-                    tone="question") as t:
-            self.swap([FadeIn(base2), FadeIn(Ha2), FadeIn(Hl2), FadeIn(Wa2), FadeIn(Wl2), FadeIn(qd), FadeIn(qd2)],
-                      keep=[h], rt=1.2)
-        self.wait(QPAUSE)
-
-        ans = MathTex(rf"\mathbf H = {EIG[0]:.1f}\,\boldsymbol\omega", font_size=MT, color=HC).move_to([LX, -1.0, 0])
-        txt = "Along omega. H is thirty point six times omega."
-        with self.S(txt) as t:
-            self.seq(t, [([Ha2.animate.set_opacity(1), Hl2.animate.set_opacity(1)], 1.5), (FadeIn(ans), 1.0)])
-            with self.key_after(t, "Each principal axis is an eigenvector of I. Only about such an axis do H and "
-                                   "omega line up.", cite="M&C §3.3.2, pp. 82–83, Eq. (3.70)") as t2:
-                self.seq(t2, [(Circumscribe(ans, color=OM, stroke_width=5, buff=0.2), 2.0)])
-
-    # ==================================================================
-    # 5 · Which matrices are possible
-    # ==================================================================
-    def bars(self, vals, x0, base_y, sc, w=0.9, cols=(OM, OM, OM), labels=True, gap=0.5):
+assert np.allclose(np.round(I_B, 2), [[10, 0, 0], [0, 22.5, 4.33], [0, 4.33, 27.5]]) and np.isclose(np.trace(I_B), 60)
+assert np.allclose([(A30 @ I_N)[1, 2], (A30 @ I_N)[2, 1]], [15, -10])
+# nearly equal moments
+_w, _v = np.linalg.eigh(np.array([[100, .5], [.5, 101]]))
+SMALL = abs(np.degrees(np.arctan(_v[1, 0] / _v[0, 0])))
+assert 22 < SMALL < 23 and np.allclose(np.abs(_w - [100, 101]), .207, atol=1e-3)
+_J = I_S.copy()
+_J[1, 2] += .5
+_J[2, 1] += .5
+_v = np.linalg.eigh(_J)[1]
+assert .2 < TILT - np.degrees(np.arctan(_v[2, 0] / _v[1, 0])) < .3
+
+
+def W3(b):
+    """Body components (b1, b2, b3) as world coordinates: b1 to the right, b2 up, b3 towards the viewer."""
+    return np.array([b[2], b[0], b[1]], float)
+
+
+IM = r"I"
+SUMF = [r"I =", r"\sum m_i\big(", r"\lVert\boldsymbol\rho_i\rVert^2\,\mathbf 1", "-", r"\boldsymbol\rho_i\boldsymbol\rho_i^T", r"\big)"]
+
+
+class Lecture(BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "matrix.6": "the reason for everything strange",
+        "build.1": "a spacecraft has hundreds of parts",
+    }
+
+    # ============================================================ small shared pictures
+    def holders(self, y=-2.4):
         g = VGroup()
-        for i, v in enumerate(vals):
-            r = Rectangle(width=w, height=max(sc * v, 0.02), stroke_width=0, fill_color=cols[i], fill_opacity=0.85)
-            r.move_to([x0 + i * (w + gap), base_y + sc * v / 2, 0])
-            g.add(r)
-        labs = VGroup(*[MathTex(f"I_{i + 1}", font_size=MS).move_to([x0 + i * (w + gap), base_y - 0.4, 0])
-                        for i in range(len(vals))]) if labels else VGroup()
-        return g, labs
+        for x, h in ((-3.6, 0.0), (-1.2, 0.12), (1.3, 0.3)):
+            head = Circle(0.26, color=GREY_A, fill_color=GREY_A, fill_opacity=1).move_to([x, y + 1.62 + h, 0])
+            body = VMobject(color=GREY_B, stroke_width=34).set_points_as_corners([[x, y, 0], [x, y + 1.2 + h, 0]])
+            arms = VGroup(*[Line([x + s * 0.1, y + 1.1 + h, 0], [x + s * 0.55, 0.75 + 0.16 * x, 0], color=GREY_B, stroke_width=13) for s in (-1, 1)])
+            g.add(VGroup(arms, body, head))
+        return g
 
-    def ch_valid(self):
-        h = self.heading("5 · Which matrices are possible")
-        q = VGroup(Text("Not every symmetric matrix", font_size=TX), Text("is an inertia.", font_size=TX),
-                   Text("Which rule do the", font_size=TX, color=OM),
-                   Text("principal moments obey?", font_size=TX, color=OM)).arrange(DOWN, buff=0.25)
-        q.move_to([0, 0.2, 0])
-        txt = "Not every symmetric matrix is an inertia. Which rule must the principal moments obey?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(h)], rt=0.8)
-            self.seq(t, [(FadeIn(q[:2]), 1.0), (FadeIn(q[2:]), 1.0)])
-        self.wait(PAUSE)
+    def flat_pencil(self):
+        tube = Rectangle(width=6.4, height=0.5, color=GREY_A, fill_color=GREY_A, fill_opacity=1)
+        nose = Polygon([3.2, .25, 0], [3.2, -.25, 0], [4.2, 0, 0], color=GOLD_, fill_color=GOLD_, fill_opacity=1)
+        bands = VGroup(*[Rectangle(width=0.22, height=0.5, color=GREY_D, fill_color=GREY_D, fill_opacity=1).move_to([x, 0, 0]) for x in (-2.1, 0.2, 2.2)])
+        return VGroup(tube, nose, bands).rotate(np.arctan(0.16)).move_to([-0.7, 1.1, 0])
 
-        # a point mass above the 1-2 plane: its height rho3
-        o = np.array([LX, -1.6, 0])
-        plane = Polygon(o + np.array([-2.5, -0.5, 0]), o + np.array([1.5, -0.5, 0]), o + np.array([2.5, 0.5, 0]),
-                        o + np.array([-1.5, 0.5, 0]), color=GREY_B, stroke_width=4, fill_color=GREY_E, fill_opacity=0.8)
-        pl = Tex(r"plane of axes 1, 2", font_size=MS, color=GREY_B).move_to(o + np.array([0, -1.0, 0]))
-        pm = o + np.array([0.6, 2.6, 0])
-        mass = Dot(pm, radius=0.22, color=WHITE)
-        hgt = DashedLine(pm, o + np.array([0.6, 0, 0]), color=OM, stroke_width=5, dash_length=0.1)
-        hl = MathTex(r"\rho_3", font_size=MS, color=OM).next_to(hgt, RIGHT, buff=0.15)
-        plane.audit_ok = hgt.audit_ok = True
-        f1 = VGroup(MathTex(r"I_1 + I_2 - I_3", font_size=MT),
-                    MathTex(r"= 2\int \rho_3^2\,dm \;\ge\; 0", font_size=MT)).arrange(DOWN, buff=0.2).move_to([RX, 1.75, 0])
-        f2 = MathTex(r"I_k \le I_\ell + I_m", font_size=60, color=GREEN).move_to([RX, -0.3, 0])
-        tri = Text("triangle inequality", font_size=TX, color=GREEN).move_to([RX, -1.2, 0])
-        f1c = Text("(principal axes)", font_size=TS, color=GREY_B).move_to([RX, 0.55, 0])
-        txt = ("Add two principal moments, and subtract the third. What is left is twice the sum of each mass, times "
-               "its squared height above the plane of axis one and axis two. That is never negative. So each principal "
-               "moment is at most the sum of the other two. This is the triangle inequality.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82, Eqs. (3.72), (3.73)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(plane), FadeIn(pl), FadeIn(mass)], keep=[h], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(hgt), FadeIn(hl), FadeIn(f1), FadeIn(f1c), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(f2), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(tri), run_time=1.0)
+    def expl(self, o, s=1.5, roll=0.0, fl=0.0, wires=True):
+        """Explorer 1 as a pencil: trackers for the roll about the long axis and for the flat spin."""
+        a, b = ValueTracker(roll), ValueTracker(fl)
+        v = View(18, 16).at(o, s)
+        p = pencil(v, lambda: R2(a.get_value()) @ R1(b.get_value()), 1.0, wires=wires)
+        return a, b, p, v
 
-        flat = Text("equal: all mass in one plane", font_size=TX).move_to([RX, -1.75, 0])
-        pos = VGroup(Text("positive, unless all", font_size=TX),
-                     Text("mass is on one line", font_size=TX)).arrange(DOWN, buff=0.15).move_to([RX, -2.55, 0])
-        txt = ("Equality means all the mass lies in one plane, like a flat plate. And the moments are all positive, "
-               "unless all the mass lies on one straight line.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82, Eq. (3.73)") as t:
-            T = self.sent_times(t, txt)
-            self.play(mass.animate.move_to(o + np.array([0.6, 0.0, 0])), FadeOut(hgt), FadeOut(hl),
-                      FadeIn(flat), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(pos), run_time=1.0)
+    def chair(self, o, r, a, k=1.75, box=True):
+        """A person on an office chair from above: trackers r (distance of the books, m) and a (angle, rad)."""
+        o = np.array([o[0], o[1], 0.0])
 
-        # our spacecraft, then the quick check
-        sc = 0.022
-        b1, l1 = self.bars(EIG, -5.6, -1.9, sc, cols=(OM, OM, HC))
-        stack = VGroup(Rectangle(width=0.9, height=sc * EIG[0], stroke_width=0, fill_color=OM, fill_opacity=0.85),
-                       Rectangle(width=0.9, height=sc * EIG[1], stroke_width=0, fill_color=OM, fill_opacity=0.5))
-        stack[0].move_to([-1.4, -1.9 + sc * EIG[0] / 2, 0])
-        stack[1].move_to([-1.4, -1.9 + sc * EIG[0] + sc * EIG[1] / 2, 0])
-        sl = MathTex(r"I_1{+}I_2", font_size=MS).move_to([-1.4, -2.3, 0])
-        base = Line([-6.2, -1.9, 0], [-0.7, -1.9, 0], color=GREY_B, stroke_width=4)
-        ok = MathTex(rf"{EIG[2]:.1f} \le {EIG[0]:.1f} + {EIG[1]:.1f}", font_size=MT, color=GREEN).move_to([RX, 1.6, 0])
-        txt = ("Our spacecraft passes. One hundred forty three point six is less than thirty point six plus one "
-               "hundred thirty eight point four.")
-        with self.S(txt) as t:
-            self.swap([Create(base), FadeIn(b1), FadeIn(l1)], keep=[h], rt=1.2)
-            self.seq(t, [([FadeIn(stack), FadeIn(sl)], 1.2), (FadeIn(ok), 1.0)])
+        def make():
+            u = np.array([np.cos(a.get_value()), np.sin(a.get_value()), 0])
+            w = np.array([-u[1], u[0], 0])
+            g = VGroup()
+            for s in (-1, 1):
+                p = o + s * k * r.get_value() * u
+                g.add(VMobject(color="#8c6f5a", stroke_width=22).set_points_as_corners([o + s * 0.35 * u, p + 0.001 * u]))
+                if box:
+                    g.add(Rectangle(width=0.42, height=0.62, color="#b5443c", fill_color="#b5443c", fill_opacity=1, stroke_width=2).rotate(a.get_value()).move_to(p + 0.05 * w))
+            g.add(Ellipse(width=1.25, height=0.62, color="#4a6fa5", fill_color="#4a6fa5", fill_opacity=1, stroke_width=2).rotate(a.get_value()).move_to(o),
+                  Circle(0.27, color="#e0b896", fill_color="#e0b896", fill_opacity=1, stroke_width=2).move_to(o),
+                  Dot(o + 0.27 * w, radius=0.06, color="#e0b896"))
+            return g
+        seat = Circle(0.75, color=GREY_D, fill_color="#20262e", fill_opacity=1, stroke_width=4).move_to(o)
+        return seat, always_redraw(make)
 
-        sc2 = 0.5
-        b2, l2 = self.bars([2, 3, 6], 1.0, -1.9, sc2, cols=(OM, OM, RED))
-        st2 = VGroup(Rectangle(width=0.9, height=sc2 * 2, stroke_width=0, fill_color=OM, fill_opacity=0.85),
-                     Rectangle(width=0.9, height=sc2 * 3, stroke_width=0, fill_color=OM, fill_opacity=0.5))
-        st2[0].move_to([5.2, -1.9 + sc2, 0])
-        st2[1].move_to([5.2, -1.9 + 2 * sc2 + 1.5 * sc2, 0])
-        sl2 = MathTex(r"I_1{+}I_2", font_size=MS).move_to([5.2, -2.3, 0])
-        base2 = Line([0.4, -1.9, 0], [6.0, -1.9, 0], color=GREY_B, stroke_width=4)
-        qv = MathTex(r"2,\ 3,\ 6\ ?", font_size=56, color=OM).move_to([RX, 1.6, 0])
-        with self.S("Time for a quick check. Principal moments two, three and six. Could that be a real body?",
-                    tone="question") as t:
-            self.swap([Create(base2), FadeIn(b2), FadeIn(l2), FadeIn(qv)], keep=[h, base, b1, l1, stack, sl], rt=1.2)
-        self.wait(QPAUSE)
+    def dumb(self, o=(-3.3, -0.2), s=1.75, view=(-26, 16), axes=True, live=True):
+        """The dumbbell in body axes, with a tracker for the turn about axis one."""
+        a = ValueTracker(0)
+        v = View(*view).at(o, s)
 
-        no = MathTex(r"6 > 2 + 3", font_size=56, color=RED).move_to([RX, 1.6, 0])
-        why = Text("why principal moments? (lesson)", font_size=TS, color=GREY_B).move_to([0, 2.4, 0])
-        txt = ("No. Six is more than two plus three. The lesson asks you why this test needs the principal moments, "
-               "and not just any diagonal.")
-        with self.S(txt, cite="M&C §3.3.2, p. 82, Eq. (3.73)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(st2), FadeIn(sl2), ReplacementTransform(qv, no), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(why), run_time=1.0)
-            with self.key_after(t, "Each principal moment is at most the sum of the other two.",
-                                cite="M&C §3.3.2, p. 82, Eq. (3.73)") as t2:
-                self.seq(t2, [(Circumscribe(VGroup(b2, st2), color=RED, stroke_width=5, buff=0.15), 2.0)])
+        def pos(b):
+            c, z = np.cos(a.get_value()), np.sin(a.get_value())
+            return v.p(W3([b[0], c * b[1] - z * b[2], z * b[1] + c * b[2]]))
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
+        def make():
+            return VGroup(Line(pos(-RHO), pos(RHO), color=GREY_B, stroke_width=9), weight(pos(-RHO)), weight(pos(RHO)))
+        g = always_redraw(make) if live else make()
+        ax = VGroup(*[Vec3(v, lambda i=i: 1.45 * W3(np.eye(3)[i]), AXES[i], BLAB[i], live=False) for i in range(3)]) if axes else VGroup()
+        return a, v, g, ax
 
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.85 + (ch - 1.0) / 2, 0])
+    def arrow_b(self, v, b, color, lab=None, k=1.0, sw=10):
+        return Vec3(v, lambda: k * W3(b), color, lab, size=56, sw=sw, tip=0.3, live=False)
 
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            if mob.width > cw - 0.15:
-                mob.scale_to_fit_width(cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.45, 0])
-        # 1: H and omega apart
-        c = mid(0) + 0.3 * LEFT
-        g = VGroup(arrow2(c, c + 1.3 * RIGHT, OM, 7, 0.24), arrow2(c, c + np.array([0.6, -1.0, 0]) * 0.9, HC, 7, 0.24),
-                   MathTex(r"\boldsymbol\omega", font_size=MS, color=OM).move_to(c + np.array([1.55, 0.3, 0])),
-                   MathTex(r"\mathbf H", font_size=MS, color=HC).move_to(c + np.array([0.95, -0.85, 0])))
-        out.append(VGroup(g, cap(0, MathTex(r"\mathbf H = I\boldsymbol\omega", font_size=MS))))
-        # 2: shift and add
-        c = mid(1)
-        g = VGroup(Square(0.8, color=WHITE, stroke_width=5, fill_color=GREY_E, fill_opacity=1).move_to(c + 1.0 * LEFT),
-                   Line(c + 0.6 * LEFT + 0.2 * UP, c + 0.5 * RIGHT + 0.4 * UP, color=GREY_B, stroke_width=5),
-                   Rectangle(width=0.9, height=0.12, color=HC, fill_color=HC, fill_opacity=0.8, stroke_width=4
-                             ).move_to(c + 0.9 * RIGHT + 0.4 * UP),
-                   cm_mark(c + 0.55 * LEFT + 0.1 * UP, r=0.14))
-        out.append(VGroup(g, cap(1, Text("shift, then add", font_size=TS))))
-        # 3: frame change
-        g = MathTex(r"I_B = A_{BN}\,I_N\,A_{BN}^T", font_size=MS).move_to(mid(2))
-        out.append(VGroup(g, cap(2, Text("trace stays the same", font_size=TS))))
-        # 4: principal axes
-        c = mid(3)
-        u = np.array([np.cos(TILT * DEGREES), np.sin(TILT * DEGREES), 0])
-        g = VGroup(DashedLine(c - 1.7 * u, c + 1.7 * u, color=WHITE, stroke_width=5, dash_length=0.12),
-                   arrow2(c, c + 1.5 * u, HC, 12, 0.3), arrow2(c, c + 1.5 * u, OM, 5, 0.22))
-        out.append(VGroup(g, cap(3, MathTex(r"\mathbf H \parallel \boldsymbol\omega", font_size=MS))))
-        # 5: triangle
-        c = mid(4)
-        g = VGroup(*[Rectangle(width=0.45, height=hh, stroke_width=0, fill_color=col, fill_opacity=0.85
-                               ).move_to(c + np.array([x, hh / 2 - 0.7, 0]))
-                     for x, hh, col in ((-0.8, 0.5, OM), (-0.15, 0.75, OM), (0.5, 1.15, HC))])
-        out.append(VGroup(g, cap(4, MathTex(r"I_k \le I_\ell + I_m", font_size=MS))))
-        return out
+    def sat(self, o=(-3.6, -0.3), s=1.25, ref=(0, 0)):
+        return BoomSat(o, s, ref)
 
-    def ch_recap(self):
-        h = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(h)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def mat(self, vals, at=(3.4, 0.3, 0), size=52, d=1, lhs=r"I =", unit_=r"\mathrm{kg\,m^2}"):
+        g = Grid(vals, size=size, d=d)
+        row = VGroup(tex(lhs, size=size + 4), g)
+        if unit_:
+            row.add(tex(unit_, size=44, color=GREY_B))
+        row.arrange(RIGHT, buff=0.2).move_to(at)
+        row.g = g
+        return row
 
-        txt = ("H is I times omega, and it need not point along omega. Shift each part to the overall center of "
-               "mass, then add. A new frame puts A B N on both sides, and keeps the trace. Each principal axis is an "
-               "eigenvector, where H lines up with omega.")
-        with self.S(txt, cite="M&C §3.3.2, pp. 81–83, Eqs. (3.66)–(3.68), (3.70); §2.1, p. 20", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][1], color=OM, scale_factor=1.1), run_time=0.9)
-            for k in range(1, 4):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        with self.S("And no principal moment is larger than the other two added together.",
-                    cite="M&C §3.3.2, p. 82, Eq. (3.73)", tone="key") as t:
-            self.seq(t, [(FadeIn(th[4], scale=0.9), 0.9)])
+    def sumf(self, y=0.0, size=66, x=0):
+        f = MathTex(*SUMF, font_size=size).move_to([x, y, 0])
+        f[2].set_color(C2), f[4].set_color(C1)
+        return f
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=OM),
-                     Text("inertia_explorer()  ·  D1, D2  ·  gnclab check m02.L1", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
-        with self.S("Next, open the lesson notebook. Play with the inertia explorer, and watch two moments cross. "
-                    "Then derive D one and D two on paper, and run the lesson check. See you in lesson two.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def shiftf(self, y=0.0, size=66, x=0):
+        f = MathTex(r"I_O", "=", r"I_{cm}", "+", "m", r"\big(\lVert\mathbf r\rVert^2\,\mathbf 1 - \mathbf r\,\mathbf r^T\big)", font_size=size).move_to([x, y, 0])
+        f[2].set_color(C2), f[4:].set_color(VEC)
+        return f
+
+    # ============================================================ opening
+    def p_open_1(self, t):
+        h, p = self.holders(), self.flat_pencil()
+        self.show([FadeIn(h), FadeIn(p)])
+        t.at("long and thin", Indicate(p, color=VEC, scale_factor=1.05))
+        t.at("The satellite is a model of", FadeIn(txt("Explorer 1", 44, VEC, weight="BOLD").move_to([-3.6, 2.45, 0])))
+        t.at("the first satellite that", FadeIn(txt("first US satellite in orbit", TX).move_to([-3.6, 1.8, 0])))
+
+    def p_open_2(self, t):
+        a, b, p, v = self.expl((-2.6, -0.2), 1.75)
+        self.show([FadeIn(p)])
+        self.add(p)
+        t.at("spin about its long axis", a.animate(rate_func=linear).set_value(5.5), FadeIn(txt("the plan", 38, C2).move_to([4.4, 1.6, 0])), rt=3.4)
+        t.at("A spinning body keeps", a.animate(rate_func=linear).set_value(11), rt=3.4)
+        t.at("a flat spin", FadeIn(txt("flat spin", 38, C1).move_to([4.4, 0.2, 0])), a.animate(rate_func=linear).set_value(12), rt=0.8)
+        t.at("end over end", b.animate(rate_func=linear).set_value(-2 * PI), rt=4.0)
+        self.stop(p)
+
+    def p_open_3(self, t):
+        r = VGroup(txt("a push?", 44), txt("a thruster?", 44)).arrange(DOWN, buff=0.7).move_to([-3.2, 0.3, 0])
+        self.show([FadeIn(r[0])], rt=0.4)
+        t.do(Create(strike(r[0])), rt=0.5)
+        t.at("No thruster had fired", FadeIn(r[1]), rt=0.4)
+        t.do(Create(strike(r[1])), rt=0.5)
+        q = VGroup(txt("Why does the", 42), txt("axis change?", 42)).arrange(DOWN, buff=0.3).move_to([3.4, 0.3, 0]).set_color(VEC)
+        t.at("So how can a satellite", FadeIn(q))
+
+    def p_open_4(self, t):
+        a, b, p, v = self.expl((0, 1.5), 1.35, roll=0.5)
+        self.stop(p)
+        self.show([FadeIn(p)])
+        l = VGroup(txt("1   energy", 42, C1, weight="BOLD"), txt("the wires move", TX), txt("lesson 2", TX, GREY_B)).arrange(DOWN, buff=0.3).move_to([-3.6, -1.5, 0])
+        r = VGroup(txt("2   where the mass is", 42, VEC, weight="BOLD"), txt("easy or hard to turn", TX), txt("today", TX, GREY_B)).arrange(DOWN, buff=0.3).move_to([3.2, -1.5, 0])
+        t.at("One part is energy", FadeIn(l[0]))
+        t.at("four flexible wire antennas", FadeIn(l[1]), Indicate(VGroup(*[m for m in p if m.seen]), color=C1, scale_factor=1.04))
+        t.at("in the next lesson", FadeIn(l[2]))
+        t.at("The other part is the shape", FadeIn(r[0]))
+        t.at("A pencil has one axis", FadeIn(r[1]))
+        t.at("it is called inertia", FadeIn(r[2]))
+
+    def p_open_5(self, t):
+        def row(y, items, cols):
+            g = VGroup()
+            for k, (s, c) in enumerate(zip(items, cols)):
+                b = RoundedRectangle(width=3.3, height=1.3, corner_radius=0.18, color=c, stroke_width=5).move_to([-1.0 + 4.3 * k, y, 0])
+                g.add(VGroup(b, txt(s, 34, c).move_to(b)))
+            g.add(arrow2(g[0].get_right() + .1 * RIGHT, g[1].get_left() + .1 * LEFT, WHITE))
+            return g
+        n1, n2 = txt("Module 1", 36, GREY_B).move_to([-5.1, 1.2, 0]), txt("Module 2", 36, GREY_B).move_to([-5.1, -1.2, 0])
+        a, b = row(1.2, ("turning rate", "attitude"), (VEC, C2)), row(-1.2, ("torque", "turning rate"), (TC, VEC))
+        self.show([FadeIn(n1), FadeIn(a[0])], rt=0.7)
+        t.at("we computed the attitude", FadeIn(a[1]), GrowArrow(a[2]))
+        t.at("is called kinematics", FadeIn(txt("kinematics", TX, GREY_B).move_to([1.15, 2.2, 0])))
+        t.at("Now we ask what makes", FadeIn(n2), FadeIn(b[1]))
+        t.at("That is dynamics", FadeIn(txt("dynamics", TX, GREY_B).move_to([1.15, -0.2, 0])))
+        t.at("this is where torques", FadeIn(b[0]), GrowArrow(b[2]))
+
+    def p_open_6(self, t):
+        r = column(*[VGroup(txt(k, 36, VEC), txt(s, 36)).arrange(RIGHT, buff=0.5) for k, s in (
+            ("1", "how hard is it to turn a body?"), ("2", "the torque: Euler's equations"), ("3", "spinning satellites"), ("4", "the simulator, and gravity"))], buff=0.6).move_to([0, -0.1, 0])
+        self.show([FadeIn(txt("the way through Module 2", 40, GREY_B).move_to([0, 2.5, 0]))], rt=0.6)
+        self.lines(t, (("Today, we find out", r[0]), ("In lesson two", r[1]), ("In lesson three", r[2]), ("And in lesson four", r[3])))
+
+    def p_open_7(self, t):
+        a = VGroup(txt("attitude matrix", 36, GREY_B), tex(r"\mathbf r_B = A_{BN}\,\mathbf r_N", size=66)).arrange(DOWN, buff=0.6).move_to([-3.5, 0.6, 0])
+        v = View(30, 22).at((3.4, -1.1), 1.5)
+        e = unit([.2, .25, 1])
+        om = Vec3(v, lambda: 1.7 * e, VEC, OM, size=60, sw=11, tip=0.32, live=False)
+        ta = turn_arrow(v, e, radius=0.6, height=0.8, sw=6)
+        self.show([FadeIn(a[0])], rt=0.6)
+        t.at("takes the components of an arrow", FadeIn(a[1]))
+        t.at("the angular velocity omega", FadeIn(txt("angular velocity", 36, GREY_B).move_to([3.4, 2.2, 0])), FadeIn(om))
+        t.at("along the axis of the turn", FadeIn(ta))
+        t.at("its length is the turning rate", FadeIn(txt("length = turning rate", TX).move_to([3.4, -2.0, 0])))
+
+    def p_open_8(self, t):
+        self.goals(t, ("say what each number of an inertia matrix means", "build the inertia of a spacecraft from parts",
+                       "find the natural axes of a body", "tell if a matrix can be true"),
+                   ("Say what each number", "Build the inertia", "Find the natural axes", "And look at a matrix"), "After this lecture you can")
+
+    # ============================================================ 1 chair
+    def p_chair_1(self, t):
+        r, a = ValueTracker(0.95), ValueTracker(0.2)
+        seat, c = self.chair((-2.6, -0.2), r, a, 2.5)
+        self.show([FadeIn(seat), FadeIn(c)])
+        self.add(c)
+        t.at("stretch out your arms", FadeIn(txt("arms out", 38).move_to([4.2, 1.0, 0])))
+        t.at("a gentle push", a.animate(rate_func=linear).set_value(1.6), rt=1.4)
+        t.at("Now pull the books in", r.animate.set_value(0.3), FadeIn(txt("arms in: faster", 38, VEC).move_to([4.2, 0.0, 0])), rt=0.9)
+        t.do(a.animate(rate_func=linear).set_value(2.4 + 4 * PI), rt=3.2)
+        self.stop(c)
+
+    def p_chair_2(self, t):
+        g = VGroup()
+        for x, r0 in ((-3.4, 0.95), (3.4, 0.3)):
+            s, c = self.chair((x, 0.8, 0), ValueTracker(r0), ValueTracker(0), 2.3)
+            self.stop(c)
+            g.add(VGroup(s, c))
+        self.show([FadeIn(g)])
+        t.at("Your mass is the same", FadeIn(txt("same mass", 38).move_to([0, -1.4, 0])))
+        t.at("Only the place of the books", FadeIn(txt("other place", 38, VEC).move_to([0, -2.2, 0])))
+
+    def p_chair_3(self, t):
+        cart = VGroup(Rectangle(width=1.8, height=0.9, color=C3, fill_color=C3, fill_opacity=0.6, stroke_width=4),
+                      Circle(0.2, color=GREY_B, fill_color=GREY_B, fill_opacity=1).move_to([-.5, -.6, 0]), Circle(0.2, color=GREY_B, fill_color=GREY_B, fill_opacity=1).move_to([.5, -.6, 0])).move_to([-4.6, 0.9, 0])
+        m = tex("m", size=56).move_to(cart[0])
+        va = arrow2([-3.6, 1.05, 0], [-2.0, 1.05, 0], VEC, 9, 0.3)
+        self.show([FadeIn(cart), FadeIn(m), GrowArrow(va), FadeIn(tex(r"\mathbf v", size=56, color=VEC).next_to(va, UP, buff=0.12))])
+        f = tex(r"\mathbf p", "=", "m", r"\,\mathbf v", size=88).move_to([3.3, 1.0, 0])
+        f[0].set_color(HC), f[3].set_color(VEC)
+        t.at("mass times velocity", FadeIn(f))
+        t.at("the mass is one number", Create(SurroundingRectangle(f[2], color=WHITE, stroke_width=5)))
+        t.at("which direction you push", FadeIn(txt("the same in every direction", 36).move_to([0, -1.8, 0])))
+
+    def lever(self, o, d, a=0.45):
+        o = np.asarray(o, float)
+        p = flat(o, d, a)
+        w = np.array([-np.sin(a), np.cos(a), 0])
+        return p, w, VGroup(Line(o, p, color=GREY_B, stroke_width=6), Dot(o, radius=0.12, color=VEC), weight(p, 0.24))
+
+    def p_chair_4(self, t):
+        o = np.array([-5.4, -1.6, 0])
+        p, w, g = self.lever(o, 3.4)
+        self.show([FadeIn(g), FadeIn(txt("axis", TX, VEC).next_to(o, UP, buff=0.25))])
+        f = tex(r"\mathbf H", ":", r"\ d", r"\cdot", "m v", size=80).move_to([3.4, 1.2, 0])
+        f[0].set_color(HC), f[2].set_color(C2)
+        t.at("write it as capital H", FadeIn(txt("angular momentum", 38, HC).move_to([3.4, 2.4, 0])), FadeIn(f[0]))
+        mv = arrow2(p, p + 1.7 * w, WHITE, 9, 0.3)
+        t.at("its ordinary momentum", GrowArrow(mv), FadeIn(tex("m v", size=56).next_to(mv, RIGHT, buff=0.15)), FadeIn(f[4]))
+        off = 0.35 * np.array([np.sin(.45), -np.cos(.45), 0])
+        dl = VGroup(Line(o + off, p + off, color=C2, stroke_width=6), tex("d", size=56, color=C2).move_to((o + p) / 2 + 2 * off))
+        t.at("multiply by its distance", FadeIn(dl), FadeIn(f[1:4]))
+        t.at("a long wrench", FadeIn(txt("long lever, large effect", 34).move_to([3.4, -0.6, 0])))
+
+    def p_chair_5(self, t):
+        a = ValueTracker(0.1)
+        o = np.array([-3.6, -0.2, 0])
+
+        def make():
+            u = flat(ORIGIN, 1, a.get_value())
+            w = np.array([-u[1], u[0], 0])
+            g = VGroup(Line(o, o + 2.5 * u, color=GREY_B, stroke_width=6), Dot(o, radius=0.12, color=VEC))
+            for k in (1, 2):
+                q = o + 1.2 * k * u
+                g.add(arrow2(q, q + 0.8 * k * w, WHITE, 8, 0.26), weight(q, 0.2))
+            return g
+        rings = VGroup(*[Circle(1.2 * k, color=GREY_D, stroke_width=4).move_to(o) for k in (1, 2)])
+        g = always_redraw(make)
+        self.show([FadeIn(rings), FadeIn(g)])
+        self.add(g)
+        t.at("go around a larger circle", a.animate(rate_func=linear).set_value(1.7), rt=3.6)
+        X = RX + 0.1
+        f1 = tex("v", "=", "d", r"\,\omega", size=76).move_to([X, 1.4, 0])
+        f1[2].set_color(C2), f1[3].set_color(VEC)
+        t.at("the turning rate times the distance", FadeIn(f1))
+        f2 = tex("H", "=", "d", r"\cdot m\,", "d", r"\,\omega", size=76).move_to([X, 0.0, 0])
+        for k, c in ((0, HC), (2, C2), (4, C2), (5, VEC)):
+            f2[k].set_color(c)
+        t.at("we multiply by the distance once more", FadeIn(f2))
+        f3 = tex("H", "=", r"m\,d^2", r"\,\omega", size=84).move_to([X, -1.5, 0])
+        f3[0].set_color(HC), f3[2].set_color(C2), f3[3].set_color(VEC)
+        t.at("mass, times distance squared", FadeIn(f3))
+        self.stop(g)
+
+    def p_chair_6(self, t):
+        f = tex("H", "=", r"m\,d^2", r"\,\omega", size=84).move_to([0, 1.7, 0])
+        f[0].set_color(HC), f[2].set_color(C2), f[3].set_color(VEC)
+        self.show([FadeIn(f)])
+        t.at("Mass times distance squared is", Create(SurroundingRectangle(f[2], color=C2, stroke_width=5)), FadeIn(txt("moment of inertia", 40, C2, weight="BOLD").move_to([0, 0.5, 0])))
+        t.at("you add it up over", FadeIn(tex(r"I = \sum m_i\, d_i^2", size=88).move_to([0, -0.9, 0])))
+        t.at("The unit is", FadeIn(tex(r"\mathrm{kg\,m^2}", size=60, color=GREY_B).move_to([0, -2.3, 0])))
+
+    def p_chair_7(self, t):
+        s, c = self.chair((-3.5, -0.2, 0), ValueTracker(0.8), ValueTracker(0), 2.9)
+        self.stop(c)
+        self.show([FadeIn(s), FadeIn(c)])
+        t.at("two kilograms", *[FadeIn(txt("2 kg", 36).move_to([-3.5 + k * 2.32, 1.0, 0])) for k in (-1, 1)])
+        dl = VGroup(DoubleArrow([-3.5, -1.3, 0], [-3.5 + 2.32, -1.3, 0], buff=0, color=C2, stroke_width=6, tip_length=0.22), txt("0.8 m", 36, C2).move_to([-2.3, -1.85, 0]))
+        t.at("is zero point eight metres", FadeIn(dl))
+        t.at("Zero point eight squared", FadeIn(tex("0.8^2 = 0.64", size=68, color=C2).move_to([RX, 0.9, 0])))
+        t.at("Times four kilograms", FadeIn(tex(r"4 \times 0.64 = 2.56", size=68).move_to([RX, -0.4, 0])))
+
+    def p_chair_8(self, t):
+        r = ValueTracker(0.8)
+        s, c = self.chair((-3.5, -0.2, 0), r, ValueTracker(0), 2.9)
+        self.show([FadeIn(s), FadeIn(c), FadeIn(tex(r"I = 2.56", size=68, color=GREY_B).move_to([RX, 1.4, 0]))], rt=0.4)
+        self.add(c)
+        t.do(r.animate.set_value(0.2), rt=1.6)
+        t.at("a quarter of the distance", FadeIn(txt("a quarter of the distance", 36, C2).move_to([RX, 0.2, 0])))
+        t.at("What happens", FadeIn(tex(r"I =\ ?", size=80, color=VEC).move_to([RX, -1.2, 0])))
+        self.stop(c)
+
+    def p_chair_9(self, t):
+        b = VGroup(self.bar(-4.6, -1.9, 3.6, C2, "0.8 m", "2.56"), self.bar(-2.4, -1.9, 3.6 / 16, C2, "0.2 m", "0.16"))
+        self.show([FadeIn(b[0])])
+        t.at("It drops to one sixteenth", FadeIn(b[1][:2]), FadeIn(tex(r"\left(\tfrac14\right)^2 = \tfrac1{16}", size=72, color=VEC).move_to([RX, 1.3, 0])))
+        t.at("Zero point two squared", FadeIn(tex(r"4 \times 0.04 = 0.16", size=68).move_to([RX, -0.3, 0])), FadeIn(b[1][2]))
+        t.at("the weights hardly count", FadeIn(txt("only your body is left", 36).move_to([RX, -1.7, 0])))
+
+    def p_chair_10(self, t):
+        S = self.sat((-2.2, -0.2), 1.6)
+        self.show([FadeIn(S.all())])
+        bat = VGroup(Rectangle(width=0.9, height=0.7, color=C1, fill_color=C1, fill_opacity=0.8, stroke_width=3).move_to(S.at(0, 0)))
+        t.at("A light solar panel", FadeIn(txt("light, far away", 36, VEC).move_to([2.6, 1.8, 0])), Indicate(S.panel(), color=VEC, scale_factor=1.15))
+        t.at("a heavy battery", FadeIn(bat), FadeIn(txt("heavy, in the middle", 36, C1).move_to([-2.2, -2.4, 0])))
+
+    def p_chair_11(self, t):
+        f = tex(r"I = \sum", "m_i", r"\,d_i^2", size=110).move_to([0, 0.8, 0])
+        f[2].set_color(C2)
+        self.show([FadeIn(f)])
+        t.at("How much mass there is", Indicate(f[1], color=WHITE, scale_factor=1.3))
+        t.at("but where it sits", FadeIn(txt("where the mass sits matters more", 38, C2).move_to([0, -1.5, 0])), Indicate(f[2], color=C2))
+
+    # ============================================================ 2 matrix
+    def p_matrix_1(self, t):
+        v = View(30, 22).at((-3.2, -0.3), 1.7)
+        a = ValueTracker(0)
+        ax = [np.eye(3)[2], np.eye(3)[0], unit([1, 1, .6])]
+        k = [0]
+        sc = spacecraft(v, lambda: A_ax(ax[k[0]], a.get_value()), 1.1)
+        self.show([FadeIn(sc)])
+        self.add(sc)
+        t.at("there was only one axis", FadeIn(txt("chair: one axis", 38, GREY_B).move_to([RX, 1.5, 0])))
+        t.at("it can turn about any axis", FadeIn(txt("spacecraft: any axis", 38, VEC).move_to([RX, 0.4, 0])))
+        for i in range(3):
+            k[0] = i
+            a.set_value(0)
+            t.do(a.animate(rate_func=smooth).set_value(2 * PI), rt=1.5)
+        t.at("there is a second problem", FadeIn(txt("and a surprise", 38).move_to([RX, -0.7, 0])))
+        self.stop(sc)
+
+    def p_matrix_2(self, t):
+        o, s = np.array([-3.0, -0.3, 0]), 2.0
+        ax = screen_axes(o, 2.2)
+        p = s * RHO
+        self.show([FadeIn(txt("the simplest body that shows it", 40, GREY_B).move_to([2.6, 2.45, 0]))], rt=0.6)
+        rod = VGroup(Line(o - p, o + p, color=GREY_B, stroke_width=9), weight(o - p), weight(o + p))
+        t.at("Two small weights", FadeIn(rod))
+        t.at("The body axes are", FadeIn(ax))
+        self.add(rod)
+        d1 = VGroup(DashedLine(o + [p[0], 0, 0], o + p, color=C2, stroke_width=5), txt("0.5 m", TX, C2).next_to(o + [p[0], 0.5 * p[1], 0], RIGHT, buff=0.35))
+        d2 = VGroup(DashedLine(o + [0, p[1], 0], o + p, color=C1, stroke_width=5), txt("1 m", TX, C1).move_to(o + [0.95, p[1] + 0.35, 0]))
+        t.at("One weight sits one metre", FadeIn(d2))
+        t.at("half a metre up", FadeIn(d1))
+        t.at("The other one sits", Indicate(rod[1], color=VEC), FadeIn(self.words(("two weights, 2 kg each", "rod without mass"), [RX + 0.4, 0.2, 0], TX)))
+
+    def p_matrix_3(self, t):
+        a, v, g, ax = self.dumb()
+        self.show([FadeIn(ax), FadeIn(g)])
+        self.add(g)
+        om = self.arrow_b(v, [1, 0, 0], VEC, None, 1.0, 13)
+        t.at("the axis to the right", FadeIn(om), FadeIn(tex(OM + r"= 1\ \mathrm{rad/s}", size=56, color=VEC).move_to([RX, 1.9, 0])))
+        t.do(a.animate(rate_func=linear).set_value(2 * PI), rt=3.2)
+        t.at("half a metre away from", FadeIn(tex(r"v = 1 \times 0.5 = 0.5\ \mathrm{m/s}", size=54).move_to([RX, 0.7, 0])))
+        va = VGroup(*[Vec3(v, lambda s=s: 1.6 * W3(np.cross([1, 0, 0], s * RHO)), WHITE, None, sw=9, live=False, base=lambda s=s: W3(s * RHO)) for s in (1, -1)])
+        t.at("it is coming towards you", FadeIn(va[0]), FadeIn(txt("upper: towards you", 34).move_to([RX, -0.6, 0])))
+        t.at("the lower weight is going", FadeIn(va[1]), FadeIn(txt("lower: away from you", 34).move_to([RX, -1.4, 0])))
+        self.va = va
+        self.stop(g)
+
+    def p_matrix_4(self, t):
+        a, v, g, ax = self.dumb(live=False)
+        va = VGroup(*[Vec3(v, lambda s=s: 1.6 * W3(np.cross([1, 0, 0], s * RHO)), WHITE, None, sw=9, live=False, base=lambda s=s: W3(s * RHO)) for s in (1, -1)])
+        self.show([FadeIn(ax), FadeIn(g), FadeIn(va)])
+        r = self.words(("at a right angle to the motion", "at a right angle to the rod"), [RX, 1.4, 0], 34, 0.5)
+        t.at("at a right angle to the motion", FadeIn(r[0]))
+        t.at("at a right angle to the line", FadeIn(r[1]))
+        h = self.arrow_b(v, H1, HC, HV, 0.62)
+        t.at("the angular momentum is perpendicular", FadeIn(h), FadeIn(right_angle3(v, W3(RHO), W3(H1), 0.22, WHITE)))
+        t.at("And the rod is tilted", Indicate(g, color=VEC, scale_factor=1.05), FadeIn(txt("so H is tilted, too", 38, HC).move_to([RX, -0.8, 0])))
+
+    def two(self, x=-3.4, y=0.6, k=1.0):
+        """omega and H of the dumbbell in the plane of the screen."""
+        o = np.array([x, y, 0])
+        om = VGroup(arrow2(o, o + 2.0 * k * RIGHT, VEC, 12, 0.32), tex(OM, size=60, color=VEC).next_to(o + 2.0 * k * RIGHT, UP, buff=0.12))
+        tip = o + 1.1 * k * H1
+        h = VGroup(arrow2(o, tip, HC, 12, 0.32), tex(HV, size=60, color=HC).next_to(tip, RIGHT, buff=0.15))
+        arc = Arc(radius=0.75 * k, start_angle=0, angle=-ANG1 * D, arc_center=o, color=WHITE, stroke_width=5)
+        return o, om, h, arc
+
+    def p_matrix_5(self, t):
+        o, om, h, arc = self.two()
+        rod = VGroup(Line(o - 1.5 * RHO, o + 1.5 * RHO, color=GREY_B, stroke_width=9), weight(o - 1.5 * RHO, 0.2), weight(o + 1.5 * RHO, 0.2))
+        self.show([FadeIn(rod)])
+        t.at("omega points to the right", FadeIn(om))
+        t.at("points to the right and down", FadeIn(h))
+        t.at("sixty three degrees", FadeIn(arc), FadeIn(tex(r"63^\circ", size=60).move_to(o + [1.15, -0.62, 0])))
+        t.at("The body turns about one axis", FadeIn(self.words(("turns about one axis,", "momentum along another"), [RX + 0.1, 0.4, 0], 34, 0.3)))
+
+    def p_matrix_6(self, t):
+        self.show([], rt=0.3)
+        o = np.array([-5.2, 0.4, 0])
+        l = VGroup(arrow2(o, o + 1.8 * RIGHT, VEC, 11, 0.3), arrow2(o + 0.5 * DOWN, o + 0.5 * DOWN + 3.0 * RIGHT, HC, 11, 0.3), tex(r"\mathbf v", size=56, color=VEC).move_to(o + [2.2, 0.1, 0]),
+                   tex(r"\mathbf p", size=56, color=HC).move_to(o + [3.4, -0.5, 0]), txt("along a line", 38).move_to([-3.6, 2.0, 0]), txt("always the same direction", TX).move_to([-3.6, -1.7, 0]))
+        t.at("For motion along a line", FadeIn(l))
+        o2, om, h, arc = self.two(1.9, 0.9, 0.85)
+        t.at("For rotation, in general", FadeIn(om), FadeIn(h), FadeIn(arc), FadeIn(txt("rotation", 38).move_to([3.4, 2.0, 0])), FadeIn(txt("in general not", TX, VEC).move_to([3.6, -1.9, 0])))
+
+    def p_matrix_7(self, t):
+        b = RoundedRectangle(width=2.6, height=2.0, corner_radius=0.25, color=WHITE, stroke_width=6).move_to([0, 1.1, 0])
+        i = VGroup(arrow2([-3.4, 1.1, 0], [-1.5, 1.1, 0], VEC, 11, 0.3), tex(OM, size=72, color=VEC).move_to([-4.0, 1.1, 0]))
+        u = VGroup(arrow2([1.5, 1.1, 0], [3.2, 0.3, 0], HC, 11, 0.3), tex(HV, size=72, color=HC).move_to([3.8, 0.2, 0]))
+        self.show([FadeIn(b), FadeIn(i)])
+        t.at("gives back the arrow H", FadeIn(u))
+        t.at("It is a matrix, three by three", FadeIn(txt("3 × 3", 48).move_to(b)))
+        f = tex(HV, "=", "I", r"\,", OM, size=110).move_to([0, -1.7, 0])
+        f[0].set_color(HC), f[4].set_color(VEC)
+        t.at("the equation is H equals", FadeIn(f))
+
+    def mini(self, col, o=(-4.0, 0.0), s=1.35):
+        """The dumbbell, omega along one body axis, and H = that column."""
+        a, v, g, ax = self.dumb(o, s, live=False)
+        w = np.eye(3)[col]
+        return VGroup(ax, g, self.arrow_b(v, w, VEC, None, 0.95, 13), self.arrow_b(v, I_D[:, col], HC, HV, 0.42, 10))
+
+    def p_matrix_8(self, t):
+        m = self.mat(I_D, (2.7, 0.5, 0), 64, 0)
+        pic = self.mini(0)
+        self.show([FadeIn(pic[:2]), FadeIn(m[0]), FadeIn(m.g.br)])
+        t.at("Column by column", *[FadeIn(tex(BLAB[j], size=48, color=AXES[j]).move_to([m.g.col(j).get_x(), m.g.get_top()[1] + 0.35, 0])) for j in range(3)])
+        t.at("when you turn about b one", FadeIn(pic[2]))
+        t.at("that is one, minus two", LaggedStart(*[FadeIn(x) for x in m.g.col(0)], lag_ratio=0.5), m.g.col(0).animate.set_color(HC), rt=1.6)
+        t.at("the arrow that you have just seen", FadeIn(pic[3]))
+        self.m, self.pic = m, pic
+
+    def p_matrix_9(self, t):
+        m = self.mat(I_D, (2.7, 0.5, 0), 64, 0)
+        lab = VGroup(*[tex(BLAB[j], size=48, color=AXES[j]).move_to([m.g.col(j).get_x(), m.g.get_top()[1] + 0.35, 0]) for j in range(3)])
+        m.g.col(0).set_color(GREY_B)
+        p1, p2, p3 = self.mini(0), self.mini(1), self.mini(2)
+        self.show([FadeIn(m[0]), FadeIn(m.g.br), FadeIn(m.g.col(0)), FadeIn(lab), FadeIn(p1[:2])], rt=0.5)
+        t.at("belongs to a turn about", FadeIn(p2[2]))
+        t.at("minus two, four, zero", FadeIn(m.g.col(1).set_color(HC)), FadeIn(p2[3]))
+        t.at("The third column belongs", FadeOut(p2[2:]), FadeIn(p3[2]), m.g.col(1).animate.set_color(GREY_B))
+        t.at("It is zero, zero, five", FadeIn(m.g.col(2).set_color(HC)), FadeIn(p3[3]))
+        t.at("point the same way", FadeIn(txt("only here: same direction", 34, HC).move_to([2.7, -1.9, 0])))
+
+    def p_matrix_10(self, t):
+        m = self.mat(I_D, (-2.8, 0.7, 0), 72, 0)
+        self.show([FadeIn(m)], rt=0.4)
+        dg = VGroup(*[m.g.e[i][i] for i in range(3)])
+        t.do(dg.animate.set_color(C2), FadeIn(txt("moments of inertia", 38, C2).move_to([3.6, 1.6, 0])))
+        t.at("the squared distance from that axis", FadeIn(tex(r"I_{22} = 2 \cdot 2\,\mathrm{kg} \cdot (1\,\mathrm m)^2 = 4", size=46, color=C2).move_to([3.5, 0.7, 0])))
+        off = VGroup(*[m.g.e[i][j] for i in range(3) for j in range(3) if i != j])
+        t.at("the other numbers tell you", off.animate.set_color(C1), FadeIn(txt("how much H leans away", 38, C1).move_to([3.6, -0.6, 0])))
+        t.at("If they're all zero", FadeIn(txt("all zero: nothing leans", 36).move_to([3.6, -1.6, 0])))
+
+    def rodmat(self, a):
+        """The matrix of the dumbbell when the rod makes the angle a (deg) with b1."""
+        L = np.linalg.norm(RHO)
+        p = L * np.array([np.cos(a * D), np.sin(a * D), 0])
+        return I_of([p, -p], 2)
+
+    def rodpic(self, a):
+        o, s = np.array([-3.6, -0.1, 0]), 1.8
+        L = s * np.linalg.norm(RHO)
+
+        def make():
+            u = flat(ORIGIN, L, a.get_value() * D)
+            return VGroup(Line(o - u, o + u, color=GREY_B, stroke_width=9), weight(o - u), weight(o + u))
+        return screen_axes(o, 2.4), always_redraw(make)
+
+    def p_matrix_11(self, t):
+        self.a = a = ValueTracker(np.degrees(np.arctan(.5)))
+        ax, rod = self.rodpic(a)
+        m = self.mat([[fnum(x, 1) for x in r] for r in self.rodmat(a.get_value())], (3.2, 0.5, 0), 56, 1, unit_=None)
+        self.show([FadeIn(ax), FadeIn(rod), FadeIn(m)])
+        q = VGroup(*[SurroundingRectangle(m.g.e[i][j], color=VEC, stroke_width=5, buff=0.1, corner_radius=0.12) for i, j in ((0, 1), (1, 0), (0, 0))])
+        t.at("What happens to the numbers", Create(q[0]), Create(q[1]))
+        t.at("what happens to the first moment", Create(q[2]))
+        self.stop(rod)
+
+    def p_matrix_12(self, t):
+        a = ValueTracker(np.degrees(np.arctan(.5)))
+        ax, rod = self.rodpic(a)
+        m = always_redraw(lambda: self.mat([[fnum(x, 1) for x in r] for r in self.rodmat(a.get_value())], (3.2, 0.5, 0), 56, 1, unit_=None))
+        self.show([FadeIn(ax), FadeIn(rod), FadeIn(m)], rt=0.4)
+        self.add(rod, m)
+        t.do(a.animate.set_value(0), rt=2.4)
+        self.stop(rod, m)
+        assert np.allclose(self.rodmat(0), np.diag([0, 5, 5]))
+        t.at("nothing leans any more", FadeIn(txt("nothing leans", 36, C2).move_to([3.2, -1.3, 0])))
+        t.at("their distance is zero", Create(SurroundingRectangle(m[1].e[0][0], color=VEC, stroke_width=5, buff=0.1, corner_radius=0.12)))
+        t.at("For a real body", FadeIn(txt("a real body has some thickness", 34).move_to([2.9, -2.2, 0])))
+
+    def p_matrix_13(self, t):
+        f = tex(HV, "=", "I", r"\,", OM, size=120).move_to([0, 1.3, 0])
+        f[0].set_color(HC), f[4].set_color(VEC)
+        self.show([FadeIn(f)])
+        o, om, h, arc = self.two(-0.8, -0.4, 0.75)
+        t.at("the two arrows do not point", FadeIn(om), FadeIn(h), FadeIn(arc))
+
+    # ============================================================ 3 definition
+    def blob_pic(self, o=(-3.6, -0.3, 0), k=1.15):
+        out, dots, G = self.body_blob(o, k)
+        i = int(np.argmin(np.abs(G[:, 0] - 1.7) + np.abs(G[:, 1] - 1.0)))
+        o = np.asarray(o, float)
+        return o, out, dots, o + [*G[i], 0]
+
+    def cm(self, p, r=0.18):
+        return VGroup(Circle(r, color=WHITE, stroke_width=5).move_to(p), Line(p + r * LEFT, p + r * RIGHT, color=WHITE, stroke_width=4), Line(p + r * DOWN, p + r * UP, color=WHITE, stroke_width=4))
+
+    def p_def_1(self, t):
+        o, out, dots, p = self.blob_pic()
+        self.show([FadeIn(out)])
+        t.at("Cut the body into small", FadeIn(dots))
+        t.at("from the center of mass to", FadeIn(self.cm(o)), GrowArrow(arrow2(o, p, VEC, 9, 0.28)), FadeIn(tex(r"\boldsymbol\rho_i", size=60, color=VEC).next_to(p, UR, buff=0.1)))
+        t.at("the balance point of the body", FadeIn(txt("center of mass", TX).move_to(o + [0, -2.1, 0])))
+        f = self.sumf(0.8, 50, 3.4)
+        t.at("we build a small matrix", FadeIn(f[2:5]))
+        t.at("multiply it by the mass", FadeIn(f[0:2]), FadeIn(f[5]))
+
+    def p_def_2(self, t):
+        f = self.sumf(1.9, 66)
+        self.show([FadeIn(f)])
+        o = np.array([-5.6, -2.4, 0])
+        p = o + np.array([3.6, 2.2, 0])
+        t.at("the length of the arrow squared", Indicate(f[2], color=C2), GrowArrow(arrow2(o, p, C2, 9, 0.28)), FadeIn(tex(r"\lVert\boldsymbol\rho\rVert", size=52, color=C2).move_to((o + p) / 2 + [-0.4, 0.4, 0])))
+        ax = arrow2(o, o + 4.6 * RIGHT, GREY_B, 6)
+        al = Line(o, [p[0], o[1], 0], color=C1, stroke_width=12)
+        t.at("The second part is subtracted", Indicate(f[4], color=C1), FadeIn(ax), FadeIn(txt("axis", TX, GREY_B).next_to(ax, RIGHT, buff=0.15)))
+        t.at("takes away the piece along", FadeIn(al))
+        d = Line([p[0], o[1], 0], p, color=VEC, stroke_width=12)
+        t.at("Only the distance from the axis", FadeIn(d), FadeIn(txt("distance", TX, VEC).next_to(d, RIGHT, buff=0.2)))
+        t.at("So what is left on the diagonal", FadeIn(tex(r"I_{11} = \sum m_i\,(\rho_2^2 + \rho_3^2)", size=54).move_to([3.5, -0.4, 0])))
+
+    def p_def_3(self, t):
+        f = tex(r"I_{12} =", "-", r"\sum m_i\,\rho_1\,\rho_2", size=80).move_to([0, 1.6, 0])
+        f[1].set_color(C1)
+        self.show([FadeIn(f)])
+        t.at("minus the mass, times the first", Indicate(f[1], color=C1, scale_factor=1.6))
+        t.at("In our dumbbell", FadeIn(tex(r"\text{one weight:}\quad -\,2 \times 1 \times 0.5 = -1", size=60).move_to([0, 0.0, 0])))
+        t.at("so minus two", FadeIn(tex(r"\text{two weights:}\quad I_{12} = -2", size=60, color=C1).move_to([0, -1.4, 0])), nth=1)
+
+    def symm(self, at=(-2.6, 0.2, 0), size=66):
+        n = lambda i, j: f"I_{{{min(i, j) + 1}{max(i, j) + 1}}}"  # noqa: E731
+        g = Grid([[n(i, j) for j in range(3)] for i in range(3)], size=size)
+        g.move_to(at)
+        for (i, j), c in (((0, 1), C1), ((0, 2), VEC), ((1, 2), C3)):
+            g.e[i][j].set_color(c), g.e[j][i].set_color(c)
+        for i in range(3):
+            g.e[i][i].set_color(C2)
+        return g
+
+    def p_def_4(self, t):
+        g = self.symm()
+        self.show([FadeIn(g)])
+        t.at("mirror it at the diagonal", *[Indicate(g.e[i][j], color=WHITE, scale_factor=1.35) for i, j in ((0, 1), (1, 0), (0, 2), (2, 0), (1, 2), (2, 1))], rt=1.4)
+        t.at("only six are different", FadeIn(txt("9 numbers, 6 different", 40).move_to([3.6, 1.2, 0])))
+        t.at("Three moments on the diagonal", FadeIn(txt("3 on the diagonal", 36, C2).move_to([3.6, 0.0, 0])))
+        t.at("three numbers beside it", FadeIn(txt("3 beside it", 36, C1).move_to([3.6, -0.9, 0])))
+
+    def p_def_5(self, t):
+        c = self.card(("satellite.txt", tex(r"143.6 \quad 36.2 \quad 132.8", size=44), tex(r"0 \quad\ 0 \quad\ -24.0", size=44)), [-3.5, 0.2, 0], 5.0)
+        c[1][0].set_color(GREY_B)
+        t.go("Somebody will send you")
+        self.show([FadeIn(c)])
+        q = VGroup(*[txt(s, 40, VEC) for s in ("1   ?", "2   ?", "3   ?")]).arrange(DOWN, buff=0.7).move_to([RX, 0.2, 0])
+        t.at("there are three questions", LaggedStart(*[FadeIn(m) for m in q], lag_ratio=0.4), rt=1.6)
+
+    def q_head(self, n, s):
+        return VGroup(txt(str(n), 48, VEC, weight="BOLD"), txt(s, 44, weight="BOLD")).arrange(RIGHT, buff=0.4).move_to([0, 2.2, 0])
+
+    def p_def_6(self, t):
+        S = self.sat((-3.0, -0.5), 1.35, (0.4, 0.1))
+        self.show([FadeIn(self.q_head(1, "About which point?")), FadeIn(S.all())])
+        ring = Rectangle(width=1.0, height=0.16, color=GREY_B, fill_color=GREY_B, fill_opacity=1).move_to(S.at(0, -0.79))
+        t.at("the corner of the satellite", FadeIn(Dot(S.at(-0.82, 0.725), radius=0.15, color=C1)), FadeIn(txt("corner?", 36, C1).move_to([3.4, 0.9, 0])))
+        t.at("the ring that connects it", FadeIn(ring), FadeIn(Dot(S.at(0, -0.87), radius=0.15, color=C3)), FadeIn(txt("ring?", 36, C3).move_to([3.4, 0.0, 0])))
+        t.at("we want the center of mass", FadeIn(S.cross(0.4, 0.1, VEC, 0.2)), FadeIn(txt("center of mass", 40, VEC).move_to([3.4, -1.1, 0])))
+
+    def p_def_7(self, t):
+        self.show([FadeIn(self.q_head(2, "In which frame?"))])
+        g = VGroup()
+        for x, a, b, c in ((-3.5, "x", "z", C1), (3.3, "z", "x", C3)):
+            body = Rectangle(width=2.6, height=1.0, color=GOLD_, fill_color=GOLD_, fill_opacity=0.5, stroke_width=4).move_to([x, -0.6, 0])
+            o = np.array([x, -0.6, 0])
+            g.add(VGroup(body, arrow2(o, o + 2.2 * RIGHT, c), arrow2(o, o + 1.6 * UP, GREY_B), tex(a, size=56, color=c).move_to(o + [2.5, 0, 0]), tex(b, size=56, color=GREY_B).move_to(o + [0.35, 1.5, 0])))
+        t.at("If the mechanical team", FadeIn(g[0]))
+        t.at("and you call it z", FadeIn(g[1]))
+        t.at("the same numbers mean", FadeIn(txt("same numbers, different body", 38, VEC).move_to([0, -2.4, 0])))
+
+    def p_def_8(self, t):
+        self.show([FadeIn(self.q_head(3, "Which sign?"))])
+        a = VGroup(txt("some authors", 36, GREY_B), tex(r"P_{12} = I_{12}", size=76)).arrange(DOWN, buff=0.5).move_to([-3.4, 0.0, 0])
+        b = VGroup(txt("others", 36, GREY_B), tex(r"P_{12} =", "-", r"I_{12}", size=76)).arrange(DOWN, buff=0.5).move_to([3.4, 0.0, 0])
+        b[1][1].set_color(C1)
+        self.level(a, b)
+        t.at("the products of inertia", FadeIn(txt("products of inertia P", 38, VEC).move_to([0, -2.0, 0])))
+        t.at("some authors mean", FadeIn(a))
+        t.at("others mean their negatives", FadeIn(b))
+
+    def p_def_9(self, t):
+        def g(s, x):
+            m = Grid([["a", f"{s}d", f"{s}e"], [f"{s}d", "b", f"{s}f"], [f"{s}e", f"{s}f", "c"]], size=60).move_to([x, 0.4, 0])
+            for i in range(3):
+                m.e[i][i].set_color(C2)
+            return m
+        l, r = g("-", -3.4), g("+", 3.4)
+        self.show([FadeIn(l), FadeIn(txt("right", 36, C2).move_to([-3.4, 2.1, 0]))])
+        t.at("all three numbers beside", FadeIn(r), FadeIn(txt("wrong sign", 36, C1).move_to([3.4, 2.1, 0])))
+        t.at("which moments would look strange", FadeIn(txt("which moments look strange?", 38, VEC).move_to([0, -2.0, 0])))
+
+    def p_def_10(self, t):
+        S = self.sat((-2.9, -0.3), 1.45, (0.4, 0.1))
+        c = S.at(0.4, 0.1)
+        self.show([FadeIn(txt("the diagonal: no difference", 38, C2).move_to([0, 2.2, 0]))])
+        t.at("the body leans to", FadeIn(S.all()))
+
+        def ray(a, col):
+            u = flat(ORIGIN, 1, a * D)
+            return DashedLine(c - 2.2 * u, c + 3.4 * u, color=col, stroke_width=8, dash_length=0.2)
+        t.at("its natural axis would be", FadeIn(ray(TILT, C2)), FadeIn(txt("true axis", 34, C2).move_to([3.9, 0.7, 0])))
+        t.do(FadeIn(ray(-TILT, C1)), FadeIn(txt("with the wrong sign", 34, C1).move_to([4.2, -1.3, 0])), rt=0.7)
+        t.at("twenty six degrees", FadeIn(tex(r"26^\circ", size=72).move_to([4.0, -0.3, 0])))
+        t.at("That is why you ask", FadeIn(txt("ask, don't guess", 38, VEC).move_to([0, -2.6, 0])))
+
+    def p_def_11(self, t):
+        self.show([FadeIn(tex(r"1\ \mathrm{mm} = 0.001\ \mathrm{m}", size=66).move_to([0, 1.5, 0]))])
+        t.at("and it is squared here", FadeIn(tex(r"1\ \mathrm{mm}^2 = 0.000\,001\ \mathrm{m}^2", size=66).move_to([0, 0.2, 0])))
+        t.at("a million times too large", FadeIn(tex(r"1\ \mathrm{kg\,m^2} = 1\,000\,000\ \mathrm{kg\,mm^2}", size=66, color=VEC).move_to([0, -1.2, 0])))
+
+    def p_def_12(self, t):
+        g, _ = self.flow((("about which", "point?"), ("in which", "frame?"), ("which", "sign?")), y=0.8, colors=[VEC] * 3, w=3.3, size=36)
+        self.show([LaggedStart(*[FadeIn(m) for m in g], lag_ratio=0.5)], rt=2.4)
+        t.at("Ask for all three", FadeIn(txt("ask for all three, and write them down", 38).move_to([0, -1.6, 0])))
+
+    # ============================================================ 4 shift
+    def p_shift_1(self, t):
+        S = self.sat((-2.3, -0.4), 1.6)
+        p = S.panel()
+        self.show([FadeIn(p), FadeIn(self.cm(S.at(*S.pan)))])
+        t.at("about its own center of mass", FadeIn(txt("own center: known", 36, C2).move_to([4.3, 1.4, 0])))
+        t.at("But in the spacecraft", FadeIn(S.bus()), FadeIn(S.boom()))
+        c = S.at(0, 0)
+        t.at("It gets carried around", Create(Arc(radius=np.linalg.norm(S.at(*S.pan) - c), start_angle=-0.15, angle=0.85, arc_center=c, color=VEC, stroke_width=6)))
+        t.at("what the distance does", FadeIn(DashedLine(c, S.at(*S.pan), color=VEC, stroke_width=6)), FadeIn(txt("what does the distance do?", 36, VEC).move_to([3.2, -2.3, 0])))
+
+    def p_shift_2(self, t):
+        o = np.array([-3.2, -0.2, 0])
+        a = ValueTracker(0)
+        g = VGroup(Circle(2.45, color=GREY_D, fill_color="#1c222b", fill_opacity=1, stroke_width=5).move_to(o), Dot(o, radius=0.12, color=VEC))
+        h = self.horse(a, o)
+        self.show([FadeIn(g), FadeIn(h)])
+        self.add(h)
+        t.at("goes around in a large circle", a.animate(rate_func=linear).set_value(2 * PI), rt=3.6)
+        lab = VGroup(*[txt(s, 36, VEC).move_to([3.2, 1.9 - 0.75 * i, 0]) for i, s in enumerate(("north", "west", "south", "east", "north"))])
+        for i, w in enumerate(("It looks to the north", "then to the west", "to the south", "to the east", "to the north again")):
+            t.go(w)
+            t.do(FadeIn(lab[i]), a.animate(rate_func=linear).set_value(2 * PI + i * PI / 2), rt=0.9)
+        t.at("turned once about its own", FadeIn(txt("one round = one own turn", 36).move_to([3.4, -2.2, 0])))
+        self.stop(h)
+
+    def p_shift_3(self, t):
+        self.show([FadeIn(txt("two motions at once", 38, GREY_B).move_to([0, 2.5, 0]))], rt=0.6)
+        o1, o2 = np.array([-3.8, 0.7, 0]), np.array([2.4, 0.7, 0])
+        l = VGroup(Ellipse(width=1.6, height=0.7, color="#a9744f", fill_color="#a9744f", fill_opacity=1), Arc(radius=1.1, start_angle=0.3, angle=4.6, color=C2, stroke_width=7), Dot(ORIGIN, radius=0.1, color=WHITE)).shift(o1)
+        r = VGroup(Circle(1.35, color=GREY_D, stroke_width=5).move_to(o2), Line(o2, o2 + 1.35 * RIGHT, color=VEC, stroke_width=6), Dot(o2, radius=0.1, color=WHITE), Dot(o2 + 1.35 * RIGHT, radius=0.2, color="#a9744f"))
+        t.at("turning about its own center", FadeIn(l), FadeIn(tex(r"I_{cm}", size=72, color=C2).move_to([-3.8, -1.5, 0])))
+        t.at("the center going around", FadeIn(r))
+        t.at("sat in one point", Indicate(r[3], color=VEC, scale_factor=1.6))
+        t.at("Mass times distance squared", FadeIn(tex(r"m\,d^2", size=72, color=VEC).move_to([2.4, -1.5, 0])), FadeIn(tex("+", size=80).move_to([-0.7, -1.5, 0])))
+
+    def p_shift_4(self, t):
+        f = self.shiftf(0.9, 74)
+        self.show([FadeIn(txt("parallel-axis theorem", 44, VEC, weight="BOLD").move_to([0, 2.3, 0]))], rt=0.7)
+        t.at("about any other point is", FadeIn(f[:2]))
+        t.at("the inertia about the center of mass", FadeIn(f[2]))
+        t.at("plus the inertia of one single", FadeIn(f[3:]))
+        o = np.array([-1.6, -2.4, 0])
+        a = VGroup(arrow2(o, o + 1.2 * RIGHT, C1), arrow2(o, o + 1.2 * UP, C2))
+        b = a.copy().shift([3.4, 0.4, 0])
+        t.at("the axes keep their directions", FadeIn(a), FadeIn(b), FadeIn(DashedLine(o, o + [3.4, 0.4, 0], color=VEC, stroke_width=5)))
+
+    def p_shift_5(self, t):
+        f, g = self.shiftf(1.6, 70), self.sumf(-0.3, 70)
+        self.show([FadeIn(f)])
+        t.at("Length squared on the diagonal", Create(SurroundingRectangle(f[4:], color=VEC, stroke_width=5)))
+        t.at("because it is the definition", FadeIn(g))
+        t.at("The proof is short", FadeIn(txt("the proof: your exercise in the lesson", 36, GREY_B).move_to([0, -2.0, 0])))
+
+    def panel_dims(self, S):
+        """The offset of the panel with its two components."""
+        c, p = S.at(0, 0), S.at(*S.pan)
+        k = np.array([p[0], c[1], 0])
+        return VGroup(Line(c, k, color=C2, stroke_width=7), txt("2.4 m", 34, C2).move_to([(c[0] + k[0]) / 2 + 0.5, c[1] - 0.35, 0]),
+                      Line(k, p, color=C3, stroke_width=7), txt("0.6 m", 34, C3).next_to((k + p) / 2, RIGHT, buff=0.18))
+
+    def p_shift_6(self, t):
+        S = self.sat((-3.8, -0.5), 1.6)
+        self.show([FadeIn(S.panel())])
+        t.at("a mass of twenty kilograms", FadeIn(txt("20 kg", 40).move_to([4.2, 1.6, 0])))
+        t.at("its own moment about axis one", FadeIn(txt("own moment: 1.6", 36, C2).move_to([4.2, 0.8, 0])))
+        t.at("Now we mount it on", FadeIn(S.bus()), FadeIn(S.boom()), FadeIn(self.cm(S.at(0, 0))))
+        d = self.panel_dims(S)
+        t.at("two point four metres along", FadeIn(d[:2]))
+        t.at("zero point six metres along", FadeIn(d[2:]))
+
+    def p_shift_7(self, t):
+        S = self.sat((-5.0, -0.6), 1.35)
+        d = self.panel_dims(S)
+        c, p = S.at(0, 0), S.at(*S.pan)
+        self.show([FadeIn(S.all()), FadeIn(d), FadeIn(self.cm(c))])
+        X = 3.5
+        t.at("Two point four squared", FadeIn(tex("2.4^2 = 5.76", size=60, color=C2).move_to([X, 1.9, 0])))
+        t.at("Zero point six squared", FadeIn(tex("0.6^2 = 0.36", size=60, color=C3).move_to([X, 1.0, 0])))
+        t.at("that's six point one two", FadeIn(tex("d^2 = 6.12", size=60, color=VEC).move_to([X, 0.0, 0])), FadeIn(DashedLine(c, p, color=VEC, stroke_width=6)))
+        t.at("Times twenty kilograms", FadeIn(tex(r"20 \times 6.12 = 122.4", size=60).move_to([X, -1.2, 0])))
+
+    def p_shift_8(self, t):
+        a, b = self.bar(-4.5, -2.0, 3.8 * 1.6 / 122.4, C2, "own", "1.6"), self.bar(-2.2, -2.0, 3.8, VEC, "distance", "122.4")
+        self.show([FadeIn(a)])
+        t.at("we get one hundred and twenty four", FadeIn(tex(r"1.6 + 122.4 = 124.0", size=66).move_to([RX, 1.0, 0])))
+        t.at("how these two compare", FadeIn(b))
+        t.at("everything comes from the distance", FadeIn(txt("the distance makes it", 38, VEC).move_to([RX, -0.6, 0])))
+
+    def p_shift_9(self, t):
+        ax = Axes(x_range=[-2.2, 2.2, 5], y_range=[0, 5, 6], x_length=8.4, y_length=4.0, tips=False, axis_config={"color": GREY_B, "stroke_width": 4, "include_ticks": False}).move_to([-1.0, -0.2, 0])
+        c = ax.plot(lambda x: 0.9 + 0.8 * x * x, x_range=[-2.1, 2.1, .05], color=VEC, stroke_width=8)
+        self.show([FadeIn(ax), FadeIn(txt("place of the axis", TX, GREY_B).next_to(ax, DOWN, buff=0.15)), FadeIn(txt("moment", TX, GREY_B).move_to([-1.0, 2.3, 0]))])
+        t.at("so it can never be negative", Create(c), rt=1.6)
+        p = ax.c2p(0, 0.9)
+        t.at("never makes a moment smaller", FadeIn(tex(r"m\,d^2 \geq 0", size=60, color=VEC).move_to([4.9, 1.4, 0])))
+        t.at("the center of mass is the place", FadeIn(Dot(p, radius=0.16, color=C2)), FadeIn(txt("center of mass: smallest", 32, C2).move_to([3.9, -1.3, 0])))
+
+    def tower(self):
+        x = -3.6
+        body = Rectangle(width=2.0, height=3.9, color=GOLD_, fill_color=GOLD_, fill_opacity=0.35, stroke_width=4).move_to([x, -0.1, 0])
+        ring = Rectangle(width=1.3, height=0.2, color=GREY_B, fill_color=GREY_B, fill_opacity=1).move_to([x, -2.15, 0])
+        R, T_, C = np.array([x, -2.15, 0]), np.array([x, 1.85, 0]), np.array([x, -0.7, 0])
+        return VGroup(body, ring), R, T_, C
+
+    def p_shift_10(self, t):
+        g, R, T_, C = self.tower()
+        self.show([FadeIn(g)])
+        t.at("the inertia about the ring", FadeIn(Dot(R, radius=0.15, color=C3)), FadeIn(txt("ring: known", 34, C3).next_to(R, RIGHT, buff=1.4)))
+        t.at("you want it about the top", FadeIn(Dot(T_, radius=0.15, color=VEC)), FadeIn(txt("top: wanted", 34, VEC).next_to(T_, RIGHT, buff=1.3)))
+        ar = arrow2(R + [-1.45, 0, 0], T_ + [-1.45, 0, 0], WHITE)
+        t.at("The distance is three metres", GrowArrow(ar), FadeIn(txt("3 m", 36).next_to(ar, LEFT, buff=0.15)))
+        t.at("Can you simply add", FadeIn(tex(r"I_{\text{top}} = I_{\text{ring}} + m\,3^2\ ?", size=62).move_to([3.3, -0.1, 0])))
+
+    def p_shift_11(self, t):
+        g, R, T_, C = self.tower()
+        f = tex(r"I_{\text{top}} = I_{\text{ring}} + m\,3^2", size=56).move_to([3.4, 2.1, 0])
+        self.show([FadeIn(g), FadeIn(Dot(R, radius=0.15, color=C3)), FadeIn(Dot(T_, radius=0.15, color=VEC)), FadeIn(f)], rt=0.5)
+        t.do(Create(strike(f)), rt=0.5)
+        t.at("The rule starts at", FadeIn(self.cm(C, 0.2)), FadeIn(txt("center of mass", TX).next_to(C, RIGHT, buff=1.2)))
+        a1 = arrow2(R + [-1.45, 0, 0], [R[0] - 1.45, C[1], 0], C1)
+        a2 = arrow2([R[0] - 1.45, C[1], 0], T_ + [-1.45, 0, 0], C2)
+        t.at("From the ring to the center", GrowArrow(a1), FadeIn(tex(r"-\,m\,a^2", size=60, color=C1).move_to([3.4, 0.4, 0])))
+        t.at("Then from the center of mass", GrowArrow(a2), FadeIn(tex(r"+\,m\,b^2", size=60, color=C2).move_to([3.4, -1.7, 0])))
+
+    def p_shift_12(self, t):
+        self.show([FadeIn(self.shiftf(1.2, 80))])
+        t.at("Every shift starts or ends", FadeIn(txt("always from or to the center of mass", 40, VEC).move_to([0, -0.9, 0])))
+
+    # ============================================================ 5 build
+    def p_build_1(self, t):
+        g, ar = self.flow((("electronics", "boxes"), ("reaction", "wheels"), ("star trackers,", "tanks")), y=1.0, colors=[GREY_B] * 3, w=3.4, size=34)
+        self.show([], rt=0.3)
+        t.at("Electronics boxes", LaggedStart(*[FadeIn(m) for m in g], lag_ratio=0.8), rt=2.6)
+        t.at("We take only two", FadeIn(txt("here: two parts, the same method", 40, VEC).move_to([0, -1.5, 0])))
+
+    def table(self, S=None):
+        a = VGroup(txt("bus", 38, GOLD_, weight="BOLD"), txt("100 kg", 38), tex(r"40 \;\; 30 \;\; 35", size=50)).arrange(DOWN, buff=0.35).move_to([1.6, 0.0, 0])
+        b = VGroup(txt("panel", 38, "#6f9be8", weight="BOLD"), txt("20 kg", 38), tex(r"1.6 \;\; 0.2 \;\; 1.8", size=50)).arrange(DOWN, buff=0.35).move_to([5.0, 0.0, 0])
+        self.level(a, b)
+        return a, b
+
+    def p_build_2(self, t):
+        S = self.sat((-5.0, -0.2), 1.25)
+        a, b = self.table()
+        self.show([FadeIn(S.bus())])
+        t.at("one hundred kilograms", FadeIn(a[:2]))
+        t.at("forty, thirty and thirty five", FadeIn(a[2]), FadeIn(txt("moments in kg m²", 34, GREY_B).move_to([3.4, -1.7, 0])))
+        t.at("Part two is our solar panel", FadeIn(S.panel()), FadeIn(S.boom()), FadeIn(b[:2]))
+        t.at("one point six, zero point two", FadeIn(b[2]))
+        t.at("All axes are parallel", FadeIn(txt("all axes parallel", 34, GREY_B).move_to([3.4, -2.3, 0])))
+
+    def p_build_3(self, t):
+        f = tex("40", "+", "124", "= 164", size=100).move_to([0, 0.8, 0])
+        self.show([], rt=0.3)
+        t.at("Forty for the bus", FadeIn(f[0]))
+        t.at("one hundred and twenty four", FadeIn(f[1:]))
+        t.at("Why would that be wrong", Create(strike(f)), FadeIn(txt("why not?", 48, VEC).move_to([0, -1.3, 0])))
+
+    def p_build_4(self, t):
+        S = self.sat((-3.0, -0.2), 1.6)
+        old, new = S.cross(0, 0, GREY_B, 0.2), S.cross(.4, .1, VEC, 0.22)
+        self.show([FadeIn(S.bus()), FadeIn(old)])
+        t.at("has moved", FadeIn(S.boom()), FadeIn(S.panel()), FadeIn(new))
+        t.at("It turns about the common", FadeIn(txt("common center of mass", 38, VEC).move_to([3.2, -1.2, 0])))
+        t.at("Find the new balance point", FadeIn(txt("step 1: the balance point", 38).move_to([3.2, -2.1, 0])))
+
+    def p_build_5(self, t):
+        f = tex(r"\mathbf r_{cm} = \frac{\sum m_k\,\mathbf r_k}{\sum m_k}", size=64).move_to([-3.6, 1.2, 0])
+        self.show([FadeIn(f)])
+        S = self.sat((-4.8, -1.8), 1.0)
+        t.at("The bus sits at zero", FadeIn(S.all()))
+        t.at("that is one sixth", FadeIn(tex(r"\frac{20}{120} = \frac16", size=64).move_to([3.4, 1.6, 0])))
+        t.at("one sixth of the way", FadeIn(Line(S.at(0, 0), S.at(*S.pan), color=VEC, stroke_width=5)), FadeIn(S.cross(.4, .1, VEC, 0.16)))
+        t.at("zero point four metres along", FadeIn(tex(r"\tfrac16 \times 2.4 = 0.4\ \mathrm m", size=60, color=C2).move_to([3.4, 0.0, 0])))
+        t.at("zero point one along", FadeIn(tex(r"\tfrac16 \times 0.6 = 0.1\ \mathrm m", size=60, color=C3).move_to([3.4, -1.2, 0])))
+
+    def p_build_6(self, t):
+        S = self.sat((-3.4, -0.3), 1.7, (0.4, 0.1))
+        c = S.at(.4, .1)
+        self.show([FadeIn(S.all()), FadeIn(S.cross(.4, .1, VEC, 0.2))])
+        t.at("two metres along axis two", GrowArrow(arrow2(c, S.at(*S.pan), VEC, 9, 0.28)), FadeIn(txt("panel:  (2.0,  0.5) m", 36, VEC).move_to([3.9, -0.6, 0])))
+        t.at("don't forget the bus", Indicate(S.bus(), color=C1, scale_factor=1.03))
+        t.at("minus zero point four", GrowArrow(arrow2(c, S.at(0, 0), C1, 8, 0.2)), FadeIn(txt("bus:  (-0.4,  -0.1) m", 36, C1).move_to([3.9, -1.6, 0])))
+
+    def p_build_7(self, t):
+        S = self.sat((-4.8, 0.3), 1.05, (0.4, 0.1))
+        c = S.at(.4, .1)
+        self.show([FadeIn(S.all()), FadeIn(S.cross(.4, .1, VEC, 0.16)), FadeIn(txt("about axis 1", 36, C1).move_to([3.3, 2.3, 0]))])
+        t.at("Two squared plus one half", GrowArrow(arrow2(c, S.at(*S.pan), VEC, 8, 0.24)), FadeIn(tex(r"2^2 + 0.5^2 = 4.25", size=56, color=VEC).move_to([3.3, 1.3, 0])))
+        t.at("is eighty five", FadeIn(tex(r"20 \times 4.25 = 85", size=60, color=VEC).move_to([3.3, 0.4, 0])))
+        t.at("Zero point four squared plus", GrowArrow(arrow2(c, S.at(0, 0), C1, 7, 0.16)), FadeIn(tex(r"0.4^2 + 0.1^2 = 0.17", size=56, color=C1).move_to([3.3, -0.9, 0])))
+        t.at("kilograms is seventeen", FadeIn(tex(r"100 \times 0.17 = 17", size=60, color=C1).move_to([3.3, -1.8, 0])))
+
+    def stack(self, vals, x=-4.0, y0=-2.3, k=4.6 / 143.6, w=1.3):
+        g, y = VGroup(), y0
+        for v_, c in vals:
+            b = Rectangle(width=w, height=k * v_, color=c, fill_color=c, fill_opacity=0.85, stroke_width=2).move_to([x, y, 0], aligned_edge=DOWN)
+            y += k * v_
+            g.add(b)
+        return g
+
+    def p_build_8(self, t):
+        cols = [GOLD_, C1, "#6f9be8", VEC]
+        vals = [40, 17, 1.6, 85]
+        g = self.stack(list(zip(vals, cols)))
+        r = column(*[txt(s, 36, c) for s, c in zip(("bus itself: 40", "bus, shift: 17", "panel itself: 1.6", "panel, shift: 85"), cols)], buff=0.35).move_to([1.2, 0.4, 0])
+        self.show([], rt=0.3)
+        for k, w in enumerate(("Forty from the bus", "seventeen from its shift", "One point six from", "eighty five from its shift")):
+            t.at(w, FadeIn(g[k]), FadeIn(r[k]), rt=0.6)
+        t.at("Together, that's one hundred", FadeIn(tex(r"I_{11} = 143.6", size=76).move_to([1.4, -1.9, 0])))
+
+    def p_build_9(self, t):
+        a = VGroup(self.stack([(100, GOLD_), (20, "#6f9be8")], -4.4, -1.9, 3.9 / 120, 1.5), txt("mass", 36).move_to([-4.4, -2.4, 0]))
+        b = VGroup(self.stack([(57, GOLD_), (86.6, "#6f9be8")], -1.4, -1.9, 3.9 / 143.6, 1.5), txt("moment", 36).move_to([-1.4, -2.4, 0]))
+        assert 40 + 17 == 57 and np.isclose(1.6 + 85, 86.6)
+        self.show([FadeIn(a), FadeIn(txt("bus", TX, GOLD_).move_to([-5.9, -0.4, 0])), FadeIn(txt("panel", TX, "#6f9be8").move_to([-6.0, 1.65, 0]))])
+        t.at("one sixth of the mass", FadeIn(txt("panel: 1/6 of the mass", 36, "#6f9be8").move_to([3.4, 1.0, 0])))
+        t.at("sixty percent of this moment", FadeIn(b), FadeIn(txt("60 % of the moment", 36, "#6f9be8").move_to([3.4, 0.1, 0])))
+        t.at("distance squared at work", FadeIn(txt("distance squared", 38, VEC).move_to([3.4, -1.1, 0])))
+
+    def p_build_10(self, t):
+        m = self.mat(I_S, (-2.9, 0.6, 0), 52, 1, unit_=None)
+        off = VGroup(m.g.e[1][2], m.g.e[2][1])
+        z = VGroup(*[m.g.e[i][j] for i in range(3) for j in range(3) if i != j and {i, j} != {1, 2}])
+        self.show([FadeIn(m[0]), FadeIn(m.g.br), FadeIn(z)])
+        t.at("one hundred and forty three point six", *[FadeIn(m.g.e[i][i].set_color(C2)) for i in range(3)])
+        t.at("In row two, column three", FadeIn(off.set_color(VEC)))
+        S = self.sat((2.3, -0.2), 1.0, (0.4, 0.1))
+        t.at("The minus twenty four comes from", FadeIn(S.all()), FadeIn(S.cross(.4, .1, VEC, 0.15)))
+        c = S.at(.4, .1)
+        p = S.at(*S.pan)
+        t.at("to the side and up at", FadeIn(Line(c, [p[0], c[1], 0], color=C2, stroke_width=8)), FadeIn(Line([p[0], c[1], 0], p, color=C3, stroke_width=8)),
+             FadeIn(txt("to the side and up", 34, VEC).move_to([3.4, -1.9, 0])))
+
+    def p_build_11(self, t):
+        S = self.sat((-4.4, 0.2), 1.25, (0.4, 0.1))
+        rng = np.random.default_rng(3)
+        pts = [S.at(*p) for p in np.stack([rng.uniform(-.8, .8, 90), rng.uniform(-.7, .7, 90)], 1)] + [S.at(2.4 + x, .6) for x in np.linspace(-.47, .47, 14)]
+        dots = VGroup(*[Dot(p, radius=0.045, color=GREY_A) for p in pts])
+        al = S.all()
+        self.show([FadeIn(al)])
+        t.at("many small points of mass", FadeIn(dots), al.animate.set_opacity(0.12))
+        t.at("added them up with the definition", FadeIn(self.sumf(1.4, 46, 3.6)))
+        t.at("It gives the same matrix", FadeIn(self.mat(I_S, (3.6, -0.6, 0), 44, 1, unit_=None)))
+        t.at("The grader in this lesson", FadeIn(txt("the grader does the same", 34, VEC).move_to([3.6, -2.2, 0])))
+
+    def p_build_12(self, t):
+        S = self.sat((-3.0, -0.2), 1.6)
+        p = S.panel().rotate(0.6)
+        self.show([FadeIn(S.bus()), FadeIn(S.boom()), FadeIn(p), FadeIn(screen_axes(S.at(0, 0), 1.2, ("", "", ""), (C2, C3, C1), out=False))])
+        c = S.at(*S.pan)
+        t.at("mounted at an angle", FadeIn(VGroup(arrow2(c, flat(c, 1.2, 0.6), C2), arrow2(c, flat(c, 1.2, 0.6 + PI / 2), C3))))
+        t.at("Can you add it as before", FadeIn(tex(r"I_{\text{bus}} + I_{\text{panel}}\ ?", size=66, color=VEC).move_to([3.3, -1.9, 0])))
+
+    def p_build_13(self, t):
+        g, ar = self.flow((("panel axes",), ("bus axes",), ("shift", "and add")), y=0.6, colors=["#6f9be8", GOLD_, VEC], w=3.2, size=38)
+        self.show([FadeIn(g[0])])
+        t.at("you have to express", GrowArrow(ar[0]), FadeIn(g[1]))
+        t.at("that is the next step", FadeIn(txt("next: how?", 40).move_to([-2.2, -1.5, 0])), GrowArrow(ar[1]), FadeIn(g[2]))
+
+    def p_build_14(self, t):
+        g, ar = self.flow((("same axes",), ("common", "center of mass"), ("shift each", "part, add")), y=0.4, colors=[C1, VEC, C2], w=3.6, size=34)
+        self.show([FadeIn(g[0])])
+        t.at("Then find the common", GrowArrow(ar[0]), FadeIn(g[1]))
+        t.at("Then shift every part", GrowArrow(ar[1]), FadeIn(g[2]))
+
+    # ============================================================ 6 frame
+    def p_frame_1(self, t):
+        a = tex(r"\mathbf r_B = A_{BN}\,\mathbf r_N", size=84).move_to([0, 1.4, 0])
+        self.show([FadeIn(txt("an arrow", 38, GREY_B).move_to([-5.2, 1.4, 0])), FadeIn(a)])
+        t.at("Now we have a matrix", FadeIn(txt("a matrix", 38, GREY_B).move_to([-5.2, -0.8, 0])), FadeIn(tex(r"I_B =\ ?", size=96, color=VEC).move_to([0, -0.8, 0])))
+
+    def chain(self, y=0.6):
+        """omega_B -> N -> I_N -> H_N -> B."""
+        X = [-4.3, 0, 4.3]
+        names = [r"A_{BN}^T", r"I_N", r"A_{BN}"]
+        bx = VGroup(*[VGroup(RoundedRectangle(width=1.9, height=1.5, corner_radius=0.2, color=c, stroke_width=6), tex(n, size=64, color=c)).arrange(ORIGIN).move_to([x, y, 0])
+                      for x, n, c in zip(X, names, (C3, WHITE, C3))])
+        lab = [(OM + "_B", VEC), (OM + "_N", VEC), (r"\mathbf H_N", HC), (r"\mathbf H_B", HC)]
+        xs = [(-6.5, -5.35), (-3.2, -1.05), (1.05, 3.25), (5.35, 6.5)]
+        ar = VGroup(*[VGroup(arrow2([a, y, 0], [b, y, 0], c), tex(s, size=52, color=c).move_to([(a + b) / 2, y + (0.55 if k in (1, 2) else 1.15), 0])) for k, ((a, b), (s, c)) in enumerate(zip(xs, lab))])
+        return bx, ar
+
+    def p_frame_2(self, t):
+        bx, ar = self.chain(0.4)
+        g = VGroup(bx[1], ar[1], ar[2])
+        self.show([FadeIn(bx[1])])
+        t.at("It takes omega", FadeIn(ar[1]))
+        t.at("and gives back H", FadeIn(ar[2]))
+        t.at("both of these are arrows", Indicate(VGroup(ar[1][1], ar[2][1]), color=WHITE))
+        t.at("ask the old frame", Indicate(bx[1], color=VEC), FadeIn(txt("let N do the work", 40, VEC).move_to([0, -1.6, 0])))
+        del g
+
+    def p_frame_3(self, t):
+        bx, ar = self.chain(0.4)
+        self.show([FadeIn(bx[1])])
+        t.at("you have an omega in the frame", FadeIn(ar[0]))
+        t.at("You take omega from B to N", FadeIn(bx[0]), FadeIn(ar[1]), FadeIn(txt("into N", 36, C3).move_to([-4.3, -1.0, 0])))
+        t.at("Then the machine does its work", FadeIn(ar[2]), Indicate(bx[1], color=VEC))
+        t.at("you translate the answer back", FadeIn(bx[2]), FadeIn(ar[3]), FadeIn(txt("back to B", 36, C3).move_to([4.3, -1.0, 0])))
+
+    def tensor(self, y=0.0, size=110):
+        f = tex(r"I_B", "=", r"A_{BN}", r"\,I_N\,", r"A_{BN}^T", size=size).move_to([0, y, 0])
+        f[2].set_color(C3), f[4].set_color(C3)
+        return f
+
+    def p_frame_4(self, t):
+        f = self.tensor(1.0)
+        self.show([FadeIn(txt("read from right to left", 36, GREY_B).move_to([0, 2.5, 0]))])
+        t.at("First A B N transposed", FadeIn(f[4]))
+        t.at("then the inertia in N", FadeIn(f[3]))
+        t.at("then A B N", FadeIn(f[2]), nth=1)
+        t.at("Together, they are", FadeIn(f[:2]))
+        t.at("on the way in", FadeIn(txt("way in", 38, C3).next_to(f[4], DOWN, buff=0.5)))
+        t.at("on the way out", FadeIn(txt("way out", 38, C3).next_to(f[2], DOWN, buff=0.5)))
+
+    def turned(self, o=(-4.6, -0.4, 0), L=1.9):
+        o = np.array(o, float)
+        g = VGroup(arrow2(o, o + L * RIGHT, GREYN), arrow2(o, o + L * UP, GREYN), tex(r"\mathbf n_2", size=MS, color=GREYN).next_to(o + L * RIGHT, DOWN, buff=0.12), tex(r"\mathbf n_3", size=MS, color=GREYN).next_to(o + L * UP, RIGHT, buff=0.12))
+        a = 30 * D
+        b = VGroup(arrow2(o, flat(o, L, a), C2), arrow2(o, flat(o, L, a + PI / 2), C3), tex(BLAB[1], size=MS, color=C2).move_to(flat(o, L + .4, a)), tex(BLAB[2], size=MS, color=C3).move_to(flat(o, L + .4, a + PI / 2)))
+        return o, g, b
+
+    def p_frame_5(self, t):
+        o, g, b = self.turned()
+        m = self.mat(I_N, (3.1, 0.4, 0), 60, 0, r"I_N =", None)
+        self.show([FadeIn(g), FadeIn(m)])
+        t.at("turned by thirty degrees", FadeIn(b), FadeIn(txt("30° about axis 1", 36, VEC).move_to([-3.9, -1.9, 0])))
+
+    def p_frame_6(self, t):
+        a = self.mat(I_N, (-3.6, 0.6, 0), 52, 0, r"I_N =", None)
+        m = self.mat(I_B, (3.0, 0.6, 0), 50, 2, r"I_B =", None)
+        self.show([FadeIn(a), FadeIn(m[0]), FadeIn(m.g.br)])
+        t.at("so the ten stays", *[FadeIn(m.g.e[i][j]) for i, j in ((0, 0), (0, 1), (0, 2), (1, 0), (2, 0))])
+        t.at("Twenty becomes twenty two", FadeIn(m.g.e[1][1].set_color(C2)))
+        t.at("thirty becomes twenty seven", FadeIn(m.g.e[2][2].set_color(C3)))
+        t.at("beside the diagonal", FadeIn(m.g.e[1][2].set_color(VEC)), FadeIn(m.g.e[2][1].set_color(VEC)))
+        t.at("Only our axes have", FadeIn(txt("same body, other axes", 40).move_to([0, -1.9, 0])))
+
+    def p_frame_7(self, t):
+        a, m = self.mat(I_N, (-3.6, 0.7, 0), 52, 0, r"I_N =", None), self.mat(I_B, (3.0, 0.7, 0), 50, 2, r"I_B =", None)
+        self.show([FadeIn(a), FadeIn(m)], rt=0.6)
+        t.do(FadeIn(txt("a quick check?", 44, VEC).move_to([0, -1.8, 0])))
+
+    def p_frame_8(self, t):
+        a, m = self.mat(I_N, (-3.6, 1.2, 0), 52, 0, r"I_N =", None), self.mat(I_B, (3.0, 1.2, 0), 50, 2, r"I_B =", None)
+        self.show([FadeIn(a), FadeIn(m), *[x.g.e[i][i].animate.set_color(C2) for x in () for i in range(3)]], rt=0.5)
+        for x in (a, m):
+            t.do(*[x.g.e[i][i].animate.set_color(C2) for i in range(3)], rt=0.3)
+        t.at("makes sixty", FadeIn(tex("10 + 20 + 30 = 60", size=54, color=C2).move_to([-3.6, -0.7, 0])))
+        t.at("makes sixty again", FadeIn(tex("10 + 22.5 + 27.5 = 60", size=54, color=C2).move_to([3.2, -0.7, 0])))
+        t.at("The name of this sum", FadeIn(txt("trace: the same in every frame", 40, VEC).move_to([0, -2.1, 0])))
+
+    def p_frame_9(self, t):
+        X = A30 @ I_N
+        f = tex(r"A_{BN}\,I_N", "=", size=60).move_to([-4.0, 0.7, 0])
+        g = Grid(np.round(X, 1), size=54, d=1).next_to(f, RIGHT, buff=0.3)
+        t.go("to write the attitude matrix")
+        self.show([FadeIn(f), FadeIn(g)])
+        t.at("is not symmetric any more", FadeIn(txt("not symmetric", 40, C1).move_to([0, 2.5, 0])))
+        t.at("would be fifteen", g.e[1][2].animate.set_color(C1), Create(SurroundingRectangle(g.e[1][2], color=C1, stroke_width=5)))
+        t.at("would be minus ten", g.e[2][1].animate.set_color(C1), Create(SurroundingRectangle(g.e[2][1], color=C1, stroke_width=5)))
+        t.at("look for a missing translation", FadeIn(txt("a translation is missing", 38, VEC).move_to([0, -1.9, 0])))
+
+    def p_frame_10(self, t):
+        self.show([FadeIn(self.tensor(0.9, 120))])
+        t.at("The sum of the diagonal", FadeIn(txt("the sum of the diagonal stays the same", 38, C2).move_to([0, -1.2, 0])))
+
+    # ============================================================ 7 axes
+    def p_axes_1(self, t):
+        a, m = self.mat(I_N, (-4.0, 0.9, 0), 50, 0, "", None), self.mat(I_B, (3.6, 0.9, 0), 48, 1, "", None)
+        ar = arrow2([-1.8, 1.3, 0], [0.9, 1.3, 0], C1)
+        self.show([FadeIn(a), FadeIn(txt("clean", 38, C2).move_to([-4.0, 2.5, 0]))])
+        t.at("we made it messy", GrowArrow(ar), FadeIn(m), FadeIn(txt("messy", 38, C1).move_to([3.6, 2.5, 0])))
+        t.at("can you turn the frame", GrowArrow(arrow2([0.9, 0.4, 0], [-1.8, 0.4, 0], VEC)), FadeIn(txt("back?", 44, VEC).move_to([-0.45, -0.3, 0])))
+
+    def search(self, a0):
+        """omega (unit length) and H in the plane of axes 2 and 3, over the satellite. The length of H is scaled."""
+        a = ValueTracker(a0)
+        S = self.sat((-3.6, -0.3), 1.1, (0.4, 0.1))
+        c = S.at(.4, .1)
+        sat = S.all().set_opacity(0.4)
+        ax = VGroup(arrow2(c, c + 3.0 * RIGHT, C2, 4), arrow2(c, c + 2.6 * UP, C3, 4), tex("2", size=MS, color=C2).move_to(c + [3.2, -.25, 0]), tex("3", size=MS, color=C3).move_to(c + [0.3, 2.6, 0]))
+
+        def make():
+            x = a.get_value()
+            h = I_S[1:, 1:] @ [np.cos(x * D), np.sin(x * D)]
+            return VGroup(arrow2(c, flat(c, 1.3 + 1.3 * np.linalg.norm(h) / 140, Hdir(x) * D), HC, 13, 0.32), arrow2(c, flat(c, 1.75, x * D), VEC, 9, 0.28))
+        return a, c, VGroup(sat, ax), always_redraw(make)
+
+    def ang(self, a, y=1.6):
+        """Read-outs of both angles."""
+        def make():
+            x = a.get_value()
+            return VGroup(txt(f"rate: {x:.0f}°" if abs(x - TILT) > .3 and abs(x - TILT - 90) > .3 else f"rate: {x:.1f}°", 40, VEC).move_to([RX + 0.2, y, 0]),
+                          txt(f"momentum: {Hdir(x):.0f}°".replace("-", "\u2212") if abs(x - TILT) > .3 and abs(x - TILT - 90) > .3 else f"momentum: {Hdir(x):.1f}°", 40, HC).move_to([RX + 0.2, y - 0.8, 0]))
+        return always_redraw(make)
+
+    def p_axes_2(self, t):
+        a, c, g, ar = self.search(0)
+        n = self.ang(a)
+        self.stop(ar, n)
+        self.show([FadeIn(g)])
+        t.at("We put omega into the plane", FadeIn(ar[1]))
+        t.at("we watch where H goes", FadeIn(ar[0]))
+        t.at("It points thirty four degrees", FadeIn(n))
+
+    def p_axes_3(self, t):
+        a, c, g, ar = self.search(0)
+        n = self.ang(a)
+        self.show([FadeIn(g), FadeIn(ar), FadeIn(n)], rt=0.4)
+        self.add(ar, n)
+        t.do(a.animate(rate_func=linear).set_value(45), rt=5.0)
+        t.at("it must have passed it", FadeIn(txt("H has passed the rate", 38).move_to([RX + 0.2, -0.8, 0])))
+        self.stop(ar, n)
+
+    def p_axes_4(self, t):
+        a, c, g, ar = self.search(45)
+        n = self.ang(a)
+        self.show([FadeIn(g), FadeIn(ar), FadeIn(n)], rt=0.4)
+        self.add(ar, n)
+        t.do(a.animate.set_value(TILT), rt=2.0)
+        self.stop(ar, n)
+        t.at("both arrows lie exactly", FadeIn(DashedLine(flat(c, -2.2, TILT * D), flat(c, 3.6, TILT * D), color=WHITE, stroke_width=5)))
+        t.at("Nothing leans", FadeIn(txt("one line: nothing leans", 38).move_to([RX + 0.2, -0.8, 0])))
+
+    def p_axes_5(self, t):
+        a, c, g, ar = self.search(TILT)
+        self.stop(ar)
+        self.show([FadeIn(g), FadeIn(ar), FadeIn(txt("principal axis", 44, VEC, weight="BOLD").move_to([RX + .2, 2.1, 0]))])
+        f = tex(HV, "=", r"30.6", r"\,", OM, size=76).move_to([RX + .2, 0.9, 0])
+        f[0].set_color(HC), f[4].set_color(VEC)
+        t.at("is just one number", FadeIn(f))
+        t.at("the principal moment of inertia", FadeIn(txt("principal moment", 40, C2).move_to([RX + .2, -0.2, 0])), f[2].animate.set_color(C2))
+        t.at("almost along the boom", Indicate(g[0][0], color=VEC), FadeIn(txt("mass close to the axis", 36).move_to([RX + .2, -1.4, 0])))
+
+    def p_axes_6(self, t):
+        a, c, g, ar = self.search(TILT)
+        self.show([FadeIn(g), FadeIn(ar)], rt=0.4)
+        self.add(ar)
+        t.do(a.animate(rate_func=linear).set_value(TILT + 90), rt=2.8)
+        self.stop(ar)
+        r = column(*[VGroup(txt(s, 38), txt(v, 44, C2)).arrange(RIGHT, buff=0.5) for s, v in (("at 13.2°", "30.6"), ("at 103.2°", "138.4"), ("axis 1", "143.6"))], buff=0.6).move_to([RX + .2, 0.3, 0])
+        t.do(FadeIn(r[0]), rt=0.5)
+        t.at("exactly ninety degrees further", FadeIn(DashedLine(flat(c, -2.0, TILT * D), flat(c, 3.2, TILT * D), color=WHITE, stroke_width=4)), Create(RightAngle(Line(c, flat(c, 1, TILT * D)), Line(c, flat(c, 1, (TILT + 90) * D)), length=0.35, color=WHITE, stroke_width=5)))
+        t.at("one hundred and thirty eight", FadeIn(r[1]))
+        t.at("And the third principal axis", FadeIn(r[2]))
+
+    def p_axes_7(self, t):
+        v = View(30, 22).at((-3.6, -0.4), 1.6)
+        R = A_ax([1, 2, 1], 0.5)
+        P = lambda: R  # noqa: E731
+        ax = frame3(v, lambda: 1.35 * R, ["1", "2", "3"], [WHITE] * 3, live=False)
+        o, out, dots, p = self.blob_pic((-3.6, -0.4, 0), 0.75)
+        self.show([FadeIn(out)])
+        t.at("three such axes", FadeIn(ax))
+        t.at("a satellite, for a chair", FadeIn(txt("satellite, chair, potato", 38).move_to([RX, 1.9, 0])))
+        g = Grid([["I_1", "0", "0"], ["0", "I_2", "0"], ["0", "0", "I_3"]], size=66).move_to([RX, -0.3, 0])
+        for i in range(3):
+            g.e[i][i].set_color(C2)
+        t.at("the matrix is clean", FadeIn(g))
+        del P
+
+    def p_axes_8(self, t):
+        f = tex("I", r"\,\mathbf e", "=", "J", r"\,\mathbf e", size=110).move_to([0, 1.5, 0])
+        f[1].set_color(VEC), f[4].set_color(VEC), f[3].set_color(C2)
+        self.show([FadeIn(f)])
+        t.at("are called eigenvectors", FadeIn(txt("eigenvector = principal axis", 38, VEC).move_to([0, 0.1, 0])))
+        t.at("are called eigenvalues", FadeIn(txt("eigenvalue = principal moment", 38, C2).move_to([0, -0.8, 0])))
+        t.at("does not turn", Indicate(f, color=WHITE, scale_factor=1.06))
+        t.at("For one two by two block", FadeIn(txt("2 × 2 block: derivation D2", 38, GREY_B).move_to([0, -2.1, 0])))
+
+    def p_axes_9(self, t):
+        a = ValueTracker(0)
+        v = View(18, 18).at((-3.6, -0.4), 1.5)
+        th = ValueTracker(0)
+        drum = Solid(v, lambda: R3(a.get_value()) @ R1(th.get_value()) @ R3(-a.get_value() * (1 if th.get_value() > 0 else 0)) if False else R3(a.get_value()) @ R1(th.get_value()),
+                     cylinder_faces(2, 0.75, 0.75, -0.4, 0.4, ["#c9a24a", "#c9a24a", "#2f5fb3", "#2f5fb3"], 20))
+        self.show([FadeIn(drum)])
+        self.add(drum)
+        t.at("A spacecraft that spins about", a.animate(rate_func=linear).set_value(6 * PI), FadeIn(txt("on the axis: steady", 38, C2).move_to([RX, 1.2, 0])), rt=4.0)
+        self.stop(drum)
+        w = ValueTracker(0)
+        drum2 = Solid(v, lambda: R1(0.22) @ R3(w.get_value()), cylinder_faces(2, 0.75, 0.75, -0.4, 0.4, ["#c9a24a", "#c9a24a", "#2f5fb3", "#2f5fb3"], 20))
+        t.at("starts to wobble", FadeOut(drum), FadeIn(drum2), FadeIn(txt("a little off: wobble", 38, C1).move_to([RX, 0.2, 0])), rt=0.4)
+        self.add(drum2)
+        t.do(w.animate(rate_func=linear).set_value(6 * PI), rt=4.0)
+        t.at("balanced before launch", FadeIn(txt("small balance weights", 38, VEC).move_to([RX, -0.9, 0])))
+        self.stop(drum2)
+
+    def p_axes_10(self, t):
+        r = VGroup()
+        for i, (n, s, c) in enumerate((("I_1", "minor axis", C2), ("I_2", "intermediate axis", GREY_B), ("I_3", "major axis", VEC))):
+            r.add(VGroup(Rectangle(width=1.0 + 1.1 * i, height=0.7, color=c, fill_color=c, fill_opacity=0.8, stroke_width=2).move_to([-4.6, 1.8 - 1.25 * i, 0], aligned_edge=LEFT),
+                         tex(n, size=56, color=c).move_to([-5.3, 1.8 - 1.25 * i, 0]), txt(s, 38, c).move_to([0.2, 1.8 - 1.25 * i, 0], aligned_edge=LEFT)))
+        self.show([FadeIn(r[0][1]), FadeIn(r[1][1]), FadeIn(r[2][1])], rt=0.6)
+        t.at("The smallest one is number one", FadeIn(r[0][0]), FadeIn(r[0][2]))
+        t.at("The largest one is number three", FadeIn(r[2][0]), FadeIn(r[2][2]))
+        t.at("The one between them", FadeIn(r[1][0]), FadeIn(r[1][2]))
+        a, b, p, v = self.expl((-1.6, -2.4), 1.0, wires=False)
+        self.stop(p)
+        t.at("For the long pencil", FadeIn(p), FadeIn(txt("long axis = minor axis", 34, C2).move_to([3.4, -2.4, 0])))
+
+    def p_axes_11(self, t):
+        v = View(30, 22).at((-3.4, -0.5), 1.8)
+        ax = frame3(v, lambda: 1.2 * np.eye(3), ["1", "2", "3"], [WHITE] * 3, live=False)
+        self.show([FadeIn(ax)])
+        t.at("Only when a body turns", FadeIn(VGroup(Vec3(v, lambda: [0, 0, 1.5], HC, None, sw=16, tip=0.36, live=False), Vec3(v, lambda: [0, 0, 1.0], VEC, None, sw=9, live=False))))
+        f = tex(HV, r"\parallel", OM, size=110).move_to([RX, 0.4, 0])
+        f[0].set_color(HC), f[2].set_color(VEC)
+        t.at("momentum and rate point", FadeIn(f))
+
+    # ============================================================ 8 traps
+    def p_traps_1(self, t):
+        c = self.card((Text("w, V = np.linalg.eigh(I)", font_size=40, font="DejaVu Sans Mono"),), [0, 1.0, 0], 8)
+        self.show([], rt=0.3)
+        t.at("with one line of Python", FadeIn(c))
+        t.at("has a few surprises", FadeIn(txt("three surprises", 44, VEC).move_to([0, -1.2, 0])))
+
+    def p_traps_2(self, t):
+        g = Grid([[r"\cdot"] * 3 for _ in range(3)], size=70, dx=0.95, dy=0.8).move_to([-3.4, 0.4, 0])
+        h = Grid([[r"\cdot"] * 3 for _ in range(3)], size=70, dx=0.95, dy=0.8).move_to([3.4, 0.4, 0])
+        cb = VGroup(*[SurroundingRectangle(g.col(j), color=AXES[j], stroke_width=6, buff=0.16) for j in range(3)])
+        rb = VGroup(*[SurroundingRectangle(h.row(i), color=AXES[i], stroke_width=6, buff=0.16) for i in range(3)])
+        self.show([FadeIn(g), FadeIn(txt("computer", 38).move_to([-3.4, 2.4, 0]))])
+        t.at("as the columns of a matrix", FadeIn(cb), FadeIn(txt("axes = columns", 38, VEC).move_to([-3.4, -1.7, 0])))
+        t.at("But the attitude matrix", FadeIn(h), FadeIn(txt("attitude matrix", 38).move_to([3.4, 2.4, 0])))
+        t.at("has the new axes in its rows", FadeIn(rb), FadeIn(txt("axes = rows", 38, VEC).move_to([3.4, -1.7, 0])))
+
+    def triad(self, c, flip=False, s=1.35):
+        v = View(30, 22).at(c, s)
+        R = np.eye(3) * (np.array([1, 1, -1])[:, None] if flip else 1)
+        return frame3(v, lambda: R, ["1", "2", "3"], [C1, C2, C3], live=False)
+
+    def p_traps_3(self, t):
+        o = np.array([-3.6, 0.2, 0])
+        u = flat(ORIGIN, 2.2, 0.35)
+        ln = DashedLine(o - 1.25 * u, o + 1.25 * u, color=GREY_B, stroke_width=5)
+        self.show([FadeIn(ln), GrowArrow(arrow2(o, o + u, VEC, 11, 0.3))])
+        t.at("the opposite direction is one", GrowArrow(arrow2(o, o - u, VEC, 11, 0.3)), FadeIn(txt("both are correct", 38).move_to([-3.6, -1.6, 0])))
+        t.at("end up with a left-handed frame", FadeIn(self.triad((3.6, 0.2), True)), FadeIn(txt("left-handed", 38, C1).move_to([3.6, -1.9, 0])))
+        t.at("exactly what happens", FadeIn(txt("our spacecraft", TX, GREY_B).move_to([3.6, 2.4, 0])))
+
+    def p_traps_4(self, t):
+        self.show([FadeIn(self.triad((-3.8, 0.1), s=1.2)), FadeIn(self.triad((3.4, 0.6), True, 1.2)), FadeIn(txt("right-handed", 36, C2).move_to([-3.6, 2.3, 0])), FadeIn(txt("left-handed", 36, C1).move_to([3.6, 2.3, 0]))])
+        t.at("it is plus one", FadeIn(tex(r"\det = +1", size=66, color=C2).move_to([-3.6, -1.5, 0])))
+        t.at("it is minus one", FadeIn(tex(r"\det = -1", size=66, color=C1).move_to([3.6, -1.5, 0])))
+        t.at("in a mirror", Create(DashedLine([0, 2.0, 0], [0, -1.4, 0], color=GREY_B, stroke_width=5)))
+        t.at("How do you repair it", FadeIn(txt("the repair: your exercise in the lesson", 36, VEC).move_to([0, -2.6, 0])))
+
+    def p_traps_5(self, t):
+        a = ValueTracker(0)
+        v = View(25, 24).at((-3.4, -0.3), 1.7)
+        cyl = Solid(v, lambda: np.eye(3), cylinder_faces(2, 0.55, 0.55, -0.75, 0.75, "#9aa7b5", 24), live=False)
+        self.show([FadeIn(cyl)])
+        t.at("Its long axis is", FadeIn(Vec3(v, lambda: [0, 0, 0.75], VEC, None, sw=10, live=False, base=lambda: np.array([0, 0, 0.75]))), FadeIn(txt("long axis: fixed", 38, VEC).move_to([RX, 1.6, 0])))
+        ax = VGroup(*[Vec3(v, lambda k=k: 0.75 * np.array([np.cos(a.get_value() + k), np.sin(a.get_value() + k), 0]), c, None, sw=9, base=lambda k=k: 0.55 * np.array([np.cos(a.get_value() + k), np.sin(a.get_value() + k), 0])) for k, c in ((0, C1), (PI / 2, C2))])
+        t.at("the other two", FadeIn(ax))
+        self.add(ax)
+        t.at("You can turn a cylinder", a.animate(rate_func=linear).set_value(1.2), rt=3.4)
+        t.at("any two directions across", FadeIn(txt("the other two: any pair", 38).move_to([RX, 0.5, 0])), FadeIn(txt("at right angles", 38).move_to([RX, -0.2, 0])), a.animate(rate_func=linear).set_value(2.0), rt=2.4)
+        self.stop(ax)
+
+    def p_traps_6(self, t):
+        m = Grid([["100", "0"], ["0", "101"]], size=80).move_to([-3.4, 0.6, 0])
+        n = Grid([["100", "0.5"], ["0.5", "101"]], size=80).move_to([3.4, 0.6, 0])
+        t.go("two of the moments are")
+        self.show([FadeIn(m)])
+        for q in (n.e[0][1], n.e[1][0]):
+            q.set_color(C1)
+        t.at("was wrong by one half", GrowArrow(arrow2([-1.0, 0.6, 0], [0.7, 0.6, 0], C1)), FadeIn(n))
+        t.at("Does that matter", FadeIn(txt("does it matter?", 44, VEC).move_to([0, -1.6, 0])))
+
+    def cross_pair(self, c, a, L=1.7):
+        g = VGroup(*[DashedLine(flat(c, -L, k), flat(c, L, k), color=GREY_B, stroke_width=4) for k in (0, PI / 2)])
+        h = VGroup(*[Line(flat(c, -L, k + a * D), flat(c, L, k + a * D), color=VEC, stroke_width=8) for k in (0, PI / 2)])
+        return g, h
+
+    def p_traps_7(self, t):
+        a, b = np.array([-3.6, 0.1, 0]), np.array([3.6, 0.1, 0])
+        g, h = self.cross_pair(a, 22.5)
+        g2, h2 = self.cross_pair(b, 0.24)
+        self.show([FadeIn(g), FadeIn(txt("100 and 101", 38).move_to([-3.6, 2.3, 0]))])
+        t.at("They change by about", FadeIn(txt("moments: ± 0.2", TX, GREY_B).move_to([-3.6, -2.6, 0])))
+        t.at("But the axes turn", FadeIn(h), FadeIn(txt("axes: 22.5°", 38, VEC).move_to([-3.6, -2.05, 0])))
+        t.at("For our spacecraft", FadeIn(g2), FadeIn(txt("30.6 and 138.4", 38).move_to([3.6, 2.3, 0])))
+        t.at("a quarter of a degree", FadeIn(h2), FadeIn(txt("axes: 0.2°", 38, VEC).move_to([3.6, -2.05, 0])))
+
+    def p_traps_8(self, t):
+        self.show([FadeIn(self.words(("moments close together:", "don't trust the axes"), [0, 1.2, 0], 44, 0.4, [WHITE, VEC]))])
+        t.at("with ten digits", FadeIn(tex(r"\mathbf e_1 = (0.9238795325,\ -0.3826834324)", size=52, color=GREY_B).move_to([0, -0.7, 0])))
+        assert np.isclose(np.cos(22.5 * D), .9238795325) and np.isclose(np.sin(22.5 * D), .3826834324)
+        t.at("A small error in the mass", FadeIn(txt("small error, large turn", 38, C1).move_to([0, -2.0, 0])))
+
+    def p_traps_9(self, t):
+        r = column(txt("1   rows or columns?", 44), txt("2   right-handed? det = +1", 44), txt("3   two moments nearly equal?", 44), buff=0.7).move_to([0, 0, 0])
+        for m in r:
+            m[0].set_color(VEC)
+        self.show([FadeIn(txt("three checks", 40, GREY_B).move_to([0, 2.5, 0]))], rt=0.6)
+        self.lines(t, (("Rows or columns", r[0]), ("right-handed or left-handed", r[1]), ("whether two of the moments", r[2])))
+
+    # ============================================================ 9 valid
+    def p_valid_1(self, t):
+        c = self.card((txt("principal moments", 36, GREY_B), tex(r"2 \qquad 3 \qquad 6", size=84)), [0, 0.9, 0], 7)
+        self.show([], rt=0.3)
+        t.at("Somebody sends you", FadeIn(c))
+        t.at("All of them are positive", FadeIn(txt("all positive", 38, C2).move_to([0, -1.1, 0])))
+        t.at("this satellite can't exist", FadeIn(txt("impossible", 48, C1, weight="BOLD").move_to([0, -2.1, 0])))
+
+    def p_valid_2(self, t):
+        self.show([FadeIn(tex(r"2 \qquad 3 \qquad 6", size=110).move_to([0, 0.8, 0]))], rt=0.6)
+        t.at("without ever having seen", FadeIn(txt("how can we know that?", 48, VEC).move_to([0, -1.2, 0])))
+
+    def eqs(self, y0=1.7, dy=1.15, size=64, x=0):
+        g = VGroup()
+        for i, (a, b) in enumerate(((2, 3), (3, 1), (1, 2))):
+            f = tex(f"I_{i + 1} =", r"\sum m\,(", rf"\rho_{a}^2", "+", rf"\rho_{b}^2", ")", size=size)
+            f[2].set_color(AXES[a - 1]), f[4].set_color(AXES[b - 1])
+            g.add(f.move_to([x, y0 - i * dy, 0]))
+        return g
+
+    def p_valid_3(self, t):
+        g = self.eqs()
+        self.show([FadeIn(txt("mass × squared distance from the axis", 36, GREY_B).move_to([0, -2.3, 0]))])
+        self.lines(t, (("For axis one", g[0]), ("For axis two", g[1]), ("for axis three", g[2])))
+
+    def p_valid_4(self, t):
+        g = self.eqs(2.3, 0.85, 50, -2.9)
+        self.show([FadeIn(g[:2])], rt=0.6)
+        s = tex("I_1 + I_2 =", r"\sum m\,(", r"\rho_1^2", "+", r"\rho_2^2", "+", r"2\,\rho_3^2", ")", size=60).move_to([0, -0.75, 0])
+        s[2].set_color(C1), s[4].set_color(C2), s[6].set_color(C3)
+        t.at("You get coordinate one", FadeIn(s))
+        t.at("are exactly the third moment", FadeIn(g[2]), Create(SurroundingRectangle(VGroup(s[2], s[4]), color=VEC, stroke_width=5)))
+        f = tex("I_1 + I_2", "=", "I_3", "+", r"2\sum m\,\rho_3^2", size=68).move_to([-0.6, -2.2, 0])
+        f[2].set_color(VEC), f[4].set_color(C3)
+        t.at("plus something extra", FadeIn(f))
+        t.at("so it can't be negative", FadeIn(tex(r"\geq 0", size=60, color=C3).next_to(f, RIGHT, buff=0.5)))
+
+    def tri(self, a, b, c, o, k=0.8, color=VEC):
+        x = (a * a + c * c - b * b) / (2 * c)
+        P = [np.array(o) + k * np.array(q) for q in ([0, 0, 0], [c, 0, 0], [x, np.sqrt(max(0, a * a - x * x)), 0])]
+        return Polygon(*P, color=color, stroke_width=7)
+
+    def p_valid_5(self, t):
+        f = tex(r"I_3 \leq I_1 + I_2", size=84).move_to([0, 2.1, 0])
+        self.show([FadeIn(f)])
+        t.at("The same is true for each", FadeIn(tex(r"I_1 \leq I_2 + I_3 \qquad I_2 \leq I_3 + I_1", size=60, color=GREY_B).move_to([0, 1.0, 0])))
+        t.at("called the triangle inequality", FadeIn(txt("triangle inequality", 42, VEC, weight="BOLD").move_to([3.2, -1.0, 0])))
+        t.at("the sides of a triangle", FadeIn(self.tri(3, 4, 5, (-5.2, -2.6, 0), 0.9)))
+        t.at("No side can be longer", FadeIn(txt("no side is too long", 36).move_to([3.2, -1.9, 0])))
+
+    def p_valid_6(self, t):
+        self.show([FadeIn(tex("2 + 3 = 5", size=80).move_to([-3.4, 1.3, 0]))])
+        o = np.array([1.0, 0.6, 0])
+        t.at("six is larger than five", FadeIn(tex(r"6 > 5", size=80, color=C1).move_to([-3.4, 0.0, 0])),
+             FadeIn(VGroup(Line(o, o + 5.4 * RIGHT, color=C1, stroke_width=9), Line(o, o + 1.8 * flat(ORIGIN, 1, 0.3), color=VEC, stroke_width=9), Line(o + 5.4 * RIGHT, o + 5.4 * RIGHT + 2.7 * flat(ORIGIN, 1, PI - 0.25), color=VEC, stroke_width=9))))
+        t.at("Maybe it was a typing error", FadeIn(txt("a typing error? wrong units?", 38, GREY_B).move_to([0, -1.5, 0])))
+        t.at("you have to ask", FadeIn(txt("ask!", 48, VEC).move_to([0, -2.4, 0])))
+
+    def p_valid_7(self, t):
+        self.show([], rt=0.3)
+        t.at("The largest moment is", FadeIn(self.bar(-3.4, -1.9, 143.6 / 42, C1, "largest", "143.6", 1.3, 38)))
+        g = VGroup(self.stack([(30.6, C2), (138.4, C3)], 0.2, -1.9, 1 / 42, 1.3), txt("the other two", 38, VEC).move_to([0.2, -2.32, 0]), txt("169.0", 38).move_to([0.2, -1.9 + 169 / 42 + 0.32, 0]))
+        t.at("The other two together", FadeIn(g))
+        t.at("So the rule holds", FadeIn(txt("possible", 48, C2, weight="BOLD").move_to([4.6, 0.6, 0])))
+
+    def p_valid_8(self, t):
+        v = View(30, 24).at((-3.5, -0.2), 2.0)
+        self.show([FadeIn(tex("I_1 + I_2", "=", "I_3", "+", r"2\sum m\,\rho_3^2", size=56).move_to([RX, 1.7, 0]))])
+        pl = Solid(v, lambda: np.eye(3), box_faces((0, 0, 0), (1.5, 1.5, 0.04), PANEL), live=False)
+        t.at("When the extra part is zero", FadeIn(tex(r"\rho_3 = 0", size=66, color=C3).move_to([RX, 0.4, 0])))
+        t.at("a flat plate", FadeIn(pl), FadeIn(tex(r"I_3 = I_1 + I_2", size=66, color=VEC).move_to([RX, -1.0, 0])))
+
+    def p_valid_9(self, t):
+        self.show([FadeIn(txt("principal moments", 52, VEC, weight="BOLD").move_to([0, 1.3, 0]))])
+        t.at("The lesson asks you why", FadeIn(txt("why not any diagonal?", 44).move_to([0, -0.2, 0])))
+        t.at("Think about what we did", FadeIn(txt("think of the turned frame", 38, GREY_B).move_to([0, -1.6, 0])))
+
+    def p_valid_10(self, t):
+        self.show([FadeIn(tex(r"I_3 \leq I_1 + I_2", size=120).move_to([0, 0.8, 0]))])
+        t.at("no real body can have it", FadeIn(txt("otherwise: no real body", 42, C1).move_to([0, -1.3, 0])))
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        a, b, p, v = self.expl((-2.6, -0.1), 1.75)
+        self.show([FadeIn(p)])
+        self.add(p)
+        t.do(a.animate(rate_func=linear).set_value(8), rt=4.5)
+        t.at("All its mass lies close", FadeIn(txt("mass close to it", 36).move_to([4.2, 1.4, 0])))
+        t.at("the smallest of the three", FadeIn(txt("smallest moment", 36, C2).move_to([4.2, 0.5, 0])))
+        t.at("about its minor axis", FadeIn(txt("minor axis", 42, VEC, weight="BOLD").move_to([4.2, -0.7, 0])), a.animate(rate_func=linear).set_value(11), rt=2.0)
+        self.stop(p)
+
+    def p_recap_2(self, t):
+        self.show([FadeIn(txt("the way we came", 40, GREY_B).move_to([0, 2.45, 0]))], rt=0.6)
+        t.at("Turning is hard when", FadeIn(tex(r"m\,d^2", size=96, color=C2).move_to([-3.6, 1.2, 0])), FadeIn(txt("the distance counts twice", 34).move_to([-3.6, 0.0, 0])))
+        f = tex(HV, "=", "I", r"\,", OM, size=96).move_to([3.6, 1.2, 0])
+        f[0].set_color(HC), f[4].set_color(VEC)
+        t.at("so we use a matrix", FadeIn(f))
+        t.at("don't have to be parallel", FadeIn(txt("not always parallel", 34).move_to([3.6, 0.0, 0])))
+
+    def p_recap_3(self, t):
+        g, ar = self.flow((("same axes",), ("common", "center of mass"), ("shift each", "part, add")), y=1.3, colors=[C1, VEC, C2], w=3.6, size=34)
+        self.show([FadeIn(txt("from parts to the whole", 40, GREY_B).move_to([0, 2.45, 0]))], rt=0.6)
+        t.at("Same axes first", FadeIn(g[0]))
+        t.at("then the common center", GrowArrow(ar[0]), FadeIn(g[1]))
+        t.at("then shift and add", GrowArrow(ar[1]), FadeIn(g[2]))
+        t.at("In new axes", FadeIn(self.tensor(-1.4, 84)))
+
+    def p_recap_4(self, t):
+        g = Grid([["I_1", "0", "0"], ["0", "I_2", "0"], ["0", "0", "I_3"]], size=70).move_to([-3.4, 0.4, 0])
+        for i in range(3):
+            g.e[i][i].set_color(C2)
+        self.show([FadeIn(txt("natural axes", 40, VEC).move_to([-3.4, 2.3, 0]))])
+        t.at("the matrix is clean", FadeIn(g))
+        t.at("the rule of the triangle", FadeIn(self.tri(3, 4, 5, (1.6, -1.2, 0), 0.8)), FadeIn(tex(r"I_3 \leq I_1 + I_2", size=60).move_to([3.6, -2.0, 0])))
+
+    def p_recap_5(self, t):
+        r = column(*[txt(s, 38) for s in ("1   derivations D1 and D2", "2   the six functions of lesson 1", "3   the notebook: move the panel")], buff=0.65).move_to([0, 0.4, 0])
+        for m in r:
+            m[0].set_color(VEC)
+        self.show([], rt=0.3)
+        self.lines(t, (("Do the two derivations", r[0]), ("Then write the functions", r[1]), ("In the notebook", r[2])))
+        t.at("Look closely at the moment", FadeIn(txt("what happens when two moments are equal?", 36, VEC).move_to([0, -2.0, 0])))
+
+    def p_recap_6(self, t):
+        a = ValueTracker(0)
+        v = View(-62, 25).at((-3.4, -0.2), 1.5)
+        b = book(v, lambda: R1(a.get_value()) @ np.array([[0, 1.0, 0], [0, 0, 1], [1, 0, 0]]), 0.9)
+        self.show([FadeIn(txt("next: Euler's equations", 40, VEC).move_to([RX, 1.6, 0]))])
+        t.at("when you throw a book", FadeIn(b), rt=0.6)
+        self.add(b)
+        t.do(a.animate(rate_func=linear).set_value(-4 * PI), rt=3.0)
+        t.at("Try it before you watch", FadeIn(txt("try it with a book", 38).move_to([RX, 0.2, 0])))
+        self.stop(b)

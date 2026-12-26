@@ -1,1644 +1,1247 @@
-"""m03.L4 - Frames and time (animated lecture).
+"""m03.L4 - Frames and time: the pictures.
 
-Built on the approved M01 lectures and M03 L1-L3 (same layout grid, helpers and colours):
+The words are in L4_frames_and_time.script.md. Each method ``p_<chapter>_<n>``
+draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+Examiner rule: this lecture does not show the z coordinate of a geodetic point
+(derivation D8), the components of the velocity in the RIC frame, the place where
+the in-track axis and the velocity differ most, or the shift of a ground track
+from orbit to orbit, and it does not answer the check-yourself questions.
 
-Rules kept by the code (as in M01-M03):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy from the same values the
-  narration uses (asserted below);
-- all pictures are flat 2-D sketches (top view of the Earth from the north pole,
-  side views); exaggerated angles and flattening are captioned as such;
-- after every animation a layout check reports content outside the grid,
-  text below the phone minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m03.py, lesson m03 L4): the lecture does not show or say the
-ECEF z coordinate of a geodetic point (derivation D8), and the code below does not contain it
-either: points on the drawn ellipses are found numerically from the direction of the normal.
-It does not give the ECEF-to-geodetic algorithm (it names Vallado's iteration and M&C's closed
-form only), does not give the RIC velocity components (drill m03.local-frames), and does not
-answer the check-yourself questions on the ground-track shift or on where I and v differ most.
-It names D8, the notebook and "gnclab check m03.L4" instead.
-
-Course conventions (lesson m03 L4): passive R3, r_ECEF = R3(theta_GMST) r_ECI (M&C Eq. 2.67);
-GMST from Vallado Eq. (3-47) with T in Julian centuries of UT1; RIC = Vallado's RSW with
-R = r/r, C = h/h, I = C x R; LVLH as M&C Eq. (2.78): z = -R, y = -C, x = y x z.
-Every cited narration block is listed in L4_frames_and_time.sources.md.
+Sources: L4_frames_and_time.sources.md.
 """
 
-import re
+import datetime
 
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
 
-from gnclab.lecture_anim import (GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
-
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-
-
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-# colours (one meaning each, the whole lecture)
-ECI_C = GREY_B                    # ECI axes, inertial things
-ECEF_C = "#58c4dd"                # ECEF axes, the turning Earth's frame
-GRW = YELLOW                      # Greenwich meridian, highlights, results
-VC = YELLOW                       # velocity
-RC_, IC_, CC_ = RED, GREEN, BLUE  # R, I, C axes
-LV = ORANGE                       # LVLH axes
-EARTH = "#1f4e79"
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-
-# ----------------------------------------------------------------------------
-# numbers (numpy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-MU = 398600.4418                  # km^3/s^2 (lesson m03 L1)
-A_WGS = 6378.137                  # km, WGS-84 semi-major axis (M&C p. 34)
-B_WGS = 6356.7523142              # km, WGS-84 semi-minor axis (M&C p. 34)
-W_E = 7.292115e-5                 # rad/s (Vallado p. 132)
-D2R = np.pi / 180
-
-F_WGS = (A_WGS - B_WGS) / A_WGS
-E2_WGS = F_WGS * (2 - F_WGS)
-assert abs(1 / F_WGS - 298.257) < 1e-3 and abs((A_WGS - B_WGS) - 21.38) < 0.01   # "about twenty one km"
-assert abs(E2_WGS - (1 - (1 - F_WGS) ** 2)) < 1e-15                              # M&C Eq. (2.72)
-
-# intro: speed at 400 km, GPS - UTC in 2009 (Vallado Table 3-4: dAT = 34 s, GPS - UTC = dAT - 19 s)
-V400 = np.sqrt(MU / (A_WGS + 400.0))
-GPS_UTC_2009 = 34 - 19
-assert round(V400, 1) == 7.7 and GPS_UTC_2009 == 15
-D_GPS = GPS_UTC_2009 * V400
-assert 110 < D_GPS < 120 and round(D_GPS) == 115                                  # "more than a hundred km"
-
-# chapter 1: UT1 - UTC (Vallado Table 3-4) and the error of UT1 = UTC on the equator
-DUT1 = [(1988.0, 0.3643), (1989.0, -0.1166), (1989.5, -0.38617), (1990.0, 0.32864), (1991.0, 0.61867),
-        (1992.0, -0.1253), (1992.5, 0.44291), (1993.0, 0.06202), (1993.5, 0.59883), (1994.0, 0.19928),
-        (1994.5, 0.78267), (1995.0, 0.3985), (1996.0, 0.55529), (1997.0, -0.111026), (1997.5, 0.526894),
-        (1998.0, 0.218143), (1999.0, 0.716637), (2000.0, 0.3555), (2001.0, 0.0932276), (2002.0, -0.1158223),
-        (2003.0, -0.289318), (2004.0, -0.3895908), (2005.0, -0.5039024), (2005.999, -0.661123),
-        (2006.0, 0.3388335), (2009.0, 0.4071728)]
-assert max(abs(v) for _, v in DUT1) < 0.9
-ERR_UT1 = 0.9 * W_E * A_WGS
-assert round(ERR_UT1, 2) == 0.42                                                  # "about zero point four km"
-
-
-# chapter 2: Julian date (Vallado Algorithm 14), 20 March 2026, 14:30 UT1
-def INT(x):
-    return float(np.trunc(x))
-
-
-def jd_terms(Y, M, D, h, m, s):
-    return [367 * Y, -INT(7 * (Y + INT((M + 9) / 12)) / 4), INT(275 * M / 9), D, 1721013.5,
-            (h + m / 60 + s / 3600) / 24]
-
-
-JD_EX = (2026, 3, 20, 14, 30, 0)
-TERMS = jd_terms(*JD_EX)
-JD_VAL = sum(TERMS)
-assert TERMS[:5] == [743542, -3547.0, 91.0, 20, 1721013.5] and abs(TERMS[5] - 14.5 / 24) < 1e-15
-# independent check: days since J2000.0 (2000-01-01 12:00) with Python's calendar
-import datetime as _dt
-assert abs(JD_VAL - (2451545.0 + (_dt.datetime(2026, 3, 20, 14, 30) - _dt.datetime(2000, 1, 1, 12)).total_seconds()
-                     / 86400)) < 1e-9
-assert abs(sum(jd_terms(1996, 10, 26, 14, 20, 0)) - 2450383.09722222) < 1e-7      # Vallado Example 3-4 (check only)
-T_EX = (JD_VAL - 2451545.0) / 36525
-assert f"{JD_VAL:.4f}" == "2461120.1042" and f"{T_EX:.4f}" == "0.2622"           # "about 2.46 million", "about 0.26"
-
-
-# chapter 3: GMST (Vallado Eq. 3-47), in seconds, reduced to one day, then degrees
-def gmst_deg(T):
-    s = 67310.54841 + (876600 * 3600 + 8640184.812866) * T + 0.093104 * T ** 2 - 6.2e-6 * T ** 3
-    return (s % 86400.0) / 240.0
-
-
-TH0 = gmst_deg(0.0)
-TH1 = gmst_deg(1.0 / 36525)
-assert f"{TH0:.2f}" == "280.46" and f"{TH1:.2f}" == "281.45"
-assert abs(TH0 - 67310.54841 / 240) < 1e-12 and round(67310.54841) == 67311 and int(67310.54841) == 67310
-TURN = 360 + (TH1 - TH0)
-assert 0.98 < TH1 - TH0 < 0.99 and f"{TURN:.2f}" == "360.99"                        # "once, plus almost one degree"
-assert abs(gmst_deg((2448855.009722 - 2451545.0) / 36525) - 152.5788) < 1e-3     # Vallado Example 3-5 (check only)
-
-
-# chapter 4: ECI -> ECEF at T = 0, precession, equator speed
-def R3(a):
-    return np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1.0]])
-
-
-R_ECI = np.array([7000.0, 0.0, 0.0])
-R_ECEF = R3(TH0 * D2R) @ R_ECI
-assert np.allclose(np.round(R_ECEF, 1), [1270.9, 6883.7, 0.0])
-assert np.allclose(R3(TH0 * D2R).T @ R_ECEF, R_ECI)
-PREC_DEG = 50 / 3600 * 25
-PREC_KM = PREC_DEG * D2R * 7000
-assert f"{PREC_DEG:.2f}" == "0.35" and round(PREC_KM) == 42
-V_EQ = W_E * A_WGS
-assert f"{V_EQ:.3f}" == "0.465" and round(V_EQ, 2) == 0.47
-assert np.allclose(np.cross([0, 0, W_E], [A_WGS, 0, 0]), [0, V_EQ, 0])
-
-
-# chapter 5: geodetic vs geocentric latitude on WGS-84, found numerically (no closed formula
-# for the surface point is written here: the point is the one whose ellipse normal has the
-# given direction)
-def surface_point(phi, a, b):
-    """(x, z) on the meridian ellipse x^2/a^2 + z^2/b^2 = 1 whose outward normal makes angle phi
-    with the equator; bisection on the parametric angle beta."""
-    lo, hi = 0.0, np.pi / 2
-    for _ in range(80):
-        beta = (lo + hi) / 2
-        x, z = a * np.cos(beta), b * np.sin(beta)
-        ang = np.arctan2(z / b ** 2, x / a ** 2)        # direction of the gradient = the normal
-        lo, hi = (beta, hi) if ang < phi else (lo, beta)
-    beta = (lo + hi) / 2
-    return np.array([a * np.cos(beta), b * np.sin(beta)])
-
-
-def lat_diff_curve(n=181):
-    phis = np.linspace(0, 90, n)
-    d = []
-    for p in phis:
-        if p >= 90:
-            d.append(0.0)
-            continue
-        x, z = surface_point(p * D2R, A_WGS, B_WGS)
-        d.append(p - np.degrees(np.arctan2(z, x)))
-    return phis, np.array(d)
-
-
-LAT_PHI, LAT_D = lat_diff_curve()
-_k = int(np.argmax(LAT_D))
-assert abs(LAT_D[0]) < 1e-9 and abs(LAT_D[-1]) < 1e-9
-assert 44 <= LAT_PHI[_k] <= 46 and f"{LAT_D[_k]:.2f}" == "0.19" and LAT_D[_k] * 60 < 12   # M&C: 12 arcmin at most
-assert 20 < LAT_D[_k] * D2R * A_WGS < 22                                                    # Vallado: "about 20 km"
-# N (M&C Eq. 2.73) equals the length of the normal from the surface to the z axis
-_x, _z = surface_point(40 * D2R, A_WGS, B_WGS)
-assert abs(_x / np.cos(40 * D2R) - A_WGS / np.sqrt(1 - E2_WGS * np.sin(40 * D2R) ** 2)) < 1e-6
-
-# chapter 6: an eccentric orbit for the RIC picture (shape only)
-E_RIC = 0.5
-
-
-def ric_axes(nu, e=E_RIC):
-    """R, I (in-plane, C out of the screen) and the velocity direction at true anomaly nu."""
-    R = np.array([np.cos(nu), np.sin(nu), 0.0])
-    C = np.array([0, 0, 1.0])
-    I = np.cross(C, R)
-    v = np.array([-np.sin(nu), e + np.cos(nu), 0.0])
-    return R, I, v / np.linalg.norm(v)
-
-
-for _nu in (0.0, np.pi):
-    _R, _I, _v = ric_axes(_nu)
-    assert np.allclose(_I, _v)                                   # periapsis, apoapsis: I along v
-_R, _I, _v = ric_axes(1.2)
-assert np.degrees(np.arccos(_I @ _v)) > 10                       # elsewhere: v leans away from I
-assert np.allclose(np.cross(-np.array([0, 0, 1.0]), -_R), _I)   # LVLH x = y x z = I (M&C 2.78 with C out of screen)
-
-
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M03 L2)
-# ----------------------------------------------------------------------------
-def dirv(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R), 0.0])
-
-
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
-
-
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
-
-
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
-
-
-def dashed(a, b, color, sw=4):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=0.12)
-    d.audit_ok = True
-    return d
-
-
-def ok(*mobs):
-    for m in mobs:
-        m.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
-
-
-def place_label(lab, tip, d, gap=0.1):
-    n = np.linalg.norm(d[:2])
-    d = d / n if n > 1e-3 else UP
-    r = 0.5 * (lab.width * abs(d[0]) + lab.height * abs(d[1]))
-    lab.move_to(tip + d * (gap + r))
-    return lab
-
-
-def out_sym(c, r=0.2, color=CC_):
-    """Vector out of the screen."""
-    g = VGroup(Circle(r, color=color, stroke_width=5).move_to(c), Dot(c, radius=0.07, color=color))
-    for m in g:
-        m.audit_ok = True
-    return g
-
-
-def in_sym(c, r=0.2, color=LV):
-    """Vector into the screen."""
-    s = r * 0.7
-    g = VGroup(Circle(r, color=color, stroke_width=5).move_to(c),
-               Line(c + np.array([-s, -s, 0]), c + np.array([s, s, 0]), color=color, stroke_width=5),
-               Line(c + np.array([-s, s, 0]), c + np.array([s, -s, 0]), color=color, stroke_width=5))
-    for m in g:
-        m.audit_ok = True
-    return g
-
-
-def earth_disc(c, R):
-    d = Circle(radius=R, color=ECEF_C, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
-    d.audit_ok = True
-    return d
-
-
-def gw_line(c, R, th):
-    """Greenwich meridian seen from above the north pole: a line from the centre to the rim."""
-    g = VGroup(Line(c, c + R * dirv(th), color=GRW, stroke_width=6), Dot(c + R * dirv(th), radius=0.1, color=GRW))
-    for m in g:
-        m.audit_ok = True
-    return g
-
-
-def axis(c, L, ang, color, tex, sw=6, size=MS, gap=0.1):
-    tip = c + L * dirv(ang)
-    ar = arrow2(c, tip, color, sw, 0.24)
-    ar.audit_ok = True
-    lab = place_label(MathTex(tex, font_size=size, color=color), tip, dirv(ang), gap)
-    return VGroup(ar, lab)
-
-
-def angle_arc(c, r, a0, a1, color, sw=5):
-    m = Arc(radius=r, start_angle=a0 * D2R, angle=(a1 - a0) * D2R, arc_center=c, color=color, stroke_width=sw)
-    m.audit_ok = True
-    return m
-
-
-# ----------------------------------------------------------------------------
-# the lecture
-# ----------------------------------------------------------------------------
-class Lecture(LectureScene):
-    lecture_id = "m03.L4"
-    title = "Frames and time"
-
-    # -- checks (as in M01-M03) ----------------------------------------------------------
-    def play(self, *args, **kwargs):
-        live = [a.mobject for a in args if isinstance(a, (FadeIn, FadeOut)) and a.mobject.get_updaters()]
-        for m in live:
-            m.update()
-            m.suspend_updating()
-        super().play(*args, **kwargs)
-        for m in live:
-            m.resume_updating()
-        self._layout_check()
-
-    def wait(self, *args, **kwargs):
-        super().wait(*args, **kwargs)
-        self._layout_check()
-
-    _headings: list = []
-    _small: set = set()
-
-    def heading(self, text):
-        hd = super().heading(text)
-        hd.is_heading = True
-        self._headings.append(hd)
-        return hd
-
-    def mark_small(self, mob):
-        for x in mob.get_family():
-            self._small.add(x)
-
-    def _find(self, msg):
-        if msg not in self._vf_seen:
-            self._vf_seen.add(msg)
-            self.visual_findings.append({"time": round(self.renderer.time, 1), "problem": msg})
-
-    def _layout_check(self):
-        from gnclab.visual_audit import TEXT_TYPES, _label, _visible
-        for top in self.mobjects:
-            if top is self._cite_mob or not _visible(top):
-                continue
-            head = getattr(top, "is_heading", False) or any(getattr(x, "is_heading", False) for x in self._headings
-                                                             if top in x.get_family())
-
-            def walk(m, small_ok=False):
-                small_ok = small_ok or getattr(m, "small_ok", False) or m in self._small
-                if not _visible(m):
-                    return
-                if isinstance(m, TEXT_TYPES):
-                    l, r, b, t = m.get_left()[0], m.get_right()[0], m.get_bottom()[1], m.get_top()[1]
-                    if head:
-                        if b < HEAD_Y0 - 0.02 or t > HEAD_Y1 + 0.02:
-                            self._find(f"layout: heading '{_label(m)}' leaves the heading band")
-                    elif l < CX0 - 0.02 or r > CX1 + 0.02 or b < CY0 - 0.02 or t > CY1 + 0.02:
-                        self._find(f"layout: '{_label(m)}' leaves the content area")
-                    fs = m.font_size
-                    lim = 30 if isinstance(m, (Text, MarkupText)) else 44
-                    if fs < lim - 0.6 and not small_ok and not head:
-                        self._find(f"layout: '{_label(m)}' font {fs:.0f} < {lim}")
-                    return
-                if not m.submobjects and isinstance(m, VMobject) and len(m.points):
-                    if not head:
-                        P_ = m.points
-                        if P_[:, 0].min() < CX0 - 0.05 or P_[:, 0].max() > CX1 + 0.05 or \
-                                P_[:, 1].min() < CY0 - 0.05 or P_[:, 1].max() > CY1 + 0.05:
-                            self._find(f"layout: a {type(m).__name__} leaves the content area "
-                                       f"(x {P_[:, 0].min():.2f}..{P_[:, 0].max():.2f}, "
-                                       f"y {P_[:, 1].min():.2f}..{P_[:, 1].max():.2f})")
-                    if m.get_stroke_width() > 0 and float(np.max(m.get_stroke_opacities())) > 0.05 \
-                            and m.get_stroke_width() < 3.9 and float(np.max(m.get_fill_opacities())) < 0.05:
-                        self._find(f"layout: a {type(m).__name__} has stroke {m.get_stroke_width():.1f} < 4")
-                for s in m.submobjects:
-                    walk(s, small_ok)
-            walk(top)
-
-    # -- timing helpers (as in M01-M03) ----------------------------------------------------
-    def content(self):
-        return [m for m in self.mobjects if m is not self._cite_mob]
-
-    def S(self, text, cite=None, tone="normal"):
-        if cite is None:
-            self.clear_cite()
-        return self.say(text, cite=cite, tone=tone)
-
-    def swap(self, new, keep=(), rt=1.0):
-        kept = set()
-        for k in keep:
-            if isinstance(k, Mobject):
-                kept.update(k.get_family())
-
-        def is_kept(m):
-            leaves = [x for x in m.get_family() if not x.submobjects] or [m]
-            return m in kept or all(x in kept for x in leaves)
-        old = [m for m in self.content() if not is_kept(m)]
-        old = [m for m in old if not any(o is not m and m in o.get_family() for o in old)]
-        for m in old:
-            for x in m.get_family():
-                x.clear_updaters()
-        new = new if isinstance(new, (list, tuple)) else [new]
-        anims = [FadeOut(m) for m in old] + [FadeIn(a) if isinstance(a, Mobject) else prepare_animation(a)
-                                             for a in new]
-        if anims:
-            self.play(*anims, run_time=rt)
-
-    def seq(self, t, steps):
-        steps = [(a, d) for a, d in steps if not (isinstance(a, (list, tuple)) and len(a) == 0)]
-        total = sum(d for _, d in steps)
-        room = t.remaining - 0.05
-        k = min(1.0, room / total) if total > 0 else 1.0
-        if k < 0.999:
-            print(f"[seq] {self.renderer.time:.1f}s: squeezed by {k:.2f} (need {total:.1f} s, have {room:.1f} s)")
-        for anims, d in steps:
-            anims = anims if isinstance(anims, (list, tuple)) else [anims]
-            self.play(*anims, run_time=max(0.3, d * k))
-
-    def sent_times(self, t, text, tone="normal"):
-        text = " ".join(text.split())
-        cfg = TONES[tone]
-        sents = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(])", text.strip()) if s.strip()]
-        durs = []
-        for s in sents:
-            _, d = self._voice.wav(s, tone)
-            durs.append(d - cfg["pre"] - GAP - cfg["post"])
-        pauses = [QUESTION_PAUSE if s.rstrip().endswith("?") else SENTENCE_PAUSE for s in sents[:-1]]
-        raw = sum(durs) + sum(pauses)
-        speech = t.duration - cfg["pre"] - GAP - cfg["post"]
-        k = speech / raw if raw > 0 else 1.0
-        out, t0 = [], cfg["pre"]
-        for i, d in enumerate(durs):
-            out.append((t0, t0 + d * k))
-            t0 += (d + (pauses[i] if i < len(pauses) else 0)) * k
-        return out
-
-    def at(self, t, rel):
-        dt = t.start + rel - self.renderer.time
-        if dt > 0.02:
-            self.wait(dt)
-
-    def key_after(self, t, text, cite):
-        self.at(t, t.duration - OVL)
-        return self.say(text, cite=cite, tone="key")
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    def construct(self):
-        self.intro()
-        self.ch_clocks()
-        self.ch_jd()
-        self.ch_gmst()
-        self.ch_ecef()
-        self.ch_geodetic()
-        self.ch_ric()
-        self.ch_recap()
-
-    # ==================================================================
-    # shared pictures
-    # ==================================================================
-    EC = np.array([LX + 0.2, -0.35, 0.0])    # Earth centre, top views (left panel)
-    ER = 1.6                                  # Earth radius, top views
-
-    def top_view(self, th, eci=True, ecef=False, gw=True, c=None, R=None):
-        """Earth seen from above the north pole: disc, Greenwich line at angle th (deg),
-        ECI axes (grey, long) and ECEF axes (blue, short, x through Greenwich)."""
-        c = self.EC if c is None else c
-        R = self.ER if R is None else R
-        g = VGroup(earth_disc(c, R))
-        if gw:
-            g.add(gw_line(c, R, th))
-        if eci:
-            g.add(axis(c, R + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, R + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
-        if ecef:
-            g.add(axis(c, R + 0.45, th, ECEF_C, r"\hat{\mathbf x}", gap=0.08),
-                  axis(c, R + 0.45, th + 90, ECEF_C, r"\hat{\mathbf y}", gap=0.08))
+from gnclab.lecture_attitude import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
+
+# ---------------------------------------------------------------------------- numbers
+OMEGA = 7.292115e-5                                                  # rad/s
+GROUND_V = OMEGA * RE                                                # km/s at the equator
+assert round(GROUND_V * 1000) == 465 and .41 < .9 * GROUND_V < .425
+LEO_V = np.sqrt(MU / (RE + 400))
+assert round(LEO_V, 1) == 7.7 and 100 < 15 * LEO_V < 120
+
+JD_PARTS = (367 * 2026, -int(7 * (2026 + int(12 / 12)) / 4), int(275 * 3 / 9), 20, 1721013.5, 14.5 / 24)
+JD = sum(JD_PARTS)
+assert JD_PARTS[:4] == (743542, -3547, 91, 20)
+assert abs(JD - 2451545 - (datetime.datetime(2026, 3, 20, 14, 30) - datetime.datetime(2000, 1, 1, 12)).total_seconds() / 86400) < 1e-8
+CENT = (JD - 2451545) / 36525
+assert round(JD, 4) == 2461120.1042 and round(JD - 2451545, 1) == 9575.1 and round(CENT, 4) == .2622
+G0, G1, G2, G3 = 67310.54841, 8640184.812866, .093104, -6.2e-6
+
+
+def gmst(jd):
+    """Seconds, with all full turns."""
+    T_ = (jd - 2451545) / 36525
+    return G0 + (876600 * 3600 + G1) * T_ + G2 * T_ ** 2 + G3 * T_ ** 3
+
+
+assert round(gmst(2448855.009722222) / 240 % 360, 3) == 152.579      # Vallado, Example 3-5
+SEC = gmst(JD)
+TH = SEC / 240 % 360
+assert round(SEC, -6) == 830e6 and int(SEC // 86400) == 9602 and round(TH, 1) == 35.6 and G2 * CENT ** 2 < .01
+assert round(G0 / 240, 1) == 280.5 and round(G1 / 86400) == 100 and 876600 == 24 * 36525
+assert abs(gmst(JD - 2.5 / 24) / 240 % 360 - 360) < 2.1                # noon in Greenwich on the first day of spring
+DAY = (gmst(2451546) - gmst(2451545)) / 240
+assert round(DAY, 2) == 360.99
+XE, YE = 7000 * np.cos(TH * D), -7000 * np.sin(TH * D)
+assert round(XE) == 5689 and round(YE) == -4079
+GEO_R = (MU / OMEGA ** 2) ** (1 / 3)
+assert round(GEO_R, -3) == 42000 and round(OMEGA * GEO_R, 2) == 3.07
+PREC = 50 / 3600 * 25
+assert round(PREC, 2) == .35 and round(PREC * D * 7000) == 42
+
+AW, FW = 6378.137, 1 / 298.257223563
+BW = AW * (1 - FW)
+assert round(AW - BW, 1) == 21.4 and round(150 * FW, 1) == .5
+_t = np.linspace(0, PI / 2, 901)
+LAT_D = np.degrees(np.arctan2(AW * np.sin(_t), BW * np.cos(_t)))      # angle of the normal at a point of the ellipse
+DLAT = LAT_D - np.degrees(np.arctan2(BW * np.sin(_t), AW * np.cos(_t)))
+assert round(DLAT.max(), 2) == .19 and 44 < LAT_D[DLAT.argmax()] < 46 and 19 < DLAT.max() * D * AW < 22
+
+# UT1 - UTC (s) and TAI - UTC (s), Vallado, Table 3-4
+DUT = ((1988, 24, .3643), (1989, 24, -.1166), (1989.5, 24, -.38617), (1990, 25, .32864), (1991, 26, .61867), (1992, 26, -.1253),
+       (1992.5, 27, .44291), (1993, 27, .06202), (1993.5, 28, .59883), (1994, 28, .19928), (1994.5, 29, .78267), (1995, 29, .3985),
+       (1996, 30, .55529), (1997, 30, -.111026), (1997.5, 31, .526894), (1998, 31, .218143), (1999, 32, .716637), (2000, 32, .3555),
+       (2001, 32, .0932276), (2002, 32, -.1158223), (2003, 32, -.289318), (2004, 32, -.3895908), (2005, 32, -.5039024),
+       (2006, 33, .3388335), (2009, 34, .4071728))
+assert max(abs(x[2]) for x in DUT) < .9 and DUT[-1][1] - 19 == 15
+
+SUN = "#ffd24a"
+GRC, THC, UTC_, ATC = TC, "#ffb35c", RC, "#6fe08a"                    # Greenwich, theta, turning Earth, atoms
+TOP = View(-90, 90)                                                  # from above the North Pole, x to the right
+R_ = r"\mathbf r"
+C3, S3 = (-3.3, -.35), 1.7
+AX_, AY_, AZ_ = np.eye(3)
+XH, YH, ZH = (r"\hat{\mathbf x}", r"\hat{\mathbf y}", r"\hat{\mathbf z}")
+
+
+def pol(o, r, a):
+    return np.array([o[0], o[1], 0.0]) + r * np.array([np.cos(a), np.sin(a), 0.0])
+
+
+class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
+    LEADS = {
+        "local.11": "the matrix: you know it already",
+    }
+
+    # ============================================================ shared pictures
+    def world(self, o, R, view=None, turn=0.0, step=30):
+        return self.globe(o, R, view, turn, step, land=True)
+
+    def man(self, foot, up, k=1.0, color=WHITE):
+        """A person who stands at ``foot``; ``up`` is the angle of the body."""
+        g = VGroup(Circle(.11, color=color, fill_color=color, fill_opacity=1).move_to([0, .62, 0]), Line([0, .5, 0], [0, .25, 0]), Line([-.16, .4, 0], [.16, .4, 0]),
+                   Line([0, .25, 0], [-.12, 0, 0]), Line([0, .25, 0], [.12, 0, 0]))
+        for m in g[1:]:
+            m.set_stroke(color, 5)
+        g.audit_ok = True
+        return g.scale(k, about_point=ORIGIN).rotate(up - PI / 2, about_point=ORIGIN).shift(np.array([foot[0], foot[1], 0.0]))
+
+    def stars(self, n=60, seed=3, box=(-6.8, 6.8, -1.2, 2.9)):
+        q = np.random.default_rng(seed).random((n, 3))
+        g = VGroup(*[Dot([box[0] + a * (box[1] - box[0]), box[2] + b * (box[3] - box[2]), 0], radius=.015 + .03 * c, color=GREY_B) for a, b, c in q])
+        for m in g:
+            m.audit_ok = True
         return g
 
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 3 · about 10 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.mark_small(card[0])
+    def above(self, th, o=(-3.2, -.4), R=1.55, L=1.65, green=True, eq=True, arc=False, land=True, sym=True, name=True):
+        """The Earth from above the North Pole, with the still direction to the equinox and the turning line to Greenwich."""
+        g = VGroup(self.globe(o, R, TOP, th, land=land))
+        if eq:
+            g.add(arrow2(pol(o, 0, 0), pol(o, R * L, 0), VEC, 8, .26))
+        if green:
+            g.add(Line(pol(o, 0, th), pol(o, R * L * .93, th), color=GRC, stroke_width=8))
+        if arc and abs(th) > .05:
+            q = np.linspace(0, th, 50)
+            g.add(VMobject(color=THC, stroke_width=9).set_points_as_corners([pol(o, R * 1.2, x) for x in q]))
+            if sym:
+                g.add(tex(r"\theta", size=60, color=THC).move_to(pol(o, R * 1.45, th / 2)))
+        return g
 
-        c0 = np.array([-3.2, -0.25, 0])
-        RO = 2.2                                    # drawn orbit radius (sketch)
-        earth = earth_disc(c0, 1.45)
-        orbit = ok(Circle(radius=RO, color=GREY_B, stroke_width=4).move_to(c0))
-        ang = ValueTracker(150)
-        sat = always_redraw(lambda: Dot(c0 + RO * dirv(ang.get_value()), radius=0.13, color=WHITE))
-        note = Text("sketch, not to scale", font_size=TS, color=GREY_B).move_to([-3.2, -2.85, 0])
-        txt = ("Welcome to lesson four, the last lesson of Module three. Vallado puts it simply. In astrodynamics, "
-               "time is critical, because objects move so far, so quickly.")
-        with self.S(txt, cite="Vallado §3.5, p. 174") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeOut(card), FadeIn(earth), Create(orbit), FadeIn(note), run_time=1.5)
-            self.add(sat)
-            self.play(ang.animate.set_value(60), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
+    def eqname(self, o=(-3.2, -.4), R=1.55, L=1.65):
+        return VGroup(*[txt(s, 30, VEC) for s in ("vernal", "equinox")]).arrange(DOWN, buff=.1).move_to(pol(o, R * L, 0) + [-.35, -.62, 0])
 
-        seg = always_redraw(lambda: ok(Arc(radius=RO, start_angle=(ang.get_value() + 12) * D2R, angle=-12 * D2R,
-                                           arc_center=c0, color=YELLOW, stroke_width=10)))
-        v_lab = MathTex(r"v \approx " + f"{V400:.1f}" + r"\ \mathrm{km/s}", font_size=MT, color=WHITE)
-        one = MathTex(r"1\ \mathrm{s} \;\longrightarrow\; " + f"{V400:.1f}" + r"\ \mathrm{km}", font_size=MT, color=YELLOW)
-        alt = Text("circular orbit, 400 km up", font_size=TS, color=GREY_B)
-        grp = VGroup(alt, v_lab, one).arrange(DOWN, buff=0.45).move_to([RX + 0.2, 0.3, 0])
-        txt = "Let's compute it. At four hundred kilometres, a satellite covers about seven point seven kilometres every second."
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(alt), FadeIn(v_lab), run_time=1.2)
-            self.add(seg)
-            self.at(t, T[1][0] + 1.0)
-            self.play(FadeIn(one, shift=0.2 * RIGHT), ang.animate.set_value(40), run_time=2.0, rate_func=linear)
+    def dial24(self, o, R, a, color=WHITE, hand=THC):
+        """A 24 hour dial with one hand at the angle a (radians, against the clock from the right)."""
+        g = VGroup(Circle(R, color=color, stroke_width=6).move_to([*o, 0]))
+        for k in range(24):
+            g.add(Line(pol(o, R * (.86 if k % 6 else .76), k * 15 * D), pol(o, R, k * 15 * D), color=color, stroke_width=4))
+        return g.add(Line(pol(o, 0, 0), pol(o, .74 * R, a), color=hand, stroke_width=9), Dot([*o, 0], radius=.09, color=hand))
 
-        # GPS time vs UTC (Vallado p. 181, Table 3-4)
-        y1, y2 = 1.2, -0.3
-        x0, x1 = -4.0, 6.2
-        sc = 0.22                                   # units per second
-        tnow = 1.0
-        ruler = VGroup()
-        for y, name, col in ((y1, "UTC", WHITE), (y2, "GPS time", ECEF_C)):
-            ruler.add(Line([x0, y, 0], [x1, y, 0], color=col, stroke_width=5))
-            for k in range(0, 26, 5):
-                ruler.add(Line([x0 + 0.5 + k * sc * 2, y - 0.12, 0], [x0 + 0.5 + k * sc * 2, y + 0.12, 0],
-                               color=col, stroke_width=4))
-            ruler.add(Text(name, font_size=TX, color=col).move_to([0, y, 0]).align_to([CX0 + 0.1, 0, 0], LEFT))
-        for m in ruler:
-            if isinstance(m, Line):
-                m.audit_ok = True
-        m_utc = Triangle(color=WHITE, fill_opacity=1, stroke_width=4).scale(0.16).rotate(PI).move_to([tnow, y1 + 0.32, 0])
-        m_gps = Triangle(color=ECEF_C, fill_opacity=1, stroke_width=4).scale(0.16).rotate(PI).move_to(
-            [tnow + GPS_UTC_2009 * sc, y2 + 0.32, 0])
-        br = BraceBetweenPoints([tnow, y2 - 0.25, 0], [tnow + GPS_UTC_2009 * sc, y2 - 0.25, 0], DOWN, color=YELLOW)
-        br_lab = Text(f"{GPS_UTC_2009} s ahead (2009)", font_size=TX, color=YELLOW).next_to(br, DOWN, buff=0.15)
-        link = ok(DashedLine([tnow, y1, 0], [tnow, y2, 0], color=GREY_B, stroke_width=4))
-        facts = Text("starts 6 Jan 1980 · no leap seconds", font_size=TS, color=GREY_B).move_to([0.6, 2.4, 0])
-        txt = ("Here is a real case. GPS satellites keep their own time scale. It started in January nineteen eighty, and "
-               "it never adds leap seconds. By two thousand nine, it ran fifteen seconds ahead of UTC.")
-        with self.S(txt, cite="Vallado §3.5.1, p. 181; §3.5.4, p. 191, Table 3-4") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ruler)], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(facts), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(m_utc), FadeIn(m_gps), Create(link), run_time=1.0)
-            self.play(GrowFromCenter(br), FadeIn(br_lab), run_time=1.2)
+    def clock12(self, o, R, h, color=WHITE):
+        g = VGroup(Circle(R, color=color, stroke_width=6).move_to([*o, 0]))
+        for k in range(12):
+            g.add(Line(pol(o, .85 * R, k * 30 * D), pol(o, R, k * 30 * D), color=color, stroke_width=4))
+        return g.add(Line(pol(o, 0, 0), pol(o, .5 * R, PI / 2 - h * TAU / 12), color=color, stroke_width=9), Line(pol(o, 0, 0), pol(o, .78 * R, PI / 2 - (h % 1) * TAU), color=color, stroke_width=6))
 
-        cost = MathTex(r"15\ \mathrm{s} \times " + f"{V400:.1f}" + r"\ \mathrm{km/s} \approx " + f"{D_GPS:.0f}"
-                       + r"\ \mathrm{km}", font_size=MT, color=YELLOW).move_to([0.6, -2.5, 0])
-        txt = ("Read the wrong clock, and a satellite at four hundred kilometres is off by more than a hundred kilometres "
-               "along its orbit.")
-        with self.S(txt) as t:
-            self.play(Write(cost), run_time=min(2.0, t.remaining))
+    def atom(self, o, k=1.0):
+        g = VGroup(Dot([0, 0, 0], radius=.16, color=ATC))
+        for a in (0, 60, 120):
+            g.add(Ellipse(width=2.4, height=.8, color=ATC, stroke_width=4).rotate(a * D))
+        return g.scale(k).move_to([*o, 0])
 
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module three, lesson four. So far, your orbits live in an inertial frame. Today you tie them to "
-               "the turning Earth and to the calendar. Module four then adds perturbations, and ground tracks.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[3], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(Circumscribe(mods[3], color=YELLOW, stroke_width=5, buff=0.1), run_time=1.6)
+    def turning(self, g, a, to, t, phrase, *more, rt=2.0):
+        self.add(g)
+        t.at(phrase, a.animate(rate_func=linear).set_value(to), *more, rt=rt)
 
-        # recap of M03 L3 -------------------------------------------------------
-        h_back = band_title("From lesson 3")
-        th = self.l3_thumbs()
-        txt = ("A quick look back at lesson three. Mean anomaly grows evenly with time. Kepler's equation links it to "
-               "the eccentric anomaly, and Newton's method solves it. Then f and g carry r zero and v zero forward.")
-        with self.S(txt, cite="Vallado §2.2, p. 46, Eq. (2-6); §2.2.5, p. 63; §2.3.1, p. 83, Eq. (2-58)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th[k], scale=0.9), run_time=1.0)
+    # ============================================================ opening
+    def p_open_1(self, t):
+        gr = Line([-7, -2.3, 0], [7, -2.3, 0], color=GROUND, stroke_width=8)
+        self.show([FadeIn(self.stars()), FadeIn(gr), FadeIn(self.man((-4.6, -2.25), PI / 2, 1.5))], rt=.8)
+        a = ValueTracker(0)
+        s = always_redraw(lambda: Dot([-5.6 + 8.0 * a.get_value(), .2 + 3.2 * a.get_value() - 1.6 * a.get_value() ** 2, 0], radius=.11, color=WHITE))
+        t.at("A bright dot", FadeIn(s), rt=.4)
+        self.add(s)
+        t.do(a.animate(rate_func=linear).set_value(1), rt=3)
+        t.at("an app says", FadeIn(self.card(["tomorrow", "21:10", "southwest"], (4.6, -.6, 0), 3.2, 38, VEC)))
+        self.stop(s)
 
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ turn a date into a Julian date and the Earth's angle", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ rotate ECI to ECEF, and say what that leaves out", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ place latitude, longitude and height in ECEF", font_size=MS),
-            Tex(r"4 $\,\cdot\,$ build the RIC and LVLH frames", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.55)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do four things. Turn a date into a Julian date, and into the Earth's angle. Rotate "
-               "ECI to ECEF, and say what that leaves out. Place latitude, longitude and height in ECEF. And build the "
-               "RIC and LVLH frames.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(4):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
+    L3ORB = On(Conic.radii(RE + 1794, RE + 12000), (-2.0, -.4), 1.35 / 6378)
 
-        h_route = band_title("The plan")
-        route = agenda(["Which clock?", "Julian dates", "The Earth's angle: GMST", "From ECI to ECEF",
-                        "Latitude on an ellipsoid", "Frames that ride along", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Six ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
+    def p_open_2(self, t):
+        f = ValueTracker(.02)
+        on = self.L3ORB
+        s = self.fly(on, f, 1.2)
+        self.show([FadeIn(self.world(on.o, RE * on.k, View(20, 25))), FadeIn(on.path(GREY_B, 6)), FadeIn(s)], rt=.7)
+        self.add(s)
+        t.at("carry position and velocity forward", f.animate(rate_func=linear).set_value(.3), rt=2.4)
+        t.at("where the satellite will be", FadeIn(T("where it will be", 4.2, .6, 40, VEC)), FadeIn(T("lecture 3", 4.2, -.1, 34, GREY_B)))
+        self.stop(s)
 
-    def l3_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
+    def overhead(self, th, lon=0.0, lat=45.0, v=None):
+        """The globe with the field (a yellow dot) at the latitude and longitude."""
+        v = v or View(20, 25).at(C3, S3)
+        q = lon * D + th
+        p = np.array([np.cos(lat * D) * np.cos(q), np.cos(lat * D) * np.sin(q), np.sin(lat * D)])
+        g = VGroup(self.world(v.o, v.s, v, th))
+        if p @ v.toward > 0:
+            g.add(Dot(v.p(p), radius=.13, color=VEC))
+        return g
 
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.25)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.3, 0])
+    def p_open_3(self, t):
+        self.show([FadeIn(self.stars(35, 5, (-6.8, .2, -3, 2.9))), FadeIn(self.overhead(0, 10)), FadeIn(sat([-1.6, 2.2, 0], 1.4, -.5))], rt=.7)
+        t.at("a frame that stands still", FadeIn(T("known: its place", 3.6, .9, 40)), FadeIn(T("among the stars", 3.6, .3, 40)))
+        t.at("above your field", FadeIn(T("above your field?", 3.6, -.9, 44, VEC)))
 
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.45, 0])
-        # 1: M grows evenly with time, nu does not
-        c = mid(0)
-        o = c + np.array([-1.6, -1.3, 0])
-        ax = VGroup(Line(o, o + np.array([3.2, 0, 0]), color=GREY_B, stroke_width=4),
-                    Line(o, o + np.array([0, 2.7, 0]), color=GREY_B, stroke_width=4))
-        ts = np.linspace(0, 1, 60)
-        e = 0.6
-        Ms = 2 * np.pi * ts
-        Es = Ms.copy()
-        for _ in range(30):
-            Es = Es - (Es - e * np.sin(Es) - Ms) / (1 - e * np.cos(Es))
-        nus = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(Es / 2), np.sqrt(1 - e) * np.cos(Es / 2))
-        nus = np.unwrap(nus)
-        mline = polyline([o + np.array([3.0 * s, 2.5 * m / (2 * np.pi), 0]) for s, m in zip(ts, Ms)], WHITE, 5)
-        nline = polyline([o + np.array([3.0 * s, 2.5 * n / (2 * np.pi), 0]) for s, n in zip(ts, nus)], ECEF_C, 5)
-        lab = VGroup(MathTex("M", font_size=MS, color=WHITE).move_to(o + np.array([2.55, 2.35, 0])),
-                     MathTex(r"\nu", font_size=MS, color=ECEF_C).move_to(o + np.array([0.35, 2.2, 0])))
-        out.append(VGroup(ax, mline, nline, lab, cap(0, MathTex(r"M = n\,(t - t_p)", font_size=MS))))
-        # 2: Kepler's equation, solved by Newton
-        c = mid(1)
-        o = c + np.array([-1.5, -1.3, 0])
-        e = 0.7
-        Ev = np.linspace(0, np.pi, 60)
-        curve = polyline([o + np.array([3.0 * x / np.pi, 2.5 * (x - e * np.sin(x)) / np.pi, 0]) for x in Ev], WHITE, 5)
-        Mv = 1.2
-        hl = dashed(o + np.array([0, 2.5 * Mv / np.pi, 0]), o + np.array([3.0, 2.5 * Mv / np.pi, 0]), YELLOW)
-        Es_ = Mv
-        for _ in range(30):
-            Es_ = Es_ - (Es_ - e * np.sin(Es_) - Mv) / (1 - e * np.cos(Es_))
-        root = Dot(o + np.array([3.0 * Es_ / np.pi, 2.5 * Mv / np.pi, 0]), radius=0.11, color=YELLOW)
-        ax2 = VGroup(Line(o, o + np.array([3.1, 0, 0]), color=GREY_B, stroke_width=4),
-                     Line(o, o + np.array([0, 2.7, 0]), color=GREY_B, stroke_width=4))
-        out.append(VGroup(ax2, curve, hl, root, cap(1, MathTex(r"M = E - e\sin E", font_size=MS))))
-        # 3: f and g
-        c = mid(2)
-        F = c + np.array([-1.3, -1.2, 0])
-        r0 = np.array([2.0, 0.3, 0])
-        v0 = np.array([-0.4, 1.0, 0])
-        fco, gco = 0.55, 1.6
-        rn = fco * r0 + gco * v0
-        g = VGroup(Dot(F, radius=0.12, color=ECEF_C), ok(arrow2(F, F + r0, WHITE, 6, 0.2)),
-                   ok(arrow2(F + r0, F + r0 + v0, YELLOW, 6, 0.2)),
-                   dashed(F + fco * r0, F + rn, GREY_B), ok(arrow2(F, F + rn, ECEF_C, 6, 0.2)))
-        out.append(VGroup(g, cap(2, MathTex(r"\mathbf r = f\,\mathbf r_0 + g\,\mathbf v_0", font_size=MS))))
-        return out
+    def p_open_4(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.overhead(a.get_value(), -30))
+        self.show([FadeIn(g)], rt=.6)
+        self.turning(g, a, 1.0, t, "the Earth turns", FadeIn(T("the Earth turns", 3.6, 1.0, 44, VEC)), rt=2.5)
+        t.at("four hundred and sixty five metres", FadeIn(T("465 m", 3.6, -.3, 60)), FadeIn(T("in every second", 3.6, -1.1, 36, GREY_A)))
+        self.stop(g)
 
-    # ==================================================================
-    # 1 · Which clock?
-    # ==================================================================
-    def ch_clocks(self):
-        hd = self.heading("1 · Which clock?")
-        th = 40.0
-        pic = self.top_view(th, eci=True)
-        arc = angle_arc(self.EC, 0.75, 0, th, GRW)
-        q = VGroup(MathTex(r"\theta", font_size=MT, color=GRW).move_to(self.EC + 1.15 * dirv(20)),
-                   MathTex(r"?", font_size=MT, color=GRW).move_to(self.EC + (self.ER + 0.4) * dirv(20)))
-        clocks = VGroup(*[Text(s, font_size=TX, color=c) for s, c in
-                          (("TAI · atomic", WHITE), ("UTC · civil clocks", WHITE), ("UT1 · the Earth's turn", ECEF_C))]
-                        ).arrange(DOWN, aligned_edge=LEFT, buff=0.5).move_to([RX, 0.2, 0])
-        boxes = VGroup(*[SurroundingRectangle(cl, color=GREY_B, buff=0.15, stroke_width=4) for cl in clocks])
-        txt = "You want the Earth's angle at some instant. Which clock should you read?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(hd), FadeIn(pic)], rt=1.0)
-            self.seq(t, [([Create(arc), FadeIn(q)], 1.0), (LaggedStart(*[FadeIn(VGroup(b, c)) for b, c in
-                                                                         zip(boxes, clocks)], lag_ratio=0.4), 1.6)])
-        self.wait(PAUSE)
+    def p_open_5(self, t):
+        self.show([HD("the satellite moves too")], rt=.6)
+        a = ValueTracker(0)
+        s = always_redraw(lambda: sat([-5.4 + 7.6 * a.get_value(), .7, 0], 1.6))
+        t.at("by almost eight kilometres", FadeIn(s), FadeIn(T("7.7 km in every second", 0, -.3, 44, VC)), rt=.5)
+        self.add(s)
+        t.do(a.animate(rate_func=linear).set_value(1), rt=2.2)
+        t.at("wrong by only one second", FadeIn(T("clock wrong by 1 s: you look at the wrong place", 0, -1.4, 38, RED)))
+        t.at("time becomes just as important", FadeIn(T("time matters as much as place", 0, -2.4, 40, VEC)))
+        self.stop(s)
 
-        # TAI and TT: one fixed offset
-        yA, yB = 1.6, 0.2
-        bars = VGroup()
-        for y, name, col in ((yA, "TAI", WHITE), (yB, "TT", ECEF_C)):
-            bars.add(Line([-4.6, y, 0], [5.6, y, 0], color=col, stroke_width=5))
-            bars.add(Text(name, font_size=TX, color=col).move_to([-5.5, y, 0]))
-            for k in range(6):
-                xk = -4.2 + 1.9 * k + (0.0 if name == "TAI" else 0.9)
-                if xk > 5.5:
-                    continue
-                bars.add(Line([xk, y - 0.13, 0], [xk, y + 0.13, 0], color=col, stroke_width=4))
-        for m in bars:
-            if isinstance(m, Line):
-                m.audit_ok = True
-        offs = VGroup(*[ok(arrow2([-4.2 + 1.9 * k, yA - 0.2, 0], [-3.3 + 1.9 * k, yB + 0.2, 0], YELLOW, 5, 0.18))
-                        for k in range(5)])
-        f_tt = MathTex(r"\mathrm{TT} = \mathrm{TAI} + 32.184\ \mathrm{s}", font_size=MT, color=WHITE).move_to([0.5, -1.3, 0])
-        eph = Text("the time scale of geocentric ephemerides", font_size=TX, color=GREY_B).move_to([0.5, -2.35, 0])
-        txt = ("Atomic clocks give TAI, international atomic time. Terrestrial time, TT, is TAI plus thirty two point "
-               "one eight four seconds, a fixed offset. It is the time scale of geocentric ephemerides.")
-        with self.S(txt, cite="Vallado §3.5.3–3.5.4, p. 190, Eq. (3-49)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(bars[:8])], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(bars[8:]), run_time=1.0)
-            self.play(LaggedStart(*[GrowArrow(a) for a in offs], lag_ratio=0.2), Write(f_tt), run_time=1.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(eph), run_time=1.0)
+    def p_open_6(self, t):
+        g, ar = self.flow([("date",), ("angle of", "the Earth"), ("latitude", "longitude", "height")], .3, [WHITE, THC, VC], 3.2, 30)
+        self.show([HD("time, and the frames that turn with it")], rt=.6)
+        t.at("a date on a calendar", FadeIn(g[0]))
+        t.at("And at the end", FadeIn(ar[0]), FadeIn(g[1]), FadeIn(ar[1]))
+        t.at("a latitude", FadeIn(g[2]))
 
-        # UT1 - UTC: Vallado Table 3-4
-        ox, oy, wx, hy = -4.7, -0.55, 10.6, 1.75       # origin; x: 1987..2010, y: -1..1 s
-        X = lambda yr: ox + (yr - 1987) / 23 * wx
-        Y = lambda s: oy + s * hy
-        axes = VGroup(ok(Line([X(1987), Y(0), 0], [X(2010), Y(0), 0], color=GREY_B, stroke_width=4)),
-                      ok(Line([X(1987), Y(-1), 0], [X(1987), Y(1), 0], color=GREY_B, stroke_width=4)))
-        band = VGroup(dashed([X(1987), Y(0.9), 0], [X(2010), Y(0.9), 0], YELLOW),
-                      dashed([X(1987), Y(-0.9), 0], [X(2010), Y(-0.9), 0], YELLOW))
-        bl = VGroup(MathTex(r"+0.9\ \mathrm s", font_size=MS, color=YELLOW).next_to([X(2010), Y(0.9), 0], UP, buff=0.12)
-                    .align_to([CX1 - 0.1, 0, 0], RIGHT),
-                    MathTex(r"-0.9\ \mathrm s", font_size=MS, color=YELLOW).next_to([X(2010), Y(-0.9), 0], DOWN, buff=0.12)
-                    .align_to([CX1 - 0.1, 0, 0], RIGHT))
-        dots = VGroup(*[Dot([X(yr), Y(v), 0], radius=0.09, color=ECEF_C) for yr, v in DUT1])
-        ylab = Text("UT1 − UTC", font_size=TX, color=ECEF_C).move_to([-2.6, 2.45, 0])
-        xl = VGroup(Text("1990", font_size=TS, color=GREY_B).move_to([X(1990), Y(-1) - 0.35, 0]),
-                    Text("2000", font_size=TS, color=GREY_B).move_to([X(2000), Y(-1) - 0.35, 0]))
-        src = Text("values from Vallado, Table 3-4", font_size=TS, color=GREY_B).move_to([2.9, 2.45, 0])
-        txt = ("UT one is time read from the Earth's actual rotation, so the Earth's angle runs on UT one. That rotation "
-               "is irregular. UTC counts atomic seconds, and leap seconds keep it within zero point nine seconds of UT one.")
-        with self.S(txt, cite="Vallado §3.5, p. 175; §3.5.1, pp. 179–180, 188; Table 3-4, p. 191") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(ylab), FadeIn(xl)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[FadeIn(d, scale=0.5) for d in dots], lag_ratio=0.08), FadeIn(src), run_time=2.0)
-            self.at(t, T[2][0])
-            self.play(Create(band), FadeIn(bl), run_time=1.5)
+    def p_open_7(self, t):
+        self.show([HD("from before")], rt=.6)
+        self.lines(t, (("The matrix for turning", VGroup(tex(r"R_3(\theta)", size=60, color=THC).move_to([-3.6, 1.2, 0]), txt("a turn about z", 38).move_to([.6, 1.2, 0], aligned_edge=LEFT))),
+                       ("The rule for the velocity", VGroup(tex(r"\boldsymbol\omega\times\mathbf r", size=60, color=VC).move_to([-3.6, -.1, 0]), txt("a turning frame", 38).move_to([.6, -.1, 0], aligned_edge=LEFT))),
+                       ("the frame that stands still", VGroup(txt("ECI", 48, VEC).move_to([-3.6, -1.4, 0]), txt("x to the vernal equinox", 38).move_to([.6, -1.4, 0], aligned_edge=LEFT)))))
 
-        # the error of UT1 = UTC on the equator
-        c = self.EC
-        ghost = VGroup(ok(DashedLine(c, c + self.ER * dirv(th + 9), color=WHITE, stroke_width=4)))
-        gap_arc = ok(Arc(radius=self.ER + 0.25, start_angle=th * D2R, angle=9 * D2R, arc_center=c, color=RED,
-                         stroke_width=8))
-        qq = MathTex("?", font_size=MT, color=RED).move_to(c + (self.ER + 0.6) * dirv(th + 4.5))
-        legend = VGroup(Text("solid: UT1", font_size=TS, color=GRW), Text("dashed: UTC", font_size=TS, color=WHITE),
-                        Text("(gap drawn larger)", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        legend.move_to([RX, 1.6, 0])
-        pic2 = self.top_view(th, eci=False)
-        txt = "This course uses UTC in place of UT one. How far off can a point on the equator be?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(pic2), FadeIn(ghost), FadeIn(legend)], keep=[hd], rt=1.0)
-            self.seq(t, [([Create(gap_arc), FadeIn(qq)], 1.2)])
-        self.wait(PAUSE)
+    def p_open_8(self, t):
+        self.goals(t, ["turn a date into the angle of the Earth", "go from the stars to the ground", "describe a place relative to Earth or satellite"],
+                   ["Turn a date", "Go from the stars", "And describe a place"], "after this lecture, you can", 38)
 
-        f_err = MathTex(r"0.9\ \mathrm s \times \omega_\oplus \times R_\oplus \approx " + f"{ERR_UT1:.2f}" + r"\ \mathrm{km}",
-                        font_size=MS, color=YELLOW)
-        f_w = MathTex(r"\omega_\oplus = 7.292115\times10^{-5}\ \mathrm{rad/s}", font_size=MS)
-        f_r = MathTex(r"R_\oplus = " + f"{A_WGS:.3f}" + r"\ \mathrm{km}", font_size=MS)
-        col = VGroup(f_w, f_r, f_err).arrange(DOWN, aligned_edge=LEFT, buff=0.4).move_to([RX + 0.1, -1.2, 0])
-        self.fitw(col, RBOX[1] - RBOX[0] - 0.1)
-        txt = ("Let's compute it. Zero point nine seconds, times the Earth's rotation rate, times its radius, is about "
-               "zero point four kilometres.")
-        with self.S(txt, cite="Vallado §3.2, p. 132 (rate); M&C §2.6.3, p. 34 (radius)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(qq), FadeIn(f_w), FadeIn(f_r), run_time=1.2)
-            self.at(t, T[1][0] + 1.5)
-            self.play(Write(f_err), run_time=1.5)
+    # ============================================================ 1 which clock
+    def p_clocks_1(self, t):
+        self.show([FadeIn(self.clock12((-3.2, -.4), 1.8, 10.15))], rt=.7)
+        t.at("What time is it", FadeIn(T("What time is it?", 3.3, .8, 46)))
+        t.at("what is your watch really counting", FadeIn(T("What does it count?", 3.3, -.4, 46, VEC)))
 
-        with self.key_after(t, "So the Earth's angle needs UT one. UTC is close enough for this course, but not for "
-                               "precise work.", cite="Vallado §3.5.2, p. 188 (footnote)") as t:
-            self.play(Indicate(pic2[1], color=GRW, scale_factor=1.05), run_time=min(1.5, t.remaining))
+    def p_clocks_2(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.above(a.get_value(), eq=False))
+        self.show([FadeIn(g)], rt=.6)
+        t.at("look at the Earth", FadeIn(T("the old way: the Earth", 3.4, 1.5, 42, UTC_)))
+        self.turning(g, a, TAU, t, "One turn is one day", FadeIn(T("one turn = one day", 3.4, .5, 42)), rt=2.5)
+        t.at("hours, minutes and seconds", FadeIn(T("hours, minutes, seconds", 3.4, -.4, 36, GREY_A)))
+        self.stop(g)
 
-    # ==================================================================
-    # 2 · Julian dates
-    # ==================================================================
-    def ch_jd(self):
-        hd = self.heading("2 · Julian dates")
-        y = 1.3
-        line = ok(Line([-6.0, y, 0], [6.2, y, 0], color=WHITE, stroke_width=5))
-        ticks = VGroup(*[ok(Line([x, y - 0.15, 0], [x, y + 0.15, 0], color=WHITE, stroke_width=4))
-                         for x in np.arange(-5.5, 6.1, 0.55)])
-        brk = VGroup(ok(Line([-3.35, y - 0.3, 0], [-3.15, y + 0.3, 0], color=YELLOW, stroke_width=5)),
-                     ok(Line([-3.15, y - 0.3, 0], [-2.95, y + 0.3, 0], color=YELLOW, stroke_width=5)))
-        z0 = VGroup(Text("day 0", font_size=TX, color=YELLOW), Text("1 Jan 4713 BC, noon", font_size=TS, color=GREY_B)
-                    ).arrange(DOWN, buff=0.15).move_to([-4.4, y + 0.85, 0])
-        z0.shift(0.0 * UP)
-        cnt = Text("days, counted on and on  →", font_size=TX, color=WHITE).move_to([1.6, y + 0.75, 0])
-        cal = Text("no months, no leap years", font_size=TX, color=GREY_B).move_to([1.6, y - 0.75, 0])
-        dy = -1.6
-        day = VGroup(ok(Line([-4.0, dy, 0], [4.0, dy, 0], color=ECEF_C, stroke_width=10)),
-                     ok(Line([-4.0, dy - 0.25, 0], [-4.0, dy + 0.25, 0], color=ECEF_C, stroke_width=5)),
-                     ok(Line([4.0, dy - 0.25, 0], [4.0, dy + 0.25, 0], color=ECEF_C, stroke_width=5)))
-        dl = VGroup(Text("noon", font_size=TX, color=WHITE).move_to([-4.0, dy - 0.6, 0]),
-                    Text("noon", font_size=TX, color=WHITE).move_to([4.0, dy - 0.6, 0]),
-                    Text("one Julian day", font_size=TX, color=ECEF_C).move_to([0, dy + 0.55, 0]))
-        txt = ("Calendars are awkward to compute with. Months differ in length, and leap years add days. A Julian date "
-               "is simply a count of days, from noon on the first of January, forty seven thirteen BC. Each Julian day "
-               "starts at noon.")
-        with self.S(txt, cite="Vallado §3.5.1, pp. 182–184") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd)], rt=0.6)
-            self.play(Create(line), FadeIn(ticks), run_time=1.2)
-            self.play(FadeIn(cal), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(z0), FadeIn(brk), FadeIn(cnt, shift=0.2 * RIGHT), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(day), FadeIn(dl), run_time=1.2)
+    def p_clocks_3(self, t):
+        self.show([HD("the new way: atoms")], rt=.5)
+        t.at("An atom of cesium", FadeIn(self.atom((-4.8, .3), 1.1)), FadeIn(T("cesium", -4.8, -1.5, 36, ATC)))
+        w = VMobject(color=ATC, stroke_width=5).set_points_as_corners([[x, .3 + .55 * np.sin(5.2 * x), 0] for x in np.linspace(-2.9, 6.3, 400)])
+        t.at("waves of a very exact frequency", Create(w), rt=2)
+        t.at("nine billion", FadeIn(T("9 192 631 770 waves = 1 second", 1.7, -1.2, 42)))
+        t.at("This is atomic time", FadeIn(T("atomic time", 1.7, -2.2, 46, ATC)))
 
-        alg1 = MathTex(r"\mathrm{JD} = 367\,Y - \mathrm{INT}\left\{\frac{7\,[\,Y + \mathrm{INT}((M+9)/12)\,]}{4}\right\}",
-                       font_size=MS)
-        alg2 = MathTex(r"+\; \mathrm{INT}\left(\frac{275\,M}{9}\right) + D + 1\,721\,013.5 +",
-                       r"\frac{h + m/60 + s/3600}{24}", font_size=MS)
-        alg = VGroup(alg1, alg2).arrange(DOWN, aligned_edge=RIGHT, buff=0.35)
-        self.fitw(alg, CX1 - CX0 - 0.3)
-        alg.move_to([0, 0.9, 0])
-        valid = VGroup(Text("valid 1 March 1900 to 28 February 2100", font_size=TS, color=GREY_B),
-                       Text("INT drops the fraction", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.25)
-        valid.move_to([0, -1.35, 0])
-        frac = SurroundingRectangle(alg2[1], color=YELLOW, buff=0.1, stroke_width=4)
-        txt = ("For dates between nineteen hundred and twenty one hundred, Vallado's algorithm fourteen does it in one "
-               "line. INT means you drop the fraction. The time of day is added as a fraction.")
-        with self.S(txt, cite="Vallado §3.5.1, pp. 182–183, Algorithm 14") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(alg), FadeIn(valid)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(alg1, color=WHITE, scale_factor=1.03), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(Create(frac), run_time=1.0)
+    def p_clocks_4(self, t):
+        self.show([FadeIn(self.world((-3.6, .5), 1.45, View(20, 25))), FadeIn(self.atom((3.6, .5), 1.1)), FadeIn(T("1930s", 0, .5, 44, GREY_A))], rt=.7)
+        t.at("isn't a good clock", FadeIn(T("not a good clock", -3.6, -1.5, 40, RED)))
+        t.at("It doesn't turn evenly", FadeIn(T("not quite even", -3.6, -2.1, 36, GREY_A)))
+        t.at("with the seasons", FadeIn(T("a little with the seasons,", 2.0, -1.5, 36)))
+        t.at("without any pattern", FadeIn(T("a little without any pattern", 2.0, -2.1, 36)))
 
-        date = Text("20 March 2026, 2:30 p.m. UT1", font_size=TX, color=WHITE).move_to([-2.9, 2.35, 0])
-        hrs = MathTex(r"h = 14.5", font_size=MS, color=YELLOW).move_to([2.0, 2.35, 0])
-        notb = MathTex(r"\text{not } 2.5", font_size=MS, color=RED).next_to(hrs, RIGHT, buff=0.5)
-        names = [r"367\,Y", r"-\mathrm{INT}\{\dots\}", r"\mathrm{INT}(275M/9)", r"D", r"\text{constant}",
-                 r"h/24", r"\mathrm{JD}"]
-        vals = ["743\\,542", "-3\\,547", "91", "20", "1\\,721\\,013.5", f"{TERMS[5]:.4f}", "2\\,461\\,120.1042"]
-        assert f"{743542 - 3547 + 91 + 20 + 1721013.5 + TERMS[5]:.4f}" == "2461120.1042"
-        L = VGroup(*[MathTex(n, font_size=MS, color=GREY_B if k < 6 else YELLOW) for k, n in enumerate(names)])
-        V = VGroup(*[MathTex(v, font_size=MS, color=WHITE if k < 6 else YELLOW) for k, v in enumerate(vals)])
-        rows = VGroup()
-        for k in range(7):
-            yk = 1.45 - 0.62 * k - (0.18 if k == 6 else 0)
-            L[k].move_to([0, yk, 0]).align_to([-1.0, 0, 0], RIGHT)
-            V[k].move_to([0, yk, 0]).align_to([3.6, 0, 0], RIGHT)
-            rows.add(VGroup(L[k], V[k]))
-        sumline = ok(Line([0.6, -2.12, 0], [3.7, -2.12, 0], color=WHITE, stroke_width=4))
-        txt = ("Let's compute one. The twentieth of March, twenty twenty six, at two thirty in the afternoon, UT one. "
-               "Careful here. The hour is fourteen point five, not two point five. Vallado calls this probably the most "
-               "common error. Add the six terms, and you get about two point four six million days.")
-        with self.S(txt, cite="Vallado §3.5.1, p. 184 (probably the most common error)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(date)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(hrs), run_time=0.8)
-            self.play(FadeIn(notb), run_time=0.8)
-            self.at(t, T[4][0])
-            self.play(LaggedStart(*[FadeIn(rows[k], shift=0.15 * DOWN) for k in range(6)], lag_ratio=0.25), run_time=2.4)
-            self.play(Create(sumline), FadeIn(rows[6]), run_time=1.2)
+    def p_clocks_5(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.above(a.get_value(), eq=False))
+        self.show([FadeIn(g)], rt=.6)
+        t.at("U T one", FadeIn(T("UT1", 3.4, 1.4, 80, UTC_)), a.animate(rate_func=linear).set_value(1.2), rt=1.6)
+        self.add(g)
+        t.at("universal time", FadeIn(T("universal time", 3.4, .4, 40, UTC_)))
+        t.at("which way the Earth is facing", FadeIn(T("which way does it face?", 3.4, -.8, 38)), a.animate(rate_func=linear).set_value(2.4), rt=1.6)
+        self.stop(g)
 
-        j2k = MathTex(r"\text{J2000.0} = \mathrm{JD}\ 2\,451\,545.0", font_size=MT)
-        j2kd = Text("1 January 2000, noon, TT", font_size=TX, color=GREY_B)
-        tf = MathTex(r"T = \frac{\mathrm{JD} - 2\,451\,545.0}{36\,525}", font_size=MT, color=WHITE)
-        tv = MathTex(r"T = " + f"{T_EX:.4f}", font_size=MT, color=YELLOW)
-        gj = VGroup(j2k, j2kd, tf, tv).arrange(DOWN, buff=0.4).move_to([0, -0.05, 0])
-        txt = ("Many formulas count time from the epoch J two thousand. That is Julian date two four five one five four "
-               "five point zero, noon terrestrial time, on the first of January two thousand. The unit is the Julian "
-               "century, thirty six thousand five hundred twenty five days. For our date, T is about zero point two six.")
-        with self.S(txt, cite="Vallado §3.5.1, pp. 183–184, Eq. (3-42)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(j2k)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(j2kd), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Write(tf), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(tv), run_time=1.0)
+    def p_clocks_6(self, t):
+        self.show([HD("a compromise")], rt=.5)
+        t.at("it's called U T C", FadeIn(T("UTC", 0, 1.2, 84, VEC)))
+        t.at("behind all normal clocks", FadeIn(self.clock12((-5.2, 1.0), .95, 10.15)))
+        t.at("It counts the even seconds", FadeIn(T("even seconds of the atoms", 0, -.4, 42, ATC)))
+        t.at("an extra second is put in", FadeIn(T("+ 1 s, when the Earth is too far off", 0, -1.4, 42, UTC_)))
+        t.at("a leap second", FadeIn(T("leap second", 0, -2.4, 42)))
 
-        # quick check: .5 is midnight
-        dy = 0.2
-        bar = VGroup(ok(Line([-5.0, dy, 0], [5.0, dy, 0], color=ECEF_C, stroke_width=10)),
-                     *[ok(Line([x, dy - 0.3, 0], [x, dy + 0.3, 0], color=ECEF_C, stroke_width=5)) for x in (-5.0, 5.0)])
-        lab0 = VGroup(MathTex(r".0", font_size=MT), Text("noon", font_size=TX)).arrange(DOWN, buff=0.2).move_to([-5.0, dy - 1.0, 0])
-        lab1 = VGroup(MathTex(r".0", font_size=MT), Text("noon", font_size=TX)).arrange(DOWN, buff=0.2).move_to([5.0, dy - 1.0, 0])
-        mid_t = ok(Line([0, dy - 0.3, 0], [0, dy + 0.3, 0], color=YELLOW, stroke_width=6))
-        q5 = VGroup(MathTex(r".5", font_size=MT, color=YELLOW), Text("?", font_size=40, color=YELLOW)
-                    ).arrange(DOWN, buff=0.2).move_to([0, dy - 1.0, 0])
-        ans = Text("midnight", font_size=TX, color=YELLOW).move_to(q5[1])
-        moon = VGroup(Circle(radius=0.35, color=WHITE, fill_color=WHITE, fill_opacity=1, stroke_width=4),
-                      Circle(radius=0.3, color=BLACK, fill_color="#0b1a2e", fill_opacity=1, stroke_width=0).shift(0.17 * RIGHT + 0.1 * UP)
-                      ).move_to([0, dy + 1.0, 0])
-        for m in moon:
+    def p_clocks_7(self, t):
+        ax, P = self.chart((-5.3, -2.6), 10.6, 4.5, (1988, 2009.5), (-1.05, 1.05), None, "UT1 − UTC, in seconds")
+        band = VGroup(*[VGroup(DashedLine(P(1988, y), P(2009.5, y), color=RED, stroke_width=5), txt(s, 32, RED).next_to(P(1988, y), LEFT, buff=.12)) for y, s in ((.9, "0.9"), (-.9, "−0.9"))])
+        yr = VGroup(*[VGroup(Line(P(y, 0) + .08 * DOWN, P(y, 0) + .08 * UP, color=GREY_B, stroke_width=4), txt(str(y), 30, GREY_B).move_to([P(y, 0)[0], -2.85, 0])) for y in (1990, 1995, 2000, 2005)])
+        dr, ju = VGroup(), VGroup()
+        for (y0, d0, u0), (y1, d1, u1) in zip(DUT, DUT[1:]):
+            e = u1 - (d1 - d0)
+            dr.add(Line(P(y0, u0), P(y1, e), color=UTC_, stroke_width=6))
+            if d1 > d0:
+                ju.add(DashedLine(P(y1, e), P(y1, u1), color=VEC, stroke_width=4))
+        self.show([FadeIn(ax), FadeIn(yr)], rt=.7)
+        t.at("nine tenths of a second", FadeIn(band))
+        t.at("the real difference", *[Create(m) for m in dr], rt=2)
+        t.at("with each leap second", FadeIn(ju))
+
+    def p_clocks_8(self, t):
+        self.show([FadeIn(VGroup(txt("UTC", 72, VEC), txt("instead of", 40, GREY_A), txt("UT1", 72, UTC_)).arrange(RIGHT, buff=.7).move_to([0, .8, 0]))], rt=.7)
+        t.at("How big is the mistake", FadeIn(T("How big is the mistake on the ground?", 0, -1.0, 44)))
+
+    def p_clocks_9(self, t):
+        self.show([HD("the worst case, at the equator")], rt=.5)
+        t.at("wrong by nine tenths", FadeIn(T("0.9 s", -4.2, .8, 60, RED)))
+        t.at("The ground at the equator", FadeIn(T("× 465 m/s", -.6, .8, 60)))
+        t.at("four hundred and twenty metres", FadeIn(T("= 420 m", 3.4, .8, 60, VEC)))
+        t.at("To find a satellite with your eyes", FadeIn(T("to see a satellite: fine", 0, -.8, 40, GREEN)))
+        t.at("To point a camera", FadeIn(T("to photograph one house: far too much", 0, -1.7, 40, RED)))
+
+    def p_clocks_10(self, t):
+        self.show([HD("two more names")], rt=.5)
+        t.at("T A I is the pure time", FadeIn(T("TAI", -4.6, 1.1, 60, ATC)), FadeIn(txt("time of the atoms, no leap seconds", 38).move_to([-3.0, 1.1, 0], aligned_edge=LEFT)))
+        t.at("terrestrial time", FadeIn(T("TT", -4.6, -.1, 60, THC)), FadeIn(txt("terrestrial time", 38).move_to([-3.0, -.1, 0], aligned_edge=LEFT)))
+        t.at("to compute the motion of bodies", FadeIn(txt("for the motion of bodies in the sky", 38).move_to([-3.0, -.75, 0], aligned_edge=LEFT)))
+        t.at("thirty two point one eight four", FadeIn(T("TT = TAI + 32.184 s", 0, -2.1, 52, VEC)))
+
+    def p_clocks_11(self, t):
+        self.show([HD("a trap from practice")], rt=.5)
+        t.at("a time of their own", FadeIn(T("GPS time: no leap seconds", 0, 1.3, 46, THC)))
+        t.at("fifteen seconds ahead", FadeIn(T("2009: GPS = UTC + 15 s", 0, .3, 46)))
+        t.at("more than one hundred kilometres", FadeIn(T("15 s × 7.7 km/s = 115 km", 0, -.7, 46, RED)))
+        t.at("always ask which one", FadeIn(T("Which time is it?", 0, -2.0, 48, VEC)))
+
+    def p_clocks_12(self, t):
+        self.show([FadeIn(self.above(.8, eq=False))], rt=.6)
+        t.at("needs U T one", FadeIn(T("UT1", 3.4, 1.3, 72, UTC_)), FadeIn(T("the turning Earth", 3.4, .5, 38, UTC_)))
+        t.at("U T C stays within", FadeIn(T("UTC: within 0.9 s", 3.4, -.8, 44, VEC)))
+        t.at("good enough for this course", FadeIn(T("good enough here", 3.4, -1.6, 38, GREY_A)))
+
+    # ============================================================ 2 one number for a date
+    def sheet(self, x, y, a, b, c=GREY_A):
+        return self.card([a, Text(b, font_size=60, color=VEC)], (x, y, 0), 2.9, 36, c)
+
+    def p_julian_1(self, t):
+        self.show([HD("a small puzzle")], rt=.4)
+        t.at("the first of January", FadeIn(self.sheet(-4.2, .3, "January 2000", "1")))
+        t.at("the twentieth of March", FadeIn(self.sheet(4.2, .3, "March 2026", "20")), FadeIn(arrow2([-2.3, .3, 0], [2.3, .3, 0], WHITE)))
+        t.at("Try to do it", FadeIn(T("how many days?", 0, -1.4, 46, VEC)))
+
+    def p_julian_2(self, t):
+        self.show([HD("a calendar is full of steps")], rt=.5)
+        g = VGroup(*[self.bar(-5.2 + 1.05 * k, -1.2, .07 * n, UTC_, None, str(n), .75, 34) for k, n in enumerate((31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30))])
+        t.at("The months have different lengths", LaggedStart(*[FadeIn(b) for b in g], lag_ratio=.08), rt=1.6)
+        t.at("some years have an extra day", FadeIn(txt("29?", 38, RED).move_to([-4.15, 1.62, 0])))
+        n = VGroup(*[txt(str(k), 40, VEC).move_to([-5.2 + 1.3 * k, -2.4, 0]) for k in range(1, 8)], txt("...", 40, VEC).move_to([5.2, -2.4, 0]))
+        t.at("a plain count of days", LaggedStart(*[FadeIn(m) for m in n], lag_ratio=.15), rt=2)
+
+    def p_julian_3(self, t):
+        self.show([], rt=.4)
+        t.at("the Julian date", FadeIn(T("Julian date, JD", 0, 1.8, 54, VEC)))
+        x = lambda y: -5.6 + 11.2 * (y + 4712) / 6738
+        ax = VGroup(arrow2([-5.6, -.6, 0], [6.4, -.6, 0], WHITE))
+        t.at("It counts the days", FadeIn(ax))
+        t.at("on the first of January", FadeIn(VGroup(Dot([x(-4712), -.6, 0], radius=.13, color=VEC), txt("1 January 4713 BC", 36, VEC).move_to([-3.5, -1.3, 0]), txt("JD = 0", 40, VEC).move_to([-4.7, .1, 0]))))
+        t.at("so far back", FadeIn(VGroup(Dot([x(2026), -.6, 0], radius=.13), txt("2026", 36).move_to([5.3, -1.3, 0]), txt("2 461 120", 40).move_to([4.7, .1, 0]))))
+
+    def days(self, y=.2, x0=-5.4, w=3.6):
+        """Three days from noon to noon as a strip: light by day, dark at night."""
+        g = VGroup()
+        for k in range(12):
+            q = np.cos(TAU * (k + .5) / 4)
+            c = "#8a7a3a" if k % 4 in (0, 3) else "#16233f"
+            g.add(Rectangle(width=w / 4, height=1.1, stroke_width=0, fill_color=c, fill_opacity=1).move_to([x0 + w / 4 * (k + .5), y, 0]))
+        return g
+
+    def p_julian_4(self, t):
+        x0, w, y = -5.4, 3.6, .3
+        self.show([FadeIn(self.days(y, x0, w))], rt=.6)
+        noon = VGroup(*[VGroup(Line([x0 + w * k, y - .8, 0], [x0 + w * k, y + .8, 0], color=VEC, stroke_width=6), txt("noon", 34, VEC).move_to([x0 + w * k, y - 1.15, 0])) for k in range(4)])
+        mid = VGroup(*[VGroup(DashedLine([x0 + w * (k + .5), y - .7, 0], [x0 + w * (k + .5), y + .7, 0], color=GREY_A, stroke_width=5), txt("midnight", 34, GREY_A).move_to([x0 + w * (k + .5), y - 1.75, 0])) for k in range(3)])
+        t.at("doesn't start at midnight", FadeIn(mid))
+        t.at("It starts at noon", FadeIn(noon))
+        t.at("They work at night", FadeIn(self.man((x0 + w * .5, y - .5), PI / 2, 1.1)))
+        t.at("the date to change", FadeIn(T("one night, one date", 0, 2.0, 44)))
+
+    def p_julian_5(self, t):
+        self.show([], rt=.4)
+        t.at("ends with point five", FadeIn(T("JD = 2 461 119.5", 0, .8, 66, VEC)))
+        t.at("What time of the day", FadeIn(T("What time of the day is it?", 0, -.8, 44)))
+
+    def p_julian_6(self, t):
+        x0, w, y = -5.4, 3.6, .3
+        self.show([FadeIn(self.days(y, x0, w)), FadeIn(T("midnight", 0, 2.1, 50, VEC))], rt=.6)
+        t.at("The count started at noon", FadeIn(VGroup(*[VGroup(Line([x0 + w * k, y - .8, 0], [x0 + w * k, y + .8, 0], color=VEC, stroke_width=6), txt(f"{118 + k}.0", 36, VEC).move_to([x0 + w * k, y - 1.15, 0])) for k in range(4)])))
+        t.at("half a day later", FadeIn(VGroup(*[VGroup(DashedLine([x0 + w * (k + .5), y - .7, 0], [x0 + w * (k + .5), y + .7, 0], color=WHITE, stroke_width=5), txt(f"{118 + k}.5", 36).move_to([x0 + w * (k + .5), y - 1.15, 0])) for k in range(3)])))
+        t.at("A calendar day starts", FadeIn(T("a calendar day starts with .5", 0, -2.2, 42)))
+
+    def jdf(self, on=None):
+        """The formula of Algorithm 14; ``on``: the parts that are lit."""
+        P = [r"\mathrm{JD} =", r"367\,Y", r"-\,\mathrm{INT}\!\left\{\frac{7\,[Y+\mathrm{INT}((M+9)/12)]}{4}\right\}", r"+\,\mathrm{INT}\!\left(\frac{275\,M}{9}\right)",
+             r"+\,D", r"+\,1\,721\,013.5", r"+\,\frac{h+m/60+s/3600}{24}"]
+        a, b = MathTex(*P[:3], font_size=46).move_to([-.3, 1.6, 0]), MathTex(*P[3:], font_size=46).move_to([.2, .1, 0])
+        for k, m in enumerate([*a, *b]):
+            m.set_color(WHITE if on is None else VEC if k in on else GREY_D)
+        return VGroup(a, b)
+
+    def p_julian_7(self, t):
+        self.show([HD("from a calendar date to JD")], rt=.4)
+        f = self.jdf()
+        t.at("There's a formula in your lesson", FadeIn(f))
+        t.at("The first part takes", f[0][1].animate.set_color(VEC), FadeIn(T("367 days for each year", 0, -1.6, 42, VEC)))
+        t.at("That's too many", FadeIn(T("too many", 0, -2.4, 42)))
+
+    def p_julian_8(self, t):
+        self.show([FadeIn(self.jdf((1, 2)))], rt=.6)
+        t.at("seven quarters of a day", FadeIn(tex(r"367", size=64).move_to([-3.6, -1.7, 0])), FadeIn(tex(r"-\ \tfrac{7}{4}", size=64, color=VEC).move_to([-1.7, -1.7, 0])))
+        t.at("three hundred and sixty five and a quarter", FadeIn(tex(r"=\ 365\tfrac14\ \text{days}", size=64).move_to([1.8, -1.7, 0])))
+
+    def p_julian_9(self, t):
+        self.show([FadeIn(self.jdf((3,)))], rt=.6)
+        t.at("thirty and a half days", FadeIn(tex(r"\tfrac{275}{9} = 30.6", size=60, color=VEC).move_to([-3.6, -1.6, 0])))
+        t.at("Then come the day", FadeIn(T("day, fixed number, time", 2.6, -1.4, 40)))
+        t.at("cuts off everything after the point", FadeIn(VGroup(txt("INT: cut after the point", 40, THC), tex(r"\mathrm{INT}(30.6) = 30", size=52, color=THC)).arrange(RIGHT, buff=.6).move_to([0, -2.6, 0])))
+
+    def p_julian_10(self, t):
+        self.show([FadeIn(T("20 March 2026, 14:30", 0, 2.35, 44, VEC))], rt=.6)
+        rows = (("367 · 2026", "743 542"), ("INT{7 · 2027 / 4}", "− 3 547"), ("INT(275 · 3 / 9)", "91"), ("day", "20"), ("fixed number", "1 721 013.5"), ("14.5 / 24", "0.6042"))
+        g = VGroup(*[VGroup(txt(a, 36, GREY_A).move_to([-4.6, 1.5 - .62 * k, 0], aligned_edge=LEFT), txt(b, 38).move_to([3.4 if "." not in b else 3.4 + txt(b[b.index("."):], 38).width, 1.5 - .62 * k, 0], aligned_edge=RIGHT)) for k, (a, b) in enumerate(rows)])
+        t.at("You add up the parts", LaggedStart(*[FadeIn(r) for r in g], lag_ratio=.25), rt=2.2)
+        t.at("you get about two million", FadeIn(Line([-4.6, -2.0, 0], [4.7, -2.0, 0], stroke_width=4)), FadeIn(txt("JD = 2 461 120.1042", 46, VEC).move_to([0, -2.55, 0])))
+
+    def p_julian_11(self, t):
+        self.show([HD("the most common mistake")], rt=.5)
+        a = T("14.5 / 24", -3.4, .5, 60, GREEN)
+        b = T("2.5 / 24", 3.4, .5, 60, RED)
+        t.at("is fourteen point five hours", FadeIn(T("14:30", 0, 1.5, 48)), FadeIn(a))
+        t.at("not two point five", FadeIn(b), FadeIn(strike(b.copy().set_opacity(0))))
+        t.at("wrong by half a day", FadeIn(T("half a day: the Earth faces the other way", 0, -1.3, 40, RED)))
+
+    def p_julian_12(self, t):
+        self.show([HD("count from a closer point")], rt=.5)
+        t.at("noon on the first of January", FadeIn(T("1 January 2000, noon", 0, 1.4, 42)))
+        t.at("J two thousand", FadeIn(T("J2000.0 = JD 2 451 545.0", 0, .6, 46, VEC)))
+        t.at("We subtract it", FadeIn(tex(r"T = \frac{\mathrm{JD} - 2\,451\,545.0}{36\,525}", size=64).move_to([0, -.9, 0])))
+        t.at("the number of days in one hundred", FadeIn(T("36 525 days = 100 years", 0, -2.4, 38, GREY_A)))
+
+    def p_julian_13(self, t):
+        self.show([], rt=.4)
+        t.at("the difference is", FadeIn(tex(r"2\,461\,120.1042 - 2\,451\,545.0 = 9575.1\ \text{days}", size=52).move_to([0, 1.2, 0])))
+        t.at("And in hundreds of years", FadeIn(tex(r"T = \frac{9575.1}{36\,525} = 0.262", size=64, color=VEC).move_to([0, -.8, 0])))
+
+    def p_julian_14(self, t):
+        self.show([FadeIn(T("Julian date", -3.4, 1.2, 50, VEC)), FadeIn(T("T", 3.4, 1.2, 60, VEC))], rt=.6)
+        t.at("a plain count of days", FadeIn(T("a plain count of days", -3.4, .2, 38)))
+        t.at("starts at noon", FadeIn(T("starts at noon", -3.4, -.6, 38)))
+        t.at("the time since the year two thousand", FadeIn(T("time since 2000", 3.4, .2, 38)))
+        t.at("in units of one hundred years", FadeIn(T("in units of 100 years", 3.4, -.6, 38)))
+
+    # ============================================================ 3 a day is not one turn
+    def p_star_1(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.above(a.get_value(), eq=False))
+        self.show([FadeIn(g)], rt=.6)
+        self.turning(g, a, TAU, t, "one full turn", FadeIn(T("one full turn = ?", 3.4, .2, 50, VEC)), rt=2.5)
+        self.stop(g)
+
+    def p_star_2(self, t):
+        a = T("24 h", 3.4, 1.1, 60)
+        self.show([FadeIn(self.above(0, eq=False))], rt=.5)
+        t.at("twenty four hours", FadeIn(a))
+        t.at("But the right answer", FadeIn(strike(a)), rt=.5)
+        t.at("twenty three hours", FadeIn(T("23 h 56 min 4 s", 3.4, -.2, 56, VEC)))
+        t.at("the missing four minutes", FadeIn(T("where are 4 minutes?", 3.4, -1.5, 40)))
+
+    SO = np.array([-4.9, -.3, 0.0])                                  # the Sun
+    RO = 6.6                                                         # the radius of the orbit in the picture
+    ADV = 24 * D                                                     # one day in the picture (exaggerated)
+
+    def dayscene(self, f, spin, orbit=True):
+        """Sun and Earth from above the north. f: the place on the orbit (rad), spin: the angle of the person."""
+        o = self.SO + self.RO * np.array([np.cos(f), np.sin(f), 0])
+        q = spin
+        g = VGroup(DashedLine(self.SO + .75 * unit(o - self.SO), o - .95 * unit(o - self.SO), color=SUN, stroke_width=4))
+        g.add(self.globe(o, .85, TOP, q, land=True), self.man(pol(o, .85, q), q, .95, VEC))
+        return g
+
+    def sunpic(self):
+        w = VMobject(color=GREY_D, stroke_width=4).set_points_as_corners([pol(self.SO, self.RO, x) for x in np.linspace(-26 * D, 28 * D, 60)])
+        w.audit_ok = True
+        return VGroup(w, Circle(.62, color=SUN, fill_color=SUN, fill_opacity=1).move_to(self.SO))
+
+    F0 = -12 * D
+
+    def p_star_3(self, t):
+        s, p = self.dayscene(self.F0, self.F0 + PI), self.sunpic()
+        self.show([FadeIn(p[0]), FadeIn(s[1]), FadeIn(T("not to scale", 5.3, -2.85, TS, GREY_B))], rt=.6)
+        t.at("is the Sun", FadeIn(p[1]))
+        t.at("stands a person", FadeIn(s[2]))
+        t.at("exactly above them", FadeIn(s[0]))
+        t.at("It's noon", FadeIn(T("noon", -.6, 1.9, 48, SUN)))
+
+    def p_star_4(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.dayscene(self.F0 + a.get_value() * self.ADV, self.F0 + PI + a.get_value() * TAU))
+        self.show([FadeIn(self.sunpic()), FadeIn(g), FadeIn(T("not to scale", 5.3, -2.85, TS, GREY_B))], rt=.4)
+        self.turning(g, a, 1, t, "makes one full turn", FadeIn(T("one full turn", -.6, 2.2, 44, VEC)), rt=3.2)
+        t.at("the Sun isn't above the person yet", FadeIn(T("not yet noon", -.6, -2.4, 44, SUN)))
+        self.stop(g)
+
+    def p_star_5(self, t):
+        a = ValueTracker(0)
+        f1 = self.F0 + self.ADV
+        g = always_redraw(lambda: self.dayscene(f1, self.F0 + PI + a.get_value() * self.ADV))
+        self.show([FadeIn(self.sunpic()), FadeIn(g), FadeIn(T("not to scale", 5.3, -2.85, TS, GREY_B))], rt=.4)
+        self.turning(g, a, 1, t, "has to turn a bit more", FadeIn(T("a bit more", -.6, 2.3, 44, VEC)), rt=1.8)
+        t.at("three hundred and sixty degrees", FadeIn(tex(r"\frac{360^\circ}{365\ \text{days}}", size=54).move_to([-1.6, -2.1, 0])))
+        t.at("almost one degree per day", FadeIn(T("≈ 1° per day", 1.7, -2.1, 44, VEC)))
+        self.stop(g)
+
+    def p_star_6(self, t):
+        self.show([HD("1° takes 4 minutes")], rt=.5)
+        b = Rectangle(width=9.6, height=.85, color=SUN, fill_color=SUN, fill_opacity=.5).move_to([-5.6, .9, 0], aligned_edge=LEFT)
+        c = Rectangle(width=9.6 * .955, height=.85, color=VEC, fill_color=TC, fill_opacity=.5).set_stroke(TC).move_to([-5.6, -1.0, 0], aligned_edge=LEFT)
+        t.at("From noon to noon", FadeIn(b), FadeIn(txt("24 h", 40).move_to(b)))
+        t.at("a solar day", FadeIn(txt("solar day, against the Sun", 36, SUN).move_to([-5.6, 1.75, 0], aligned_edge=LEFT)))
+        t.at("one full turn", FadeIn(c), FadeIn(txt("23 h 56 min 4 s", 40).move_to(c)))
+        t.at("a sidereal day", FadeIn(txt("sidereal day, against the stars", 36, TC).move_to([-5.6, -.15, 0], aligned_edge=LEFT)))
+        t.at("has to do with the stars", FadeIn(txt("the gap is drawn too wide", TS, GREY_B).move_to([0, -2.3, 0])))
+
+    def p_star_7(self, t):
+        roof = Polygon([-6, -2.6, 0], [-6, -.8, 0], [-4, .5, 0], [-2, -.8, 0], [-2, -2.6, 0], color=GREY_B, fill_color=GREY_D, fill_opacity=1, stroke_width=4)
+        self.show([FadeIn(self.stars(50, 8, (-6.8, 0, .8, 2.9))), FadeIn(roof)], rt=.6)
+        t.at("a bright star stands", FadeIn(Star(outer_radius=.28, color=VEC, fill_color=VEC, fill_opacity=1).move_to([-4, 1.5, 0])))
+        self.lines(t, (("ten in the evening", T("today: 22:00", 3.0, 1.2, 46)), ("four minutes earlier", T("tomorrow: 21:56", 3.0, .2, 46)), ("After one month", T("in a month: 20:00", 3.0, -.8, 46, VEC))))
+
+    def p_star_8(self, t):
+        self.show([FadeIn(T("How many turns in one year?", 0, .8, 50))], rt=.6)
+        t.at("Three hundred and sixty five", FadeIn(T("365?", 0, -.6, 70, VEC)))
+
+    def p_star_9(self, t):
+        o, R = (-3.2, -.4), 1.9
+        a = ValueTracker(0)
+        self.show([FadeIn(Circle(R, color=GREY_D, stroke_width=6).move_to([*o, 0]))], rt=.5)
+        w = always_redraw(lambda: VGroup(Polygon([*o, 0], *[pol(o, R, x) for x in np.linspace(0, a.get_value(), 80)], color=VEC, fill_color=VEC, fill_opacity=.4, stroke_width=3)) if a.get_value() > .01 else VGroup())
+        self.add(w)
+        t.at("a little bit further", a.animate.set_value(8 * D), FadeIn(T("+ 1° every day", 3.4, 1.3, 44)), rt=1)
+        t.at("add up to one extra turn", a.animate(rate_func=linear).set_value(TAU), FadeIn(T("in one year: + 1 turn", 3.4, .4, 44, VEC)), rt=2)
+        t.at("So there are about", FadeIn(T("366 turns in 365 days", 3.4, -1.0, 42)))
+        self.stop(w)
+
+    def p_star_10(self, t):
+        self.show([FadeIn(self.above(0, eq=False))], rt=.6)
+        t.at("almost three hundred and sixty one", FadeIn(T("solar day: 360.99°", 3.4, 1.0, 46, VEC)))
+        t.at("One turn against the stars", FadeIn(T("one turn: 24 h − 4 min", 3.4, 0, 42)))
+        t.at("our still frame", FadeIn(T("ECI goes with the stars", 3.4, -1.2, 40, GREY_A)))
+
+    # ============================================================ 4 the angle of the Earth
+    def p_angle_1(self, t):
+        a = ValueTracker(.9)
+        e = self.above(.9)
+        g = always_redraw(lambda: self.above(a.get_value(), eq=False))
+        self.show([FadeIn(e[0])], rt=.6)
+        t.at("One points to the vernal equinox", FadeIn(e[1]), FadeIn(self.eqname()))
+        t.at("The other one goes through Greenwich", FadeIn(e[2]), FadeIn(T("Greenwich", 3.4, .8, 46, GRC)))
+        self.remove(e[0], e[2])
+        self.add(g, e[1])
+        t.at("it turns with the Earth", a.animate(rate_func=linear).set_value(2.6), FadeIn(T("turns with the Earth", 3.4, 0, 40, GRC)), rt=2)
+        self.stop(g)
+
+    def p_angle_2(self, t):
+        a = ValueTracker(.02)
+        g = always_redraw(lambda: self.above(a.get_value(), arc=True))
+        self.show([FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("what we're looking for", a.animate.set_value(1.1), rt=1.4)
+        t.at("so it grows", a.animate(rate_func=linear).set_value(2.2), rt=1.6)
+        t.at("We call it theta", FadeIn(tex(r"\theta", size=110, color=THC).move_to([3.4, 1.0, 0])))
+        t.at("Greenwich mean sidereal time", FadeIn(self.words(["Greenwich", "mean", "sidereal", "time"], (3.4, -1.0, 0), 38, .2)))
+        self.stop(g)
+
+    def p_angle_3(self, t):
+        self.show([FadeIn(T("an angle, called a time?", 0, 0, 56, VEC))], rt=.6)
+
+    def p_angle_4(self, t):
+        a = ValueTracker(0)
+        o = (-3.2, -.4)
+        g = always_redraw(lambda: self.dial24(o, 2.0, a.get_value()))
+        self.show([FadeIn(g)], rt=.6)
+        self.add(g)
+        t.at("this angle is its hand", a.animate.set_value(TH * D), rt=1.5)
+        self.lines(t, (("A full circle is", T("360° = 24 h", 3.4, 1.2, 50)), ("one hour is fifteen degrees", T("15° = 1 h", 3.4, .2, 50, VEC))))
+        t.at("You can write the same", a.animate.set_value(15 * D * 5), rt=1.5)
+        self.stop(g)
+
+    def p_angle_5(self, t):
+        self.show([HD("the formula gives seconds")], rt=.5)
+        t.at("eighty six thousand four hundred", FadeIn(tex(r"24\ \mathrm h = 86\,400\ \mathrm s", size=64).move_to([0, 1.0, 0])))
+        t.at("Divide that by three hundred", FadeIn(tex(r"\frac{86\,400\ \mathrm s}{360^\circ} = 240\ \text{seconds per degree}", size=64, color=VEC).move_to([0, -.8, 0])))
+
+    def gform(self, on=None):
+        P = [r"\theta =", r"67\,310.548\,41\ \mathrm s", r"+\,(", r"876\,600\ \mathrm h", r"+", r"8\,640\,184.812\,866\ \mathrm s", r")\,T", r"+\,0.093\,104\,T^2 - 6.2\times10^{-6}\,T^3"]
+        a, b, c = MathTex(*P[:2], font_size=52).move_to([-2.9, 2.0, 0]), MathTex(*P[2:7], font_size=52).move_to([.2, 1.15, 0]), MathTex(P[7], font_size=52).move_to([.2, .3, 0])
+        for k, m in enumerate([*a, *b, *c]):
+            m.set_color(WHITE if on is None or k in (0, 2, 4, 6) and on != () else VEC if k in on else GREY_D)
+        return VGroup(a, b, c)
+
+    def p_angle_6(self, t):
+        f = self.gform()
+        self.show([FadeIn(f)], rt=.6)
+        t.at("The first number is where", f[0][1].animate.set_color(VEC), FadeIn(T("the start, at J2000.0", 0, -1.0, 42, VEC)))
+        t.at("about two hundred and eighty", FadeIn(tex(r"67\,310.5\ \mathrm s\,/\,240 = 280.5^\circ", size=60).move_to([0, -2.1, 0])))
+
+    def p_angle_7(self, t):
+        self.show([FadeIn(self.gform((3,)))], rt=.6)
+        t.at("the speed of the hand", FadeIn(T("speed of the hand, per 100 years", 0, -.9, 42)))
+        t.at("exactly one turn for each day", FadeIn(tex(r"876\,600\ \mathrm h = 36\,525 \times 24\ \mathrm h", size=60, color=VEC).move_to([0, -2.0, 0])))
+
+    def p_angle_8(self, t):
+        self.show([FadeIn(self.gform((5,)))], rt=.6)
+        t.at("If you divide it", FadeIn(tex(r"\frac{8\,640\,185\ \mathrm s}{86\,400\ \mathrm s} = 100.0", size=60, color=VEC).move_to([0, -1.1, 0])))
+        t.at("It's our extra turn", FadeIn(T("one extra turn for each year", 0, -2.5, 42)))
+
+    def p_angle_9(self, t):
+        self.show([FadeIn(self.gform((7,)))], rt=.6)
+        t.at("less than one hundredth", FadeIn(tex(r"0.093\,104 \times 0.262^2 = 0.006\ \mathrm s", size=56, color=VEC).move_to([0, -1.1, 0])))
+        t.at("a slow motion of the vernal equinox", FadeIn(T("the equinox moves, slowly", 0, -2.2, 40)))
+
+    def p_angle_10(self, t):
+        self.show([FadeIn(T("T = 0.2622", 0, 2.2, 46))], rt=.5)
+        self.lines(t, (("eight hundred and thirty million", tex(r"\theta = 829\,621\,353\ \mathrm s", size=60).move_to([0, 1.1, 0])),
+                       ("nine thousand six hundred", tex(r"= 9602\ \text{turns} + 8\,553\ \mathrm s", size=60).move_to([0, 0, 0])),
+                       ("What's left", tex(r"8\,553\ \mathrm s\,/\,240 = 35.6^\circ", size=72, color=THC).move_to([0, -1.5, 0]))))
+
+    def p_angle_11(self, t):
+        self.show([FadeIn(tex(r"\theta = 35.6^\circ", size=90, color=THC).move_to([0, .8, 0]))], rt=.6)
+        t.at("Is there a way to check it", FadeIn(T("a check without a computer?", 0, -.9, 46)))
+
+    def withsun(self):
+        o = (-3.2, -.4)
+        return VGroup(Circle(.42, color=SUN, fill_color=SUN, fill_opacity=1).move_to([.55, -.4, 0]), txt("Sun", 34, SUN).move_to([.55, .35, 0]))
+
+    def p_angle_12(self, t):
+        self.show([FadeIn(self.above(1.0, green=False, L=1.75)), FadeIn(self.eqname(L=1.75))], rt=.6)
+        t.at("the first day of spring", FadeIn(T("20 March", 3.9, 1.8, 48, VEC)))
+        t.at("the Sun stands almost", FadeIn(self.withsun()))
+        g = VGroup(self.above(0, eq=False), arrow2(pol((-3.2, -.4), 0, 0), pol((-3.2, -.4), 1.55 * 1.75, 0), VEC, 8, .26))
+        t.at("Greenwich points toward the Sun", FadeIn(g), FadeIn(T("noon", 3.9, .8, 46)))
+        t.at("theta must be about zero", FadeIn(tex(r"\theta \approx 0", size=72, color=THC).move_to([3.9, -.4, 0])))
+
+    def p_angle_13(self, t):
+        a = ValueTracker(.02)
+        g = always_redraw(lambda: self.above(a.get_value(), arc=True))
+        self.show([FadeIn(g)], rt=.5)
+        self.turning(g, a, 37.5 * D, t, "two and a half hours", FadeIn(T("2.5 hours later", 3.5, 1.7, 42)), rt=1.8)
+        t.at("thirty seven and a half", FadeIn(tex(r"2.5 \times 15^\circ = 37.5^\circ", size=60).move_to([3.5, .7, 0])))
+        t.at("We've got thirty five", FadeIn(tex(r"\theta = 35.6^\circ", size=66, color=THC).move_to([3.5, -.4, 0])))
+        t.at("the Sun isn't an even clock", FadeIn(T("the Sun isn't quite even", 3.5, -1.5, 36, SUN)))
+        t.at("Please do such a check", FadeIn(T("always check roughly first", 3.5, -2.3, 36, VEC)))
+        self.stop(g)
+
+    def p_angle_14(self, t):
+        self.show([FadeIn(self.above(TH * D, arc=True)), FadeIn(self.eqname())], rt=.6)
+        t.at("the angle from the vernal equinox", FadeIn(T("equinox to Greenwich", 3.4, 1.3, 42, THC)))
+        t.at("It comes from U T one", FadeIn(T("from UT1, one formula", 3.4, .4, 40)))
+        t.at("Throw away the full turns", FadeIn(T("remove the full turns", 3.4, -.5, 40)))
+        t.at("divide the seconds", FadeIn(T("seconds / 240 = degrees", 3.4, -1.4, 34)))
+
+    # ============================================================ 5 from the stars to the ground
+    def axes3(self, v, th=0.0, L=1.55, which="xyz", color=VEC, size=46):
+        g = VGroup()
+        c, s = np.cos(th), np.sin(th)
+        for k, d in enumerate(((c, s, 0), (-s, c, 0), (0, 0, 1))):
+            if "xyz"[k] in which:
+                d = np.array(d, float)
+                g.add(arrow2(v.p(d), v.p(L * d), color, 8, .24) if (d @ v.toward) > -.35 else arrow2(v.p(1.08 * d), v.p(L * d), color, 8, .24))
+                m = tex((XH, YH, ZH)[k], size=size, color=color)
+                place_label(m, v.p(L * d), v.raw(d), .1)
+                g.add(m)
+        return g
+
+    def v3(self, az=25, el=25):
+        return View(az, el).at((-3.2, -.6), 1.5)
+
+    def p_ground_1(self, t):
+        v = self.v3()
+        a = ValueTracker(.35)
+        g = always_redraw(lambda: self.world(v.o, v.s, v, a.get_value()))
+        self.show([FadeIn(g)], rt=.6)
+        self.add(g)
+        t.at("The first one is E C I", FadeIn(self.axes3(v)), FadeIn(T("ECI", 3.4, 1.7, 56, VEC)), FadeIn(T("stands still", 3.4, 1.0, 38, VEC)))
+        x = always_redraw(lambda: self.axes3(v, a.get_value(), 1.4, "xy", GRC))
+        t.at("The second one is glued", FadeIn(x), rt=.5)
+        self.add(x)
+        t.do(a.animate(rate_func=linear).set_value(.9), rt=1.5)
+        t.at("It's called E C E F", FadeIn(T("ECEF", 3.4, -.4, 56, GRC)))
+        t.at("Earth centred", FadeIn(T("Earth-centred, Earth-fixed", 3.4, -1.1, 36, GRC)))
+        self.stop(g, x)
+
+    def merid(self, v, th, color=GRC):
+        d = np.array([np.cos(th), np.sin(th), 0])
+        return self.space_path(v, [np.cos(x) * d + np.sin(x) * AZ_ for x in np.linspace(-PI / 2, PI / 2, 60)], color, 6, .999)
+
+    def p_ground_2(self, t):
+        v = self.v3(35, 25)
+        self.show([FadeIn(self.world(v.o, v.s, v, 0))], rt=.6)
+        t.at("goes through Greenwich", FadeIn(self.merid(v, 0)), FadeIn(T("x: Greenwich", 3.4, 1.4, 42, GRC)))
+        t.at("the point on the equator", FadeIn(self.axes3(v, 0, 1.5, "x", GRC)), FadeIn(Dot(v.p(AX_), radius=.12, color=VEC)))
+        t.at("The z axis is the same", FadeIn(self.axes3(v, 0, 1.5, "z", GRC)), FadeIn(T("z: North Pole", 3.4, .5, 42, GRC)))
+        t.at("And y is ninety degrees", FadeIn(self.axes3(v, 0, 1.5, "y", GRC)), FadeIn(T("y: 90° further east", 3.4, -.4, 42, GRC)))
+
+    def p_ground_3(self, t):
+        v = self.v3(58, 20)
+        d = np.array([np.cos(40 * D) * np.cos(-4 * D), np.cos(40 * D) * np.sin(-4 * D), np.sin(40 * D)])
+        self.show([FadeIn(self.world(v.o, v.s, v, 0))], rt=.6)
+        t.at("your field has three numbers", FadeIn(Dot(v.p(d), radius=.13, color=VEC)), FadeIn(T("your field: fixed numbers", 3.5, 1.2, 38, VEC)))
+        t.at("a satellite is above", FadeIn(DashedLine(v.p(d), v.p(1.55 * d), color=GREY_A, stroke_width=5)), FadeIn(sat(v.p(1.62 * d), 1.2, .3)), FadeIn(T("above = same direction", 3.5, .2, 38)))
+        t.at("So we need the position", FadeIn(T("we need its ECEF position", 3.5, -.9, 36, GRC)))
+
+    def p_ground_4(self, t):
+        a = ValueTracker(0)
+        o = np.array([-3.6, -.9, 0])
+        fr = always_redraw(lambda: VGroup(*[arrow2(o, pol(o, 2.5, a.get_value() + q), GRC, 7) for q in (0, PI / 2)]))
+        self.show([FadeIn(VGroup(*[arrow2(o, pol(o, 2.5, q), VEC, 7) for q in (0, PI / 2)])), FadeIn(arrow2(o, pol(o, 2.7, 1.0), RC, 9)), FadeIn(tex(R_, size=56, color=RC).move_to(pol(o, 3.0, 1.0)))], rt=.6)
+        t.at("Only the frame turns", FadeIn(fr), rt=.4)
+        self.add(fr)
+        t.do(a.animate.set_value(TH * D), rt=1.6)
+        t.at("So the position in E C E F", FadeIn(self.num([R_ + r"_{E}", "=", r"R_3(\theta)", r"\,", R_ + r"_{I}"], {0: GRC, 2: THC, 4: VEC}, 66, (3.4, 1.5))),
+             FadeIn(tex(r"R_3(\theta)=\begin{bmatrix}\cos\theta&\sin\theta&0\\-\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}", size=46, color=THC).move_to([3.4, -.5, 0])),
+             FadeIn(T("I: ECI, E: ECEF", 3.4, -2.2, 34, GREY_A)))
+        self.stop(fr)
+
+    SA = 1.55 * 1.55                                                 # where the satellite is in the view from above
+
+    def aboves(self, th, **kw):
+        return VGroup(self.above(th, **kw), sat([-3.2 + self.SA, -.4, 0], 1.3, PI / 2))
+
+    def p_ground_5(self, t):
+        self.show([FadeIn(self.above(TH * D, green=False)), FadeIn(self.eqname().shift(.55 * DOWN))], rt=.6)
+        t.at("seven thousand kilometres", FadeIn(sat([-3.2 + self.SA, -.4, 0], 1.3, PI / 2)))
+        t.at("In E C I, its numbers", FadeIn(self.num([R_ + r"_I", "=", r"\begin{bmatrix}7000\\0\\0\end{bmatrix}", r"\ \mathrm{km}"], {0: VEC}, 56, (3.5, 1.0))))
+        t.at("And theta is", FadeIn(tex(r"\theta = 35.6^\circ", size=64, color=THC).move_to([3.5, -1.2, 0])), FadeIn(self.above(TH * D, arc=True)[2:]))
+
+    def p_ground_6(self, t):
+        self.show([FadeIn(self.aboves(TH * D, arc=True))], rt=.6)
+        t.at("to the east of Greenwich", FadeIn(T("east?", 2.0, .5, 54)))
+        t.at("or to the west", FadeIn(T("or west?", 4.9, .5, 54)))
+
+    def p_ground_7(self, t):
+        a = ValueTracker(0)
+        g = always_redraw(lambda: self.aboves(a.get_value(), arc=True))
+        self.show([FadeIn(g)], rt=.5)
+        self.turning(g, a, TH * D, t, "Greenwich has already turned", FadeIn(T("the Earth turns east", 3.5, .9, 42, GRC)), rt=2)
+        t.at("the satellite must be in the west", FadeIn(T("so the satellite is west", 3.5, -.2, 42, VEC)))
+        self.stop(g)
+
+    def p_ground_8(self, t):
+        v = View(-20, 15).at((-3.5, -.45), 1.75)                      # in the frame of the Earth
+        q = np.array([XE, YE, 0]) / 7000
+        self.show([FadeIn(self.world(v.o, v.s, v, 0)), FadeIn(self.merid(v, 0))], rt=.6)
+        t.at("x is seven thousand", FadeIn(tex(r"x = 7000\cos 35.6^\circ = 5689\ \mathrm{km}", size=44).move_to([3.1, 1.6, 0])))
+        t.at("y is minus seven thousand", FadeIn(tex(r"y = -7000\sin 35.6^\circ = -4079\ \mathrm{km}", size=44).move_to([3.1, .7, 0])))
+        t.at("thirty five point six degrees west", FadeIn(sat(v.p(1.1 * q), 1.1, .2)), FadeIn(T("35.6° west", 3.2, -.6, 50, VEC)))
+        t.at("over the Atlantic Ocean", FadeIn(T("over the Atlantic", 3.2, -1.5, 40)))
+
+    def p_ground_9(self, t):
+        v = View(10, 15).at((-3.5, -.45), 1.75)
+        q, w = np.array([XE, YE, 0]) / 7000, np.array([XE, -YE, 0]) / 7000
+        self.show([FadeIn(self.world(v.o, v.s, v, 0)), FadeIn(sat(v.p(1.1 * q), 1.0, .2)), HD("the sign of the angle")], rt=.6)
+        t.at("If you turn the wrong way", FadeIn(tex(r"R_3(-\theta)", size=64, color=RED).move_to([3.4, 1.2, 0])))
+        x = sat(v.p(1.1 * w), 1.0, .2)
+        t.at("over Africa", FadeIn(x), FadeIn(strike(x)), FadeIn(T("35.6° east: Africa", 3.4, .1, 42, RED)))
+        t.at("test the direction", FadeIn(T("test it with a drawing", 3.4, -1.3, 42, VEC)))
+
+    def p_ground_10(self, t):
+        self.show([FadeIn(self.above(TH * D, arc=True))], rt=.6)
+        t.at("One turn about z", FadeIn(self.num([R_ + r"_{E}", "=", r"R_3(\theta)", r"\,", R_ + r"_{I}"], {0: GRC, 2: THC, 4: VEC}, 66, (3.4, .9))), FadeIn(T("stars to ground", 3.4, .1, 36, GREY_A)))
+        t.at("the way back is the transpose", FadeIn(self.num([R_ + r"_{I}", "=", r"R_3(\theta)^T", r"\,", R_ + r"_{E}"], {0: VEC, 2: THC, 4: GRC}, 66, (3.4, -1.1))), FadeIn(T("ground to stars", 3.4, -1.9, 36, GREY_A)))
+
+    # ============================================================ 6 the velocity
+    V_ = r"\mathbf v"
+
+    def p_speed_1(self, t):
+        self.show([HD("from the stars to the ground")], rt=.4)
+        t.at("turn it with the same matrix", FadeIn(self.num([self.V_ + r"_{E}", r"\overset{?}{=}", r"R_3(\theta)", r"\,", self.V_ + r"_{I}"], {0: GRC, 2: THC, 4: VEC}, 90, (0, .5))))
+        t.at("Is that enough", FadeIn(T("Is that enough?", 0, -1.3, 48, VEC)))
+
+    def tv(self, a, arrow=True, sweep=0.0):
+        """The television satellite from above the north, to scale."""
+        o, k = np.array([-3.3, -.4, 0]), 2.25 / GEO_R
+        c = Circle(2.25, color=GREY_D, stroke_width=4).move_to(o)
+        p = pol(o, 2.25, a)
+        g = VGroup(c, self.globe(o, RE * k, TOP, a, 45, land=True), DashedLine(pol(o, RE * k, a), pol(o, 2.0, a), color=GREY_B, stroke_width=4), sat(p, 1.1, a + PI / 2))
+        if arrow:
+            g.add(arrow2(p, p + 1.25 * np.array([-np.sin(a), np.cos(a), 0]), VC, 9, .26))
+        return g
+
+    def p_speed_2(self, t):
+        a = ValueTracker(.3)
+        g = always_redraw(lambda: self.tv(a.get_value(), False))
+        self.show([FadeIn(g)], rt=.6)
+        self.add(g)
+        t.at("forty two thousand kilometres", FadeIn(T("42 164 km", 3.4, 1.4, 50)))
+        self.turning(g, a, 1.9, t, "exactly as long as", FadeIn(T("one round = one turn", 3.4, .5, 42)), rt=2.5)
+        t.at("your dish on the roof", FadeIn(T("the dish never moves", 3.4, -.6, 42, VEC)))
+        self.stop(g)
+
+    def p_speed_3(self, t):
+        self.show([FadeIn(self.tv(.5))], rt=.6)
+        t.at("with three kilometres per second", FadeIn(T("still frame: 3.07 km/s", 3.4, 1.0, 42, VC)))
+        t.at("Its velocity is zero", FadeIn(T("from the ground: 0", 3.4, -.2, 46, GRC)))
+
+    def p_speed_4(self, t):
+        self.show([HD("only turned")], rt=.4)
+        o = [-4.0, -.6, 0]
+        t.at("only turns an arrow", FadeIn(arrow2(o, pol(o, 2.3, 1.9), VEC, 10)), FadeIn(arrow2(o, pol(o, 2.3, 1.9 - TH * D), GRC, 10)), FadeIn(T("same length", -3.7, -1.4, 38)))
+        t.at("you still have three kilometres", FadeIn(T("3.07 km/s", 3.0, 1.0, 56, GRC)))
+        t.at("a satellite that stands still", FadeIn(T("but it must be 0", 3.0, -.1, 48, RED)))
+        t.at("something is missing", FadeIn(T("something is missing", 3.0, -1.5, 42, VEC)))
+
+    def veq(self, y=.9, size=66):
+        return self.num([self.V_ + r"_{\text{at rest}}", "=", self.V_ + r"_{\text{turning}}", "+", r"\boldsymbol\omega\times\mathbf r"], {0: VEC, 2: GRC, 4: VC}, size, (0, y))
+
+    def p_speed_5(self, t):
+        f = self.veq()
+        self.show([HD("the rule from the carousel")], rt=.5)
+        t.at("What the person at rest sees", FadeIn(f[0:2]))
+        t.at("what the turning person sees", FadeIn(f[2]))
+        t.at("plus omega cross the arrow", FadeIn(f[3:]))
+        t.at("the carousel is the Earth", FadeIn(self.world((-2.2, -1.5), .95, View(20, 25))), FadeIn(arrow2([-2.2, -.55, 0], [-2.2, .1, 0], VC, 8, .2)), FadeIn(sat([1.9, -1.3, 0], 1.3)), FadeIn(arrow2([-1.25, -1.5, 0], [1.3, -1.35, 0], RC, 7)))
+
+    def p_speed_6(self, t):
+        self.show([FadeIn(self.veq(1.8, 60))], rt=.6)
+        t.at("the length of one turn", FadeIn(tex(r"\omega = \frac{360^\circ}{23\ \mathrm h\ 56\ \mathrm{min}\ 4\ \mathrm s} = 7.292\times10^{-5}\ \mathrm{rad/s}", size=50).move_to([0, .4, 0])))
+        t.at("omega times the distance", FadeIn(tex(r"\omega\, r = 7.292\times10^{-5} \times 42\,164\ \mathrm{km} = 3.07\ \mathrm{km/s}", size=50, color=VC).move_to([0, -1.0, 0])))
+        t.at("So the still observer sees", FadeIn(tex(r"3.07 = 0 + 3.07", size=64, color=VEC).move_to([0, -2.3, 0])))
+
+    def p_speed_7(self, t):
+        self.show([HD("one more trap")], rt=.5)
+        t.at("in the same frame", FadeIn(self.veq(1.1, 60)), FadeIn(T("every arrow in the same frame", 0, .1, 42, VEC)))
+        a = self.num([self.V_ + r"_I", "+", r"\boldsymbol\omega\times", R_ + r"_E"], {0: VEC, 3: GRC}, 64, (0, -1.1))
+        t.at("If the velocity is in E C I", FadeIn(a))
+        t.at("But they mean nothing", FadeIn(strike(a)), FadeIn(T("three numbers without a meaning", 0, -2.3, 38, RED)))
+
+    def p_speed_8(self, t):
+        self.show([], rt=.4)
+        t.at("only has to be turned", FadeIn(T("position", -4.2, 1.0, 46, RC)), FadeIn(T("turn it", 1.6, 1.0, 46)))
+        t.at("A velocity has to be turned", FadeIn(T("velocity", -4.2, -.5, 46, VC)), FadeIn(T("turn it", .2, -.5, 46)))
+        t.at("omega cross r", FadeIn(tex(r"\text{and}\quad\boldsymbol\omega\times\mathbf r", size=60, color=VC).move_to([3.9, -.5, 0])))
+
+    # ============================================================ 7 what we've left out
+    def p_honest_1(self, t):
+        self.show([FadeIn(self.above(TH * D, arc=True))], rt=.6)
+        t.at("Is the real Earth that simple", FadeIn(T("Is it that simple?", 3.4, .2, 50, VEC)))
+
+    def top3(self, o, a, k=1.0):
+        """A spinning top whose axis goes around a cone. a: the angle on the cone."""
+        v = View(0, 9).at(o, k)
+        e = np.array([np.sin(17 * D) * np.cos(a), np.sin(17 * D) * np.sin(a), np.cos(17 * D)])
+        u = unit(np.cross(e, [0, 1, 0]))
+        w = np.cross(e, u)
+        ring = lambda h, r: [v.p(h * e + r * (np.cos(q) * u + np.sin(q) * w)) for q in np.linspace(0, TAU, 40)]
+        tip = v.p([0, 0, 0])
+        rim = ring(1.1, .95)
+        d = v.raw(e)
+        n = unit(np.array([-d[1], d[0], 0]))
+        i, j = max(range(40), key=lambda q: rim[q] @ n), min(range(40), key=lambda q: rim[q] @ n)
+        g = VGroup(Polygon(tip, rim[i], rim[j], color=THC, fill_color="#8a5a2a", fill_opacity=1, stroke_width=4), Polygon(*rim, color=THC, fill_color="#b9803e", fill_opacity=1, stroke_width=4),
+                   Line(v.p(1.1 * e), v.p(2.0 * e), color=GREY_A, stroke_width=10))
+        c = VMobject(color=VEC, stroke_width=5).set_points_as_corners([v.p([2.05 * np.sin(17 * D) * np.cos(q), 2.05 * np.sin(17 * D) * np.sin(q), 2.05 * np.cos(17 * D)]) for q in np.linspace(0, TAU, 60)])
+        c.audit_ok = True
+        return VGroup(c, g)
+
+    TILT = 23.5 * D
+
+    def cone(self, a, o=(3.2, -.5), k=1.2, names=True):
+        """The Earth with its axis on the cone of precession (seen from the side of the ecliptic)."""
+        v = View(0, 18).at(o, k)
+        e = np.array([np.sin(self.TILT) * np.cos(a), np.sin(self.TILT) * np.sin(a), np.cos(self.TILT)])
+        p = self.plate(v, e, 1.0, 1.35, LAND, .5)
+        c = VMobject(color=VEC, stroke_width=5).set_points_as_corners([v.p([2.0 * np.sin(self.TILT) * np.cos(q), 2.0 * np.sin(self.TILT) * np.sin(q), 2.0 * np.cos(self.TILT)]) for q in np.linspace(0, TAU, 60)])
+        c.audit_ok = True
+        return VGroup(p[0], Circle(k, color=LAND, fill_color=EARTH, fill_opacity=1, stroke_width=3).move_to(v.o), p[1], c, Line(v.p(e), v.p(2.0 * e), color=GREY_A, stroke_width=9), Line(v.p(-1.0 * e), v.p(-1.4 * e), color=GREY_A, stroke_width=9))
+
+    def p_honest_2(self, t):
+        a = ValueTracker(PI / 2)
+        g = always_redraw(lambda: self.top3((-3.3, -2.2), a.get_value(), 1.75))
+        self.show([HD("a slow circle")], rt=.3)
+        t.at("a spinning top", FadeIn(g), FadeIn(Line([-5.3, -2.25, 0], [-1.3, -2.25, 0], color=GREY_B, stroke_width=5)), rt=.6)
+        self.add(g)
+        t.at("goes around in a slow circle", a.animate(rate_func=linear).set_value(TAU + PI / 2), rt=2.4)
+        self.stop(g)
+        b = ValueTracker(0)
+        c = always_redraw(lambda: self.cone(b.get_value()))
+        t.at("The axis of the Earth", FadeIn(c), rt=.6)
+        self.add(c)
+        t.at("goes around once", b.animate(rate_func=linear).set_value(-PI * 1.2), FadeIn(T("26 000 years", 3.2, -2.6, 42, VEC)), rt=2)
+        self.stop(c)
+
+    def p_honest_3(self, t):
+        self.show([FadeIn(self.cone(-.6, (-3.4, -.6), 1.35)), FadeIn(T("precession", 3.3, 1.5, 54, VEC))], rt=.6)
+        t.at("fifty arc seconds per year", FadeIn(T("50″ per year", 3.3, .3, 50)))
+        t.at("One degree has", FadeIn(T("1° = 3600″", 3.3, -.9, 44, GREY_A)))
+
+    def p_honest_4(self, t):
+        o, k = np.array([-3.3, -.6, 0]), 1.0
+        q = np.linspace(0, PI, 400)
+        w = VMobject(color=THC, stroke_width=6).set_points_as_corners([o + [2.6 * np.cos(x), (2.0 + .13 * np.sin(22 * x)) * np.sin(x) + .13 * np.sin(22 * x) * (1 - np.sin(x)), 0] for x in q])
+        self.show([FadeIn(VMobject(color=GREY_D, stroke_width=5).set_points_as_corners([o + [2.6 * np.cos(x), 2.0 * np.sin(x), 0] for x in q]))], rt=.5)
+        t.at("a small nodding", Create(w), rt=2)
+        t.at("eighteen point six years", FadeIn(T("period: 18.6 years", 3.4, .6, 42)))
+        t.at("it's called nutation", FadeIn(T("nutation", 3.4, 1.7, 54, THC)))
+        t.at("by up to seventeen", FadeIn(T("up to 17″", 3.4, -.5, 46)), FadeIn(T("drawn too large", -3.3, -1.5, TS, GREY_B)))
+
+    def p_honest_5(self, t):
+        o = np.array([-3.3, -.1, 0])
+        self.show([FadeIn(VGroup(*[Circle(r, color=GREY_D, stroke_width=4).move_to(o) for r in (.7, 1.4, 2.1)])), FadeIn(Dot(o, radius=.12, color=GRC)), FadeIn(T("North Pole on the map", -3.3, -2.75, TS, GRC))], rt=.6)
+        q = np.linspace(0, 5 * TAU, 500)
+        s = VMobject(color=VEC, stroke_width=5).set_points_as_corners([o + (.7 + 1.3 * x / q[-1]) * np.array([np.cos(x), np.sin(x), 0]) for x in q])
+        t.at("the pole wanders around", Create(s), rt=2.5)
+        t.at("by up to nine metres", FadeIn(T("up to 9 m", 3.4, .5, 48)))
+        t.at("called polar motion", FadeIn(T("polar motion", 3.4, 1.6, 54, VEC)))
+        t.at("you look it up in a table", FadeIn(T("measured, in a table", 3.4, -.6, 40, GREY_A)))
+
+    def p_honest_6(self, t):
+        g, ar = self.flow([("precession",), ("nutation",), ("turn of", "the Earth"), ("polar", "motion")], .5, [VEC, THC, GRC, RC], 2.35, 32)
+        for k in range(4):
+            g[k].move_to([-4.95 + 3.3 * k, .5, 0])
+        ar = VGroup(*[arrow2(g[k].get_right() + .08 * RIGHT, g[k + 1].get_left() + .08 * LEFT, WHITE) for k in range(3)])
+        self.show([HD("from the stars to the ground")], rt=.5)
+        self.lines(t, (("Precession", g[0]), ("nutation", VGroup(ar[0], g[1])), ("the turn of the Earth", VGroup(ar[1], g[2])), ("and polar motion", VGroup(ar[2], g[3]))), .5)
+        t.at("We keep only the turn", *[x for m in (g[0], g[1], g[3]) for x in (m[0].animate.set_stroke(opacity=.3), m[1].animate.set_opacity(.35))], FadeIn(T("we keep only this one", 1.65, -1.2, 40, GRC)))
+        t.at("with a mean angle", FadeIn(T("with the mean angle", 1.65, -1.9, 36, GREY_A)))
+
+    def p_honest_7(self, t):
+        self.show([FadeIn(T("How much does it cost us?", 0, 1.4, 48))], rt=.6)
+        t.at("in the frame of the year", FadeIn(T("position: frame of 2000", 0, .1, 42, VEC)))
+        t.at("in the year twenty twenty five", FadeIn(T("used in 2025", 0, -.9, 42, GRC)))
+
+    def p_honest_8(self, t):
+        self.show([FadeIn(tex(r"50'' \times 25 = 1250'' = 0.35^\circ", size=64).move_to([0, 1.2, 0]))], rt=.6)
+        t.at("At seven thousand kilometres", FadeIn(tex(r"0.35^\circ \text{ at } 7000\ \mathrm{km} \to 42\ \mathrm{km}", size=64, color=VEC).move_to([0, -.1, 0])))
+        t.at("a lot more than the other two", FadeIn(T("nutation: 17″    polar motion: below 1″", 0, -1.7, 38, GREY_A)))
+
+    def p_honest_9(self, t):
+        self.show([HD("is it good enough?")], rt=.5)
+        self.lines(t, (("for a curve on a map", T("learning, a line on a map: yes", 0, 1.0, 44, GREEN)), ("For a radar", T("tracking a real satellite: no", 0, -.1, 44, RED)), ("Then you take a tested library", T("then: a tested library with the full chain", 0, -1.4, 40, VEC))))
+
+    def p_honest_10(self, t):
+        self.show([HD("what our simple way leaves out")], rt=.5)
+        self.lines(t, (("leaves out precession", T("precession:  0.35° after 25 years", 0, .9, 46, VEC)), ("nutation", T("nutation:  up to 17″", 0, -.2, 42)), ("and polar motion", T("polar motion:  up to 9 m", 0, -1.3, 42))))
+
+    # ============================================================ 8 the Earth is not a ball
+    EO, EA, EB = np.array([-3.4, -.9, 0.0]), 2.75, 1.9               # the flat Earth of the pictures
+
+    def pt(self, u, h=0.0):
+        """A point of the ellipse (parameter u), moved up by h along the normal; and the direction up."""
+        n = unit(np.array([self.EB * np.cos(u), self.EA * np.sin(u), 0]))
+        return self.EO + np.array([self.EA * np.cos(u), self.EB * np.sin(u), 0]) + h * n, n
+
+    def flat(self, full=False, axes=True):
+        q = np.linspace(-.25 if not full else 0, PI + .25 if not full else TAU, 120)
+        P = [self.pt(u)[0] for u in q]
+        g = VGroup(Polygon(*P, color=LAND, fill_color=EARTH, fill_opacity=1, stroke_width=5))
+        if axes:
+            g.add(Line(self.EO + [-3.0, 0, 0], self.EO + [3.0, 0, 0], color=GREY_B, stroke_width=4), Line(self.EO + [0, -.4, 0], self.EO + [0, 3.0, 0], color=GREY_B, stroke_width=4))
+        for m in g:
             m.audit_ok = True
-        txt = "Time for a quick check. A Julian date ends in point five. What time of day is it?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(bar), FadeIn(lab0), FadeIn(lab1)], keep=[hd], rt=1.0)
-            self.seq(t, [([Create(mid_t), FadeIn(q5)], 1.2)])
-        self.wait(QPAUSE)
-        txt = "Midnight. A Julian day starts at noon, so point five falls at midnight."
-        with self.S(txt, cite="Vallado §3.5.1, pp. 182–183", tone="key") as t:
-            self.play(FadeOut(q5[1]), FadeIn(ans), FadeIn(moon), run_time=min(1.5, t.remaining))
+        return g
 
-    # ==================================================================
-    # 3 · The Earth's angle: GMST
-    # ==================================================================
-    def ch_gmst(self):
-        hd = self.heading("3 · The Earth's angle: GMST")
-        sun_c = np.array([-4.3, -1.45, 0])
-        sun = VGroup(Circle(radius=0.5, color=YELLOW, fill_color=YELLOW, fill_opacity=1, stroke_width=4).move_to(sun_c),
-                     Text("Sun", font_size=TX, color=YELLOW).next_to(sun_c, DOWN, buff=0.65))
-        sun[0].audit_ok = True
-        Ro = 4.4
-        a0, a1 = 18.0, 44.0                          # exaggerated: about 1 degree per day in reality
-        orb = ok(Arc(radius=Ro, start_angle=10 * D2R, angle=50 * D2R, arc_center=sun_c, color=GREY_B, stroke_width=4))
-        star_dir = a0                                 # the star lies far away along the first marker direction
-        E0 = sun_c + Ro * dirv(a0)
-        star = Star(n=5, outer_radius=0.3, inner_radius=0.13, color=WHITE, fill_opacity=1, stroke_width=4).move_to(
-            E0 + 5.2 * dirv(star_dir))
-        star_lab = Text("a far star", font_size=TS, color=WHITE).next_to(star, DOWN, buff=0.2)
-        pos = ValueTracker(a0)
-        spin = ValueTracker(a0)                       # direction of the marker on the Earth (deg)
+    U = 42 * D
 
-        def earth_now():
-            c = sun_c + Ro * dirv(pos.get_value())
-            g = VGroup(ok(Circle(radius=0.42, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=4).move_to(c)),
-                       ok(arrow2(c, c + 1.05 * dirv(spin.get_value()), GRW, 6, 0.2)))
-            return g
-        earth = always_redraw(earth_now)
-        ray0 = dashed(E0, E0 + 4.8 * dirv(star_dir), GREY_B)
-        txt = "How long does the Earth take to turn once?"
-        with self.S(txt, tone="question") as t:
-            self.swap([FadeIn(hd), FadeIn(sun), FadeIn(orb), FadeIn(star), FadeIn(star_lab)], rt=1.0)
-            self.add(earth)
-            self.seq(t, [(Create(ray0), 1.0)])
-        self.wait(PAUSE)
+    def p_shape_1(self, t):
+        v = self.v3(20, 25)
+        d = np.array([np.cos(48 * D) * np.cos(20 * D), np.cos(48 * D) * np.sin(20 * D), np.sin(48 * D)])
+        self.show([FadeIn(self.world(v.o, v.s, v, 0))], rt=.6)
+        t.at("a longitude and a height", FadeIn(Dot(v.p(d), radius=.13, color=VEC)))
+        t.at("The longitude is easy", FadeIn(self.merid(v, 0)), FadeIn(self.merid(v, 20 * D, VEC)), FadeIn(self.fan3(v, AX_, AY_, 20 * D, 1.01, THC, 10)), FadeIn(T("longitude: from Greenwich", 3.5, .8, 34, THC)))
+        t.at("But what is the latitude", FadeIn(T("latitude: ?", 3.5, -.5, 50, VEC)))
 
-        E1 = sun_c + Ro * dirv(a1)
-        ray1 = dashed(E1, E1 + 3.0 * dirv(star_dir), GREY_B)
-        sid = VGroup(Text("sidereal day: 23 h 56 min 4 s", font_size=TX, color=WHITE),
-                     Text("solar day: 24 h", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        sid.align_to([CX1 - 0.1, 0, 0], RIGHT).move_to([sid.get_center()[0], -1.5, 0])
-        txt = ("Against the stars, one turn takes twenty three hours, fifty six minutes and four seconds. That is a "
-               "sidereal day. A solar day is twenty four hours.")
-        with self.S(txt, cite="Vallado §3.5, p. 176, Fig. 3-21; §3.5.1, p. 180") as t:
-            T = self.sent_times(t, txt)
-            self.play(pos.animate.set_value(a1), spin.animate.set_value(a0 + 360), run_time=3.0, rate_func=smooth)
-            self.play(Create(ray1), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(sid[0]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(sid[1]), run_time=1.0)
+    def p_shape_2(self, t):
+        o = np.array([-3.3, -.4, 0])
+        self.show([FadeIn(self.world(o, 2.0, View(20, 0)))], rt=.6)
+        t.at("twenty one kilometres closer", FadeIn(self.span(o, o + [0, 2.0, 0], VEC)), FadeIn(self.span(o, o + [2.0, 0, 0], RC)), FadeIn(T("pole: 6357 km", 3.4, 1.5, 42, VEC)), FadeIn(T("equator: 6378 km", 3.4, .7, 42, RC)))
+        t.at("one part in three hundred", FadeIn(T("flat by 1 / 298", 3.4, -.4, 44)))
+        t.at("a ball of thirty centimetres", FadeIn(T("a ball of 30 cm: 0.5 mm", 3.4, -1.6, 38, GREY_A)))
 
-        extra = always_redraw(lambda: angle_arc(sun_c + Ro * dirv(a1), 0.8, a0, spin.get_value() - 360, RED, 6))
-        ex_lab = Text("extra turn: about 1° a day (drawn larger)", font_size=TS, color=RED)
-        ex_lab.align_to([CX1 - 0.1, 0, 0], RIGHT).move_to([ex_lab.get_center()[0], -2.75, 0])
-        txt = ("Why the difference? In one day, the Earth also moves about one degree along its orbit. So it must turn "
-               "almost one degree extra, to face away from the Sun again.")
-        with self.S(txt, cite="Vallado §3.5, p. 176") as t:
-            T = self.sent_times(t, txt)
-            self.add(extra)
-            self.at(t, T[1][0])
-            self.play(Indicate(orb, color=WHITE), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(spin.animate.set_value(a1 + 360), FadeIn(ex_lab), run_time=2.0)
+    def p_shape_3(self, t):
+        self.show([FadeIn(self.flat(True)), FadeIn(T("drawn far too flat", -3.4, 2.4, TS, GREY_B))], rt=.6)
+        t.at("an ellipsoid", FadeIn(T("ellipsoid", 3.5, 1.4, 50)))
+        t.at("W G S eighty four", FadeIn(T("WGS-84", 3.5, .3, 60, VEC)))
+        t.at("G P S uses it too", FadeIn(T("a = 6378.137 km", 3.5, -.8, 38, GREY_A)), FadeIn(T("b = 6356.752 km", 3.5, -1.4, 38, GREY_A)))
 
-        # GMST definition
-        th = 55.0
-        pic = self.top_view(th, eci=True)
-        arc = angle_arc(self.EC, 1.25, 0, th, GRW)
-        thl = place_label(MathTex(r"\theta_{\mathrm{GMST}}", font_size=MS, color=GRW), self.EC + self.ER * dirv(22),
-                          dirv(22), 0.15)
-        gwl = Text("Greenwich", font_size=TS, color=GRW).move_to(self.EC + (self.ER + 0.35) * dirv(th) + 1.0 * RIGHT
-                                                                + 0.15 * UP)
-        eq_l = VGroup(Text("from: ECI x axis,", font_size=TS, color=ECI_C), Text("the mean vernal equinox", font_size=TS, color=ECI_C),
-                      Text("to: the Greenwich meridian", font_size=TS, color=GRW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(eq_l, RBOX[1] - RBOX[0] - 0.4)
-        eq_l.move_to([RX, 0.6, 0])
-        top_note = Text("seen from above the north pole", font_size=TS, color=GREY_B).move_to([LX + 0.2, -2.75, 0])
-        txt = ("This angle has a name. Greenwich mean sidereal time is the angle from the ECI x axis, the mean vernal "
-               "equinox, to the Greenwich meridian.")
-        with self.S(txt, cite="Vallado §3.5.2, pp. 184–186; M&C §2.6.3, p. 32") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pic), FadeIn(top_note)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(arc), FadeIn(thl), FadeIn(gwl), run_time=1.5)
-            self.play(FadeIn(eq_l), run_time=1.2)
+    def place(self):
+        return Dot(self.pt(self.U)[0], radius=.13, color=VEC)
 
-        g1 = MathTex(r"\theta_{\mathrm{GMST}} = 67\,310.548\,41\ \mathrm s", font_size=MS)
-        g2 = MathTex(r"+\,(876\,600\cdot 3600 + 8\,640\,184.812\,866)\ \mathrm s\ \, T_{UT1}", font_size=MS)
-        g3 = MathTex(r"+\,0.093\,104\ \mathrm s\ \, T_{UT1}^2 \;-\; 6.2\times10^{-6}\ \mathrm s\ \, T_{UT1}^3", font_size=MS)
-        gm = VGroup(g1, g2, g3).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        g2.shift(0.6 * RIGHT)
-        g3.shift(0.6 * RIGHT)
-        self.fitw(gm, CX1 - CX0 - 0.4)
-        gm.move_to([0, 1.2, 0])
-        red = VGroup(Text("1 · reduce to one day: mod 86 400 s", font_size=TX),
-                     Text("2 · divide by 240 to get degrees", font_size=TX)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        red.move_to([0, -1.65, 0])
-        txt = ("Vallado gives it as one cubic polynomial in T, in centuries of UT one. The result is in seconds. Reduce it "
-               "to one day, eighty six thousand four hundred seconds. Then divide by two hundred forty to get degrees.")
-        with self.S(txt, cite="Vallado §3.5.2, p. 188, Eq. (3-47); M&C §2.6.3, p. 34") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(gm)], keep=[hd], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(red[0], shift=0.2 * RIGHT), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(red[1], shift=0.2 * RIGHT), run_time=1.0)
+    def arcat(self, c, r, a, color, s):
+        return VGroup(VMobject(color=color, stroke_width=7).set_points_as_corners([pol(c, r, x) for x in np.linspace(0, a, 30)]), tex(s, size=50, color=color).move_to(pol(c, r + .32, a / 2)))
 
-        t0 = MathTex(r"T_{UT1} = 0", font_size=MT, color=YELLOW).move_to([4.6, -0.3, 0])
-        txt = "Take T equal to zero. What is left of the formula?"
-        with self.S(txt, tone="question") as t:
-            self.play(FadeIn(t0), run_time=min(1.0, t.remaining))
-        self.wait(PAUSE)
+    def centric(self):
+        p = self.pt(self.U)[0]
+        a = np.arctan2(*(p - self.EO)[1::-1])
+        return VGroup(Line(self.EO, p, color=RC, stroke_width=7), self.arcat(self.EO, .8, a, RC, r"\phi'"))
 
-        res = MathTex(r"67\,310.548\ \mathrm s \;\to\; " + f"{TH0:.2f}" + r"^\circ", font_size=MT, color=YELLOW)
-        res.move_to([0, -0.3, 0]).align_to([CX0 + 0.4, 0, 0], LEFT)
-        txt = ("Only the first term. Sixty seven thousand three hundred ten seconds, which is two hundred eighty point "
-               "four six degrees.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(g2.animate.set_opacity(0.25), g3.animate.set_opacity(0.25), FadeOut(red), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Write(res), run_time=1.5)
+    def detic(self, out=1.0):
+        p, n = self.pt(self.U)
+        x = p[0] - (p[1] - self.EO[1]) / n[1] * n[0]                  # where the normal meets the equator
+        return VGroup(Line([x, self.EO[1], 0], p + out * n, color=VEC, stroke_width=7), self.arcat((x, self.EO[1]), .55, np.arctan2(n[1], n[0]), VEC, r"\phi"))
 
-        # one solar day later
-        rot = ValueTracker(TH0)
-        c = self.EC
-        live = always_redraw(lambda: VGroup(earth_disc(c, self.ER), gw_line(c, self.ER, rot.get_value())))
-        ax_i = VGroup(axis(c, self.ER + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, self.ER + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
-        n0 = MathTex(r"T = 0:\ \ " + f"{TH0:.2f}" + r"^\circ", font_size=MS)
-        n1 = MathTex(r"T = 1/36\,525:\ \ " + f"{TH1:.2f}" + r"^\circ", font_size=MS, color=YELLOW)
-        n2 = MathTex(r"\text{turned } " + f"{TURN:.2f}" + r"^\circ", font_size=MS, color=YELLOW)
-        nn = VGroup(n0, n1, n2).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([RX + 0.2, 0.4, 0])
-        txt = ("Now add one solar day. Let's compute it. The angle becomes two hundred eighty one point four five degrees.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(live), FadeIn(ax_i), FadeIn(n0)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(rot.animate.set_value(TH0 + TURN), run_time=3.0, rate_func=smooth)
-            self.at(t, T[2][0])
-            self.play(FadeIn(n1), run_time=1.0)
+    def p_shape_4(self, t):
+        self.show([FadeIn(self.flat()), FadeIn(T("drawn far too flat", -3.4, 2.55, TS, GREY_B))], rt=.6)
+        t.at("Take a place on the ground", FadeIn(self.place()))
+        c = self.centric()
+        t.at("You can draw a line", Create(c[0]))
+        t.at("The angle of this line", FadeIn(c[1]))
+        t.at("the geocentric latitude", FadeIn(T("geocentric latitude", 3.6, .8, 44, RC)), FadeIn(T("line from the centre", 3.6, .1, 36, GREY_A)))
 
-        with self.key_after(t, "In one solar day, the Earth turns once, plus almost one degree.",
-                            cite="Vallado §3.5, p. 176") as t:
-            self.play(FadeIn(n2), run_time=min(1.2, t.remaining))
+    def p_shape_5(self, t):
+        self.show([FadeIn(self.flat()), FadeIn(self.place()), FadeIn(T("drawn far too flat", -3.4, 2.55, TS, GREY_B))], rt=.6)
+        p, n = self.pt(self.U)
+        q = np.array([-n[1], n[0], 0])
+        d = self.detic()
+        t.at("stand at this place", FadeIn(Line(p - 1.0 * q, p + 1.0 * q, color=GREY_A, stroke_width=5)), FadeIn(self.man(p, np.arctan2(n[1], n[0]), 1.1)))
+        t.at("at a right angle to the ground", Create(d[0]))
+        t.at("it misses the centre", FadeIn(Dot(self.EO, radius=.11, color=RC)))
+        t.at("Its angle above the equator", FadeIn(d[1]))
+        t.at("the geodetic latitude", FadeIn(T("geodetic latitude", 3.6, .8, 44, VEC)), FadeIn(T("straight up", 3.6, .1, 36, GREY_A)))
 
-    # ==================================================================
-    # 4 · From ECI to ECEF
-    # ==================================================================
-    def ch_ecef(self):
-        hd = self.heading("4 · From ECI to ECEF")
-        c = self.EC
-        rot = ValueTracker(30.0)
-        eci = VGroup(axis(c, self.ER + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, self.ER + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
+    def both(self):
+        return VGroup(self.flat(), self.centric(), self.detic(), self.place())
 
-        def ecef_now():
-            th = rot.get_value()
-            return VGroup(earth_disc(c, self.ER), gw_line(c, self.ER, th),
-                          axis(c, self.ER + 0.45, th, ECEF_C, r"\hat{\mathbf x}", gap=0.08),
-                          axis(c, self.ER + 0.45, th + 90, ECEF_C, r"\hat{\mathbf y}", gap=0.08))
-        live = always_redraw(ecef_now)
-        lg = VGroup(Text("ECI: axes do not rotate", font_size=TX, color=ECI_C),
-                    Text("ECEF: x to Greenwich,", font_size=TX, color=ECEF_C),
-                    Text("turns with the Earth", font_size=TX, color=ECEF_C),
-                    Text("both: z to the north pole", font_size=TX, color=WHITE)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(lg, RBOX[1] - RBOX[0] - 0.4)
-        lg.move_to([RX, 0.9, 0])
-        txt = ("ECI has its origin at the Earth's centre, and axes that do not rotate. Its z axis points north. ECEF shares "
-               "the origin and the z axis. But its x axis passes through Greenwich, and it turns with the Earth.")
-        with self.S(txt, cite="Vallado §3.3.2, pp. 151–153; M&C §2.6.3, p. 32") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(live), FadeIn(eci), FadeIn(lg[0])], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(lg[3]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(lg[1]), FadeIn(lg[2]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(rot.animate.set_value(TH0), run_time=max(1.5, min(4.0, t.remaining - 0.3)), rate_func=smooth)
+    def p_shape_6(self, t):
+        self.show([FadeIn(VGroup(self.flat(), self.centric()[0], self.detic()[0], self.place()))], rt=.6)
+        t.at("in your phone", FadeIn(T("Which one is on the map?", 3.5, .4, 36)))
 
-        fr = MathTex(r"\mathbf r_{ECEF} = R_3(\theta_{\mathrm{GMST}})\,\mathbf r_{ECI}", font_size=MS)
-        mat = MathTex(r"R_3(\theta) = \left[\begin{array}{rrr} \cos\theta & \sin\theta & 0 \\ -\sin\theta & \cos\theta & 0"
-                      r"\\ 0 & 0 & 1\end{array}\right]", font_size=MS)
-        grp = VGroup(fr, mat).arrange(DOWN, buff=0.5)
-        self.fitw(grp, RBOX[1] - RBOX[0] - 0.15)
-        grp.move_to([RX + 0.1, 0.2, 0])
-        txt = ("So one rotation about z, by the GMST angle, connects the two. It is the passive R three from Module one.")
-        with self.S(txt, cite="M&C §2.6.3, p. 32, Eq. (2.67)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(fr)], keep=[hd, live, eci], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(mat), run_time=1.2)
+    def p_shape_7(self, t):
+        self.show([FadeIn(VGroup(self.flat(), self.detic(), self.place())), FadeIn(T("geodetic", 3.6, 1.1, 54, VEC))], rt=.6)
+        t.at("up is what counts", FadeIn(T("up is what counts", 3.6, 0, 42)))
 
-        # worked example at T = 0
-        s = (self.ER + 0.3) / R_ECI[0]               # sketch scale: 7000 km drawn just outside the rim
-        P = c + s * R_ECI[0] * RIGHT
-        sat = Dot(P, radius=0.13, color=WHITE)
-        sat_l = MathTex(r"\mathbf r", font_size=MS, color=WHITE).next_to(P, DOWN, buff=0.25)
-        fx = c + s * R_ECEF[0] * dirv(TH0)
-        proj = VGroup(dashed(fx, P, ECEF_C))          # parallel to ECEF y, from the ECEF x component to r
-        cv_i = MathTex(r"\mathbf r_{ECI} = \left[\begin{array}{r} 7000.0 \\ 0.0 \\ 0.0 \end{array}\right]", font_size=MS)
-        cv_e = MathTex(r"\mathbf r_{ECEF} = \left[\begin{array}{r}" + r" \\ ".join(f"{v:.1f}" for v in R_ECEF + 0.0)
-                       + r"\end{array}\right]", font_size=MS, color=YELLOW)
-        km = Text("km", font_size=TX, color=GREY_B)
-        cvs = VGroup(cv_i, cv_e).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
-        self.fitw(cvs, RBOX[1] - RBOX[0] - 0.9)
-        cvs.move_to([RX - 0.2, 0.0, 0])
-        km.next_to(cv_e, RIGHT, buff=0.25)
-        txt = ("Let's compute it, at T equal to zero. A satellite sits seven thousand kilometres out, on the ECI x axis. "
-               "In ECEF, most of it now lies along y. The point did not move. The Earth turned under it, so the same point "
-               "has new numbers.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(cv_i), FadeIn(sat), FadeIn(sat_l)], keep=[hd, live, eci], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(proj), FadeIn(cv_e), FadeIn(km), run_time=2.0)
-            self.at(t, T[3][0])
-            self.play(Indicate(sat, color=WHITE, scale_factor=1.6), run_time=1.2)
+    def p_shape_8(self, t):
+        ax, P = self.chart((-5.6, -2.1), 6.4, 4.0, (0, 90), (0, .22), "latitude", "geodetic − geocentric")
+        tk = VGroup(*[txt(f"{x}°", 30, GREY_B).move_to(P(x, 0) + [0, -.8 if x == 90 else -.35, 0]) for x in (0, 45)])
+        c = self.curve(P, LAT_D[::9], DLAT[::9], VEC)
+        self.show([FadeIn(ax), FadeIn(tk)], rt=.6)
+        t.at("At the equator and at the poles", Create(c), rt=1.5)
+        k = DLAT.argmax()
+        t.at("a fifth of a degree", FadeIn(Dot(P(LAT_D[k], DLAT[k]), radius=.12, color=RED)), FadeIn(T("0.19°", 4.1, 1.2, 60, RED)))
+        t.at("about twenty kilometres", FadeIn(T("about 20 km", 4.1, .1, 46)))
+        t.at("in the wrong town", FadeIn(T("the wrong town", 4.1, -.9, 38, GREY_A)))
 
-        # what the simple model leaves out: Vallado Eq. (3-57), Fig. 3-26
-        chain = MathTex(r"\mathbf r_{GCRF} =", r"[P]", r"\,[N]", r"\,[R]", r"\,[W]", r"\ \mathbf r_{ITRF}", font_size=MT)
-        chain.move_to([0, 1.9, 0])
-        names = VGroup(Text("precession", font_size=TS), Text("nutation", font_size=TS),
-                       Text("sidereal rotation", font_size=TS, color=YELLOW), Text("polar motion", font_size=TS))
-        names.arrange(RIGHT, buff=0.6).move_to([0, -0.2, 0])
-        self.fitw(names, CX1 - CX0 - 0.3)
-        leads = VGroup(*[ok(Line(chain[k + 1].get_bottom() + 0.1 * DOWN, names[k].get_top() + 0.1 * UP,
-                                 color=YELLOW if k == 2 else GREY_B, stroke_width=4)) for k in range(4)])
-        keep_box = SurroundingRectangle(chain[3], color=YELLOW, buff=0.08, stroke_width=4)
-        ours = Text("we keep a simplified [R]: the mean angle GMST", font_size=TS, color=YELLOW).move_to([0, -1.4, 0])
-        txt = ("This simple model leaves things out. The full chain has four rotations. Precession, nutation, sidereal "
-               "rotation and polar motion. We keep only a simplified sidereal rotation, by the mean angle GMST.")
-        with self.S(txt, cite="Vallado §3.7, p. 204, Eq. (3-57); p. 208, Fig. 3-26") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(chain)], keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(LaggedStart(*[FadeIn(VGroup(l_, n_)) for l_, n_ in zip(leads, names)], lag_ratio=0.4), run_time=2.0)
-            self.at(t, T[3][0])
-            self.play(Create(keep_box), FadeIn(ours), run_time=1.0)
+    def nline(self, h=1.0, lab=True):
+        """From the axis of the Earth along the normal: N, and h beyond the ground."""
+        p, n = self.pt(self.U)
+        a = p - (p[0] - self.EO[0]) / n[0] * n
+        g = VGroup(Line(a, p, color=THC, stroke_width=8), Line(p, p + h * n, color=RC, stroke_width=8), Dot(a, radius=.1, color=THC), Dot(p, radius=.12, color=VEC), sat(p + h * n, 1.1, .4))
+        m = np.array([-n[1], n[0], 0])
+        return g, tex("N", size=60, color=THC).move_to((a + p) / 2 + .4 * m + .55 * n), tex("h", size=60, color=RC).move_to(p + .5 * h * n + .38 * m), a, p + h * n
 
-        # side-view sketch: precession cone, nutation wobble, polar motion
-        sc = np.array([-3.6, -1.2, 0])
-        earth_s = ok(Circle(radius=1.1, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=4).move_to(sc))
-        tilt = 23.5
-        top = sc + 2.3 * dirv(90 - tilt)
-        axis_l = ok(Line(sc - 1.3 * dirv(90 - tilt), top, color=WHITE, stroke_width=5))
-        cone_c = sc + 2.3 * np.cos(tilt * D2R) * UP
-        rr = 2.3 * np.sin(tilt * D2R)
-        cone = ok(Ellipse(width=2 * rr, height=0.45, color=YELLOW, stroke_width=5).move_to(cone_c))
-        wob = polyline([cone_c + np.array([rr * np.cos(u), 0.225 * np.sin(u), 0]) +
-                        0.09 * np.array([np.cos(u * 18), np.sin(u * 18), 0]) for u in np.linspace(0.3, 1.7, 120)], RED, 4)
-        cap = Text("sketch, angles drawn larger", font_size=TS, color=GREY_B).move_to([-3.6, -2.85, 0])
-        items = VGroup(
-            VGroup(Text("precession", font_size=TX, color=YELLOW), MathTex(r"\approx 50''\ \text{per year}", font_size=MS)),
-            VGroup(Text("nutation", font_size=TX, color=RED), MathTex(r"\text{up to} \approx 17''", font_size=MS)),
-            VGroup(Text("polar motion", font_size=TX, color=WHITE), MathTex(r"\text{tenths of }1''", font_size=MS)),
-            VGroup(MathTex(r"0.1'' \approx 3\ \mathrm m \text{ on the ground}", font_size=MS, color=GREY_B)))
-        for it in items:
-            it.arrange(RIGHT, buff=0.35)
-        items.arrange(DOWN, aligned_edge=LEFT, buff=0.42)
-        self.fitw(items, RBOX[1] - RBOX[0] - 0.4)
-        items.move_to([RX, 0.4, 0])
-        txt = ("The Earth's axis precesses, about fifty arcseconds a year. Nutation adds wobbles of up to about seventeen "
-               "arcseconds. And the pole wanders on the crust by a few tenths of an arcsecond. A tenth is about three "
-               "metres on the ground.")
-        with self.S(txt, cite="Vallado §3.7, p. 206 (precession), p. 207 (nutation), p. 209, Table 3-5 (polar motion)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(earth_s), FadeIn(axis_l), FadeIn(cap)], keep=[hd], rt=1.0)
-            self.play(Create(cone), FadeIn(items[0]), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Create(wob), FadeIn(items[1]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(items[2]), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(items[3]), run_time=1.0)
+    def under(self):
+        """The part of the Earth that the N line needs below the equator."""
+        g = self.flat(True)
+        g[2].put_start_and_end_on(self.EO + [0, -2.0, 0], self.EO + [0, 3.0, 0])
+        return g
 
-        q = VGroup(Text("J2000 positions,", font_size=TX, color=YELLOW),
-                   Text("25 years later?", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        q.move_to([RX, -2.45, 0])
-        txt = "Use this model on J two thousand positions, twenty five years later. How far off is a low orbit?"
-        with self.S(txt, tone="question") as t:
-            self.play(items.animate.shift(0.5 * UP), FadeIn(q), run_time=min(1.2, t.remaining))
-        self.wait(PAUSE)
+    def p_shape_9(self, t):
+        g, N, h, a, s = self.nline()
+        self.show([FadeIn(self.under()), FadeIn(g[3])], rt=.6)
+        t.at("It starts at the axis", FadeIn(g[2]), Create(g[0]))
+        t.at("is called N", FadeIn(N), FadeIn(tex(r"N = \frac{a}{\sqrt{1 - e^2\sin^2\phi}}", size=58, color=THC).move_to([3.7, 1.2, 0])))
+        t.at("At the equator", FadeIn(T("equator: N = a", 3.7, -.1, 38)))
+        t.at("Toward the poles", FadeIn(T("poles: 21 km longer", 3.7, -.8, 38)))
+        t.at("And then we go on", Create(g[1]), FadeIn(g[4]))
+        t.at("That's the height", FadeIn(h), FadeIn(T("then the height h", 3.7, -1.9, 38, RC)))
 
-        p1 = MathTex(r"50'' \times 25 \approx " + f"{PREC_DEG:.2f}" + r"^\circ", font_size=MS, color=YELLOW)
-        p2 = MathTex(f"{PREC_DEG:.2f}" + r"^\circ \text{ at } 7000\ \mathrm{km} \approx " + f"{PREC_KM:.0f}" + r"\ \mathrm{km}",
-                     font_size=MS, color=YELLOW)
-        pp = VGroup(p1, p2).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.1, 0.1, 0])
-        self.fitw(pp, RBOX[1] - RBOX[0] - 0.1)
-        txt = ("Let's compute it. Fifty arcseconds a year, for twenty five years, is about zero point three five degrees. "
-               "At seven thousand kilometres, that is about forty two kilometres. Fine for learning. Highly accurate "
-               "work needs the full chain.")
-        with self.S(txt, cite="Vallado §3.7, p. 205 (highly accurate work)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(items), FadeOut(q), FadeIn(p1), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(p2), run_time=1.2)
+    def p_shape_10(self, t):
+        g, N, h, a, s = self.nline()
+        self.show([FadeIn(self.under()), FadeIn(g), FadeIn(N), FadeIn(h)], rt=.6)
+        t.at("Its shadow on the plane", FadeIn(DashedLine(s, [s[0], self.EO[1], 0], color=GREY_A, stroke_width=4)), FadeIn(Line(self.EO, [s[0], self.EO[1], 0], color=VC, stroke_width=10)), FadeIn(tex(r"(N + h)\cos\phi", size=58, color=VC).move_to([3.9, 1.5, 0])))
+        t.at("splits into x and y", FadeIn(tex(r"x = (N + h)\cos\phi\cos\lambda", size=50).move_to([3.7, .2, 0])), FadeIn(tex(r"y = (N + h)\cos\phi\sin\lambda", size=50).move_to([3.7, -.7, 0])), FadeIn(T("λ: longitude", 3.7, -1.7, 34, GREY_A)))
 
-        # velocity: transport theorem
-        pic = VGroup(earth_disc(c, self.ER), gw_line(c, self.ER, 0.0),
-                     axis(c, self.ER + 1.15, 0, ECI_C, r"\hat{\mathbf x}"), axis(c, self.ER + 0.95, 90, ECI_C, r"\hat{\mathbf y}"))
-        pt = Dot(c + self.ER * RIGHT, radius=0.13, color=WHITE)
-        wz = out_sym(c + np.array([-1.6, 1.35, 0]), color=ECEF_C)
-        wl = MathTex(r"\boldsymbol\omega_\oplus", font_size=MS, color=ECEF_C).next_to(wz, LEFT, buff=0.12)
-        tv = MathTex(r"\mathbf v_{ECI} = \mathbf v_{ECEF} + \boldsymbol\omega_\oplus \times \mathbf r", font_size=MT)
-        tv.move_to([RX + 0.1, 1.5, 0])
-        self.fitw(tv, RBOX[1] - RBOX[0] - 0.1)
-        txt = "One more trap. Velocity is not only rotated. ECEF turns at omega, so you add omega cross r."
-        with self.S(txt, cite="Vallado §3.4.2, p. 167, Eq. (3-25); §3.2, p. 132") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pic), FadeIn(wz), FadeIn(wl)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Write(tv), run_time=1.5)
+    def p_shape_11(self, t):
+        g, N, h, a, s = self.nline()
+        self.show([FadeIn(self.under()), FadeIn(g), FadeIn(tex(r"z = \ ?", size=80, color=VEC).move_to([3.7, 1.3, 0]))], rt=.6)
+        t.at("doesn't start in the centre", FadeIn(Dot(self.EO, radius=.13, color=RED)), Indicate(g[2], color=THC, scale_factor=1.6))
+        t.at("derivation D eight", FadeIn(T("derivation D8", 3.7, -.1, 48)))
+        t.at("A drawing of the ellipse", FadeIn(T("a drawing is enough", 3.7, -1.2, 38, GREY_A)))
 
-        qtxt = VGroup(Text("a point at rest", font_size=TX, color=WHITE),
-                      Text("on the equator", font_size=TX, color=WHITE)).arrange(DOWN, buff=0.2)
-        qtxt.move_to([RX, 0.2, 0])
-        txt = "Time for a quick check. A point rests on the equator. How fast does it move in ECI?"
-        with self.S(txt, tone="question") as t:
-            self.play(FadeIn(pt), FadeIn(qtxt), run_time=min(1.2, t.remaining))
-        self.wait(QPAUSE)
+    def p_shape_12(self, t):
+        self.show([HD("the way back")], rt=.5)
+        t.at("you want the latitude", FadeIn(tex(r"x,\ y,\ z\ \longrightarrow\ \phi,\ \lambda,\ h", size=64).move_to([0, 1.2, 0])))
+        t.at("But N depends on the latitude", FadeIn(tex(r"\phi \text{ needs } N, \quad N \text{ needs } \phi", size=56, color=THC).move_to([0, .1, 0])))
+        g, ar = self.flow([("guess",), ("improve",), ("repeat",)], -1.6, [WHITE, VEC, RC], 2.8, 38)
+        t.at("You guess", LaggedStart(FadeIn(g[0]), FadeIn(ar[0]), FadeIn(g[1]), FadeIn(ar[1]), FadeIn(g[2]), lag_ratio=.3), rt=2)
 
-        varr = ok(arrow2(pt.get_center(), pt.get_center() + 1.6 * UP, VC, 7, 0.26))
-        vl = MathTex(r"\omega_\oplus R_\oplus", font_size=MS, color=VC).next_to(varr.get_end(), RIGHT, buff=0.15)
-        a1_ = MathTex(r"\mathbf v_{ECEF} = 0", font_size=MS).move_to([RX + 0.1, -0.85, 0])
-        a2_ = MathTex(r"|\mathbf v_{ECI}| = \omega_\oplus R_\oplus \approx " + f"{V_EQ:.3f}" + r"\ \mathrm{km/s}",
-                      font_size=MS, color=VC).move_to([RX + 0.1, -1.85, 0])
-        self.fitw(a2_, RBOX[1] - RBOX[0] - 0.1)
-        txt = ("In ECEF, its velocity is zero. In ECI, it moves at omega times the radius, about zero point four seven "
-               "kilometres per second.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(a1_), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(GrowArrow(varr), FadeIn(vl), FadeIn(a2_), run_time=1.5)
+    def p_shape_13(self, t):
+        self.show([FadeIn(self.flat()), FadeIn(Dot(self.EO + [0, self.EB, 0], radius=.15, color=RED)), FadeIn(T("the pole", 3.6, 1.6, 46, RED))], rt=.6)
+        t.at("x and y are zero", FadeIn(tex(r"x = y = 0,\quad \cos\phi = 0", size=54).move_to([3.6, .5, 0])))
+        t.at("divides by it falls over", FadeIn(tex(r"\frac{\ \cdots\ }{\cos\phi}", size=64, color=RED).move_to([3.6, -.8, 0])))
+        t.at("So test it there", FadeIn(T("test it there", 3.6, -2.1, 42, VEC)))
 
-        with self.key_after(t, "Positions take one rotation by GMST. Velocities also need omega cross r.",
-                            cite="M&C §2.6.3, p. 32, Eq. (2.67); Vallado §3.4.2, p. 167, Eq. (3-25)") as t:
-            self.play(Indicate(tv, color=YELLOW, scale_factor=1.05), run_time=min(1.5, t.remaining))
+    def p_shape_14(self, t):
+        self.show([FadeIn(self.both())], rt=.6)
+        t.at("It's the angle of the line", FadeIn(T("map: geodetic", 3.6, .9, 46, VEC)), FadeIn(T("right angle to the ground", 3.6, .2, 36)))
+        t.at("not the angle of the line", FadeIn(T("not from the centre", 3.6, -1.0, 40, RC)))
 
-    # ==================================================================
-    # 5 · Latitude on an ellipsoid
-    # ==================================================================
-    def ch_geodetic(self):
-        hd = self.heading("5 · Latitude on an ellipsoid")
-        c = np.array([LX + 0.1, -0.45, 0])
-        a_, b_ = 3.0, 2.05                              # drawn ellipse: flattening exaggerated
-        ell = ok(Ellipse(width=2 * a_, height=2 * b_, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=5).move_to(c))
-        eqx = dashed(c + (a_ + 0.15) * LEFT, c + (a_ + 0.15) * RIGHT, GREY_B)
-        zax = dashed(c + (b_ + 0.08) * DOWN, c + (b_ + 0.25) * UP, GREY_B)
-        al = VGroup(ok(Line(c, c + a_ * LEFT, color=WHITE, stroke_width=5)),
-                    MathTex("a", font_size=MS).move_to(c + 1.5 * LEFT + 0.3 * UP))
-        bl = VGroup(ok(Line(c, c + b_ * DOWN, color=WHITE, stroke_width=5)),
-                    MathTex("b", font_size=MS).move_to(c + 1.0 * DOWN + 0.3 * LEFT))
-        cap = Text("flattening drawn much larger", font_size=TS, color=GREY_B).move_to([LX + 0.1, -2.85, 0])
-        nums = VGroup(MathTex(r"a = " + f"{A_WGS:.3f}" + r"\ \mathrm{km}", font_size=MS),
-                      MathTex(r"b = " + f"{B_WGS:.3f}" + r"\ \mathrm{km}", font_size=MS),
-                      MathTex(r"f = \frac{a-b}{a} \approx \frac{1}{" + f"{1 / F_WGS:.3f}" + "}", font_size=MS),
-                      MathTex(r"e^2 = f\,(2 - f)", font_size=MS)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        nums.move_to([RX + 0.3, 0.3, 0])
-        wgs = Text("WGS-84", font_size=TX, color=YELLOW).next_to(nums, UP, buff=0.4)
-        txt = ("The Earth is close to an ellipsoid. WGS eighty four puts the equatorial radius at six thousand three "
-               "hundred seventy eight point one three seven kilometres. The polar radius is about twenty one kilometres "
-               "shorter.")
-        with self.S(txt, cite="M&C §2.6.3, p. 34, Eqs. (2.71), (2.72)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(ell), FadeIn(eqx), FadeIn(zax), FadeIn(cap)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(wgs), Create(al[0]), FadeIn(al[1]), FadeIn(nums[0]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(bl[0]), FadeIn(bl[1]), FadeIn(nums[1]), run_time=1.2)
-            self.play(FadeIn(nums[2]), FadeIn(nums[3]), run_time=1.2)
+    # ============================================================ 9 axes that fly along
+    LO = On(Conic(11200, .6), (-2.9, -.7), 1.0 / 9000)
+    RCOL, ICOL, CCOL = RC, VC, HC
 
-        phi = 48.0
-        sx, sz = surface_point(phi * D2R, a_, b_)
-        P = c + np.array([sx, sz, 0])
-        gc = np.degrees(np.arctan2(sz, sx))
-        foot = c + np.array([0, sz - sx * np.tan(phi * D2R), 0])            # where the normal meets the z axis
-        eq_hit = c + np.array([sx - sz / np.tan(phi * D2R), 0, 0])         # where the normal meets the equator
-        nrm = VGroup(ok(Line(eq_hit, P + 0.9 * dirv(phi), color=YELLOW, stroke_width=6)))
-        rad = ok(Line(c, P, color=WHITE, stroke_width=6))
-        Pd = Dot(P, radius=0.12, color=WHITE)
-        a_gd = angle_arc(eq_hit, 0.7, 0, phi, YELLOW, 6)
-        a_gc = angle_arc(c, 1.25, 0, gc, WHITE, 6)
-        l_gd = MathTex(r"\phi", font_size=MS, color=YELLOW).move_to(eq_hit + 1.0 * dirv(phi / 2) + 0.05 * RIGHT)
-        l_gc = MathTex(r"\phi'", font_size=MS, color=WHITE).move_to(c + 1.3 * dirv(gc + 18))
-        defs = VGroup(Text("geocentric φ′: angle of r", font_size=TS, color=WHITE),
-                      Text("geodetic φ: normal's angle", font_size=TS, color=YELLOW),
-                      Text("most maps: geodetic", font_size=TS, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        self.fitw(defs, RBOX[1] - RBOX[0] - 0.4)
-        defs.move_to([RX, 0.3, 0])
-        txt = ("That creates two latitudes. Geocentric latitude is the angle of the position vector. Geodetic latitude is "
-               "the angle of the normal to the ellipsoid, very close to the local vertical. Most maps use geodetic latitude.")
-        with self.S(txt, cite="M&C §2.6.3, p. 34; Vallado §3.2.2, p. 134") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(Pd)], keep=[hd, ell, eqx, zax, cap], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(rad), Create(a_gc), FadeIn(l_gc), FadeIn(defs[0]), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(nrm), Create(a_gd), FadeIn(l_gd), FadeIn(defs[1]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(defs[2]), run_time=1.0)
+    def p_local_1(self, t):
+        self.show([FadeIn(sat([-4.2, -.6, 0], 2.0)), FadeIn(T("you", -4.2, -1.4, 38))], rt=.6)
+        t.at("to a space station", FadeIn(VGroup(*[Rectangle(width=.5, height=1.5, color=PANEL, fill_color=PANEL, fill_opacity=1).move_to([3.4 + x, .9, 0]) for x in (-1.6, -.95, .95, 1.6)], Rectangle(width=2.2, height=.36, color=GREY_A, fill_color=GREY_C, fill_opacity=1).move_to([3.4, .9, 0]))), FadeIn(T("station", 3.4, -.3, 38)))
+        t.at("three big numbers", FadeIn(tex(r"\mathbf r_I = \begin{bmatrix}-2143.7\\ 5871.2\\ 2608.9\end{bmatrix}\ \mathrm{km}", size=50, color=VEC).move_to([0, -2.0, 0])))
 
-        txt = "On the real Earth, how big is the difference?"
-        with self.S(txt, tone="question") as t:
-            self.play(Indicate(VGroup(l_gd, l_gc), color=YELLOW), run_time=min(1.2, t.remaining))
-        self.wait(PAUSE)
+    def p_local_2(self, t):
+        self.show([FadeIn(sat([-4.2, -.9, 0], 2.0)), FadeIn(Dot([3.0, .6, 0], radius=.18, color=VEC))], rt=.5)
+        t.at("two kilometres ahead", FadeIn(self.span([-4.2, -.9], [3.0, -.9], VC, "2 km ahead", .0, 42, -1)))
+        t.at("five hundred metres above", FadeIn(self.span([3.0, -.9], [3.0, .6], RC, "500 m above", .0, 34, -1)))
+        t.at("a frame that flies along", FadeIn(T("a frame that flies along", 0, 2.2, 42, VEC)))
 
-        # plot of phi - phi' on WGS-84 (computed numerically above)
-        ox, oy, wx, hy = 0.9, -2.2, 5.2, 3.6
-        X = lambda p: ox + p / 90 * wx
-        Y = lambda d: oy + d / 0.2 * hy
-        axes = VGroup(ok(Line([X(0), Y(0), 0], [X(90), Y(0), 0], color=GREY_B, stroke_width=4)),
-                      ok(Line([X(0), Y(0), 0], [X(0), Y(0.205), 0], color=GREY_B, stroke_width=4)))
-        curve = polyline([[X(p), Y(d), 0] for p, d in zip(LAT_PHI, LAT_D)], YELLOW, 6)
-        pk = Dot([X(LAT_PHI[_k]), Y(LAT_D[_k]), 0], radius=0.11, color=YELLOW)
-        pk_l = MathTex(f"{LAT_D[_k]:.2f}" + r"^\circ", font_size=MS, color=YELLOW).next_to(pk, UP, buff=0.15)
-        xl = VGroup(MathTex(r"0^\circ", font_size=MS).next_to([X(0), Y(0), 0], DOWN, buff=0.15),
-                    MathTex(r"45^\circ", font_size=MS).next_to([X(45), Y(0), 0], DOWN, buff=0.15),
-                    MathTex(r"90^\circ", font_size=MS).next_to([X(90), Y(0), 0], DOWN, buff=0.15))
-        yl = MathTex(r"\phi - \phi'", font_size=MS, color=YELLOW).move_to([X(0) + 0.75, Y(0.205) + 0.1, 0])
-        km20 = Text("mix-up: up to about 20 km", font_size=TS, color=WHITE).move_to([LX + 0.1, 2.35, 0])
-        km20.add_background_rectangle(color="#0b1a2e", opacity=0.9, buff=0.08)
-        txt = ("Let's compute it. The difference is zero at the equator and at both poles. It peaks near forty five "
-               "degrees, at zero point one nine degrees. Vallado warns that mixing them up can cost about twenty "
-               "kilometres.")
-        with self.S(txt, cite="M&C §2.6.3, p. 35 (12 arcmin at most); Vallado §3.4.4, p. 170") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(axes), FadeIn(xl), FadeIn(yl)], keep=[hd, ell, eqx, zax, cap, Pd, rad, nrm, a_gd, a_gc,
-                                                                    l_gd, l_gc], rt=1.0)
-            self.play(Create(curve), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(pk), FadeIn(pk_l), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(km20), run_time=1.0)
+    def lo(self, nu, which="", L=1.35, vel=False, names=True):
+        """An orbit from above, with the axes R and I at the true anomaly nu."""
+        on = self.LO
+        p, u = on.at(nu), unit(on.at(nu) - on.o)
+        i = np.array([-u[1], u[0], 0])
+        g = VGroup(self.world(on.o, RE * on.k, View(20, 90)), on.path(GREY_B, 5))
+        g.add(DashedLine(on.o, p, color=GREY_B, stroke_width=4))
+        if "R" in which:
+            g.add(arrow2(p, p + L * u, self.RCOL, 9, .26))
+            if names:
+                g.add(tex(r"\hat{\mathbf R}", size=50, color=self.RCOL).move_to(p + (L + .32) * u))
+        if "I" in which:
+            g.add(arrow2(p, p + L * i, self.ICOL, 9, .26))
+            if names:
+                g.add(tex(r"\hat{\mathbf I}", size=50, color=self.ICOL).move_to(p + L * i - .42 * u))
+        if vel:
+            d = on.dir(nu)
+            g.add(arrow2(p, p + 1.25 * L * d, VEC, 7, .24), tex(r"\mathbf v", size=50, color=VEC).move_to(p + (1.25 * L + .3) * d))
+        if "C" in which:
+            g.add(Circle(.2, color=self.CCOL, fill_color="#10141b", fill_opacity=1, stroke_width=6).move_to(p), Dot(p, radius=.07, color=self.CCOL))
+            if names:
+                g.add(tex(r"\hat{\mathbf C}", size=50, color=self.CCOL).move_to(p + .25 * u - .5 * i))
+        else:
+            g.add(sat(p, .9, np.arctan2(*on.dir(nu)[1::-1])))
+        return g
 
-        # N and x, y; z is derivation D8
-        Nl = ok(Line(foot, P, color=RED, stroke_width=7))
-        Nlab = MathTex("N", font_size=MS, color=RED).move_to((foot + P) / 2 + 0.42 * dirv(phi - 90))
-        Nlab.add_background_rectangle(color=EARTH, opacity=0.85, buff=0.04)
-        fN = MathTex(r"N = \frac{a}{\sqrt{1 - e^2\sin^2\phi}}", font_size=MS, color=RED)
-        fx = MathTex(r"x = (N + h)\cos\phi\cos\lambda", font_size=MS)
-        fy = MathTex(r"y = (N + h)\cos\phi\sin\lambda", font_size=MS)
-        fz = MathTex(r"z = \ ?\quad \text{derivation D8}", font_size=MS, color=YELLOW)
-        fs = VGroup(fN, fx, fy, fz).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([RX + 0.3, 0.1, 0])
-        self.fitw(fs, RBOX[1] - RBOX[0] - 0.1)
-        txt = ("To get ECEF from geodetic coordinates, first find N. It is the length of the normal, from the surface down "
-               "to the z axis. Then x and y work like a sphere of radius N plus h. The z component is yours. That is "
-               "derivation D eight.")
-        with self.S(txt, cite="M&C §2.6.3, p. 35, Eqs. (2.73), (2.74a), (2.74b)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(fN)], keep=[hd, ell, eqx, zax, cap, Pd, rad, nrm, a_gd, l_gd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(Nl), FadeIn(Nlab), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(fx), FadeIn(fy), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(FadeIn(fz), run_time=1.0)
+    NUL = 70 * D
 
-        back = VGroup(Text("ECEF → latitude:", font_size=TX, color=WHITE),
-                      Text("Vallado iterates (Alg. 12)", font_size=TX, color=GREY_B),
-                      Text("M&C give a closed form", font_size=TX, color=GREY_B),
-                      Text("test yours at the poles", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        self.fitw(back, RBOX[1] - RBOX[0] - 0.4)
-        back.move_to([RX, 0.1, 0])
-        txt = ("The way back, from ECEF to latitude, has no simple formula. Vallado iterates, and Markley and Crassidis "
-               "give a closed form. Test yours at the poles.")
-        with self.S(txt, cite="Vallado §3.4.4, pp. 170–172, Algorithm 12; M&C §2.6.3, p. 35, Eq. (2.77)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(back[0])], keep=[hd, ell, eqx, zax, cap, Pd, rad, nrm, a_gd, l_gd, Nl, Nlab], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(back[1]), FadeIn(back[2]), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(back[3]), run_time=1.0)
+    def p_local_3(self, t):
+        self.show([FadeIn(self.lo(self.NUL))], rt=.6)
+        t.at("from the centre of the Earth", FadeIn(self.lo(self.NUL, "R")[3:5]))
+        t.at("So it points up", FadeIn(T("R: radial, up", 3.6, .9, 46, self.RCOL)), FadeIn(tex(r"\hat{\mathbf R} = \frac{\mathbf r}{r}", size=64, color=self.RCOL).move_to([3.6, -.5, 0])))
 
-        with self.key_after(t, "Geodetic latitude is the angle of the normal, not the angle of r.",
-                            cite="M&C §2.6.3, p. 34") as t:
-            self.play(Indicate(VGroup(nrm, a_gd, l_gd), color=YELLOW, scale_factor=1.05), run_time=min(1.5, t.remaining))
+    def p_local_4(self, t):
+        a = self.lo(self.NUL, "R")
+        self.show([FadeIn(a)], rt=.6)
+        t.at("at a right angle to the orbit", FadeIn(self.lo(self.NUL, "C")), FadeIn(T("out of the picture", 3.6, 1.8, 36, GREY_A)))
+        t.at("the angular momentum", FadeIn(tex(r"\hat{\mathbf C} = \frac{\mathbf h}{h},\quad \mathbf h = \mathbf r\times\mathbf v", size=56, color=self.CCOL).move_to([3.6, .6, 0])))
+        t.at("for cross track", FadeIn(T("C: cross-track", 3.6, -.8, 46, self.CCOL)))
 
-    # ==================================================================
-    # 6 · Frames that ride along: RIC and LVLH
-    # ==================================================================
-    def ch_ric(self):
-        hd = self.heading("6 · Frames that ride along")
-        e = E_RIC
-        aa = 2.3
-        p = aa * (1 - e * e)
-        F = np.array([-1.4, -0.6, 0])                    # focus (Earth); periapsis to the right
+    def p_local_5(self, t):
+        self.show([FadeIn(self.lo(self.NUL, "RC"))], rt=.6)
+        t.at("It's C cross R", FadeIn(tex(r"\hat{\mathbf I} = \hat{\mathbf C}\times\hat{\mathbf R}", size=62, color=self.ICOL).move_to([3.6, 1.4, 0])), FadeIn(self.lo(self.NUL, "RIC")[5:7]))
+        t.at("for in track", FadeIn(T("I: in-track", 3.6, .2, 46, self.ICOL)))
+        t.at("So we have R", FadeIn(T("RIC", 3.6, -1.3, 72, VEC)))
 
-        def pt(nu):
-            r = p / (1 + e * np.cos(nu))
-            return F + r * np.array([np.cos(nu), np.sin(nu), 0])
-        orbit = polyline([pt(u) for u in np.linspace(0, 2 * np.pi, 241)], GREY_B, 5)
-        earth = ok(Circle(radius=0.32, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=4).move_to(F))
-        nu = ValueTracker(110 * D2R)
+    def p_local_6(self, t):
+        self.show([FadeIn(self.lo(self.NUL, "I", vel=True))], rt=.6)
+        t.at("Why isn't I exactly", FadeIn(T("I is not along v. Why?", 3.6, .3, 44)))
 
-        def triad():
-            u = nu.get_value()
-            P = pt(u)
-            R, I, v = ric_axes(u)
-            g = VGroup(ok(arrow2(P, P + 1.0 * R, RC_, 6, 0.22)), ok(arrow2(P, P + 1.0 * I, IC_, 6, 0.22)),
-                       out_sym(P + 0.3 * R + 0.45 * (-I), r=0.17, color=CC_), Dot(P, radius=0.11, color=WHITE))
-            g.add(place_label(MathTex(r"\hat{\mathbf R}", font_size=MS, color=RC_), P + 1.0 * R, R, 0.08),
-                  place_label(MathTex(r"\hat{\mathbf I}", font_size=MS, color=IC_), P + 1.0 * I - 0.25 * R, I, 0.08),
-                  MathTex(r"\hat{\mathbf C}", font_size=MS, color=CC_).move_to(P + 0.3 * R + 0.95 * (-I)))
-            return g
-        tri = always_redraw(triad)
-        uses = VGroup(Text("relative motion", font_size=TX), Text("orbit errors", font_size=TX)
-                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.7, 1.4, 0])
-        txt = ("Last idea. For relative motion, and to describe orbit errors, you want axes that ride with the satellite.")
-        with self.S(txt, cite="Vallado §3.3.3, pp. 155–156") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(orbit), FadeIn(earth)], rt=1.0)
-            self.add(tri)
-            self.play(nu.animate.set_value(150 * D2R), FadeIn(uses), run_time=2.0, rate_func=smooth)
+    def p_local_7(self, t):
+        self.show([FadeIn(self.lo(self.NUL, "RI", vel=True))], rt=.6)
+        t.at("at a right angle to R", FadeIn(T("I: 90° from R, always", 3.6, 1.5, 40, self.ICOL)))
+        t.at("the satellite also climbs", FadeIn(T("v: may lean up or down", 3.5, .6, 36, VEC)))
+        t.at("Only on a circle", FadeIn(T("same direction:", 3.6, -.6, 38)), FadeIn(T("on a circle,", 3.6, -1.2, 38, GREY_A)))
+        t.at("the lowest and the highest point", FadeIn(T("lowest and highest point", 3.6, -1.8, 38, GREY_A)), *[FadeIn(Dot(self.LO.at(q), radius=.15, color=VEC)) for q in (0, PI)])
 
-        fR = MathTex(r"\hat{\mathbf R} = \mathbf r / r", font_size=MS, color=RC_)
-        fC = MathTex(r"\hat{\mathbf C} = \mathbf h / h", font_size=MS, color=CC_)
-        fI = MathTex(r"\hat{\mathbf I} = \hat{\mathbf C} \times \hat{\mathbf R}", font_size=MS, color=IC_)
-        rsw = Text("Vallado calls it RSW", font_size=TS, color=GREY_B)
-        fr = VGroup(fR, fC, fI, rsw).arrange(DOWN, aligned_edge=LEFT, buff=0.32)
-        self.fitw(fr, 5.4)
-        fr.move_to([3.7, 1.0, 0])
-        txt = ("The RIC frame does this. R points along the position vector. C points along the angular momentum, "
-               "normal to the orbit. And I completes the set, C cross R. Vallado calls this frame RSW.")
-        with self.S(txt, cite="Vallado §3.3.3, pp. 155–157, Fig. 3-15") as t:
-            T = self.sent_times(t, txt)
-            self.swap([], keep=[hd, orbit, earth, tri], rt=0.6)
-            self.at(t, T[1][0])
-            self.play(FadeIn(fR), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(fC), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(fI), run_time=1.0)
-            self.at(t, T[4][0])
-            self.play(FadeIn(rsw), run_time=0.8)
+    def p_local_8(self, t):
+        self.show([HD("dangerous names")], rt=.5)
+        t.at("calls this same frame", FadeIn(T("this course: R I C", -3.4, 1.0, 44, VEC)), FadeIn(T("Vallado: R S W", 3.4, 1.0, 44, THC)))
+        t.at("the word in track", FadeIn(T("in-track", 0, -.2, 50)))
+        t.at("the direction of the velocity itself", FadeIn(T("90° from R", -3.4, -1.1, 42, self.ICOL)), FadeIn(T("along v", 3.4, -1.1, 42, VEC)))
+        t.at("two different axes", FadeIn(T("one word, two axes", 0, -2.3, 44, RED)))
 
-        txt = "Is I always along the velocity?"
-        with self.S(txt, tone="question") as t:
-            self.play(Indicate(fI, color=IC_, scale_factor=1.08), run_time=min(1.2, t.remaining))
-        self.wait(PAUSE)
+    def lvlh(self, o=(-3.5, .2), L=1.7):
+        o = np.array([*o, 0.0])
+        y = np.array([-.62, -.42, 0])
+        g = VGroup(sat(o, 2.0), arrow2(o + [0, -.3, 0], o + [0, -L, 0], RC, 10, .3), arrow2(o + [.75, 0, 0], o + [L + .6, 0, 0], VC, 10, .3), arrow2(o + .3 * y, o + 2.1 * y, HC, 10, .3))
+        n = VGroup(tex(ZH, size=54, color=RC).move_to(o + [.35, -L, 0]), tex(XH, size=54, color=VC).move_to(o + [L + .95, 0, 0]), tex(YH, size=54, color=HC).move_to(o + 2.5 * y))
+        e = VMobject(color=LAND, stroke_width=8).set_points_as_corners([[o[0] + x, -2.35 - .035 * x * x, 0] for x in np.linspace(-3, 3, 40)])
+        return g, n, e
 
-        def vel():
-            u = nu.get_value()
-            P = pt(u)
-            R, I, v = ric_axes(u)
-            g = VGroup(ok(arrow2(P, P + 1.25 * v, VC, 6, 0.22)))
-            g.add(place_label(MathTex(r"\mathbf v", font_size=MS, color=VC), P + 1.25 * v + 0.25 * R, v, 0.1))
-            return g
-        vv = always_redraw(vel)
-        rule = VGroup(Text("I along v only:", font_size=TX, color=WHITE),
-                      Text("circular orbits,", font_size=TX, color=GREY_B),
-                      Text("periapsis and apoapsis", font_size=TX, color=GREY_B)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        self.fitw(rule, 5.4)
-        rule.move_to([3.95, -2.1, 0])
-        txt = ("No. Only on a circular orbit, and at periapsis and apoapsis. Elsewhere, the velocity leans away from I.")
-        with self.S(txt, cite="Vallado §3.3.3, p. 156") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(vv), run_time=0.8)
-            self.add(vv)
-            self.play(nu.animate.set_value(180 * D2R), run_time=2.0, rate_func=smooth)
-            self.play(FadeIn(rule), run_time=0.8)
-            self.play(nu.animate.set_value(360 * D2R), run_time=max(2.0, t.remaining - 0.5), rate_func=smooth)
+    def p_local_9(self, t):
+        g, n, e = self.lvlh()
+        self.show([FadeIn(g[0]), FadeIn(e)], rt=.6)
+        t.at("It's called L V L H", FadeIn(T("LVLH", 3.6, 1.9, 60, VEC)))
+        t.at("local vertical", FadeIn(T("local vertical,", 3.6, 1.15, 34, GREY_A)), FadeIn(T("local horizontal", 3.6, .65, 34, GREY_A)))
+        t.at("Its z axis points down", FadeIn(g[1]), FadeIn(n[0]), FadeIn(tex(r"\hat{\mathbf z} = -\hat{\mathbf R}", size=56, color=RC).move_to([3.6, -.2, 0])))
+        t.at("y points against", FadeIn(g[3]), FadeIn(n[2]), FadeIn(tex(r"\hat{\mathbf y} = -\hat{\mathbf C}", size=56, color=HC).move_to([3.6, -1.1, 0])))
+        t.at("And x completes", FadeIn(g[2]), FadeIn(n[1]), FadeIn(tex(r"\hat{\mathbf x} = \hat{\mathbf y}\times\hat{\mathbf z}", size=56, color=VC).move_to([3.6, -2.0, 0])))
 
-        # LVLH (M&C Eq. 2.78)
-        def lvlh():
-            u = nu.get_value()
-            P = pt(u)
-            R, I, v = ric_axes(u)
-            g = VGroup(ok(arrow2(P, P - 1.0 * R, LV, 6, 0.22)), ok(arrow2(P, P + 1.0 * I, LV, 6, 0.22)),
-                       in_sym(P + 0.45 * R + 0.55 * I, r=0.17, color=LV), Dot(P, radius=0.11, color=WHITE))
-            g.add(place_label(MathTex(r"\hat{\mathbf z}", font_size=MS, color=LV), P - 1.0 * R, -R, 0.08),
-                  place_label(MathTex(r"\hat{\mathbf x}", font_size=MS, color=LV), P + 1.0 * I, I, 0.08),
-                  MathTex(r"\hat{\mathbf y}", font_size=MS, color=LV).move_to(P + 0.45 * R + 0.55 * I + 0.45 * R))
-            return g
-        lv = always_redraw(lvlh)
-        fz = MathTex(r"\hat{\mathbf z} = -\hat{\mathbf R}", font_size=MS, color=LV)
-        fy = MathTex(r"\hat{\mathbf y} = -\hat{\mathbf C}", font_size=MS, color=LV)
-        fx = MathTex(r"\hat{\mathbf x} = \hat{\mathbf y} \times \hat{\mathbf z}", font_size=MS, color=LV)
-        mc = Text("LVLH as in M&C", font_size=TX, color=LV)
-        warn = VGroup(Text("others differ:", font_size=TX, color=YELLOW),
-                      Text("write yours down", font_size=TX, color=YELLOW)).arrange(DOWN, aligned_edge=LEFT, buff=0.2)
-        fl = VGroup(mc, fz, fy, fx, warn).arrange(DOWN, aligned_edge=LEFT, buff=0.35)
-        fl.move_to([3.7, 0.1, 0])
-        txt = ("LVLH is the trap. Markley and Crassidis point z at the Earth's centre, and y against the orbit normal. "
-               "x completes the set. Other groups define LVLH differently, so always write down which one you mean.")
-        with self.S(txt, cite="M&C §2.6.4, p. 36, Eq. (2.78); Vallado §3.3.3, pp. 156–157") as t:
-            T = self.sent_times(t, txt)
-            nu.set_value(120 * D2R)
-            self.swap([FadeIn(lv), FadeIn(mc)], keep=[hd, orbit, earth], rt=1.0)
-            self.add(lv)
-            self.at(t, T[1][0])
-            self.play(FadeIn(fz), FadeIn(fy), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(fx), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeIn(warn), run_time=1.0)
+    def p_local_10(self, t):
+        g, n, e = self.lvlh()
+        self.show([FadeIn(g), FadeIn(n), FadeIn(e)], rt=.6)
+        self.lines(t, (("x is forward", T("x: forward", 3.6, 1.9, 40, VC)), ("y is to the right", T("y: right", 3.6, 1.2, 40, HC)), ("and z is down", T("z: down", 3.6, .5, 40, RC))), .5)
+        t.at("the same four letters", FadeIn(T("others: other axes", 3.6, -.7, 42, RED)))
+        t.at("Write where each axis points", FadeIn(T("write where each axis points", 3.5, -1.8, 30, VEC)))
 
-        # quick check: the rows of the matrix
-        mtx = MathTex(r"\left[\begin{array}{c} \hat{\mathbf R}^T \\ \hat{\mathbf I}^T \\ \hat{\mathbf C}^T \end{array}\right]"
-                      r"\mathbf r_{ECI}", font_size=MT)
-        mtx.move_to([2.9, 0.6, 0])
-        qm = MathTex(r"= \ ?", font_size=MT, color=YELLOW).next_to(mtx, RIGHT, buff=0.3)
-        txt = ("Time for a quick check. Write R, I and C in ECI, as the rows of a matrix. What does that matrix do?")
-        with self.S(txt, tone="question") as t:
-            nu.set_value(140 * D2R)
-            tri2 = always_redraw(triad)
-            self.swap([FadeIn(tri2), FadeIn(mtx), FadeIn(qm)], keep=[hd, orbit, earth], rt=1.0)
-            self.add(tri2)
-        self.wait(QPAUSE)
-        ans = MathTex(r"= \mathbf r_{RIC}", font_size=MT, color=YELLOW).next_to(mtx, RIGHT, buff=0.3)
-        note = Text("rows: RIC axes in ECI", font_size=TX, color=WHITE).move_to([3.7, -1.0, 0])
-        txt = "So ECI components go in, and RIC components come out. Each row is one axis of the frame, just as in Module one."
-        with self.S(txt, cite="M&C §2.6.4, p. 36, Eq. (2.79)", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeOut(qm), FadeIn(ans), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(note), run_time=1.0)
+    def p_local_11(self, t):
+        self.show([], rt=.3)
+        t.at("Take the three axes", FadeIn(VGroup(*[tex(s, size=66, color=c) for s, c in ((r"\hat{\mathbf R}", self.RCOL), (r"\hat{\mathbf I}", self.ICOL), (r"\hat{\mathbf C}", self.CCOL))]).arrange(RIGHT, buff=1.0).move_to([0, 2.1, 0])))
+        m = MathTex(r"A = \begin{bmatrix}\hat{\mathbf R}^T\\ \hat{\mathbf I}^T\\ \hat{\mathbf C}^T\end{bmatrix}", font_size=72).move_to([-3.0, -.1, 0])
+        t.at("Put them into the rows", FadeIn(m))
+        t.at("This matrix takes any arrow", FadeIn(tex(r"\mathbf x_{RIC} = A\,\mathbf x_{I}", size=66, color=VEC).move_to([3.2, -.1, 0])))
+        t.at("into the new frame", FadeIn(T("rows = new axes, written in the old frame", 0, -2.2, 38, GREY_A)))
 
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 2
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 2), CY1 - ch * (i // 2 + 1)) for i in range(4)]
-        out = []
+    def p_local_12(self, t):
+        self.show([HD("where you meet them")], rt=.5)
+        self.lines(t, (("The error of an orbit", T("errors of an orbit: RIC", 0, 1.1, 44)), ("Two spacecraft", T("two spacecraft that meet: RIC", 0, 0, 44)), ("a satellite with a camera", T("a camera that looks down: LVLH", 0, -1.1, 44))))
 
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            self.fitw(mob, cw - 0.3)
-            return mob.move_to([x0 + cw / 2, y0 + 0.35, 0])
+    def p_local_13(self, t):
+        self.show([FadeIn(self.lo(self.NUL, "RIC"))], rt=.6)
+        t.at("You build them", FadeIn(T("from r and v,", 3.6, .8, 44)), FadeIn(T("with two cross products", 3.6, .1, 36)))
+        t.at("where the axes point", FadeIn(T("say where they point", 3.6, -1.1, 42, VEC)))
 
-        def mid(i):
-            x0, y0 = cells[i]
-            return np.array([x0 + cw / 2, y0 + 0.75 + (ch - 0.85) / 2, 0])
-        # 1: clocks and the Julian day
-        m = mid(0)
-        bar = VGroup(ok(Line(m + 2.2 * LEFT, m + 2.2 * RIGHT, color=ECEF_C, stroke_width=8)),
-                     ok(Line(m + 2.2 * LEFT + 0.2 * DOWN, m + 2.2 * LEFT + 0.2 * UP, color=ECEF_C, stroke_width=5)),
-                     ok(Line(m + 2.2 * RIGHT + 0.2 * DOWN, m + 2.2 * RIGHT + 0.2 * UP, color=ECEF_C, stroke_width=5)),
-                     ok(Line(m + 0.2 * DOWN, m + 0.2 * UP, color=YELLOW, stroke_width=5)),
-                     MathTex(r".0", font_size=MS).move_to(m + 2.2 * LEFT + 0.55 * DOWN),
-                     MathTex(r".5", font_size=MS, color=YELLOW).move_to(m + 0.55 * DOWN),
-                     Text("one Julian day", font_size=TS, color=ECEF_C).move_to(m + 0.75 * UP))
-        out.append(VGroup(bar, cap(0, Text("a Julian day starts at noon", font_size=TS))))
-        # 2: GMST rotation
-        m = mid(1) + 0.15 * DOWN
-        R = 0.85
-        g = VGroup(earth_disc(m, R), gw_line(m, R, 60), axis(m, R + 0.75, 0, ECI_C, r"\hat{\mathbf x}"),
-                   angle_arc(m, 0.45, 0, 60, GRW))
-        out.append(VGroup(g, cap(1, MathTex(r"\mathbf r_{ECEF} = R_3(\theta_{\mathrm{GMST}})\,\mathbf r_{ECI}", font_size=MS))))
-        # 3: geodetic latitude
-        m = mid(2)
-        a_, b_ = 1.6, 1.05
-        ell = ok(Ellipse(width=2 * a_, height=2 * b_, color=ECEF_C, fill_color=EARTH, fill_opacity=1, stroke_width=4).move_to(m))
-        sx, sz = surface_point(50 * D2R, a_, b_)
-        P = m + np.array([sx, sz, 0])
-        hit = m + np.array([sx - sz / np.tan(50 * D2R), 0, 0])
-        g = VGroup(ell, dashed(m + (a_ + 0.2) * LEFT, m + (a_ + 0.2) * RIGHT, GREY_B),
-                   ok(Line(hit, P + 0.5 * dirv(50), color=YELLOW, stroke_width=5)), Dot(P, radius=0.09, color=WHITE),
-                   angle_arc(hit, 0.4, 0, 50, YELLOW, 5))
-        out.append(VGroup(g, cap(2, Text("geodetic latitude: the normal", font_size=TS))))
-        # 4: RIC on an eccentric orbit
-        m = mid(3)
-        e, aa = 0.5, 0.95
-        p = aa * (1 - e * e)
-        Fc = m + np.array([0.45, 0, 0])
-        pts = [Fc + p / (1 + e * np.cos(u)) * np.array([np.cos(u), np.sin(u), 0]) for u in np.linspace(0, 2 * np.pi, 121)]
-        u = 2.6
-        Pq = Fc + p / (1 + e * np.cos(u)) * np.array([np.cos(u), np.sin(u), 0])
-        R_, I_, v_ = ric_axes(u)
-        g = VGroup(polyline(pts, GREY_B, 4), ok(Circle(radius=0.15, color=ECEF_C, fill_color=EARTH, fill_opacity=1,
-                                                         stroke_width=4).move_to(Fc)),
-                   ok(arrow2(Pq, Pq + 0.7 * R_, RC_, 5, 0.18)), ok(arrow2(Pq, Pq + 0.7 * I_, IC_, 5, 0.18)),
-                   ok(arrow2(Pq, Pq + 0.95 * v_, VC, 5, 0.18)), Dot(Pq, radius=0.08, color=WHITE))
-        out.append(VGroup(g, cap(3, Text("RIC rides along · LVLH varies", font_size=TS))))
-        return out
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        g, ar = self.flow([("UTC",), ("Julian", "date"), ("T",)], -.6, [VEC, WHITE, THC], 2.9, 42)
+        self.show([FadeIn(self.stars(40, 4, (-6.8, 6.8, .8, 2.7))), FadeIn(self.man((-5.9, .9), PI / 2, 1.4))], rt=.6)
+        t.at("the time on your phone", FadeIn(g[0]))
+        t.at("it makes a Julian date", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("starts at noon", FadeIn(ar[1]), FadeIn(g[2]), FadeIn(T("the day count starts at noon", 0, -2.3, 38, GREY_A)))
 
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the six ideas again, in four pictures.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
+    def p_recap_2(self, t):
+        a = ValueTracker(.02)
+        g = always_redraw(lambda: self.above(a.get_value(), arc=True))
+        self.show([FadeIn(g)], rt=.5)
+        self.turning(g, a, TH * D, t, "it gets theta", FadeIn(tex(r"\theta", size=100, color=THC).move_to([3.4, 1.1, 0])), rt=1.5)
+        t.at("In one day", FadeIn(T("one day: 360.99°", 3.4, -.4, 46)))
+        self.stop(g)
 
-        txt = ("The Earth's angle runs on UT one, and a Julian day starts at noon. GMST then turns ECI into ECEF, with one "
-               "rotation about z. Geodetic latitude follows the normal of the ellipsoid. RIC rides with the satellite, "
-               "and LVLH needs a stated convention.")
-        with self.S(txt, cite="Vallado §3.5.1, pp. 179–183; M&C §2.6.3, pp. 32–34; §2.6.4, p. 36; Vallado §3.3.3, "
-                    "pp. 156–157", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=WHITE, scale_factor=1.05), run_time=0.9)
-            for k in (1, 2, 3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
+    def p_recap_3(self, t):
+        self.show([FadeIn(self.aboves(TH * D, arc=True))], rt=.6)
+        t.at("One turn by theta", FadeIn(self.num([R_ + r"_{E}", "=", r"R_3(\theta)", r"\,", R_ + r"_{I}"], {0: GRC, 2: THC, 4: VEC}, 66, (3.5, .9))))
+        t.at("omega cross r", FadeIn(tex(r"\text{velocity: also}\ \boldsymbol\omega\times\mathbf r", size=52, color=VC).move_to([3.5, -.5, 0])))
 
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=YELLOW),
-                     Text("nine functions  ·  D8  ·  gnclab check m03.L4", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.45).move_to(center_of(CBOX))
-        self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        with self.S("Next, open the lesson notebook. Write the nine functions, and run the lesson check. Then derive "
-                    "D eight on paper.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+    def p_recap_4(self, t):
+        self.show([FadeIn(VGroup(self.flat(), self.detic(), self.place()))], rt=.6)
+        self.lines(t, (("it gets the longitude", T("longitude", 3.6, 1.2, 44, THC)), ("the geodetic latitude", T("geodetic latitude", 3.6, .4, 44, VEC)), ("and the height", T("height", 3.6, -.4, 44, RC)), ("above your field", T("above your field?", 3.6, -1.7, 40))))
+
+    def p_recap_5(self, t):
+        self.show([HD("now it's your turn")], rt=.5)
+        self.lines(t, (("you derive the missing z", T("derive z: D8", 0, 1.4, 46, VEC)), ("Noon on the first day", T("test: noon on the first day of spring", 0, .4, 40)), ("The television satellite", T("test: the television satellite", 0, -.4, 40)), ("And the poles", T("test: the poles", 0, -1.2, 40)),
+                       ("the project of this module", T("then the project: your own propagator", 0, -2.4, 42, GRC))))
+
+    def p_recap_6(self, t):
+        self.show([FadeIn(self.flat(True)), FadeIn(T("drawn far too flat", -3.4, 2.4, TS, GREY_B))], rt=.6)
+        t.at("like a single point", FadeIn(T("a single point?", 3.6, 1.6, 44)))
+        belt = VGroup(*[Polygon(*[self.EO + self.EB * np.array([s * np.cos(q), np.sin(q), 0]) for q in np.linspace(-PI / 2, PI / 2, 40)], *[self.pt(q if s > 0 else PI - q)[0] for q in np.linspace(PI / 2, -PI / 2, 40)], color=THC, fill_color=THC, fill_opacity=.8, stroke_width=0) for s in (1, -1)])
+        t.at("thicker at the equator", FadeIn(belt), FadeIn(T("the belt pulls too", 3.6, .5, 44, THC)))
+        t.at("turns the whole orbit", FadeIn(T("and turns the orbit", 3.6, -.4, 44)))
+        t.at("See you there", FadeIn(T("See you in Module 4", 3.6, -1.9, 42, GREY_A)))

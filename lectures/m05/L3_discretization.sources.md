@@ -1,228 +1,96 @@
-# m05.L3 — From continuous to discrete models: claims table
+# m05.L3 From continuous to discrete models: claims table (v7)
 
-Lecture source: `lectures/m05/L3_discretization.py` (five ideas, each with a
-prediction pause or a quick check; recap as a picture montage; layout,
-helpers and colours from the approved M01 lectures and M05 L1/L2).
-Rendered length 8.7 min (524.3 s), 1,406 words of narration, 48 say blocks;
-final render (after the independent claim check): 0 visual findings, 0 style
-warnings, only the five intended think pauses; audio audit of the mp4: no
-clipping, clicks or overlaps; remaining speech items are listed below
-(recogniser spellings and two respelling requests).
+Lecture: `L3_discretization.py`, script: `L3_discretization.script.md` (128 passages, 60 with a source).
+v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
 
-Keys: **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
-Determination and Control*, Springer 2014. **NFBP** = J. R. Carpenter,
-C. N. D'Souza (eds.), "Navigation Filter Best Practices",
-NASA/TP-2018-219822, 2018 (NTRS 20180003657; PDF in `$S/open/nfbp/`;
-printed page = PDF page − 18). Pages are printed page numbers. "Page image"
-means that I read the passage or equation from a rendered image of the page,
-not from the text layer. Page images read in this session: M&C pp. 144, 145,
-146, 251, 434, 435, 436; NFBP pp. 2, 6, 16, 17, 18, 43, 44, 45. Text layer
-read: M&C pp. 144–147, 246, 250–251, 263, 434–437; NFBP pp. 2, 6–7, 15–18,
-42–46.
+**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
+**NFBP** = J. R. Carpenter, C. N. D'Souza (eds.), "Navigation Filter Best Practices", NASA/TP-2018-219822, 2018.
+Pages are printed page numbers. 
 
-**Notation (lesson versus sources).** The lecture follows the lesson:
-ẋ = A x + B u + G w, Φ = e^{AΔt}, x_{k+1} = Φ x_k + Γ u_k with
-Γ = (∫₀^Δt e^{As} ds) B, E[w(t) w(s)ᵀ] = Q_c δ(t − s), Q_d = ∫₀^Δt e^{As} G
-Q_c Gᵀ e^{Aᵀs} ds (s = time left in the step; on screen "s: time left"). M&C write F for the
-continuous system matrix A (Eqs. 12.44–12.51, 6.56–6.59), Q for Q_c and Q_k
-for Q_d, and 𝒜, ℬ for Van Loan's M and e^M (Eqs. 6.56–6.57). NFBP writes
-Φ(tᵢ, τ), B(τ) for G, Q(τ) for Q_c and Sᵢ for Q_d (Eqs. 1.42, 2.44), q for the
-noise density of a bias model (Eqs. 5.12, 5.25). M&C's gyro model writes
-σ_v² for the density of the white rate noise and σ_u² for the bias random
-walk (Eqs. 4.32); the lesson writes N² and K². The lecture uses σ_v² for the
-gyro (as M&C) and K² for the random walk (as the lesson).
+A passage without a row explains, asks or computes. Its numbers are listed below the table.
 
-**Examiner rule.** The lecture never shows or says the discrete
-process-noise matrix of the constant-velocity model or any element of it
-(derivation D5, drill `g_cv_qd`); the Monte Carlo cloud and the exact 2σ
-ellipse are drawn without numbers or axis ticks. It does not show or say the
-exact discrete Gauss–Markov form, its Φ, its q_d or its stationary variance
-(derivation D6, drills `g_gm`, `g_gm_qc`): the Gauss–Markov band is drawn
-without numbers and the model is given only as ẋ = −x/τ + w. It shows no
-closed form of Γ for a scalar system (drill `g_zoh_scalar`); the worked ZOH
-example shows only Φx₀ and Γu₀ as numbers for the cart. It does not show the
-block matrix of the zero-order-hold trick (the lesson's hint is said in
-words: "treat u as a state that never changes"). It shows Van Loan's M and
-e^M with blocks E₁₁, E₁₂, E₂₂ and says, as the lesson does, that one block is
-Φᵀ and another Φ⁻¹Q_d, but never which is which or how they combine ("find
-out which", D5). It does not compute the gyro noise per sample from a
-datasheet value or the bias change after a given time (drills `g_arw`,
-`g_rrw`): the gyro is given only as σ_v²/Δt, the random walk only as K² t
-and K² Δt (both stated in the lesson's Read section). The "Check yourself"
-questions: the lecture teaches the Read section, so the density nature of
-Q_c, its units, and the fact that the first-order Q_d gives no position
-variance for the cart are shown (as in the Read section). It never works the
-100 Hz → 400 Hz case of question 3, and it states no factor for a change of
-the step. In the scene code, Γ and Q_d are computed only from the lesson's
-integrals by numerical quadrature, Φ with `expm`, and the Gauss–Markov
-stationary variance with a generic Lyapunov solver; no closed form and no Van
-Loan block formula appears in the code. It names D5, D6, the notebook and
-`gnclab check m05.L3`.
+| passage | claim (paraphrase) | source |
+|---|---|---|
+| open.4 | If the process noise is chosen without regard for the dynamics, for example as a diagonal matrix of user parameters, "whatever careful tuning has been done … will be invalidated by a change in the time step". | NFBP §2.2.3, p. 17 |
+| film.2 | Digital computers process sampled data. An A/D converter supplies the numbers, a D/A converter sends numbers to the system. | M&C §12.1.3, p. 434 |
+| film.5 | The model of a value and its constant rate, ẋ = A x with A = [0, 1; 0, 0]. | NFBP §5.1.2, p. 42, Eqs. (5.4)–(5.5) |
+| film.6 | The input u enters through B (M&C write F for A). | M&C §12.1.3, p. 435, Eq. (12.44) |
+| film.7 | White noise enters the rate only, through [0; 1] (NFBP write B for G). | NFBP §5.2.2, p. 44, Eqs. (5.17)–(5.18) |
+| grow.7 | x(Δt) = e^(AΔt) x(0) for u = 0. | M&C §12.1.3, p. 435, Eqs. (12.46), (12.47a) |
+| grow.9 | Series of the exponential: I + AΔt + (AΔt)²/2! + (AΔt)³/3! + … | M&C §12.1.3, p. 436, Eq. (12.50) |
+| grow.11 | Φ = [1, Δt; 0, 1] for this model. | NFBP §5.1.2, p. 42, Eq. (5.9) |
+| grow.13 | Φ = e^(AΔt). The name "state transition matrix" is on the same pages. | M&C §12.1.3, p. 435, Eq. (12.47a) |
+| spiral.1 | Φ ≈ I + AΔt is a first-order approximation. "Often adequate results are provided." | M&C §6.2.2, p. 251, Eq. (6.59a) |
+| spiral.7 | Lear propagated a covariance for one revolution on a circular orbit and compared the largest steps for 1 % relative error. First-order Taylor: 0.125 s. | NFBP §2.2.2, p. 16, Table 1 |
+| spiral.8 | Second order without the change of A: 1.0 s. With it: 16 s (method H, 16 s, has almost the same cost as the second-order method). | NFBP §2.2.2, p. 16, Table 1 |
+| spiral.9 | The first-order method "appears to be a poor choice for many applications", but it is used in approximations of the process noise. | NFBP §2.2.2, p. 16 |
+| hold.1 | The numbers go to the system through a D/A converter. The zero-order hold keeps the sampled value during the interval. | M&C §12.1.3, pp. 434–435, Fig. 12.2 |
+| hold.2 | The same. | M&C §12.1.3, p. 435 |
+| hold.9 | x(Δt) = e^(AΔt)x(0) + ∫e^(A(Δt−τ))dτ B u(0). Δt − τ is the time that is left. | M&C §12.1.3, p. 435, Eqs. (12.44)–(12.47b) |
+| hold.10 | Γ = (∫₀^Δt e^(As) ds) B. | M&C §12.1.3, p. 435, Eq. (12.47b) |
+| hold.11 | x_(k+1) = Φx_k + Γu_k. The numbers are computed. | M&C §12.1.3, pp. 435–436, Eqs. (12.46), (12.49a) |
+| hold.12 | Question about the derivation of Eqs. (12.44) to (12.46). | M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46) |
+| hold.13 | The solution of the differential equation for a constant input. No approximation is made. | M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46) |
+| hold.14 | Repeats grow.13 and hold.10. | M&C §12.1.3, pp. 435–436, Eqs. (12.47b), (12.49a) |
+| trick.5 | The input is constant in the interval, so its derivative is zero. | M&C §12.1.3, p. 435 |
+| rain.7 | E[w(t)w(τ)ᵀ] = Q δ(t − τ), Q is the power spectral density. Velocity variance grows linearly in time. | NFBP §1.1.1, p. 2, Eq. (1.5); §2.2.3.1, p. 18 |
+| rain.10 | √q has the unit m/s^(3/2) for white acceleration noise, so q has m²/s³. | NFBP §2.2.3.1, p. 18 |
+| rain.11 | White noise: the Dirac delta in its covariance. | NFBP §1.1.1, p. 2, Eq. (1.5); §5.2.1, p. 43 |
+| rain.12 | White noise isn't physically realizable (unlike noise with a finite bandwidth). It is the limit of independent changes in shorter and shorter intervals. | NFBP §5.2.1, p. 43; §5.2.4, p. 45 |
+| rain.13 | The gyro sample is the rate averaged over Δt. | M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.50) |
+| rain.14 | Variance of the averaged white noise: σ_v²/Δt. | M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.48), (4.50) |
+| rain.15 | Repeats rain.7 and rain.14. | NFBP §1.1.1, p. 2, Eq. (1.5); M&C §4.7.1, p. 146, Eq. (4.50) |
+| cloud.3 | Discrete process noise: the integral of Φ B Q Bᵀ Φᵀ over the step. One of the two integrals disappears because of the delta function. | NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44) |
+| cloud.4 | The same formula with s = t_i − τ and constant A. | NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44) |
+| cloud.8 | Q_k ≈ Δt G Q Gᵀ, first-order approximation, "often adequate". | M&C §6.2.2, p. 251, Eq. (6.59b) |
+| cloud.14 | Repeats cloud.4. That every cut of the time gives the same covariance is the semigroup property, checked with numbers. | NFBP §1.1.5, p. 6, Eq. (1.42) |
+| loan.1 | Ref. 40: van Loan, C.F., "Computing integrals involving the matrix exponential", IEEE Trans. Autom. Control AC-23(3), 1978. | M&C §6.2.2, p. 251; p. 285, ref. 40 |
+| loan.2 | The 2n × 2n matrix [−A, G Q Gᵀ; 0, Aᵀ] Δt. | M&C §6.2.2, p. 251, Eq. (6.56) |
+| loan.3 | The blocks of the exponential. The lecture names Φᵀ and Φ⁻¹Q_d, and doesn't say which block is which. | M&C §6.2.2, p. 251, Eq. (6.57) |
+| loan.6 | Question about the assumption of the method. | M&C §6.2.2, p. 251 |
+| loan.7 | "Only valid for constant system and covariance matrices, but this is a good approximation for small Δt." | M&C §6.2.2, p. 251 |
+| loan.9 | Φ and Q from the blocks. | M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58) |
+| three.1 | State noise compensation takes the velocity error as a random walk. | NFBP §2.2.3, p. 17; §2.2.3.1, pp. 17–18 |
+| three.2 | SNC and DMC "have proven useful in both ground- and onboard-OD applications". | NFBP §2.2.3, p. 17; §2.2.3.1, pp. 17–18 |
+| three.3 | Process noise increments that are constant in the interval: S = Γ W Γᵀ. | NFBP §2.2.3, p. 17, Eq. (2.46) |
+| three.6 | If the time step is changed, W must be tuned again. The numbers are computed. | NFBP §2.2.3, p. 17 |
+| three.7 | The same. | NFBP §2.2.3, p. 17 |
+| leash.1 | Gyro model: measured rate = true rate + bias + white noise. | M&C §4.7.1, p. 144, Eq. (4.31) |
+| leash.2 | White rate noise, spectral density σ_v². Its part in the variance of an averaged sample is σ_v²/Δt. | M&C §4.7.1, pp. 144–146, Eqs. (4.32a), (4.50) |
+| leash.3 | The bias is driven by white noise, so its variance grows with time. | M&C §4.7.1, pp. 144–145, Eqs. (4.32b), (4.39) |
+| leash.4 | Random walk: ḃ = w, variance p₀ + q(t − t₀), discrete increments with variance qΔt. | NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15); M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40) |
+| leash.6 | Zero mean for all time. The variance becomes infinite with time. | NFBP §5.2.1, pp. 43–44 |
+| leash.7 | It can overflow in a long gap between measurements. With measurements from which the bias is observable, the random walk is used often. | NFBP §5.2.1, p. 44 |
+| leash.8 | First-order Gauss–Markov process: ḃ = −b/τ + w. | NFBP §5.2.4, p. 45, Eq. (5.25) |
+| leash.9 | τ is the correlation time, over which the correlation fades to 1/e. | NFBP §5.2.4, p. 45 |
+| leash.10 | The variance approaches a finite steady state. | NFBP §5.2.4, p. 45 |
+| leash.11 | "For these reasons, the FOGM is recommended as a best practice for bias modeling in sequential navigation filters." | NFBP §5.2.4, p. 45 |
+| leash.13 | All three models are ẋ = A x + B w with constant matrices. | NFBP §5.2, pp. 43–45, Eqs. (5.12), (5.18), (5.25); M&C §6.2.2, p. 251 |
+| leash.14 | Repeats leash.4 and leash.8. | NFBP §5.2.1, p. 43; §5.2.4, p. 45 |
+| recap.1 | Repeats grow.13. | M&C §12.1.3, p. 435, Eq. (12.47a) |
+| recap.2 | Repeats hold.10 and hold.11. | M&C §12.1.3, pp. 435–436, Eqs. (12.47b), (12.49a) |
+| recap.3 | Repeats rain.7 and cloud.4. | NFBP §1.1.1, p. 2, Eq. (1.5); §1.1.5, p. 6, Eq. (1.42) |
+| recap.4 | Repeats loan.2 and cloud.14. | M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58) |
 
-| # | claim (paraphrase) | source + location | how checked |
-|---|---|---|---|
-| 1 | NFBP describes SNC-style process noise for errors in the direction of a manoeuvre (burn), with an intensity q_θ of the direction noise in the continuous model (2.44); a version of this method was used by the Space Shuttle during powered flight with IMU-sensed accelerations. | NFBP §2.2.3.2, p. 18, Eqs. (2.50)–(2.51) | page image |
-| 2 | A process-noise covariance chosen without regard for the dynamics (e.g. a diagonal matrix of user parameters): its tuning is invalidated by a change in the time step. | NFBP §2.2.3, p. 17 | page image |
-| 3 | Recap of lesson 2: predict P⁻ = F P⁺ Fᵀ + Q, update x̂⁺ = x̂⁻ + Kν, with Q = 0 the filter is (sequential) batch least squares. | M&C §12.3.7.1, pp. 464–466, Eqs. (12.122), (12.129), (12.131); §12.3.3, p. 453 | as in the L2 sources (page images there) |
-| 4 | Over one step the state (no input) is multiplied by Φ = e^{AΔt}; series Φ = I + AΔt + ½A²Δt² + …. | M&C §12.1.3, pp. 435–436, Eqs. (12.46), (12.47a), (12.50) | page images |
-| 5 | I + AΔt is a first-order approximation; NFBP says Lear's first-order Taylor method (I + AΔt) "appears to be a poor choice for many applications" (hedge kept in narration and on screen). | M&C §6.2.2, p. 251, Eq. (6.59a) ("first-order approximation"); NFBP §2.2.2, p. 16, Table 1 and the text after it | page images |
-| 6 | Key: Φ = e^{AΔt} (shown in yellow in this block). | M&C §12.1.3, p. 435, Eq. (12.47a) | page image |
-| 7 | Digital computers process sampled data; numbers go to the system input through a digital-to-analog (D/A) converter; a zero-order hold keeps the sampled value constant over the interval. | M&C §12.1.3, pp. 434–435, Fig. 12.2 | page images |
-| 8 | With constant F, B and an input held over the step, x(Δt) = Φx(0) + Γu(0), x_{k+1} = Φx_k + Γu_k, Γ = (∫₀^Δt e^{Ft} dt) B. | M&C §12.1.3, pp. 435–436, Eqs. (12.44)–(12.49) | page images |
-| 9 | The step is exact when the input is held (no approximation in the derivation). | M&C §12.1.3, p. 435, Eqs. (12.44)–(12.46) (solution of the ODE for constant u(0)); numeric (RK4 with 400 substeps lands on x₁ to 10⁻¹²) | page image; numeric |
-| 10 | Key: hold the input, and Φ and Γ give the next state exactly. | M&C §12.1.3, pp. 435–436, Eqs. (12.44), (12.47b), (12.49a) | page images |
-| 11 | Continuous white noise: E[w(t)] = 0, E[w(t)wᵀ(τ)] = Q δ(t − τ), Q is the power spectral density of w. | NFBP §1.1.1, p. 2, Eq. (1.5) | page image |
-| 12 | The variance of white noise averaged over Δt is (density)/Δt. | M&C §4.7.1, pp. 144–146, Eqs. (4.35), (4.48), (4.50) (the σ_v²/Δt term); numeric (Monte Carlo, 40 000 windows, within 3 %) | page images; numeric |
-| 13 | Plain: the variance of an average depends on the window, Q_c does not; Q_c is a density, not a covariance; units (units of w)² · s. | NFBP §1.1.1, p. 2 (power spectral density); §2.2.3.1, p. 18 (√q in m/s^{3/2} for velocity random walk, i.e. q in (m/s²)²·s); M&C Eq. (4.50), p. 146 (σ_v²/Δt is a variance, so σ_v² carries variance × time) | page images |
-| 14 | Gyro: rate noise η_v is white with spectral density σ_v²; the discrete measurement is the rate averaged over Δt; the white part of its variance is σ_v²/Δt. | M&C §4.7.1, pp. 144–146, Eqs. (4.32a), (4.35), (4.50); §6.3, p. 263 ("spectral density σ_v²") | page images (pp. 144–146); text (p. 263) |
-| 15 | Key: Q_c is a density; divided by Δt it gives the variance of an average. | NFBP Eq. (1.5), p. 2; M&C Eq. (4.50), p. 146 | page images |
-| 16 | The discrete process noise is the integral of Φ(tᵢ, τ) B Q Bᵀ Φᵀ(tᵢ, τ) over the step (one integral survives because of the Dirac delta). | NFBP §1.1.5, p. 6, Eq. (1.42); §2.2.3, p. 17, Eq. (2.44) | page images |
-| 17 | For a small step, Q_d ≈ Δt G Q Gᵀ. | M&C §6.2.2, p. 251, Eq. (6.59b) | page image |
-| 18 | For the double integrator with white acceleration noise (random run), the exact discrete noise covariance has a non-zero position part and a position–velocity correlation; the shortcut G Q_c Gᵀ Δt has none (computed: its (1,1) and (1,2) elements are 0). | NFBP §5.2.2, p. 44, Eq. (5.17) (random run) and Eq. (5.21) (S(t) non-zero in every element; not shown); numeric (2000 Monte Carlo carts, all drawn, fit the quadrature Q_d within 0.08) | page image; numeric |
-| 19 | Plain: the shortcut misses the correlation that builds up during the step. | restatement of row 18 (numeric) | numeric |
-| 20 | Van Loan's method: the 2n × 2n matrix [[−F, GQGᵀ], [0, Fᵀ]]Δt and one matrix exponential (ref. [40] = van Loan, IEEE TAC AC-23(3), 1978). | M&C §6.2.2, p. 251, Eqs. (6.56)–(6.57); p. 285, ref. 40 | page image (p. 251); text (p. 285) |
-| 21 | One block of e^M is Φᵀ, another Φ⁻¹Q_d (which one is not said). | M&C §6.2.2, p. 251, Eq. (6.57) | page image |
-| 22 | The method is valid only for constant system and covariance matrices (a good approximation for small Δt). | M&C §6.2.2, p. 251 | page image |
-| 23 | White acceleration noise on position and velocity (velocity error as a random walk) is "State Noise Compensation"; SNC and DMC have proven useful in both ground and onboard orbit determination. | NFBP §2.2.3, p. 17; §2.2.3.1, pp. 17–18 | page images |
-| 24 | Key: Q_d is the noise integrated through the dynamics; one matrix exponential gives it exactly. | NFBP Eq. (1.42), p. 6; M&C §6.2.2, p. 251, Eqs. (6.56)–(6.58) | page images |
-| 25 | The gyro bias is not constant: it drifts and is typically modelled using a random walk process. | M&C §6.2.2, p. 246 | text |
-| 26 | Random walk ḃ = w with density q (K²): variance grows as q t; recursively add a noise of variance q Δt. | M&C §4.7.1, p. 145, Eqs. (4.39)–(4.40); NFBP §5.2.1, p. 43, Eqs. (5.12)–(5.15) | page images |
-| 27 | First-order Gauss–Markov (compared with the random walk, it adds a pull back toward zero) ḃ = −b/τ + w; τ is the correlation time over which the correlation fades to 1/e. | NFBP §5.2.4, p. 45, Eq. (5.25) and the text after it | page image |
-| 28 | Random-walk variance becomes infinite with time and, if the noise density q is large, can overflow in a long gap between measurements; the FOGM variance approaches a finite steady-state value. | NFBP §5.2.1, p. 44; §5.2.4, p. 45 | page images |
-| 29 | The FOGM is recommended as a best practice for bias modelling in sequential navigation filters; the random walk finds frequent application when continuous measurements keep the bias observable, such as GPS data (narration: "is often used when the bias stays observable through frequent measurements, such as GPS data"; screen: "random walk: often used when frequent data"). | NFBP §5.2.4, p. 45; §5.2.1, p. 44 | page images |
-| 30 | Random walk and Gauss–Markov are linear systems ẋ = Ax + Gw, so Van Loan's method applies (constant matrices). | NFBP Eqs. (5.12), (5.18), (5.25), pp. 43–45; M&C §6.2.2, p. 251 | page images |
-| 31 | Recap (key): one step = one matrix exponential; hold the input, and Φ and Γ give the next state exactly; Q_c is a density. | M&C Eqs. (12.47a), (12.47b), (12.49a); NFBP Eq. (1.5), p. 2 | as above |
-| 32 | Recap (key): Q_d is the noise integrated through the dynamics; biases as random walks or Gauss–Markov processes. | NFBP Eq. (1.42), p. 6; §5.2.1, p. 43; §5.2.4, p. 45 | as above |
+## Numbers computed for the lecture
 
-## Computed on screen (no citation needed)
+| where | numbers | from |
+|---|---|---|
+| open.2, open.3, three.5, three.6 | 10 s without measurements, exact start, q = 0.25: σ of the place 8.6 m and 29.1 m (fixed Q = 0.25 I per step), 9.1 m and 2.9 m (held push), 9.1 m and 9.1 m (Q_d from the integral), for 1 and 10 steps per second | P ← ΦPΦᵀ + Q |
+| grow.2 to grow.5 | (1 + 1/n)ⁿ for n = 1, 2, 12, 365: 2.00, 2.25, 2.613, 2.7146. Limit e = 2.71828 | |
+| spiral.3 to spiral.6 | mass on a spring, 21 steps per turn: I + AΔt gives a radius of 1.044 after one step and 2.46 after 21 steps, e^(AΔt) gives 1 | |
+| spiral.8 | 16 s / 0.125 s = 128 | NFBP Table 1 |
+| hold.4 to hold.11 | x₀ = (0 m, 1 m/s), u = 2 m/s², Δt = 1 s. Ten slices with the time left at their middle: 19, 17, …, 1 cm, together 1 m. x₁ = (2 m, 3 m/s) | integral of e^(As) |
+| rain.3 to rain.6 | n independent kicks with the variance σ²/n have the same sum | |
+| rain.14 | averages of the same white noise over short and long steps (drawn from a fixed seed) | |
+| cloud.5 to cloud.10 | 2000 carts with 200 steps of white acceleration in 1 s. Their covariance agrees with the integral within 0.05 | simulation |
+| cloud.12, cloud.13 | ten steps of 0.1 s and one step of 1 s: the same covariance for Q_d from the integral, a much larger one for the fixed Q | P ← ΦPΦᵀ + Q |
+| leash.6, leash.10 | five random walks and five Gauss–Markov processes with the same noise, τ = 10 s, 100 s. Bands ±2σ | simulation, fixed seed |
 
-- Chapter 1: the cart A = [[0, 1], [0, 0]]: A² = 0, so Φ = I + AΔt; for Δt = 0.5 s,
-  Φ = [[1, 0.5], [0, 1]] (`expm`, asserted). A 5 × 5 grid of states (p ∈ [−1, 1], v ∈ [0, 2]) is
-  sheared: each position grows by 0.5 v (asserted).
-- Chapter 1, trap: a mass on a spring, A = [[0, 1], [−1, 0]] (ω = 1 rad/s), 21 steps per cycle
-  (Δt = 2π/21 s). The exact Φ (`expm`) keeps the radius 1 and returns to the start after 21 steps
-  (asserted); (I + AΔt)²¹ grows the radius by 2.47 → "about two and a half times" ("× 2.5" on
-  screen, asserted).
-- Chapter 2: the cart with B = [0, 1]ᵀ, Δt = 1 s, x₀ = (0 m, 1 m/s), u₀ = 2 m/s² held: Φx₀ = (1, 1),
-  Γu₀ = (1, 2), x₁ = (2 m, 3 m/s); Γ from the integral by quadrature; a fourth-order Runge–Kutta
-  integration with 400 substeps lands on x₁ to 10⁻¹² (asserted). det A = 0 (asserted).
-- Chapter 3: white noise of density Q_c = 1 simulated on 2 ms steps (variance Q_c/2 ms), averaged over
-  windows of 0.02 s (90 windows) and 0.18 s (10 windows, the averages of the short ones, asserted).
-  Monte Carlo (40 000 windows): the variances of the averages are Q_c/Δt within 3 % for both windows
-  (asserted); the long window has the smaller spread (asserted). The noise trace at the top is a sketch
-  (labelled).
-- Chapter 4: the cart with G = [0, 1]ᵀ, white acceleration of density 1 m²/s³, one step of 1 s:
-  Q_d by quadrature of the lesson's integral; its position variance is positive and the
-  position–velocity correlation is above 0.8 (asserted, not shown); the shortcut G Q_c Gᵀ Δt has
-  zero position variance and zero correlation (asserted). 2000 Monte Carlo carts (400 exact substeps
-  each, seed 21): their sample covariance matches Q_d within 0.08 (asserted). Drawn: all 2000
-  points (no clipping; scale chosen so that every point is inside the axes, asserted), the 2σ ellipse of Q_d (no numbers), the shortcut as a 2σ segment on the velocity axis.
-- Chapter 5: random walk with K² = 1 and Gauss–Markov with τ = 10 s and the same density, step 0.5 s,
-  100 s, five traces each (seed 38); envelopes ±2√(K² t) and ±2√P_k with P_{k+1} = Φ²P_k + q_d
-  (Φ from `expm`, q_d by quadrature, both internal); P_k rises and levels off at the Lyapunov
-  steady state (asserted); the random-walk envelope at 100 s is more than four times wider than the
-  Gauss–Markov band (asserted). One scale for both rows. No numbers on screen.
+## Pictures
 
-## On-screen formulas and where they were checked
+The clouds, the ellipses and the bands carry no numbers. Sketches without data: the gust of rain.12, the held pushes of three.3 and three.4, the sigma with a gap in leash.7.
 
-| on screen | checked against |
-|---|---|
-| recap: `P⁻ = F P⁺ Fᵀ + Q`, `x̂⁺ = x̂⁻ + Kν`, "Q = 0: least squares" | M&C pp. 464–466, Eqs. (12.122), (12.129), (12.131) (L2 sources) |
-| `ṗ = v`, `v̇ = 0`, `ẋ = A x`, `A = [[0, 1], [0, 0]]` | the cart model (lesson); same matrix as NFBP Eq. (5.4)/(5.17), pp. 42, 44 |
-| `x_{k+1} = Φ x_k`, `Φ = e^{AΔt} = I + AΔt + ½A²Δt² + …` | M&C pp. 435–436, Eqs. (12.47a), (12.48)–(12.50) with u = 0 |
-| `A² = 0`, `Φ = I + AΔt = [[1, 0.5], [0, 1]]`, `Δt = 0.5 s` | computed |
-| "Φ = the F of your filter" | lesson ("In this course, F of the discrete filter is Φ") |
-| `Φ ≈ I + AΔt`, "first order only", NFBP "appears to be a poor choice for many applications" | M&C p. 251, Eq. (6.59a); NFBP p. 16 |
-| `Φ = e^{AΔt}` (key of chapter 1) | M&C p. 435, Eq. (12.47a) |
-| "D/A converter holds each number until the next sample", "zero-order hold" | M&C pp. 434–435, Fig. 12.2 |
-| `x_{k+1} = Φ x_k + Γ u_k`, `Γ = (∫₀^Δt e^{As} ds) B` | M&C pp. 435–436, Eqs. (12.47b), (12.49a) |
-| `x₀ = (0 m, 1 m/s)`, `u₀ = 2 m/s², Δt = 1 s`, `Φx₀ = (1, 1)`, `Γu₀ = (1, 2)`, `x₁ = (2, 3)` | computed |
-| `Γ = A⁻¹(Φ − I)B ?` (crossed out), `det A = 0` | lesson (the formula not to use); computed |
-| `[x; u], u̇ = 0`, "one bigger exponential holds Φ and Γ" | lesson (hint) |
-| `E[w(t)] = 0`, `E[w(t) w(s)ᵀ] = Q_c δ(t − s)`, "Q_c: power spectral density" | NFBP p. 2, Eq. (1.5) |
-| `var(average) = Q_c/Δt`, "window 0.02 s / 0.18 s" | M&C p. 146, Eq. (4.50); computed |
-| "Q_c: a density, not a covariance", "units: (units of w)² · s" | NFBP pp. 2, 18; M&C p. 146 |
-| "gyro: rate noise, density σ_v²", "white part of its variance: σ_v²/Δt" | M&C pp. 144, 146, Eqs. (4.32a), (4.35), (4.50); p. 263 |
-| `Q_d = ∫₀^Δt e^{As} G Q_c Gᵀ e^{Aᵀs} ds`, "s: time left" (time left in the step) | NFBP p. 6, Eq. (1.42); p. 17, Eq. (2.44) (with s = tᵢ − τ and Φ(tᵢ, τ) = e^{A(tᵢ − τ)} for constant A) |
-| `Q_d ≈ G Q_c Gᵀ Δt` | M&C p. 251, Eq. (6.59b) |
-| `G = [0; 1]`, cloud, "exact Q_d (2σ)", "shortcut: no spread in position" | computed |
-| `M = [[−A, G Q_c Gᵀ], [0, Aᵀ]] Δt`, `e^M = [[E₁₁, E₁₂], [0, E₂₂]]`, "one block: Φᵀ", "another: Φ⁻¹Q_d", "which is which?" | M&C p. 251, Eqs. (6.56)–(6.57) |
-| "assumes A, G, Q_c constant over the step" | M&C p. 251 |
-| "white acceleration noise: state noise compensation, useful in orbit determination, on the ground and on board" | NFBP pp. 17–18 |
-| `ḃ = w`, density K², `var(b(t) − b(0)) = K² t`, `b_{k+1} = b_k + w_k`, `var(w_k) = K²Δt` | M&C p. 145, Eqs. (4.39)–(4.40); NFBP p. 43, Eqs. (5.12)–(5.15) |
-| `ẋ = −x/τ + w`, "correlation fades to 1/e over τ" (τ: the time constant) | NFBP p. 45, Eq. (5.25) |
-| "random walk: grows without limit", "Gauss–Markov: levels off" | NFBP pp. 44–45; computed |
-| "NFBP best practice for biases in sequential filters: Gauss–Markov", "random walk: often used when frequent data (such as GPS) keep the bias observable" | NFBP pp. 44–45 |
-| "D6: the exact discrete Gauss–Markov must hold also for Δt > τ" | lesson |
-| `ẋ = A x + G w`, "Van Loan covers both" | NFBP Eqs. (5.12), (5.18), (5.25); M&C p. 251 |
+## Not shown on purpose
 
-## Lesson text versus sources
-
-Checked `lessons/m05/L3_discretization.md` against the pages above. No
-disagreement in substance. Remarks:
-
-- The lesson gives Q_c as "NFBP p. 2" a PSD "not a covariance". NFBP p. 2
-  says "power spectral density"; "not a covariance" is the lesson's
-  conclusion (the lecture shows it with the window averages and M&C Eq. 4.50).
-- The lesson cites "M&C Eq. 12.120" for the scalar Lyapunov equation. The
-  lecture does not use it (the stationary variance is a drill answer).
-- The lesson cites "Hu et al. 2026" for the gyro variance N²/Δt and for
-  datasheet units. I did not read that source; the lecture uses M&C
-  Eq. (4.50) only and says nothing about datasheet units.
-
-## Left out (no source read, a spoiler, or time)
-
-- Datasheet units of the angle random walk (deg/√h) and the factor 60
-  (Hu et al. 2026 not read; also close to drill `g_arw`).
-- The piecewise-constant noise model ΓWΓᵀ (NFBP Eq. 2.46) and its Δt⁴/4
-  corner: time; the lecture keeps to the continuous model.
-- The Allan deviation (Module 6, Lesson 2).
-- Lear's step-size numbers of NFBP Table 1: only the verdict on the
-  first-order method is used.
-
-## Narration changes for the voice (Phonon, Preston)
-
-- Products of single-letter matrices are spoken with commas or "times"
-  ("G, times Q c, times G transpose"): two spaced capitals would be read as
-  an attitude-matrix symbol.
-- "GPS" is written unspaced (spaced capitals would become a matrix symbol).
-- "Phi x" was heard as "the ax": now "Phi times x", "Gamma times u".
-- A sentence that ended on a single letter ("... plus w.", "... joins Phi.")
-  got a spoken "dot" or was misheard: the Gauss–Markov block says "plus white
-  noise"; the closing block says "x dot equals A x, plus G w, and their
-  matrices are constant. So one matrix exponential gives their Q d as well";
-  the recap says "Phi and Gamma give the next state exactly".
-- "Each kick, s seconds before ..." lost the "s": now "Each kick is carried
-  forward by e to the A s, where the letter s is the time left in the step".
-- Detached final consonants ("trap.", "delta t.", "shortcut,", "second.")
-  and a detached first word ("A cleaner", "Its units") were flagged as
-  hiccups: reworded ("The trap is to keep only the first two terms, the
-  identity plus A delta t", "a window, delta t long", "a shortcut
-  approximation", "The cart moves at one meter per second, from position
-  zero", "One cleaner way treats the input as a state", "And the units of
-  Q c are ...").
-- "u" was heard as "you": "treats the input as a state".
-- "NASA's report recommends this model ..." (the name Gauss–Markov is in the
-  sentence before and on screen; see the respelling request below).
-- "keep the bias observable" was heard "absorbable": now "when the bias stays
-  observable through frequent measurements, such as GPS data".
-- The recap key lines and the "Next" lines are one block (a key block is
-  followed by a 1.4 s gap; one block removes it).
-- "every delta t seconds" became "once per time step, delta t"; "NASA's
-  report calls Q c the power spectral density of the noise" (not "of w").
-
-### Listen-check and respelling requests
-
-Clips cut from the mp4 and transcribed with faster-whisper small.en:
-- "Phi" is spoken "fee" and then heard as "V" ("V times x", "fee carries").
-  Respelling requested: "fie".
-- "Gauss" was heard "Goss" in some takes; the coordinator added "Gauss" →
-  "Gowss" to PHONON_RESPELL (block 43 synthesized again and listen-checked).
-- "Van Loan" is heard "Van Lohn" / "Van Loen" (same sound as "loan"; a
-  recogniser spelling of a name). No respelling needed.
-- "two thousand" is written "2000" by the recogniser (number format).
-- "the cart's" is heard "kartz" (recogniser).
-- "where the letter s" / "where s" may be heard "whereas" (recogniser).
-- Heard correctly: Gamma, tau, Dirac delta, x dot, A squared, e to the A,
-  digital to analog, zero order hold, spectral density, sigma v squared,
-  K squared, state noise compensation, transpose, GPS, shears.
+The process noise matrix of the constant velocity model or one of its elements (D5), the exact discrete Gauss–Markov step, its Φ, its noise and its stationary variance (D6), Γ of a scalar system, the bigger matrix of the held command, which block of Van Loan's exponential is which, the conversion of a datasheet value, the bias change after a given time. From "Check yourself": the case of 100 Hz and 400 Hz isn't worked, and no factor is given for it.

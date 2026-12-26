@@ -1,190 +1,61 @@
-# m01.L3 — Quaternions: claims table
+# m01.L3 Quaternions: claims table (v7)
 
-Lecture source: `lectures/m01/L3_quaternions.py` (five ideas, each ending in a
-quick check or a prediction pause; recap as a picture montage; layout, helpers
-and colours from the approved L1 and L2 lectures).
+Lecture: `L3_quaternions.py`, script: `L3_quaternions.script.md` (88 passages, 36 with a source).
+v7 (December 2026) is a complete rewrite: longer, context first, every term explained before it is used.
 
-Keys: **M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude
-Determination and Control*, Springer 2014. Pages are printed page numbers.
-"Page image" means that I read the passage or equation from a rendered image of
-the page, not from the text layer. Page images read in this session: M&C pp. 2,
-37, 38, 39, 40, 42, 45, 46, 47, 48, 59, 289, 290, 291. Text layer read: M&C
-pp. 2–3, 10–11, 37–40, 45–48, 58–59, 289–291, 313, 318–321.
+**M&C** = Markley & Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer 2014.
+Pages are printed page numbers. Convention of the book and of the course: scalar part last, passive matrix, product ⊗.
 
-**Quaternion convention (stated in the lecture and checked on the pages).**
-The course follows the lesson and M&C exactly:
+A passage without a row explains, asks or computes. Its numbers are listed below the table.
 
-- scalar **last**: q = [q_v; q4] (M&C write q_{1:3} for q_v, Eq. 2.81, p. 37);
-- q(e, φ) = [e sin(φ/2); cos(φ/2)] (M&C Eq. 2.124, p. 45; M&C write ϑ for the
-  lesson's φ);
-- passive attitude matrix A(q) = (q4² − ‖q_v‖²) I − 2 q4 [q_v×] + 2 q_v q_vᵀ
-  (M&C Eq. 2.125, first line, p. 45), equal to the axis–angle matrix of Eq. 2.108
-  (p. 42) — checked numerically in the scene code;
-- product ⊗ of M&C (Eq. 2.82a, p. 37) with A(q ⊗ p) = A(q) A(p) (Eq. 2.133,
-  p. 47), so quaternions chain in the same order as attitude matrices;
-- Hamilton's product corresponds to M&C's ⊙ (Eq. 2.82b; p. 38), and
-  q ⊗ p = p ⊙ q (Eq. 2.83), so with Hamilton's product the order is reversed
-  (p. 47). The lecture writes Hamilton's product with M&C's symbol ⊙; the
-  lesson writes ⊗_H for the same product.
+| passage | claim (paraphrase) | source |
+|---|---|---|
+| open.1 | Magsat (1979): star measurements with frequent attitude solutions, the setting for which a fast method was needed. | M&C Ch. 1, p. 2 |
+| open.2 | Davenport's q method was not practical for most missions of the time. Shuster developed a faster method, suited to on-board computers, that is still the most widely used. | M&C Ch. 1, p. 2 |
+| open.3 | QUEST = QUaternion ESTimator. | M&C Ch. 1, p. 2 |
+| open.5 | One turn about one axis describes any attitude (Euler). No set of three numbers covers all attitudes without a singular point. | M&C §2.8, p. 40; §2.9.2, p. 45 |
+| half.3 | q = (e sin(φ/2), cos(φ/2)). | M&C §2.9.3, p. 45, Eq. (2.124) |
+| half.6 | Vector part first, scalar part last, called q4. | M&C §2.7, p. 37, Eq. (2.81) |
+| half.8 | The half angles belong to the quadratic form of the matrix: two half angles make the whole angle. | M&C §2.9.3, p. 46 |
+| read.2 | The identity quaternion is (0, 0, 0, 1). | M&C §2.7, p. 39, Eq. (2.90) |
+| read.6 | The quaternion lies on a unit circle (for one axis) at half of the turn angle. | M&C §2.9.3, pp. 45–46 |
+| read.7 | An attitude quaternion has unit norm. | M&C §2.9.3, p. 46 |
+| read.8 | One condition for four numbers, six for the nine of a matrix. The norm is easy to restore. | M&C §2.9.3, p. 46; §2.9.1, p. 42 |
+| matrix.2 | The matrix from axis and angle. | M&C §2.9.1, p. 42, Eq. (2.108) |
+| matrix.4 | A(q) = (q4² − |q_v|²) I − 2 q4 [q_v×] + 2 q_v q_vᵀ. The multiplied-out matrix is NOT shown (derivation D4). | M&C §2.9.3, p. 45, Eq. (2.125) |
+| matrix.5 | A(q) is a quadratic function of q, with no trigonometric functions. | M&C §2.9.3, p. 46 |
+| double.2 | A turn by 360° changes the sign of q, not the attitude. | M&C §2.9.3, p. 47 |
+| double.4 | Only 720° brings the quaternion back. | M&C §2.9.3, p. 47 |
+| double.6 | q and −q give the same matrix. | M&C §2.9.3, p. 47 |
+| double.8 | Keeping q4 ≥ 0 leaves three free numbers, with a jump at 180°. Better to accept both signs. | M&C §2.9.3, pp. 47–48 |
+| back.2 | The squares of the four numbers follow from the diagonal, the signs from the entries beside it. The formulas are NOT shown (graded function). | M&C §2.9.3, p. 48, Eq. (2.135) |
+| back.7 | Compute with the largest component (Shepperd). The four squares add up to one, so the largest is at least 1/4. | M&C §2.9.3, p. 48 |
+| back.8 | The overall sign is free. | M&C §2.9.3, p. 48 |
+| chain.2 | 16 multiplications for q ⊗ p, 27 for a matrix product. A(q ⊗ p) = A(q) A(p), so the order is the same as for matrices. | M&C §2.7, p. 37, Eq. (2.82a); §2.9.3, p. 47, Eq. (2.133) |
+| chain.5 | Two product definitions are in use: Hamilton's (1844) and the one of the book. The place where they differ is NOT named (exercise). | M&C §2.7, pp. 37–38 |
+| chain.6 | With the other product, the order of the factors is reversed. No numbers of the other result are shown. | M&C §2.7, p. 37, Eq. (2.83); §2.9.3, p. 47 |
+| chain.7 | Many authors put the scalar part first and call it q0. | M&C §2.7, p. 38 |
+| error.3 | The inverse of a unit quaternion is its conjugate: the vector part changes sign. | M&C §2.7, p. 39, Eqs. (2.91) and (2.95); §2.9.3, p. 46 |
+| error.4 | δq = q ⊗ q_ref⁻¹. | M&C §7.2, p. 289, Eq. (7.2) |
+| error.6 | For small angles, twice the vector part is the angle vector. The second-order form of the last number is NOT shown (derivation D5). | M&C §2.10, p. 59, Eq. (2.184) |
+| error.7 | Control law: torque = −k_p δq_v − k_d ω. | M&C §7.2, p. 290, Eq. (7.7) |
+| long.4 | This law settles at δq4 = +1 (the Lyapunov function (7.9) is zero only there). It does not guarantee the shortest path when δq4 starts negative. The 340° are checked with a simulation of one axis. | M&C §7.2, pp. 290–291 |
+| long.5 | The name is unwinding. | M&C §7.6, p. 313 |
+| long.6 | The factor sign(δq4) gives the shorter path. | M&C §7.2, p. 291, Eq. (7.12) |
+| long.7 | q4 = cos(φ/2), and ±q are the same attitude, so take the absolute value before the inverse cosine. | M&C §2.9.3, pp. 45 and 47 |
+| recap.2 | Repeats matrix.4, back.7 and double.6. | M&C §2.9.3, pp. 45–48 |
+| recap.3 | Repeats chain.2, chain.5, error.4 and long.4. | M&C §2.9.3, p. 47; §7.2, pp. 289–291 |
+| recap.4 | No singular point, one norm condition, and products that are cheap to compute. | M&C §2.7, p. 38; §2.9.3, p. 46 |
 
-In the scene code, scipy (`Rotation`, scalar-last, active) is used only as an
-independent check: A_M&C(q) = R_scipy(q)ᵀ, and scipy's composition is
-Hamilton's product, which reproduces A_CB A_BN only in the reversed order
-(asserted).
+## Numbers computed for the lecture
 
-**Examiner rule.** The lecture does not show the multiplied-out A(q) or any of
-its elements in symbols (derivation D4), the second-order Taylor form of δq4
-(derivation D5), either quaternion product written out, or which place the two
-products differ in (the lesson's "find it yourself" exercise; the lecture only
-says "they differ in exactly one place", as the lesson does), or the
-DCM-to-quaternion formulas of Eq. (2.135) (graded function `dcm_to_quat`). It
-names D4 and D5 and the exercise instead. The worked numbers (axis (2, 3, 6)/7,
-120°; 20° error) are fixed examples, not drill items. The error-angle formula
-2 arccos|δq4| and the small-angle relation δϑ ≈ 2 δq_v are stated in the
-lesson's Read section and are used at that level.
-
-| # | claim (paraphrase) | source + location | how checked |
-|---|---|---|---|
-| 1 | The first known paper with a Kalman filter for attitude estimation (Farrell, 1970) used Euler angles; implementations with the quaternion had gained prominence by the mid-1970s; Shuster developed QUEST (QUaternion ESTimator) for the Magsat mission, launched in late 1979. | M&C Ch. 1, pp. 2–3 | text + page image (p. 2) |
-| 2 | QUEST was the first algorithm (for Wahba's problem, "of its kind") suited to onboard computer processors and is still the most widely employed. | M&C Ch. 1, p. 2 | text + page image |
-| 3 | Recap of L2: 3-2-1 turns about the moving axes, A_BN = R1 R2 R3; at 90° pitch yaw and roll share one axis; no three-component set is free of singular points. | M&C §2.9.6, pp. 55, 57–58, Eq. (2.164); §2.9.2, p. 45 | as in L2 sources; p. 45 page image re-read here |
-| 4 | Any attitude is a single rotation by an angle about a fixed axis e (Euler's theorem); axis–angle attitude matrix. | M&C §2.8, p. 40; §2.9.1, p. 42, Eq. (2.108) | page images |
-| 5 | q = [e sin(φ/2); cos(φ/2)]: first three components = axis times sine of half the angle; fourth = cosine of half the angle; scalar part q4, stored last. | M&C §2.9.3, p. 45, Eq. (2.124); §2.7, p. 37, Eq. (2.81) | page images |
-| 6 | Plain words: vector part along the axis, growing with the angle up to half a turn; the four numbers have unit norm; four numbers with one constraint, while the attitude has three independent parameters. | M&C §2.9.3, p. 46 (unit quaternions; four components, one norm constraint); §2.9.1, p. 42 (three independent parameters) | page images |
-| 7 | Trap: some authors label the scalar q0 and put it at the top; M&C (and the course) put it last as q4; check the convention. | M&C §2.7, p. 38 | page image |
-| 8 | No rotation gives the identity quaternion [0, 0, 0, 1]ᵀ. | M&C §2.7, p. 39, Eq. (2.90); value from Eq. (2.124) at φ = 0 (computed) | page image; numeric |
-| 9 | Key: q is the axis times the sine of half the angle, with the cosine of half the angle last. | M&C §2.9.3, p. 45, Eq. (2.124) | page image |
-| 10 | A(q) follows from the axis–angle formula by substituting half-angle identities. | M&C §2.9.1, p. 42, Eq. (2.108); §2.9.3, p. 45, Eq. (2.125) and the sentence before Eq. (2.124) | page images; numeric (asserted equal) |
-| 11 | A(q) is (homogeneous) quadratic in q with no trigonometric functions; four components with one constraint instead of nine with six. | M&C §2.9.3, p. 46; §2.9.1, p. 42 (six constraints) | page images |
-| 12 | From a matrix back to q: the trace and the diagonal give all four 4q_i²; choose the vector with the largest |q_i| to minimise numerical errors. | M&C §2.9.3, p. 48, Eq. (2.135) and the text after it | page image |
-| 13 | Key: A(q) is quadratic with no trigonometry; to go back use the largest of the four squares. | M&C §2.9.3, pp. 45–48, Eqs. (2.125), (2.135) | page images |
-| 14 | A rotation by 360° maps q to −q; only 720° gives q again; the frame is back after 360°. | M&C §2.9.3, p. 47 (text after Eq. 2.134) | page image; numeric |
-| 15 | A(q) is quadratic, so q and −q give the same attitude matrix (2:1 mapping). | M&C §2.9.3, p. 47 | page image; numeric |
-| 16 | Plain words: every attitude has two quaternions, on opposite sides (M&C: opposite hemispheres of S³). | M&C §2.9.3, p. 47 | page image |
-| 17 | Restricting to q4 ≥ 0 makes a smoothly varying quaternion jump; the 2:1 mapping cannot be removed without discontinuities; M&C call it a minor annoyance. | M&C §2.9.3, pp. 47–48 | page images |
-| 18 | Quick check: q = [0, 0, 0, −1] is no rotation (minus the identity quaternion), A(q) = I. During the question the body frame, the axis e and the circle point are hidden (only N and the empty circle stay); the answer shows them at φ = 360°, i.e. q = (0, 0, 0, −1) (since 2026-12-15, SRC-V01-04). | M&C §2.7, p. 39, Eq. (2.90); §2.9.3, p. 47 | page images; numeric (asserted) |
-| 19 | Key: q and −q are the same attitude; every attitude has exactly two quaternions. | M&C §2.9.3, p. 47 | page image |
-| 20 | Lesson 1 chain: A_CN = A_CB A_BN. | M&C §2.4, p. 27, Eq. (2.47) | as in L1/L2 sources |
-| 21 | The course uses M&C's product ⊗; with it A(q ⊗ p) = A(q) A(p), the same order as matrix multiplication. | M&C §2.7, p. 37, Eq. (2.82a); §2.9.3, p. 47, Eq. (2.133) and text after it | page images |
-| 22 | Hamilton introduced quaternions in 1844; his product corresponds to M&C's ⊙; with it the order of multiplication is reversed. | M&C §2.7, pp. 37–38, Eqs. (2.82b), (2.83); §2.9.3, p. 47 | page images |
-| 23 | The two products differ in exactly one place (which: not said; lesson exercise); understand the conventions of any quaternion equation you reuse. | M&C §2.7, pp. 37–38 | page images |
-| 24 | The conjugate flips the sign of the vector part; for a unit quaternion it is the inverse. | M&C §2.7, p. 39, Eqs. (2.91), (2.95); §2.9.3, p. 46 | page images; numeric |
-| 25 | Quick check: with Hamilton's product the newest turn goes on the right (order reversed). | M&C §2.7, p. 37, Eq. (2.83); §2.9.3, p. 47 | page images; numeric (scipy composition asserted) |
-| 26 | Key: with the course product quaternions chain like matrices; check which product a source uses. | M&C §2.9.3, p. 47, Eq. (2.133); §2.7, p. 38 | page images |
-| 27 | Error quaternion δq = q ⊗ q_ref⁻¹ (M&C: q ⊗ q_c⁻¹), so A(δq) = A(q) A(q_ref)ᵀ, the rotation from the reference frame to the body frame. | M&C §7.2, p. 289, Eq. (7.2); §2.7, p. 39, Eq. (2.95); §2.9.3, p. 47, Eq. (2.133) | page images; numeric (asserted) |
-| 28 | For small errors, twice the vector part is the small rotation vector; M&C's regulation controllers (§7.2) feed back δq_{1:3}. | M&C §2.10, p. 59, Eq. (2.184); §7.2, p. 290, Eq. (7.7) | page images |
-| 29 | A control law that ignores the sign of δq4 does not guarantee the shortest path (issue when δq4 < 0); in M&C's example the error first increases before going to zero; "unwinding"; the fix uses sign(δq4). | M&C §7.2, p. 291, Eqs. (7.7), (7.12); §7.6, p. 313 | page image (p. 291); text (p. 313) |
-| 30 | Error angle with the absolute value: 2 arccos|δq4| gives the same angle for q and −q. | M&C §2.9.3, p. 45, Eq. (2.124) (q4 = cos(φ/2)); p. 47 (q, −q same attitude); lesson L3 "Attitude error" | page images; numeric |
-| 31 | Key: δq = q ⊗ q_ref⁻¹; for the angle use |δq4|. | M&C §7.2, p. 289, Eq. (7.2); §2.9.3, p. 47 | page images |
-| 32 | Recap (key): the five takeaways above. | M&C §2.9.3, pp. 45–47, Eqs. (2.124), (2.125), (2.133); §7.2, p. 289 | as rows 9, 13, 19, 26, 31 |
-
-## Computed on screen (no citation needed)
-
-- Example turn (chapter 1): e = (2, 3, 6)/7, φ = 120°; sin 60° = 0.87, cos 60° = 0.50;
-  q = (0.25, 0.37, 0.74, 0.50), ‖q‖ = 1 (asserted). Scalar-first layout of the same q.
-- Identity quaternion from φ = 0 (asserted).
-- A(q) for the example = [[−0.38, 0.93, 0.00], [−0.56, −0.22, 0.80], [0.74, 0.30, 0.60]] = A(e, 120°) (asserted;
-  also against scipy).
-- Squares q_i² = (0.06, 0.14, 0.55, 0.25), largest q3²; at 180°: (0.08, 0.18, 0.73, 0.00) (asserted; squares also
-  recovered from A by scipy).
-- Spin 0 → 360° → 720° about e: q(φ + 360°) = −q(φ), q(φ + 720°) = q(φ), same A (asserted).
-- q = (0, 0, 0, −1) gives A = I (asserted).
-- Chain example: B = 60° about n3, C = 50° about the new b1; A_CN = A_CB A_BN; scipy (Hamilton) composition
-  reproduces A_CN only as q_BN ⊙ q_CB; the other order differs (asserted).
-- Conjugate of the example: (−0.25, −0.37, −0.74, 0.50); A(q*) A(q) = I (asserted).
-- Error example: q_ref = example q, δq = 20° about axis 3 = (0, 0, 0.17, 0.98); A(δq) = A(q) A(q_ref)ᵀ;
-  2 δq3 = 0.35 rad ≈ 20°; −δq: 2 arccos(−0.98…) = 340°; 2 arccos|…| = 20°; quick check 2 arccos(0.995) ≈ 11°
-  (all asserted).
-
-## On-screen formulas and where they were checked
-
-| on screen | checked against |
-|---|---|
-| L2 recap: `A_BN = R1R2R3`, `θ = 90°: lock`, "3 numbers: a singular point somewhere" | M&C p. 55, Eq. (2.164); pp. 57–58; p. 45 |
-| `q = [e sin(φ/2); cos(φ/2)]`, labels `q_v`, `q_4` | M&C p. 45, Eq. (2.124); p. 37, Eq. (2.81) (q_v = M&C q_{1:3}, φ = M&C ϑ) |
-| half-angle circle, axes `q_4` and `e·q_v` | drawing of Eq. (2.124) (cos(φ/2), sin(φ/2)) |
-| `‖q‖ = 1` | M&C p. 46 (unit quaternions, Eq. 2.124) |
-| `A(e, φ) = cos φ I − sin φ [e×] + (1 − cos φ) e eᵀ` | M&C p. 42, Eq. (2.108) |
-| `A(q) = (q4² − ‖q_v‖²) I − 2q4[q_v×] + 2 q_v q_vᵀ` | M&C p. 45, Eq. (2.125), first line |
-| `A_BN: 9 numbers, 6 constraints`, `q: 4 numbers, 1 constraint` | M&C p. 46 (and p. 42) |
-| numeric A(q), `= A(e, 120°)` | computed (asserted) |
-| bar chart `q_i²`, "from the trace and the diagonal of A", "use the largest", `÷ q4 fails` at 180° | M&C p. 48, Eq. (2.135); values computed |
-| `A(−q) = A(q)`, `2 : 1`, "keep only q4 ≥ 0", "q jumps" | M&C p. 47–48 |
-| `A(q) = I` for q = (0,0,0,−1) | computed; M&C p. 39, Eq. (2.90) |
-| `A_CN = A_CB A_BN` | M&C p. 27, Eq. (2.47) |
-| `q_CN = q_CB ⊗ q_BN`, `A(q ⊗ p) = A(q) A(p)` | M&C p. 47, Eq. (2.133) |
-| `A(q ⊙ p) = A(p) A(q)` (Hamilton, M&C's ⊙) | M&C p. 37, Eq. (2.83) with Eq. (2.133); p. 38 (Hamilton ↔ ⊙); p. 47 (order reversed) |
-| `Hamilton: q_CN = q_BN ⊙ q_CB` | from the line above; numeric (scipy, asserted) |
-| `q* = q⁻¹`, columns q → q* | M&C p. 39, Eqs. (2.91), (2.95); p. 46 |
-| `δq = q ⊗ q_ref⁻¹`, `A(δq) = A(q) A(q_ref)ᵀ` | M&C p. 289, Eq. (7.2) (q_c → q_ref); p. 39, Eq. (2.95); p. 47, Eq. (2.133) |
-| `2 δq_v ≈ δθ` | M&C p. 59, Eq. (2.184) (M&C write δϑ) |
-| `2 δq3 = 0.35 rad ≈ 20°`, `2 arccos(δq4) = 340°`, `2 arccos|δq4| = 20°`, `2 arccos(0.995) ≈ 11°` | computed (asserted); angle from Eq. (2.124) |
-
-## Lesson text versus book
-
-Checked `lessons/m01/L3_quaternions.md` against the pages above. The symbols and
-conventions agree: scalar last, q = [e sin(φ/2); cos(φ/2)] (Eq. 2.124), A(q) of
-Eq. (2.125), A(q ⊗ p) = A(q) A(p) (Eq. 2.133), the Hamilton product equal to
-M&C's ⊙ (Eq. 2.82b, p. 38), the order reversal (Eq. 2.83, p. 47), conjugate and
-inverse (Eqs. 2.91, 2.95), δq = q ⊗ q_ref⁻¹ (Eq. 7.2), δϑ = 2 δq_{1:3}
-(Eq. 2.184), shortest path and unwinding (pp. 291, 313), Eq. (2.135) with the
-largest |q_i| (p. 48). Two small remarks, no disagreement:
-
-- The lesson says "the trace gives 4q4² − 1"; M&C Eq. (2.135) gives
-  1 + tr A = 4q4², the same statement.
-- The lesson says the error is between "an estimate (or actual) q and a reference
-  q_ref"; M&C Eq. (7.2) uses the actual and the commanded quaternion, and
-  Eq. (2.179) writes the estimation error as A_BB̂ = A_BR A_B̂Rᵀ (true times
-  estimate transposed). The lecture uses the control reading of Eq. (7.2) only.
-
-## Left out (no source read, or a spoiler)
-
-- Solà (2017) on Hamilton versus JPL conventions and the libraries that use them
-  (Eigen, ROS, Ceres): not read in this session, so not in the lecture.
-- Quaternion kinematics q̇ = ½ Ω(ω) q: lesson 4.
-- The written-out products (Eqs. 2.82a, b) and the place where they differ: lesson exercise.
-- The multiplied-out A(q) (Eq. 2.125, second line): derivation D4.
-- Any small-angle form of δq4: derivation D5. The lecture shows only δϑ ≈ 2 δq_v (Eq. 2.184).
-- Eq. (2.135) in detail: graded `dcm_to_quat`.
-- Rodrigues/Euler history of the four parameters (p. 46): not needed.
-
-## Narration changes for the voice (Phonon, Preston)
-
-- "QUEST" is written "Quest" in the narration (the framework spells
-  all-capital words letter by letter); the screen shows "QUEST".
-- Quaternion symbols with subscripts (q_CN, q_CB) are not spoken: the framework
-  would read "q C N" as an attitude matrix. The narration says "the newest
-  turn", "the oldest turn" instead.
-- "axes" avoided (one body axis per row).
-
-Changes after the renders (Whisper or the signal checks found no clean take):
-
-- Years "nineteen seventy", "nineteen seventy nine", "eighteen forty four"
-  (Whisper writes digits, so the check could not match them): the narration now
-  says "A few years later", "launched at the end of that decade" and "in the
-  nineteenth century" (M&C pp. 2, 37: 1970, mid-1970s, late 1979, 1844). The
-  years stay on screen.
-- "course" (heard "coarse"): "the course product" → "the book's product"
-  (the course uses M&C's product); goal 2 → "tell the two product conventions apart".
-- "Is q back too?" (heard "cue") → "Is the quaternion back as well?";
-  "But q has gone half way round" → "But the point has moved only half of the way
-  around its circle"; "flipped sign" → "changed their sign".
-- "Lesson one chained the matrices" (voice dropped "-ed") → "In lesson one, you
-  multiplied the matrices".
-- "flips sign too" (heard "sine two") → "changes sign as well".
-- Hiccups: the error-angle sentence was split ("… gives twenty degrees. That
-  holds for q, and for minus q.").
-- "Can quaternions chain the same way?" (voice said "korternians") →
-  "Can you chain quaternions the same way?".
-- Goals reworded to "First… Second… Third…"; chapter 2 key now opens "A of q
-  is quadratic in q, and it needs no trigonometry".
-
-### Changes after the independent claim check (2026-12-08)
-
-- Intro: "The first paper" became "The first known paper"; the 1970 label says "first known attitude Kalman filter paper" (M&C p. 2: "first known paper").
-- Vector part "grows with the angle" now adds "up to half a turn" (it shrinks again beyond 180°).
-- Full-turn passage: "All four numbers have changed their sign" was wrong for q = [0,0,0,1] (only q4 changes). Now: "The quaternion now has the opposite sign."
-- Hemisphere: "q four is positive" became "not negative", matching the label q4 ≥ 0.
-- Hamilton label: "(M&C write ⊙)" became "↔ M&C's ⊙" (M&C's ⊙ corresponds to Hamilton's product).
-- Error feedback: "The controllers in the book" became "The book's regulation controllers" (source: §7.2 only).
-- Error dial: the "reference" label moved off the dot.
+| where | numbers | from |
+|---|---|---|
+| half.1–5, matrix.6–7 | e = (1, −1, 1)/√3, φ = 120°, q = (½, −½, ½, ½), A = [0 0 1; −1 0 0; 0 −1 0] | the two 90° turns of L1 |
+| read.1–6 | q for 0°, 90°, 180° about axis 3: (0, 0, 0, 1), (0, 0, 0.71, 0.71), (0, 0, 1, 0) | Eq. (2.124) |
+| read.9–10 | (0, 0.17, 0, 0.98): 20° about axis 2 | Eq. (2.124) |
+| back.2, back.7 | squares 0.06, 0.14, 0.55, 0.25 for 120° about (2, 3, 6)/7 | Eq. (2.124) |
+| back.6–7 | turn of 179.9°, matrix rounded to six digits: the shortcut gives a vector part of length 0.87 instead of 1.00 (13 % off), the largest component an error below 10⁻⁶ | numerical experiment |
+| chain.3–4 | (0, 0, 0.71, 0.71) ⊗ (0.71, 0, 0, 0.71) = (½, −½, ½, ½) | Eq. (2.82a) |
+| error.5–6 | 30° wanted, 50° reached: δq = (0, 0, 0.17, 0.98), 2 × 0.17 ≈ 0.35 rad = 20° | Eq. (7.2) |
+| long.1–4 | from an error of 10° (20°) with the opposite sign, the law of Eq. (7.7) turns by 350° (340°); with the sign factor by 10° (20°) | simulation of one axis |

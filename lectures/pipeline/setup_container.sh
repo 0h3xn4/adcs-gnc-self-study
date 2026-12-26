@@ -16,7 +16,7 @@ echo "== 1. system packages"
 if ! command -v dvisvgm >/dev/null || ! command -v pdftoppm >/dev/null; then
   apt-get update -qq
   apt-get install -y -qq texlive-latex-base texlive-latex-extra texlive-fonts-recommended \
-    texlive-science dvisvgm libcairo2-dev libpango1.0-dev pkg-config poppler-utils ffmpeg >/dev/null
+    texlive-science dvisvgm fonts-inter libcairo2-dev libpango1.0-dev pkg-config poppler-utils ffmpeg >/dev/null
 fi
 
 echo "== 2. Python environment for rendering (pinned to the versions of the first renders)"

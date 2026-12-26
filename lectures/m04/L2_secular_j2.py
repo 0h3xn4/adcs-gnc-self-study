@@ -1,1420 +1,1133 @@
-"""m04.L2 - Secular J2 effects and Sun-synchronous orbits (animated lecture).
+"""m04.L2 - Secular J2 effects and Sun-synchronous orbits: the pictures.
 
-Built on the approved M01 lectures, M03 L1-L4 and M04 L1 (same layout grid, helpers and colours):
+The words are in L2_secular_j2.script.md. Each method ``p_<chapter>_<n>``
+draws one passage of it (see gnclab/lecture_kit.py). Every number on screen is
+computed here from the same values that the script speaks, and is asserted.
 
-- heading band   y in [3.0, 3.75]           (chapter heading only)
-- content area   x in [-6.6, 6.6], y in [-3.1, 2.8]
-- citation band  y > 3.70, top right, above the heading (never content)
+Examiner rule: this lecture does not show the closed form of the rate of the
+node (derivation D3: the code takes the slope of the averaged potential
+numerically), the condition for the Sun-synchronous inclination (D4: solved
+numerically here) or the ratio of the two rates (D5). It gives no change of the
+local time in minutes and no formula for the frozen eccentricity (drills), and
+it doesn't answer the check-yourself questions.
 
-Rules kept by the code (as in M01-M04 L1):
-
-- a slide changes only at the start of a say block (cross-fade, never empty);
-- every number on screen is computed with numpy/scipy from the same values the narration
-  uses (asserted below): the example orbit is integrated (two-body + J2, Cowell), its
-  osculating a and node come from the integrated state, the node rate curve comes from the
-  lesson's averaged potential and the Lagrange equation (complex-step derivative), the
-  Sun-synchronous inclinations are roots of that rate, the perigee rate is Vallado Eq. (9-39);
-- all pictures are flat 2-D sketches; exaggerated shapes are captioned as such;
-- after every animation a layout check reports content outside the grid, text below the
-  phone minimum sizes and lines thinner than 4.
-
-Examiner rule (gnclab/content/m04.py, lesson m04 L2): the lecture does not show or say the
-closed form of the node rate (derivation D3), the Sun-synchronous cos i (derivation D4) or the
-ratio of the perigee and node rates (derivation D5); the code below does not contain them
-either: the node rate is the Lagrange equation applied to the lesson's averaged potential with a
-complex-step derivative. The lecture gives only the lesson's own numbers for node rates and
-Sun-synchronous inclinations (ISS about 5 deg/day, one turn in about 70 days; 97-100 deg between
-300 and 1200 km; 98.6 deg at 800 km; critical 63.4 and 116.6 deg) and no node-time drift in
-minutes, no frozen eccentricity (drills m04.nodal-rates, m04.sun-sync, m04.critical-frozen). It
-does not answer the notebook question on mean versus initial a, nor the check-yourself questions.
-It names D3, D4, D5, the notebook and "gnclab check m04.L2" instead.
-
-Course conventions (lessons m04 L1, L2): a = +grad U (Vallado §8.2), U_J2 = -(mu/r) J2 (R/r)^2
-P2(z/r); averaged R_bar = mu J2 R^2 (2 - 3 sin^2 i) / (4 a^3 eta^3), eta = sqrt(1 - e^2)
-(Vallado Eq. 9-36); ECI z = the Earth's spin axis, fixed in inertial space. SI units, mu, R_E,
-J2 as in the lesson. Every cited narration block is listed in L2_secular_j2.sources.md.
+The orbits around the Earth in the pictures are not to scale.
+Sources: L2_secular_j2.sources.md.
 """
 
-import re
-
 from manim import *
-from manim.animation.animation import prepare_animation
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
-from gnclab.lecture_anim import (LectureTools, GAP, QUESTION_PAUSE, SENTENCE_PAUSE, TONES, LectureScene, agenda,
-                                 course_map)
+from gnclab.lecture_attitude import *
+from gnclab.lecture_belt import *
+from gnclab.lecture_bodies import *
+from gnclab.lecture_kit import *
+from gnclab.lecture_orbits import *
 
-# ----------------------------------------------------------------------------
-# layout grid (scene units; frame 14.22 x 8)
-# ----------------------------------------------------------------------------
-HEAD_Y0, HEAD_Y1 = 3.0, 3.75
-CX0, CX1, CY0, CY1 = -6.6, 6.6, -3.1, 2.8
-SPLIT = 0.0
-GUTTER = 0.3
-LBOX = (CX0, SPLIT - GUTTER, CY0, CY1)
-RBOX = (SPLIT + GUTTER, CX1, CY0, CY1)
-RX = (RBOX[0] + RBOX[1]) / 2
-LX = (LBOX[0] + LBOX[1]) / 2
-CBOX = (CX0, CX1, CY0, CY1)
-RW = RBOX[1] - RBOX[0]
-
-
-def center_of(box):
-    return np.array([(box[0] + box[1]) / 2, (box[2] + box[3]) / 2, 0.0])
-
-
-# colours (one meaning each, the whole lecture)
-RC = WHITE                        # orbits, positions
-VC = YELLOW                       # highlights, fits, the quantity asked for
-JC = GREEN                        # J2: bulge, its pull, its effects
-NC = "#58c4dd"                    # the node, the orbit plane, h (the course's BLUE accent)
-SUNC = ORANGE                     # the Sun
-PC = RED                          # perigee / line of apsides
-EARTH = "#1f4e79"
-ECEF_C = "#58c4dd"
-
-MT = 48
-MS = 44
-TX = 32
-TS = 30
-SW = 7
-
-PAUSE = 1.5                       # prediction pause (intended silence)
-QPAUSE = 2.5                      # quick-check pause (intended silence)
-OVL = 0.3
-D2R = np.pi / 180
+# ---------------------------------------------------------------------------- numbers (km, s, degrees per day)
 DAY = 86400.0
-DD = 180 / np.pi * DAY            # rad/s -> deg/day
-
-# ----------------------------------------------------------------------------
-# numbers (numpy/scipy only); narration and screen use exactly these
-# ----------------------------------------------------------------------------
-MU = 3.986004418e14               # m^3/s^2 (lesson; Vallado constants)
-R_E = 6378137.0                   # m (lesson)
-J2 = 1.08262668e-3                # lesson
-YEAR = 365.2421897                # days (Vallado §11.4.1, p. 863)
-SUN = 2 * np.pi / (YEAR * DAY)    # rad/s, mean motion of the Sun
-assert abs(SUN - 1.991063853e-7) < 1e-15                                   # Vallado p. 863
-assert f"{SUN * DD:.4f}" == "0.9856"
+YEAR = 365.2421897
+SUNRATE = 360 / YEAR
+assert round(SUNRATE, 4) == .9856
 
 
-def U_j2(r):
-    """Lesson m04 L1 / Vallado Eq. (8-21), l = 2 zonal term. Takes complex arguments."""
-    rr = np.sqrt(r[0] ** 2 + r[1] ** 2 + r[2] ** 2)
-    s = r[2] / rr
-    return -(MU / rr) * J2 * (R_E / rr) ** 2 * 0.5 * (3 * s * s - 1)
+def average(a, e, i):
+    """The potential of the belt, averaged over one turn (the formula of the lesson)."""
+    return MU * J2 * RE ** 2 / (4 * a ** 3 * (1 - e * e) ** 1.5) * (2 - 3 * np.sin(i) ** 2)
 
 
-def a_j2(r):
-    """a = +grad U_J2 by the complex-step derivative (no closed-form components, as in L1)."""
-    g = np.zeros(3)
-    for k in range(3):
-        rc = np.array(r, dtype=complex)
-        rc[k] += 1e-20j
-        g[k] = U_j2(rc).imag / 1e-20
-    return g
-
-
-def deriv(t, y):
-    """Cowell: two-body + J2 (Vallado §8.4)."""
-    r = y[:3]
-    n = np.linalg.norm(r)
-    return np.r_[y[3:], -MU * r / n ** 3 + a_j2(r)]
-
-
-def r_bar(a, e, i):
-    """Averaged J2 disturbing function (lesson; Vallado Eq. 9-36 rearranged). Complex-safe in i."""
-    eta = np.sqrt(1 - e * e)
-    return MU * J2 * R_E ** 2 / (4 * a ** 3 * eta ** 3) * (2 - 3 * np.sin(i) ** 2)
-
-
-def node_rate(a, e, i):
-    """Lagrange equation for the node (lesson; Vallado p. 649) with dR_bar/di by complex step.
-    The closed form (derivation D3) is not written in this file."""
+def node_rate(h, i, e=0.0):
+    """Degrees per day, from the equation of Lagrange with a numerical slope. h: height of the circle, i in degrees."""
+    a, i = RE + h, i * D
+    if abs(np.sin(i)) < 1e-9:
+        i = 1e-6
     n = np.sqrt(MU / a ** 3)
-    eta = np.sqrt(1 - e * e)
-    dRdi = r_bar(a, e, i + 1e-20j).imag / 1e-20
-    return dRdi / (n * a * a * eta * np.sin(i))
+    return (average(a, e, i + 1e-20j).imag / 1e-20) / (n * a * a * np.sqrt(1 - e * e) * np.sin(i)) * DAY / D
 
 
-def argp_rate(a, e, i):
-    """Vallado Eq. (9-39), lesson form 3/4 n J2 (R/p)^2 (5 cos^2 i - 1)."""
+def perigee_rate(a, e, i):
     n = np.sqrt(MU / a ** 3)
-    p = a * (1 - e * e)
-    return 0.75 * n * J2 * (R_E / p) ** 2 * (5 * np.cos(i) ** 2 - 1)
+    return .75 * n * J2 * (RE / (a * (1 - e * e))) ** 2 * (5 * np.cos(i * D) ** 2 - 1) * DAY / D
 
 
-# independent check of the complex step: a central difference of R_bar
-for _i in (0.3, 1.2, 2.0):
-    _h = 1e-6
-    _fd = (r_bar(7.0e6, 0.01, _i + _h) - r_bar(7.0e6, 0.01, _i - _h)) / (2 * _h)
-    assert abs(r_bar(7.0e6, 0.01, _i + 1e-20j).imag / 1e-20 - _fd) < 1e-6 * abs(_fd)
-
-# the example orbit: ISS-like, 400 km circular speed, 51.6 deg (Vallado Table 9-4, p. 726)
-A0 = R_E + 400e3
-INC = 51.6 * D2R
-OM0 = 40.0 * D2R                    # start node (arbitrary; chosen so the angle wraps in 20 days)
-V0 = np.sqrt(MU / A0)
-Y0 = np.r_[A0 * np.cos(OM0), A0 * np.sin(OM0), 0,
-           -V0 * np.sin(OM0) * np.cos(INC), V0 * np.cos(OM0) * np.cos(INC), V0 * np.sin(INC)]
-TP = 2 * np.pi * np.sqrt(A0 ** 3 / MU)
-DAYS = 20
-SOL = solve_ivp(deriv, (0, DAYS * DAY), Y0, method="DOP853", rtol=1e-10, atol=1e-6, dense_output=True)
-assert SOL.success
-TT = np.linspace(0, DAYS * DAY, 20001)
-YY = SOL.sol(TT)
-HH = np.cross(YY[:3].T, YY[3:].T)
-OM_W = np.mod(np.arctan2(HH[:, 0], -HH[:, 1]), 2 * np.pi)          # osculating node, wrapped [0, 2pi)
-OM_U = np.unwrap(OM_W)
-assert abs(OM_U[0] - OM0) < 1e-9
-EPS = np.sum(YY[3:] ** 2, 0) / 2 - MU / np.linalg.norm(YY[:3], axis=0)
-A_OSC = -MU / (2 * EPS)                                             # osculating a (Module 3)
-FIT = np.polyfit(TT, OM_U, 1)
-RATE_FIT = FIT[0] * DD
-RATE_ISS = node_rate(A0, 0.0, INC) * DD
-assert f"{RATE_FIT:.1f}" == "-5.0" and f"{RATE_ISS:.1f}" == "-5.0"     # "about five degrees per day", west
-TURN = 360 / abs(RATE_ISS)
-assert 71.5 < TURN < 72.5                                           # "about seventy two days" (lesson: about 70)
-WRAP_K = int(np.argmax(np.diff(OM_W) > np.pi))                      # where the wrapped angle jumps
-assert 7 * DAY < TT[WRAP_K] < 9 * DAY and np.sum(np.diff(OM_W) > np.pi) == 1
-RES = OM_U - np.polyval(FIT, TT)
-assert np.degrees(np.ptp(RES)) < 0.1                                 # the ripple is small
-
-# day 1: osculating a wiggles, the node drifts
-M1 = TT <= DAY
-A1_KM = (A_OSC[M1] - R_E) / 1e3                                     # altitude of a, km
-A_SWING = np.ptp(A_OSC[M1]) / 1e3
-assert 11 < A_SWING < 13 and f"{A_SWING:.0f}" == "12"                  # "about twelve kilometers"
-N_ORB = DAY / TP
-assert 15 < N_ORB < 16
-_ab = [A_OSC[(TT >= k * TP) & (TT < (k + 1) * TP)].mean() for k in range(15)]
-assert np.ptp(_ab) < 0.02 * np.ptp(A_OSC[M1])                       # orbit averages of a: no drift
-OM1_DEG = np.degrees(OM_U[M1])
-assert 4.5 < OM1_DEG[0] - OM1_DEG[-1] < 5.5                         # the node drops about 5 deg in a day
-
-# quarter-orbit fits: the result depends on where the window starts
-QF = []
-for ph in np.linspace(0, 1, 41)[:-1]:
-    m = (TT >= ph * TP) & (TT <= ph * TP + 0.25 * TP)
-    QF.append(np.polyfit(TT[m], OM_U[m], 1)[0] * DD)
-QF = np.array(QF)
-Q_LO, Q_HI = QF.max(), QF.min()                                     # least and most negative
-assert -1.5 < Q_LO < -0.8 and -9.5 < Q_HI < -8.3           # far from the 20-day fit
-PH_LO = np.linspace(0, 1, 41)[:-1][int(np.argmax(QF))]
-PH_HI = np.linspace(0, 1, 41)[:-1][int(np.argmin(QF))]
-Q_LO_S, Q_HI_S = f"{Q_LO:.1f}", f"{Q_HI:.1f}"
-
-# node rate against inclination, 400 km circular (computed, Lagrange route)
-I_GRID = np.linspace(1.0, 179.0, 179) * D2R
-NR = np.array([node_rate(A0, 0.0, i) * DD for i in I_GRID])
-assert np.all(NR[I_GRID < 89.9 * D2R] < 0) and np.all(NR[I_GRID > 90.1 * D2R] > 0)
-assert abs(node_rate(A0, 0.0, 90 * D2R)) < 1e-15                     # polar: no drift
-NR_MAX = np.abs(NR).max()
-assert 7.5 < NR_MAX < 8.5
+def sun_incl(h):
+    return brentq(lambda i: node_rate(h, i) - SUNRATE, 90, 130)
 
 
-def ss_incl(h_km):
-    a = R_E + h_km * 1e3
-    return brentq(lambda x: node_rate(a, 0.0, x) - SUN, 90.01 * D2R, 179 * D2R) / D2R
+ISS_I = 51.6
+R4 = RE + 400
+T4 = TAU * np.sqrt(R4 ** 3 / MU)
+RATE4 = node_rate(400, ISS_I)
+assert round(RATE4, 1) == -5.0 and round(360 / 5.0) == 72 and round(30 * RATE4, -1) == -150
+PER_TURN = RATE4 * T4 / DAY
+assert round(PER_TURN, 2) == -.32 and round(-PER_TURN * D * RE) == 36
+assert round(node_rate(400, 1), 0) == -8 and abs(node_rate(1200, 1) + 5.45) < .02 and abs(node_rate(400, 90)) < 1e-6
+assert [round(sun_incl(h), 1) for h in (300, 400, 800, 1200)] == [96.7, 97.0, 98.6, 100.4]
+_k = sun_incl(800) + .1
+assert 3.9 < (node_rate(800, _k) - SUNRATE) * YEAR < 4.4
+assert round(perigee_rate(R4, 0, 5)) == 16 and round(perigee_rate(R4, 0, 90)) == -4
+CRIT = np.degrees(np.arccos(np.sqrt(.2)))
+assert round(CRIT, 1) == 63.4 and round(180 - CRIT, 1) == 116.6
+MOL = Conic.radii(RE + 1794, RE + 38567)
+_p = perigee_rate(MOL.a, MOL.e, 50)
+assert round(_p, 2) == .13 and 95 < _p * 2 * YEAR < 100
 
 
-I_SS400 = ss_incl(400)
-H_GRID = np.linspace(300, 1200, 46)
-I_SS = np.array([ss_incl(h) for h in H_GRID])
-assert np.all(np.diff(I_SS) > 0)                                    # grows with altitude
-assert round(I_SS[0]) == 97 and round(I_SS[-1]) == 100               # "about 97 to 100 degrees" (lesson)
-I_SS800 = ss_incl(800)
-assert f"{I_SS800:.1f}" == "98.6"                                   # lesson / Vallado Example 11-2
-# a slightly higher inclination: the node runs ahead of the Sun (east)
-assert node_rate(A0, 0.0, (I_SS400 + 0.5) * D2R) > SUN > node_rate(A0, 0.0, (I_SS400 - 0.5) * D2R)
-
-# perigee rate (Eq. 9-39) at 400 km, zeros at the critical inclinations
-I_CRIT = np.degrees(np.arccos(np.sqrt(0.2)))
-assert f"{I_CRIT:.1f}" == "63.4" and f"{180 - I_CRIT:.1f}" == "116.6"
-assert abs(argp_rate(A0, 0.0, I_CRIT * D2R)) < 1e-15
-AR = np.array([argp_rate(A0, 0.0, i) * DD for i in I_GRID])
-AR_MAX = AR.max()
-assert 15 < AR_MAX < 17 and AR.min() < 0
-# sketch rates for the apsides animation (relative, from Eq. 9-39 at 45 deg and at the critical)
-REL45 = 5 * np.cos(45 * D2R) ** 2 - 1
-assert REL45 > 0
+def elements(y):
+    """Osculating a, i (degrees) and node (radians)."""
+    r, v = y[:3], y[3:]
+    h = np.cross(r, v)
+    return 1 / (2 / np.linalg.norm(r) - v @ v / MU), np.degrees(np.arccos(h[2] / np.linalg.norm(h))), np.arctan2(h[0], -h[1])
 
 
-_W = "zero one two three four five six seven eight nine".split()
+_v = np.sqrt(MU / R4)
+_y = np.r_[R4, 0, 0, 0, _v * np.cos(ISS_I * D), _v * np.sin(ISS_I * D)]
+_s = solve_ivp(lambda t, y: np.r_[y[3:], -MU * y[:3] / np.linalg.norm(y[:3]) ** 3 + pull_belt(y[:3])], (0, 10 * T4), _y, method="DOP853", rtol=1e-10, atol=1e-10, max_step=90)
+FT = _s.t / T4
+FA, FI, FO = np.array([elements(y) for y in _s.y.T]).T
+FO = np.degrees(np.unwrap(FO))
+THREE = FT <= 3
+assert round(np.ptp(FA[THREE])) == 12 and round(np.ptp(FI[THREE]), 2) == .04 and -.98 < np.interp(3, FT, FO) < -.95
+FIT = np.polyfit(_s.t / DAY, FO, 1)
+assert round(FIT[0], 2) == -5.03 and round(RATE4, 2) == -5.00
+
+TOP = View(-90, 90)
+MOR = -60 * D                                                        # eight o'clock: 60 degrees before noon
 
 
-def words(x):
-    """'2.6' -> 'two point six' (narration numbers as words)."""
-    a, b = f"{abs(x):.1f}".split(".")
-    return f"{_W[int(a)]} point {_W[int(b)]}"
+class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
 
+    # ============================================================ shared pictures
+    def photo(self, x, y, name, w=3.4, long=1.0, side=-1):
+        """A picture of a small town from above, with shadows. long: length of the shadows, side: -1 to the west (morning), 1 to the east."""
+        c = np.array([x, y, 0])
+        frame = Rectangle(width=w, height=.72 * w, color=GREY_A, fill_color="#4d6b45", fill_opacity=1, stroke_width=5).move_to(c)
+        g = VGroup(frame)
+        houses = VGroup()
+        for dx, dy, f in ((-.24, .12, .3), (.05, -.12, .36), (.28, .1, .26), (-.28, -.2, .22)):
+            p, h = c + w * np.array([dx, dy, 0]), f * w * .28
+            m = np.array([side * long * h, .8 * long * h, 0])                 # from the foot of the house to the tip of the shadow
+            a, b = np.array([-side * h, h, 0]), np.array([side * h, -h, 0])
+            sh = Polygon(p + a, p + a + m, p + [side * h, h, 0] + m, p + b + m, p + b, color="#1c2a1a")
+            g.add(Intersection(sh, frame, color="#1c2a1a", fill_color="#1c2a1a", fill_opacity=.9, stroke_width=0))
+            houses.add(Square(2 * h, color="#c98d5b", fill_color="#c98d5b", fill_opacity=1, stroke_width=0).move_to(p))
+        g.add(houses)
+        g.audit_ok = True
+        return VGroup(g, txt(name, 34).move_to([x, y - .36 * w - .35, 0]))
 
-# ----------------------------------------------------------------------------
-# drawing helpers (as in M03 and M04 L1)
-# ----------------------------------------------------------------------------
-def dirv(deg):
-    return np.array([np.cos(deg * D2R), np.sin(deg * D2R), 0.0])
+    def rate_chart(self, o=(-5.6, -2.7), w=7.2, h=4.9, hs=(400,), colors=(BELT,), draw=True):
+        """The rate of the node against the inclination."""
+        ax, P = self.chart(o, w, h, (0, 180), (-10, 10), None, "node (degrees per day)", 32)
+        ax.add(*[VGroup(Line(P(x, 0) + .08 * DOWN, P(x, 0) + .08 * UP, color=GREY_B, stroke_width=4), txt(f"{x}°", 30, GREY_B).move_to(P(x, 0) + ([.05, .32, 0] if x < 90 else [.12, -.34, 0]))) for x in (45, 90, 135, 180)],
+               *[txt(s, 30, GREY_B).move_to(P(0, y) + .38 * LEFT) for y, s in ((8, "+8"), (-8, "−8"))])
+        x = np.linspace(1, 179, 90)
+        return ax, P, [self.curve(P, x, [node_rate(k, q) for q in x], c, 7) for k, c in zip(hs, colors)]
 
+    def flat_map(self, shift=.0, turns=1.0, y=-.1, x0=-5.8, k=1.0, amp=1.7, flip=False, belt=True):
+        """The path of a satellite over the equator, unrolled. The crossings with the belt come a little too early (enlarged)."""
+        L = 11.6
+        q = np.linspace(0, TAU * turns, 500)
+        s = -1 if flip else 1
 
-def arrow2(a, b, color, sw=SW, tip=0.24, opacity=1.0):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if np.linalg.norm(b - a) < 0.05:
-        b = a + 0.05 * RIGHT
-    ar = Arrow(a, b, buff=0, color=color, stroke_width=sw, tip_length=tip,
-               max_tip_length_to_length_ratio=0.35, max_stroke_width_to_length_ratio=40)
-    if opacity < 1:
-        ar.set_opacity(opacity)
-    return ar
+        def line(c, sh, w):
+            xs = q * (1 - sh) / (TAU * turns) * L
+            P = [[s * (x0 + x), y + amp * np.sin(a), 0] for x, a in zip(xs, q)]
+            return VMobject(color=c, stroke_width=w).set_points_as_corners(P)
+        return line(GREY_B, 0, 5), line(BELT, shift, 8)
 
+    def dayside(self, o=(-2.6, -.3), R=1.35, sun=0.0, node=None, face=.15, size=1.75, times=True, land=True, turn=1.0):
+        """The Earth from above the North Pole with day and night, and the orbit seen almost from its edge."""
+        o = np.array([o[0], o[1], 0.0])
+        g = VGroup(self.globe(o, R, TOP, turn, land=land))
+        q = np.linspace(sun + PI / 2, sun + 3 * PI / 2, 40)
+        n = Polygon(*[o + R * np.array([np.cos(x), np.sin(x), 0]) for x in q], color=BLACK, fill_color=BLACK, fill_opacity=.6, stroke_width=0)
+        n.audit_ok = True
+        g.add(n)
+        for k in (-1, 0, 1):
+            d = np.array([np.cos(sun), np.sin(sun), 0])
+            m = np.array([-d[1], d[0], 0])
+            a = o + (R + 1.6) * d + .5 * k * m
+            g.add(arrow2(a, a - .8 * d, SUNC, 6, .2))
+        if node is not None:
+            e, f = np.array([np.cos(node), np.sin(node), 0]), np.array([-np.sin(node), np.cos(node), 0])
+            P = lambda x: o + size * R * (np.cos(x) * e - face * np.sin(x) * f)
+            hide = np.arccos(1 / size)                                        # below the equator, the Earth covers the orbit
+            path = VMobject(color=VC, stroke_width=6).set_points_as_corners([P(x) for x in np.linspace(-hide, PI + hide, 120)])
+            path.audit_ok = True                                              # the hours cover the line where they meet
+            g.add(path)
+            g.add(Dot(o + size * R * e, radius=.14, color=VEC))
+        if times:
+            for a, s in ((0, "12"), (90, "18"), (180, "0"), (-90, "6")):
+                q = o + (R + .32) * np.array([np.cos(a * D + sun), np.sin(a * D + sun), 0])
+                g.add(Circle(.24, stroke_width=0, fill_color="#0b1a2e", fill_opacity=1).move_to(q), txt(s, 34, GREY_A).move_to(q))  # readable on the orbit
+        return g
 
-def band_title(text):
-    t = Text(text, font_size=38, weight="BOLD", color=WHITE)
-    t.move_to([0, (HEAD_Y0 + HEAD_Y1) / 2, 0])
-    t.is_heading = True
-    return t
+    def year(self, follow, o=(-2.6, -.2), R=2.15, f=1.0, n=4):
+        """The way of the Earth around the Sun with the orbit of a satellite as a line."""
+        o = np.array([o[0], o[1], 0.0])
+        g = VGroup(Circle(R, color=GREY_D, stroke_width=4).move_to(o), Circle(.35, color=SUNC, fill_color=SUNC, fill_opacity=1).move_to(o))
+        for k in range(n):
+            a = TAU * k / n
+            if a > f * TAU + 1e-6:
+                break
+            c = o + R * np.array([np.cos(a), np.sin(a), 0])
+            d = (2.2 + (a if follow else 0))
+            u = np.array([np.cos(d), np.sin(d), 0])
+            g.add(Line(c - .62 * u, c + .62 * u, color=VC, stroke_width=8), Circle(.27, color=LAND, fill_color=EARTH, fill_opacity=1, stroke_width=3).move_to(c), Dot(c + .62 * u, radius=.1, color=VEC))
+        return g
 
+    def long_orbit(self, w, o=(-3.2, .2), k=8.6e-5, earth=True, color=VC):
+        """The Molniya ellipse in its own plane. w: argument of perigee (degrees), the equator is horizontal."""
+        on = On(MOL, o, k, w * D)
+        g = VGroup(on.path(color, 6))
+        if earth:
+            g.add(self.globe(on.o, RE * k, View(20, 0)))
+        return on, g
 
-def ok(*mobs):
-    for m in mobs:
-        m.audit_ok = True
-    return mobs[0] if len(mobs) == 1 else mobs
+    def ecc_map(self, o=(-3.1, -1.9), s=1250.0):
+        """The map of e cos(w) and e sin(w)."""
+        o = np.array([o[0], o[1], 0.0])
+        g = VGroup(arrow2(o + [-2.6, 0, 0], o + [2.7, 0, 0], GREY_B, 5), arrow2(o + [0, -.6, 0], o + [0, 4.1, 0], GREY_B, 5),
+                   tex(r"e\cos\omega", size=46, color=GREY_A).move_to(o + [2.4, -.42, 0]), tex(r"e\sin\omega", size=46, color=GREY_A).move_to(o + [-1.0, 3.9, 0]))
+        c = o + [0, s * J3 / 2 / J2 * RE / (RE + 800) * np.sin(98.6 * D) * 1.6, 0]
+        return o, c, g
 
+    def node_chart(self, x1, y0, y1, o=(-5.6, -2.5), w=7.4, h=4.2, xname="turns"):
+        return self.chart(o, w, h, (0, x1), (y0, y1), xname, "node (degrees)")
 
-def polyline(points, color, sw=5, opacity=1.0):
-    m = VMobject(stroke_color=color, stroke_width=sw, stroke_opacity=opacity)
-    m.set_points_as_corners([np.asarray(p, float) for p in points])
-    m.audit_ok = True
-    return m
+    def tick(self, at, color=GREEN):
+        return VMobject(color=color, stroke_width=9).set_points_as_corners([[-.22, 0, 0], [-.05, -.2, 0], [.28, .25, 0]]).shift(np.array([at[0], at[1], 0.0]))
 
+    # ============================================================ opening
+    def p_open_1(self, t):
+        self.show([HD("your home town")], rt=.4)
+        for cue, x, s, k in (("One from January", -4.4, "January", 2.2), ("one from March", 0, "March", 1.3), ("one from July", 4.4, "July", .8)):
+            t.at(cue, FadeIn(self.photo(x, .3, s, long=k)), rt=.6)
+        t.at("at half past ten in the morning", FadeIn(T("always at 10:30", 0, -2.5, 50, VEC)))
 
-def dashed(a, b, color, sw=4):
-    d = DashedLine(np.asarray(a, float), np.asarray(b, float), color=color, stroke_width=sw, dash_length=0.12)
-    d.audit_ok = True
-    return d
+    def p_open_2(self, t):
+        self.show([FadeIn(self.photo(-4.2, .2, "10:30", long=1.3)), FadeIn(self.photo(0, .2, "10:30"))], rt=.6)
+        t.at("on the same side in each", FadeIn(T("same side: easy to compare", -2.1, -2.3, 38, GREEN)))
+        t.at("at the same local time", FadeIn(self.photo(4.4, .2, "17:00", long=2.6, side=1)), FadeIn(T("the other side", 4.4, -2.3, 38, RED)))
 
+    def p_open_3(self, t):
+        self.show([FadeIn(self.year(False, f=0))], rt=.6)
+        t.at("stands still among the stars", FadeIn(T("the plane stands still", 3.7, 1.3, 40, VC)))
+        t.at("After three months", FadeIn(self.year(False, f=.25)), FadeIn(T("3 months later:", 3.7, .1, 40)), FadeIn(T("the Sun is elsewhere", 3.7, -.6, 40, SUNC)))
+        t.at("So how can the satellite", FadeIn(T("Still in the morning?", 3.7, -1.9, 44, VEC)))
 
-def earth_disc(c, r, edge=ECEF_C):
-    d = Circle(radius=r, color=edge, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
-    d.audit_ok = True
-    return d
+    def p_open_4(self, t):
+        self.show([FadeIn(self.year(False))], rt=.5)
+        t.at("The plane has to turn", FadeOut(self.mobjects[-1]), FadeIn(self.year(True)), FadeIn(T("the plane must turn", 3.7, 1.0, 42, VC)), rt=1.2)
+        t.at("once around in a year", FadeIn(T("once per year", 3.7, .1, 42, VEC)))
+        t.at("no satellite has enough fuel", FadeIn(T("not with an engine", 3.7, -1.2, 40, RED)))
 
+    def p_open_5(self, t):
+        v = View(20, 22).at((-3.3, -.35), 1.65)
+        self.show([HD("somebody turns orbits for free")], rt=.4)
+        t.at("It's the belt of the Earth", FadeIn(self.ringed(v)), FadeIn(T("the belt", 3.5, .8, 50, BELT)))
+        t.at("choose the right orbit", FadeIn(T("you: the right orbit", 3.5, -.4, 42)))
+        t.at("the belt does the rest", FadeIn(T("the belt: the rest", 3.5, -1.2, 42, BELT)))
 
-def earth_ellipse(c, a, b, edge=ECEF_C):
-    d = Ellipse(width=2 * a, height=2 * b, color=edge, stroke_width=4, fill_color=EARTH, fill_opacity=1).move_to(c)
-    d.audit_ok = True
-    return d
+    def p_open_6(self, t):
+        self.show([HD("from Module 3")], rt=.5)
+        rows = (("The inclination says", "i", "how much the plane is tilted", C3), ("The node says", r"\Omega", "where it crosses, going north", VEC), ("the argument of perigee says", r"\omega", "where the lowest point is", RED))
+        for k, (cue, s, w, c) in enumerate(rows):
+            y = 1.1 - 1.25 * k
+            t.at(cue, FadeIn(VGroup(tex(s, size=76, color=c).move_to([-4.6, y, 0]), txt(w, 42).move_to([-3.4, y, 0], aligned_edge=LEFT))))
 
+    def p_open_7(self, t):
+        self.show([HD("from the last lecture")], rt=.4)
+        t.at("you need the belt", FadeIn(self.fat((-3.8, -.4), 1.3)))
+        t.at("pulls the satellite towards the equator", FadeIn(T("pull to the equator", 2.8, 1.0, 42, BELT)))
+        t.at("The energy with the belt", FadeIn(T("constant: energy with the belt", 2.8, -.2, 38)))
+        t.at("so does the z part", FadeIn(tex(r"\text{constant:}\ \ h_z", size=56, color=C3).move_to([2.8, -1.2, 0])))
 
-def angle_arc(c, r, a0, a1, color, sw=5):
-    m = Arc(radius=r, start_angle=a0 * D2R, angle=(a1 - a0) * D2R, arc_center=c, color=color, stroke_width=sw)
-    m.audit_ok = True
-    return m
+    def p_open_8(self, t):
+        self.goals(t, ["say which elements drift, and which only wobble", "choose an orbit that follows the Sun", "measure a slow drift in a wobbling curve"],
+                   ["Say which elements", "Choose an orbit", "And measure"], "after this lecture, you can", 38)
 
+    # ============================================================ 1 an orbit that changes all the time
+    def size_chart(self, x1=3):
+        ax, P = self.chart((-5.6, -2.4), 7.6, 4.2, (0, x1), (6762, 6781), "turns", "size a (km)")
+        m = FT <= x1
+        return ax, P, self.curve(P, FT[m], FA[m], VC, 7)
 
-def sun_disc(c, r=0.45):
-    g = VGroup(Circle(radius=r, color=SUNC, stroke_width=4, fill_color=SUNC, fill_opacity=1).move_to(c))
-    for k in range(8):
-        d = dirv(22.5 + 45 * k)
-        g.add(Line(c + (r + 0.08) * d, c + (r + 0.3) * d, color=SUNC, stroke_width=5))
-    for m in g:
-        m.audit_ok = True
-    return g
+    def p_kiss_1(self, t):
+        ax, P, c = self.size_chart()
+        self.show([FadeIn(ax)], rt=.5)
+        t.at("The size of the orbit", Create(c), rt=2)
+        t.at("what's the size of this orbit", FadeIn(txt("a = ?", 72, VEC).move_to([4.4, .6, 0])))
+        t.at("into your report", FadeIn(T("Which number?", 4.4, -.6, 42)))
 
+    def p_kiss_2(self, t):
+        g, ar = self.flow([("position", "velocity"), ("six", "elements"), ("one", "ellipse")], .2, [WHITE, VEC, VC], 3.1, 38)
+        self.show([HD("at one moment")], rt=.4)
+        t.at("a position and a velocity", FadeIn(g[0]))
+        t.at("From these six numbers", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("always compute an ellipse", FadeIn(ar[1]), FadeIn(g[2]))
 
-def ellipse_pts(F, a, e, w_deg, n=181):
-    """Conic with focus F, semi-major a, eccentricity e, periapsis direction w (deg)."""
-    p = a * (1 - e * e)
-    out = []
-    for nu in np.linspace(0, 2 * np.pi, n):
-        r = p / (1 + e * np.cos(nu))
-        out.append(F + r * dirv(w_deg + nu / D2R))
-    return out
+    def kissing(self):
+        """The real path (a slowly changing spiral, enlarged) and the ellipse that fits at one place."""
+        o = np.array([-3.0, -.2, 0])
+        q = np.linspace(-.3, 1.75 * PI, 300)
+        r = lambda x: 1.75 + .16 * x
+        path = VMobject(color=BELT, stroke_width=7).set_points_as_corners([o + r(x) * np.array([np.cos(x), .92 * np.sin(x), 0]) for x in q])
 
+        def fit(x):
+            """A circle that has the same point and the same direction there."""
+            p = o + r(x) * np.array([np.cos(x), .92 * np.sin(x), 0])
+            e = 1e-4
+            f = lambda y: r(y) * np.array([np.cos(y), .92 * np.sin(y), 0])
+            d1, d2 = (f(x + e) - f(x - e)) / 2 / e, (f(x + e) - 2 * f(x) + f(x - e)) / e ** 2
+            k = (d1[0] * d2[1] - d1[1] * d2[0]) / np.linalg.norm(d1) ** 3
+            u = d1 / np.linalg.norm(d1)
+            c = p + np.array([-u[1], u[0], 0]) / k
+            return VGroup(Circle(1 / k, color=VC, stroke_width=5).move_to(c), Dot(p, radius=.13, color=WHITE)), p, u
+        return o, path, fit
 
-class Plot:
-    """A simple 2-D plot frame: maps data (x, y) to scene points; grey axes with a few ticks."""
+    def p_kiss_3(self, t):
+        o, path, fit = self.kissing()
+        g, p, u = fit(.75)
+        g2, p2, u2 = fit(1.75)
+        self.show([FadeIn(self.globe(o, .6, land=True)), FadeIn(path)], rt=.6)
+        t.at("the satellite would follow", FadeIn(g), FadeIn(T("if the belt vanished now", 3.8, 1.4, 36, VC)))
+        a = arrow2(p, p + 1.1 * u, RED, 8)
+        t.at("the same position and the same velocity", FadeIn(a), FadeIn(T("same place, same velocity", 3.7, .5, 32, RED)))
+        t.at("another ellipse fits", g.animate.set_opacity(0).set_stroke(opacity=.35), FadeOut(a), FadeIn(g2), FadeIn(T("later: another ellipse", 3.8, -.8, 38)))
 
-    def __init__(self, box, xlim, ylim, xticks=(), yticks=(), xfmt="{:g}", yfmt="{:g}", y0line=False):
-        self.x0, self.x1, self.y0, self.y1 = box
-        self.xl, self.yl = xlim, ylim
+    def p_kiss_4(self, t):
+        o, path, fit = self.kissing()
+        g, p, u = fit(1.1)
+        self.show([FadeIn(self.globe(o, .6, land=True)), FadeIn(path), FadeIn(g)], rt=.5)
+        t.at("the osculating orbit", FadeIn(T("osculating orbit", 3.8, 1.2, 48, VC)))
+        t.at("it means to kiss", FadeIn(T("Latin: to kiss", 3.8, .2, 42, VEC)))
+        t.at("in one point", Flash(p, color=VEC, line_length=.3, flash_radius=.3))
+
+    def p_kiss_5(self, t):
+        ax, P, c = self.size_chart()
+        self.show([FadeIn(ax)], rt=.5)
+        t.at("like that of the space station", FadeIn(T("400 km, 51.6°", 4.4, 1.6, 40)))
+        t.at("Over three turns", Create(c), rt=2.2)
+        t.at("by twelve kilometres", FadeIn(self.span(P(3.05, FA[THREE].min()), P(3.05, FA[THREE].max()), VEC)), FadeIn(T("12 km", 3.6, P(0, FA[THREE].mean())[1], 48, VEC)))
+
+    def p_kiss_6(self, t):
+        ax, P = self.chart((-5.6, -2.5), 4.9, 3.6, (0, 3), (51.53, 51.63), "turns", "inclination")
+        bx, Q = self.chart((.9, -2.5), 4.9, 3.6, (0, 3), (-1.1, .1), None, "node (degrees)")
+        self.show([FadeIn(ax)], rt=.4)
+        t.at("The inclination wobbles", Create(self.curve(P, FT[THREE], FI[THREE], C3, 6)), rt=1.4)
+        t.at("four hundredths of a degree", FadeIn(T("0.04°: it comes back", -3.2, 2.1, 36, C3)))
+        t.at("look at the node", FadeIn(bx), Create(self.curve(Q, FT[THREE], FO[THREE], VEC, 6)), rt=1.8)
+        t.at("almost one degree lower", FadeIn(T("−1°: it runs away", 3.4, 2.1, 36, VEC)))
+
+    def p_kiss_7(self, t):
+        self.show([HD("which one is dangerous?")], rt=.4)
+        t.at("twelve kilometres", FadeIn(self.card(["size", Text("± 6 km", font_size=60, color=VC)], (-3.3, .2, 0), 4.4, 40, VC)))
+        t.at("a fraction of a degree", FadeIn(self.card(["node", Text("−0.3° per turn", font_size=52, color=VEC)], (3.3, .2, 0), 4.4, 40, VEC)))
+
+    def p_kiss_8(self, t):
+        ax, P = self.chart((-5.6, -2.5), 7.2, 4.2, (0, 30), (-165, 12), None, "node (degrees)")
+        self.show([FadeIn(ax)], rt=.4)
+        t.at("The size always comes back", FadeIn(T("size: comes back", 4.4, 1.5, 38, VC)))
+        t.at("But the crossing point", Create(Line(P(0, 0), P(30, 30 * RATE4), color=VEC, stroke_width=8)), FadeIn(T("node: never", 4.4, .8, 38, VEC)), rt=1.6)
+        t.at("In one month", FadeIn(T("one month", P(24, 0)[0], P(0, 0)[1] + .3, 32, GREY_A)), FadeIn(T("150°", 4.4, -1.2, 64, RED)))
+
+    def p_kiss_9(self, t):
+        self.show([], rt=.2)
+        t.at("the osculating elements", FadeIn(T("osculating: fits right now", 0, 1.5, 48, VC)))
+        t.at("but they wobble", FadeIn(T("exact, but it wobbles", 0, .5, 42, GREY_A)))
+        t.at("the part that doesn't come back", FadeIn(T("for the future: what doesn't come back", 0, -1.2, 44, VEC)))
+
+    # ============================================================ 2 wobble and drift
+    def three_kinds(self, parts, o=(-5.6, -2.5), w=11.2, h=4.4):
+        ax, P = self.chart(o, w, h, (0, 1), (0, 1), "time", None)
+        x = np.linspace(0, .97, 700)
+        f = .12 + .5 * x * (0 in parts) + .13 * np.sin(TAU * 1.6 * x) * (1 in parts) + .05 * np.sin(TAU * 26 * x) * (2 in parts) + (.25 if 0 not in parts else 0)
+        return ax, P, x, f
+
+    def p_kinds_1(self, t):
+        self.show([HD("your own weight")], rt=.4)
+        ax, P, x, f = self.three_kinds((0, 1, 2))
+        t.at("Think of your own weight", FadeIn(ax), rt=.4)
+        t.at("During the day", Create(self.curve(P, x[:120], f[:120], BELT, 6)), rt=1.4)
+        t.at("Over the year", Create(self.curve(P, x[119:], f[119:], BELT, 6)), rt=2)
+        t.at("there's a trend", Create(DashedLine(P(0, .12), P(.97, .12 + .485), color=VEC, stroke_width=6)), rt=1.2)
+
+    def kind(self, t, k, name, cue, sub, cue2):
+        ax, P, x, f = self.three_kinds((0, 1, 2))
+        self.show([FadeIn(ax), FadeIn(self.curve(P, x, f, GREY_D, 4))], rt=.5)
+        g = (.12 + .5 * x + .13 * np.sin(TAU * 1.6 * x) + .05 * np.sin(TAU * 26 * x), .12 + .5 * x + .13 * np.sin(TAU * 1.6 * x), .12 + .5 * x)[k]
+        c = (BELT, POINT, VEC)[k]
+        t.at(cue, Create(self.curve(P, x, g, c, 7)), FadeIn(txt(name, 48, c).move_to([-2.9, 2.0, 0])), rt=1.6)
+        t.at(cue2, FadeIn(txt(sub, 38).move_to([-2.9, 1.2, 0])))
+
+    def p_kinds_2(self, t):
+        self.kind(t, 0, "short periodic", "The first one is fast", "within one turn", "within one turn")
+
+    def p_kinds_3(self, t):
+        self.kind(t, 1, "long periodic", "The second one is slow", "weeks or months", "Often a few weeks")
+
+    def p_kinds_4(self, t):
+        self.kind(t, 2, "secular", "the third one doesn't come back", "never comes back", "It grows and grows")
+
+    def p_kinds_5(self, t):
+        ax, P, x, f = self.three_kinds((0, 1, 2))
+        self.show([FadeIn(ax), FadeIn(self.curve(P, x, f, BELT, 5))], rt=.5)
+        t.at("which one do you want to see", FadeIn(T("Which part do you want to see?", -.6, 2.1, 44, VEC)))
+
+    def p_kinds_6(self, t):
+        ax, P, x, f = self.three_kinds((0, 1, 2))
+        self.show([FadeIn(ax), FadeIn(self.curve(P, x, f, GREY_D, 5))], rt=.5)
+        t.at("take an average", FadeIn(txt("average over whole turns", 40).move_to([-2.0, 2.1, 0])))
+        t.at("the mean elements", Create(self.curve(P, x, .12 + .5 * x + .13 * np.sin(TAU * 1.6 * x), VEC, 8)), FadeIn(txt("mean elements", 46, VEC).move_to([-2.0, 1.3, 0])), rt=1.8)
+
+    def p_kinds_7(self, t):
+        self.show([HD("a trap: more than one average")], rt=.4)
+        t.at("One theory takes it like this", FadeIn(self.card(["theory A", "its mean elements"], (-3.4, .5, 0), 4.6, 40, BELT)))
+        t.at("another one like that", FadeIn(self.card(["theory B", "its mean elements"], (3.4, .5, 0), 4.6, 40, POINT)), FadeIn(tex(r"\neq", size=90, color=RED).move_to([0, .5, 0])))
+        t.at("use the theory that they belong to", FadeIn(T("elements and theory belong together", 0, -1.8, 46, VEC)))
+
+    def p_kinds_8(self, t):
+        self.show([HD("never mix the two")], rt=.4)
+        t.at("the osculating size at one moment", FadeIn(T("osculating", -3.4, .8, 50, VC)))
+        t.at("as if it were the mean size", FadeIn(tex(r"\neq", size=90, color=RED).move_to([0, .8, 0])), FadeIn(T("mean", 3.4, .8, 50, VEC)))
+        t.at("by several kilometres", FadeIn(T("size wrong by several km", 0, -.8, 44, RED)))
+        t.at("day after day", FadeIn(T("place: worse every day", 0, -1.8, 44, RED)))
+
+    def p_kinds_9(self, t):
+        self.show([HD("quick check")], rt=.4)
+        t.at("The inclination changes", FadeIn(T("inclination: changes, comes back", 0, .8, 44, C3)))
+        t.at("The node moves west", FadeIn(T("node: moves west each day", 0, -.2, 44, VEC)))
+        t.at("Which one is secular", FadeIn(T("Which one is secular?", 0, -1.7, 48)))
+
+    def p_kinds_10(self, t):
+        self.show([HD("quick check"), FadeIn(T("node: secular", 0, .8, 50, VEC))], rt=.4)
+        t.at("The inclination is short periodic", FadeIn(T("inclination: short periodic", 0, -.4, 44, C3)))
+
+    def p_kinds_11(self, t):
+        self.show([], rt=.2)
+        t.at("fast wobble", FadeIn(T("fast wobble", -4.3, 1.6, 44, BELT)))
+        t.at("slow wobble", FadeIn(T("slow wobble", 0, 1.6, 44, POINT)))
+        t.at("and drift", FadeIn(T("drift", 4.3, 1.6, 44, VEC)))
+        t.at("show all three", FadeIn(T("osculating elements: all three", 0, 0, 44)))
+        t.at("The mean elements", FadeIn(T("mean elements: the smooth part", 0, -1.2, 44, VEC)))
+
+    # ============================================================ 3 why the plane turns
+    def p_node_1(self, t):
+        self.show([FadeIn(self.plane_pic(.4, h=False))], rt=.5)
+        t.at("pulls the satellite down", FadeIn(T("pull to the equator", 3.7, 1.1, 42, BELT)))
+        t.at("simply tip over", FadeIn(T("Why doesn't the plane", 3.6, -.3, 38, VEC)), FadeIn(T("tip over?", 3.7, -.95, 40, VEC)))
+
+    def equator(self, y=-.1, up=True):
+        return VGroup(Line([-6.4, y, 0], [6.4, y, 0], color=POINT, stroke_width=5), txt("equator", 32, POINT).move_to([5.6, y + (.32 if up else -.32), 0]))
+
+    def p_node_2(self, t):
+        a, b = self.flat_map(.09, 1.0)
+        self.show([FadeIn(self.equator())], rt=.4)
+        half = lambda m: VMobject(color=m.get_color(), stroke_width=m.get_stroke_width()).set_points_as_corners(m.get_anchors()[: len(m.get_anchors()) // 2])
+        t.at("flies north", Create(half(a)), rt=1.4)
+        t.at("the belt pulls it to the south", FadeIn(VGroup(*[arrow2([x, y, 0], [x, y - .75, 0], BELT, 8) for x, y in ((-4.6, 1.2), (-3.3, 1.45), (-2.0, 1.1))])), FadeIn(T("the belt pulls", -3.2, 2.35, 36, BELT)))
+        t.at("bent a little bit more", Create(half(b)), rt=1.4)
+
+    def p_node_3(self, t):
+        a, b = self.flat_map(.09, 1.0)
+        self.show([FadeIn(self.equator()), FadeIn(a), FadeIn(T("not to scale", -5.2, -2.7, 32, GREY_B))], rt=.5)
+        self.play(Create(b), run_time=2.2)
+        x1, x0 = -5.8 + 11.6 * .91 / 2, -5.8 + 5.8
+        t.at("doesn't quite reach the point", FadeIn(Dot([x1, -.1, 0], radius=.13, color=BELT)), FadeIn(Dot([x0, -.1, 0], radius=.13, color=GREY_B)), FadeIn(T("too early", x1 - 1.3, -.75, 38, BELT)))
+        t.at("on the southern half", FadeIn(VGroup(*[arrow2([x, y, 0], [x, y + .7, 0], BELT, 8) for x, y in ((1.2, -1.2), (2.3, -1.4), (3.4, -1.15))])))
+        t.at("again it arrives too early", FadeIn(Dot([-5.8 + 11.6 * .91, -.1, 0], radius=.13, color=BELT)))
+
+    def p_node_4(self, t):
+        a, b = self.flat_map(.12, 3.0, amp=1.3)
+        self.show([FadeIn(self.equator()), FadeIn(b)], rt=.6)
+        t.at("slides back", FadeIn(a), FadeIn(VGroup(*[arrow2([x0, -.1, 0], [x1, -.1, 0], RED, 9) for x0, x1 in ((2.0 - .06, 2.0 - .99),)])))
+        t.at("flies to the east", FadeIn(arrow2([-2.0, 2.1, 0], [2.0, 2.1, 0], VC, 8)), FadeIn(T("flight: east", 4.0, 2.1, 38, VC)))
+        t.at("slide to the west", FadeIn(arrow2([2.0, -2.3, 0], [-2.0, -2.3, 0], RED, 8)), FadeIn(T("crossings: west", 4.4, -2.3, 38, RED)))
+
+    def p_node_5(self, t):
+        self.show([HD("the space station, one turn")], rt=.4)
+        t.at("one third of a degree", FadeIn(T("0.32° to the west", 0, 1.1, 56, VEC)))
+        t.at("thirty six kilometres", FadeIn(T("36 km on the equator", 0, .1, 50)))
+        x = [-4.8 + 1.6 * k for k in range(7)]
+        g = VGroup(*[arrow2([b, -1.5, 0], [a, -1.5, 0], RED, 8) for a, b in zip(x, x[1:])])
+        t.at("on the next turn", LaggedStart(*[FadeIn(m) for m in g[::-1]], lag_ratio=.3), FadeIn(T("36 km + 36 km + 36 km + ...", 0, -2.3, 40, RED)), rt=2)
+
+    def p_node_6(self, t):
+        o = np.array([-3.3, -.2, 0])
+        a = 52 * D
+        u = np.array([np.cos(a), np.sin(a), 0])
+        n = np.array([-u[1], u[0], 0])
+        self.show([FadeIn(self.fat(o, .95)), FadeIn(Line(o - 2.5 * u, o + 2.5 * u, color=VC, stroke_width=7)), FadeIn(arrow2(o, o + 2.3 * n, HC, 9)), FadeIn(tex(r"\mathbf h", size=60, color=HC).move_to(o + 2.55 * n + [.1, .1, 0]))], rt=.6)
+        t.at("down on one side", FadeIn(arrow2(o + 2.4 * u, o + 2.4 * u + [0, -1.2, 0], BELT, 9)), FadeIn(arrow2(o - 2.4 * u, o - 2.4 * u + [0, 1.2, 0], BELT, 9)))
+        t.at("That's a torque", FadeIn(T("a torque", 3.5, 1.0, 48, BELT)))
+        t.at("h is an angular momentum", FadeIn(T("h: angular momentum", 3.5, 0, 40, HC)))
+        t.at("something that spins", FadeIn(T("like something that spins", 3.5, -1.0, 38)))
+
+    def topp(self, a, o=(-3.6, -2.2), k=1.0):
+        """A spinning top that leans; a: the angle of its axis around the vertical."""
+        v = View(-90, 15).at(o, 1.0)
+        n = unit(np.array([.5 * np.cos(a), .5 * np.sin(a), 1.0]))
+        e = unit(np.cross(n, [0, 1.0, .1]))
+        f = np.cross(n, e)
+        ring = lambda s, r: [v.p(k * (s * n + r * (np.cos(q) * e + np.sin(q) * f))) for q in np.linspace(0, TAU, 60)]
+        rim, foot = ring(1.5, 1.1), v.p(0 * n)
+        side = [np.arctan2(*(p - foot)[1::-1]) for p in rim]
+        cone = Polygon(foot, rim[int(np.argmin(side))], rim[int(np.argmax(side))], color=BELT, fill_color=BELT, fill_opacity=.8, stroke_width=3)
+        g = VGroup(cone, Polygon(*ring(1.5, 1.1), color=BELT, fill_color="#8a5a24", fill_opacity=1, stroke_width=4),
+                   Line(v.p(k * 1.5 * n), v.p(k * 2.3 * n), color=GREY_A, stroke_width=9), arrow2(v.p(k * 2.3 * n), v.p(k * 3.6 * n), HC, 9))
+        g.audit_ok = True
+        tip = [v.p(k * 3.6 / np.sqrt(1.25) * np.array([.5 * np.cos(q), .5 * np.sin(q), 1.0])) for q in np.linspace(0, TAU, 80)]
+        return g, VMobject(color=GREY_B, stroke_width=4).set_points_as_corners(tip)
+
+    def p_node_7(self, t):
+        a = ValueTracker(-.6)
+        g = always_redraw(lambda: self.topp(a.get_value())[0])
+        self.show([FadeIn(g), FadeIn(self.topp(0)[1])], rt=.5)
+        self.add(g)
+        t.at("like a spinning top", FadeIn(T("like a spinning top", 3.5, 1.3, 44, BELT)), a.animate(rate_func=linear).set_value(1.2), rt=2)
+        t.at("the top doesn't fall", FadeIn(T("it doesn't fall", 3.5, .4, 42)), a.animate(rate_func=linear).set_value(2.8), rt=1.8)
+        t.at("around in a circle", a.animate(rate_func=linear).set_value(5.2), rt=2.2)
+        t.at("keeps its tilt", FadeIn(T("same tilt, new direction", 3.5, -.8, 40, VEC)))
+        self.stop(g)
+
+    def p_node_8(self, t):
+        a, b = self.flat_map(0, 1.5, amp=1.3, flip=True)
+        a.set_color(VC)
+        self.show([FadeIn(self.equator(up=False))], rt=.4)
+        t.at("to the west", FadeIn(a), FadeIn(arrow2([2.0, 2.1, 0], [-2.0, 2.1, 0], VC, 8)), FadeIn(T("flight: west", 3.6, 2.1, 38, VC)))
+        t.at("Which way does its node slide", FadeIn(T("Which way does the node slide?", 0, -2.4, 46, VEC)))
+
+    def p_node_9(self, t):
+        a, b = self.flat_map(.12, 3.0, amp=1.3, flip=True)
+        self.show([FadeIn(self.equator(up=False)), FadeIn(b), FadeIn(arrow2([2.0, 2.1, 0], [-2.0, 2.1, 0], VC, 8)), FadeIn(T("flight: west", 3.6, 2.1, 38, VC))], rt=.5)
+        t.at("against the direction of flight", FadeIn(T("always against the flight", -3.4, -2.3, 38)))
+        t.at("slides to the east", FadeIn(arrow2([.4, -2.3, 0], [3.0, -2.3, 0], RED, 8)), FadeIn(T("node: east", 4.8, -2.3, 40, RED)))
+
+    def p_node_10(self, t):
+        self.show([FadeIn(self.plane_pic(.4, inc=PI / 2))], rt=.5)
+        t.at("the orbit over the poles", FadeIn(T("i = 90°", 3.6, 1.2, 60, C3)))
+        t.at("neither to the east", FadeIn(T("not east, not west", 3.6, .2, 42)))
+        t.at("always inside the plane", FadeIn(T("pull inside the plane", 3.6, -.7, 40, BELT)))
+        t.at("stands still", FadeIn(T("the plane stands still", 3.6, -1.6, 42, VEC)))
+
+    def p_node_11(self, t):
+        self.show([HD("the belt turns the plane")], rt=.4)
+        for cue, y, a, b, c in (("To the west", 1.0, "satellite flies east", "node goes west", RED), ("To the east", -.1, "satellite flies west", "node goes east", GREEN), ("And not at all", -1.2, "over the poles", "node stands still", VEC)):
+            t.at(cue, FadeIn(VGroup(txt(a, 42).move_to([-5.4, y, 0], aligned_edge=LEFT), txt(b, 42, c).move_to([1.4, y, 0], aligned_edge=LEFT))))
+
+    # ============================================================ 4 how fast it turns
+    def p_speed_1(self, t):
+        self.show([HD("we want a number")], rt=.4)
+        t.at("a computation with small steps", FadeIn(self.card(["small steps", Text("one orbit", font_size=48, color=BELT)], (-3.4, .3, 0), 4.6, 40)))
+        t.at("a formula that works", FadeIn(self.card(["a formula", Text("all orbits", font_size=48, color=VEC)], (3.4, .3, 0), 4.6, 40, VEC)))
+
+    def p_speed_2(self, t):
+        ax, P = self.chart((-5.6, -2.3), 7.4, 4.0, (0, 2), (-1.4, 1.1), None, "potential of the belt")
+        x = np.linspace(0, 2, 200)
+        y = (1 - 3 * (np.sin(ISS_I * D) * np.sin(TAU * x)) ** 2) * .9
+        self.show([FadeIn(ax), FadeIn(txt("two turns", 32, GREY_B).move_to([1.0, -2.0, 0]))], rt=.5)
+        t.at("changes along the orbit", Create(self.curve(P, x, y, BELT, 7)), rt=1.8)
+        t.at("over one whole turn", Create(Line(P(0, y.mean()), P(2, y.mean()), color=VEC, stroke_width=8)), FadeIn(T("the average", 4.4, P(0, y.mean())[1], 42, VEC)), rt=1.2)
+
+    def average_formula(self, y=1.3, size=66):
+        return MathTex(r"\bar R = \frac{\mu J_2 R^2}{4\,a^3\,(1-e^2)^{3/2}}\,\left(2 - 3\sin^2 i\right)", font_size=size).move_to([0, y, 0])
+
+    def p_speed_3(self, t):
+        self.show([FadeIn(self.average_formula())], rt=.5)
+        for cue, x, s, c in (("the size a", -4.0, "a", GREEN), ("the shape e", -2.8, "e", GREEN), ("the inclination i", -1.6, "i", GREEN)):
+            t.at(cue, FadeIn(VGroup(tex(s, size=70, color=c).move_to([x, -.7, 0]), self.tick((x, -1.6)))), rt=.6)
+        for cue, x, s in (("The node isn't in it", 1.4, r"\Omega"), ("The place of the perigee", 2.8, r"\omega"), ("the time isn't in it", 4.2, "M")):
+            t.at(cue, FadeIn(VGroup(tex(s, size=70, color=RED).move_to([x, -.7, 0]), txt("×", 60, RED).move_to([x, -1.6, 0]))), rt=.6)
+
+    def p_speed_4(self, t):
+        self.show([HD("the size")], rt=.4)
+        t.at("equations by Lagrange", FadeIn(tex(r"\dot a = \frac{2}{n\,a}\,\frac{\partial \bar R}{\partial M}", size=72).move_to([0, .8, 0])))
+        t.at("there's no time in it", FadeIn(tex(r"\frac{\partial \bar R}{\partial M} = 0", size=64, color=BELT).move_to([-3.0, -1.3, 0])))
+        t.at("So the slope is zero", FadeIn(tex(r"\dot a = 0", size=72, color=VEC).move_to([3.0, -1.3, 0])))
+
+    def p_speed_5(self, t):
+        self.show([HD("on average")], rt=.4)
+        t.at("the size, the shape and the tilt", FadeIn(tex(r"\dot a = 0\qquad \dot e = 0\qquad \dot\imath = 0", size=76, color=VEC).move_to([0, .6, 0])))
+        t.at("can't bring your satellite down", FadeIn(T("the belt can't bring it down", 0, -1.2, 46, GREEN)))
+
+    def p_speed_6(self, t):
+        self.show([HD("the node"), FadeIn(self.average_formula(1.1, 50))], rt=.5)
+        t.at("the slope with respect to the inclination", FadeIn(tex(r"\dot\Omega = \frac{1}{n\,a^2\sqrt{1-e^2}\,\sin i}\ \frac{\partial \bar R}{\partial i}", size=64, color=VEC).move_to([0, -.8, 0])))
+        t.at("derivation D three", FadeIn(T("derivation D3: your turn", 0, -2.4, 44)))
+
+    def p_speed_7(self, t):
+        ax, P, c = self.rate_chart()
+        self.show([FadeIn(ax)], rt=.6)
+        t.at("you see the inclination", FadeIn(T("right: inclination", 4.3, 1.6, 36)))
+        t.at("how fast the node turns", FadeIn(T("up: rate of the node", 4.3, .9, 36)))
+        t.at("This curve is for a circle", Create(c[0]), FadeIn(T("circle, 400 km", 4.3, -.2, 40, BELT)), rt=1.8)
+
+    def p_speed_8(self, t):
+        ax, P, c = self.rate_chart()
+        self.show([FadeIn(ax), FadeIn(c[0])], rt=.5)
+        t.at("Where does the node turn fastest", FadeIn(T("Where fastest?", 4.3, .9, 44, VEC)))
+        t.at("where is it zero", FadeIn(T("Where zero?", 4.3, -.2, 44, VEC)))
+
+    def p_speed_9(self, t):
+        ax, P, c = self.rate_chart()
+        self.show([FadeIn(ax), FadeIn(c[0])], rt=.5)
+        t.at("almost flat", FadeIn(Dot(P(1, node_rate(400, 1)), radius=.14, color=VEC)), FadeIn(T("8° a day, west", 4.35, 1.4, 38, VEC)))
+        t.at("at ninety degrees it's zero", FadeIn(Dot(P(90, 0), radius=.14, color=WHITE)), FadeIn(T("90°: zero", 4.35, .5, 38)))
+        t.at("the node goes east", FadeIn(T("over 90°: east", 4.35, -.4, 38, GREEN)))
+
+    def p_speed_10(self, t):
+        ax, P, c = self.rate_chart()
+        p = P(ISS_I, RATE4)
+        self.show([FadeIn(ax), FadeIn(c[0])], rt=.5)
+        t.at("fifty one point six", FadeIn(DashedLine(P(ISS_I, 0), p, color=VEC, stroke_width=5)), FadeIn(T("51.6°", 4.3, 1.4, 48, VEC)))
+        t.at("five degrees per day", FadeIn(Dot(p, radius=.14, color=VEC)), FadeIn(T("5° per day, west", 4.3, .4, 40)))
+        t.at("in about seventy days", FadeIn(T("once around:", 4.3, -.8, 38)), FadeIn(T("about 70 days", 4.3, -1.5, 44, VEC)))
+
+    def p_speed_11(self, t):
+        ax, P, c = self.rate_chart(hs=(400, 1200), colors=(BELT, POINT))
+        self.show([FadeIn(ax), FadeIn(c[0]), FadeIn(T("400 km", 4.3, .9, 42, BELT))], rt=.5)
+        t.at("they become flatter", Create(c[1]), FadeIn(T("1200 km", 4.3, .1, 42, POINT)), rt=1.6)
+        t.at("five and a half degrees", FadeIn(Dot(P(1, node_rate(1200, 1)), radius=.13, color=POINT)), FadeIn(T("at most 5.5° a day", 4.4, -1.0, 34, POINT)))
+
+    def p_speed_12(self, t):
+        self.show([HD("on average, the belt")], rt=.4)
+        t.at("leaves size, shape and tilt alone", FadeIn(T("doesn't touch: size, shape, tilt", 0, 1.0, 44, GREY_A)))
+        t.at("It turns the node", FadeIn(T("turns: the node", 0, 0, 50, VEC)))
+        t.at("the height and on the inclination", FadeIn(T("how fast: height and inclination", 0, -1.2, 44, BELT)))
+
+    # ============================================================ 5 what the Sun needs
+    def p_sun_1(self, t):
+        self.show([FadeIn(self.photo(-3.6, .1, "10:30", 4.4))], rt=.5)
+        t.at("the same local time each day", FadeIn(T("the same local time", 3.2, .8, 46, VEC)))
+        t.at("what local time means", FadeIn(T("What is local time", 3.2, -.5, 42)), FadeIn(T("for an orbit?", 3.2, -1.2, 42)))
+
+    def p_sun_2(self, t):
+        o = np.array([-2.6, -.3, 0])
+        self.show([FadeIn(self.dayside(times=False))], rt=.6)
+        P = lambda a, s: txt(s, 38, VEC).move_to(o + 1.72 * np.array([np.cos(a), np.sin(a), 0]))
+        t.at("it's noon", FadeIn(P(0, "12")), FadeIn(T("12: noon", 4.4, 1.3, 40)))
+        t.at("it's midnight", FadeIn(P(PI, "0")), FadeIn(T("0: midnight", 4.4, .5, 40)))
+        t.at("six in the morning", FadeIn(P(-PI / 2, "6")), FadeIn(T("6: morning", 4.4, -1.4, 40)))
+        t.at("six in the evening", FadeIn(P(PI / 2, "18")), FadeIn(T("18: evening", 4.4, -2.2, 40)))
+
+    def p_sun_3(self, t):
+        self.show([FadeIn(self.dayside())], rt=.5)
+        t.at("an angle to the Sun", FadeIn(T("local time =", 4.4, 1.9, 38)), FadeIn(T("angle to the Sun", 4.4, 1.3, 38, SUNC)))
+        t.at("draw the orbit in", FadeIn(self.dayside(node=MOR, times=False)), FadeIn(T("the orbit", 4.4, -1.4, 38, VC)))
+        t.at("the ascending node", FadeIn(T("ascending node", 4.4, -2.1, 38, VEC)))
+
+    def p_sun_4(self, t):
+        o = np.array([-2.6, -.3, 0])
+        self.show([FadeIn(self.dayside(node=MOR))], rt=.5)
+        t.at("sixty degrees before noon", FadeIn(VGroup(Line(o, o + [1.35, 0, 0], color=SUNC, stroke_width=5), Line(o, pol(o, 1.75 * 1.35, MOR), color=SUNC, stroke_width=5), Arc(.75, MOR, -MOR, color=SUNC, stroke_width=8).shift(o))), FadeIn(T("60° before noon", 4.6, 1.9, 38, SUNC)))
+        t.at("eight o'clock in the morning", FadeIn(T("08:00", 4.6, -1.5, 60, VEC)))
+        t.at("an eight o'clock orbit", FadeIn(T("an 8 o'clock orbit", 4.4, -2.3, 36)))
+
+    def p_sun_5(self, t):
+        self.show([FadeIn(self.dayside(node=MOR))], rt=.5)
+        t.at("during the year", FadeIn(T("one year later?", 4.6, 1.9, 40)))
+        t.at("stands still", FadeIn(T("the plane: still", 4.6, -1.8, 40, VC)))
+
+    def p_sun_6(self, t):
+        a = ValueTracker(0)
+        o = (-3.3, -.2)
+        g = always_redraw(lambda: self.dayside(o, 1.05, a.get_value(), MOR, turn=1.0))
+        self.show([FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("wander to the east", a.animate(rate_func=linear).set_value(.5), FadeIn(T("the Sun moves east", 3.9, 1.4, 40, SUNC)), rt=1.5)
+        t.at("After three months", a.animate(rate_func=linear).set_value(PI / 2), FadeIn(T("3 months: 90°", 3.9, .5, 42)), rt=2.4)
+        t.at("in the middle of the night", FadeIn(T("8:00 is now 2:00", 3.9, -.9, 44, RED)))
+        self.stop(g)
+
+    def p_sun_7(self, t):
+        self.show([HD("how fast must the plane turn?")], rt=.4)
+        t.at("Three hundred and sixty degrees", FadeIn(tex(r"\frac{360^\circ}{365.24\ \text{days}}", size=80).move_to([-3.2, .4, 0])))
+        t.at("zero point nine eight five six", FadeIn(tex(r"= 0.9856^\circ\ \text{per day}", size=72, color=VEC).move_to([2.6, .4, 0])))
+        t.at("A little less than one degree", FadeIn(T("to the east", 0, -1.6, 46, SUNC)))
+
+    def p_sun_8(self, t):
+        a = ValueTracker(0)
+        o = (-3.3, -.2)
+        g = always_redraw(lambda: self.dayside(o, 1.05, a.get_value(), MOR + a.get_value(), turn=1.0))
+        self.show([FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("its angle to the Sun stays the same", a.animate(rate_func=linear).set_value(PI / 2), FadeIn(T("always 08:00", 3.9, 1.0, 50, VEC)), rt=3)
+        t.at("a Sun synchronous orbit", FadeIn(T("Sun-synchronous", 3.9, -.3, 44, SUNC)))
+        self.stop(g)
+
+    def p_sun_9(self, t):
+        self.show([HD("two advantages")], rt=.4)
+        t.at("good for cameras", FadeIn(self.photo(-3.8, .2, "similar light", 3.0)))
+        t.at("On a six o'clock orbit", FadeIn(self.dayside((1.9, .1), .75, 0, -PI / 2, size=1.7, times=False, turn=1.0)), FadeIn(T("06:00 orbit", 1.9, -1.95, 38, VC)))
+        t.at("solar panels can get light", FadeIn(T("almost always in the light", 3.0, -2.6, 38, SUNC)))
+
+    def p_sun_10(self, t):
+        self.show([HD("Sun-synchronous")], rt=.4)
+        t.at("turns its node to the east", FadeIn(T("node: 0.9856° per day, east", 0, .7, 50, VEC)))
+        t.at("at the same local time", FadeIn(T("the same local time, all year", 0, -.7, 46, SUNC)))
+
+    # ============================================================ 6 choosing the orbit
+    def p_design_1(self, t):
+        ax, P, c = self.rate_chart()
+        self.show([FadeIn(ax)], rt=.5)
+        t.at("must go to the east", FadeIn(T("node: east", 4.3, 1.2, 46, GREEN)))
+        t.at("More than ninety degrees", FadeIn(T("i > 90° ?", 4.3, 0, 50, VEC)))
+        t.at("or less", FadeIn(T("i < 90° ?", 4.3, -1.0, 50, VEC)))
+
+    def p_design_2(self, t):
+        self.show([FadeIn(self.plane_pic(.4, inc=115 * D))], rt=.5)
+        t.at("More than ninety", FadeIn(T("i > 90°", 3.6, 1.5, 60, VEC)), rt=.5)
+        t.at("the satellite must fly west", FadeIn(T("satellite: west", 3.6, .4, 42)), FadeIn(T("node: east", 3.6, -.3, 42, GREEN)))
+        t.at("We call that retrograde", FadeIn(T("retrograde", 3.6, -1.6, 50, VC)))
+
+    def zoomed(self, hs, colors, lab=True):
+        ax, P = self.chart((-5.4, -2.3), 7.0, 4.2, (90, 104), (0, 2.0), None, "node (degrees per day)", 32)
+        ax.add(*[VGroup(Line(P(x, 0) + .08 * DOWN, P(x, 0) + .08 * UP, color=GREY_B, stroke_width=4), txt(f"{x}°", 30, GREY_B).move_to(P(x, 0) + .35 * DOWN)) for x in (90, 95, 100)])
+        x = np.linspace(90, 103.5, 40)
+        cs = [self.curve(P, x, [node_rate(h, q) for q in x], c, 7) for h, c in zip(hs, colors)]
+        line = VGroup(DashedLine(P(90, SUNRATE), P(104, SUNRATE), color=SUNC, stroke_width=6), txt("0.9856", 34, SUNC).move_to(P(91.7, SUNRATE) + .3 * UP))
+        return P, ax, cs, line
+
+    def p_design_3(self, t):
+        P, ax, cs, line = self.zoomed((400,), (BELT,))
+        self.show([FadeIn(ax), FadeIn(cs[0]), FadeIn(T("400 km", 4.4, 1.6, 42, BELT))], rt=.5)
+        t.at("draw a line at this height", FadeIn(line))
+        i = sun_incl(400)
+        t.at("where it cuts the curve", FadeIn(Dot(P(i, SUNRATE), radius=.15, color=VEC)), FadeIn(DashedLine(P(i, SUNRATE), P(i, 0), color=VEC, stroke_width=5)))
+        t.at("about ninety seven", FadeIn(T("i = 97°", 4.4, 0, 60, VEC)))
+
+    def p_design_4(self, t):
+        a = ValueTracker(0)
+        o = (-3.1, -.3)
+        g = always_redraw(lambda: self.plane_pic(.4, h=False, o=o, R=1.25, inc=97 * D, earth=self.globe(o, 1.25, View(25, 18), a.get_value(), land=True)))
+        self.show([FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("almost over the poles", FadeIn(T("almost over the poles", 3.6, .9, 42, VC)))
+        t.at("sees nearly the whole Earth", FadeIn(T("sees nearly everything", 3.5, -.2, 38, VEC)), rt=.6)
+        t.at("the ground turns below it", a.animate(rate_func=linear).set_value(1.6), rt=2)
+        self.stop(g)
+
+    def p_design_5(self, t):
+        P, ax, cs, line = self.zoomed((400, 1200), (BELT, POINT))
+        self.show([FadeIn(ax), FadeIn(cs[0]), FadeIn(line), FadeIn(T("400 km", 4.4, 1.6, 42, BELT))], rt=.5)
+        t.at("The belt is weaker there", FadeIn(cs[1]), FadeIn(T("1200 km", 4.4, .9, 42, POINT)))
+        t.at("more inclination, or less", FadeIn(T("more or less?", 4.4, -.6, 46, VEC)))
+
+    def p_design_6(self, t):
+        P, ax, cs, line = self.zoomed((300, 1200), (BELT, POINT))
+        self.show([FadeIn(ax), FadeIn(cs[0]), FadeIn(cs[1]), FadeIn(line)], rt=.4)
+        t.at("farther away from ninety", FadeIn(T("weaker belt:", 4.4, 1.8, 40)), FadeIn(T("more inclination", 4.4, 1.2, 40, VEC)))
+        for cue, h, y, c, s in (("At three hundred kilometres", 300, 0, BELT, "300 km: 96.7°"), ("At one thousand two hundred", 1200, -.8, POINT, "1200 km: 100.4°")):
+            i = sun_incl(h)
+            t.at(cue, FadeIn(Dot(P(i, SUNRATE), radius=.14, color=c)), FadeIn(DashedLine(P(i, SUNRATE), P(i, 0), color=c, stroke_width=5)), FadeIn(T(s, 4.4, y, 42, c)))
+
+    def p_design_7(self, t):
+        self.show([HD("a real one")], rt=.4)
+        t.at("RADARSAT", FadeIn(T("RADARSAT, 1995", 0, 1.3, 54, VC)))
+        t.at("the ice at the pole", FadeIn(T("the ice at the pole", 0, .5, 40, GREY_A)))
+        t.at("eight hundred kilometres", FadeIn(T("circle, 800 km", 0, -.5, 46)))
+        t.at("ninety eight point six", FadeIn(T("i = 98.6°", 0, -1.7, 64, VEC)))
+
+    def p_design_8(self, t):
+        g, ar = self.flow([("camera", "sets height"), ("Sun and", "belt"), ("inclination", "follows")], .1, [WHITE, SUNC, VEC], 3.1, 36)
+        self.show([HD("one number fixes the other")], rt=.4)
+        t.at("You choose the height", FadeIn(g[0]))
+        t.at("the Sun and the belt together", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("give you the inclination", FadeIn(ar[1]), FadeIn(g[2]))
+
+    def p_design_9(self, t):
+        self.show([HD("still free: the local time")], rt=.4)
+        for cue, x, n, s in (("the local time", -3.6, -22.5 * D, "10:30"), ("the moment of your launch", 3.2, -PI / 2, "06:00")):
+            t.at(cue, FadeIn(self.dayside((x, .1), .8, 0, n, size=1.7, times=False)), FadeIn(T(s, x, -2.1, 50, VEC)))
+
+    def p_design_10(self, t):
+        self.show([HD("derivation D4")], rt=.4)
+        t.at("test your formula", FadeIn(T("your formula at 800 km:", 0, 1.2, 46)))
+        t.at("If you get ninety eight point six", FadeIn(VGroup(self.tick((-2.4, .1)), txt("98.6°", 56, GREEN).move_to([.2, .1, 0]))))
+        t.at("eighty one point four", FadeIn(VGroup(txt("×", 60, RED).move_to([-2.4, -1.1, 0]), txt("81.4°", 56, RED).move_to([.2, -1.1, 0]))))
+        t.at("you've lost a sign", FadeIn(T("a sign is lost", 0, -2.1, 40, RED)))
+
+    def p_design_11(self, t):
+        self.show([FadeIn(self.plane_pic(.4, h=False, inc=98.6 * D))], rt=.5)
+        t.at("always retrograde", FadeIn(T("always retrograde", 3.6, 1.2, 46, VC)))
+        t.at("Between three hundred", FadeIn(T("300 to 1200 km:", 3.6, -.1, 42)))
+        t.at("ninety seven to one hundred", FadeIn(T("97° to 100°", 3.6, -1.0, 58, VEC)))
+
+    # ============================================================ 7 keeping the appointment
+    def p_hold_1(self, t):
+        self.show([HD("the perfect inclination")], rt=.4)
+        t.at("Is that the end of the story", FadeIn(T("the end of the story?", 0, .7, 50)))
+        t.at("for ten years", FadeIn(T("on time for ten years?", 0, -.7, 50, VEC)))
+
+    def p_hold_2(self, t):
+        self.show([HD("800 km")], rt=.4)
+        t.at("only one tenth of a degree", FadeIn(T("inclination wrong by 0.1°", 0, 1.0, 50)))
+        t.at("after one year", FadeIn(T("after one year:", 0, -.3, 44, GREY_A)))
+        t.at("off by about four degrees", FadeIn(T("the plane is off by 4°", 0, -1.4, 56, RED)))
+
+    def p_hold_3(self, t):
+        self.show([FadeIn(self.dayside((-2.9, -.3), 1.15, 0, MOR, times=False))], rt=.5)
+        t.at("The Sun pulls", FadeIn(T("the Sun pulls too", 4.0, 1.7, 42, SUNC)))
+        t.at("always from the same side", FadeIn(T("always the same side", 3.8, -1.3, 38)))
+        t.at("slowly walks away", FadeIn(T("the inclination drifts", 3.8, -2.1, 38, RED)))
+
+    def p_hold_4(self, t):
+        self.show([HD("a second reason: the air")], rt=.4)
+        g, ar = self.flow([("the orbit", "sinks"), ("turns", "faster"), ("ahead of", "the Sun")], .1, [WHITE, BELT, RED], 3.1, 38)
+        t.at("the orbit sinks", FadeIn(g[0]))
+        t.at("turns faster", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("ahead of the Sun", FadeIn(ar[1]), FadeIn(g[2]))
+
+    def p_hold_5(self, t):
+        self.show([HD("the first idea")], rt=.4)
+        t.at("fire the engine", FadeIn(T("push the node back with the engine", 0, .5, 46)))
+        t.at("a bad idea", FadeIn(T("Why is this a bad idea?", 0, -.9, 48, VEC)))
+
+    def p_hold_6(self, t):
+        self.show([HD("the first idea")], rt=.4)
+        t.at("the inclination is still wrong", FadeIn(T("the inclination is still wrong", 0, 1.0, 46, RED)))
+        t.at("runs away again", FadeIn(T("the node runs away again", 0, 0, 46)))
+        t.at("costs twice", FadeIn(T("repair both: pay twice", 0, -1.4, 48, VEC)))
+
+    def p_hold_7(self, t):
+        self.show([HD("the better idea: patience")], rt=.4)
+        g, ar = self.flow([("a small", "burn"), ("inclination", "a bit too far"), ("the belt", "turns it back")], .3, [RED, WHITE, BELT], 3.2, 34)
+        t.at("You correct only the inclination", FadeIn(g[0]))
+        t.at("wrong in the other direction", FadeIn(ar[0]), FadeIn(g[1]))
+        t.at("brings the node back", FadeIn(ar[1]), FadeIn(g[2]))
+        t.at("for free", FadeIn(T("for free", 4.4, -1.1, 42, GREEN)))
+
+    def p_hold_8(self, t):
+        ax, P = self.chart((-5.6, -2.4), 11.0, 4.4, (0, 2.1), (-1.5, 1.5), None, "node")
+        ax[1].set_opacity(0)
+        w = VGroup(*[DashedLine(P(0, s), P(2.1, s), color=SUNC, stroke_width=5) for s in (-1, 1)])
+        para = lambda x: 1 - 8 * x * (1 - x)
+        x = np.linspace(0, 1, 80)
+        a, b = self.curve(P, x, para(x), VEC, 8), self.curve(P, 1 + x, para(x), VEC, 8)
+        self.show([FadeIn(ax), FadeIn(txt("months", 32, GREY_B).move_to([4.8, -2.75, 0]))], rt=.4)
+        t.at("a window that's allowed", FadeIn(w), FadeIn(txt("allowed", 36, SUNC).move_to(P(.5, .78))))
+        t.at("The node drifts to one side", Create(a), rt=2.8)
+        t.at("there's the next burn", FadeIn(Dot(P(1, 1), radius=.16, color=RED)), FadeIn(txt("burn", 38, RED).move_to(P(1, 1.28))))
+        t.at("the game starts again", Create(b), rt=2)
+
+    def p_hold_9(self, t):
+        self.show([HD("staying on time")], rt=.4)
+        t.at("very sensitive to the inclination", FadeIn(T("the node: sensitive to the inclination", 0, .9, 44)))
+        t.at("A small correction", FadeIn(T("a small burn now and then", 0, -.2, 44, RED)))
+        t.at("the belt does most", FadeIn(T("the belt does most of the work", 0, -1.3, 44, BELT)))
+
+    # ============================================================ 8 the lowest point walks too
+    def p_perigee_1(self, t):
+        w = ValueTracker(20)
+        orb = Conic.radii(1.0, 2.6)
+        o = (-3.0, -.2)
+
+        def make():
+            on = On(orb, o, 1.0, w.get_value() * D)
+            return VGroup(on.path(VC, 6), Dot(on.at(0), radius=.14, color=RED), Dot(on.at(PI), radius=.14, color=VEC))
+        g = always_redraw(make)
+        self.show([FadeIn(self.globe(o, .6, land=True)), FadeIn(g)], rt=.6)
+        self.add(g)
+        t.at("a second effect", FadeIn(T("the second effect", 3.8, 1.4, 42, BELT)))
+        t.at("turns the ellipse inside its own plane", w.animate(rate_func=linear).set_value(80), FadeIn(T("the ellipse turns", 3.8, .4, 42, VC)), rt=2.2)
+        t.at("The lowest point walks", w.animate(rate_func=linear).set_value(125), FadeIn(T("lowest point: walks", 3.8, -.7, 40, RED)), rt=1.8)
+        t.at("the highest point walks", FadeIn(T("highest point: walks", 3.8, -1.5, 40, VEC)))
+        self.stop(g)
+
+    def om_formula(self, y=1.4, size=72):
+        m = MathTex(r"\dot\omega =", r"\tfrac34\, n\, J_2 \left(\frac{R}{p}\right)^{2}", r"\left(5\cos^2 i - 1\right)", font_size=size).move_to([0, y, 0])
+        m[1].set_color(BELT)
+        m[2].set_color(VEC)
+        return m
+
+    def p_perigee_2(self, t):
+        m = self.om_formula(.9, 80)
+        self.show([HD("the rate of the perigee"), FadeIn(m[0])], rt=.4)
+        t.at("how strong the belt is", FadeIn(m[1]), FadeIn(txt("strength", 38, BELT).move_to([m[1].get_x(), -.6, 0])))
+        t.at("a bracket with the inclination", FadeIn(m[2]), FadeIn(txt("inclination", 38, VEC).move_to([m[2].get_x(), -.6, 0])))
+        t.at("All the interesting things", FadeIn(T("everything happens in the bracket", 0, -1.9, 42)))
+
+    def om_chart(self):
+        ax, P = self.chart((-5.6, -2.6), 7.2, 4.8, (0, 180), (-6, 18), None, "perigee (degrees per day)", 32)
+        ax.add(*[VGroup(Line(P(x, 0) + .08 * DOWN, P(x, 0) + .08 * UP, color=GREY_B, stroke_width=4), txt(f"{x}°", 30, GREY_B).move_to(P(x, 0) + [0, .32, 0])) for x in (90, 180)])
+        x = np.linspace(0, 180, 120)
+        return ax, P, self.curve(P, x, [perigee_rate(R4, 0, q) for q in x], VEC, 7)
+
+    def p_perigee_3(self, t):
+        ax, P, c = self.om_chart()
+        self.show([FadeIn(ax), FadeIn(T("400 km", 4.4, 2.1, 38, GREY_A))], rt=.5)
+        t.at("the perigee walks forward", Create(c), rt=1.4)
+        t.at("about sixteen degrees", FadeIn(Dot(P(0, perigee_rate(R4, 0, 0)), radius=.14, color=GREEN)), FadeIn(T("equator: +16° a day", 4.2, 1.0, 34, GREEN)))
+        t.at("walks backward", FadeIn(Dot(P(90, perigee_rate(R4, 0, 90)), radius=.14, color=RED)), FadeIn(T("poles: −4° a day", 4.4, 0, 36, RED)))
+
+    def p_perigee_4(self, t):
+        ax, P, c = self.om_chart()
+        self.show([FadeIn(ax), FadeIn(c)], rt=.5)
+        t.at("Forward at one end", FadeIn(T("forward", 4.4, 1.2, 42, GREEN)))
+        t.at("backward at the other", FadeIn(T("backward", 4.4, .4, 42, RED)))
+        t.at("somewhere in between", FadeIn(T("in between?", 4.4, -.7, 44, VEC)))
+
+    def p_perigee_5(self, t):
+        ax, P, c = self.om_chart()
+        self.show([FadeIn(ax), FadeIn(c)], rt=.5)
+        t.at("cosine squared is one fifth", FadeIn(tex(r"\cos^2 i = \tfrac15", size=60).move_to([4.4, 1.5, 0])))
+        t.at("sixty three point four", FadeIn(Dot(P(CRIT, 0), radius=.15, color=RED)), FadeIn(T("63.4°", 4.4, .3, 54, RED)))
+        t.at("one hundred and sixteen", FadeIn(Dot(P(180 - CRIT, 0), radius=.15, color=RED)), FadeIn(T("116.6°", 4.4, -.6, 54, RED)))
+        t.at("the critical inclination", FadeIn(T("critical inclination", 4.4, -1.7, 38)))
+
+    def p_perigee_6(self, t):
+        self.show([HD("63.4°")], rt=.4)
+        t.at("just a curious number", FadeIn(T("just a curious number?", 0, .5, 50)))
+        t.at("Who needs an ellipse", FadeIn(T("Who needs it?", 0, -.9, 50, VEC)))
+
+    def eq_line(self, on, w=2.6):
+        return VGroup(DashedLine(on.o + [-w, 0, 0], on.o + [w, 0, 0], color=POINT, stroke_width=5), txt("equator", 32, POINT).move_to(on.o + [w + .1, -.35, 0]))
+
+    def p_perigee_7(self, t):
+        on, g = self.long_orbit(270, (-3.2, -1.7), 9.4e-5)
+        self.show([FadeIn(g)], rt=.5)
+        t.at("Do you remember Molniya", FadeIn(T("Molniya", 3.6, 1.8, 50, VC)))
+        t.at("over the north for hours", FadeIn(Dot(on.at(PI), radius=.15, color=VEC)), FadeIn(self.eq_line(on)), FadeIn(T("hours over the north", 3.6, .8, 42)))
+        t.at("stays in the north", FadeIn(T("it must stay there", 3.6, -.3, 42, VEC)))
+
+    def p_perigee_8(self, t):
+        w = ValueTracker(270)
+        o = (-2.9, -.9)
+
+        def make():
+            on, g = self.long_orbit(w.get_value(), o, 7.4e-5, earth=False)
+            return VGroup(g, Dot(on.at(PI), radius=.15, color=VEC))
+        on, _ = self.long_orbit(270, o, 7.4e-5)
+        g = always_redraw(make)
+        self.show([FadeIn(self.globe(o, RE * 7.4e-5, View(20, 0))), FadeIn(self.eq_line(on, 1.4)), FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("an inclination of fifty degrees", FadeIn(T("i = 50°", 3.9, 1.9, 46)))
+        t.at("thirteen hundredths", FadeIn(T("0.13° per day", 3.9, 1.0, 46, RED)))
+        t.at("after two years", w.animate(rate_func=linear).set_value(270 + _p * 2 * YEAR), FadeIn(T("2 years: almost 100°", 3.9, .1, 40, RED)), rt=2.6)
+        t.at("over the equator", FadeIn(T("useless for the north", 3.9, -1.0, 40)))
+        self.stop(g)
+
+    def p_perigee_9(self, t):
+        on, g = self.long_orbit(270, (-3.2, -1.7), 9.4e-5)
+        self.show([FadeIn(g), FadeIn(self.eq_line(on)), FadeIn(Dot(on.at(PI), radius=.15, color=VEC))], rt=.5)
+        t.at("close to sixty three point four", FadeIn(T("i ≈ 63.4°", 3.6, 1.6, 56, VEC)))
+        t.at("still turns the node", FadeIn(T("the node: turns", 3.6, .5, 42, GREY_A)))
+        t.at("leaves the perigee alone", FadeIn(T("the perigee: stays", 3.6, -.3, 42, GREEN)))
+        t.at("nobody needs fuel", FadeIn(T("no fuel", 3.6, -1.3, 42)))
+
+    def p_perigee_10(self, t):
+        self.show([HD("a third angle")], rt=.4)
+        t.at("the mean anomaly", FadeIn(T("mean anomaly M", 0, 1.0, 52, VC)))
+        t.at("how far the satellite is", FadeIn(T("how far along the orbit", 0, .1, 42, GREY_A)))
+        t.at("a slightly different time", FadeIn(T("one turn: not exactly Kepler's time", 0, -1.3, 44, VEC)))
+
+    def p_perigee_11(self, t):
+        self.show([HD("three angles drift")], rt=.4)
+        for cue, x, s, n, c in (("The node, the perigee", -4.2, r"\Omega", "node", VEC), ("the perigee, and the place", 0, r"\omega", "perigee", RED), ("the place along the orbit", 4.2, "M", "place", VC)):
+            t.at(cue, FadeIn(VGroup(tex(s, size=90, color=c).move_to([x, .7, 0]), txt(n, 40).move_to([x, -.4, 0]))), rt=.5)
+        t.at("At sixty three point four", FadeIn(T("at 63.4°, the perigee stands still", 0, -1.9, 44, RED)))
+
+    # ============================================================ 9 a frozen orbit
+    def p_frozen_1(self, t):
+        o = np.array([-3.2, -.3, 0])
+        self.show([FadeIn(self.globe(o, 1.4, land=True)), FadeIn(Circle(2.0, color=VC, stroke_width=6).move_to(o + [0, .22, 0]))], rt=.5)
+        t.at("the same height over the same place", FadeIn(T("the same height", 3.6, 1.0, 44, VEC)), FadeIn(T("each time", 3.6, .3, 44, VEC)))
+        t.at("almost a circle", FadeIn(T("almost a circle", 3.6, -.8, 42, VC)))
+
+    def p_frozen_2(self, t):
+        o = np.array([-3.2, -.3, 0])
+        a = ValueTracker(90)
+
+        def make():
+            u = np.array([np.cos(a.get_value() * D), np.sin(a.get_value() * D), 0])
+            c = o - .28 * u
+            return VGroup(Circle(2.0, color=VC, stroke_width=6).move_to(c), Dot(c + 2.0 * u, radius=.14, color=RED))
+        g = always_redraw(make)
+        self.show([FadeIn(self.globe(o, 1.4, View(20, 0), land=True)), FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("lowest over the north", FadeIn(T("lowest in the north", 3.7, 1.2, 40, RED)))
+        t.at("And later", a.animate(rate_func=linear).set_value(-90), FadeIn(T("later in the south", 3.7, .4, 40, RED)), rt=2.4)
+        t.at("by several kilometres", FadeIn(T("the height changes", 3.7, -.8, 40)), FadeIn(T("by several km", 3.7, -1.5, 40)))
+        self.stop(g)
+
+    def p_frozen_3(self, t):
+        self.show([HD("you can't have both")], rt=.4)
+        t.at("the critical inclination", FadeIn(self.card(["perigee stands still", Text("63.4°", font_size=60, color=RED)], (-3.4, .3, 0), 5.0, 38, RED)))
+        t.at("about ninety eight degrees", FadeIn(self.card(["follows the Sun", Text("98°", font_size=60, color=SUNC)], (3.4, .3, 0), 5.0, 38, SUNC)))
+        t.at("another way", FadeIn(T("another way?", 0, -2.1, 48, VEC)))
+
+    def zones(self, o, R, n):
+        leg = np.polynomial.legendre.Legendre.basis(n)
+        z = np.concatenate([[-1], np.sort(leg.roots().real), [1]])
         g = VGroup()
-        g.add(ok(arrow2([self.x0, self.y0, 0], [self.x1 + 0.35, self.y0, 0], GREY_B, 5, 0.2)))
-        g.add(ok(arrow2([self.x0, self.y0, 0], [self.x0, self.y1 + 0.35, 0], GREY_B, 5, 0.2)))
-        for xv in xticks:
-            p = self.P(xv, ylim[0])
-            g.add(ok(Line(p + 0.12 * DOWN, p + 0.12 * UP, color=GREY_B, stroke_width=4)))
-            g.add(MathTex(xfmt.format(xv), font_size=MS, color=GREY_B).next_to(p, DOWN, buff=0.2))
-        for yv in yticks:
-            p = self.P(xlim[0], yv)
-            g.add(ok(Line(p + 0.12 * LEFT, p + 0.12 * RIGHT, color=GREY_B, stroke_width=4)))
-            g.add(MathTex(yfmt.format(yv), font_size=MS, color=GREY_B).next_to(p, LEFT, buff=0.2))
-        if y0line:
-            g.add(dashed(self.P(xlim[0], 0), self.P(xlim[1], 0), GREY_B))
-        self.axes = g
-
-    def P(self, x, y):
-        return np.array([self.x0 + (self.x1 - self.x0) * (x - self.xl[0]) / (self.xl[1] - self.xl[0]),
-                         self.y0 + (self.y1 - self.y0) * (y - self.yl[0]) / (self.yl[1] - self.yl[0]), 0.0])
-
-    def curve(self, xs, ys, color, sw=6):
-        return polyline([self.P(x, y) for x, y in zip(xs, ys)], color, sw)
-
-
-class Lecture(LectureTools, LectureScene):
-    lecture_id = "m04.L2"
-    title = "Secular J2 effects and Sun-synchronous orbits"
-
-    # -- checks (as in M01-M04 L1) ----------------------------------------------------
-
-    _headings: list = []
-    _small: set = set()
-
-    def fitw(self, mob, w):
-        if mob.width > w:
-            k = w / mob.width
-            for x in mob.get_family():
-                fs = getattr(x, "font_size", None) if isinstance(x, (Text, MathTex)) else None
-                if fs is not None:
-                    lim = 44 if isinstance(x, MathTex) else 30
-                    if fs * k < lim - 0.6:
-                        print(f"SMALLFIT {fs * k:.1f} < {lim}: {getattr(x, 'text', None) or getattr(x, 'tex_string', '')[:60]}")
-            mob.scale_to_fit_width(w)
-            self.mark_small(mob)
-        return mob
-
-    # -- timing helpers (as in M01-M04 L1) --------------------------------------------
-
-    def construct(self):
-        self.intro()
-        self.ch_osc()
-        self.ch_node()
-        self.ch_sun()
-        self.ch_crit()
-        self.ch_fit()
-        self.ch_recap()
-
-    # ==================================================================
-    # shared pictures
-    # ==================================================================
-    def sun_earth(self, c, R, th_deg, node_deg, re=0.32, ll=1.05):
-        """Top view (from the north): the Sun at c, the Earth at angle th on a circle of radius R,
-        the orbit plane of a near-polar orbit seen from above (a thin ellipse along the line of
-        nodes, direction node_deg). Sketch, not to scale."""
-        E = c + R * dirv(th_deg)
-        g = VGroup(earth_disc(E, re))
-        orb = Ellipse(width=2 * ll, height=2 * ll * 0.14, color=NC, stroke_width=6).move_to(E)
-        orb.rotate(node_deg * D2R)
-        g.add(ok(orb))
-        return g, E
-
-    def rate_plot(self, box, with_iss=False):
-        """Node rate against inclination at 400 km (computed)."""
-        pl = Plot(box, (0, 180), (-9, 9), xticks=(0, 90, 180), yticks=(-5, 0, 5), y0line=False)
-        cur = pl.curve(I_GRID / D2R, NR, NC, 7)
-        return pl, cur
-
-    # ==================================================================
-    # Intro
-    # ==================================================================
-    def intro(self):
-        card = self.title_card("")
-        card.remove(card[2])
-        sub = Text("Module 4 · about 8 minutes", font_size=TS, color=GREY_B)
-        card.add(sub)
-        card.arrange(DOWN, aligned_edge=LEFT, buff=0.3)
-        card.align_to([CX0 + 0.3, 0, 0], LEFT).align_to([0, CY1 - 0.1, 0], UP)
-        self.fitw(card, CX1 - CX0 - 0.6)
-        self.mark_small(card[0])
-
-        # the Sun-synchronous idea: the plane turns with the Sun over a year (sketch)
-        c = np.array([-2.6, -0.45, 0])
-        R = 2.15
-        sun = sun_disc(c)
-        ring = ok(DashedVMobject(Circle(radius=R, color=GREY_B, stroke_width=4).move_to(c), num_dashes=60))
-        th = ValueTracker(-30.0)
-
-        def scene_now():
-            g, E = self.sun_earth(c, R, th.get_value(), th.get_value() + 60)
-            g.add(dashed(E, c + 0.55 * (E - c) / np.linalg.norm(E - c) + 0.0, SUNC))
-            return g
-        se = always_redraw(scene_now)
-        cap = VGroup(Text("RADARSAT (Canada)", font_size=TX, color=WHITE),
-                     Text("watch the polar ice", font_size=TS, color=GREY_B),
-                     Text("Sun-synchronous orbit", font_size=TS, color=NC)).arrange(DOWN, buff=0.3)
-        self.fitw(cap, 5.6)
-        cap.move_to([3.6, 0.9, 0])
-        sk = Text("top view · sketch", font_size=TS, color=GREY_B).move_to([3.6, -2.6, 0])
-        self.fitw(sk, 5.6)
-        txt = ("Welcome to lesson two of Module four. Canada launched the Radarsat satellite to watch the motion of "
-               "the polar ice. Its orbit is Sun synchronous. The orbit plane keeps the same angle to the Sun, all "
-               "year long.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 862, 864 (Example 11-2)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(card, shift=0.3 * UP), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeOut(card), FadeIn(sun), FadeIn(ring), FadeIn(se), FadeIn(cap[0]), FadeIn(cap[1]),
-                      FadeIn(sk), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(cap[2]), run_time=0.8)
-            self.play(th.animate.set_value(150), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
-
-        why = VGroup(Text("the bulge turns the plane:", font_size=TS, color=JC),
-                     Text("pick the right inclination", font_size=TS, color=JC)).arrange(DOWN, buff=0.15)
-        self.fitw(why, 5.6)
-        why.move_to([3.6, -1.0, 0])
-        txt = ("No engine drives that turn. The Earth's bulge turns the plane, if you pick the right inclination. "
-               "Today you see how.")
-        with self.S(txt, cite="Vallado §11.4.1, p. 863") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(why), th.animate.set_value(300), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
-        se.clear_updaters()
-
-        # where we are --------------------------------------------------------
-        h_map = band_title("Where you are")
-        cmap = course_map(self.lecture_id)
-        self.mark_small(cmap)
-        if cmap.height > CY1 - CY0 - 0.3:
-            cmap.scale_to_fit_height(CY1 - CY0 - 0.3)
-        cmap.move_to(center_of(CBOX))
-        mods, ltitle, lessons = cmap
-        txt = ("This is Module four, lesson two. Lesson one gave you the J two force and a propagator. Now you see "
-               "what that force does over days and months. Lesson three then adds air drag.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_map), FadeIn(cmap)], rt=1.2)
-            self.play(Indicate(lessons[1], color=YELLOW, scale_factor=1.08), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(Indicate(lessons[0], color=GREY_B, scale_factor=1.08), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Indicate(lessons[2], color=GREY_B, scale_factor=1.08), run_time=1.2)
-
-        # recap of M04 L1 -------------------------------------------------------
-        h_back = band_title("From lesson 1")
-        th3 = self.l1_thumbs()
-        txt = ("First, a short look back. J two pulls inward over the equator, and outward over the poles. "
-               "The full energy stays constant, while the two body energy wiggles. And h z stays constant, so the "
-               "orbit plane can only turn about the spin axis.")
-        with self.S(txt, cite="Vallado §8.2, p. 521; §8.6.1, p. 547; §9.6.1, p. 655, Eq. (9-43)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(h_back)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(th3[k], scale=0.9), run_time=1.0)
-
-        # goals ---------------------------------------------------------------
-        h_goal = band_title("After this lecture you can")
-        goals = VGroup(
-            Tex(r"1 $\,\cdot\,$ tell osculating from mean elements", font_size=MS),
-            Tex(r"2 $\,\cdot\,$ use the J2 drift rates and design a Sun-synchronous orbit", font_size=MS),
-            Tex(r"3 $\,\cdot\,$ measure a drift rate from a propagation", font_size=MS),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.6)
-        self.fitw(goals, CX1 - CX0 - 0.3)
-        goals.move_to(center_of(CBOX))
-        txt = ("By the end, you can do three things. First, tell osculating elements from mean elements. Second, use "
-               "the drift rates of J two, and design a Sun synchronous orbit. Third, measure a drift rate from a "
-               "propagation.")
-        with self.S(txt, tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.swap([FadeIn(h_goal)], rt=0.8)
-            for k in range(3):
-                self.at(t, max(0.0, T[k + 1][0] - 0.2))
-                self.play(FadeIn(goals[k], shift=0.2 * RIGHT), run_time=0.9)
-
-        h_route = band_title("The plan")
-        route = agenda(["Wiggle or drift?", "The node drifts", "Sun-synchronous orbits",
-                        "The critical inclination", "Measure a drift rate", "Recap"])
-        route.move_to(center_of(CBOX))
-        with self.S("Here is the plan. Five ideas, then a short recap.") as t:
-            self.swap([FadeIn(h_route)], rt=0.6)
-            self.seq(t, [(LaggedStart(*[FadeIn(r, shift=0.15 * RIGHT) for r in route], lag_ratio=0.35), 2.2)])
-
-    def l1_thumbs(self):
-        cw = (CX1 - CX0) / 3
-        out = []
-
-        def cap(i, mob):
-            self.fitw(mob, cw - 0.25)
-            return mob.move_to([CX0 + cw * i + cw / 2, -2.3, 0])
-
-        def mid(i):
-            return np.array([CX0 + cw * i + cw / 2, 0.4, 0])
-        # 1: the J2 field around the flattened Earth (computed gradient at 500 km)
-        m = mid(0)
-        g = VGroup(earth_ellipse(m, 0.85, 0.72))
-        R500 = R_E + 500e3
-        acc = []
-        for k in range(16):
-            lat = 90 - k * 22.5
-            a = a_j2(R500 * np.array([np.cos(lat * D2R), 0.0, np.sin(lat * D2R)]))
-            acc.append((lat, np.array([a[0], a[2], 0.0])))
-        amax = max(np.linalg.norm(a) for _, a in acc)
-        for lat, a in acc:
-            p = m + 1.35 * dirv(lat)
-            g.add(ok(arrow2(p, p + a / amax * 0.55, JC, 5, 0.15)))
-        out.append(VGroup(g, cap(0, MathTex(r"\mathbf a_{J_2} = \nabla U_{J_2}", font_size=MS))))
-        # 2: energy: two-body wiggles, full energy flat (sketch)
-        m = mid(1)
-        o = m + np.array([-1.6, -0.2, 0])
-        xs = np.linspace(0, 3.2, 121)
-        g = VGroup(polyline([o + np.array([x, 0.45 * np.cos(4 * np.pi * x / 1.07), 0]) for x in xs], VC, 5),
-                   polyline([o, o + 3.2 * RIGHT], RC, 7))
-        out.append(VGroup(g, cap(1, MathTex(r"E\ \text{constant}", font_size=MS))))
-        # 3: h circles the spin axis at a fixed height
-        m = mid(2)
-        O = m + np.array([0, -1.2, 0])
-        cz = O + 1.5 * UP
-        g = VGroup(ok(arrow2(O, O + 2.6 * UP, GREY_B, 5, 0.2)),
-                   ok(DashedVMobject(Ellipse(width=2.2, height=0.45, color=GREY_B, stroke_width=4).move_to(cz),
-                                     num_dashes=30)),
-                   ok(arrow2(O, cz + 1.1 * RIGHT, NC, 6, 0.22)))
-        out.append(VGroup(g, cap(2, MathTex(r"h_z\ \text{constant}", font_size=MS))))
-        return out
-
-    # ==================================================================
-    # 1 · Wiggle or drift?
-    # ==================================================================
-    def ch_osc(self):
-        hd = self.heading("1 · Wiggle or drift?")
-        # sketch: a path whose ellipse turns (exaggerated), and the osculating ellipse at one point
-        F = np.array([LX + 0.2, -0.35, 0])
-        p_s, e_s, beta = 1.3, 0.45, 0.12
-        ths = np.linspace(0, 3.6 * np.pi, 600)
-        rr = p_s / (1 + e_s * np.cos(ths * (1 - beta)))
-        path = polyline([F + r * dirv(t / D2R) for r, t in zip(rr, ths)], GREY_B, 5)
-        thP = 3.6 * np.pi
-        rP = p_s / (1 + e_s * np.cos(thP * (1 - beta)))
-        drdth = p_s * e_s * (1 - beta) * np.sin(thP * (1 - beta)) / (1 + e_s * np.cos(thP * (1 - beta))) ** 2
-        hs = 1.0
-        mus = hs * hs / p_s
-        thd = hs / rP ** 2
-        rv = rP * dirv(thP / D2R)
-        vv = drdth * thd * dirv(thP / D2R) + rP * thd * dirv(thP / D2R + 90)
-        evec = ((vv @ vv - mus / rP) * rv - (rv @ vv) * vv) / mus
-        eo = np.linalg.norm(evec)
-        wo = np.degrees(np.arctan2(evec[1], evec[0]))
-        osc = ok(DashedVMobject(polyline(ellipse_pts(F, p_s / (1 - eo * eo), eo, wo, 241), VC, 6), num_dashes=70))
-        Pp = F + rv
-        assert abs(np.linalg.norm(rv) - (p_s / (1 + eo * np.cos(np.arctan2(rv[1], rv[0]) - wo * D2R)))) < 1e-9
-        earth = earth_disc(F, 0.3)
-        sat = Dot(Pp, radius=0.12, color=WHITE)
-        vel = ok(arrow2(Pp, Pp + 0.9 * vv / np.linalg.norm(vv), WHITE, 6, 0.2))
-        sk = Text("sketch, effect exaggerated", font_size=TS, color=GREY_B).move_to([LX, 2.45, 0])
-        lab = VGroup(Text("true path", font_size=TS, color=GREY_B),
-                     Text("osculating orbit", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT, buff=0.25)
-        defn = VGroup(Text("osculating elements:", font_size=TX, color=VC),
-                      Text("the two-body orbit it would", font_size=TS),
-                      Text("follow if the perturbations", font_size=TS),
-                      Text("stopped at this instant", font_size=TS)).arrange(DOWN, aligned_edge=LEFT, buff=0.18)
-        self.fitw(defn, RW - 0.3)
-        defn.move_to([RX, 1.1, 0])
-        lab.move_to([RX, -1.3, 0])
-        kiss = Text("osculate: Latin for kiss", font_size=TS, color=GREY_B).move_to([RX, -2.6, 0])
-        self.fitw(kiss, RW - 0.3)
-        txt = ("Take the position and velocity at one instant. Turn them into elements, with the formulas of Module "
-               "three. You get the osculating orbit. It is the two body orbit the satellite would follow, if the "
-               "perturbations stopped right now.")
-        with self.S(txt, cite="Vallado §9.2, p. 616") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(earth), Create(path), FadeIn(sk)], rt=1.5)
-            self.play(FadeIn(sat), GrowArrow(vel), run_time=0.9)
-            self.at(t, T[2][0])
-            self.play(Create(osc), FadeIn(defn[0]), run_time=1.5)
-            self.at(t, T[3][0])
-            self.play(FadeIn(defn[1:]), FadeIn(lab), run_time=1.0)
-
-        txt = ("The name comes from the Latin word for kiss. The ellipse touches the true path at this one point, "
-               "with the same velocity. A moment later, you get a slightly different ellipse.")
-        with self.S(txt, cite="Vallado §9.2, p. 616", tone="plain") as t:
-            T = self.sent_times(t, txt, "plain")
-            self.play(FadeIn(kiss), run_time=0.8)
-            self.at(t, T[1][0])
-            self.play(Indicate(sat, color=VC, scale_factor=1.6), run_time=1.2)
-
-        # computed: one day of the ISS-like orbit
-        top = Plot((-4.4, 2.2, 0.35, 1.95), (0, 24), (A1_KM.min() - 1, A1_KM.max() + 1))
-        bot = Plot((-4.4, 2.2, -2.55, -0.75), (0, 24), (OM1_DEG.min() - 0.5, OM1_DEG.max() + 0.5),
-                   xticks=(0, 12, 24))
-        hrs = TT[M1] / 3600
-        ca = top.curve(hrs, A1_KM, VC, 4)
-        co = bot.curve(hrs, OM1_DEG, NC, 7)
-        la = MathTex(r"a", font_size=MT, color=VC).move_to([-5.6, 1.45, 0])
-        lo = MathTex(r"\Omega", font_size=MT, color=NC).move_to([-5.6, -1.65, 0])
-        hl = Text("hours", font_size=TS, color=GREY_B).move_to([3.4, -2.55, 0])
-        ex = Text("400 km, 51.6°, integrated with J2", font_size=TS, color=GREY_B).move_to([-1.1, 2.5, 0])
-        self.fitw(ex, 7.0)
-        txt = ("Let's integrate a real case. Four hundred kilometers up, at fifty one point six degrees inclination, like "
-               "the space station. Watch two osculating elements over one day. The semi-major axis and the node.")
-        with self.S(txt, cite="Vallado §9.10, p. 726, Table 9-4") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(ex), FadeIn(top.axes), FadeIn(bot.axes), FadeIn(la), FadeIn(lo), FadeIn(hl)],
-                      keep=[hd], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(ca), run_time=2.0, rate_func=linear)
-            self.play(Create(co), run_time=1.5, rate_func=linear)
-
-        ta = VGroup(Text(f"swings {A_SWING:.0f} km", font_size=TS, color=VC),
-                    Text("no drift", font_size=TS, color=VC)).arrange(DOWN, buff=0.2).move_to([4.6, 1.15, 0])
-        to = VGroup(Text("drifts", font_size=TS, color=NC),
-                    Text("5° per day", font_size=TS, color=NC)).arrange(DOWN, buff=0.2).move_to([4.6, -1.65, 0])
-        txt = ("The semi-major axis swings by about twelve kilometers, twice per orbit. But on average, it does not "
-               "move. The node is different. It drifts steadily, about five degrees in one day.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(ta), run_time=0.9)
-            self.at(t, T[2][0])
-            self.play(FadeIn(to), Indicate(co, color=NC, scale_factor=1.02), run_time=1.2)
-
-        # three kinds of change (sketch)
-        pl = Plot((-5.6, 0.4, -2.4, 1.6), (0, 10), (-1.2, 3.4))
-        ts_ = np.linspace(0, 10, 900)
-        sec = 0.28 * ts_
-        lp = 0.7 * np.sin(2 * np.pi * ts_ / 7.5)
-        sp = 0.18 * np.sin(2 * np.pi * ts_ / 0.35)
-        c_all = pl.curve(ts_, sec + lp + sp, GREY_B, 4)
-        c_lp = pl.curve(ts_, sec + lp, JC, 6)
-        c_sec = pl.curve(ts_, sec, VC, 7)
-        kinds = VGroup(Text("short-period: ~ one orbit", font_size=TS, color=GREY_B),
-                       Text("long-period: weeks", font_size=TS, color=JC),
-                       Text("secular: unbounded", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
-        self.fitw(kinds, 5.6)
-        kinds.move_to([3.65, 0.4, 0])
-        sk2 = Text("sketch", font_size=TS, color=GREY_B).move_to([-2.6, 2.3, 0])
-        txt = ("The orbit textbook sorts the changes into three kinds. Short period terms repeat within about one "
-               "orbit. Long period terms take weeks or more. And secular terms drift steadily, and grow without bound.")
-        with self.S(txt, cite="Vallado §9.2, pp. 614–615, Fig. 9-1") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pl.axes), FadeIn(sk2), Create(c_all)], keep=[hd], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(kinds[0]), Indicate(c_all, color=WHITE, scale_factor=1.02), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(Create(c_lp), FadeIn(kinds[1]), run_time=1.2)
-            self.at(t, T[3][0])
-            self.play(Create(c_sec), FadeIn(kinds[2]), run_time=1.2)
-
-        mean = VGroup(Text("mean elements:", font_size=TS, color=WHITE),
-                      Text("wiggles averaged out", font_size=TS, color=GREY_B)).arrange(DOWN, buff=0.15)
-        self.fitw(mean, 5.6)
-        mean.move_to([3.65, -2.3, 0])
-        txt = ("Mean elements average the short period wiggles away. What is left changes smoothly. That makes them "
-               "useful for planning far ahead.")
-        with self.S(txt, cite="Vallado §9.2, p. 616") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(mean), FadeOut(c_all), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(c_lp, color=JC, scale_factor=1.02), run_time=1.2)
-
-        q = Text("ruins a long prediction?", font_size=TS, color=VC).move_to([-2.6, 2.3, 0])
-        self.fitw(q, 6.0)
-        with self.S("Time for a quick check. Which kind of term ruins a long prediction?", tone="question") as t:
-            self.swap([FadeIn(q)], keep=[hd, pl.axes, c_lp, c_sec, kinds, mean], rt=0.8)
-        self.wait(QPAUSE)
-
-        txt = "The secular one. An error in a secular rate grows without bound. A periodic error stays bounded."
-        with self.S(txt, cite="Vallado §9.2, p. 615") as t:
-            T = self.sent_times(t, txt)
-            self.play(Indicate(c_sec, color=VC, scale_factor=1.05), Indicate(kinds[2], color=VC, scale_factor=1.08),
-                      run_time=1.5)
-            with self.key_after(t, "Osculating elements wiggle. Mean elements show the steady drift.",
-                                cite="Vallado §9.2, pp. 615–616") as t2:
-                self.seq(t2, [(Indicate(c_sec, color=VC, scale_factor=1.03), 1.5)])
-
-    # ==================================================================
-    # 2 · The node drifts
-    # ==================================================================
-    def ch_node(self):
-        hd = self.heading("2 · The node drifts")
-        yq = -1.7
-        eq_line = ok(Line([CX0 + 0.2, yq, 0], [-0.4, yq, 0], color=GREY_B, stroke_width=5))
-        eql = Text("equator", font_size=TS, color=GREY_B).move_to([-5.6, yq - 0.4, 0])
-        p0 = np.array([-5.9, 2.0, 0])
-        n_round = np.array([-1.0, yq, 0])
-        n_bulge = np.array([-2.5, yq, 0])
-        round_path = dashed(p0, n_round, GREY_B, 5)
-        d0 = (n_round - p0) / np.linalg.norm(n_round - p0)
-        # a quadratic Bezier from p0, initially along d0, that ends at n_bulge
-        ctrl = p0 + d0 * 2.2
-        bulge_path = ok(CubicBezier(p0, p0 + (ctrl - p0) * 2 / 3, n_bulge + (ctrl - n_bulge) * 2 / 3, n_bulge,
-                                    color=WHITE, stroke_width=7))
-        pulls = VGroup()
-        for s in (0.2, 0.4, 0.6):
-            p = bulge_path.point_from_proportion(s)
-            pulls.add(ok(arrow2(p, p + 0.65 * DOWN, JC, 6, 0.18)))
-        sk = Text("sketch, effect exaggerated", font_size=TS, color=GREY_B).move_to([-3.3, 2.5, 0])
-        txt = ("Why does the node drift? The bulge adds a pull toward the equator. So the satellite bends down a "
-               "little earlier than over a round Earth.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 658–659, Fig. 9-3") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), Create(eq_line), FadeIn(eql), FadeIn(sk), Create(round_path)], rt=1.2)
-            self.at(t, T[1][0])
-            self.play(LaggedStart(*[GrowArrow(a) for a in pulls], lag_ratio=0.3), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(Create(bulge_path), run_time=1.5)
-
-        q = Text("where does it cross?", font_size=TS, color=VC).move_to([RX, 2.2, 0])
-        self.fitw(q, RW - 0.3)
-        with self.S("Before I show it. Where does it cross the equator now?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
-        self.wait(PAUSE)
-
-        nd0 = Dot(n_round, radius=0.13, color=GREY_B)
-        nd1 = Dot(n_bulge, radius=0.14, color=NC)
-        l0 = Text("round Earth", font_size=TS, color=GREY_B).next_to(nd0, DOWN, buff=0.45)
-        l0.shift((nd0.get_x() - 0.3 - l0.get_left()[0]) * RIGHT)
-        l1 = Text("with bulge", font_size=TS, color=NC).next_to(nd1, DOWN, buff=0.45)
-        l1.shift((nd1.get_x() + 0.3 - l1.get_right()[0]) * RIGHT)
-        assert l1.get_right()[0] + 0.5 < l0.get_left()[0]
-        nodes = VGroup(*[Dot(n_bulge + k * 1.0 * LEFT, radius=0.11, color=NC) for k in (1, 2)])
-        west = ok(arrow2(n_bulge + np.array([-0.55, 0.35, 0]), n_bulge + np.array([-2.35, 0.35, 0]), NC, 6, 0.22))
-        # h circles the spin axis (computed from the integrated orbit, side view, as in L1)
-        O = np.array([RX, -2.4, 0])
-        L = 3.0
-        hz = L * np.cos(INC)
-        rad = L * np.sin(INC)
-        cz = O + hz * UP
-        HAZ = np.unwrap(np.arctan2(HH[:, 1], HH[:, 0]))
-        th0 = HAZ[0]
-
-        def tip(az):
-            ang = az - th0 - 35 * D2R
-            return cz + np.array([rad * np.cos(ang), 0.24 * rad * np.sin(ang), 0])
-        zax = ok(arrow2(O, O + (hz + 1.1) * UP, GREY_B, 6, 0.22))
-        cone = ok(DashedVMobject(polyline([tip(th0 + a) for a in np.linspace(0, 2 * np.pi, 121)], GREY_B, 4),
-                                 num_dashes=50))
-        tt = ValueTracker(0.0)
-
-        def h_now():
-            az = np.interp(tt.get_value(), TT, HAZ)
-            p = tip(az)
-            return VGroup(ok(arrow2(O, p, NC, 7, 0.26)),
-                          polyline([tip(a) for a in np.linspace(HAZ[0], az, 40)], NC, 6) if az < HAZ[0] - 1e-4
-                          else VGroup())
-        hv = always_redraw(h_now)
-        top_l = Text("like a spinning top", font_size=TS, color=NC).move_to([RX, 2.2, 0])
-        def hl_pos():
-            p = tip(np.interp(tt.get_value(), TT, HAZ))
-            u = (p - O) / np.linalg.norm(p - O)
-            return O + 0.55 * (p - O) + 0.4 * np.array([u[1], -u[0], 0])
-        hl = MathTex(r"\mathbf h", font_size=MS, color=NC).move_to(hl_pos())
-        hl.add_updater(lambda m: m.move_to(hl_pos()))
-        d20 = Text("20 days, integrated", font_size=TS, color=GREY_B).move_to([RX, 1.5, 0])
-        txt = ("Early. It reaches the equator before the point it would reach over a round Earth. Orbit after orbit, "
-               "the node of a prograde orbit like ours slides backward, to the west. The orbit plane turns about the spin axis, like a spinning top.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 658–659, Fig. 9-3") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q), FadeIn(nd0), FadeIn(nd1), FadeIn(l0), FadeIn(l1), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(nodes[0]), run_time=0.5)
-            self.play(FadeIn(nodes[1]), GrowArrow(west), run_time=0.8)
-            self.at(t, T[3][0])
-            self.play(FadeIn(zax), FadeIn(cone), FadeIn(hv), FadeIn(hl), FadeIn(top_l), FadeIn(d20), run_time=0.8)
-            self.play(tt.animate.set_value(TT[-1]), run_time=max(1.5, t.remaining - 0.3), rate_func=linear)
-        hv.clear_updaters()
-        hl.clear_updaters()
-
-        # what does not drift
-        rb = MathTex(r"\bar R = \frac{\mu J_2 R^2}{4a^3\eta^3}\left(2 - 3\sin^2 i\right)", font_size=MT)
-        self.fitw(rb, CX1 - CX0 - 0.6)
-        rb.move_to([0, 1.9, 0])
-        eta = MathTex(r"\eta = \sqrt{1 - e^2}", font_size=MS, color=GREY_B).move_to([0, 0.75, 0])
-        nom = Text("averaged: no mean anomaly, node or perigee left", font_size=TS, color=JC).move_to([0, -0.2, 0])
-        self.fitw(nom, CX1 - CX0 - 0.6)
-        zero = MathTex(r"\left(\frac{da}{dt}\right)_{\!sec} = \left(\frac{de}{dt}\right)_{\!sec} = "
-                       r"\left(\frac{di}{dt}\right)_{\!sec} = 0", font_size=MT, color=VC).move_to([0, -1.75, 0])
-        self.fitw(zero, CX1 - CX0 - 0.6)
-        txt = ("Now average the J two potential over one orbit. The result depends on a, e and i only. The mean "
-               "anomaly, the node and the argument of perigee have dropped out. In the Lagrange equations, the rates "
-               "of a, e and i need derivatives with respect to these three angles only. So J two cannot drift the "
-               "mean a, e or i.")
-        with self.S(txt, cite="Vallado §9.3.1, p. 626, Eq. (9-12); §9.6.1, pp. 649, 662, Eq. (9-36)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(rb), FadeIn(eta)], keep=[hd], rt=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(nom), run_time=0.9)
-            self.at(t, T[4][0])
-            self.play(Write(zero), run_time=1.8)
-
-        lag = MathTex(r"\dot\Omega = \frac{1}{n a^2 \eta\,\sin i}\,\frac{\partial \bar R}{\partial i}", font_size=MT,
-                      color=NC).move_to([-2.8, -1.2, 0])
-        drift = VGroup(Text("drift:", font_size=TX, color=WHITE),
-                       MathTex(r"\Omega,\ \omega,\ M", font_size=MT, color=NC)).arrange(RIGHT, buff=0.3)
-        drift.move_to([3.4, -0.6, 0])
-        d3 = Text("D3: derive the rate", font_size=TS, color=GREY_B).move_to([3.4, -1.9, 0])
-        self.fitw(d3, RW - 0.4)
-        txt = ("Three angles do drift. The node, the argument of perigee, and the mean anomaly. For the node, a "
-               "Lagrange equation turns that average into a rate. Work it out yourself, in derivation D "
-               "three.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 647, 649") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(drift)], keep=[hd, rb, eta], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(Write(lag), run_time=1.8)
-            self.at(t, T[3][0])
-            self.play(FadeIn(d3), run_time=0.8)
-
-        # the computed curve
-        pl, cur = self.rate_plot((-4.2, 4.6, -2.3, 2.1))
-        ylab = MathTex(r"\dot\Omega\ \ (^\circ/\text{day})", font_size=MS, color=NC).move_to([-2.3, 2.55, 0])
-        xlab = MathTex(r"i\ (^\circ)", font_size=MS, color=GREY_B).move_to([5.6, -2.3, 0])
-        zl = dashed(pl.P(0, 0), pl.P(180, 0), GREY_B)
-        info = Text("400 km, circular · computed", font_size=TS, color=GREY_B).move_to([2.4, 2.55, 0])
-        west_l = Text("west", font_size=TS, color=NC).move_to(pl.P(40, -2.0))
-        east_l = Text("east", font_size=TS, color=NC).move_to(pl.P(140, 2.0))
-        polar = Dot(pl.P(90, 0), radius=0.12, color=VC)
-        txt = ("Let's compute this rate at four hundred kilometers, for every inclination. Prograde orbits drift west. "
-               "Retrograde orbits drift east. And a polar orbit does not drift at all.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 656, 660, Fig. 9-4") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pl.axes), FadeIn(ylab), FadeIn(xlab), FadeIn(zl), FadeIn(info)], keep=[hd], rt=1.0)
-            self.play(Create(cur), run_time=1.8, rate_func=linear)
-            self.at(t, T[1][0])
-            self.play(FadeIn(west_l), run_time=0.7)
-            self.at(t, T[2][0])
-            self.play(FadeIn(east_l), run_time=0.7)
-            self.at(t, T[3][0])
-            self.play(FadeIn(polar), run_time=0.5)
-            self.play(Indicate(polar, color=VC, scale_factor=1.6), run_time=0.9)
-
-        iss = Dot(pl.P(51.6, RATE_ISS), radius=0.13, color=VC)
-        iss_l = VGroup(MathTex(r"51.6^\circ:\ {" + f"{RATE_ISS:.1f}" + r"}^\circ/\text{day}", font_size=MS, color=VC),
-                       MathTex(rf"\text{{one turn}} \approx {TURN:.0f}\ \text{{days}}", font_size=MS, color=VC)
-                       ).arrange(DOWN, buff=0.2)
-        iss_l.move_to(pl.P(55, 6.2))
-        txt = ("Our space station orbit sits here. Its plane turns about five degrees per day, to the west. One full "
-               "turn takes about seventy two days.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(iss), run_time=0.5)
-            self.play(Indicate(iss, color=VC, scale_factor=1.6), run_time=0.9)
-            self.at(t, T[1][0])
-            self.play(FadeIn(iss_l[0]), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(iss_l[1]), run_time=0.8)
-            with self.key_after(t, "On average, J two leaves a, e and i alone. It turns the node and the perigee.",
-                                cite="Vallado §9.6.1, pp. 647, 656") as t2:
-                self.seq(t2, [(Indicate(cur, color=NC, scale_factor=1.02), 1.5)])
-
-    # ==================================================================
-    # 3 · Sun-synchronous orbits
-    # ==================================================================
-    def ch_sun(self):
-        hd = self.heading("3 · Sun-synchronous orbits")
-        c = np.array([-3.4, -0.3, 0])
-        R = 2.2
-        sun = sun_disc(c)
-        ring = ok(DashedVMobject(Circle(radius=R, color=GREY_B, stroke_width=4).move_to(c), num_dashes=60))
-        th = ValueTracker(0.0)
-        mode = {"turn": False, "off": 0.0}
-
-        def now():
-            a = th.get_value()
-            node = (a + mode["off"]) if mode["turn"] else 50.0
-            g, E = self.sun_earth(c, R, a, node)
-            to_sun = (c - E) / np.linalg.norm(c - E)
-            g.add(dashed(E, E + 1.3 * to_sun, SUNC))
-            s0 = np.degrees(np.arctan2(to_sun[1], to_sun[0]))
-            n0 = node
-            # the angle between the line of nodes and the Sun line, drawn at the Earth
-            d = (n0 - s0 + 180) % 360 - 180
-            g.add(angle_arc(E, 0.55, s0, s0 + d, VC, 5))
-            return g
-        se = always_redraw(now)
-        rate = VGroup(MathTex(r"\dot\Omega_\odot = \frac{360^\circ}{365.2422\ \text{days}}", font_size=MT, color=SUNC),
-                      MathTex(rf"= {SUN * DD:.4f}^\circ/\text{{day}}", font_size=MT, color=SUNC)).arrange(DOWN, buff=0.3)
-        self.fitw(rate, RW - 0.4)
-        rate.move_to([RX + 0.3, 1.6, 0])
-        txt = ("Now use this drift on purpose. The Earth goes once around the Sun in a year. So the mean Sun moves "
-               "east by just under one degree per day.")
-        with self.S(txt, cite="Vallado §11.4.1, p. 863") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(sun), FadeIn(ring), FadeIn(se)], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(th.animate.set_value(30), run_time=1.5)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rate[0]), run_time=1.0)
-            self.play(FadeIn(rate[1]), run_time=0.8)
-
-        fixed = Text("plane fixed in space", font_size=TS, color=GREY_B).move_to([RX + 0.3, -0.3, 0])
-        chg = Text("angle to the Sun changes", font_size=TS, color=VC).move_to([RX + 0.3, -1.0, 0])
-        self.fitw(chg, RW - 0.8)
-        txt = ("A plane that stays fixed in space meets the Sun at a different angle each season. Three months later, "
-               "the angle has changed by ninety degrees.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(fixed), run_time=0.8)
-            self.play(th.animate.set_value(120), FadeIn(chg), run_time=max(1.5, T[1][1] - (self.renderer.time - t.start)),
-                      rate_func=linear)
-
-        turn = Text("node turns with the Sun", font_size=TS, color=NC).move_to([RX + 0.3, -0.3, 0])
-        same = Text("angle to the Sun stays", font_size=TS, color=VC).move_to([RX + 0.3, -1.0, 0])
-        self.fitw(turn, RW - 0.8)
-        self.fitw(same, RW - 0.8)
-        txt = ("Now match the node rate to the Sun's rate. The line of nodes then keeps a constant angle to the Sun. "
-               "That is a Sun synchronous orbit.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 862–863") as t:
-            T = self.sent_times(t, txt)
-            mode["off"] = 50.0 - th.get_value()
-            mode["turn"] = True
-            self.play(FadeOut(fixed), FadeOut(chg), FadeIn(turn), FadeIn(same), run_time=1.0)
-            self.play(th.animate.set_value(300), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
-        se.clear_updaters()
-
-        # prediction: east or west -> retrograde
-        pl, cur = self.rate_plot((-4.2, 4.6, -2.3, 2.1))
-        ylab = MathTex(r"\dot\Omega\ \ (^\circ/\text{day})", font_size=MS, color=NC).move_to([-2.3, 2.55, 0])
-        xlab = MathTex(r"i\ (^\circ)", font_size=MS, color=GREY_B).move_to([5.6, -2.3, 0])
-        zl = dashed(pl.P(0, 0), pl.P(180, 0), GREY_B)
-        q = Text("east or west?", font_size=TX, color=VC).move_to([2.6, 2.55, 0])
-        with self.S("Before I show it. Must this node move east, or west?", tone="question") as t:
-            self.swap([FadeIn(pl.axes), FadeIn(ylab), FadeIn(xlab), FadeIn(zl), FadeIn(cur), FadeIn(q)], keep=[hd],
-                      rt=1.0)
-        self.wait(PAUSE)
-
-        sline = polyline([pl.P(0, SUN * DD), pl.P(180, SUN * DD)], SUNC, 5)
-        sdot = Dot(pl.P(I_SS400, SUN * DD), radius=0.13, color=VC)
-        slab = Text("Sun", font_size=TS, color=SUNC).move_to(pl.P(18, SUN * DD) + 0.35 * UP)
-        sl = MathTex(rf"i \approx {I_SS400:.0f}^\circ", font_size=MS, color=VC).move_to(pl.P(70, 3))
-        retro = Text("retrograde", font_size=TX, color=VC).move_to([2.6, 2.55, 0])
-        txt = ("East, with the Sun. So the node rate must be positive. On our curve, that needs an inclination above "
-               "ninety degrees. The orbit is retrograde.")
-        with self.S(txt, cite="Vallado §11.4.1, p. 863; §9.6.1, Fig. 9-4") as t:
-            T = self.sent_times(t, txt)
-            self.play(Create(sline), FadeIn(slab), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(sdot), FadeIn(sl), run_time=1.0)
-            self.at(t, T[3][0])
-            self.play(FadeOut(q), FadeIn(retro), run_time=0.8)
-
-        # inclination against altitude (computed)
-        p2 = Plot((-4.0, 4.8, -2.2, 1.9), (300, 1200), (96, 101), xticks=(300, 800, 1200), yticks=(97, 100))
-        c2 = p2.curve(H_GRID, I_SS, NC, 7)
-        y2 = Text("Sun-synchronous inclination (°)", font_size=TS, color=NC).move_to([-0.4, 2.5, 0])
-        x2 = Text("km", font_size=TS, color=GREY_B).move_to([5.6, -2.2, 0])
-        d8 = Dot(p2.P(800, I_SS800), radius=0.13, color=VC)
-        l8 = MathTex(rf"800\ \mathrm{{km}}:\ {I_SS800:.1f}^\circ", font_size=MS, color=VC).move_to(p2.P(560, 99.7))
-        d4 = Text("D4: solve for i yourself", font_size=TS, color=GREY_B).move_to([2.6, -1.3, 0])
-        txt = ("Across this range of low orbits, the inclination is about ninety seven to one hundred "
-               "degrees. At eight hundred kilometers, it is ninety eight point six. Solve for the inclination yourself, "
-               "in derivation D four.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 863, 865 (Eq. 11-14, Example 11-2)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(p2.axes), FadeIn(y2), FadeIn(x2)], keep=[hd], rt=1.0)
-            self.play(Create(c2), run_time=1.5)
-            self.at(t, T[1][0])
-            self.play(FadeIn(d8), FadeIn(l8), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(d4), run_time=0.8)
-
-        # local time of the node
-        Ec = np.array([LX + 0.3, -0.35, 0])
-        Re_ = 1.5
-        earth = earth_disc(Ec, Re_)
-        SDIR = 45.0                                   # direction of the Sun from the Earth (noon)
-        night = ok(AnnularSector(inner_radius=0, outer_radius=Re_, angle=PI, start_angle=(SDIR + 90) * D2R,
-                                 fill_color=BLACK, fill_opacity=0.5, stroke_width=0).move_arc_center_to(Ec))
-        sunr = sun_disc(Ec + 3.3 * dirv(SDIR), 0.35)
-        sray = ok(arrow2(Ec + 2.75 * dirv(SDIR), Ec + (Re_ + 0.15) * dirv(SDIR), SUNC, 5, 0.2))
-        nod_ang = SDIR - 60.0                         # 08:00 = four hours (60 deg) before noon
-        ndir = dirv(nod_ang)
-        orbit_line = ok(Line(Ec - 2.4 * ndir, Ec + 2.4 * ndir, color=NC, stroke_width=6))
-        an = Dot(Ec + 2.1 * ndir, radius=0.13, color=NC)
-        anl = Text("node at 08:00", font_size=TS, color=NC).next_to(an, UR, buff=0.1)
-        names = VGroup(Text("named by the local time", font_size=TS, color=WHITE),
-                       Text("of the ascending node", font_size=TS, color=WHITE),
-                       Text("e.g. an 0800 orbit", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(names, RW - 0.8)
-        names.move_to([RX + 0.2, 1.4, 0])
-        uses = VGroup(VGroup(Text("steady sunlight", font_size=TS, color=SUNC),
-                             Text("for the solar cells", font_size=TS, color=SUNC)).arrange(DOWN, buff=0.15),
-                      Text("same viewing conditions", font_size=TS, color=SUNC)).arrange(DOWN, buff=0.35)
-        self.fitw(uses, RW - 0.8)
-        uses.move_to([RX + 0.2, -1.6, 0])
-        txt = ("Then the satellite crosses the equator at the same local time, day after day. Such orbits are named by "
-               "the local time of the ascending node. An eight o'clock orbit reaches its ascending node at eight in "
-               "the morning.")
-        with self.S(txt, cite="Vallado §11.4.1, p. 864, Fig. 11-11") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(earth), FadeIn(night), FadeIn(sunr), FadeIn(sray), Create(orbit_line), FadeIn(an)],
-                      keep=[hd], rt=1.2)
-            self.play(FadeIn(anl), run_time=0.6)
-            self.at(t, T[1][0])
-            self.play(FadeIn(names[0]), FadeIn(names[1]), run_time=0.9)
-            self.at(t, T[2][0])
-            self.play(FadeIn(names[2]), run_time=0.8)
-
-        txt = "That gives the solar cells a steady supply of sunlight, and the cameras the same viewing conditions."
-        with self.S(txt, cite="Vallado §11.4.1, p. 862") as t:
-            self.seq(t, [(FadeIn(uses[0]), 1.0), (FadeIn(uses[1]), 1.0)])
-
-        # keeping it: the window (sketch of the drift profile)
-        pw = Plot((-5.6, -0.4, -2.2, 1.6), (0, 10), (-1.25, 1.25))
-        win = VGroup(dashed(pw.P(0, 1), pw.P(10, 1), GREY_B), dashed(pw.P(0, -1), pw.P(10, -1), GREY_B))
-        ts_ = np.linspace(0, 5, 100)
-        arc1 = [(t_, 1 - 2 * 4 * (t_ / 5) * (1 - t_ / 5)) for t_ in ts_]
-        drift = VGroup(pw.curve([a for a, _ in arc1], [b for _, b in arc1], NC, 6),
-                       pw.curve([a + 5 for a, _ in arc1], [b for _, b in arc1], NC, 6))
-        burns = VGroup(*[Dot(pw.P(x, 1), radius=0.12, color=VC) for x in (0, 5, 10)])
-        wl = Text("window", font_size=TS, color=GREY_B).move_to(pw.P(5, 1) + 0.45 * UP)
-        nl = MathTex(r"\Delta\Omega", font_size=MS, color=NC).move_to([-4.9, 2.25, 0])
-        tl = Text("time", font_size=TS, color=GREY_B).move_to(pw.P(9.0, -1.25) + 0.45 * DOWN)
-        sk = Text("sketch", font_size=TS, color=GREY_B).move_to(pw.P(2.5, -1.25) + 0.45 * DOWN)
-        keep = VGroup(Text("rate: most sensitive to i", font_size=TS, color=WHITE),
-                      Text("the Sun's pull drifts i", font_size=TS, color=SUNC),
-                      Text("burns change i, overshoot", font_size=TS, color=VC)).arrange(DOWN, aligned_edge=LEFT,
-                                                                                        buff=0.4)
-        self.fitw(keep, 5.9)
-        keep.move_to([3.45, 0.0, 0])
-        txt = ("The match does not hold by itself. The node rate is most sensitive to the inclination. And the Sun's "
-               "own pull slowly drifts the inclination. So operators burn out of plane, to change the inclination. They overshoot on "
-               "purpose, so the node drifts back through its window.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 865–868, Eq. (11-17), Fig. 11-13") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pw.axes), FadeIn(win), FadeIn(wl), FadeIn(nl), FadeIn(tl), FadeIn(sk)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(keep[0]), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(keep[1]), run_time=0.8)
-            self.at(t, T[3][0])
-            self.play(FadeIn(keep[2]), FadeIn(burns[0]), run_time=0.8)
-            self.at(t, T[4][0])
-            self.play(Create(drift[0]), FadeIn(burns[1]), run_time=1.2)
-            self.play(Create(drift[1]), FadeIn(burns[2]), run_time=1.2)
-
-        # quick check: inclination a little too high (zoomed computed curve)
-        p3 = Plot((-4.4, 1.4, -2.2, 1.9), (I_SS400 - 2, I_SS400 + 2), (SUN * DD - 0.45, SUN * DD + 0.45))
-        i3 = np.linspace(I_SS400 - 2, I_SS400 + 2, 81)
-        c3 = p3.curve(i3, [node_rate(A0, 0.0, x * D2R) * DD for x in i3], NC, 7)
-        s3 = polyline([p3.P(I_SS400 - 2, SUN * DD), p3.P(I_SS400 + 2, SUN * DD)], SUNC, 5)
-        s3l = Text("Sun", font_size=TS, color=SUNC).move_to(p3.P(I_SS400 - 1.4, SUN * DD) + 0.4 * UP)
-        x3 = MathTex(r"i", font_size=MS, color=GREY_B).move_to(p3.P(I_SS400 + 2, SUN * DD - 0.45) + np.array([0.5, 0, 0]))
-        y3 = MathTex(r"\dot\Omega", font_size=MS, color=NC).move_to([-4.9, 2.3, 0])
-        z3 = Text("400 km · computed, zoomed", font_size=TS, color=GREY_B).move_to([-0.7, 2.5, 0])
-        nom = Dot(p3.P(I_SS400, SUN * DD), radius=0.12, color=WHITE)
-        q = VGroup(Text("i a little too high:", font_size=TS, color=VC),
-                   Text("node east or west", font_size=TS, color=VC),
-                   Text("of the Sun?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(q, 4.4)
-        q.move_to([4.3, 1.3, 0])
-        with self.S("Time for a quick check. Your inclination is a little too high. Does the node run east or west of "
-                    "the Sun?", tone="question") as t:
-            self.swap([FadeIn(p3.axes), FadeIn(c3), FadeIn(s3), FadeIn(s3l), FadeIn(x3), FadeIn(y3), FadeIn(z3),
-                       FadeIn(nom), FadeIn(q)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
-
-        ihi = I_SS400 + 1.0
-        dhi = Dot(p3.P(ihi, node_rate(A0, 0.0, ihi * D2R) * DD), radius=0.13, color=VC)
-        up = ok(arrow2(p3.P(ihi, SUN * DD), p3.P(ihi, node_rate(A0, 0.0, ihi * D2R) * DD) + 0.12 * DOWN, VC, 5, 0.18))
-        ans = VGroup(Text("faster than the Sun:", font_size=TS, color=VC),
-                     Text("the node runs east", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(ans, 4.4)
-        ans.move_to([4.3, -0.9, 0])
-        txt = ("East. A higher inclination gives a faster eastward node. So the node runs ahead of the Sun.")
-        with self.S(txt, cite="Vallado §11.4.1, pp. 865–866, Eq. (11-17)") as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeIn(dhi), GrowArrow(up), run_time=1.0)
-            self.at(t, T[1][0])
-            self.play(FadeIn(ans), run_time=0.9)
-            with self.key_after(t, "Sun synchronous orbits are retrograde. J two turns the node east, with the Sun.",
-                                cite="Vallado §11.4.1, p. 863") as t2:
-                self.seq(t2, [(Indicate(c3, color=NC, scale_factor=1.03), 1.5)])
-
-    # ==================================================================
-    # 4 · The critical inclination
-    # ==================================================================
-    def ch_crit(self):
-        hd = self.heading("4 · The critical inclination")
-        wd = MathTex(r"\dot\omega = \tfrac34\, n J_2 \left(\frac{R}{p}\right)^2", r"\left(5\cos^2 i - 1\right)",
-                     font_size=MT)
-        wd[1].set_color(PC)
-        md = MathTex(r"\dot M = n\left[1 + \tfrac34 J_2\left(\frac{R}{p}\right)^2\eta\,\left(3\cos^2 i - 1\right)\right]",
-                     font_size=MS, color=GREY_B)
-        self.fitw(wd, CX1 - CX0 - 0.6)
-        self.fitw(md, CX1 - CX0 - 0.6)
-        wd.move_to([0, 1.8, 0])
-        md.move_to([0, 0.3, 0])
-        pdef = MathTex(r"p = a(1 - e^2)", font_size=MS, color=GREY_B).move_to([0, -0.9, 0])
-        txt = ("The perigee drifts too. Its rate carries the factor five cosine squared i, minus one. The mean anomaly "
-               "also gets a small J two term, on top of n.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 651–652, Eqs. (9-39), (9-41)") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), Write(wd[0])], rt=1.2)
-            self.play(Write(wd[1]), FadeIn(pdef), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(Indicate(wd[1], color=PC, scale_factor=1.1), run_time=1.2)
-            self.at(t, T[2][0])
-            self.play(FadeIn(md), run_time=1.0)
-
-        q = Text("perigee stops turning at which i?", font_size=TX, color=VC).move_to([0, -2.1, 0])
-        self.fitw(q, CX1 - CX0 - 0.6)
-        with self.S("Before I show it. At which inclination does the perigee stop turning?", tone="question") as t:
-            self.play(FadeIn(q), run_time=0.8)
-        self.wait(PAUSE)
-
-        pl = Plot((-5.2, 1.0, -2.2, 1.6), (0, 180), (-6, 18), xticks=(0, 90, 180), yticks=(0, 15))
-        cur = pl.curve(I_GRID / D2R, AR, PC, 7)
-        y0 = dashed(pl.P(0, 0), pl.P(180, 0), GREY_B)
-        yl = MathTex(r"\dot\omega\ \ (^\circ/\text{day})", font_size=MS, color=PC).move_to([-3.0, 2.35, 0])
-        z1 = Dot(pl.P(I_CRIT, 0), radius=0.13, color=VC)
-        z2 = Dot(pl.P(180 - I_CRIT, 0), radius=0.13, color=VC)
-        zl = VGroup(MathTex(rf"5\cos^2 i = 1", font_size=MS, color=VC),
-                    MathTex(rf"i = {I_CRIT:.1f}^\circ,\ {180 - I_CRIT:.1f}^\circ", font_size=MS, color=VC),
-                    Text("critical inclination", font_size=TX, color=VC)).arrange(DOWN, buff=0.35)
-        self.fitw(zl, 5.0)
-        zl.move_to([4.0, 0.3, 0])
-        info = Text("400 km · computed", font_size=TS, color=GREY_B).move_to([4.0, -2.2, 0])
-        txt = ("Where five cosine squared i equals one. That happens at sixty three point four degrees, and again at one "
-               "hundred sixteen point six. This is the critical inclination.")
-        with self.S(txt, cite="Vallado §9.6.1, p. 660") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pl.axes), FadeIn(y0), FadeIn(yl), FadeIn(info)], keep=[hd], rt=1.0)
-            self.play(Create(cur), run_time=1.5)
-            self.play(FadeIn(zl[0]), run_time=0.7)
-            self.at(t, T[1][0])
-            self.play(FadeIn(z1), FadeIn(z2), FadeIn(zl[1]), run_time=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(zl[2]), run_time=0.8)
-
-        # the line of apsides: turning at 45 deg, fixed at the critical inclination (sketch)
-        F1, F2 = np.array([-3.3, -0.3, 0]), np.array([3.3, -0.3, 0])
-        w = ValueTracker(0.0)
-        ae, ee = 1.45, 0.5
-
-        def pair():
-            g = VGroup()
-            for F, rel in ((F1, REL45), (F2, 0.0)):
-                wd_ = 90 + w.get_value() * rel / REL45
-                g.add(polyline(ellipse_pts(F, ae, ee, wd_), GREY_B, 5))
-                per = F + ae * (1 - ee) * dirv(wd_)
-                apo = F - ae * (1 + ee) * dirv(wd_)
-                g.add(ok(Line(apo, per, color=PC, stroke_width=5)))
-                g.add(Dot(per, radius=0.11, color=PC))
-            return g
-        pr = always_redraw(pair)
-        e1, e2 = earth_disc(F1, 0.3), earth_disc(F2, 0.3)
-        c1 = MathTex(r"i = 45^\circ", font_size=MS, color=WHITE).move_to([F1[0], 2.45, 0])
-        c2 = MathTex(rf"i = {I_CRIT:.1f}^\circ", font_size=MS, color=VC).move_to([F2[0], 2.45, 0])
-        sk = Text("line of apsides · sketch, rate exaggerated", font_size=TS, color=GREY_B).move_to([0, -2.75, 0])
-        self.fitw(sk, CX1 - CX0 - 0.6)
-        txt = ("Here is what that means. At forty five degrees, the long axis of the orbit turns, orbit after orbit. At the "
-               "critical inclination, J two leaves it in place.")
-        with self.S(txt, cite="Vallado §9.6.1, pp. 660–661, Fig. 9-5") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(e1), FadeIn(e2), FadeIn(pr), FadeIn(c1), FadeIn(c2), FadeIn(sk)], keep=[hd], rt=1.0)
-            self.play(w.animate.set_value(140), run_time=max(1.5, t.remaining - 0.4), rate_func=linear)
-        pr.clear_updaters()
-
-        # Molniya
-        Ec = np.array([LX - 0.4, -0.9, 0])
-        earth = earth_disc(Ec, 0.45)
-        mol = polyline(ellipse_pts(Ec, 2.05, 0.72, -90.0 + 0.0), NC, 6)
-        mol.rotate(-20 * D2R, about_point=Ec)
-        eqd = dashed(Ec + 2.6 * LEFT, Ec + 2.6 * RIGHT, GREY_B)
-        apo = Ec + 2.05 * (1 + 0.72) * dirv(70)
-        mol_apo = Dot(apo, radius=0.13, color=VC)
-        apl = Text("apogee: north", font_size=TS, color=VC).next_to(mol_apo, RIGHT, buff=0.25)
-        info = VGroup(Text("Molniya orbits", font_size=TX, color=WHITE),
-                      Text("Soviet communications", font_size=TS, color=GREY_B),
-                      MathTex(rf"i \approx {I_CRIT:.1f}^\circ", font_size=MS, color=VC)).arrange(DOWN, buff=0.3)
-        self.fitw(info, RW - 0.8)
-        info.move_to([RX + 0.4, 0.6, 0])
-        sk2 = Text("side view · sketch", font_size=TS, color=GREY_B).move_to([RX + 0.4, -2.2, 0])
-        assert apo[1] < CY1 - 0.1
-        txt = ("The Soviet Union used this for its Molniya communication orbits. They are very eccentric, with the "
-               "apogee high over the northern latitudes. Near the critical inclination, it can stay there for a long "
-               "time.")
-        with self.S(txt, cite="Vallado §9.9.2, pp. 714–715; §9.6.1, p. 660") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(earth), FadeIn(eqd), FadeIn(info[0]), FadeIn(info[1]), FadeIn(sk2)], keep=[hd], rt=1.0)
-            self.at(t, T[1][0])
-            self.play(Create(mol), run_time=1.5)
-            self.play(FadeIn(mol_apo), FadeIn(apl), run_time=0.8)
-            self.at(t, T[2][0])
-            self.play(FadeIn(info[2]), run_time=0.8)
-            with self.key_after(t, "At the critical inclination, J two does not turn the perigee.",
-                                cite="Vallado §9.6.1, p. 660") as t2:
-                self.seq(t2, [(Indicate(info[2], color=VC, scale_factor=1.1), 1.5)])
-
-    # ==================================================================
-    # 5 · Measure a drift rate
-    # ==================================================================
-    def ch_fit(self):
-        hd = self.heading("5 · Measure a drift rate")
-        days = TT / DAY
-        pw = Plot((-4.6, 5.6, -2.2, 1.9), (0, DAYS), (0, 360), xticks=(0, 10, 20), yticks=(0, 180, 360))
-        # wrapped: draw as two pieces (no vertical line at the jump)
-        cw1 = pw.curve(days[:WRAP_K + 1], np.degrees(OM_W[:WRAP_K + 1]), NC, 6)
-        cw2 = pw.curve(days[WRAP_K + 1:], np.degrees(OM_W[WRAP_K + 1:]), NC, 6)
-        yl = MathTex(r"\Omega\ (^\circ)", font_size=MS, color=NC).move_to([-3.6, 2.55, 0])
-        xl = Text("days", font_size=TS, color=GREY_B).move_to([6.1, -1.3, 0])
-        wl = Text("wrapped to 0…360°", font_size=TS, color=VC).move_to(pw.P(14, 200))
-        txt = ("In the notebook, you measure these rates yourself. A propagation gives you osculating angles. They "
-               "are wrapped into one turn. Here is the node of our orbit, over twenty days.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(hd), FadeIn(pw.axes), FadeIn(yl), FadeIn(xl)], rt=1.0)
-            self.at(t, T[2][0])
-            self.play(FadeIn(wl), run_time=0.8)
-            self.at(t, T[3][0])
-            self.play(Create(cw1), run_time=1.2, rate_func=linear)
-            self.play(Create(cw2), run_time=1.2, rate_func=linear)
-
-        q = Text("one clean rate?", font_size=TX, color=VC).move_to([2.6, 2.55, 0])
-        with self.S("How do you get one clean rate out of this?", tone="question") as t:
-            self.play(FadeIn(q), Indicate(cw2, color=VC, scale_factor=1.02), run_time=1.2)
-        self.wait(PAUSE)
-
-        lo_u = np.degrees(OM_U).min()
-        hi_u = np.degrees(OM_U).max()
-        pu = Plot((-4.6, 5.6, -2.2, 1.9), (0, DAYS), (-70, 50), xticks=(0, 10, 20), yticks=(-60, 0, 40))
-        assert lo_u > -70 and hi_u < 50
-        cu = pu.curve(days, np.degrees(OM_U), NC, 6)
-        cu.set_stroke(width=9)
-        fit = dashed(pu.P(0, np.degrees(np.polyval(FIT, 0))), pu.P(DAYS, np.degrees(np.polyval(FIT, DAYS * DAY))),
-                     VC, 4)
-        fl = MathTex(rf"\text{{fit: }}{{{RATE_FIT:.1f}}}^\circ/\text{{day}}", font_size=MS, color=VC).move_to(pu.P(13, 25))
-        s1 = Text("1 · unwrap", font_size=TX, color=NC).move_to([2.2, 2.55, 0])
-        s2 = Text("2 · fit a straight line", font_size=TX, color=VC).move_to(pu.P(6.5, -45))
-        txt = ("Two steps. First, unwrap the angle, so it is continuous. Then fit a straight line. Over many orbits, "
-               "the wiggles average out. The slope is the secular rate.")
-        with self.S(txt, cite="lesson m04 L2, Measuring a secular rate; Vallado §9.6.1, p. 660") as t:
-            T = self.sent_times(t, txt)
-            self.swap([FadeIn(pu.axes)], keep=[hd, yl, xl], rt=0.8)
-            self.at(t, T[1][0])
-            self.play(FadeIn(s1), Create(cu), run_time=1.5, rate_func=linear)
-            self.at(t, T[2][0])
-            self.play(FadeIn(s2), Create(fit), run_time=1.2)
-            self.at(t, T[4][0])
-            self.play(FadeIn(fl), run_time=0.8)
-
-        # quick check: a quarter of an orbit
-        hrs = TT / 3600
-        mz = TT <= 1.5 * TP
-        z_y = np.degrees(OM_U[mz])
-        pz = Plot((-4.6, 1.6, -2.2, 1.9), (0, 1.5 * TP / 3600), (z_y.min() - 0.05, z_y.max() + 0.05))
-        cz = pz.curve(hrs[mz], z_y, NC, 6)
-        tl = pz.curve([0, 1.5 * TP / 3600], [np.degrees(np.polyval(FIT, 0)), np.degrees(np.polyval(FIT, 1.5 * TP))],
-                      VC, 5)
-        zy = MathTex(r"\Omega", font_size=MS, color=NC).move_to([-5.1, 2.4, 0])
-        zx = Text("first 1.5 orbits", font_size=TS, color=GREY_B).move_to([-1.5, -2.65, 0])
-        q2 = VGroup(Text("quarter orbit only:", font_size=TS, color=VC),
-                    Text("the right rate?", font_size=TS, color=VC)).arrange(DOWN, buff=0.2)
-        self.fitw(q2, 4.4)
-        q2.move_to([4.2, 1.5, 0])
-        with self.S("Time for a quick check. You fit over just a quarter of an orbit. Do you get the right rate?",
-                    tone="question") as t:
-            self.swap([FadeIn(pz.axes), FadeIn(cz), FadeIn(tl), FadeIn(zy), FadeIn(zx), FadeIn(q2)], keep=[hd], rt=1.0)
-        self.wait(QPAUSE)
-
-        segs = VGroup()
-        for ph in (PH_LO, PH_HI):
-            m = (TT >= ph * TP) & (TT <= ph * TP + 0.25 * TP)
-            k = np.polyfit(TT[m], OM_U[m], 1)
-            ta, tb = TT[m][0] - 0.05 * TP, TT[m][-1] + 0.05 * TP
-            segs.add(pz.curve([ta / 3600, tb / 3600], [np.degrees(np.polyval(k, ta)), np.degrees(np.polyval(k, tb))],
-                              RED, 7))
-        rng = VGroup(MathTex(r"\text{quarter orbit:}", font_size=MS, color=RED),
-                     MathTex(rf"{{{Q_LO_S}}}\ \dots\ {{{Q_HI_S}}}^\circ/\text{{day}}", font_size=MS, color=RED),
-                     MathTex(rf"\text{{20 days: }}{{{RATE_FIT:.1f}}}^\circ/\text{{day}}", font_size=MS, color=VC)
-                     ).arrange(DOWN, buff=0.35)
-        self.fitw(rng, 4.4)
-        rng.move_to([4.2, -1.0, 0])
-        lo_w, hi_w = words(Q_LO), words(Q_HI)
-        txt = (f"No. The wiggle has not averaged out yet. Depending on the start, the rate comes out between minus "
-               f"{lo_w} and minus {hi_w} degrees per day. Over twenty days, the fit gives minus five.")
-        with self.S(txt) as t:
-            T = self.sent_times(t, txt)
-            self.play(FadeOut(q2), Create(segs[0]), Create(segs[1]), run_time=1.2)
-            self.at(t, T[1][0])
-            self.play(FadeIn(rng[0]), FadeIn(rng[1]), run_time=0.9)
-            self.at(t, T[2][0])
-            self.play(FadeIn(rng[2]), run_time=0.8)
-            with self.key_after(t, "Unwrap the angle. Then fit one straight line, over many orbits.", cite=None) as t2:
-                self.seq(t2, [(Indicate(tl, color=VC, scale_factor=1.03), 1.5)])
-
-    # ==================================================================
-    # Recap
-    # ==================================================================
-    def thumbs(self):
-        cw = (CX1 - CX0) / 3
-        ch = (CY1 - CY0) / 2
-        cells = [(CX0 + cw * (i % 3), CY1 - ch * (i // 3 + 1)) for i in range(5)]
-        cells[3] = (CX0 + cw * 0.5, cells[3][1])
-        cells[4] = (CX0 + cw * 1.5, cells[4][1])
-        out = []
-
-        def box(i):
-            x0, y0 = cells[i]
-            return x0 + 0.5, x0 + cw - 0.5, y0 + 0.95, y0 + ch - 0.35
-
-        def cap(i, mob):
-            x0, y0 = cells[i]
-            self.fitw(mob, cw - 0.15)
-            return mob.move_to([x0 + cw / 2, y0 + 0.4, 0])
-        # 1: a wiggles, node drifts
-        x0, x1, y0, y1 = box(0)
-        ym = (y0 + y1) / 2
-        xs = np.linspace(0, 1, 160)
-        g = VGroup(polyline([[x0 + (x1 - x0) * x, ym + 0.45 + 0.22 * np.cos(2 * np.pi * 8 * x), 0] for x in xs], VC, 4),
-                   polyline([[x0 + (x1 - x0) * x, ym - 0.1 - 0.75 * x, 0] for x in xs], NC, 6))
-        out.append(VGroup(g, cap(0, Text("mean: wiggles out", font_size=TS))))
-        # 2: node rate curve
-        x0, x1, y0, y1 = box(1)
-        pl = Plot((x0, x1, y0, y1), (0, 180), (-9, 9))
-        g = VGroup(dashed(pl.P(0, 0), pl.P(180, 0), GREY_B), pl.curve(I_GRID / D2R, NR, NC, 5))
-        out.append(VGroup(g, cap(1, MathTex(r"\dot\Omega:\ \text{west, 0, east}", font_size=MS))))
-        # 3: Sun and the plane
-        x0, x1, y0, y1 = box(2)
-        c = np.array([(x0 + x1) / 2 - 0.4, (y0 + y1) / 2, 0])
-        gg, E = self.sun_earth(c, 1.0, 20, 70, re=0.2, ll=0.6)
-        g = VGroup(sun_disc(c, 0.25), gg)
-        out.append(VGroup(g, cap(2, Text("turns with the Sun", font_size=TS))))
-        # 4: critical inclination: fixed line of apsides
-        x0, x1, y0, y1 = box(3)
-        F = np.array([(x0 + x1) / 2 + 0.25, (y0 + y1) / 2 - 0.2, 0])
-        g = VGroup(polyline(ellipse_pts(F, 0.75, 0.5, 90 + 90), GREY_B, 4), earth_disc(F, 0.15),
-                   ok(Line(F + 0.75 * 1.5 * RIGHT, F + 0.75 * 0.5 * LEFT, color=PC, stroke_width=5)))
-        g.move_to([(x0 + x1) / 2, (y0 + y1) / 2, 0])
-        out.append(VGroup(g, cap(3, MathTex(rf"i = {I_CRIT:.1f}^\circ:\ \dot\omega = 0", font_size=MS))))
-        # 5: unwrap and fit
-        x0, x1, y0, y1 = box(4)
-        g = VGroup(polyline([[x0 + (x1 - x0) * x, y1 - 0.2 - (y1 - y0 - 0.4) * x + 0.06 * np.sin(2 * np.pi * 14 * x), 0]
-                             for x in xs], NC, 5),
-                   polyline([[x0, y1 - 0.2, 0], [x1, y0 + 0.2, 0]], VC, 5))
-        out.append(VGroup(g, cap(4, Text("unwrap, fit a line", font_size=TS))))
-        return out
-
-    def ch_recap(self):
-        hd = self.heading("Recap")
-        th = self.thumbs()
-        with self.S("Here are the five ideas again, one picture each.") as t:
-            self.swap([FadeIn(hd)], rt=1.0)
-            self.seq(t, [(FadeIn(th[0], scale=0.9), 0.9)])
-
-        txt = ("Osculating elements wiggle, mean elements show the drift. J two turns the node, west for prograde "
-               "orbits, east for retrograde ones. A Sun synchronous orbit turns its node with the Sun.")
-        with self.S(txt, cite="Vallado §9.2, p. 616; §9.6.1, Fig. 9-4; §11.4.1, p. 863", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(Indicate(th[0][0], color=NC, scale_factor=1.05), run_time=0.9)
-            for k in range(1, 3):
-                self.at(t, max(0.0, T[k][0] - 0.3))
-                self.play(FadeIn(th[k], scale=0.9), run_time=0.9)
-        txt = ("At the critical inclination, the perigee stays put. And to measure a rate, unwrap, then fit a line over "
-               "many orbits.")
-        with self.S(txt, cite="Vallado §9.6.1, p. 660", tone="key") as t:
-            T = self.sent_times(t, txt, "key")
-            self.play(FadeIn(th[3], scale=0.9), run_time=0.9)
-            self.at(t, max(0.0, T[1][0] - 0.3))
-            self.play(FadeIn(th[4], scale=0.9), run_time=0.9)
-
-        self.clear_cite()
-        nxt = VGroup(Text("Next: open the lesson notebook", font_size=40, color=VC),
-                     Text("three functions  ·  gnclab check m04.L2", font_size=TX, color=GREY_B),
-                     Text("derive D3, D4, D5  ·  read: frozen orbits", font_size=TX, color=GREY_B)
-                     ).arrange(DOWN, buff=0.35).move_to(center_of(CBOX))
-        self.fitw(nxt[1], CX1 - CX0 - 0.3)
-        self.fitw(nxt[2], CX1 - CX0 - 0.3)
-        with self.S("Next, open the lesson notebook. Write the three functions, and run the lesson check. Derive D "
-                    "three, D four and D five on paper. And read the part on frozen orbits.") as t:
-            self.swap([FadeIn(nxt)], rt=1.2)
-        self.play(FadeOut(nxt), run_time=0.5)
+        o = np.array([o[0], o[1], 0.0])
+        for a, b in zip(z, z[1:]):
+            c = BELT if leg((a + b) / 2) * (-1 if n == 2 else 1) > 0 else "#24405e"
+            q = np.linspace(np.arcsin(a), np.arcsin(b), 20)
+            m = Polygon(*[o + R * np.array([np.cos(x), np.sin(x), 0]) for x in q], *[o + R * np.array([-np.cos(x), np.sin(x), 0]) for x in q[::-1]], color=c, fill_color=c, fill_opacity=.9, stroke_width=2)
+            m.audit_ok = True
+            g.add(m)
+        return g
+
+    def p_frozen_4(self, t):
+        self.show([HD("help from the next term")], rt=.4)
+        t.at("the help comes from J three", FadeIn(tex("J_3", size=70, color=VEC).move_to([3.4, 1.6, 0])))
+        t.at("four hundred times smaller", FadeIn(T("400 times", 0, .1, 40)), FadeIn(T("smaller", 0, -.6, 40)))
+        t.at("in the north and in the south", FadeIn(self.zones((3.4, -.4), 1.35, 3)), FadeIn(T("north ≠ south", 3.4, -2.5, 38, VEC)))
+        t.at("The belt can't tell", FadeIn(tex("J_2", size=70, color=BELT).move_to([-3.4, 1.6, 0])), FadeIn(self.zones((-3.4, -.4), 1.35, 2)), FadeIn(T("north = south", -3.4, -2.5, 38, GREY_A)))
+
+    def p_frozen_5(self, t):
+        self.show([HD("nearly a circle")], rt=.4)
+        t.at("too weak to matter much", FadeIn(T("most orbits: J3 is too weak", 0, 1.3, 44, GREY_A)))
+        t.at("very close to a circle", FadeIn(T("nearly a circle: the perigee moves easily", 0, .3, 44)))
+        t.at("against the big J two", FadeIn(tex(r"J_3\ \longleftrightarrow\ J_2", size=80, color=VEC).move_to([0, -1.0, 0])))
+        t.at("in balance", FadeIn(T("one shape in balance", 0, -2.3, 44, GREEN)))
+
+    def p_frozen_6(self, t):
+        o = np.array([-3.2, -.3, 0])
+        c = o - [0, .28, 0]
+        self.show([FadeIn(self.globe(o, 1.4, View(20, 0), land=True)), FadeIn(Circle(2.0, color=VC, stroke_width=6).move_to(c))], rt=.5)
+        t.at("over the northernmost point", FadeIn(Dot(c + [0, 2.0, 0], radius=.15, color=RED)), FadeIn(tex(r"\omega = 90^\circ", size=62, color=RED).move_to([3.6, 1.3, 0])))
+        t.at("about zero point zero zero one", FadeIn(tex(r"e \approx 0.001", size=62, color=VEC).move_to([3.6, .2, 0])))
+        t.at("called a frozen orbit", FadeIn(T("a frozen orbit", 3.6, -1.2, 50, POINT)))
+
+    def p_frozen_7(self, t):
+        o, c, g = self.ecc_map()
+        self.show([FadeIn(T("each point: one orbit", 3.7, 1.9, 38, GREY_A))], rt=.4)
+        t.at("e times the cosine", FadeIn(g))
+        p = o + 1.9 * np.array([np.cos(.6), np.sin(.6), 0])
+        t.at("Each point is an orbit", FadeIn(Dot(p, radius=.13, color=WHITE)), FadeIn(Line(o, p, color=GREY_B, stroke_width=5)))
+        t.at("near the frozen point", FadeIn(Dot(c, radius=.15, color=POINT)), *[FadeIn(Circle(r, color=VC, stroke_width=5).move_to(c)) for r in (.45, .85)], FadeIn(T("near it: a small circle", 3.7, .6, 38, VC)))
+        t.at("If you start on it", FadeIn(T("on it: it stays", 3.7, -.3, 40, POINT)))
+
+    def p_frozen_8(self, t):
+        self.show([HD("careful: mean elements")], rt=.4)
+        g, ar = self.flow([("frozen", "mean values"), ("add the", "fast wobble"), ("start your", "program")], .1, [POINT, BELT, WHITE], 3.1, 36)
+        t.at("these are mean elements", FadeIn(g[0]))
+        t.at("If you give them directly", FadeIn(g[2]))
+        t.at("add the fast wobble", FadeIn(ar[0]), FadeIn(g[1]), FadeIn(ar[1]))
+
+    def p_frozen_9(self, t):
+        self.show([HD("a frozen orbit")], rt=.4)
+        t.at("in balance", FadeIn(tex(r"J_2\ \text{and}\ J_3:\ \text{in balance}", size=62, color=VEC).move_to([0, .9, 0])))
+        t.at("about zero point zero zero one", FadeIn(tex(r"e \approx 0.001,\quad \omega = 90^\circ", size=62).move_to([0, -.3, 0])))
+        t.at("the height over each place", FadeIn(T("the same height over each place", 0, -1.6, 46, GREEN)))
+
+    # ============================================================ 10 finding the drift in the data
+    def p_measure_1(self, t):
+        self.show([HD("let them test each other")], rt=.4)
+        t.at("You have a formula", FadeIn(self.card(["the formula", Text("averages", font_size=48, color=VEC)], (-3.5, .3, 0), 4.6, 40, VEC)))
+        t.at("your program with the small steps", FadeIn(self.card(["your program", Text("small steps", font_size=48, color=BELT)], (3.5, .3, 0), 4.6, 40, BELT)))
+        t.at("test each other", FadeIn(T("the same drift?", 0, -2.1, 48)))
+
+    def p_measure_2(self, t):
+        ax, P = self.node_chart(3, -1.1, .1)
+        self.show([FadeIn(ax)], rt=.4)
+        t.at("a curve like this", Create(self.curve(P, FT[THREE], FO[THREE], VEC, 7)), rt=2.2)
+        t.at("It falls", FadeIn(T("it falls", 4.4, .9, 44, VEC)))
+        t.at("wobbles a little", FadeIn(T("and it wobbles", 4.4, 0, 44, BELT)))
+
+    def wrapped(self, w=7.4):
+        ax, P = self.node_chart(10, 0, 385)
+        ax.add(txt("360", 30, GREY_B).move_to(P(0, 360) + .42 * LEFT))
+        O = FO + 1.55
+        return ax, P, O
+
+    def p_measure_3(self, t):
+        ax, P, O = self.wrapped()
+        k = np.argmax(O < 0)
+        self.show([FadeIn(ax), FadeIn(self.curve(P, FT[:k], O[:k], VEC, 8))], rt=.5)
+        t.at("a huge jump", Create(DashedLine(P(FT[k], 0), P(FT[k], 360), color=RED, stroke_width=6)), rt=.7)
+        t.at("up to three hundred and sixty", FadeIn(self.curve(P, FT[k:], O[k:] + 360, VEC, 8)))
+        t.at("Did the orbit jump", FadeIn(T("Did it jump?", 4.4, .4, 46, RED)))
+
+    def p_measure_4(self, t):
+        ax, P, O = self.wrapped()
+        k = np.argmax(O < 0)
+        self.show([FadeIn(ax), FadeIn(self.curve(P, FT[:k], O[:k], VEC, 8)), FadeIn(self.curve(P, FT[k:], O[k:] + 360, VEC, 8))], rt=.5)
+        t.at("just like on a clock", FadeIn(T("only the angle", 4.4, 1.6, 42)))
+        s, b = np.polyfit(FT, np.where(O < 0, O + 360, O), 1)
+        t.at("a straight line through this curve", Create(Line(P(0, max(0, b)), P((385 - b) / s if s * 10 + b > 385 else 10, min(385, s * 10 + b)), color=RED, stroke_width=7)), FadeIn(T("nonsense", 4.4, .3, 48, RED)), rt=1.2)
+        t.at("take the jumps out", FadeIn(T("first: no jumps", 4.4, -1.0, 42, GREEN)))
+
+    def p_measure_5(self, t):
+        self.show([HD("take the jumps out")], rt=.4)
+        t.at("more than half a turn", FadeIn(T("a step of more than half a turn?", 0, 1.1, 46)))
+        t.at("add or subtract a whole turn", FadeIn(T("add or subtract a whole turn, from there on", 0, .1, 42, VEC)))
+        t.at("called unwrap", FadeIn(self.card([Text("np.unwrap(angle)", font="DejaVu Sans Mono", font_size=42)], (0, -1.5, 0), 7.0)))
+
+    def p_measure_6(self, t):
+        ax, P = self.node_chart(3, -1.1, .1)
+        m = np.polyfit(FT[THREE], FO[THREE], 1)
+        self.show([FadeIn(ax), FadeIn(self.curve(P, FT[THREE], FO[THREE], GREY_B, 6))], rt=.4)
+        t.at("a straight line through the points", Create(Line(P(0, m[1]), P(3, m[1] + 3 * m[0]), color=VEC, stroke_width=8)), rt=1.4)
+        t.at("Its slope is the drift", FadeIn(T("slope = drift", 4.4, .8, 48, VEC)))
+        t.at("it cancels out", FadeIn(T("the wobble cancels", 4.3, -.4, 34, BELT)))
+
+    def p_measure_7(self, t):
+        ax, P = self.node_chart(3, -1.1, .1)
+        self.show([FadeIn(ax), FadeIn(self.curve(P, FT[THREE], FO[THREE], GREY_B, 6))], rt=.4)
+        w = Rectangle(width=P(.5, 0)[0] - P(0, 0)[0], height=4.2, color=RED, stroke_width=5).move_to([P(.9, 0)[0], -.4, 0])
+        t.at("only looked at half a turn", FadeIn(w), FadeIn(T("only half a turn?", 4.4, .5, 42, RED)))
+
+    def p_measure_8(self, t):
+        ax, P = self.node_chart(3, -1.1, .1)
+        self.show([FadeIn(ax), FadeIn(self.curve(P, FT[THREE], FO[THREE], GREY_B, 6))], rt=.4)
+        for cue, a, b, c in (("measure the wobble", .12, .36, RED), ("depend on where you start", .92, 1.1, RED)):
+            m = (FT >= a) & (FT <= b)
+            f = np.polyfit(FT[m], FO[m], 1)
+            t.at(cue, Create(Line(P(max(0, a - .25), np.polyval(f, max(0, a - .25))), P(b + .3, np.polyval(f, b + .3)), color=c, stroke_width=7)), rt=.8)
+        t.at("So take many turns", FadeIn(T("many turns,", 4.4, .8, 44, GREEN)), FadeIn(T("whole turns", 4.4, .1, 44, GREEN)))
+
+    def p_measure_9(self, t):
+        self.show([HD("400 km, 51.6°")], rt=.4)
+        t.at("five point zero three", FadeIn(T("from the fit:  5.03° per day", 0, 1.0, 50, BELT)))
+        t.at("five point zero zero", FadeIn(T("from the formula:  5.00° per day", 0, 0, 50, VEC)))
+        t.at("Why isn't it exactly", FadeIn(T("Why not exactly the same?", 0, -1.7, 44)))
+
+    def p_measure_10(self, t):
+        self.goals(t, ["make the angle continuous", "fit a straight line over many turns", "compare the slope with the formula"], ["make the angle", "fit a straight line", "compare the slope"], "the drift in the data", 42)
+
+    # ============================================================ recap
+    def p_recap_1(self, t):
+        ax, P, x, f = self.three_kinds((0, 1, 2))
+        self.show([FadeIn(ax)], rt=.4)
+        t.at("Its elements wobble", Create(self.curve(P, x, f, BELT, 5)), FadeIn(txt("osculating", 42, BELT).move_to([-3.4, 2.0, 0])), rt=1.6)
+        t.at("The mean orbital elements", Create(self.curve(P, x, .12 + .5 * x + .13 * np.sin(TAU * 1.6 * x), VEC, 8)), FadeIn(txt("mean", 42, VEC).move_to([-3.4, 1.3, 0])), rt=1.4)
+
+    def p_recap_2(self, t):
+        a = ValueTracker(1.1)
+        g = always_redraw(lambda: self.plane_pic(a.get_value(), tip=True))
+        self.show([FadeIn(g)], rt=.5)
+        self.add(g)
+        t.at("like a spinning top", a.animate(rate_func=linear).set_value(0), rt=2)
+        t.at("To the west", FadeIn(T("normal: west", 3.7, .9, 44, RED)))
+        t.at("to the east", FadeIn(T("retrograde: east", 3.7, .1, 44, GREEN)))
+        t.at("stay the same on average", FadeIn(T("size, shape, tilt: same", 3.7, -1.2, 36)))
+        self.stop(g)
+
+    def p_recap_3(self, t):
+        self.show([FadeIn(self.photo(-3.8, .1, "10:30", 4.0))], rt=.5)
+        t.at("a little past the poles", FadeIn(T("97° to 100°", 3.2, 1.2, 50, VEC)))
+        t.at("less than one degree per day", FadeIn(T("0.9856° per day", 3.2, .2, 46)))
+        t.at("It follows the Sun", FadeIn(T("follows the Sun", 3.2, -.9, 46, SUNC)))
+
+    def p_recap_4(self, t):
+        self.show([HD("the perigee")], rt=.4)
+        t.at("At sixty three point four", FadeIn(T("63.4°: it stands still", 0, .9, 50, RED)))
+        t.at("Molniya uses that", FadeIn(T("Molniya", 0, 0, 44, VC)))
+        t.at("in a frozen orbit", FadeIn(T("frozen orbit: J3 holds it", 0, -1.3, 50, POINT)))
+
+    def p_recap_5(self, t):
+        self.goals(t, ["D3: the rate of the node", "D4: the inclination for the Sun", "D5: the two drifts compared", "five days with your own program"], ["In derivation D three", "In D four", "in D five", "you fly for five days"], "now it's your turn", 42, .5)
+
+    def p_recap_6(self, t):
+        self.show([HD("next: the air")], rt=.4)
+        o = np.array([-3.2, -.4, 0])
+        q = np.linspace(0, 7.5 * TAU, 900)
+        r = 2.15 - .95 * (q / q[-1]) ** 2.2
+        t.at("the force that can", FadeIn(self.globe(o, 1.15, land=True)), FadeIn(T("the belt: turns the orbit", 3.6, .9, 38, BELT)))
+        t.at("a tiny bit of air", Create(VMobject(color=RED, stroke_width=4).set_points_as_corners([o + a * np.array([np.cos(b), np.sin(b), 0]) for a, b in zip(r, q)])), FadeIn(T("the air: pulls it down", 3.6, -.1, 38, RED)), rt=3)
