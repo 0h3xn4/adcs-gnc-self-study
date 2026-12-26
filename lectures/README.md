@@ -52,11 +52,12 @@ pack: one audio file per passage and the time of every word
 python lectures/pipeline/narrate.py lectures/m01/L1_frames_and_dcms.script.md
 ```
 
-Kokoro-82M speaks each sentence with a fixed pronunciation lexicon. The speech
-decoder of Chatterbox Turbo (ONNX) can then give it the sound of the narrator's
-own voice, from a voice file that the narrator made and agreed to. Whisper
-checks every sentence against the script and gives the word times. Differences
-are listed in `report.txt` next to the pack.
+Chatterbox Turbo (`lectures/pipeline/voice_model.py`) reads whole passages. It
+follows a short sample of the narrator, who agreed to it: voice, intonation,
+pace and pauses. The voice file is private and not part of this repository.
+Two recognisers check the words and the sounds of every sentence against the
+script; a sentence with a problem is read again, and the best take stays. What remains
+is listed in `report.txt` next to the pack.
 
 The voice file and all recordings are personal data. They stay in private
 storage and never go into this repository.

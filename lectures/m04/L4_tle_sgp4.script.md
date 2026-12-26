@@ -386,7 +386,7 @@ So a low satellite is above your horizon for only about ten minutes in one pass.
 Let's go through it once more. For almost every object in space, there are two lines of text. You read them by their columns. You put the hidden points back, and you check the last digit.
 
 [recap.2 | normal | Acciarini et al. 2024, §1, p. 2; Vallado §2.4.2, p. 106]
-The numbers are mean values, without the small waves. They only work together with S G P four, and with nothing else. If you put them into your own program, you start with an error of kilometres.
+The numbers are mean values, so the small waves are left out. They only work together with S G P four, and with nothing else. If you put them into your own program, you start with an error of kilometres.
 
 [recap.3 | normal | Vallado §9.7.2, p. 692; §3.7.4, p. 233, Eq. (3-90)]
 S G P four is fast, and it's good to about a kilometre at the epoch. Then the error grows from day to day. The result is in T E M E. One turn by theta, and you're on the ground.

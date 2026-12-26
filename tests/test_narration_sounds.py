@@ -6,6 +6,7 @@ import importlib
 import os
 import sys
 
+import numpy as np
 import pytest
 
 from gnclab.paths import repo_root
@@ -17,17 +18,32 @@ narrate = importlib.import_module("narrate")
 phones = importlib.import_module("phones")
 
 
-@pytest.mark.parametrize("text, spoken", [
-    ("r in B equals A B N times r in N.", "ltrr in ltrB equals ltrA~ ltrB~ ltrN~ times ltrr in ltrN."),
-    ("and we call it A B N.", "and we call it~ ltrA~ ltrB~ ltrN."),
-    ("P is F P F transpose plus Q.", "ltrP is ltrF~ ltrP~ ltrF transpose plus ltrQ."),
-    ("x dot is A x plus B u.", "ltrx dot is ltrA ltrx plus ltrB ltru."),        # the matrix, not the article
-    ("A times x. A filter knows.", "ltrA times ltrx. A filter knows."),
-    ("In E C I, use Q c and Q d.", "In ltrE ltrC ltrI, use ltrQ ltrc and ltrQ ltrd."),
-    ("N A S A has it in use.", "nasa has it in usage_."),
+@pytest.mark.parametrize("text, marked, written", [
+    ("r in B equals A B N times r in N.", "ltrr in ltrB equals ltrA ltrB ltrN times ltrr in ltrN.",
+     "R in B equals A-B-N times R in N."),
+    ("P is F P F transpose plus Q.", "ltrP is ltrF ltrP ltrF transpose plus ltrQ.", "P is F-P-F transpose plus Q."),
+    ("x dot is A x plus B u.", "ltrx dot is ltrA ltrx plus ltrB ltru.", "X dot is A-X plus B-U."),   # the matrix, not the article
+    ("A times x. A filter knows.", "ltrA times ltrx. A filter knows.", "A times X. A filter knows."),
+    ("N A S A has the T L Es in use.", "nasa has the ltrT ltrL Es in usage_.", "NASA has the TLEs in use."),
 ])
-def test_symbols_are_marked(text, spoken):
-    assert narrate.symbol_breaks(narrate.spoken_text(text)) == spoken
+def test_symbols_are_marked(text, marked, written):
+    assert narrate.spoken_text(text) == marked            # for the check of the sounds
+    assert narrate.written(text) == written               # for the voice
+
+
+def test_every_round_writes_symbols_in_its_own_way():
+    assert [narrate.written("we call it A B N, and x.", s) for s in narrate.SPELL] == [
+        "We call it A-B-N, and X.", "We call it A B N, and x.", "We call it A.B.N., and X."]
+
+
+def test_a_passage_is_cut_in_the_pauses():
+    """The times of the sounds are only close, so the cut goes to the pause next to them."""
+    sr, rng = narrate.SR, np.random.default_rng(0)
+    a = 0.1 * rng.standard_normal(4 * sr).astype(np.float32)
+    a[int(1.9 * sr):int(2.4 * sr)] = 0
+    want = [phones.wanted("wˈʌn"), phones.wanted("tˈuː")]
+    first, second, end = narrate.cuts(a, want, [("w", 0.1), ("ə", 0.9), ("n", 1.95), ("t", 2.0), ("u", 3.0)])
+    assert first == 0 and end == len(a) and abs(second / sr - 2.15) < 0.02
 
 
 def test_no_symbol_is_left_to_the_dictionary():
@@ -51,4 +67,5 @@ def test_wrong_sounds_cost():
 
 def test_small_differences_of_speech_are_free_or_cheap():
     assert phones.compare(phones.wanted("mˈeɪtɹɪks"), "m eɪ t ɹ ə k s".split())[0] < .5
+    assert phones.compare(phones.wanted("dɪɹˈɛkʃən"), "d aɪ ɹ ɛ k ʃ ə n".split())[0] < .5      # both are right
     assert phones.wanted("ɪz ziː") == phones.wanted("ɪ ziː")          # two equal sounds are heard as one

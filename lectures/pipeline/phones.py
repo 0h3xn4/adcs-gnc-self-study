@@ -25,11 +25,13 @@ WEAK = ("ɹ", "t", "d", "h", "ə")                  # sounds that connected spee
 # Different spellings of the same sound (espeak, recogniser).
 SAME = {"ɑː": "ɑ", "ɔː": "ɑ", "ɔ": "ɑ", "ɒ": "ɑ", "ɐ": "ə", "ʌ": "ə", "ᵻ": "ɪ", "iː": "i", "uː": "u", "ʊ": "u",
         "ɜː": "ɚ", "ɝ": "ɚ", "ɾ": "t", "ɡ": "g", "əl": "ə l", "ɑːɹ": "ɑ ɹ", "ɔːɹ": "ɑ ɹ", "oːɹ": "ɑ ɹ", "ɛɹ": "ɛ ɹ",
-        "ɪɹ": "ɪ ɹ", "ɛː": "ɛ", "oː": "oʊ", "ʊɹ": "u ɹ", "iə": "i ə", "oɪ": "ɔɪ", "n̩": "ə n", "aɪɚ": "aɪ ɚ"}
+        "ɪɹ": "ɪ ɹ", "ɛː": "ɛ", "oː": "oʊ", "ʊɹ": "u ɹ", "iə": "i ə", "oɪ": "ɔɪ", "n̩": "ə n", "ʔ": "t", "aɪɚ": "aɪ ɚ"}
 PAIRS = ("tʃ", "dʒ", "eɪ", "aɪ", "oʊ", "aʊ", "ɔɪ")
 NEAR = {frozenset(p): c for c, ps in {
-    .3: ("ɪə", "ɪi", "td", "ɚə", "uə", "ɑə", "ɛɪ", "æə", "sz", "ɚɹ", ("ɑ", "aʊ"), "ɛæ")}.items() for p in ps}
-NEAR_IN_SYMBOLS = {frozenset(p): .5 for p in ("td", "sz", "ɛæ", ("ɑ", "aʊ"))}
+    .3: ("ɪə", "ɪi", "td", "ɚə", "uə", "ɑə", "ɛɪ", "æə", "sz", "ɚɹ", ("ɑ", "aʊ"), "ɛæ", "ðd", ("ɛ", "eɪ"), ("ɪ", "aɪ"),
+         ("ɔɪ", "ɑ"), "uɑ", "nm", "ŋn", ("ʃ", "tʃ"), ("ʒ", "ʃ"))}.items() for p in ps}
+NEAR_IN_SYMBOLS = {frozenset(p): .5 for p in ("td", "sz", ("ɑ", "aʊ"))}
+NEAR_IN_SYMBOLS[frozenset("ɛæ")] = .3                # "N" with an open vowel; "and" has a d and is found by it
 
 
 def wanted(ipa: str) -> list[tuple[str, bool]]:
@@ -56,8 +58,8 @@ def _swap(a: str, b: str, symbol: bool) -> float:
     return 0.0 if a == b else (NEAR_IN_SYMBOLS if symbol else NEAR).get(frozenset((a, b)), 1.0)
 
 
-def compare(want: list[tuple[str, bool]], heard: list[str]) -> tuple[float, list[str]]:
-    """(cost, errors) of the cheapest alignment. An error in a symbol has a star and costs double."""
+def align(want: list[tuple[str, bool]], heard: list[str]) -> list[tuple[int | None, int | None, float]]:
+    """The cheapest alignment: (number in want, number in heard, cost), None for a sound without a partner."""
     n, m = len(want), len(heard)
     lose = [1.0 if s or p not in WEAK else .4 for p, s in want]
     D = np.zeros((n + 1, m + 1))
@@ -66,19 +68,33 @@ def compare(want: list[tuple[str, bool]], heard: list[str]) -> tuple[float, list
         for j in range(1, m + 1):
             D[i, j] = min(D[i - 1, j - 1] + _swap(want[i - 1][0], heard[j - 1], want[i - 1][1]),
                           D[i - 1, j] + lose[i - 1], D[i, j - 1] + 1)
-    i, j, cost, errors = n, m, 0.0, []
+    i, j, steps = n, m, []
     while i or j:
         c = _swap(want[i - 1][0], heard[j - 1], want[i - 1][1]) if i and j else 9.0
         if i and j and abs(D[i, j] - D[i - 1, j - 1] - c) < 1e-9:
-            text, symbol, i, j = f"{want[i - 1][0]}>{heard[j - 1]}", want[i - 1][1], i - 1, j - 1
+            i, j = i - 1, j - 1
+            steps.append((i, j, c))
         elif i and abs(D[i, j] - D[i - 1, j] - lose[i - 1]) < 1e-9:
-            text, symbol, c, i = f"{want[i - 1][0]}>-", want[i - 1][1], lose[i - 1], i - 1
+            i -= 1
+            steps.append((i, None, lose[i]))
         else:
-            text, symbol, c, j = f"->{heard[j - 1]}", (i > 0 and want[i - 1][1]) or (i < n and want[i][1]), 1.0, j - 1
+            j -= 1
+            steps.append((None, j, 1.0))
+    return steps[::-1]
+
+
+def compare(want: list[tuple[str, bool]], heard: list[str]) -> tuple[float, list[str]]:
+    """(cost, errors) of the cheapest alignment. An error in a symbol has a star and costs double."""
+    cost, errors, at = 0.0, [], 0                     # at: sounds of want that are done
+    for i, j, c in align(want, heard):
+        if i is None:
+            symbol = (at > 0 and want[at - 1][1]) or (at < len(want) and want[at][1])
+        else:
+            symbol, at = want[i][1], i + 1
         cost += c * (2 if symbol else 1)
         if c >= .5:
-            errors.append(text + ("*" if symbol else ""))
-    return cost, errors[::-1]
+            errors.append(f"{'-' if i is None else want[i][0]}>{'-' if j is None else heard[j]}" + ("*" if symbol else ""))
+    return cost, errors
 
 
 class Ear:
@@ -92,14 +108,18 @@ class Ear:
         self.names = {v: k for k, v in json.loads((Path(folder) / "vocab.json").read_text(encoding="utf-8")).items()}
 
     def hear(self, a16k: np.ndarray) -> list[str]:
+        return [q for q, _ in self.listen(a16k)]
+
+    def listen(self, a16k: np.ndarray) -> list[tuple[str, float]]:
+        """The sounds and their times in seconds."""
         x = np.pad(a16k, 1600).astype(np.float32)
         ids = self.m.run(None, {"x": ((x - x.mean()) / (x.std() + 1e-7))[None]})[0][0].argmax(-1)
-        out: list[str] = []
+        out: list[tuple[str, float]] = []
         for k, i in enumerate(ids):
             name = self.names[int(i)]
             if (k == 0 or i != ids[k - 1]) and not name.startswith("<"):
-                out += [q for q in SAME.get(name, name).split()]
-        return [q for k, q in enumerate(out) if k == 0 or out[k - 1] != q]
+                out += [(q, max(0.0, 0.02 * k - 0.1)) for q in SAME.get(name, name).split()]      # 50 results per second
+        return [x for k, x in enumerate(out) if k == 0 or out[k - 1][0] != x[0]]
 
 
 def build(folder: Path) -> None:
