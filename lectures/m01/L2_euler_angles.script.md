@@ -64,7 +64,7 @@ Three two one means yaw first, then pitch, then roll, each about the axis where 
 Imagine a colleague sends you a message. The attitude is ten, twenty, thirty degrees. Could you build the matrix from that? You couldn't, and it is worth looking at why, because it is such an easy mistake to make.
 
 [names.2 | normal | -]
-The first problem is the order. We saw with the book in lesson one that the order of two turns changes the result. With three turns it is the same. Here is the plane after yaw, pitch and roll. And here it is with exactly the same three angles, but with roll first and yaw last. The nose ends up in a different place.
+The first problem is the order. We saw with the book in lesson one that the order of two turns changes the result. With three turns it is the same. Here is the plane after yaw, pitch and roll. And here it is with exactly the same three angles, but with the roll first and the yaw last. The nose ends up in a different place.
 
 [names.3 | normal | M&C §2.9.6, p. 54]
 How many orders are there? You can choose any of three axes for the first turn. For the second turn you must take a different axis, because two turns in a row about the same axis are really just one turn. That leaves two choices. For the third turn there are again two choices. Three times two times two makes twelve. So there are twelve different sequences, and our main book lists all of them.
@@ -84,7 +84,7 @@ Three numbers are not yet an attitude. They only become one when you also know t
 ## backwards | 3 · From the matrix back to the angles
 
 [backwards.1 | normal | -]
-Now the other direction. Your attitude filter gives you a matrix, and the operator wants to see yaw, pitch and roll on the screen. So how do you get the angles out?
+Now the other direction. Your attitude filter gives you a matrix, and the operator wants to see the yaw, the pitch and the roll on the screen. So how do you get the angles out?
 
 [backwards.2 | normal | M&C §2.9.6, p. 55, Eq. (2.164)]
 The way to find out is to multiply the three matrices once by hand, with letters and not with numbers. Do that on paper, it is derivation D two in the lesson. You get nine expressions. Most of them are long, but the first row and the third column stay short. And those are the ones we use.

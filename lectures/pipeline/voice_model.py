@@ -186,11 +186,13 @@ class Sound:
                 for i, t in enumerate(strips)]
 
 
-def together(items: list, size, most: int, run) -> list:
-    """run() on groups of at most ``most`` items of similar size; the results in the old order."""
+def together(items: list, size, most: int, run, room: int = 10 ** 9) -> list:
+    """run() on groups of at most ``most`` items of similar size; the results in the old order.
+    ``room``: a group's number of items times its largest size stays below this (for the memory)."""
     order, out = sorted(range(len(items)), key=lambda i: size(items[i])), [None] * len(items)
-    for k in range(0, len(order), most):
-        group = order[k:k + most]
+    while order:
+        n = max(1, min(most, room // max(1, size(items[order[-1]]))))
+        order, group = order[:-n], order[-n:]
         for i, r in zip(group, run([items[i] for i in group])):
             out[i] = r
     return out

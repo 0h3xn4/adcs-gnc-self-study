@@ -50,6 +50,7 @@ SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for t
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
 STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ|[ˈˌ]?æksiːz)(?![^\s.,?!])")     # "not", "can't", "never", "axes": every sound counts
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
+ROOM = 14000                                      # letters of the texts read together, counted with the longest: about 11 GB
 
 
 # -- text to phonemes ---------------------------------------------------------
@@ -298,7 +299,7 @@ class Studio:
         files = [self.cache / f"{hashlib.sha1(f'{self.tag}|{k}|{t}'.encode()).hexdigest()[:16]}.npy" for t, k in spoken]
         new = [i for i, f in enumerate(files) if not f.exists()]
         tokens = self.together([spoken[i] for i in new], lambda x: len(x[0]), READ,
-                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]))
+                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]), ROOM)
         good = [(i, t) for i, t in zip(new, tokens) if t is not None and len(t) > 5]
         for i in set(new) - {i for i, _ in good}:
             np.save(files[i], np.zeros(0, np.int16))         # no end, or no speech

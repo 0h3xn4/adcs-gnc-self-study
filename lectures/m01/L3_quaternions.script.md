@@ -172,7 +172,7 @@ The cure is simple. Among the four numbers, at least one is always big. Their sq
 And which of the two signs do you get, q or minus q? The matrix can't tell you, because both belong to it. You are free to choose, and many people take the one with a positive q four. But if you follow a moving spacecraft, take the one that is closer to the last quaternion. Then your numbers never jump.
 
 [back.9 | key | -]
-To go from a matrix to a quaternion, find the largest of the four numbers first, and divide by that one. Never always by q four.
+To go from a matrix to a quaternion, find the largest of the four numbers first, and divide by that one. Do not simply use q four every time.
 
 ## chain | 6 · Combining turns, and the big trap
 
