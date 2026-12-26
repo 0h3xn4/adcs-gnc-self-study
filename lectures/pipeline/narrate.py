@@ -81,8 +81,26 @@ QUIET = {"in", "of", "to", "and", "for", "by", "is", "from", "at", "on", "as", "
 SYMBOL = re.compile(r"\bltr[A-Za-z]s?(?: ltr[A-Za-z]s?\b)*")
 
 
+# Words that the voice says better from another spelling, best one first (tested with phones.py, 4 takes of each).
+RESPELL = {
+    "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
+    "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
+    "Lyapunov": ("Lya-poonoff", "Lee-apoonov"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
+    "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Sholesky"),
+    "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
+    "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
+    "axes": ("axeez", "axes"), "quaternion": ("quaternian", "quaternion"), "quaternions": ("quaternians", "quaternions"),
+    "W map": ("Double-u map",),
+}
+_RESPELL = re.compile(r"\b(%s)\b" % "|".join(sorted(RESPELL, key=len, reverse=True)), re.I)
+
+
 def written(text: str, spell: str = SPELL[0]) -> str:
     """The text as the voice model reads it best: symbols as "A-B-N" ("dash"), "A B N" ("plain") or "A.B.N." ("dots")."""
+    def word(m):
+        ways = next(v for k, v in RESPELL.items() if k.lower() == m[0].lower())
+        return ways[SPELL.index(spell) % len(ways)]
+
     def symbol(m):
         letters = m[0].replace("ltr", "").split()
         if spell == "plain":
@@ -90,6 +108,7 @@ def written(text: str, spell: str = SPELL[0]) -> str:
         letters = [x[0].upper() + x[1:] for x in letters]
         return "-".join(letters) if spell == "dash" else ".".join(letters) + ("." if len(letters) > 1 else "")
     text = SYMBOL.sub(symbol, spoken_text(text)).replace("T-L Es", "TLEs").replace("usage_", "use").replace("nasa", "NASA")
+    text = _RESPELL.sub(word, text)
     for a, b in (("\u2026", ","), (":", ","), (";", ","), ("\u2014", ","), ("\u2013", "-"), ("\u201c", '"'), ("\u201d", '"'), ("\u2019", "'")):
         text = text.replace(a, b)
     return text[0].upper() + text[1:]
@@ -182,7 +201,7 @@ class Lexicon:
 
 # Words that espeak gets wrong in the scripts (IPA).
 MORE_WORDS: dict[str, str] = {
-    "Xombie": "zˈɑːmbi",
+    "Xombie": "zˈɑːmbi", "polhode": "pˈoʊlhoʊd",
     "yaw": "jˈɔː",                                          # the recogniser hears "your" at times: the same sound
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
     "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",
@@ -202,7 +221,7 @@ SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm
             (r"\b([Mm])aneuvere", r"\1aneuver"),
             (r"(?i)\b((?:recogn|memor|organ|minim|maxim|optim|linear|normal|stabil|real|general|summar|factor|initial|synchron)i)s(?=e|ing)", r"\1z"),
             (r"\b([Aa])nalyse", r"\1nalyze"),
-            (r"\b(kilo|centi|milli|)metre", r"\1meter"), (r"\b([Cc])entre", r"\1enter"))
+            (r"\b(kilo|centi|milli|)metre", r"\1meter"), (r"\b([Cc])entre(?=d)", r"\1entere"), (r"\b([Cc])entre", r"\1enter"))
 
 
 def reference(sentence: str) -> str:

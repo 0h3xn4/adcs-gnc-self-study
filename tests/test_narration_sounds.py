@@ -36,6 +36,13 @@ def test_every_round_writes_symbols_in_its_own_way():
         "We call it A-B-N, and X.", "We call it A B N, and x.", "We call it A.B.N., and X."]
 
 
+def test_difficult_words_get_a_spelling_that_the_voice_reads_well():
+    assert narrate.written("Molniya's axes") == "Mohl-nee-ya's axeez"
+    assert "quaternion" in narrate.written("the quaternion", "plain")             # another round, another way
+    assert "quaternion" in narrate.reference("The quaternion")                     # the listener's text stays
+    assert narrate.reference("Earth centred, the centre") == "Earth centered, the center"
+
+
 def test_a_passage_is_cut_in_the_pauses():
     """The times of the sounds are only close, so the cut goes to the pause next to them."""
     sr, rng = narrate.SR, np.random.default_rng(0)

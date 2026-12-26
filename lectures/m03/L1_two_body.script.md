@@ -155,7 +155,7 @@ Because the Earth sits to one side, there's a closest point and a farthest point
 Now we need two numbers to describe an ellipse. The first one is its size. We measure the longest line through the ellipse, from one end to the other, and we take half of it. This is called the semi major axis.
 
 [ellipse.5 | normal | -]
-In our example, the closest point is seven thousand kilometres from the Earth, and the farthest point is a little more than twenty four thousand two hundred. Together, that's the whole long axis. Half of it is about fifteen thousand six hundred kilometres. That's the semi major axis of our orbit.
+In our example, the closest point is seven thousand kilometres from the centre of the Earth, and the farthest point is a little more than twenty four thousand two hundred. Together, that's the whole long axis. Half of it is about fifteen thousand six hundred kilometres. That's the semi major axis of our orbit.
 
 [ellipse.6 | normal | Vallado §1.2.1, pp. 14–15, Eq. (1-2) and Fig. 1-5]
 The second number is the shape. We ask how far the Earth is away from the middle of the ellipse, compared to the semi major axis. This ratio is called the eccentricity, and its symbol is e.
