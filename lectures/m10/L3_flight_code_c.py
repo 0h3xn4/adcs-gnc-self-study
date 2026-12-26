@@ -223,7 +223,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_open_5(self, t):
         self.show([FadeIn(self.clock((-4.4, .4), .1, 1.4))], rt=.2)
         t.at("tenths of a second", FadeIn(T("one tick = 0.1 s", 2.2, 1.9, 48)))
-        t.at("can't be written exactly", FadeIn(self.mono("0.1 =", -.9, .7, 44)), FadeIn(self.mono("0.0999999046...", 3.4, .7, 44, PUSH)))
+        t.at("cannot be written exactly", FadeIn(self.mono("0.1 =", -.9, .7, 44)), FadeIn(self.mono("0.0999999046...", 3.4, .7, 44, PUSH)))
         t.at("a third of a second", FadeIn(T("after 100 h: 0.34 s wrong", 2.2, -1.2, 50, BAD)))
         assert f"{float(_CUT):.10f}" == "0.0999999046"
 
@@ -542,7 +542,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         n = TR <= 1.6
         c = ok(VMobject(color=BEST, stroke_width=9).set_points_as_corners([[x0 + W * a / 1.6, y0 + HH * b / 1.7, 0] for a, b in zip(TR[n][::4], w[n][::4])]))
         t.at("how fast the measured", FadeIn(c), FadeIn(T("D on the measurement", 3.5, -1.3, 42, BEST)))
-        t.at("The drone can't jump", FadeIn(T("a drone can't jump", 0, -2.4, 48, GREY_A)))
+        t.at("The drone cannot jump", FadeIn(T("a drone can't jump", 0, -2.4, 48, GREY_A)))
 
     def p_limit_4(self, t):
         self.show([], rt=.1)
@@ -617,7 +617,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_limit_12(self, t):
         self.show([FadeIn(T("“a good rate controller, please”", 0, 1.8, 50, GREY_A))], rt=.3)
         t.at("a hundred correct", FadeIn(ok(VGroup(*[Square(.36, color=PLACE, stroke_width=4).move_to([-4.4 + .48 * (i % 20), .7 - .48 * (i // 20), 0]) for i in range(100)]))))
-        t.at("you can't compare", FadeIn(T("100 good answers, none is a twin", 0, -2.3, 48, BAD)))
+        t.at("you cannot compare", FadeIn(T("100 good answers, none is a twin", 0, -2.3, 48, BAD)))
 
     def p_limit_13(self, t):
         self.show([], rt=.1)

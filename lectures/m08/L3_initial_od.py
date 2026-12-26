@@ -214,7 +214,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         pts = VGroup(*[Dot(o + (3.6 + e) * np.array([np.cos(q * D), np.sin(q * D), 0]), radius=.05, color=CLOUD) for q, e in zip(a, rng.normal(0, .18, 60))])
         self.show([FadeIn(ok(pts))], rt=.4)
         t.at("fits all of them best", FadeIn(ok(Arc(3.6, 20 * D, 140 * D, color=EST, stroke_width=8, arc_center=o))), FadeIn(T("next lecture: best fit", 3.9, 1.4, 42, EST)))
-        t.at("can't start from nothing", FadeIn(ok(DashedVMobject(Arc(3.2, 14 * D, 150 * D, color=RED, stroke_width=7, arc_center=o + [.2, 0, 0]), 30))), FadeIn(T("but: it needs a start", 3.9, .3, 42, RED)))
+        t.at("cannot start from nothing", FadeIn(ok(DashedVMobject(Arc(3.2, 14 * D, 150 * D, color=RED, stroke_width=7, arc_center=o + [.2, 0, 0]), 30))), FadeIn(T("but: it needs a start", 3.9, .3, 42, RED)))
 
     def p_start_2(self, t):
         g, f = self.valley()

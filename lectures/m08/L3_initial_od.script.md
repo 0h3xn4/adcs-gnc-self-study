@@ -18,15 +18,15 @@ Today, the dot may be a satellite. But the question is still the same. You've se
 And think about what a telescope really tells you. It says, the dot is there, in this direction. It doesn't say how far away it is. Can that be enough?
 
 [open.6 | key | -]
-By the end of this lecture, you'll know why every orbit calculation needs a first orbit. You'll know two ways to get a velocity from three places. You'll know what a telescope can measure, and what it can't. You'll know how Gauss found the missing distances. And you'll know which method to take when.
+By the end of this lecture, you'll know why every orbit calculation needs a first orbit. You'll know two ways to get a velocity from three places. You'll know what a telescope can measure, and what it cannot. You'll know how Gauss found the missing distances. And you'll know which method to take when.
 
 ## start | Why we need a first orbit
 
 [start.1 | normal | -]
-In the next lecture, we'll take hundreds of measurements, and we'll calculate the orbit that fits all of them best. That's a strong method. But it has a weak point. It can't start from nothing. It takes an orbit that you give it, and makes this orbit better, step by step.
+In the next lecture, we'll take hundreds of measurements, and we'll calculate the orbit that fits all of them best. That's a strong method. But it has a weak point. It cannot start from nothing. It takes an orbit that you give it, and makes this orbit better, step by step.
 
 [start.2 | normal | -]
-Think of a walk in thick fog. You want to get down to the deepest valley. You can't see it. You only see the ground at your feet. So you always go downhill, one step after the other.
+Think of a walk in thick fog. You want to get down to the deepest valley. You cannot see it. You only see the ground at your feet. So you always go downhill, one step after the other.
 
 [start.3 | question | -]
 That works fine, if you've started at the right place. But what happens if you've started on the wrong side of a hill?
@@ -224,7 +224,7 @@ Look at the middle distance in our example. First, it's eight hundred and sevent
 It swings. Once it's too small, then it's too large, then it's too small again. But each time, it's only about one third as far away from the truth. After nineteen rounds, the distances stand still. And then our place is right to less than one millimetre.
 
 [again.5 | normal | -]
-But be careful with that number. In my example, the telescope has no errors at all. A real one has. Going around again and again only removes the error of the short sums. It can't remove the errors in your pictures.
+But be careful with that number. In my example, the telescope has no errors at all. A real one has. Going around again and again only removes the error of the short sums. It cannot remove the errors in your pictures.
 
 [again.6 | normal | -]
 And there's another trap. Nobody guarantees that the numbers calm down. It can happen that they jump between two values, for ever. Then a program without a limit never comes back. So count the rounds, and stop with an error message if there are too many. Print the distances while you test. And if they don't settle, find out how to calm them down. That's a part of your notebook.

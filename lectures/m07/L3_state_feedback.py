@@ -219,7 +219,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_open_6(self, t):
         self.goals(t, ["One push for all numbers", "A test: is it possible at all?", "The best mix of speed and effort", "What to do without a sensor"],
-                   ["how one push can", "how to test", "a good balance", "that you can't measure"], "After this lecture", 44, .6)
+                   ["how one push can", "how to test", "a good balance", "that you cannot measure"], "After this lecture", 44, .6)
 
     # ============================================================ 1 - all
     def p_all_1(self, t):
@@ -296,7 +296,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
     # ============================================================ 2 - reach
     def p_reach_1(self, t):
         self.show([FadeIn(self.held((-3.8, -1.9), 5))], rt=.4)
-        t.at("just can't do the job", FadeIn(T("Can the push do it?", 2.6, .9, 54, PUSH)))
+        t.at("just cannot do the job", FadeIn(T("Can the push do it?", 2.6, .9, 54, PUSH)))
         t.at("no K in the world", FadeIn(T("sometimes: no K helps", 2.6, -.5, 48, RED)))
 
     def p_reach_2(self, t):
@@ -362,7 +362,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_reach_12(self, t):
         self.show([], rt=.2)
-        self.rows(t, [("your push reaches every", "controllable: the push reaches everything", GREEN), ("a growing part can't", "growing and not reached: no K helps", RED)], 0, .8, 1.6, 45)
+        self.rows(t, [("your push reaches every", "controllable: the push reaches everything", GREEN), ("a growing part cannot", "growing and not reached: no K helps", RED)], 0, .8, 1.6, 45)
 
     # ============================================================ 3 - places
     def p_places_1(self, t):
@@ -781,7 +781,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_guess_12(self, t):
         self.show([], rt=.2)
-        self.rows(t, [("a copy of the system", "observer = a copy in the computer", GUESS), ("The sensor pulls it", "the sensor pulls it to the truth", MEAS), ("the numbers that you can't", "it knows what you can't measure", GREEN)], 0, 1.3, 1.3, 52)
+        self.rows(t, [("a copy of the system", "observer = a copy in the computer", GUESS), ("The sensor pulls it", "the sensor pulls it to the truth", MEAS), ("the numbers that you cannot", "it knows what you can't measure", GREEN)], 0, 1.3, 1.3, 52)
 
     # ============================================================ 9 - both
     def p_both_1(self, t):

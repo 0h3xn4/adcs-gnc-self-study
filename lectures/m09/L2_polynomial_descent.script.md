@@ -219,7 +219,7 @@ Let's look at the end of our example once more. We arrive at the right place, wi
 The engine sits at the bottom, and it pushes along the body. So the lander always points in the direction of the push. In our example, the last push isn't straight up. It leans by twenty six degrees. That isn't how you want to touch the ground.
 
 [apollo.3 | question | -]
-Can't we just ask for an upright landing? Think of the straight line, and of the four conditions. Is there something left that we can still choose?
+Couldn't we just ask for an upright landing? Think of the straight line, and of the four conditions. Is there something left that we can still choose?
 
 [apollo.4 | normal | Everett & Iyer 2020, p. 3]
 No. The place and the speed have used up everything. The last push is whatever comes out. The engineers of Apollo didn't like that, and not only because of the ground.
@@ -287,7 +287,7 @@ Two tips for your own search. First, the limit has to hold for the whole flight,
 Others do it differently. You can solve one equation for the time at the start, and from then on you only count down. Or you try many landings in the computer before the flight, and you load the best time on board.
 
 [time.13 | key | -]
-Too short, and the engine is too weak. Too long, and you pay for hanging in the air. So calculate the cost for many times, throw out the ones that the engine can't do, and take the cheapest.
+Too short, and the engine is too weak. Too long, and you pay for hanging in the air. So calculate the cost for many times, throw out the ones that the engine cannot do, and take the cheapest.
 
 ## recap | What stays
 
@@ -307,4 +307,4 @@ Apollo also chose the last acceleration, so that the ship stood upright and the 
 In the notebook, you'll land your own ship, and you'll disturb it with an engine that isn't quite right. Watch the last seconds there. On paper, there are D three and D four.
 
 [recap.6 | normal | -]
-But did you notice something? We had to check the limit of the engine by hand, after the calculation. The law itself knows nothing about it. It doesn't know that an engine can't push as weakly as you like. It doesn't know that there's a mountain. And it doesn't save fuel. Can we put all of that into the calculation, and still be sure to find the best way? That's the next lecture. See you there.
+But did you notice something? We had to check the limit of the engine by hand, after the calculation. The law itself knows nothing about it. It doesn't know that an engine cannot push as weakly as you like. It doesn't know that there's a mountain. And it doesn't save fuel. Can we put all of that into the calculation, and still be sure to find the best way? That's the next lecture. See you there.

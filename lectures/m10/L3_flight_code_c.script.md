@@ -15,7 +15,7 @@ It looks at the wrong place in the sky. There's nothing there. So it does nothin
 The radar worked. The formula was right. So what was wrong?
 
 [open.5 | normal | GAO/IMTEC-92-26, pp. 5, 6, 15]
-The clock. The computer counted the time in tenths of a second. And one tenth can't be written exactly in a computer. A tiny rest is cut off, at the seventh place behind the point. After one hundred hours, these tiny rests had grown to a third of a second.
+The clock. The computer counted the time in tenths of a second. And one tenth cannot be written exactly in a computer. A tiny rest is cut off, at the seventh place behind the point. After one hundred hours, these tiny rests had grown to a third of a second.
 
 [open.6 | normal | GAO/IMTEC-92-26, pp. 9, 15]
 A third of a second sounds harmless. But at the speed of that missile, it's almost seven hundred metres. The corrected program arrived one day later.
@@ -123,13 +123,13 @@ No. Ask the computer, is nan larger than one? It says no. Is nan smaller than mi
 So you have to ask a better question, and you ask it at the door. Is this a finite number? In C, there's a tool for exactly that. It says yes to all normal numbers and to zero. It says no to infinity, and to nan.
 
 [guard.7 | normal | -]
-And there's more that can go wrong at the door. The time step can be zero, because a timer had a hiccup. Then you divide by zero, when you calculate the speed of a change. Or a quaternion comes in with only zeros. You can't give that a length of one, however hard you try.
+And there's more that can go wrong at the door. The time step can be zero, because a timer had a hiccup. Then you divide by zero, when you calculate the speed of a change. Or a quaternion comes in with only zeros. You cannot give that a length of one, however hard you try.
 
 [guard.8 | question | -]
 So you've found nonsense at the door. What should the function do? Stop the program?
 
 [guard.9 | normal | -]
-In the air, you can't stop. There's no blue screen for a drone, only the ground. So the contract says what to do instead, for each case. The normalisation gives back the attitude that doesn't turn anything, and an error status. The rate controller gives zero torque and an error status.
+In the air, you cannot stop. There's no blue screen for a drone, only the ground. So the contract says what to do instead, for each case. The normalisation gives back the attitude that doesn't turn anything, and an error status. The rate controller gives zero torque and an error status.
 
 [guard.10 | normal | -]
 And the filter? If the accelerometer sends nonsense, that isn't even an error. You remember the doorkeeper. The filter just doesn't use it, and believes the gyro for this one step.
@@ -155,13 +155,13 @@ Now the heart of it. The rate controller. It's a PID, one for each axis, and you
 Start with the jump. The pilot pushes the stick, and the wanted rate jumps from one moment to the next. The D part looks at how fast the error changes. What does it do?
 
 [limit.3 | normal | FBS §11.5, p. 11-20]
-It explodes. The error has jumped, so its rate of change is huge, for one single step. The motors get a kick. The book shows such a peak. And the cure is lovely. You don't look at how fast the error changes. You look at how fast the measured rate changes. The drone can't jump, so there's no kick.
+It explodes. The error has jumped, so its rate of change is huge, for one single step. The motors get a kick. The book shows such a peak. And the cure is lovely. You don't look at how fast the error changes. You look at how fast the measured rate changes. The drone cannot jump, so there's no kick.
 
 [limit.4 | normal | FBS §11.5, p. 11-20]
 Do you lose anything? As long as the command stays the same, both ways are equal. So the brake still brakes. It just doesn't get excited any more when the pilot moves the stick.
 
 [limit.5 | normal | FBS §11.4, p. 11-15]
-And now the limits. A motor can't push more than full power. You ask for more, and nothing more happens. From this moment on, the loop is open. The controller talks, and nobody listens.
+And now the limits. A motor cannot push more than full power. You ask for more, and nothing more happens. From this moment on, the loop is open. The controller talks, and nobody listens.
 
 [limit.6 | question | -]
 The P part doesn't care. But think of the patient accountant, the I part. The error is still there. What does it do in the meantime?
@@ -182,7 +182,7 @@ Our contract is a bit more careful. It asks two questions. Would the output be o
 And the order matters, too. First update the integrator, and then use it. Or the other way round? Both are possible, both work, and they're not the same. The contract says which one, line by line. A twin has the same habits. What the order does to the mathematics, that's derivation D six.
 
 [limit.12 | normal | -]
-You may ask why the contract is so fussy. Why not just write, a good rate controller, please? Because then there are a hundred correct answers, and you can't compare any of them with the model.
+You may ask why the contract is so fussy. Why not just write, a good rate controller, please? Because then there are a hundred correct answers, and you cannot compare any of them with the model.
 
 [limit.13 | plain | -]
 So the D part looks at the measurement, the I part stops at the limit, and the order is written down.

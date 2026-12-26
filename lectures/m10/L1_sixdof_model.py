@@ -165,7 +165,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_open_7(self, t):
         self.show([FadeIn(self.over((-3.4, -.3), 1.1, 0, False))], rt=.4)
         t.at("a small drone", FadeIn(T("a quadrotor", 2.8, 1.2, 58)))
-        t.at("can't hide anything", FadeIn(T("wrong sign:", 2.8, -.3, 48, BAD)))
+        t.at("cannot hide anything", FadeIn(T("wrong sign:", 2.8, -.3, 48, BAD)))
         t.at("on the ground", FadeIn(T("down in 1 s", 2.8, -1.1, 48, BAD)))
 
     def p_open_8(self, t):
@@ -795,7 +795,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         self.show([], rt=.1)
         t.at("with a real flight", FadeIn(T("compare with a flight?", 0, 1.9, 52)))
         t.at("the helicopter flew on Mars", FadeIn(ok(Line([-6.4, -1.9, 0], [6.4, -1.9, 0], color="#b5653a", stroke_width=10))), FadeIn(self.drone((-3.4, -.4), 0, .8)))
-        t.at("can't rebuild Mars", FadeIn(T("no Mars on Earth", 3.2, .2, 48, BAD)))
+        t.at("cannot rebuild Mars", FadeIn(T("no Mars on Earth", 3.2, .2, 48, BAD)))
         t.at("trust their simulation", FadeIn(T("trust the simulation", 3.2, -.8, 46, EST)))
 
     def p_trust_3(self, t):

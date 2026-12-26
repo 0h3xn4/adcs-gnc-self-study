@@ -18,7 +18,7 @@ But to lean, it has to turn. To turn, it needs a torque. And a torque only comes
 So your wish is go to the window. And what arrives at the end is four numbers, one for each motor. How do we get from the one to the other?
 
 [open.6 | key | -]
-By the end of this lecture, you'll know how to split one hard job into a chain of easy ones. You'll know how far apart in speed the parts of this chain have to be. You'll know how four propellers share the work. And you'll know what to give up when a motor can't give more.
+By the end of this lecture, you'll know how to split one hard job into a chain of easy ones. You'll know how far apart in speed the parts of this chain have to be. You'll know how four propellers share the work. And you'll know what to give up when a motor cannot give more.
 
 ## chain | A captain and a helmsman
 
@@ -102,7 +102,7 @@ Nothing. You say a rate, and the rate is there. All the difficult things have di
 And an integrator is the nicest plant there is. A single gain is enough. If the angle is wrong by one degree, order k degrees per second. The larger k is, the faster the outer loop. Its crossover is simply k.
 
 [inner.8 | normal | -]
-Let's test that with numbers. The inner loop has a speed of forty radians per second, and k is four. If the box were really a one, the crossover would be at four. With the real inner loop, it's at three point nine eight. You can't see the difference.
+Let's test that with numbers. The inner loop has a speed of forty radians per second, and k is four. If the box were really a one, the crossover would be at four. With the real inner loop, it's at three point nine eight. You cannot see the difference.
 
 [inner.9 | key | -]
 Inside its speed, a closed loop is almost a one. So for the outer loop, the inner loop disappears, and only an integrator is left.
@@ -201,7 +201,7 @@ The matrix goes from the motors to the thrust and the torques. But we need the o
 Can we be sure that there is an inverse? What would have to go wrong, so that there's none?
 
 [mixer.6 | normal | -]
-There would be a wish that the motors can't make. If k yaw were zero, for example, no propeller could twist the drone, and there would be no way to turn it. Or if all the motors sat on one line, you couldn't tip it to both directions. With an X and real propellers, all four wishes are possible.
+There would be a wish that the motors cannot make. If k yaw were zero, for example, no propeller could twist the drone, and there would be no way to turn it. Or if all the motors sat on one line, you couldn't tip it to both directions. With an X and real propellers, all four wishes are possible.
 
 [mixer.7 | normal | -]
 And there's a second good thing. The four wishes don't disturb each other. If you ask for more roll, some motors go up, and others go down, by the same amount. The total thrust stays as it was, and so do pitch and yaw.
@@ -230,7 +230,7 @@ Take one motor, and push a little harder. The torque that tips the drone is this
 It's like opening a heavy door. For roll and pitch, you push at the handle. But for the yaw turn, you have to push right next to the hinge.
 
 [weak.6 | normal | -]
-So for a little bit of yaw, the motors have to work hard. One pair goes far up, and the other one goes far down. And that brings us to the next problem. A motor can't go up forever.
+So for a little bit of yaw, the motors have to work hard. One pair goes far up, and the other one goes far down. And that brings us to the next problem. A motor cannot go up forever.
 
 [weak.7 | key | -]
 Yaw is weak, because its lever is only a few millimetres. A small yaw torque needs large differences between the motors.
@@ -238,13 +238,13 @@ Yaw is weak, because its lever is only a few millimetres. A small yaw torque nee
 ## full | When a motor is full
 
 [full.1 | normal | -]
-In our model of the drone, a motor can only push, and it can't push harder than its limit. Say, not less than zero point three newtons, and not more than six.
+In our model of the drone, a motor can only push, and it cannot push harder than its limit. Say, not less than zero point three newtons, and not more than six.
 
 [full.2 | normal | -]
 Now we send an order. A lot of thrust, some roll, some pitch, and a bit of yaw. We ask the inverse of the mixer, and it gives us four numbers. Three of them are fine. But one motor should push with six point eight newtons.
 
 [full.3 | question | -]
-It can't. The simplest idea is to give this motor its six newtons, and leave the others as they are. What's wrong with that?
+It cannot. The simplest idea is to give this motor its six newtons, and leave the others as they are. What's wrong with that?
 
 [full.4 | normal | -]
 You only wanted to cut a little bit. But this motor worked for all four wishes. So now, all of them are wrong. In our example, only about half of the roll is left, and only a third of the pitch. The drone leans less than you wanted, and in a different direction.
@@ -279,13 +279,13 @@ When a motor is full, choose what you give up. Yaw goes first. Roll and pitch co
 There's also the other end. Imagine that the drone comes down quickly. The thrust is low, and all the motors are nearly off. And just now, a gust tips it over.
 
 [empty.2 | normal | -]
-To correct that, one side has to push more, and the other side less. But the other side is already almost at zero. Less than nothing isn't possible. A normal propeller can't pull.
+To correct that, one side has to push more, and the other side less. But the other side is already almost at zero. Less than nothing isn't possible. A normal propeller cannot pull.
 
 [empty.3 | question | -]
 You have two choices, and both have a price. Can you see them?
 
 [empty.4 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
-The first one is to keep the thrust, and correct less. The drone comes down as you want it, but it stays tipped for longer. And with no thrust at all, it can't correct anything.
+The first one is to keep the thrust, and correct less. The drone comes down as you want it, but it stays tipped for longer. And with no thrust at all, it cannot correct anything.
 
 [empty.5 | normal | PX4 Guide, "Airmode & Mixer Saturation"]
 The second one is to raise all motors together, until the weakest one is just at zero. Now there's room for the full correction. But the drone gets more thrust than you ordered. P X four calls this air mode.

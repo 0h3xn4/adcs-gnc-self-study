@@ -18,7 +18,7 @@ In the last lecture, one controller looked at one number. Here we have several n
 No, we don't. And that's good news, because this isn't only a game. A rocket that stands on its engine is the same problem. So is a person on one of those electric scooters with two wheels.
 
 [open.6 | key | -]
-By the end of this lecture, you'll know how one push can care for all numbers at once. You'll know how to test if that's possible at all. You'll let the computer find a good balance between speed and effort. And you'll know what to do with the numbers that you can't measure.
+By the end of this lecture, you'll know how one push can care for all numbers at once. You'll know how to test if that's possible at all. You'll let the computer find a good balance between speed and effort. And you'll know what to do with the numbers that you cannot measure.
 
 ## all | Feed back everything
 
@@ -52,13 +52,13 @@ State feedback takes all numbers of the state, and turns them into one push. You
 ## reach | Can you reach everything
 
 [reach.1 | normal | -]
-That sounds as if you could do anything. But let's be careful. Sometimes, your push just can't do the job, and no K in the world will help.
+That sounds as if you could do anything. But let's be careful. Sometimes, your push just cannot do the job, and no K in the world will help.
 
 [reach.2 | question | FBS §7.1, p. 7-6, Fig. 7.3]
 Take two brooms, side by side on the same tray. They're exactly equal. One of them leans a little to the left, the other one a little to the right. Can you save both of them?
 
 [reach.3 | normal | FBS §7.1, p. 7-6]
-You can't. Whatever you do with the tray, you do it to both of them. So you can never bring them together. The difference between the two brooms just grows, and it doesn't care about you at all.
+You cannot. Whatever you do with the tray, you do it to both of them. So you can never bring them together. The difference between the two brooms just grows, and it doesn't care about you at all.
 
 [reach.4 | normal | FBS §7.1, p. 7-4]
 We say that this system isn't controllable. Some books say, it isn't reachable. There's a part of the state that your push never reaches.
@@ -82,10 +82,10 @@ Yes, you can. A short broom falls faster than a long one, so they answer differe
 But here's a trap. The test only says yes or no. It doesn't tell you the price. If the second broom is only ten percent shorter, the test still says yes. But the same small lean now grows to more than twenty degrees, and the tray needs a push that's more than six times as hard.
 
 [reach.11 | normal | FBS §14.1, pp. 14-2 to 14-3]
-And what if the test says no? Then look at the part that you can't reach. If it dies out by itself, you can live with it. If it grows, stop. You don't need a better K. You need another motor.
+And what if the test says no? Then look at the part that you cannot reach. If it dies out by itself, you can live with it. If it grows, stop. You don't need a better K. You need another motor.
 
 [reach.12 | key | -]
-Controllable means that your push reaches every part of the state. If a growing part can't be reached, no feedback will save you.
+Controllable means that your push reaches every part of the state. If a growing part cannot be reached, no feedback will save you.
 
 ## places | Choose the places
 
@@ -238,7 +238,7 @@ Think of the end, when everything is at rest. Then z is at rest, too. But z only
 [wind.8 | key | -]
 Add the summed error to the state, and constant pushes disappear. The only condition is that the loop is stable, and that your actuator isn't at its limit.
 
-## guess | The numbers you can't see
+## guess | The numbers you cannot see
 
 [guess.1 | normal | -]
 Until now, we cheated a little. We said, multiply every number of the state with its gain. But do you have every number? Often, there's a sensor for the angle, but none for how fast it changes.
@@ -268,13 +268,13 @@ And there's a mirror of our test, too. Imagine that you're in a car, with your e
 Not if you didn't know it at the start. Two cars at two places can drive at the same speed, and you'd hear the same numbers. We say that the place isn't observable. If everything is observable, you can make the guess as fast as you like.
 
 [guess.10 | normal | -]
-Here's our broom. We measure the angle, and the place of the hand, but no speeds. The guess starts at zero, and the truth doesn't. After less than one second, you can't tell the two curves apart.
+Here's our broom. We measure the angle, and the place of the hand, but no speeds. The guess starts at zero, and the truth doesn't. After less than one second, you cannot tell the two curves apart.
 
 [guess.11 | plain | FBS §13.4, p. 13-23]
 How fast should an observer be? If it's slow, your guess is old. If it's very fast, it believes every little noise of the sensor. The Kalman filter of module five has exactly the same form. It just finds the best L from the noise.
 
 [guess.12 | key | -]
-An observer is a copy of the system in the computer. The sensor pulls it towards the truth, and it gives you the numbers that you can't measure.
+An observer is a copy of the system in the computer. The sensor pulls it towards the truth, and it gives you the numbers that you cannot measure.
 
 ## both | Put them together
 
@@ -311,7 +311,7 @@ Let's look back. One hand can care for four numbers, if you give each of them it
 First you test if your push reaches everything. Then you find K. You can choose the places of the poles, or you write a bill, with prices for errors and for effort. The bill gives you good margins as a present.
 
 [recap.3 | normal | -]
-For a steady wind, you add a memory to the state. For the numbers that you can't see, you run a copy in the computer. You can design the two of them separately, but you check them together.
+For a steady wind, you add a memory to the state. For the numbers that you cannot see, you run a copy in the computer. You can design the two of them separately, but you check them together.
 
 [recap.4 | plain | -]
 Now it's your turn. In the notebook, you'll write all of it. The test, the placement, the L Q R, the memory, and the observer. And at the end, you'll balance a stick on a cart, although you only see the cart.

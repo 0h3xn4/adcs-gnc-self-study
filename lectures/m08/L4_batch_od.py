@@ -853,7 +853,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         t.at("a whole kilometre", FadeIn(self.block("start: 1 km moved", (-3.5, 1.0), PLACE, 5.6, 1.5, 44)))
         t.at("less than one metre", FadeIn(arrow2([-.5, 1.0, 0], [.95, 1.0, 0], WHITE)), FadeIn(self.block("range: below 1 m", (3.7, 1.0), SIGHT, 5.2, 1.5, 44)))
         t.at("The noise is ten metres", FadeIn(T("noise: 10 m", 3.6, -.5, 48, MEAS)))
-        t.at("simply can't see it", FadeIn(T("invisible in this pass", 0, -1.7, 54, RED)))
+        t.at("simply cannot see it", FadeIn(T("invisible in this pass", 0, -1.7, 54, RED)))
 
     def p_enough_4(self, t):
         g, P = self.graph((0, 66), (0, 1700), (500, 1000, 1500), xname="time (s)", yname="distance (m)", o=(-5.3, -2.2), w=7.2, h=4.1)

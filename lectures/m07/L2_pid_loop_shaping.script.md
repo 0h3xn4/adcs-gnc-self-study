@@ -52,7 +52,7 @@ Now the three letters. P stands for proportional. It looks at the error now. If 
 Let's try it. Our car comes to a hill. It's not steep, three degrees. But the hill pulls the car back with more than five hundred newtons. We take five hundred newtons of push for each metre per second of error. What does the car do?
 
 [letters.3 | normal | -]
-It gets slower, and then it holds. But it holds at nineteen. Not at twenty. It never comes back. And if you think about it, it can't. At twenty, the error would be zero, and then P gives nothing. But the hill still pulls. So P needs a small error, just to do its work.
+It gets slower, and then it holds. But it holds at nineteen. Not at twenty. It never comes back. And if you think about it, it cannot. At twenty, the error would be zero, and then P gives nothing. But the hill still pulls. So P needs a small error, just to do its work.
 
 [letters.4 | question | -]
 You could make k p larger. With twice as much, half of the error is left. But it never becomes zero. So what's missing?
@@ -102,7 +102,7 @@ The filter has a time constant, tau d. A usual choice is to take k d divided by 
 The second bad habit is the kick. The driver presses a button, and the target jumps from twenty to twenty one. For D, that's a jump in the error. An infinitely fast change. So it hits the pedal like a hammer. Even with the filter, the first push is six times as large as with P alone.
 
 [noise.8 | normal | FBS §11.5, p. 11-20, Eq. (11.15)]
-The cure is simple. D doesn't look at the error. It looks at the measurement only, with a minus in front. The real speed can't jump, so there's no kick. And against wind, hills and noise, the loop works exactly as before.
+The cure is simple. D doesn't look at the error. It looks at the measurement only, with a minus in front. The real speed cannot jump, so there's no kick. And against wind, hills and noise, the loop works exactly as before.
 
 [noise.9 | key | -]
 D makes noise louder, so give it a filter. And D kicks when the target jumps, so let it look at the measurement, and not at the error.
@@ -110,7 +110,7 @@ D makes noise louder, so give it a filter. And D kicks when the target jumps, so
 ## windup | The memory that never forgets
 
 [windup.1 | normal | FBS §11.4, p. 11-15]
-The next trap is the letter I. And this one is nasty, because everything works well in the tests. Then one day, the machine comes to a limit. Every motor has one. A pedal can't go further down than to the floor.
+The next trap is the letter I. And this one is nasty, because everything works well in the tests. Then one day, the machine comes to a limit. Every motor has one. A pedal cannot go further down than to the floor.
 
 [windup.2 | normal | FBS §11.4, pp. 11-15 to 11-16, Example 11.5]
 Take our car again. Now the hill is steep, six degrees, and it takes one minute to climb it. The engine gives everything it has, one thousand two hundred newtons. That isn't quite enough. So the car gets slower, and it stays too slow.
@@ -157,7 +157,7 @@ Let's put in a number. If L is one hundred, about one percent of the error is le
 Now ask the other question. How much of the sensor's noise gets into the real motion? That's T. It's L, divided by one plus L. If L is large, T is almost one. So the car follows the target, but it also follows every wrong number of the speedometer.
 
 [shape.6 | question | FBS §12.1, p. 12-4]
-And here's the bad news. Add S and T, and you always get one. So you can't make both small. If you win on one side, you lose on the other. Is there a way out?
+And here's the bad news. Add S and T, and you always get one. So you cannot make both small. If you win on one side, you lose on the other. Is there a way out?
 
 [shape.7 | normal | FBS §12.3, p. 12-14]
 Yes, because the two come at different speeds. The things that you want to follow are slow. A hill, the wind, a new target. The noise is fast. So we make L large for slow waves, and small for fast ones. We pay on each side only where it doesn't hurt.
@@ -232,7 +232,7 @@ Two margins measure at two places. The sensitivity peak looks everywhere. It's o
 ## steps | The computer takes over
 
 [steps.1 | normal | FBS §11.5, p. 11-22]
-So far, our controller worked all the time, without a break. A computer can't do that. It wakes up, it reads the sensor, it calculates, and it sends the push. Then it sleeps until the next round. And until then, the push stays as it was.
+So far, our controller worked all the time, without a break. A computer cannot do that. It wakes up, it reads the sensor, it calculates, and it sends the push. Then it sleeps until the next round. And until then, the push stays as it was.
 
 [steps.2 | normal | -]
 So you have to turn your controller into steps. The sum is easy to imagine. You take the area under a curve, and you cut it into stripes. But how high is each stripe? There are three popular answers.
@@ -259,7 +259,7 @@ The Tustin method is a good friend. But it has one habit that you should know. I
 And for the plant, there's an exact way. Our push stays constant during each step. So nothing is unknown, and you can calculate the next state exactly, with the exponential of the matrix A. You've met it in module five. This is called the zero order hold.
 
 [steps.10 | key | -]
-Forward Euler is simple, but it can turn a stable thing into an unstable one. Backward Euler and Tustin can't. And for a push that stays constant, there's an exact answer.
+Forward Euler is simple, but it can turn a stable thing into an unstable one. Backward Euler and Tustin cannot. And for a push that stays constant, there's an exact answer.
 
 ## price | What the steps cost
 

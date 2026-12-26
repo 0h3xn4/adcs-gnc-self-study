@@ -61,7 +61,7 @@ Let's start with the list. Somebody gives you a requirement. The drone shall hov
 You're the one who has to test it. The drone hovers in front of you, and it moves a little. Did it pass?
 
 [words.3 | normal | NASA SE Handbook, App. C.4, p. 239]
-You can't say. For one person, it's precise. For another one, it isn't. NASA has a list of words that you can't test. Easy, fast, safe, robust. And all those words with l y at the end. Quickly, easily, clearly. Precisely is one of them.
+You cannot say. For one person, it's precise. For another one, it isn't. NASA has a list of words that you cannot test. Easy, fast, safe, robust. And all those words with l y at the end. Quickly, easily, clearly. Precisely is one of them.
 
 [words.4 | normal | NASA SE Handbook, App. C.2, p. 236; App. C.4, p. 239]
 So we write it again. In hover, at a height of one metre, with the normal noise of the sensors, the drone shall stay within ten centimetres on each axis, from the third second on. Now there's a number, and a limit. There's a condition, and a time. Now you can say yes or no.
@@ -79,7 +79,7 @@ You can demonstrate it. The pilot shall reach all the switches. So a pilot sits 
 Our simulator flies the drone for a thousand runs. Is that a test, or is it an analysis?
 
 [words.9 | normal | NASA SE Handbook, p. 108; p. 142]
-It's an analysis, however real it looks. Nothing has moved but numbers. That's not an insult. An analysis can look at a thousand cases, and a test can't. So people often do both. The computer checks all the cases, and then a few important ones are really flown.
+It's an analysis, however real it looks. Nothing has moved but numbers. That's not an insult. An analysis can look at a thousand cases, and a test cannot. So people often do both. The computer checks all the cases, and then a few important ones are really flown.
 
 [words.10 | key | -]
 A good requirement has a number, a limit and a condition. And next to it, there's the way in which you'll check it.
@@ -119,7 +119,7 @@ Now we come to the flights themselves. In the simulator, our drone weighs eight 
 Each real drone is a little different. The glue is a bit heavier. The battery is a bit older. In the real world, nothing is ever quite fixed. So one perfect flight with perfect numbers says very little. It says, my drone flies if everything is as in the data sheet.
 
 [dice.3 | question | -]
-So what can we do? We can't build a hundred drones. And we don't know how the real one will differ from the data sheet.
+So what can we do? We cannot build a hundred drones. And we don't know how the real one will differ from the data sheet.
 
 [dice.4 | normal | Hanson & Beard 2010, §1.1, p. 4]
 We throw dice. Before each flight, the computer rolls a new drone. A little heavier, or a little lighter. Motors a bit stronger, or a bit weaker. Then it flies this drone, and we write down what happens. And then the next one. It's called a Monte Carlo simulation, after the casino. NASA did it for its Ares rockets, with engines, air and wind.

@@ -236,7 +236,7 @@ So far, we took our hand off. Now we push, and we look at the answer. For this, 
 Inside, there's a spring, and a bit of friction. The push of the flour is the input. The pointer is the output. Let's take simple numbers. The mass is one, the friction is one, and the spring has four. Then the acceleration, plus the speed, plus four times the position, is the push.
 
 [scale.3 | normal | FBS §9.1, p. 9-2; §9.2, p. 9-3]
-Now comes one of the best ideas in control. We send in a special signal, an exponential, e to the s t. Why this one? Because a linear system can't change its shape. After the start has died out, the same exponential comes out again. It's only larger or smaller.
+Now comes one of the best ideas in control. We send in a special signal, an exponential, e to the s t. Why this one? Because a linear system cannot change its shape. After the start has died out, the same exponential comes out again. It's only larger or smaller.
 
 [scale.4 | plain | -]
 It's a bit like a window with coloured glass. You send in red light, and red light comes out. It may be weaker, but it's still red. So for each colour, one number is enough. How much of it comes through.
@@ -274,7 +274,7 @@ The transfer function says how much of each exponential comes out. Its poles are
 What we did with the flour has a name. We went from no push to a constant push, in one moment. That's called a step. And the answer is the step response. It's the most common test in all of control. You give a sudden order, and you watch.
 
 [step.2 | normal | -]
-Think of a satellite with a camera. You tell it to turn to a new target, now. You can't take the picture while it's still swinging. So the customer doesn't ask for your eigenvalues. The customer asks, how long do I have to wait? For this, we need three words.
+Think of a satellite with a camera. You tell it to turn to a new target, now. You cannot take the picture while it's still swinging. So the customer doesn't ask for your eigenvalues. The customer asks, how long do I have to wait? For this, we need three words.
 
 [step.3 | normal | FBS §6.3, p. 6-21, Fig. 6.9]
 The first is rise time. How long does it take to get there for the first time? We don't start at zero, and we don't wait for the end. We measure from ten percent to ninety percent of the final value. For our scale, that's about six tenths of a second.

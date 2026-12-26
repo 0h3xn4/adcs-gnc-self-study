@@ -119,7 +119,7 @@ For small errors, we know what will happen. But our star is one hundred and fift
 So how can we be sure? Could the satellite get stuck somewhere on its way, or swing around forever?
 
 [energy.3 | normal | -]
-Think of a marble in a bowl. You let it go at the edge, and it rolls down, and up on the other side, and back again. You can't say where it'll be in seven seconds. But you know where it'll be in the end. It lies at the bottom.
+Think of a marble in a bowl. You let it go at the edge, and it rolls down, and up on the other side, and back again. You cannot say where it'll be in seven seconds. But you know where it'll be in the end. It lies at the bottom.
 
 [energy.4 | normal | -]
 How do you know that? Because of the energy. The marble has some energy from its height, and some from its speed. Friction takes energy away, and nothing gives it back. So it can only go down.
@@ -131,7 +131,7 @@ We can do the same for our satellite. Its height is the energy in the spring, so
 Now, what does each part of the rule do to this sum? The spring only moves energy from one side to the other. The damper always takes some away. So the sum can never grow.
 
 [energy.7 | normal | M&C §7.2, pp. 290–291]
-And could it stop halfway? For that, the satellite would have to stand still, away from the target. But then the spring pulls on it, and it starts to move again. So it can't rest there. It has to go on, until it's home.
+And could it stop halfway? For that, the satellite would have to stand still, away from the target. But then the spring pulls on it, and it starts to move again. So it cannot rest there. It has to go on, until it's home.
 
 [energy.8 | normal | -]
 Here's our satellite with its one hundred and fifty degrees. In this simulation, the wheels can do whatever we ask. The error goes down, and after twenty seconds it's about one degree. And look at the energy below. There isn't one single step up.
@@ -239,7 +239,7 @@ When does h change? Not at zero. It changes only when q four is clearly on the o
 Let's take the same noise as before. The sign alone flipped more than ninety times. With a band of zero point zero five, h doesn't flip once.
 
 [memory.7 | normal | M&C §7.6, Example 7.7, pp. 315–316]
-Here's the experiment from the book, and we've calculated it again. The satellite starts exactly at half a turn, with a terrible sensor. With the sign, it can't decide for the first seconds. With the memory, it goes right away, and arrives earlier.
+Here's the experiment from the book, and we've calculated it again. The satellite starts exactly at half a turn, with a terrible sensor. With the sign, it cannot decide for the first seconds. With the memory, it goes right away, and arrives earlier.
 
 [memory.8 | question | -]
 Then why not make the band very wide? What would we lose?
@@ -265,7 +265,7 @@ It's in Euler's equation. The angular momentum changes with the torque that we g
 We didn't say a word about it in our proof. So is the proof wrong?
 
 [gyro.4 | normal | M&C §7.2, p. 290, Eqs. (7.10)–(7.11)]
-No. This term is always at a right angle to the angular velocity. So it can bend the motion, but it can't put energy in, and it can't take any out. It does no work. Our sum doesn't notice it.
+No. This term is always at a right angle to the angular velocity. So it can bend the motion, but it cannot put energy in, and it cannot take any out. It does no work. Our sum doesn't notice it.
 
 [gyro.5 | plain | -]
 It's like the string that holds a ball on a circle. The string pulls all the time. But the ball doesn't get faster.
@@ -280,7 +280,7 @@ For our small satellite, at one degree per second, you can forget it. At ten deg
 What can we do? We know this term. So we can calculate it, and order the opposite. We simply add it to our torque, and the two cancel. In the exercises of the book, you'll find the rule in this form.
 
 [gyro.9 | normal | -]
-Here you can see the difference, with a satellite that's long and thin. We look at how far it leaves the straight turn. Without this extra term, it's almost seven degrees. With it, you can't see anything.
+Here you can see the difference, with a satellite that's long and thin. We look at how far it leaves the straight turn. Without this extra term, it's almost seven degrees. With it, you cannot see anything.
 
 [gyro.10 | normal | M&C §7.3, p. 294]
 But nothing is free. Now the moments of inertia are in our rule. Before, we didn't need to know them. If your numbers are a bit wrong, a bit of the term stays.
@@ -335,7 +335,7 @@ For small errors, remember the half. For large errors, remember the marble in th
 Then there were the twisted ropes. The sign of q four gives you the short way, and a memory keeps you from changing your mind all the time.
 
 [recap.4 | normal | -]
-And at the end, reality came in. A term that pushes without being asked, and wheels that can't give what you want. That's why you simulate, with the real numbers.
+And at the end, reality came in. A term that pushes without being asked, and wheels that cannot give what you want. That's why you simulate, with the real numbers.
 
 [recap.5 | plain | -]
 In the notebook, you'll write the rule yourself, with the memory, with the limit, and with the simulation around it. And first, on paper, the two gains for one axis.

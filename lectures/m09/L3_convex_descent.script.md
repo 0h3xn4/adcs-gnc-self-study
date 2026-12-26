@@ -32,7 +32,7 @@ Let's start with a gas stove. You can turn the flame up, but only to a maximum. 
 It goes out. A rocket engine is like that. If it burns too weakly, the flame inside gets unstable. So there's not only a largest thrust. There's also a smallest one. And in our problem, the engine stays on until the landing.
 
 [engine.3 | normal | Malyuta Tutorial, Eq. (108), p. 47]
-Our example today is a Mars lander. With a full tank, it has nineteen hundred and five kilos, and four hundred of them are fuel. Its engine can push with thirteen thousand newtons at most. And it can't go below five thousand.
+Our example today is a Mars lander. With a full tank, it has nineteen hundred and five kilos, and four hundred of them are fuel. Its engine can push with thirteen thousand newtons at most. And it cannot go below five thousand.
 
 [engine.4 | question | -]
 Now compare that with its weight. On Mars, gravity is three point seven one metres per second squared. So our lander weighs about seven thousand newtons. Can it hang in the air? And what does it do at the smallest thrust?
@@ -58,10 +58,10 @@ A real landing problem has a list of rules. The thrust has a top and a bottom, t
 ## valley | Why holes are bad
 
 [valley.1 | normal | -]
-Why can't the computer just try everything? Because there's too much to try. For each second of the flight, you can choose a strength and a direction. So let's see how a computer searches.
+Why cannot the computer just try everything? Because there's too much to try. For each second of the flight, you can choose a strength and a direction. So let's see how a computer searches.
 
 [valley.2 | normal | -]
-Imagine that you stand in the mountains, in thick fog. You want to find the lowest point. You can't see it, but you can feel with your feet where it goes down. So you take a step down, and another one, until it doesn't go down any more.
+Imagine that you stand in the mountains, in thick fog. You want to find the lowest point. You cannot see it, but you can feel with your feet where it goes down. So you take a step down, and another one, until it doesn't go down any more.
 
 [valley.3 | question | -]
 Are you at the lowest point now?
@@ -73,10 +73,10 @@ Only if there's just one valley. If there are two, you may sit in the wrong one,
 And it's not only the landscape. The area in which you're allowed to walk must be convex, too. There's a simple test for that. Take any two points that are allowed. Draw a straight line between them. If the whole line is allowed, for each pair of points, the area is convex. So a round plate is convex. A star isn't.
 
 [valley.6 | question | -]
-Now look at our engine. We draw the thrust as an arrow, and we only look at two directions. The arrow can't be longer than thirteen, and it can't be shorter than five. What does the allowed area look like? And does it pass the test?
+Now look at our engine. We draw the thrust as an arrow, and we only look at two directions. The arrow cannot be longer than thirteen, and it cannot be shorter than five. What does the allowed area look like? And does it pass the test?
 
 [valley.7 | normal | Malyuta Tutorial, p. 8, Fig. S1]
-It's a ring. And a ring doesn't pass. Take a thrust to the left, and a thrust to the right. Both are allowed. But the middle between them is almost zero, and that's in the hole. The engine can't do that.
+It's a ring. And a ring doesn't pass. Take a thrust to the left, and a thrust to the right. Both are allowed. But the middle between them is almost zero, and that's in the hole. The engine cannot do that.
 
 [valley.8 | normal | -]
 The hole is the whole problem. If you walk from the left side to the right side, you have to go around it, on one side or on the other. So there are two ways, and suddenly there's more than one valley.
@@ -111,7 +111,7 @@ Check it with our test. The thrust to the left, and the thrust to the right. Is 
 Yes. In the middle, the thrust is almost zero, but gamma is still the same. You're inside the bucket. The hole is gone, and the set is convex. It's got one dimension more, and that made space.
 
 [trick.8 | question | -]
-But wait. We've allowed a thing that the real engine can't do. In the middle of the bucket, it burns a lot and pushes only a little. So how can we be sure that the computer doesn't use that?
+But wait. We've allowed a thing that the real engine cannot do. In the middle of the bucket, it burns a lot and pushes only a little. So how can we be sure that the computer doesn't use that?
 
 [trick.9 | normal | -]
 Remember the ascent. There, a push had a price. At each moment, there's one direction in which a push helps you the most. Now suppose that you've already paid for gamma. Would you push only a little?
@@ -248,13 +248,13 @@ That there's no such landing. Not a bad one, not an expensive one. None at all t
 Then the fuel goes down. At forty eight seconds, it's two hundred seventy seven kilos. At fifty six, it's two hundred forty three. And after that, it goes up again. That's the valley that you know from the last lecture.
 
 [time.6 | normal | -]
-Look at the right side. For long flights, the fuel goes up by about two and a quarter kilos each second. Do you know this number? It's what the engine burns at its smallest thrust. You can't switch it off. So each second that you hesitate costs you about that much.
+Look at the right side. For long flights, the fuel goes up by about two and a quarter kilos each second. Do you know this number? It's what the engine burns at its smallest thrust. You cannot switch it off. So each second that you hesitate costs you about that much.
 
 [time.7 | normal | Malyuta Tutorial, p. 47]
 Now we want the bottom of the valley, and we want it with few attempts. Because each attempt is a complete landing. There's a nice method for this. It works because there's only one valley, and that has been shown for this problem.
 
 [time.8 | normal | -]
-You take two points inside, and you compare them. If the left one is cheaper, the bottom can't be at the far right. So you cut that part off. Then you do it again with the rest. If you place the points cleverly, you can use one of them again. So each round only costs one new landing.
+You take two points inside, and you compare them. If the left one is cheaper, the bottom cannot be at the far right. So you cut that part off. Then you do it again with the rest. If you place the points cleverly, you can use one of them again. So each round only costs one new landing.
 
 [time.9 | normal | -]
 The clever place is the golden section, so the method is called golden section search. We start with four seconds, from fifty four to fifty eight. After nine landings, we know it to a fifth of a second. Fifty five and a half seconds, and two hundred forty three kilos.
@@ -271,7 +271,7 @@ Try the time from outside, and let the solver do the rest. Too short, and there'
 What stays? A search is safe if there's only one valley, and if the allowed area has no holes. That's what convex means.
 
 [recap.2 | normal | -]
-An engine has a hole, because it can't burn weakly. You fill the hole with a new number, and you pay for this number. And because nobody wants to pay for nothing, the answer is right for the real engine.
+An engine has a hole, because it cannot burn weakly. You fill the hole with a new number, and you pay for this number. And because nobody wants to pay for nothing, the answer is right for the real engine.
 
 [recap.3 | key | -]
 Divide by the mass, take the logarithm, and cut the flight into steps. Then the cheapest landing is a problem that a small computer can solve while you're falling.

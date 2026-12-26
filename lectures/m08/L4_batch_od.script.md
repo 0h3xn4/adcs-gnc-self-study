@@ -41,7 +41,7 @@ There's one more thing to see here. Each measurement tells you something about t
 So here's a riddle. Somebody guessed, the car starts at zero, and drives with twenty metres per second. Compared to this guess, the first measurement is thirty metres too large. The last one is about three hundred and twenty metres too large. What was wrong with the guess, the place or the speed?
 
 [car.8 | normal | -]
-Both. At the start, the clock shows zero, so the speed can't be guilty yet. The thirty metres come from the place. But then the difference grows, about five metres in every second. That's the speed. So the pattern of the differences tells you how to repair the guess.
+Both. At the start, the clock shows zero, so the speed cannot be guilty yet. The thirty metres come from the place. But then the difference grows, about five metres in every second. That's the speed. So the pattern of the differences tells you how to repair the guess.
 
 [car.9 | plain | -]
 Keep this picture in mind. You have a guess, you look at the differences, and you ask which small change at the start would explain them. An orbit isn't a straight line, and it has six unknown numbers, not two. But the plan is exactly the same.
@@ -158,7 +158,7 @@ Now multiply the two. H, with the wave, times Phi. The result is H, without the 
 Now look at this. The first residual is one metre in the range. The second one is one metre per second in the range rate. Which one should worry you more?
 
 [vote.6 | normal | Vallado §10.4, p. 771]
-You can't say that before you've looked at the noise. In the range, ten metres are normal. So one metre is nothing. In the range rate, five centimetres per second are normal. So one metre per second is twenty times more than normal. That one is loud.
+You cannot say that before you've looked at the noise. In the range, ten metres are normal. So one metre is nothing. In the range rate, five centimetres per second are normal. So one metre per second is twenty times more than normal. That one is loud.
 
 [vote.7 | normal | Vallado §10.3, Eq. (10-14), p. 757]
 So we never count in metres. We divide each residual by its normal noise. In the matrices, this is the weight, W, and it's the inverse of the noise covariance. A good measurement gets a loud voice, and a poor one gets a quiet voice. You know that from Module five.
@@ -269,7 +269,7 @@ One last question. We've had six passes in twelve hours. What if we don't want t
 Let's count. We look for six numbers. In the first pass, there are seven moments, with two numbers each. That's fourteen numbers for six unknown ones. It sounds like more than enough.
 
 [enough.3 | normal | Vallado §10.3, p. 757; §10.8, p. 816]
-But it isn't. You can move the start by a whole kilometre in one certain direction, and change the velocity a little bit, so that it fits. And then the range in this pass changes by less than one metre. The noise is ten metres. So this pass simply can't see it. The information matrix is practically singular.
+But it isn't. You can move the start by a whole kilometre in one certain direction, and change the velocity a little bit, so that it fits. And then the range in this pass changes by less than one metre. The noise is ten metres. So this pass simply cannot see it. The information matrix is practically singular.
 
 [enough.4 | normal | -]
 How can that be? Think of the car again. Thirteen measurements within one tenth of a second tell you very well where the car is. But they tell you nearly nothing about the speed. They're many numbers, but they all say the same thing. What you need are measurements that say something different.

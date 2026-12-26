@@ -41,7 +41,7 @@ Let's try some times. Twenty seven minutes, forty minutes, seventy minutes, two 
 Two hours give a high throw. The satellite climbs far above the meeting point, and falls back to it. With seventy minutes, the path is lower. With forty minutes, it's nearly direct. And with twenty seven minutes, we have to be so fast that we would leave the Earth for ever. That's a hyperbola.
 
 [throw.7 | normal | Vallado §7.6.1, pp. 470 and 472]
-Somewhere in this family, there's a special one. The ellipse with the smallest size. A smaller one can't reach both points. It's called the transfer with minimum energy. How large it is, that's something you'll find on paper, with a beautiful piece of geometry.
+Somewhere in this family, there's a special one. The ellipse with the smallest size. A smaller one cannot reach both points. It's called the transfer with minimum energy. How large it is, that's something you'll find on paper, with a beautiful piece of geometry.
 
 [throw.8 | plain | -]
 So two points alone don't give you an orbit. There's a whole family. The time picks one of them.
@@ -67,7 +67,7 @@ How do you tell the computer which way you mean? You need the angle between the 
 And there's the trap from Module three again. The arc cosine only gives angles from zero to one hundred and eighty degrees. What does it say for our long way, with two hundred and fifty?
 
 [ways.7 | normal | -]
-It says one hundred and ten. The cosine is the same for both. So the arc cosine can't tell you which way is which. You need a second piece of information, and that's the direction in which you want to go around.
+It says one hundred and ten. The cosine is the same for both. So the arc cosine cannot tell you which way is which. You need a second piece of information, and that's the direction in which you want to go around.
 
 [ways.8 | normal | -]
 Take the cross product of the two positions. It points up, or it points down, and that tells you the direction of the short way. Compare that with the direction you want. If they agree, take the angle. If they don't, take three hundred and sixty minus the angle.
@@ -183,7 +183,7 @@ In our test, f is minus zero point five one. And g is about one thousand four hu
 The new velocity works in the same way, with two more numbers, f dot and g dot. All four come from chi, C and S. The formulas are in the lesson.
 
 [fly.8 | normal | Vallado §2.3.1, pp. 83 to 84, Eq. (2-63)]
-And there's a free check. F times g dot, minus f dot times g, is always one. That's the angular momentum, which can't change on the way. If your code gives you something else, there's a mistake in it.
+And there's a free check. F times g dot, minus f dot times g, is always one. That's the angular momentum, which cannot change on the way. If your code gives you something else, there's a mistake in it.
 
 [fly.9 | plain | -]
 So we have a machine. Put in a place, a velocity and a time, and you get the new place and the new velocity. For every kind of orbit.

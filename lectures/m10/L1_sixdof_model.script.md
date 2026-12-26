@@ -21,7 +21,7 @@ A plus and a minus. That's the kind of mistake that this lecture is about. We're
 You already have the pieces. In Module two, you had things that turn. In Module seven, you had controllers. In Module nine, you had a lander that was only a point. Now all the pieces have to live in one vehicle, at the same time.
 
 [open.7 | normal | -]
-Our vehicle is a quadrotor, so a small drone with four propellers. It's cheap, it's simple, and it can't hide anything. If your signs are wrong, it's on the ground in one second.
+Our vehicle is a quadrotor, so a small drone with four propellers. It's cheap, it's simple, and it cannot hide anything. If your signs are wrong, it's on the ground in one second.
 
 [open.8 | normal | -]
 This lecture builds the model. In the next one, we put a controller around it, and let it fly. Then we write the controller again, for a small chip. And at the end, we prove that the whole thing works.
@@ -154,7 +154,7 @@ Two of these lines are about moving, and two are about turning. Do they know abo
 [turn.8 | plain | -]
 They're connected at one single point. The attitude decides where the thrust points. So the turning half steers the moving half. The other way round, nothing comes back. In our model, a drone turns in the same way, no matter how fast it flies.
 
-## slide | It can't go sideways
+## slide | It cannot go sideways
 
 [slide.1 | normal | -]
 Let's look at this one point, because it explains almost everything about drones. A car has wheels, and a boat has a rudder. What does a drone have, if it wants to go to the right?
@@ -297,7 +297,7 @@ So a simulator is quite a simple machine. You give it a state and four thrusts. 
 And now it runs. It draws nice curves. And here comes the question that a good engineer asks at this point. How do you know that the curves are right?
 
 [trust.2 | normal | Grip et al. 2018, §I.A, p. 2]
-You'd like to compare them with a real flight. But maybe there isn't one yet. Before the helicopter flew on Mars, nothing with propellers had ever flown there. And you can't rebuild Mars completely on the Earth. The engineers had to trust their simulation, at least in part.
+You'd like to compare them with a real flight. But maybe there isn't one yet. Before the helicopter flew on Mars, nothing with propellers had ever flown there. And you cannot rebuild Mars completely on the Earth. The engineers had to trust their simulation, at least in part.
 
 [trust.3 | normal | -]
 But you're not helpless. There are special cases where you know the answer without any computer. The trick is to put these cases in, and to see if the known answer comes out. We take five of them.
@@ -315,7 +315,7 @@ For the third one, you need a quantity that never changes. You had two of them i
 The angular momentum, seen from the world, and the energy of the turning. So you give all the propellers the same thrust, and then nothing turns the drone from outside. You throw it into a wild tumble, and you watch. The three rates swing up and down. But these two lines have to stay flat.
 
 [trust.8 | normal | -]
-That's a very strong test. In our example, the rates change by several radians per second, and the two lines stay flat to more than eight digits. A wrong sign in Euler's equation can't hide there.
+That's a very strong test. In our example, the rates change by several radians per second, and the two lines stay flat to more than eight digits. A wrong sign in Euler's equation cannot hide there.
 
 [trust.9 | normal | -]
 With the propellers off, there's one more. The whole energy stays constant. The energy of the motion, the energy of the turning, and the energy of the height. Look at the last term. There's a minus in front of m g z.

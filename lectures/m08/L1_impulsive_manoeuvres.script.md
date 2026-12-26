@@ -50,7 +50,7 @@ There's a small thing hidden here, and it will explain a lot. The new orbit goes
 You're on a small circle, and you want to go to a large circle around it. The two circles don't touch. Can you do that with a single kick?
 
 [kick.10 | normal | -]
-You can't. After one kick, you come back to the small circle in every round. You need at least one more kick, somewhere out there, on the large circle. So two is the smallest number.
+You cannot. After one kick, you come back to the small circle in every round. You need at least one more kick, somewhere out there, on the large circle. So two is the smallest number.
 
 [kick.11 | key | -]
 So a short burn is a kick. The place stays, the velocity jumps by delta v, and the new orbit always goes through the point of the kick.
@@ -247,7 +247,7 @@ So never pay for two kicks at the same place. Put them into one, and go straight
 ## arrow | Where to point the engine
 
 [arrow.1 | normal | Vallado §6.3, p. 320]
-Up to now, we've talked about sizes. One point seven, one point two eight. That's enough to buy the engine. But the flight software can't do anything with a size. It has to know the direction as well.
+Up to now, we've talked about sizes. One point seven, one point two eight. That's enough to buy the engine. But the flight software cannot do anything with a size. It has to know the direction as well.
 
 [arrow.2 | normal | -]
 In the simple case, that's easy. Hohmann's kicks go exactly along the velocity. So you take the velocity arrow, make it one long, and multiply it by the size of the kick.

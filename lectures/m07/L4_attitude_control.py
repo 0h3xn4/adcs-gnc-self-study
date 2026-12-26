@@ -926,7 +926,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([FadeIn(g)], rt=.4)
         m = slice(0, 3001, 25)
         t.at("Without this extra term", Create(self.curve(P, TL[m], LE0[m], RED, 9), rate_func=linear), FadeIn(T("without: 7°", 4.2, .9, 48, RED)), rt=1.6)
-        t.at("you can't see anything", FadeIn(self.curve(P, TL[m], LE1[m] + .06, GREEN, 9)), FadeIn(T("with: none", 4.2, -.2, 48, GREEN)))
+        t.at("you cannot see anything", FadeIn(self.curve(P, TL[m], LE1[m] + .06, GREEN, 9)), FadeIn(T("with: none", 4.2, -.2, 48, GREEN)))
 
     def p_gyro_10(self, t):
         q = MathTex(r"\boldsymbol\omega\times(", "J", r"\boldsymbol\omega)", font_size=150, color=RED).move_to([0, 1.0, 0])
@@ -1061,7 +1061,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_recap_4(self, t):
         self.show([], rt=.2)
-        self.rows(t, [("A term that pushes", tex(r"\boldsymbol\omega\times(J\boldsymbol\omega)", size=90, color=RED), RED), ("wheels that can't give", "weak wheels", GREEN), ("That's why you simulate", "simulate with the real numbers", EST)], 0, 1.2, 1.4, 54)
+        self.rows(t, [("A term that pushes", tex(r"\boldsymbol\omega\times(J\boldsymbol\omega)", size=90, color=RED), RED), ("wheels that cannot give", "weak wheels", GREEN), ("That's why you simulate", "simulate with the real numbers", EST)], 0, 1.2, 1.4, 54)
 
     def p_recap_5(self, t):
         self.show([], rt=.2)

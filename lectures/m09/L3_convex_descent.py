@@ -443,7 +443,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         t.at("a thrust to the left", FadeIn(ok(arrow2(c, c + a, SPEED, sw=10, tip=.25))))
         t.at("a thrust to the right", FadeIn(ok(arrow2(c, c + b, SPEED, sw=10, tip=.25))), FadeIn(T("both allowed", 3.2, 1.3, 48, SPEED)))
         t.at("the middle between them", FadeIn(ok(Line(c + a, c + b, color=EST, stroke_width=6))), FadeIn(ok(Dot(c + (a + b) / 2, radius=.16, color=BAD))), FadeIn(T("the middle: a hole", 3.2, .3, 48, BAD)))
-        t.at("The engine can't", FadeIn(T("not convex", 3.2, -1.2, 60, BAD)))
+        t.at("The engine cannot", FadeIn(T("not convex", 3.2, -1.2, 60, BAD)))
 
     def p_valley_8(self, t):
         c = np.array([-3.2, -.3, 0])
@@ -853,7 +853,7 @@ class Lecture(LandingPictures, ControlPictures, EstimatePictures, OrbitPictures,
         self.show([FadeIn(g), FadeIn(self.nogo(P)), FadeIn(self.fuelcurve(P))], rt=.2)
         t.at("two and a quarter kilos", FadeIn(ok(VGroup(Line(P(74, 262), P(90, 262), color=EST, stroke_width=6), Line(P(90, 262), P(90, 297), color=EST, stroke_width=6)))), FadeIn(T("2.25 kg per s", 4.2, 1.2, 46, EST)))
         t.at("at its smallest thrust", FadeIn(T("= smallest thrust", 4.2, .4, 42, PUSH)))
-        t.at("You can't switch it off", FadeIn(T("never off", 4.2, -.8, 52, BAD)))
+        t.at("You cannot switch it off", FadeIn(T("never off", 4.2, -.8, 52, BAD)))
 
     def zoom(self):
         x = np.linspace(-4.0, 4.0, 90)

@@ -567,7 +567,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         b = self.ball((-3.6, .5), 0, 1.0)
         t.at("a small ball", FadeIn(b))
         t.at("the ball hangs down", self.go(b, lambda s: self.ball((-3.6, .5), s, 1.0)), rt=.8)
-        t.at("can't see that gravity", FadeIn(T("gravity? it can't tell", 2.9, .3, 42, GREY_A)))
+        t.at("cannot see that gravity", FadeIn(T("gravity? it can't tell", 2.9, .3, 42, GREY_A)))
         t.at("something pushes it up", FadeIn(self.vec((-3.6, -2.3), 90, 1.1, PUSH, 14)), FadeIn(T("something pushes me up", 2.9, -.7, 44, PUSH)))
         t.at("It's the table", FadeIn(self.table_(-3.6, -1.15, 3.4)), FadeIn(T("the table", 2.9, -1.7, 44, "#c89b5a")))
 

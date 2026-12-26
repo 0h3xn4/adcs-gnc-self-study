@@ -400,7 +400,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
 
     def p_dice_3(self, t):
         self.show([FadeIn(self.drone((-2.4, .8), 0, 1.0)), FadeIn(T("?", 2.6, .8, 150, EST))], rt=.2)
-        t.at("can't build a hundred", FadeIn(T("100 drones?", -2.4, -1.0, 50, BAD)))
+        t.at("cannot build a hundred", FadeIn(T("100 drones?", -2.4, -1.0, 50, BAD)))
         t.at("how the real one", FadeIn(T("the real one?", 2.6, -1.0, 50, PLACE)))
 
     def p_dice_4(self, t):

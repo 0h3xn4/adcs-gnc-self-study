@@ -129,7 +129,7 @@ And what about below the chief? The Space Shuttle once had to catch a satellite 
 Because of the brakes. If you come from behind, you have to brake at the end. Your engines then blow directly at the satellite, and it can start to turn. But from below, nature brakes for you. The first hand pulls you down, away from the target.
 
 [dance.11 | normal | NASA TM-78668, pp. 5 and 41]
-If you climb slowly from below, you get slower by yourself. And if your engine fails, you fall away from the target, and not onto it. But you can't rest there. To hang below the chief, you have to push all the time.
+If you climb slowly from below, you get slower by yourself. And if your engine fails, you fall away from the target, and not onto it. But you cannot rest there. To hang below the chief, you have to push all the time.
 
 [dance.12 | plain | Vallado §6.8.2, p. 411]
 All of that is only true as long as our simple equations are true. The two satellites have to be close, a few kilometres apart. The chief has to fly on a circle. And there's no air and no other force. If that doesn't fit, you need better equations, or you just simulate the real motion.
@@ -161,7 +161,7 @@ Down. Nearly straight down, towards the Earth. One point three seven metres per 
 Each burn is one point four one metres per second. Together, that's two point eight two. And if you have more time? With two thirds of an orbit, the sum is less than one metre per second in this example. Patience saves fuel.
 
 [aim.8 | question | -]
-So let's take exactly one full round. That's even more time. Your program stops, and says that the matrix can't be inverted. What happened?
+So let's take exactly one full round. That's even more time. Your program stops, and says that the matrix cannot be inverted. What happened?
 
 [aim.9 | normal | -]
 Think of a push straight up. After one full round, it brings you back to exactly the same point. The same is true for a push to the side. So after one round, these two pushes have no effect at all on where you are. If you need to be higher then, no push can do it.
@@ -246,7 +246,7 @@ Now to the dangerous one. You simulate a hundred and fifty approaches, and every
 Let's test this. Suppose that the approach really fails in two percent of all cases. That would be terrible. How big is the chance that you don't see any failure in a hundred and fifty flights? Each flight goes well with ninety eight percent. A hundred and fifty times in a row, that's still five percent.
 
 [runs.9 | normal | NASA/TP-2010-216447, App. A.4.1, p. 54]
-So even such a bad approach can look perfect, if you're a little lucky. Zero failures never means that it can't fail. It only gives you a limit. The chance of a failure is probably not larger than this. And the more often you play, the lower is this limit. The lesson shows you the rule, and in the drill, you use it.
+So even such a bad approach can look perfect, if you're a little lucky. Zero failures never means that it cannot fail. It only gives you a limit. The chance of a failure is probably not larger than this. And the more often you play, the lower is this limit. The lesson shows you the rule, and in the drill, you use it.
 
 [runs.10 | normal | NASA/TP-2010-216447, §4.5, p. 29]
 One last piece of advice. The dice in a computer aren't real dice. They start from a number, the seed. With the same seed, you get exactly the same numbers again. So write it down. If flight number eight hundred goes wrong, you want to fly exactly this one again, and look what happened.

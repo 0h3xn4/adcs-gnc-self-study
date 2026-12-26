@@ -738,7 +738,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         g = f(0)
         self.show([FadeIn(g)], rt=.4)
         t.at("One pair goes far up", self.go(g, lambda a: f(1.45 * smooth(a))), FadeIn(T("a little yaw,", 3.6, 1.2, 46, RED)), FadeIn(T("a lot of work", 3.6, .5, 46)), rt=1.6)
-        t.at("can't go up forever", FadeIn(DashedLine([-5.8, 1.5, 0], [.2, 1.5, 0], color=GREEN, stroke_width=7)), FadeIn(T("the limit", 3.6, -1.0, 48, GREEN)))
+        t.at("cannot go up forever", FadeIn(DashedLine([-5.8, 1.5, 0], [.2, 1.5, 0], color=GREEN, stroke_width=7)), FadeIn(T("the limit", 3.6, -1.0, 48, GREEN)))
 
     def p_weak_7(self, t):
         self.show([], rt=.2)
@@ -840,7 +840,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
         self.show([FadeIn(g), FadeIn(T("one side", -4.75, 2.2, 34)), FadeIn(T("other side", -2.1, 2.2, 34))], rt=.4)
         t.at("one side has to push more", self.go(g, lambda a: self.pair(.7, 1.6 * smooth(a))), rt=1.4)
         t.at("Less than nothing", FadeIn(T("less than zero?", 3.4, .8, 50, RED)))
-        t.at("can't pull", FadeIn(T("a propeller can't pull", 3.4, -.4, 44, RED)))
+        t.at("cannot pull", FadeIn(T("a propeller can't pull", 3.4, -.4, 44, RED)))
 
     def p_empty_3(self, t):
         self.show([FadeIn(self.pair(.7, 1.6))], rt=.4)

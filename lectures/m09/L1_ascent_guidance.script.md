@@ -73,7 +73,7 @@ Throw a ball. Nobody steers it, and still its way bends down. Gravity does that.
 Let's write it down. Two lines are enough. The first one is for the speed, V. The thrust makes it larger, and gravity takes a part away. If you fly straight up, gravity takes its full share. If you fly flat, it takes nothing. That's the sine of gamma.
 
 [turn.7 | normal | Han et al. 2024, Eq. (1b), p. 4]
-The second line is for the angle gamma. The engine can't bend the way, because it only pushes forward. So there's only the part of gravity across the way, with the cosine. And then comes the important thing. We divide by the speed.
+The second line is for the angle gamma. The engine cannot bend the way, because it only pushes forward. So there's only the part of gravity across the way, with the cosine. And then comes the important thing. We divide by the speed.
 
 [turn.8 | question | -]
 What does it mean, to divide by the speed? When does the way bend quickly, and when slowly?
@@ -123,7 +123,7 @@ Why is it so expensive to go straight up first?
 Imagine an escalator that goes down, and you want to walk up. If you walk as fast as the escalator, you work and work, and you stay where you are. That's a rocket that hovers. The longer you need, the more you pay. So don't spend your time on fighting gravity. Build up the speed to the side early, and push up only as much as you really need.
 
 [best.8 | normal | -]
-But how much is that, in every single second? There are endlessly many ways to steer, and you can't try them all. For such questions, there's a famous tool, Pontryagin's principle. And the idea behind it is easy to understand. You work with prices.
+But how much is that, in every single second? There are endlessly many ways to steer, and you cannot try them all. For such questions, there's a famous tool, Pontryagin's principle. And the idea behind it is easy to understand. You work with prices.
 
 [best.9 | normal | Mahajan & Condon 2025, Eqs. (5)–(6), p. 4]
 Ask yourself, right now, what's one more metre per second to the side worth? What's one more metre per second upwards worth? And one more metre of height? Each of our four numbers gets such a price. It says how much a small change now would help you at the end. The book name for these prices is costates.

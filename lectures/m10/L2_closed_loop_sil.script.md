@@ -24,7 +24,7 @@ It landed safely, about five metres from its place. We'll come back to why it su
 In the last lecture, we built a drone that obeys physics, and nothing else. It leaned by one degree, and it slid away. Today, we give it a pilot. A chain of controllers, two bad sensors, and a program that makes something good out of them.
 
 [open.8 | key | -]
-By the end of this lecture, you'll be able to build a simulation in which flight software flies a drone, and you'll know which mistake makes it worthless. You'll know why a drone needs four controllers in a row. You'll know why an accelerometer can't feel which way is down. And at the end, we'll give our own drone the illness from Mars.
+By the end of this lecture, you'll be able to build a simulation in which flight software flies a drone, and you'll know which mistake makes it worthless. You'll know why a drone needs four controllers in a row. You'll know why an accelerometer cannot feel which way is down. And at the end, we'll give our own drone the illness from Mars.
 
 ## wall | Two worlds and a wall
 
@@ -152,7 +152,7 @@ And the last level gets the wanted rate, and compares it with the gyro. It's a P
 It gives us three turning forces. Together with the thrust, that's four numbers. And from the last lecture, you know the table backwards. Four numbers in, four propellers out. That's the allocation.
 
 [point.13 | normal | PX4 parameters CA_METHOD, MC_YAW_WEIGHT]
-But a propeller can't push with less than zero, and not with more than full power. So we cut that off. And then, what comes out isn't what you ordered. If you cut one propeller, all four numbers change. Real autopilots have clever rules for that. They sacrifice the yaw first, for example. We keep it simple, and we stay far away from the limits.
+But a propeller cannot push with less than zero, and not with more than full power. So we cut that off. And then, what comes out isn't what you ordered. If you cut one propeller, all four numbers change. Real autopilots have clever rules for that. They sacrifice the yaw first, for example. We keep it simple, and we stay far away from the limits.
 
 [point.14 | key | -]
 One arrow gives the thrust and the lean. Only the heading is free. And the attitude controller always takes the short way.
@@ -166,7 +166,7 @@ Up to now, we've written, the measured attitude. As if there was a sensor for th
 A drone lies on the table. It doesn't move at all. What does its accelerometer show? Zero?
 
 [feel.3 | normal | -]
-No. It shows nine point eight one, upwards. Imagine a small ball that hangs between springs in a box. That's how you can think of it. On the table, the ball hangs down, and it stretches the upper spring. The sensor can't see that gravity does this. It just feels that something pushes it up. It's the table.
+No. It shows nine point eight one, upwards. Imagine a small ball that hangs between springs in a box. That's how you can think of it. On the table, the ball hangs down, and it stretches the upper spring. The sensor cannot see that gravity does this. It just feels that something pushes it up. It's the table.
 
 [feel.4 | question | -]
 And now you drop the drone. It falls, faster and faster. What does the sensor show now?
@@ -222,7 +222,7 @@ You believe the gyro, and you let the accelerometer correct it, very gently. Eac
 Then you ask the accelerometer. Where do you think is down? And you compare that with your own idea of down. If they don't agree, you turn your estimate a tiny bit towards the sensor. Only by a small share, and we call this share k. In our drone, that's four thousandths of the difference in each step.
 
 [blend.8 | normal | -]
-And there's a doorkeeper. If the drone flies a hard manoeuvre, the reading is much larger or smaller than g. Then you know that it can't be a plumb line now. So you don't let it in, and you only take the gyro.
+And there's a doorkeeper. If the drone flies a hard manoeuvre, the reading is much larger or smaller than g. Then you know that it cannot be a plumb line now. So you don't let it in, and you only take the gyro.
 
 [blend.9 | normal | FBS §15.4, pp. 15-23, 15-24]
 That's called a complementary filter. The name has a nice reason. The slow and honest signal goes through a filter that only lets slow things through. The fast and drifting signal goes through one that only lets fast things through. And if you add the two filters, you get exactly one. They complement each other.
@@ -234,7 +234,7 @@ How large should k be? If it's large, you believe the accelerometer more, with a
 Does it work? We let the same drone fly for one minute, with the same bad sensors. The idea of down is wrong by about one degree at most. Two bad witnesses, and one good answer.
 
 [blend.12 | question | -]
-But one thing stays wrong, and this filter can't see it. Which direction can you turn, without changing where down is?
+But one thing stays wrong, and this filter cannot see it. Which direction can you turn, without changing where down is?
 
 [blend.13 | normal | M&C §5.1, p. 184]
 The yaw. If you turn around the vertical line, down stays down. So the accelerometer never complains, and the heading drifts away with the gyro. In our minute, it's twenty degrees. One direction is never enough for a whole attitude, you had that in Module five. For a short hover, that's all right. For a longer flight, you need a compass or a camera.

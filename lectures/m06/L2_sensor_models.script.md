@@ -108,7 +108,7 @@ No. It's always the same number, sigma v, in three different coats. Hertz is one
 There's one place where almost everybody stumbles. An hour has three thousand six hundred seconds. But here, the hour is under a root. And the root of three thousand six hundred is sixty. So you divide by sixty, and not by three thousand six hundred.
 
 [paper.6 | normal | -]
-A mistake here is a factor of sixty. Your filter won't crash. It'll just believe that the gyro is sixty times better than it is. And you know from module five what happens then. It stops listening to all the others.
+A mistake here is a factor of sixty. Your filter won't crash. The filter will simply believe that the gyro is sixty times better than it is. And you know from module five what happens then. It stops listening to all the others.
 
 [paper.7 | normal | -]
 So here's a small habit. Before you use a number from a datasheet, ask what it does in one hour. If the paper says zero point seven degrees per square root of an hour, then after one hour, the angle has typically walked away by zero point seven degrees. Can that be true for this price? If yes, go on.
@@ -317,7 +317,7 @@ Let's collect. A gyro tells you the truth, plus a bias, plus noise. The noise ma
 You can measure both with one quiet night. Cut the record into blocks, and look how much the average changes. The falling side is the noise, the rising side is the bias, and the valley is the best time to average.
 
 [recap.3 | normal | M&C §5.1, p. 184; M&C §4.5, p. 136; M&C §4.2.3, p. 128]
-The accelerometer feels the floor, and it can't see yaw. The magnetometer feels the earth and your own screws. And the star tracker sees everything, but it's weak around its line of sight.
+The accelerometer feels the floor, but it's blind for yaw. The magnetometer feels the earth and your own screws. And the star tracker sees everything, but it's weak around its line of sight.
 
 [recap.4 | normal | -]
 In the lesson, you build all these sensors yourself, in code. And then you let your gyro lie on the table for an hour, and you draw its curve. In module four, you recorded the sensor of the drone at rest. Now you can find out what's in it.

@@ -556,7 +556,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
     def p_aim_8(self, t):
         self.show([], rt=.1)
         t.at("exactly one full round", FadeIn(T("1.00 round", 0, 1.3, 68, EST)))
-        t.at("can't be inverted", FadeIn(self.card(["error: singular matrix"], (0, -.5, 0), 8.0, 52, RED)))
+        t.at("cannot be inverted", FadeIn(self.card(["error: singular matrix"], (0, -.5, 0), 8.0, 52, RED)))
         t.at("What happened", FadeIn(T("why?", 0, -2.0, 54)))
 
     def p_aim_9(self, t):
