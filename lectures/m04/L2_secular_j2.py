@@ -991,7 +991,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
         c = o - [0, .28, 0]
         self.show([FadeIn(self.globe(o, 1.4, View(20, 0), land=True)), FadeIn(Circle(2.0, color=VC, stroke_width=6).move_to(c))], rt=.5)
         t.at("over the northernmost point", FadeIn(Dot(c + [0, 2.0, 0], radius=.15, color=RED)), FadeIn(tex(r"\omega = 90^\circ", size=62, color=RED).move_to([3.6, 1.3, 0])))
-        t.at("about one thousandth", FadeIn(tex(r"e \approx 0.001", size=62, color=VEC).move_to([3.6, .2, 0])))
+        t.at("about zero point zero zero one", FadeIn(tex(r"e \approx 0.001", size=62, color=VEC).move_to([3.6, .2, 0])))
         t.at("called a frozen orbit", FadeIn(T("a frozen orbit", 3.6, -1.2, 50, POINT)))
 
     def p_frozen_7(self, t):
@@ -1013,7 +1013,7 @@ class Lecture(BeltPictures, OrbitPictures, BodyPictures, AttitudePictures, Scrip
     def p_frozen_9(self, t):
         self.show([HD("a frozen orbit")], rt=.4)
         t.at("in balance", FadeIn(tex(r"J_2\ \text{and}\ J_3:\ \text{in balance}", size=62, color=VEC).move_to([0, .9, 0])))
-        t.at("about one thousandth", FadeIn(tex(r"e \approx 0.001,\quad \omega = 90^\circ", size=62).move_to([0, -.3, 0])))
+        t.at("about zero point zero zero one", FadeIn(tex(r"e \approx 0.001,\quad \omega = 90^\circ", size=62).move_to([0, -.3, 0])))
         t.at("the height over each place", FadeIn(T("the same height over each place", 0, -1.6, 46, GREEN)))
 
     # ============================================================ 10 finding the drift in the data

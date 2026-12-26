@@ -388,7 +388,7 @@ class Lecture(ControlPictures, EstimatePictures, OrbitPictures, BodyPictures, At
 
     def p_boxes_6(self, t):
         self.show([FadeIn(tex(r"\delta F = 1", size=80, color=IN_).move_to([-4.0, .6, 0]))], rt=.4)
-        t.at("one thousandth", FadeIn(tex(r"\delta\dot v = 0.001", size=80).move_to([0, 1.2, 0])))
+        t.at("zero point zero zero one", FadeIn(tex(r"\delta\dot v = 0.001", size=80).move_to([0, 1.2, 0])))
         t.at("with minus two", FadeIn(tex(r"\delta\dot F = -2", size=80).move_to([0, -.1, 0])))
         t.at("the second column", FadeIn(tex(r"\begin{bmatrix} 0.001 \\ -2 \end{bmatrix}", size=88, color=IN_).move_to([4.2, .55, 0])), FadeIn(T("second column", 4.2, -1.4, 46, IN_)))
 

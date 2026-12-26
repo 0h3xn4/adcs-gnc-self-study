@@ -137,7 +137,7 @@ Sometimes, that's exactly what you want. Imagine that your ship is close to a co
 But it has a price. The scouts still have to stand for the full width of the bell. So if they're close together, they need huge weights. With an alpha of zero point three and two numbers, each of the outer scouts gets a weight of plus two point eight. And the middle one gets minus ten.
 
 [knobs.6 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6, Table 1]
-Minus ten. A negative weight. That feels wrong, but the sum is still one, and the mathematics still works. In one popular recipe, alpha is one thousandth. Then the weight in the middle is minus one million.
+Minus ten. A negative weight. That feels wrong, but the sum is still one, and the mathematics still works. In one popular recipe, alpha is zero point zero zero one. Then the weight in the middle is minus one million.
 
 [knobs.7 | normal | Vedvik & Karlgaard 2024, §2.1, p. 6]
 But be careful. With negative weights, a covariance can become negative too. And a negative variance doesn't exist. Then your square root fails, and the filter stops. It's a rounding problem, and it really happens.

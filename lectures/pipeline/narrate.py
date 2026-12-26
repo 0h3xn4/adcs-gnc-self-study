@@ -52,6 +52,7 @@ SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to an
 STRICT = re.compile("(" + "|".join(re.sub("[ˈˌ]", "[ˈˌ]?", w) for w in (
     "nˈɑːt", "kˈænt", "nˈɛvɚ", "ˈæksiːz", "nˈoʊdz?", "ˈɪnklɪnˈeɪʃənz?",              # not, can't, never, axes, node, inclination
     "ˈɛɹɚɹ?z?", "ˈæɹoʊz?", "tˈɜːnz?", "nˈoʊts?", "ɹˈoʊlz?", "pˈʊlz?", "jˈɔː", "kˈɑːlmən",      # error, arrow, turn, note, roll, pull, yaw, Kalman
+    "ndθs?", "ɹədθs?", "liənθs?",                                                    # thousandth, hundredth, millionth
 )) + r")(?![^\s.,?!])")
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
 ROOM = 14000                                      # letters of the texts read together, counted with the longest: about 11 GB

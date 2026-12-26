@@ -472,7 +472,7 @@ class Lecture(EstimatePictures, OrbitPictures, BodyPictures, AttitudePictures, S
     def p_knobs_6(self, t):
         self.show([], rt=.2)
         t.at("the sum is still one", FadeIn(tex(r"4 \cdot 2.78 - 10.11 = 1", size=92).move_to([0, 1.5, 0])))
-        t.at("one thousandth", FadeIn(tex(r"\alpha = 0.001", size=92, color=SCOUT).move_to([0, 0, 0])))
+        t.at("zero point zero zero one", FadeIn(tex(r"\alpha = 0.001", size=92, color=SCOUT).move_to([0, 0, 0])))
         t.at("minus one million", FadeIn(tex(r"W_0 \approx -1\,000\,000", size=92, color=RED).move_to([0, -1.5, 0])))
 
     def p_knobs_7(self, t):

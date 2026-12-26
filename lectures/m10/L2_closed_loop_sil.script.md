@@ -219,7 +219,7 @@ One is good for a short time. The other is good for a long time. How would you c
 You believe the gyro, and you let the accelerometer correct it, very gently. Each step has two parts. First, you turn your estimate by what the gyro says. That's the exact step from Module one. It follows each movement at once.
 
 [blend.7 | normal | -]
-Then you ask the accelerometer. Where do you think is down? And you compare that with your own idea of down. If they don't agree, you turn your estimate a tiny bit towards the sensor. Only by a small share, and we call this share k. In our drone, that's four thousandths of the difference in each step.
+Then you ask the accelerometer. Where do you think is down? And you compare that with your own idea of down. If they don't agree, you turn your estimate a tiny bit towards the sensor. Only by a small share, and we call this share k. In our drone, that's zero point zero zero four of the difference in each step.
 
 [blend.8 | normal | -]
 And there's a doorkeeper. If the drone flies a hard manoeuvre, the reading is much larger or smaller than g. Then you know that it cannot be a plumb line now. So you don't let it in, and you only take the gyro.
@@ -266,7 +266,7 @@ Two habits make such a test worth something. First, the noise comes from a rando
 Now you owe me something. We wanted to know what happened on Mars. How would you give our drone the same illness?
 
 [rules.8 | normal | -]
-We make the position old. The drone flies for four seconds, and everything is normal. Then the pilot gets each position a bit too late, and nobody tells the pilot. We begin with fifteen hundredths of a second. And nothing happens. The drone hovers on, as if nothing was wrong.
+We make the position old. The drone flies for four seconds, and everything is normal. Then the pilot gets each position a bit too late, and nobody tells the pilot. We begin with zero point one five seconds. And nothing happens. The drone hovers on, as if nothing was wrong.
 
 [rules.9 | normal | -]
 Now we take three tenths of a second. At first, you see nothing. Then there's a small swing. It gets larger with each round. After about seven seconds, the drone leans by more than twenty degrees, first to one side, then to the other. That's exactly the picture from Mars.
@@ -298,4 +298,4 @@ And good enough is a number that you write down before the test. With some margi
 Now it's your turn. In the lesson, you write all of these levels, and the filter, and the loop around them. That's a lot. So test each function alone, before you connect them. And there are the derivations D three and D four.
 
 [recap.6 | normal | -]
-Our pilot lives in Python, on a large computer. It has as much time and as many digits as it wants. The real pilot lives on a chip that's smaller than a fingernail. It has one thousandth of a second, and only about seven digits. In the next lecture, we move there. And we'll see how a clock that counts in tenths of seconds can cost lives.
+Our pilot lives in Python, on a large computer. It has as much time and as many digits as it wants. The real pilot lives on a chip that's smaller than a fingernail. It has one millisecond for each step, and only about seven digits. In the next lecture, we move there. And we'll see how a clock that counts in tenths of seconds can cost lives.

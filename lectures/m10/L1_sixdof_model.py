@@ -362,7 +362,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_push_7(self, t):
         self.show([], rt=.1)
         t.at("once a day", FadeIn(T("the ground turns, too", 0, 2.0, 50, GREY_A)))
-        t.at("one and a half thousandths", FadeIn(tex(r"0.0015\ \mathrm{m/s^2}", size=92).move_to([-3.2, .5, 0])), FadeIn(T("at 10 m/s", -3.2, -.6, 42, GREY_A)))
+        t.at("one and a half millimetres", FadeIn(tex(r"0.0015\ \mathrm{m/s^2}", size=92).move_to([-3.2, .5, 0])), FadeIn(T("at 10 m/s", -3.2, -.6, 42, GREY_A)))
         t.at("almost seven thousand times", FadeIn(tex(r"9.81\ \mathrm{m/s^2}", size=92, color=PULL).move_to([3.4, .5, 0])), FadeIn(T("7000 times more", 3.4, -.6, 42, PULL)))
         t.at("as if it stood still", FadeIn(T("so: the ground stands still", 0, -2.0, 52, BEST)))
 

@@ -89,6 +89,8 @@ def test_errors_are_not_arrows():
     assert cost("ðɪ ˈɛɹɚz ɑːɹ", "ð i ɛ ɹ oʊ z ɑ ɹ") > narrate.SOUNDS
     assert cost("ɐ smˈɔːl tˈɜːn", "ə s m ɑ l t ɚ n") < .5
     assert cost("ɐ smˈɔːl tˈɜːn", "ə s m ɑ l t ɚ m") > .5
+    assert cost("wˈʌn θˈaʊzəndθ", "w ə n θ aʊ z ə n d θ") < .5
+    assert cost("wˈʌn θˈaʊzəndθ", "w ə n θ aʊ z ə n d") > narrate.SOUNDS          # "one thousand"
     assert cost("ðə kˈɑːlmən fˈɪltɚ", "ð ə k ɑ m ə n f ɪ l t ɚ") > narrate.SOUNDS
 
 

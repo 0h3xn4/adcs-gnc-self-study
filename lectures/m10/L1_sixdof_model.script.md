@@ -114,7 +114,7 @@ But Newton's law wants to be written in another set of arrows. Which one? And wh
 In the world. Newton's law holds in a frame that doesn't turn. If you sit in a car that goes around a corner, you feel pushed to the door, and nobody pushes you. That's what happens to Newton's law when your arrows turn. You get forces that nobody makes. The arrows of the drone turn all the time, so we stay on the ground.
 
 [push.7 | normal | M&C §3.1.3, Eq. (3.15), p. 70]
-Wait, you may say. The ground turns, too, once a day. That's true, and it does give small extra terms. For a drone with ten metres per second, that's about one and a half thousandths of a metre per second squared. Gravity is almost seven thousand times stronger. So we treat the ground as if it stood still, and we write that down as a choice.
+Wait, you may say. The ground turns, too, once a day. That's true, and it does give small extra terms. For a drone with ten metres per second, that's about one and a half millimetres per second squared. Gravity is almost seven thousand times stronger. So we treat the ground as if it stood still, and we write that down as a choice.
 
 [push.8 | normal | -]
 Now we have the thrust in the arrows of the body, and we need it in the arrows of the world. That's exactly what the attitude matrix is for. It turns components from one set of arrows into the other. But only in one direction. For the way back, you need its transpose.

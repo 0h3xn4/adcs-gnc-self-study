@@ -652,7 +652,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
     def p_digits_5(self, t):
         self.show([FadeIn(self.clock((-4.6, .2), .02, 1.3))], rt=.2)
         t.at("in each step", FadeIn(self.code(["float t = 0;", "t = t + 0.001f;"], (2.0, .9), 46)))
-        t.at("one thousandth", FadeIn(T("every millisecond", 2.0, -.8, 46, GREY_A)))
+        t.at("one millisecond", FadeIn(T("every millisecond", 2.0, -.8, 46, GREY_A)))
         t.at("We let it run", FadeIn(T("now wait ...", 2.0, -2.0, 50, EST)))
 
     def clockplot(self):
@@ -687,7 +687,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         self.show([], rt=.1)
         y = .3
         marks = ok(VGroup(Line([-6.0, y, 0], [6.0, y, 0], color=PLACE, stroke_width=6), *[Line([x, y - .4, 0], [x, y + .4, 0], color=PLACE, stroke_width=8) for x in (-4.0, 4.0)]))
-        t.at("four thousandths", FadeIn(marks), FadeIn(ok(DoubleArrow([-3.9, -.6, 0], [3.9, -.6, 0], buff=0, color=PLACE, stroke_width=6, tip_length=.25))), FadeIn(T("gap: 4 ms", 0, -1.1, 46, PLACE)))
+        t.at("four milliseconds", FadeIn(marks), FadeIn(ok(DoubleArrow([-3.9, -.6, 0], [3.9, -.6, 0], buff=0, color=PLACE, stroke_width=6, tip_length=.25))), FadeIn(T("gap: 4 ms", 0, -1.1, 46, PLACE)))
         t.at("You add one", FadeIn(self.vec((-4.0, .95), 0, 2.0, PUSH, 13)), FadeIn(T("+ 1 ms", -3.0, 1.6, 46, PUSH)))
         t.at("the nearest mark is", FadeIn(ok(CurvedArrow([-2.0, .8, 0], [-3.85, .5, 0], color=BAD, stroke_width=9, angle=-1.3))), FadeIn(T("back again", .3, .95, 44, BAD)))
         t.at("called absorption", FadeIn(T("absorption", 0, -2.3, 58, EST)))

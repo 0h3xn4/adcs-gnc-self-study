@@ -312,7 +312,7 @@ There is, and the help comes from J three. You remember that it's four hundred t
 For most orbits, J three is too weak to matter much. But if the ellipse is very close to a circle, the perigee can be moved very easily. Then the small J three can hold against the big J two. And there's one shape where the two are in balance.
 
 [frozen.6 | normal | Vallado §11.4.4, pp. 886–887]
-In this balance, the perigee stands still, over the northernmost point of the orbit. And the eccentricity is about one thousandth. It's called a frozen orbit. The word doesn't mean that it's cold. It means that its shape doesn't move any more.
+In this balance, the perigee stands still, over the northernmost point of the orbit. And the eccentricity is about zero point zero zero one. It's called a frozen orbit. The word doesn't mean that it's cold. It means that its shape doesn't move any more.
 
 [frozen.7 | normal | Vallado §11.4.4, pp. 886–887]
 We can draw this on a map. To the right, there's e times the cosine of the argument of perigee. Upwards, there's e times the sine. Each point is an orbit with its shape and its direction. If you start near the frozen point, the orbit goes around it in a small circle. If you start on it, it stays.
@@ -321,7 +321,7 @@ We can draw this on a map. To the right, there's e times the cosine of the argum
 But watch out, these are mean elements. If you give them directly to your program with the small steps, it starts a bit beside the point. You first have to add the fast wobble. That's exactly the trap from the beginning.
 
 [frozen.9 | key | Vallado §11.4.4, pp. 886–887]
-So in a frozen orbit, J two and J three hold each other in balance. The eccentricity is about one thousandth, and the perigee stays over the north. Then the height over each place stays almost the same.
+So in a frozen orbit, J two and J three hold each other in balance. The eccentricity is about zero point zero zero one, and the perigee stays over the north. Then the height over each place stays almost the same.
 
 ## measure | 10 · Finding the drift in the data
 

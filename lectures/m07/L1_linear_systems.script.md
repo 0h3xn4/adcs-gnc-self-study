@@ -99,7 +99,7 @@ Now we nudge the numbers, one after the other, and we look at what happens. Firs
 And the engine? It doesn't care about the speed. So the second number is zero. We write the two answers below each other. That's one column.
 
 [boxes.6 | normal | -]
-Second, the engine. It pushes with one newton too much. Then the car speeds up by one thousandth. And the engine itself goes back to what the pedal says, quite quickly, with minus two. That's the second column.
+Second, the engine. It pushes with one newton too much. Then the car speeds up by zero point zero zero one. And the engine itself goes back to what the pedal says, quite quickly, with minus two. That's the second column.
 
 [boxes.7 | normal | FBS §6.4, p. 6-30, Eq. (6.35)]
 Put the two columns next to each other, and you have a matrix. It's called A. Each column answers one question. If I nudge this state a little, how do all the rates change? In mathematics, this is called a Jacobian matrix. You know it from the extended Kalman filter.

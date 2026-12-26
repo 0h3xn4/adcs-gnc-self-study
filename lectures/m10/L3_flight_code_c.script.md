@@ -202,7 +202,7 @@ Seven digits. That sounds like a lot. No sensor in the drone is that good. So wh
 Small chips are often fast only with the small ruler, so people use it, and most of the time, it's fine. The problem isn't one number. The problem is when you add something tiny to something large. A thousand times in a second, for hours.
 
 [digits.5 | normal | -]
-Let's build a clock. It starts at zero, and in each step, it adds one thousandth of a second. We write the time as a float. That's a clock that a beginner would write, and it's two lines of code. We let it run.
+Let's build a clock. It starts at zero, and in each step, it adds one millisecond. We write the time as a float. That's a clock that a beginner would write, and it's two lines of code. We let it run.
 
 [digits.6 | normal | -]
 After one hour, it's more than a minute slow. Nothing is broken. In each step, the new time falls between two marks, so it's rounded to the next mark. And it's always rounded in the same direction. A small error that always has the same sign is the worst kind of error.
@@ -211,10 +211,10 @@ After one hour, it's more than a minute slow. Nothing is broken. In each step, t
 After five hours, it's suddenly fast. The gaps have become wider, and now it's rounded up. And after about seven hours, the most beautiful thing happens. It stops.
 
 [digits.8 | question | -]
-Why does it stop? The program still runs, and it still adds one thousandth, each time. How can a clock stand still while you're adding time to it?
+Why does it stop? The program still runs, and it still adds one millisecond, each time. How can a clock stand still while you're adding time to it?
 
 [digits.9 | normal | Bagnara et al. 2021b, §1.3, p. 6]
-Because the gap to the next mark is now four thousandths. You add one, and the nearest mark is the old one. So the result is the same as before. And the next time, too. For ever. It has a nice name. It's called absorption. The large number swallows the small one.
+Because the gap to the next mark is now four milliseconds. You add one, and the nearest mark is the old one. So the result is the same as before. And the next time, too. For ever. It has a nice name. It's called absorption. The large number swallows the small one.
 
 [digits.10 | normal | -]
 Imagine your controller uses this clock. It takes the time now, minus the time before, and gets the time step. For seven hours, everything works. Then the time step is zero. And you divide by it. You see why we check the time step at the door.

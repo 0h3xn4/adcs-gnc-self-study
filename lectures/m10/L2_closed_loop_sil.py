@@ -717,7 +717,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         t.at("Where do you think", FadeIn(m), FadeIn(T("sensor", -4.6, -2.0, 40, MEAS)))
         t.at("a tiny bit towards", FadeIn(ok(Arc(3.1, (-90 + 26) * D, -9 * D, arc_center=pic(o), color=BEST, stroke_width=10).add_tip(tip_length=.24, tip_width=.24))))
         t.at("we call this share k", FadeIn(T("a small share: k", 3.2, 1.3, 50, BEST)))
-        t.at("four thousandths", FadeIn(tex(r"k = 0.004", size=100, color=BEST).move_to([3.2, 0, 0])), FadeIn(T("in each step", 3.2, -1.0, 42, GREY_A)))
+        t.at("zero point zero zero four", FadeIn(tex(r"k = 0.004", size=100, color=BEST).move_to([3.2, 0, 0])), FadeIn(T("in each step", 3.2, -1.0, 42, GREY_A)))
 
     def p_blend_8(self, t):
         self.show([], rt=.1)
@@ -835,7 +835,7 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         self.show([FadeIn(g)], rt=.2)
         t.at("flies for four seconds", Create(self.curve(P, x[:41], y[:41], BEST, 8)), rt=1.2)
         t.at("a bit too late", FadeIn(ok(DashedLine(P(4, -25), P(4, 25), color=EST, stroke_width=6))), FadeIn(T("from here: late", *(P(7.6, 21))[:2], 38, EST)))
-        t.at("fifteen hundredths", FadeIn(T("0.15 s late", 4.5, 1.2, 48, EST)))
+        t.at("zero point one five seconds", FadeIn(T("0.15 s late", 4.5, 1.2, 48, EST)))
         t.at("nothing happens", Create(self.curve(P, x[40:], y[40:], BEST, 8)), FadeIn(T("nothing", 4.5, .1, 50, BEST)), rt=1.6)
 
     def p_rules_9(self, t):
@@ -903,5 +903,5 @@ class Lecture(DronePictures, LandingPictures, ControlPictures, EstimatePictures,
         t.at("lives in Python", FadeIn(self.block("Python", (-4.2, 1.1), PLACE, 3.4, 1.6, 54)))
         chip = ok(VGroup(*[Line([x, y * .5, 0], [x, y * .75, 0], color=GREY_B, stroke_width=6) for x in (-.36, -.12, .12, .36) for y in (-1, 1)], Square(1.0, color=EST, stroke_width=5, fill_color="#10141b", fill_opacity=1)).shift([3.8, 1.3, 0]))
         t.at("lives on a chip", FadeIn(chip), FadeIn(self.vec((-2.2, 1.2), 0, 4.8, WHITE)))
-        t.at("one thousandth", FadeIn(T("0.001 s, 7 digits", 3.8, -.1, 46, EST)))
+        t.at("one millisecond", FadeIn(T("0.001 s, 7 digits", 3.8, -.1, 46, EST)))
         t.at("a clock that counts", FadeIn(self.clock((-3.6, -1.7), .1, .85)), FadeIn(T("a clock that costs lives", 1.7, -1.9, 48, BAD)))
