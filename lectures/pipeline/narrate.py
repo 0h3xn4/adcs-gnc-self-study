@@ -91,7 +91,7 @@ SYMBOL = re.compile(r"\bltr[A-Za-z]s?(?: ltr[A-Za-z]s?\b)*")
 RESPELL = {
     "Molniya": ("Mohl-nee-ya", "Mole-nia", "Molniya"), "apoapsis": ("apo apsis", "appo-apsis", "apoapsis"),
     "Runge Kutta": ("Runga Kutta", "Roonga Koota", "Runge Kutta"), "Fehlberg": ("Failberg", "Fehlberg"),
-    "Lyapunov": ("Lya-poonoff", "Lee-apoonov"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
+    "Lyapunov": ("Lyapunov", "Lya-poonoff"), "error": ("errer", "air-er"), "turn": ("tern", "turn"), "Encke": ("Enka", "Enkuh"), "Wahba": ("Wahbah", "Wahba"),
     "Riccati": ("Rick-ahti", "Rickahti"), "Hohmann": ("Hoe-man", "Homan"), "Cholesky": ("Shuh-leskie", "Sholesky"),
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
