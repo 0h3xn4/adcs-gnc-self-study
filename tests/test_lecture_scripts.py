@@ -107,6 +107,7 @@ def test_no_long_narration_over_an_empty_screen(path):
     """A passage that clears the screen shows its first picture within 18 words (about 7 s), or a key phrase."""
     scene = path.with_name(path.name.replace(".script.md", ".py"))
     methods, leads, late = _scene_methods(scene), _leads(scene), []
+    helpers = _helpers(methods)
     for b in load_script(path).blocks:
         m = methods["p_" + b.id.replace(".", "_")]
         first = next((c for c in ast.walk(m) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
