@@ -64,11 +64,12 @@ def spoken_text(text: str) -> str:
                         text)
     text = re.sub(r"\b(in|the|a|no|of|any|its|their) use\b", r"\1 usage_", text)      # the noun, with a sharp s
     text = re.sub(r"\b(angle|cosine|sine|tangent) a\b", r"\1 ltrA", text)
-    text = re.sub(r"\bof a(?=[.,?])", "of ltrA", text)               # "R three of a."
+    text = re.sub(r"(?<![\w'])a(?=[.,;:?]| (?:times|cubed|is|to the power)\b| squared(?:[.,]| (?:times|cancel)))", "ltrA", text)   # the size a, "a times e"
+    text = re.sub(r"(?<![\w'])a(?= (?:and|plus) [b-z]\b)", "ltrA", text)
     text = re.sub(r"\b(?!(?:I|A)\b)([A-Z])\b", r"ltr\1", text)       # any other single capital
     text = re.sub(r"(?<=[\w,] )A\b", "ltrA", text)                   # a capital A inside a sentence is a matrix
-    text = re.sub(r"(?<![\w'])([b-hj-z])(?![\w'])", r"ltr\1", text)  # vectors and components: r, x, u
-    text = re.sub(rf"\bA(?= ltr|[,.]| (?:{AFTER_A})\b)", "ltrA", text)   # "A B N", "A times x"
+    text = re.sub(r"(?<![\w'])([b-z])(?![\w'])", r"ltr\1", text)  # vectors and components: r, x, u
+    text = re.sub(rf"\bA(?! plus and)(?= ltr|[,.]| (?:{AFTER_A})\b)", "ltrA", text)   # "A B N", "A times x"
     return re.sub(r"\b(ltr[A-Z]) I\b", r"\1 ltrI", text)            # "E C I"
 
 

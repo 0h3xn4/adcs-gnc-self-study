@@ -24,6 +24,10 @@ phones = importlib.import_module("phones")
     ("P is F P F transpose plus Q.", "ltrP is ltrF ltrP ltrF transpose plus ltrQ.", "P is F-P-F transpose plus Q."),
     ("x dot is A x plus B u.", "ltrx dot is ltrA ltrx plus ltrB ltru.", "X dot is A-X plus B-U."),   # the matrix, not the article
     ("A times x. A filter knows.", "ltrA times ltrx. A filter knows.", "A times X. A filter knows."),
+    ("The partner is at a times sine E, with the size a. Mass times a squared distance.",
+     "The partner is at ltrA times sine ltrE, with the size ltrA. Mass times a squared distance.",
+     "The partner is at A times sine E, with the size A. Mass times a squared distance."),
+    ("A plus and a minus. Y is a plus b.", "A plus and a minus. ltrY is ltrA plus ltrb.", "A plus and a minus. Y is A plus B."),
     ("N A S A has the T L Es in use.", "nasa has the ltrT ltrL Es in usage_.", "NASA has the TLEs in use."),
 ])
 def test_symbols_are_marked(text, marked, written):
