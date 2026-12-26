@@ -48,7 +48,7 @@ LEVEL = -21.0                                     # speech level of every senten
 WHOLE, ALONE, TAKES = 1, 4, 2                     # rounds: whole passages, then sentences with a problem alone, two takes each
 SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for the voice, one per round
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
-STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ)(?![^\s.,?!])")     # "not", "can't", "never": no sound may get lost
+STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ|[ˈˌ]?æksiːz)(?![^\s.,?!])")     # "not", "can't", "never", "axes": every sound counts
 READ, VOICE = 40, 48                              # texts read together; takes turned into sound before they are saved
 
 

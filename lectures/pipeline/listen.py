@@ -37,6 +37,7 @@ def sound(path: Path) -> np.ndarray:
 
 def errors(said: str, heard: str) -> list[str]:
     heard = re.sub(r"(?<=\d) -(?=\d)", " ", heard)           # "3 -2 -1" is "three two one"
+    heard = heard.replace("atalogue", "atalog")
     c = compare(narrate.reference(said), heard)
     return c["diffs"] if c else []
 

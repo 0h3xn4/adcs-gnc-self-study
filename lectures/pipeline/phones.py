@@ -34,6 +34,11 @@ NEAR_IN_SYMBOLS = {frozenset(p): .5 for p in ("td", "sz", ("ɑ", "aʊ"))}
 NEAR_IN_SYMBOLS[frozenset("ɛæ")] = .3                # "N" with an open vowel; "and" has a d and is found by it
 
 
+def same(before: str, sound: str) -> bool:
+    """Two equal sounds in a row are heard as one, and so is the r of "Euler angles"."""
+    return before == sound or (before, sound) == ("ɚ", "ɹ")
+
+
 def wanted(ipa: str) -> list[tuple[str, bool]]:
     """(phone, inside a symbol?) of an espeak string. Symbols stand in braces."""
     out: list[tuple[str, bool]] = []
@@ -46,8 +51,8 @@ def wanted(ipa: str) -> list[tuple[str, bool]]:
             t = two if two in PAIRS or two[1:] == "ː" else c
             i += len(t) - 1
             for q in SAME.get(t, t).split():
-                if out and out[-1][0] == q:           # two equal sounds in a row are heard as one
-                    out[-1] = (q, out[-1][1] or symbol)
+                if out and same(out[-1][0], q):
+                    out[-1] = (out[-1][0], out[-1][1] or symbol)
                 else:
                     out.append((q, symbol))
         i += 1
@@ -120,7 +125,7 @@ class Ear:
             name = self.names[int(i)]
             if (k == 0 or i != ids[k - 1]) and not name.startswith("<"):
                 out += [(q, max(0.0, 0.02 * k - 0.1)) for q in SAME.get(name, name).split()]      # 50 results per second
-        return [x for k, x in enumerate(out) if k == 0 or out[k - 1][0] != x[0]]
+        return [x for k, x in enumerate(out) if k == 0 or not same(out[k - 1][0], x[0])]
 
 
 def build(folder: Path) -> None:

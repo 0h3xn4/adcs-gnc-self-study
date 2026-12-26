@@ -74,4 +74,5 @@ def test_a_lost_not_is_a_problem():
 def test_small_differences_of_speech_are_free_or_cheap():
     assert phones.compare(phones.wanted("mˈeɪtɹɪks"), "m eɪ t ɹ ə k s".split())[0] < .5
     assert phones.compare(phones.wanted("dɪɹˈɛkʃən"), "d aɪ ɹ ɛ k ʃ ə n".split())[0] < .5      # both are right
+    assert [p for p, _ in phones.wanted("ˈɔɪlɚ ɹˈuːts")] == "ɔɪ l ɚ u t s".split()
     assert phones.wanted("ɪz ziː") == phones.wanted("ɪ ziː")          # two equal sounds are heard as one
