@@ -205,7 +205,7 @@ MORE_WORDS: dict[str, str] = {
     "Xombie": "zˈɑːmbi", "polhode": "pˈoʊlhoʊd",
     "yaw": "jˈɔː",                                          # the recogniser hears "your" at times: the same sound
     "error quaternion": "ˈɛːɹəɹ kwətˈɜːɹniən", "error quaternions": "ˈɛːɹəɹ kwətˈɜːɹniənz",
-    "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",
+    "Kalman": "kˈɑːlmən", "covariances": "koʊvˈɛɹiənsᵻz", "xi": "ksˈaɪ", "mu": "mjˈuː", "Gaussian": "ɡˈaʊsiən", "inclination": "ˌɪnklɪnˈeɪʃən",
     "inclinations": "ˌɪnklɪnˈeɪʃənz", "residual": "ɹᵻzˈɪdʒuːəl", "residuals": "ɹᵻzˈɪdʒuːəlz",
     "Lagrange": "ləɡɹˈɑːnʒ", "Legendre": "ləʒˈɑːndɹə", "Johannes": "joʊhˈɑːnəs", "Leonhard": "lˈeɪənhɑːɹt",
     "Wilhelm": "vˈɪlhɛlm", "Palermo": "pəlˈɛɹmoʊ",
@@ -218,7 +218,7 @@ MORE_WORDS: dict[str, str] = {
 
 
 # British spellings in the scripts, American ones from the recogniser.
-SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm])anoeuvr(e|ing)", r"\1aneuver\2"),
+SPELLING = ((r"\b([Cc])olour", r"\1olor"), (r"\b([Nn])eighbour", r"\1eighbor"), (r"\b([Gg])rey", r"\1ray"), (r"\b([Mm])anoeuvr(e|ing)", r"\1aneuver\2"),
             (r"\b([Mm])aneuvere", r"\1aneuver"),
             (r"(?i)\b((?:recogn|memor|organ|minim|maxim|optim|linear|normal|stabil|real|general|summar|factor|initial|synchron)i)s(?=e|ing)", r"\1z"),
             (r"\b([Aa])nalyse", r"\1nalyze"),

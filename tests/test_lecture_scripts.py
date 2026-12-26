@@ -24,9 +24,44 @@ def _scene_methods(py):
     return {n.name: n for n in cls.body if isinstance(n, ast.FunctionDef)}
 
 
-def _cues(method):
-    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...) and self.lines(...) with a literal phrase."""
+def _helpers(methods):
+    """Scene methods that wait for a phrase that the caller gives: {name: place of the phrase in the call}."""
+    out = {}
+    for name, m in methods.items():
+        params = [a.arg for a in m.args.args[1:]]
+        for c in ast.walk(m):
+            if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("at", "go")
+                    and c.args and getattr(c.args[0], "id", "") in params):
+                out[name] = params.index(c.args[0].id), c.args[0].id
+    return out
+
+
+def _in_loops(method):
+    """The phrases of ``for phrase, ... in ((...), ...): t.at(phrase, ...)``."""
+    for loop in ast.walk(method):
+        if not isinstance(loop, ast.For):
+            continue
+        used = {getattr(c.args[0], "id", "") for c in ast.walk(loop) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+                and c.func.attr in ("at", "go") and c.args}
+        items = loop.iter.args[0] if isinstance(loop.iter, ast.Call) and getattr(loop.iter.func, "id", "") == "enumerate" else loop.iter
+        target = loop.target.elts[-1] if items is not loop.iter and isinstance(loop.target, ast.Tuple) else loop.target
+        for x in getattr(items, "elts", []):
+            pairs = zip(target.elts, x.elts) if isinstance(target, ast.Tuple) and hasattr(x, "elts") else [(target, x)]
+            for name, value in pairs:
+                if getattr(name, "id", None) in used and isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    yield value.value, 1, value.lineno
+
+
+def _cues(method, helpers):
+    """(phrase, nth, line) of every t.at("..."), t.go("..."), self.rows(...) and self.lines(...) with a literal phrase,
+    also through a helper method or a loop."""
+    yield from _in_loops(method)
     for c in ast.walk(method):
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in helpers:
+            k, name = helpers[c.func.attr]
+            phrase = c.args[k] if k < len(c.args) else next((x.value for x in c.keywords if x.arg == name), None)
+            if isinstance(phrase, ast.Constant) and isinstance(phrase.value, str):
+                yield phrase.value, 1, c.lineno
         if (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in ("at", "go")
                 and c.args and isinstance(c.args[0], ast.Constant) and isinstance(c.args[0].value, str)):
             nth = next((k.value.value for k in c.keywords if k.arg == "nth" and isinstance(k.value, ast.Constant)), 1)
@@ -43,14 +78,14 @@ def test_every_passage_has_a_scene_and_every_cue_is_spoken(path):
     script = load_script(path)
     assert script.lecture_id == f"{path.parent.name}.{path.name.split('_')[0]}"
     methods = _scene_methods(path.with_name(path.name.replace(".script.md", ".py")))
-    missing, unspoken = [], []
+    missing, unspoken, helpers = [], [], _helpers(methods)
     for b in script.blocks:
         m = methods.get("p_" + b.id.replace(".", "_"))
         if m is None:
             missing.append(b.id)
             continue
         words = [narration.norm(w) for w in b.text.split()]
-        for phrase, nth, line in _cues(m):
+        for phrase, nth, line in _cues(m, helpers):
             want = [narration.norm(w) for w in phrase.split()]
             if sum(words[i:i + len(want)] == want for i in range(len(words))) < nth:
                 unspoken.append((b.id, line, phrase))
@@ -86,7 +121,7 @@ def test_no_long_narration_over_an_empty_screen(path):
             continue
         words = [narration.norm(w) for w in b.text.split()]
         at = []
-        for phrase, _, _ in _cues(m):
+        for phrase, _, _ in _cues(m, helpers):
             want = [narration.norm(w) for w in phrase.split()]
             at += [i for i in range(len(words)) if words[i:i + len(want)] == want][:1]
         if at and min(at) > 18:

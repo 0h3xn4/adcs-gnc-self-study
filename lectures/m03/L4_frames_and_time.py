@@ -786,7 +786,7 @@ class Lecture(OrbitPictures, BodyPictures, AttitudePictures, ScriptedLecture):
         self.show([FadeIn(g)], rt=.6)
         self.add(g)
         t.at("forty two thousand kilometres", FadeIn(T("42 164 km", 3.4, 1.4, 50)))
-        self.turning(g, a, 1.9, t, "It needs exactly as long", FadeIn(T("one round = one turn", 3.4, .5, 42)), rt=2.5)
+        self.turning(g, a, 1.9, t, "exactly as long as", FadeIn(T("one round = one turn", 3.4, .5, 42)), rt=2.5)
         t.at("your dish on the roof", FadeIn(T("the dish never moves", 3.4, -.6, 42, VEC)))
         self.stop(g)
 
