@@ -26,6 +26,9 @@ from gnclab import narration  # noqa: E402
 from gnclab.audio_audit import _model, _transcribe, compare  # noqa: E402
 
 RATE = 16000
+SPELL = [(r"(?<=\d) -(?=\d)", " "), (r"atalogue", "atalog"), (r"\bNm\b", "newton metres"), (r"\bdisc", "disk"),    # "3 -2 -1" is "three two one"
+         (r"\b19([2-9])0s\b", lambda m: "nineteen " + "twenties thirties forties fifties sixties seventies eighties nineties".split()[int(m[1]) - 2]),
+         (r"\b([Tt]here|[Tt]hat|[Ii]t)'s\b", r"\1 is")]                       # another spelling of the same sound, or nearly
 QUIET = np.zeros(RATE // 2, np.float32)
 
 
@@ -36,9 +39,10 @@ def sound(path: Path) -> np.ndarray:
 
 
 def errors(said: str, heard: str) -> list[str]:
-    heard = re.sub(r"(?<=\d) -(?=\d)", " ", heard)           # "3 -2 -1" is "three two one"
-    heard = heard.replace("atalogue", "atalog")
-    c = compare(narrate.reference(said), heard)
+    said = narrate.reference(said)
+    for old, new in SPELL:
+        said, heard = re.sub(old, new, said), re.sub(old, new, heard)
+    c = compare(said, heard)
     return c["diffs"] if c else []
 
 
