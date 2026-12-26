@@ -22,7 +22,7 @@ import torch.nn.functional as F
 from safetensors.torch import load_file
 
 START, STOP, SILENCE = 6561, 6562, 4299              # speech tokens
-RATE = 25                                            # speech tokens per second
+STRIP, STRIPS = 450, 6                               # speech tokens (25 per second) in one strip, strips in one run
 WIDTH, LAYERS, HEADS = 1024, 24, 16
 TEMPERATURE, TOP_P, TOP_K, REPEAT = 0.7, 0.95, 1000, 1.2
 
@@ -153,21 +153,37 @@ class Sound:
                 torch.nn.utils.parametrize.remove_parametrizations(m, "weight")
         self.voice = {k: torch.as_tensor(voice[k]) for k in ("tokens", "speaker", "features")}
 
-    @torch.inference_mode()
     def clips(self, takes: list[np.ndarray]) -> list[np.ndarray]:
-        """The sound of every take, 24 kHz. They go through the first part together."""
+        """The sound of every take, 24 kHz. Short takes go in one strip, because every strip costs
+        10 s more: the voice sample goes in first."""
         takes = [np.concatenate([t, np.full(3, SILENCE)]) for t in takes]
-        x = torch.full((len(takes), max(map(len, takes))), SILENCE)
-        for i, t in enumerate(takes):
+        strips: list[list[int]] = []
+        for i in sorted(range(len(takes)), key=lambda i: -len(takes[i])):
+            home = next((g for g in strips if sum(len(takes[k]) for k in g) + len(takes[i]) <= STRIP), None)
+            if home is None:
+                strips.append(home := [])
+            home.append(i)
+        waves = together([np.concatenate([takes[i] for i in g]) for g in strips], len, STRIPS, self._strips)
+        out = [None] * len(takes)
+        for g, wave in zip(strips, waves):
+            at = np.cumsum([0] + [len(takes[i]) for i in g]) * (len(wave) / sum(len(takes[i]) for i in g))
+            for i, p, q in zip(g, at, at[1:]):
+                out[i] = wave[int(p):int(q)]
+        return out
+
+    @torch.inference_mode()
+    def _strips(self, strips: list[np.ndarray]) -> list[np.ndarray]:
+        x = torch.full((len(strips), max(map(len, strips))), SILENCE)
+        for i, t in enumerate(strips):
             x[i, :len(t)] = torch.as_tensor(t)
-        noise = torch.randn(len(takes), 80, 2 * x.shape[1], generator=torch.Generator().manual_seed(0))
+        noise = torch.randn(len(strips), 80, 2 * x.shape[1], generator=torch.Generator().manual_seed(0))
         with torch.autocast("cpu", torch.bfloat16):
             mel, _ = self.flow.inference(
-                token=x, token_len=torch.tensor([len(t) for t in takes]), finalize=True, n_timesteps=2, noised_mels=noise,
+                token=x, token_len=torch.tensor([len(t) for t in strips]), finalize=True, n_timesteps=2, noised_mels=noise,
                 meanflow=True, prompt_token=self.voice["tokens"], prompt_token_len=torch.tensor([self.voice["tokens"].shape[1]]),
                 prompt_feat=self.voice["features"], prompt_feat_len=None, embedding=self.voice["speaker"])
         return [self.vocoder.inference(speech_feat=mel[i:i + 1, :, :2 * len(t)].float())[0].squeeze().numpy()
-                for i, t in enumerate(takes)]
+                for i, t in enumerate(strips)]
 
 
 def together(items: list, size, most: int, run) -> list:
