@@ -98,7 +98,8 @@ repository `gnclab-sources`, never into this one.
    The preview must report no layout finding and no late cue.
 4. `python -m pytest tests/test_lecture_scripts.py`: every passage has a scene, every cue is
    spoken, the script is plain speech, and the claims table is complete.
-5. Narrate: `python lectures/pipeline/narrate.py SCRIPT.md`. Listen to every sentence in
-   `report.txt`. A wrong word gets a pronunciation in `MORE_WORDS`, never a trick spelling in the script.
+5. Narrate: `python lectures/pipeline/narrate.py SCRIPT.md`, then `lectures/pipeline/listen.py`, then
+   `narrate.py --listened`. `MORE_WORDS` says how a term must sound. Reword a sentence that stays unclear;
+   never use a trick spelling in the script.
 6. Render, then `python -m gnclab.audio_audit` on the finished video.
 7. Commit the four files. **Voice files and recordings never go into this repository.**

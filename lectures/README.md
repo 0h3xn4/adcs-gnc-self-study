@@ -55,9 +55,13 @@ python lectures/pipeline/narrate.py lectures/m01/L1_frames_and_dcms.script.md
 Chatterbox Turbo (`lectures/pipeline/voice_model.py`) reads whole passages. It
 follows a short sample of the narrator, who agreed to it: voice, intonation,
 pace and pauses. The voice file is private and not part of this repository.
-Two recognisers check the words and the sounds of every sentence against the
-script; a sentence with a problem is read again, and the best take stays. What remains
-is listed in `report.txt` next to the pack.
+A recogniser checks the sounds of every sentence against the script
+(`phones.py`); a sentence with a problem is read again, and the best take
+stays. What remains is listed in `report.txt` next to the pack.
+
+`lectures/pipeline/listen.py` then listens for the words, on any computer.
+`narrate.py --listened RESULT.jsonl` speaks the sentences again that it did
+not understand.
 
 The voice file and all recordings are personal data. They stay in private
 storage and never go into this repository.

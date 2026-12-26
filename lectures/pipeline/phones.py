@@ -104,6 +104,7 @@ class Ear:
         import onnxruntime as ort
         so = ort.SessionOptions()
         so.intra_op_num_threads = int(os.environ.get("GNCLAB_THREADS", "4"))
+        so.enable_cpu_mem_arena = False                  # else it keeps the memory of its longest clip
         self.m = ort.InferenceSession(str(Path(folder) / "phones.onnx"), so, providers=["CPUExecutionProvider"])
         self.names = {v: k for k, v in json.loads((Path(folder) / "vocab.json").read_text(encoding="utf-8")).items()}
 

@@ -96,7 +96,9 @@ class Reader:
                 break
             if len(alive) <= 0.75 * len(rows):               # forget the finished texts
                 rows, new = [rows[r] for r in alive], [new[r] for r in alive]
-                keys, values = [k[alive] for k in keys], [v[alive] for v in values]
+                for cache in (keys, values):                 # one at a time: they are big
+                    for j in range(LAYERS):
+                        cache[j] = cache[j][alive]
                 used, place, seen = used[alive], place[alive], seen[alive]
             t = torch.tensor(new)
             seen[torch.arange(len(rows)), t] = True

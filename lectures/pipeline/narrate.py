@@ -45,10 +45,10 @@ PAUSE = {".": (0.5, 0.9), "?": (0.8, 1.2), "!": (0.5, 0.9)}   # after a sentence
 USUAL = {".": 0.65, "?": 1.0, "!": 0.65}          # between sentences of different takes (measured in the owner's reading)
 LONGEST = 0.75                                    # s; longest pause inside a sentence
 LEVEL = -21.0                                     # speech level of every sentence, dBFS (RMS)
-WHOLE, ALONE, TAKES = 2, 3, 2                     # rounds: whole passages, then sentences with a problem alone, two takes each
+WHOLE, ALONE, TAKES = 1, 4, 2                     # rounds: whole passages, then sentences with a problem alone, two takes each
 SPELL = ("dash", "plain", "dots")                 # ways to write a symbol for the voice, one per round
 SOUNDS, SHARE = 1.05, 0.05                        # wrong sounds that lead to another take: this cost and this share of all sounds
-NEGATION = re.compile(r"\bnot\b|n't\b|\bcan\b|\bnever\b|\bno\b")      # "can't" that sounds like "can" is always a problem
+STRICT = re.compile(r"(n[ˈˌ]?ɑːt|k[ˈˌ]?ænt|n[ˈˌ]?ɛvɚ)(?![^\s.,?!])")     # "not", "can't", "never": no sound may get lost
 READ, VOICE = 40, 6                               # texts read together, takes turned into sound together
 
 
@@ -166,7 +166,7 @@ class Lexicon:
         return " ".join(ipa)
 
     def phonemes(self, text: str, mark: bool = False) -> str:
-        """espeak phonemes. mark: letters of symbols in braces (for phones.py)."""
+        """espeak phonemes. mark: symbols and the words of STRICT in braces (for phones.py)."""
         out, pos, before = [], 0, False
         for m in self.rx.finditer(text):
             ipa = self.lex[m[1].lower()]
@@ -175,7 +175,8 @@ class Lexicon:
             out += [self._between(text[pos:m.start()], before, m[1]), f"{{{ipa}}}" if mark and m[1].startswith("ltr") else ipa]
             pos, before = m.end(), True
         out.append(self._between(text[pos:], before, ""))
-        return re.sub(r"\s+([.,;:!?~])", r"\1", " ".join(x.strip() for x in out if x.strip()))
+        ipa = re.sub(r"\s+([.,;:!?])", r"\1", " ".join(x.strip() for x in out if x.strip()))
+        return STRICT.sub(r"{\1}", ipa) if mark else ipa
 
 
 # Words that espeak gets wrong in the scripts (IPA).
@@ -193,26 +194,6 @@ MORE_WORDS: dict[str, str] = {
     "close the loop": "klˈoʊz ðə lˈuːp", "close the outer": "klˈoʊz ðɪ ˈaʊɾɚ", "costates": "kˈoʊstˌeɪts", "costate": "kˈoʊstˌeɪt", "Zurich": "zˈʊɹɪk",
     "Pontryagin": "pˌɑːntɹiˈɑːɡɪn", "tears it": "tˈɛɹz ɪt",
 }
-
-
-class Listener:
-    """Checks every sentence with a speech recogniser and gives the word times."""
-
-    def __init__(self):
-        from gnclab.audio_audit import _model
-        self.m = _model(os.environ.get("GNCLAB_WHISPER", str(BUILD / "whisper")))
-
-    def hear(self, a: np.ndarray):
-        from gnclab.audio_audit import _transcribe
-        pad = np.zeros(4800, np.float32)
-        return [(w.strip(), max(0.0, s - 0.3), max(0.0, e - 0.3))
-                for s, e, w in _transcribe(self.m, np.concatenate([pad, to16k(a), pad]))]
-
-    def problems(self, sentence: str, heard) -> list[str]:
-        from gnclab.audio_audit import compare
-        said = re.sub(r"(?<=\d) -(?=\d)", " ", " ".join(w for w, _, _ in heard))      # "3 -2 -1" is "three two one"
-        c = compare(reference(sentence), said)
-        return c["diffs"] if c else []
 
 
 # British spellings in the scripts, American ones from the recogniser.
@@ -271,13 +252,28 @@ def cuts(a: np.ndarray, want: list[list], heard: list[tuple[str, float]]) -> lis
     return list(np.maximum.accumulate(out)) + [len(a)]
 
 
+def word_times(lexicon: Lexicon, sentence: str, heard: list[tuple[str, float]], seconds: float) -> list[tuple[float, float]]:
+    """Start and end of every word, from the times of its sounds."""
+    words = sentence.split()
+    want, owner = [], []
+    for k, w in enumerate(words):
+        ph = phones.wanted(lexicon.phonemes(spoken_text(w)))
+        want += ph
+        owner += [k] * len(ph)
+    times: dict[int, list[float]] = {}
+    for i, j, c in phones.align(want, [q for q, _ in heard]):
+        if i is not None and j is not None and c < 1:
+            times.setdefault(owner[i], []).append(heard[j][1])
+    spoken = [(words[k], max(0.0, t[0] - 0.04), t[-1] + 0.08) for k, t in sorted(times.items())]
+    return narration.align(words, spoken, seconds)            # fills the gaps
+
+
 class Take:
     """One spoken sentence."""
 
-    def __init__(self, text, a, cost, problems, of, before=0.0, after=0.0):
-        self.text, self.a, self.cost, self.problems = text, a, cost, problems
+    def __init__(self, text, a, words, cost, problems, of, before=0.0, after=0.0):
+        self.text, self.a, self.words, self.cost, self.problems = text, a, words, cost, problems
         self.of, self.before, self.after = of, before, after          # its reading; silence at both ends
-        self.words = None                                             # with times, from the recogniser
 
     def beats(self, other: "Take | None") -> bool:
         return other is None or (bool(self.problems), self.cost) < (bool(other.problems), other.cost)
@@ -288,26 +284,35 @@ class Studio:
         import voice_model
         d = Path(os.environ.get("GNCLAB_TURBO", BUILD / "turbo"))
         voice = dict(np.load(voice_file))
-        self.lexicon, self.listener = Lexicon(), Listener()
+        self.lexicon = Lexicon()
         self.ear = phones.Ear(os.environ.get("GNCLAB_PHONES", BUILD / "phones"))
         self.reader, self.sound, self.together = voice_model.Reader(d, voice["cond"]), voice_model.Sound(d, voice), voice_model.together
+        self.rejected: dict[str, list[int]] = {}             # sentence: takes that a listener did not accept
         self.tag = hashlib.sha1(Path(voice_file).read_bytes()).hexdigest()[:8]
-        self.cache = BUILD / "narration-passages"
+        self.cache = BUILD / "narration-passages"            # may be deleted at any time
         self.cache.mkdir(parents=True, exist_ok=True)
 
     def read(self, texts: list[tuple[str, int]]) -> list[np.ndarray | None]:
-        """The sound of every (text, round)."""
-        spoken = [(written(t, SPELL[r % len(SPELL)]), int(hashlib.sha1(t.encode()).hexdigest()[:6], 16) + r) for t, r in texts]
-        tokens = self.together(spoken, lambda x: len(x[0]), READ, lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]))
-        good = [i for i, t in enumerate(tokens) if t is not None and len(t) > 5]
-        clips = self.together([tokens[i] for i in good], len, VOICE, self.sound.clips)
-        out = [None] * len(texts)
-        for i, a in zip(good, clips):
-            out[i] = level(a)
-        return out
+        """The sound of every (text, seed). It is kept on disk: the same seed gives the same reading."""
+        spoken = [(written(t, SPELL[k % len(SPELL)]), int(hashlib.sha1(t.encode()).hexdigest()[:6], 16) + k) for t, k in texts]
+        files = [self.cache / f"{hashlib.sha1(f'{self.tag}|{k}|{t}'.encode()).hexdigest()[:16]}.npy" for t, k in spoken]
+        new = [i for i, f in enumerate(files) if not f.exists()]
+        tokens = self.together([spoken[i] for i in new], lambda x: len(x[0]), READ,
+                               lambda g: self.reader.read([t for t, _ in g], [k for _, k in g]))
+        good = [(i, t) for i, t in zip(new, tokens) if t is not None and len(t) > 5]
+        for i in set(new) - {i for i, _ in good}:
+            np.save(files[i], np.zeros(0, np.int16))         # no end, or no speech
+
+        def sound(group):
+            for (i, _), a in zip(group, self.sound.clips([t for _, t in group])):
+                np.save(files[i], (32767 * level(a)).astype(np.int16))
+            return group
+        self.together(good, lambda x: len(x[1]), VOICE, sound)
+        clips = [np.load(f).astype(np.float32) / 32767 for f in files]
+        return [a if len(a) else None for a in clips]
 
     def takes(self, sents: list[str], a: np.ndarray, of: int) -> list[Take]:
-        """The sentences of a spoken passage. The sounds are checked, the words not yet."""
+        """The sentences of a spoken passage, checked."""
         from gnclab.audio_audit import clip_signal_checks
         want = [phones.wanted(self.lexicon.phonemes(spoken_text(s), mark=True)) for s in sents]
         heard = self.ear.listen(to16k(a))
@@ -315,36 +320,21 @@ class Studio:
         for s, w, p, q in zip(sents, want, at, at[1:]):
             whole = a[p:q]
             if q - p < 0.1 * SR:
-                out.append(Take(s, whole, 99.0, ["not spoken"], of))
+                out.append(Take(s, whole, [], 99.0, ["not spoken"], of))
                 continue
             clip = shorten(trim(whole))
             start = max(0.0, int(np.argmax(np.abs(whole) > 0.012)) / SR - 0.02)
-            cost, errors = phones.compare(w, [x for x, t in heard if p <= t * SR < q])
+            mine = [(x, t - p / SR - start) for x, t in heard if p <= t * SR < q]
+            cost, errors = phones.compare(w, [x for x, _ in mine])
             probs = [x for x in clip_signal_checks(np.concatenate([pad, clip, pad]), SR) if "abrupt" not in x]      # the edges are faded
             if cost > SOUNDS and (cost > SHARE * len(w) or any("*" in e for e in errors)):
                 probs.append(f"sounds {cost:.1f}: " + " ".join(errors))
-            out.append(Take(s, clip, cost, probs, of, start, max(0.0, (len(whole) - len(clip)) / SR - start)))
+            out.append(Take(s, clip, word_times(self.lexicon, s, mine, len(clip) / SR), cost, probs, of, start, max(0.0, (len(whole) - len(clip)) / SR - start)))
         return out
 
-    def words(self, takes: list[Take]) -> None:
-        """Check the words of the takes and note their times. One run for all: the recogniser takes as
-        long for one second as for thirty, and the context prevents false alarms."""
-        gap, at, parts, t = np.zeros(int(0.7 * SR), np.float32), [], [], 0.0
-        for x in takes:
-            at.append(t)
-            parts += [level(x.a), gap]
-            t += (len(x.a) + len(gap)) / SR
-        heard = self.listener.hear(np.concatenate(parts)) if parts else []
-        for x, t in zip(takes, at):
-            end = t + len(x.a) / SR
-            x.words = [(w, max(0.0, p - t), max(0.0, q - t)) for w, p, q in heard if t - 0.3 < (p + q) / 2 < end + 0.3]
-            diffs = self.listener.problems(x.text, x.words)
-            if x.cost <= SOUNDS and not x.problems:          # every sound is right: the recogniser guessed another word
-                diffs = [w for w in diffs if not re.match(r"(replace|insert|delete)\b", w) or NEGATION.search(w)]
-            x.cost, x.problems = x.cost + len(diffs), diffs + x.problems
-
     def _file(self, text: str) -> Path:
-        key = f"b2|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
+        no = [self.rejected.get(s, []) for s in split_sentences(text)]
+        key = f"b4|{no if any(no) else ''}|{self.tag}|{SPELL}|{WHOLE}|{ALONE}|{TAKES}|{SOUNDS}|{SHARE}|{LONGEST}|{LEVEL}|{self.lexicon.phonemes(spoken_text(text))}|{written(text)}"
         return self.cache / f"{hashlib.sha1(key.encode()).hexdigest()[:16]}.npz"
 
     def speak(self, texts: list[str]) -> None:
@@ -364,12 +354,10 @@ class Studio:
             clips = self.read([(" ".join(sents[t][k] for k in ks), n) for (t, ks), n in zip(readings, seeds)])
             for (t, ks), n, a in zip(readings, seeds, clips):
                 for k, x in zip(ks, self.takes([sents[t][k] for k in ks], a, n) if a is not None else []):
-                    if x.beats(best[t][k]):
+                    if n not in self.rejected.get(x.text, []) and x.beats(best[t][k]):
                         best[t][k] = x
-            self.words([x for t in new for x in best[t] if x and x.words is None and not x.problems])
             print(f"  round {r + 1}: {len(readings)} readings, {sum(x is None or bool(x.problems) for t in new for x in best[t])} of "
                   f"{sum(map(len, best.values()))} sentences with a problem", flush=True)
-        self.words([x for t in new for x in best[t] if x.words is None])
         for t in new:
             self._save(t, best[t])
 
@@ -377,7 +365,7 @@ class Studio:
         parts, times, probs, t = [], [], [], 0.0
         for k, x in enumerate(takes):
             a, s = level(x.a), x.text
-            times += [(round(p + t, 3), round(q + t, 3)) for p, q in narration.align(s.split(), x.words, len(a) / SR)]
+            times += [(round(p + t, 3), round(q + t, 3)) for p, q in x.words]
             probs += [f"{s} :: {p}" for p in x.problems]
             parts.append(a)
             if k < len(takes) - 1:
@@ -385,30 +373,45 @@ class Studio:
                 pause = float(np.clip(x.after + takes[k + 1].before, *PAUSE[end])) if x.of == takes[k + 1].of < WHOLE else USUAL[end]
                 parts.append(np.zeros(int(pause * SR), np.float32))
             t = sum(map(len, parts)) / SR
-        np.savez(self._file(text), a=np.concatenate(parts).astype(np.float32), words=json.dumps(times), problems=json.dumps(probs))
+        np.savez(self._file(text), a=np.concatenate(parts).astype(np.float32), words=json.dumps(times), problems=json.dumps(probs),
+                 takes=[x.of for x in takes])
 
     def passage(self, text: str):
-        """(audio, word times, problems) of one passage."""
+        """(audio, word times, problems, numbers of the takes) of one passage."""
         self.speak([text])
         d = np.load(self._file(text), allow_pickle=False)
-        return d["a"], json.loads(str(d["words"])), json.loads(str(d["problems"]))
+        return d["a"], json.loads(str(d["words"])), json.loads(str(d["problems"])), d["takes"].tolist()
 
 
-def write_pack(script_path: Path, only: list[str], voice_file: Path) -> int:
+def reject(folder: Path, blocks: dict, listened: Path) -> dict[str, list[int]]:
+    """Add the sentences in which listen.py found an error to the rejected takes of a lecture."""
+    f = folder / "rejected.json"
+    no = json.loads(f.read_text()) if f.exists() else {}
+    for line in listened.read_text().splitlines() if listened else []:
+        x = json.loads(line)
+        b = blocks.get(x["passage"])
+        if x["errors"] and b and x["sentence"] in split_sentences(b["said"]):
+            no.setdefault(x["sentence"], []).append(b["takes"][split_sentences(b["said"]).index(x["sentence"])])
+    f.write_text(json.dumps(no, indent=1, ensure_ascii=False))
+    return no
+
+
+def write_pack(script_path: Path, only: list[str], voice_file: Path, listened: Path | None = None) -> int:
     script = load_script(script_path)
     pack = narration.Narration(script, draft=False)
     pack.folder.mkdir(parents=True, exist_ok=True)
     studio, report, spoken, t0 = Studio(voice_file), [], 0.0, time.time()
+    studio.rejected = reject(pack.folder, pack.pack, listened)
     blocks = [b for b in script.blocks if not only or any(b.id == o or b.id.split(".")[0] == o for o in only)]
     studio.speak([b.text for b in blocks])
     for b in blocks:
-        a, words, probs = studio.passage(b.text)
+        a, words, probs, takes = studio.passage(b.text)
         f = pack.folder / f"{b.id}.ogg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                         "-c:a", "libopus", "-b:a", "48k", "-application", "voip", str(f)],
                        input=a.astype(np.float32).tobytes(), check=True)
         pack.pack[b.id] = {"file": f.name, "source": "copy", "sha": narration.text_sha(b.text),
-                           "said": b.text, "words": words, "seconds": round(len(a) / SR, 3), "problems": probs}
+                           "said": b.text, "words": words, "seconds": round(len(a) / SR, 3), "problems": probs, "takes": takes}
         spoken += len(a) / SR
         report += [f"{b.id}: {p}" for p in probs]
     (pack.folder / "narration.json").write_text(json.dumps({"lecture": script.lecture_id, "blocks": pack.pack},
@@ -436,6 +439,7 @@ def main(argv=None) -> int:
     p.add_argument("files", nargs="+", type=Path, help="script file, or recordings with --enroll")
     p.add_argument("--only", nargs="*", default=[], help="passage or chapter ids")
     p.add_argument("--enroll", type=Path, metavar="VOICE.npz", help="make a voice file from recordings")
+    p.add_argument("--listened", type=Path, metavar="FILE", help="result of listen.py: speak these sentences again")
     a = p.parse_args(argv)
     if a.enroll:
         enroll(a.files, a.enroll)
@@ -443,7 +447,7 @@ def main(argv=None) -> int:
     if "GNCLAB_NARRATOR" not in os.environ:
         p.error("GNCLAB_NARRATOR must name the voice file (make one with --enroll)")
     for f in a.files:
-        write_pack(f, a.only, Path(os.environ["GNCLAB_NARRATOR"]))
+        write_pack(f, a.only, Path(os.environ["GNCLAB_NARRATOR"]), a.listened)
     return 0
 
 

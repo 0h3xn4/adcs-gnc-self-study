@@ -65,6 +65,12 @@ def test_wrong_sounds_cost():
     assert cost == 2 and errors == ["b>d*"]
 
 
+def test_a_lost_not_is_a_problem():
+    want = phones.wanted(narrate.STRICT.sub(r"{\1}", "juː kˈænt sˈiː ɪt"))
+    assert "t>-*" in phones.compare(want, "j u k æ n s i ɪ t".split())[1]
+    assert narrate.STRICT.sub("", "nˈɑːtɪkəl") == "nˈɑːtɪkəl"             # "nautical" is another word
+
+
 def test_small_differences_of_speech_are_free_or_cheap():
     assert phones.compare(phones.wanted("mˈeɪtɹɪks"), "m eɪ t ɹ ə k s".split())[0] < .5
     assert phones.compare(phones.wanted("dɪɹˈɛkʃən"), "d aɪ ɹ ɛ k ʃ ə n".split())[0] < .5      # both are right
