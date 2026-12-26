@@ -239,7 +239,7 @@ Now the same satellite, but it spins, and its angular momentum is five. Torque t
 Look at the difference in time, too. Without the spin, the angle grows with the square of the time. If you wait ten times longer, it gets a hundred times larger. With the spin, the angle only grows evenly. And when the torque stops, the turning stops as well. The other satellite would go on turning.
 
 [stiff.5 | normal | M&C §3.3.3.1, pp. 84–85]
-This is called gyroscopic stiffness. The spin doesn't make the satellite immune. It drifts, but slowly, and in a way that you can predict. For a small satellite, or for a rocket stage that has to keep its direction for a while, that can be all the control you need.
+This is called gyroscopic stiffness. The spin doesn't make the satellite immune. It drifts, but slowly, and you know in advance where it goes. For a small satellite, or for a rocket stage that has to keep its direction for a while, that can be all the control you need.
 
 [stiff.6 | normal | M&C §3.3.8, p. 116]
 And you don't have to spin the whole satellite. It's enough if something inside spins. A single wheel that always keeps running gives you a constant H. That's called a momentum bias. In a satellite that looks at the Earth, a large enough momentum bias holds the axes for roll and yaw, while the satellite itself still turns slowly and keeps facing the ground.
