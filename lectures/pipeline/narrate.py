@@ -95,7 +95,7 @@ RESPELL = {
     "Legendre": ("Luhzhondruh", "Le-zhondra"), "Dzhanibekov": ("Janibekov",), "Pontryagin": ("Pontriagin", "Pontree-ah-gin"),
     "Crassidis": ("Crasseedis", "Crassidis"), "polhode": ("pole-hoad", "pole-hode"), "separatrices": ("separay-trisees",),
     "axes": ("axeez", "axes"), "quaternion": ("quaternian", "quaternion"), "quaternions": ("quaternians", "quaternions"),
-    "W map": ("Double-u map",), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-scented", "unscented"),
+    "W map": ("Double-u map",), "roll": ("rohl", "roll"), "yaw": ("yaw", "yah"), "Ladee": ("Lad-ee", "Laddy"), "Kalman": ("Kahlman", "Kalman"), "unscented": ("un-scented", "unscented"),
     "Nyquist": ("Nigh-quist", "Nykwist"), "vis viva": ("viz veeva", "viss veeva"), "periapsis": ("peri apsis", "perry-apsis"),
     "nutation": ("new-tation", "nutation"), "accelerometer": ("acceler-ometer", "accelerommeter"), "Bode": ("Boady", "Bode"),
     "eccentricity": ("ex-centricity", "eccentricity"), "perigee": ("perry-gee", "perrigee"), "hyperbola": ("hyper-bola", "hyperbola"),
