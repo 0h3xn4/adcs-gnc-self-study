@@ -408,7 +408,7 @@ def write_pack(script_path: Path, only: list[str], voice_file: Path, listened: P
         a, words, probs, takes = studio.passage(b.text)
         f = pack.folder / f"{b.id}.ogg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
-                        "-c:a", "libopus", "-b:a", "48k", "-application", "voip", str(f)],
+                        "-c:a", "libopus", "-b:a", "64k", "-application", "voip", str(f)],
                        input=a.astype(np.float32).tobytes(), check=True)
         pack.pack[b.id] = {"file": f.name, "source": "copy", "sha": narration.text_sha(b.text),
                            "said": b.text, "words": words, "seconds": round(len(a) / SR, 3), "problems": probs, "takes": takes}
