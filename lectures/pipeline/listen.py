@@ -26,7 +26,7 @@ from gnclab import narration  # noqa: E402
 from gnclab.audio_audit import _model, _transcribe, compare  # noqa: E402
 
 RATE = 16000
-SPELL = [(r"(?<=\d) -(?=\d)", " "), (r"atalogue", "atalog"), (r"\bNm\b", "newton metres"), (r"\bdisc", "disk"),    # "3 -2 -1" is "three two one"
+SPELL = [(r"(?<=\d) -(?=\d)", " "), (r"atalogue", "atalog"), (r"\bNm\b", "newton metres"), (r"\bdisc", "disk"), (r"\b([Bb])rak(?=e|ing)", r"\1reak"), (r"(?<=[Ff]avo)ur", "r"), (r"\blitre", "liter"),    # "3 -2 -1" is "three two one"
          (r"\b19([2-9])0s\b", lambda m: "nineteen " + "twenties thirties forties fifties sixties seventies eighties nineties".split()[int(m[1]) - 2]),
          (r"\b([Tt]here|[Tt]hat|[Ii]t)'s\b", r"\1 is"), (r"\b([Ww]e|[Yy]ou|[Tt]hey)'re\b", r"\1 are"), (r"\b([Yy]ou|[Ww]e)'ll\b", r"\1 will")]                       # another spelling of the same sound, or nearly
 QUIET = np.zeros(RATE // 2, np.float32)

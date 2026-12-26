@@ -82,6 +82,13 @@ def test_a_lost_not_is_a_problem():
     assert narrate.STRICT.sub("", "nˈɑːtɪkəl") == "nˈɑːtɪkəl"             # "nautical" is another word
 
 
+def test_an_incarnation_is_not_an_inclination():
+    want = phones.wanted(narrate.STRICT.sub(r"{\1}", "ðə ˌɪnklɪnˈeɪʃən"))
+    assert phones.compare(want, "ð ə ɪ n k l ɪ n eɪ ʃ ə n".split()) == (0, [])
+    assert phones.compare(want, "ð ə ɪ n k ɑ n eɪ ʃ ə n".split())[0] > narrate.SOUNDS
+    assert phones.compare(phones.wanted(narrate.STRICT.sub(r"{\1}", "ðə nˈoʊd")), "ð ə n oʊ t".split())[0] > narrate.SOUNDS
+
+
 def test_small_differences_of_speech_are_free_or_cheap():
     assert phones.compare(phones.wanted("mˈeɪtɹɪks"), "m eɪ t ɹ ə k s".split())[0] < .5
     assert phones.compare(phones.wanted("dɪɹˈɛkʃən"), "d aɪ ɹ ɛ k ʃ ə n".split())[0] < .5      # both are right
