@@ -307,7 +307,7 @@ You can test it with the determinant. For a proper rotation, it is plus one. For
 Surprise number three comes with round bodies. Take a cylinder. Its long axis is a principal axis, as is every axis of symmetry. But what about the other two? You can turn a cylinder about its long axis, and it looks the same. So any two directions across it will do, as long as they're at right angles. There's no wrong answer, and there's no single right one.
 
 [traps.6 | question | -]
-What if a body is almost round, so that two of the moments are almost equal? Say, one hundred and one hundred and one. And the mechanical team tells you that one number beside the diagonal was wrong by one half. Does that matter?
+What if a body is almost round, so that two of the moments are almost equal? Say, one of them is one hundred, and the other one is one hundred and one. And the mechanical team tells you that one number beside the diagonal was wrong by one half. Does that matter?
 
 [traps.7 | normal | -]
 For the moments, hardly. They change by about a fifth of a unit. But the axes turn by more than twenty two degrees. For our spacecraft with its panel, where the two moments are far apart, the same small error turns the axes by only about a quarter of a degree.
